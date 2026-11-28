@@ -34,6 +34,7 @@ SECURITY_SCHEME_API_KEY = "ApiKeyAuth"
 SECURITY_SCHEME_SYNC_TOKEN = "SyncTokenAuth"  # noqa: S105 - an OpenAPI security scheme name, not a secret
 SECURITY_SCHEME_MCP_TOKEN = "McpTokenAuth"  # noqa: S105 - an OpenAPI security scheme name, not a secret
 SECURITY_SCHEME_MARKET_FEED = "MarketFeedKeyAuth"
+SECURITY_SCHEME_VAULT = "VaultKeyAuth"
 
 SESSION_COOKIE_NAME = "sq_session"
 
@@ -68,6 +69,12 @@ SECURITY_SCHEMES: dict[str, Reference | SecurityScheme] = {
         name="X-Market-Key",
         description="The market report feed's shared key. Only the feed sends this header.",
     ),
+    SECURITY_SCHEME_VAULT: SecurityScheme(
+        type="apiKey",
+        security_scheme_in="header",
+        name="X-Vault-Key",
+        description="The vault's shared key. Only the site owner's own tools send this header.",
+    ),
 }
 
 SECURITY_SESSION: list[dict[str, list[str]]] = [{SECURITY_SCHEME_SESSION: []}]
@@ -82,6 +89,7 @@ SECURITY_SESSION_OR_SYNC_TOKEN: list[dict[str, list[str]]] = [
 # SideQuest Companion's own routes take only its Bearer sync token.
 SECURITY_SYNC_TOKEN: list[dict[str, list[str]]] = [{SECURITY_SCHEME_SYNC_TOKEN: []}]
 SECURITY_MARKET_FEED: list[dict[str, list[str]]] = [{SECURITY_SCHEME_MARKET_FEED: []}]
+SECURITY_VAULT: list[dict[str, list[str]]] = [{SECURITY_SCHEME_VAULT: []}]
 
 # ---------------------------------------------------------------------------------------------------------------
 # Shared response descriptions. Compose into a handler's ``responses={...}`` mapping, e.g.
@@ -208,6 +216,7 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
     },
     "System": {
         "System": "Process and database health checks, for monitoring.",
+        "Vault": "Private encrypted file storage for the site owner's own tools. Needs the vault's shared key.",
     },
     "Discord bot": {
         "Guild settings": "The guild's configuration. Called by the bot with its shared key.",

@@ -90,8 +90,10 @@ def battlenet_state() -> dict:
 
 @pytest.fixture
 def member_web_settings() -> WebSettings:
-    """Discord OAuth configured, with one officer role (``OFFICER_ROLE_ID``) and one GM role (``GM_ROLE_ID``)."""
+    """Discord OAuth configured, with one officer role (``OFFICER_ROLE_ID``) and one GM role (``GM_ROLE_ID``).
+    Ignores the developer's ``.env``, like every other fixture, so a real key there can't change a test."""
     return WebSettings(
+        _env_file=None,
         DISCORD_CLIENT_ID="test-client-id",
         DISCORD_CLIENT_SECRET="test-client-secret",
         BATTLENET_CLIENT_ID="bnet-client-id",

@@ -107,6 +107,8 @@ class WebSettings(BaseSettings):
     COOKIE_SECURE: bool = False
     MARKET_FEED_KEY: SecretStr | None = None
     """Shared secret the market report feed sends as ``X-Market-Key``; unset, ``POST /api/market/feed`` is 503."""
+    VAULT_KEY: SecretStr | None = None
+    """Shared secret for the owner-only vault, sent as ``X-Vault-Key``; unset, every ``/api/vault`` route is 503."""
 
     @property
     def oauth_configured(self) -> bool:

@@ -71,6 +71,7 @@ from sidequest_common.models.role_menus import RoleMenu, RoleMenuOption
 from sidequest_common.models.role_resets import MemberRoleReset
 from sidequest_common.models.sims import SimJob
 from sidequest_common.models.talents import TalentBuild
+from sidequest_common.models.vault import VaultFile
 
 __all__ = (
     "Addon",
@@ -144,6 +145,7 @@ __all__ = (
     "SessionCharacterPresence",
     "SimJob",
     "TalentBuild",
+    "VaultFile",
     "WowCharacter",
     "XPGrant",
 )

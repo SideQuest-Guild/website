@@ -71,6 +71,7 @@ from sidequest_api.domain.sims.controllers import SimsController
 from sidequest_api.domain.stats.controllers import StatsController
 from sidequest_api.domain.system.controllers import HealthController
 from sidequest_api.domain.talents.controllers import MyTalentBuildsController, TalentBuildsController, TalentsController
+from sidequest_api.domain.vault.controllers import VaultFileController, VaultFilesController
 from sidequest_api.domain.weekly_board.controllers import WeeklyBoardController
 
 GUILD_API_PATH = "/api/guilds/{guild_id:int}"
@@ -149,4 +150,6 @@ public_routes = [
     AuctionWatchesController,
     MarketFeedController,
     MarketReportController,
+    VaultFilesController,
+    VaultFileController,
 ]

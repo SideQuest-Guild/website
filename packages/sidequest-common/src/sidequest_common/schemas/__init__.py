@@ -630,6 +630,7 @@ from sidequest_common.schemas.talents import (
     TalentRank,
     TalentTreeSchema,
 )
+from sidequest_common.schemas.vault import VaultFileInfo, VaultFileList
 from sidequest_common.schemas.weekly_board import BoardSignup, WeeklyBoardEvent, WeeklyBoardMessage
 
 __all__ = (
@@ -1215,6 +1216,8 @@ __all__ = (
     "TalentNode",
     "TalentRank",
     "TalentTreeSchema",
+    "VaultFileInfo",
+    "VaultFileList",
     "VoiceChannelCount",
     "VoicePresenceEntry",
     "VoicePresenceReport",
