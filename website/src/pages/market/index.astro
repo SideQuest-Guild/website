@@ -188,6 +188,7 @@ import "../../styles/room-market.css";
     formatCount,
     formatMarketMoney,
     levelBandOverlaps,
+    MARKET_GATHER_ROWS,
     MARKET_LEVEL_BAND_KEY,
     marketSparkline,
     zoneLine,
@@ -235,7 +236,7 @@ import "../../styles/room-market.css";
         <td class="c-sold num">${formatCount(pick.sold_per_day)}</td>
         <td class="c-change num">${changeCell(pick.change_pct)}</td>
         <td class="c-trend">${marketSparkline(pick.trend)}</td>
-        <td class="c-zone" title="${zoneFull}">${zoneDisplay}</td>
+        <td class="c-zone" title="${zoneFull}"><span class="c-zone-text">${zoneDisplay}</span></td>
         <td class="c-skill num">${escapeHtml(skillLabel)}</td>
         <td class="c-meta-mobile">${metaMobile}</td>
       </tr>`;
@@ -315,7 +316,9 @@ import "../../styles/room-market.css";
       activeGatherProfession = profession;
       const section = gatherSections.find((candidate) => candidate.profession === profession);
       const picks = section
-        ? section.picks.filter((pick) => levelBandOverlaps(levelBand, pick.min_level, pick.max_level))
+        ? section.picks
+            .filter((pick) => levelBandOverlaps(levelBand, pick.min_level, pick.max_level))
+            .slice(0, MARKET_GATHER_ROWS)
         : [];
       gatherRowsEl.innerHTML =
         picks.length > 0
@@ -428,8 +431,8 @@ import "../../styles/room-market.css";
     async function loadReport(kind: MarketReportKind): Promise<void> {
       const firstLoad = bodyEl.hidden;
       if (firstLoad) {
-        statusEl.dataset.tone = "";
-        statusEl.textContent = "Loading\u2026";
+        statusEl.dataset.tone = "loading";
+        statusEl.textContent = "Loading the market\u2026";
         gateEl.hidden = true;
         retryEl.hidden = true;
       } else {
@@ -439,6 +442,7 @@ import "../../styles/room-market.css";
         report = await apiFetch<MarketReport>(`/api/market/report?kind=${kind}`, { signal });
         renderReport();
         bodyEl.hidden = false;
+        statusEl.dataset.tone = "";
         statusEl.textContent = "";
         retryEl.hidden = true;
       } catch (err) {

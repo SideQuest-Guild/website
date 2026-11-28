@@ -17,6 +17,10 @@ export const MARKET_LEVEL_BANDS: MarketLevelBand[] = [
   { id: "45-60", label: "45-60", min: 45, max: 60 },
 ];
 
+/** Gathering rows shown at once. The report keeps the best 12 in each level band, so "All levels" shows the top 12
+ * of those and each band shows its own. */
+export const MARKET_GATHER_ROWS = 12;
+
 /** Whether a gathering pick's own level range overlaps a level band; `"all"` always matches. */
 export function levelBandOverlaps(bandId: string, pickMinLevel: number, pickMaxLevel: number): boolean {
   if (bandId === "all") {

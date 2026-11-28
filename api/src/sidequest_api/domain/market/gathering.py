@@ -1,9 +1,10 @@
-"""A curated table of classic (level 1-60) gatherable trade materials: herbs, ores, leather, cloth, and fish.
+"""A curated table of gatherable trade materials: herbs, ores, gems, leather, cloth, and fish.
 
-WoW: Forever is set in the original Azeroth, so this is the original game's zone and skill data, hand-checked
-against public wikis (``warcraft.wiki.gg``, Wowhead's Classic guides) as of late 2026. Forever may move a node,
-retune a skill requirement, or add a material this table does not have; treat this as a best-effort reference,
-not a live game data feed.
+WoW: Forever is set in the original Azeroth, so most of this is the original game's zone and skill data, hand-checked
+against public wikis (``warcraft.wiki.gg``, Wowhead's Classic guides) as of late 2026. Forever's own additions (Mount
+Hyjal's herbs, veins and hides, and the Scarce bonus finds from ordinary gathering) are from ``warcraft.wiki.gg``'s
+Forever pages as of November 2026. Forever may move a node, retune a skill requirement, or add a material this table
+does not have; treat this as a best-effort reference, not a live game data feed.
 """
 
 from __future__ import annotations
@@ -65,6 +66,7 @@ ZONE_LEVELS: Mapping[str, tuple[int, int]] = MappingProxyType(
         "Eastern Plaguelands": (55, 60),
         "Winterspring": (55, 60),
         "Silithus": (55, 60),
+        "Mount Hyjal": (55, 60),
         "Blackrock Depths": (49, 56),
     }
 )
@@ -163,6 +165,20 @@ GATHERED: Mapping[int, Gathered] = MappingProxyType(
             skill=300,
             zones=("Winterspring", "Eastern Plaguelands", "Burning Steppes", "Silithus"),
         ),
+        # Forever: Mount Hyjal's own herbs (Death Lotus comes off any Hyjal herb with the Lotus Claw glove enchant),
+        # and the Scarce bonus finds that come off ordinary herbs in a range of skill.
+        248821: Gathered(profession="Herbalism", skill=300, zones=("Mount Hyjal",)),
+        248823: Gathered(profession="Herbalism", skill=300, zones=("Mount Hyjal",)),
+        248822: Gathered(profession="Herbalism", skill=300, zones=("Mount Hyjal",)),
+        249399: Gathered(
+            profession="Herbalism", skill=15, zones=("Loch Modan", "Redridge Mountains", "Wetlands", "Ashenvale")
+        ),
+        249424: Gathered(
+            profession="Herbalism", skill=150, zones=("Stranglethorn Vale", "Dustwallow Marsh", "Feralas", "Tanaris")
+        ),
+        249274: Gathered(
+            profession="Herbalism", skill=230, zones=("Feralas", "Un'Goro Crater", "Felwood", "Mount Hyjal")
+        ),
         # Mining: ore veins Copper through Thorium (plus Dark Iron), and the stones mined alongside them.
         2770: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
         2835: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
@@ -210,6 +226,67 @@ GATHERED: Mapping[int, Gathered] = MappingProxyType(
         12365: Gathered(
             profession="Mining", skill=245, zones=("Un'Goro Crater", "Winterspring", "Silithus", "Eastern Plaguelands")
         ),
+        # Gems: the chance finds in each vein, by the lowest vein that gives them. Arcane Crystal comes from Thorium.
+        774: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
+        818: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
+        1210: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
+        1206: Gathered(
+            profession="Mining",
+            skill=65,
+            zones=("Redridge Mountains", "Wetlands", "Hillsbrad Foothills", "Thousand Needles"),
+        ),
+        1705: Gathered(
+            profession="Mining",
+            skill=65,
+            zones=("Redridge Mountains", "Wetlands", "Hillsbrad Foothills", "Thousand Needles"),
+        ),
+        1529: Gathered(
+            profession="Mining",
+            skill=75,
+            zones=("Redridge Mountains", "Wetlands", "Hillsbrad Foothills", "Thousand Needles"),
+        ),
+        3864: Gathered(
+            profession="Mining",
+            skill=125,
+            zones=("Arathi Highlands", "Badlands", "Swamp of Sorrows", "Thousand Needles"),
+        ),
+        7909: Gathered(
+            profession="Mining", skill=155, zones=("Arathi Highlands", "Badlands", "Searing Gorge", "Swamp of Sorrows")
+        ),
+        7910: Gathered(
+            profession="Mining", skill=155, zones=("Arathi Highlands", "Badlands", "Searing Gorge", "Swamp of Sorrows")
+        ),
+        12361: Gathered(
+            profession="Mining", skill=175, zones=("Badlands", "Tanaris", "The Hinterlands", "Un'Goro Crater")
+        ),
+        12799: Gathered(
+            profession="Mining", skill=175, zones=("Badlands", "Tanaris", "The Hinterlands", "Un'Goro Crater")
+        ),
+        12800: Gathered(
+            profession="Mining", skill=175, zones=("Badlands", "Tanaris", "The Hinterlands", "Un'Goro Crater")
+        ),
+        12364: Gathered(
+            profession="Mining", skill=245, zones=("Un'Goro Crater", "Winterspring", "Silithus", "Eastern Plaguelands")
+        ),
+        12363: Gathered(
+            profession="Mining",
+            skill=245,
+            zones=("Winterspring", "Eastern Plaguelands", "Burning Steppes", "Silithus"),
+        ),
+        # Forever: Mount Hyjal's Heavy Thorium Veins (the ore, and Fel Crystal and Torbernite now and then), and the
+        # Scarce bonus finds that come off ordinary veins by tier.
+        248815: Gathered(profession="Mining", skill=300, zones=("Mount Hyjal",)),
+        248819: Gathered(profession="Mining", skill=300, zones=("Mount Hyjal",)),
+        248820: Gathered(profession="Mining", skill=300, zones=("Mount Hyjal",)),
+        249391: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
+        249425: Gathered(
+            profession="Mining",
+            skill=125,
+            zones=("Arathi Highlands", "Badlands", "Swamp of Sorrows", "Thousand Needles"),
+        ),
+        249426: Gathered(
+            profession="Mining", skill=245, zones=("Un'Goro Crater", "Winterspring", "Silithus", "Eastern Plaguelands")
+        ),
         # Skinning: leather and hides by the level of beast they come from, low to high.
         2934: Gathered(profession="Skinning", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
         2318: Gathered(profession="Skinning", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
@@ -238,6 +315,20 @@ GATHERED: Mapping[int, Gathered] = MappingProxyType(
         ),
         8170: Gathered(profession="Skinning", skill=250, zones=("Tanaris", "Un'Goro Crater", "Silithus", "Felwood")),
         8171: Gathered(profession="Skinning", skill=250, zones=("Tanaris", "Un'Goro Crater", "Silithus", "Felwood")),
+        # Forever: Mount Hyjal's beasts (55-60) give Fel Hide and Fel Leather; Pristine finds come off ordinary beasts.
+        248824: Gathered(profession="Skinning", skill=275, zones=("Mount Hyjal",)),
+        248825: Gathered(profession="Skinning", skill=275, zones=("Mount Hyjal",)),
+        249427: Gathered(
+            profession="Skinning", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")
+        ),
+        249428: Gathered(
+            profession="Skinning",
+            skill=100,
+            zones=("Duskwood", "Wetlands", "Hillsbrad Foothills", "Stranglethorn Vale"),
+        ),
+        249429: Gathered(
+            profession="Skinning", skill=200, zones=("Tanaris", "Feralas", "Un'Goro Crater", "Mount Hyjal")
+        ),
         # Fishing: raw fish used in cooking recipes and the three oil fish used in alchemy.
         6291: Gathered(profession="Fishing", skill=1, zones=("Elwynn Forest", "Loch Modan", "Dun Morogh", "Darkshore")),
         6289: Gathered(profession="Fishing", skill=1, zones=("Elwynn Forest", "Loch Modan", "Dun Morogh", "Darkshore")),

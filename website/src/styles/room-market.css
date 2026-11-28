@@ -117,12 +117,16 @@
 }
 .c-zone {
   max-width: 220px;
+  color: var(--mist-2);
+}
+/* The clamp lives on an inner span: -webkit-box on the td itself stops it being a table cell, which drops its
+   vertical centring and its row line. */
+.c-zone-text {
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  color: var(--mist-2);
 }
 .c-meta-mobile {
   display: none;

@@ -9,7 +9,9 @@ from litestar.testing import AsyncTestClient
 from pydantic import SecretStr
 
 from sidequest_api.app import create_app
+from sidequest_api.domain.market.gathering import GATHERED, ZONE_LEVELS
 from sidequest_api.domain.market.report import (
+    PICKS_PER_SECTION,
     ItemNumbers,
     RecipeNumbers,
     build_report,
@@ -131,6 +133,27 @@ def test_gathering_needs_steady_sales_and_ranks_by_price_with_zones_lowest_level
     assert herbs[0].min_level == zone_levels[0]
     assert sections["Mining"].picks == []
     assert sections["Cloth"].picks[0].skill == 0, "anyone gets cloth from monsters"
+
+
+def test_every_catalog_zone_has_a_level_range() -> None:
+    missing = {zone for gathered in GATHERED.values() for zone in gathered.zones} - set(ZONE_LEVELS)
+    assert missing == set(), "a zone without levels makes the report fail"
+
+
+def test_dear_endgame_gems_never_push_low_level_ores_out_of_their_level_band() -> None:
+    mining = sorted(item_id for item_id, gathered in GATHERED.items() if gathered.profession == "Mining")
+    assert len(mining) > PICKS_PER_SECTION
+    # The higher the skill, the dearer: everything for level 45-60 outprices Copper Ore.
+    items = {
+        item_id: _item(item_id, f"Ore {item_id}", sale=100 + GATHERED[item_id].skill * 100, sold=50)
+        for item_id in mining
+    }
+    picks = next(section for section in gather_sections(items, "daily", END) if section.profession == "Mining").picks
+
+    assert len(picks) > PICKS_PER_SECTION, "each band keeps its own best, not one top list"
+    assert [pick.price for pick in picks] == sorted((pick.price for pick in picks), reverse=True)
+    low_band = [pick for pick in picks if pick.min_level <= 24]
+    assert 2770 in {pick.item.item_id for pick in low_band}, "Copper Ore, the cheapest, still shows for 1-24"
 
 
 def test_a_craft_buys_each_material_where_it_is_cheaper_and_counts_the_cut() -> None:

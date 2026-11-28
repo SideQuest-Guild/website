@@ -8,7 +8,9 @@ Rules (the shared contract):
 
 - An item's price is what it really sold for over 14 days, but no more than the lowest listing now: a seller has to
   match that listing to sell today.
-- A material qualifies at ``GATHER_MIN_SOLD`` sold a day, so a farmed stack sells within a few days. Ranked by price.
+- A material qualifies at ``GATHER_MIN_SOLD`` sold a day, so a farmed stack sells within a few days. Ranked by price,
+  keeping the best ``PICKS_PER_SECTION`` in each of ``GATHER_LEVEL_BANDS``, so dear endgame gems never push every
+  low-level ore out of the page's level filter.
 - A craft qualifies at ``CRAFT_MIN_SOLD`` sold a day, ``CRAFT_MIN_PROFIT`` profit and ``CRAFT_MIN_MARGIN`` percent
   over the materials. Materials cost the cheaper of a vendor and the lowest listing now; a material nobody sells
   makes the craft unbuyable, so it's left out. Ranked by profit times sold a day, capped at ``CRAFT_DEMAND_CAP``,
@@ -54,6 +56,8 @@ CRAFT_MIN_PROFIT = 5000
 CRAFT_MIN_MARGIN = 10.0
 CRAFT_DEMAND_CAP = 5.0
 PICKS_PER_SECTION = 12
+GATHER_LEVEL_BANDS: tuple[tuple[int, int], ...] = ((1, 24), (25, 44), (45, 60))
+"""The market page's gathering level filter bands; a pick is in each band its zones' levels overlap."""
 MOVERS = 5
 MOVER_MIN_CHANGE = 10.0
 MOVER_MIN_SOLD = 10.0
@@ -187,13 +191,17 @@ def gather_sections(items: Mapping[int, ItemNumbers], kind: MarketReportKind, en
                 trend=trend(item, end, TREND_DAYS[kind]),
             )
         )
-    return [
-        MarketGatherSection(
-            profession=name,
-            picks=sorted(picks, key=lambda pick: (-pick.price, pick.item.name))[:PICKS_PER_SECTION],
-        )
-        for name, picks in by_profession.items()
-    ]
+    return [MarketGatherSection(profession=name, picks=_best_per_band(picks)) for name, picks in by_profession.items()]
+
+
+def _best_per_band(picks: list[MarketGatherPick]) -> list[MarketGatherPick]:
+    """Picks by price, keeping each one that's in the best ``PICKS_PER_SECTION`` of any level band it falls in."""
+    ranked = sorted(picks, key=lambda pick: (-pick.price, pick.item.name))
+    kept: set[int] = set()
+    for low, high in GATHER_LEVEL_BANDS:
+        in_band = [pick for pick in ranked if pick.min_level <= high and pick.max_level >= low]
+        kept.update(pick.item.item_id for pick in in_band[:PICKS_PER_SECTION])
+    return [pick for pick in ranked if pick.item.item_id in kept]
 
 
 def _reagent_line(item: ItemNumbers, quantity: int) -> MarketReagentLine | None:

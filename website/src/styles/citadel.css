@@ -753,6 +753,42 @@ textarea {
 .status[data-tone="error"] {
   color: var(--error);
 }
+/* A centered loading line with a turning ring, readable over the room art. */
+.status[data-tone="loading"]:not(:empty) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 48px auto;
+  text-align: center;
+  font-size: var(--lede);
+  color: var(--ink);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85);
+}
+.status[data-tone="loading"]:not(:empty)::before {
+  content: "";
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid rgba(242, 239, 233, 0.4);
+  border-top-color: var(--gold);
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.9));
+  animation: status-spin 0.9s linear infinite;
+}
+@keyframes status-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status[data-tone="loading"]::before {
+    animation-duration: 2.4s;
+  }
+}
+/* Wowhead's item tooltips: drop its logo badge, which the script shows with an inline style and no option to turn off. */
+.wowhead-tooltip-powered {
+  display: none !important;
+}
 .aside {
   color: var(--mist-2);
 }
