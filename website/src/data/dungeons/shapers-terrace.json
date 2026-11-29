@@ -92,7 +92,7 @@
       "floor": 0,
       "x": 185,
       "y": 440,
-      "where": "Ruby Spring, up the hill south of the waterfall at the Path of the Shaper, through a patch of fire elementals, at the Red Archival Panel.",
+      "where": "Ruby Spring, in the mountains on the west side of the crater: run west along the crater's edge from the entrance pond, up a hill through a patch of fire elementals, to the Red Archival Panel.",
       "summary": "Clear the fire elementals around the panel before feeding it 15 Red Power Crystals; they'll keep interrupting the fight otherwise. Once they're down, Cinder himself is a straightforward fight.",
       "abilities": [
         {
@@ -125,7 +125,7 @@
       "floor": 0,
       "x": 360,
       "y": 390,
-      "where": "The Path of the Shaper, the waterfall path south-west of Loris' Tar Pits. Titanosaur spawns at the waterfall itself and patrols up and down the path.",
+      "where": "The Path of the Shaper, the paved road that cuts through the western part of the dungeon. Titanosaur patrols up and down it.",
       "summary": "A giant devilsaur that fears the party periodically; the danger is running into other packs while feared. Not required to finish the dungeon, so a fast group can just avoid his patrol route entirely.",
       "abilities": [
         {
@@ -162,10 +162,10 @@
       "kind": "boss",
       "name": "Snowtalon",
       "npc_id": 262297,
-      "floor": 0,
-      "x": 210,
-      "y": 420,
-      "where": "The cave behind the waterfall at the Path of the Shaper, south-west of Loris' Tar Pits.",
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "North of where you fight Titanosaur, in a cave behind the left of two waterfalls; multiple sources agree on this general direction, but none give a landmark or coordinate on this fan map precise enough to place a pixel, so this guide leaves it unpinned rather than guess. The two unlabeled ponds drawn in The Verdant Plains sit roughly in the right direction but aren't confirmed to be the waterfalls described.",
       "summary": "Pull Snowtalon out of the small panel cave before fighting; it's cramped and easy to get cornered in there.",
       "abilities": [
         {
@@ -352,6 +352,39 @@
     {
       "n": 7,
       "kind": "boss",
+      "name": "King Op",
+      "npc_id": 261993,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "A rare gorilla reported somewhere in the dungeon; no source used for this guide (Warcraft Tavern, Wowhead, warcraft.wiki.gg, GameSpot, Icy Veins) pins its exact spot, so this guide leaves it unpinned rather than guess.",
+      "summary": "An elite rare spawn gorilla, not a guaranteed stop on the circuit. Skip hunting for it on a fast run; it's a bonus kill if your group happens to cross it.",
+      "abilities": [],
+      "tank": "Treat as a normal elite pull if you find it; no unique mechanics are documented yet.",
+      "healer": "Standard group healing.",
+      "dps": "Not worth detouring for on a timed run.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Albinofur Grips",
+          "item_id": 280026,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": "Mail melee; same item Snowtalon drops, per community reports."
+        },
+        {
+          "name": "Crownroar Chestplate",
+          "item_id": 280027,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Plate healers; same item Snowtalon and Vitrix drop, per community reports."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 8,
+      "kind": "boss",
       "name": "Thunderhoof",
       "npc_id": 261812,
       "floor": 0,
@@ -390,7 +423,7 @@
       "optional": true
     },
     {
-      "n": 8,
+      "n": 9,
       "kind": "boss",
       "name": "Venomridge",
       "npc_id": 261813,
@@ -437,7 +470,7 @@
       "optional": true
     },
     {
-      "n": 9,
+      "n": 10,
       "kind": "boss",
       "name": "Bolt",
       "npc_id": 262081,
@@ -475,39 +508,6 @@
         }
       ],
       "optional": false
-    },
-    {
-      "n": 10,
-      "kind": "boss",
-      "name": "King Op",
-      "npc_id": 261993,
-      "floor": 0,
-      "x": 320,
-      "y": 285,
-      "where": "A rare gorilla reported somewhere in the tree cover near The Verdant Plains; its exact patrol spot isn't pinned down by any source used for this guide, and it may not be where this marker sits.",
-      "summary": "An elite rare spawn gorilla, not a guaranteed stop on the circuit. Skip hunting for it on a fast run; it's a bonus kill if your group happens to cross it.",
-      "abilities": [],
-      "tank": "Treat as a normal elite pull if you find it; no unique mechanics are documented yet.",
-      "healer": "Standard group healing.",
-      "dps": "Not worth detouring for on a timed run.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Albinofur Grips",
-          "item_id": 280026,
-          "quality": "rare",
-          "slot": "Mail hands",
-          "note": "Mail melee; same item Snowtalon drops, per community reports."
-        },
-        {
-          "name": "Crownroar Chestplate",
-          "item_id": 280027,
-          "quality": "rare",
-          "slot": "Plate chest",
-          "note": "Plate healers; same item Snowtalon and Vitrix drop, per community reports."
-        }
-      ],
-      "optional": true
     },
     {
       "n": 11,
@@ -582,9 +582,6 @@
         [180, 370],
         [175, 400],
         [185, 440],
-        [195, 400],
-        [210, 420],
-        [195, 400],
         [250, 392],
         [300, 392],
         [360, 390],
@@ -658,9 +655,9 @@
   "sources": [
     "https://www.warcrafttavern.com/forever/guides/shapers-terrace/",
     "https://wow-forever.gg/dungeons/the-shaper-s-terrace/",
-    "https://wofwforever.com/en/dungeons/the-shaper-s-terrace/",
     "https://foreverdb.net/guide/shapers-terrace",
     "https://mmonerds.com/guides/the-shapers-terrace-guide-wow-forever/",
+    "https://mobalytics.gg/wow-forever/dungeons/the-shapers-terrace-guide",
     "https://db.icy-veins.com/wow-forever/npcs/261811",
     "https://db.icy-veins.com/wow-forever/npcs/261993",
     "https://db.icy-veins.com/wow-forever/items/280012",
@@ -674,9 +671,9 @@
   "unverified": [
     "Stop positions and the route line are our reading of a fan-made map; the in-game layout may differ in places.",
     "Entrance coordinates (48.1, 6.1) and the general route come from player reports (Warcraft Tavern, ForeverDB, MMONerds), not Blizzard's own data; sources even disagree on whether the entrance sits east or west of Marshal's Refuge, so the entrance marker on this map is our best-guess placement at the hill above the Hidden Wash pond.",
-    "Boss locations are reconciled from two conflicting accounts: Warcraft Tavern describes separate west-mountain (Cinder) and north-west waterfall-cave (Snowtalon) stops, while MMONerds and ForeverDB place Titanosaur, Cinder, and Snowtalon together at one waterfall on 'the Path of the Shaper' (Titanosaur patrolling it, Cinder on the hill south of it, Snowtalon in the cave behind it) and Vitrix specifically in the Regrowth Vestibule. This guide follows the MMONerds/ForeverDB account since it matches named locations on the Santiago Reyes map directly; Tor'Rel and Izha'Rel's position near the Green Archival Panel is placed near Regrowth Vestibule to match.",
+    "Cinder, Titanosaur and Snowtalon's locations come from two conflicting accounts. Warcraft Tavern describes three separate stops: Cinder in the mountains to the west, Titanosaur patrolling 'the large paved road bisecting the dungeon,' and Snowtalon's cave behind the left of two waterfalls north of where Titanosaur is fought. MMONerds and ForeverDB instead describe all three sharing a single waterfall on 'the Path of the Shaper' (Titanosaur at the waterfall, Cinder on the hill south of it, Snowtalon in the cave behind it), with no compass direction given either way. This guide follows Warcraft Tavern for Cinder (matches Ruby Spring's mountain terrain on the Santiago Reyes map) and Titanosaur (matches the 'Path of the Shaper' road label); Vitrix's spot in the Regrowth Vestibule is unaffected by either account. Snowtalon's cave can't be pinned to a pixel on this map under either account: no waterfall or cave icon is drawn anywhere near Titanosaur, so its marker is left unpinned rather than guessed; the two unlabeled ponds drawn in The Verdant Plains sit roughly in the right direction (north-west of Titanosaur) but aren't confirmed to be the waterfalls described. Tor'Rel and Izha'Rel's position near the Green Archival Panel is placed near Regrowth Vestibule to match Warcraft Tavern's route.",
     "Vitrix's 'can one-shot the party, should be skipped' reputation comes from early WoW Forever reports; Blizzard's 9 November hotfix added loot to Vitrix, Snowtalon, and Cinder, and the 19 November hotfix lowered the damage of Vitrix's Poison Shock, so this may be easier than described by the time you run it.",
-    "King Op's exact spawn location isn't pinned down by any source used here; it's listed in the client's encounter data as a rare elite gorilla, but community guides disagree on whether it's a reliable stop at all.",
+    "King Op's exact spawn location isn't pinned down by any of the sources used for this guide (Warcraft Tavern, Wowhead, warcraft.wiki.gg, Icy Veins, GameSpot); it's listed in the client's encounter data as a rare elite gorilla, but community guides disagree on whether it's a reliable stop at all, so its position is left unpinned.",
     "Several loot items (Talon of Tor'Rel, Frostfang Mail Vest, Raptorscale Bulwark, Venomvessel Ring, Dinofrill Casque, Nanaya's Control Spire, Maker's Spark, and King Op's drops) are not yet in Forever's item database used to confirm quality and slot for the rest of this guide; their quality/slot values here are a community-reported best guess, flagged individually in their loot notes.",
     "Whether Cinder, Snowtalon, Bolt, and Vitrix share an overlapping loot table (several community sources list the same items dropping from more than one of them) isn't confirmed by the authoritative item database, which only lists one source per item; this guide notes the overlap where sources claim it.",
     "Sources differ on whether this is a '10-boss' or '11-boss' dungeon depending on whether Tor'Rel and Izha'Rel count as one encounter or two; this guide follows the common convention of listing them as a single stop since they're always fought together."

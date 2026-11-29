@@ -40,32 +40,27 @@
     {
       "map": "floor-1.jpg",
       "title": "Entrance Halls",
-      "note": "The prison block just inside the gate. Rethilgore is held in a cell on the left; a side room off the hall stables three tame Fel Steeds (skippable); Razorclaw the Butcher works in the slaughterhouse to the right."
+      "note": "The cells and the upper hall share this parchment crop. Rethilgore is held past the stable, in the far room on the right (its skull mark); a side room off the hall stables three tame Fel Steeds (skippable). The small room on the left is Commander Springvale's upper-hall chamber, reached much later in the run; none of our maps show the corridor that connects it back to the rest of this floor (see unverified)."
     },
     {
       "map": "floor-2.jpg",
-      "title": "Approach to Silverlaine",
-      "note": "A long sloped corridor leading down to Baron Silverlaine's chamber."
-    },
-    {
-      "map": "floor-3.jpg",
       "title": "Dining Hall",
-      "note": "Commander Springvale's walled-off dining hall."
+      "note": "The kitchen-and-dining-hall corridor past the Entrance Halls. Razorclaw the Butcher works the kitchen partway down; Baron Silverlaine (optional) haunts the dining hall at the bottom, marked by the map's skull."
     },
     {
       "map": "floor-6.jpg",
-      "title": "Kennels",
-      "note": "Two adjoining rooms: Odo the Blindwatcher roosts with his bats in the larger one, Fenrus the Devourer is chained in the smaller one. The rare Deathsworn Captain sometimes patrols the corridor between them."
+      "title": "The Observatory",
+      "note": "Two adjoining rooms past the Wall Walk: the smaller one is Fenrus the Devourer's room (with the Book of Ur on a shelf), the larger one is Wolf Master Nandos' worg den guarding the stairs up to Arugal's tower. Each has its own skull mark."
     },
     {
       "map": "floor-7.jpg",
-      "title": "Outer Walk",
-      "note": "A winding stone walkway around the back of the keep, ending in the small chamber where Wolf Master Nandos keeps his worgs."
+      "title": "The Wall Walk",
+      "note": "A winding stone walkway around the back of the keep, ending in the small chamber where Odo the Blindwatcher roosts with his bats, marked by the map's skull."
     },
     {
       "map": "floor-4.jpg",
       "title": "Arugal's Tower",
-      "note": "The circular upper chamber where Archmage Arugal teleports between platforms."
+      "note": "The circular upper chamber where Archmage Arugal teleports between platforms, marked by the map's skull."
     }
   ],
   "stops": [
@@ -75,9 +70,9 @@
       "name": "Rethilgore",
       "npc_id": 3914,
       "floor": 0,
-      "x": 278,
-      "y": 403,
-      "where": "A cell just inside the entrance hall.",
+      "x": 675,
+      "y": 485,
+      "where": "A chamber at the far side of the Entrance Halls, past the stable; sits on the Entrance Halls map's skull mark. The first boss, right past the entrance.",
       "summary": "The first boss and a plain fight. He has one ability worth knowing and dying frees the prisoner who opens the rest of the keep.",
       "abilities": [
         {
@@ -121,10 +116,10 @@
       "kind": "pull",
       "name": "Stable (Fel Steeds)",
       "npc_id": 3865,
-      "floor": 0,
-      "x": 130,
-      "y": 460,
-      "where": "A side room off the entrance hall, back toward the gate.",
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "A side room off the entrance hall, back toward the gate, per wowforever.be's route text ('Three elite horses stand in the stables') and Zygor's Shadowfang Keep guide; no skull or pinned map coordinate confirms the exact spot, so no dot is placed.",
       "summary": "Three tame Fel Steed / Shadow Charger mounts penned together. Pulling one pulls all three and they hit hard, but they're pure side content for a 10-slot bag. The fast route skips this room entirely.",
       "abilities": [
         {
@@ -154,10 +149,10 @@
       "kind": "boss",
       "name": "Razorclaw the Butcher",
       "npc_id": 3886,
-      "floor": 0,
-      "x": 668,
-      "y": 478,
-      "where": "The slaughterhouse on the far side of the entrance hall.",
+      "floor": 1,
+      "x": 484,
+      "y": 195,
+      "where": "The kitchen partway down the Dining Hall corridor, before Baron Silverlaine's room. wowforever.be's guide places his pin here (its 'Dining Hall' map, pin 2); no Blizzard skull mark confirms the exact spot, so treat the dot as approximate.",
       "summary": "A straightforward fight for most tanks. He drains mana from whoever is tanking him, which only really matters if that's a Paladin.",
       "abilities": [
         {
@@ -202,10 +197,10 @@
       "name": "Baron Silverlaine",
       "npc_id": 3887,
       "floor": 1,
-      "x": 290,
-      "y": 500,
-      "where": "Down the long sloped corridor past the entrance hall.",
-      "summary": "The keep's original owner, now undead. His curse cuts healing on its target by three quarters, so it needs to come off fast.",
+      "x": 300,
+      "y": 516,
+      "where": "The dining hall at the bottom of the long corridor on the Dining Hall map, on that map's skull mark.",
+      "summary": "The keep's original owner, now undead. His curse cuts healing on its target by three quarters, so it needs to come off fast. wowforever.be lists him as optional.",
       "abilities": [
         {
           "name": "Veil of Shadow",
@@ -241,17 +236,17 @@
           "note": "Melee DPS."
         }
       ],
-      "optional": false
+      "optional": true
     },
     {
       "n": 5,
       "kind": "boss",
       "name": "Commander Springvale",
       "npc_id": 4278,
-      "floor": 2,
-      "x": 550,
-      "y": 300,
-      "where": "A walled-off dining hall further into the keep.",
+      "floor": 0,
+      "x": 276,
+      "y": 403,
+      "where": "A room in the upper hall, past the dining hall. Its skull mark sits on the Entrance Halls map even though you reach the room later in the run, via a corridor none of our maps show (see unverified).",
       "summary": "Starts the fight with two adds, a Haunted Servitor and a Wailing Guardsman. Kill the Servitor first; let a pet or off-tank hold the Guardsman if you have one.",
       "abilities": [
         {
@@ -293,12 +288,52 @@
     {
       "n": 6,
       "kind": "boss",
+      "name": "Deathsworn Captain",
+      "npc_id": 3872,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "A rare patrol near Commander Springvale's upper-hall room; wowforever.be's route text places him in that same section ('The rare Deathsworn Captain does not always spawn'). No skull or pinned map coordinate exists for him, so no dot is placed.",
+      "summary": "A rare spawn that may not be up. If he is, he's an easy bonus kill as long as the tank keeps him away from the group.",
+      "abilities": [
+        {
+          "name": "Silencing shout",
+          "spell_id": null,
+          "what": "An area silence around him.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pull him at least 10 yards from the rest of the party so his silence doesn't catch your healer or casters.",
+      "healer": "Stay well outside silence range.",
+      "dps": "Nothing special, just stay spread out from his position.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Haunting Blade",
+          "item_id": 6641,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Phantom Armor",
+          "item_id": 6642,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Hunters/shaman."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
       "name": "Odo the Blindwatcher",
       "npc_id": 4279,
       "floor": 3,
-      "x": 690,
-      "y": 228,
-      "where": "The larger of the two kennel rooms, roosting with his bats.",
+      "x": 603,
+      "y": 555,
+      "where": "The small chamber at the end of the Wall Walk, on that map's skull mark.",
       "summary": "A blind beast that fights alongside several bats. Kill the bats first and keep them facing away from the group.",
       "abilities": [
         {
@@ -338,54 +373,14 @@
       "optional": false
     },
     {
-      "n": 7,
-      "kind": "boss",
-      "name": "Deathsworn Captain",
-      "npc_id": 3872,
-      "floor": 3,
-      "x": 600,
-      "y": 350,
-      "where": "The corridor between the two kennel rooms, in place of a trash pack.",
-      "summary": "A rare spawn that may not be up. If he is, he's an easy bonus kill as long as the tank keeps him away from the group.",
-      "abilities": [
-        {
-          "name": "Silencing shout",
-          "spell_id": null,
-          "what": "An area silence around him.",
-          "answer": "everyone"
-        }
-      ],
-      "tank": "Pull him at least 10 yards from the rest of the party so his silence doesn't catch your healer or casters.",
-      "healer": "Stay well outside silence range.",
-      "dps": "Nothing special, just stay spread out from his position.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Haunting Blade",
-          "item_id": 6641,
-          "quality": "rare",
-          "slot": "Two-hand sword",
-          "note": "Melee DPS."
-        },
-        {
-          "name": "Phantom Armor",
-          "item_id": 6642,
-          "quality": "rare",
-          "slot": "Mail chest",
-          "note": "Hunters/shaman."
-        }
-      ],
-      "optional": true
-    },
-    {
       "n": 8,
       "kind": "boss",
       "name": "Fenrus the Devourer",
       "npc_id": 4274,
-      "floor": 3,
-      "x": 575,
-      "y": 418,
-      "where": "The smaller kennel room, chained in place.",
+      "floor": 2,
+      "x": 565,
+      "y": 420,
+      "where": "The smaller of two adjoining rooms past the Wall Walk (the Observatory), on that room's skull mark.",
       "summary": "A big wolf with a draining bite. Simple fight for most tanks, but watch for trash that spawns right after he dies.",
       "abilities": [
         {
@@ -429,10 +424,10 @@
       "kind": "boss",
       "name": "Wolf Master Nandos",
       "npc_id": 3927,
-      "floor": 4,
-      "x": 605,
-      "y": 545,
-      "where": "A small chamber at the end of the outer walkway, kennel for his worgs.",
+      "floor": 2,
+      "x": 691,
+      "y": 224,
+      "where": "The larger of the two Observatory rooms, guarding the stairs up to Arugal's tower, on that room's skull mark.",
       "summary": "Four worg adds stand in his room; clear them before pulling him, and kill the extra worgs he summons mid-fight quickly.",
       "abilities": [
         {
@@ -476,10 +471,10 @@
       "kind": "boss",
       "name": "Archmage Arugal",
       "npc_id": 4275,
-      "floor": 5,
-      "x": 550,
+      "floor": 4,
+      "x": 548,
       "y": 360,
-      "where": "The circular upper chamber at the top of the tower.",
+      "where": "The circular upper chamber at the top of the tower, on that map's skull mark.",
       "summary": "The final boss. He teleports between platforms around the circular room while hammering the tank at range and stunning anyone near him in melee. His curse can turn a party member hostile to the group for a short time.",
       "abilities": [
         {
@@ -541,13 +536,6 @@
         [220, 500],
         [230, 480],
         [260, 440],
-        [278, 403]
-      ]
-    },
-    {
-      "floor": 0,
-      "points": [
-        [278, 403],
         [300, 385],
         [350, 360],
         [365, 370],
@@ -556,7 +544,15 @@
         [560, 400],
         [605, 375],
         [670, 395],
-        [667, 406]
+        [675, 420],
+        [675, 485]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [300, 375],
+        [276, 403]
       ]
     },
     {
@@ -564,39 +560,30 @@
       "points": [
         [610, 90],
         [550, 98],
+        [484, 195],
         [460, 200],
         [425, 335],
         [300, 410],
         [290, 460],
-        [290, 500]
+        [300, 516]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [560, 100],
-        [590, 150],
-        [570, 200],
-        [585, 255],
-        [550, 300]
+        [565, 460],
+        [565, 420]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [691, 270],
+        [691, 224]
       ]
     },
     {
       "floor": 3,
-      "points": [
-        [700, 100],
-        [690, 105],
-        [670, 160],
-        [690, 228],
-        [640, 285],
-        [610, 330],
-        [600, 350],
-        [590, 385],
-        [575, 418]
-      ]
-    },
-    {
-      "floor": 4,
       "points": [
         [470, 140],
         [462, 180],
@@ -610,16 +597,16 @@
         [715, 470],
         [690, 490],
         [630, 525],
-        [605, 545]
+        [603, 555]
       ]
     },
     {
-      "floor": 5,
+      "floor": 4,
       "points": [
         [630, 230],
         [612, 249],
         [570, 320],
-        [550, 360]
+        [548, 360]
       ]
     }
   ],
@@ -656,21 +643,31 @@
     "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-shadowfang-keep-quests.guide",
     "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/speedrun/22-24-hillsbrad.guide",
     "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/leveling/paladin-class-quests.guide",
+    "https://wowforever.be/guides/dungeons/shadowfang-keep/guide/ (route text, boss order, optional flags, Razorclaw/Deathsworn Captain room pins)",
+    "https://www.wofwforever.com/en/dungeons/shadowfang-keep/ (per-map pin groupings used to cross-check floor assignments)",
+    "https://wowcalc.net/en/classic/wiki/dungeons/shadowfang-keep (Razorclaw's kitchen, Springvale's upper-hall route)",
     "https://www.icy-veins.com/wow-classic/shadowfang-keep-dungeon-guide",
     "https://warcraft.wiki.gg/wiki/Shadowfang_Keep_(Classic)",
     "https://www.method.gg/wow-forever/dungeons/shadowfang-keep",
     "https://www.wow-pro.com/16-26-snowflakes-shadowfang-keep-guide/",
     "python3 /tmp/dg-tools/loot.py 209",
+    "/tmp/dg-evidence/shadowfang-keep.md and /tmp/cvenv/bin/python /tmp/dg-tools/skulls.py shadowfang-keep (Blizzard skull template-match detections per floor)",
+    "/tmp/cvenv/bin/python /tmp/dg-tools/wfpins.py shadowfang-keep (wowforever.be pin-to-skull cross-check)",
     "/Users/coffee/git/public/sidequest-guild/website/website/assets/dungeons/shadowfang-keep/floor-1.jpg through floor-7.jpg"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
-    "Of the eight bosses, the maps carry explicit skull markers for seven of them; Commander Springvale's room (on the Dining Hall map) has no skull in the source image, so his position is our best estimate of the room's center rather than a marked point.",
-    "Which of the two Kennels rooms belongs to Odo vs. Fenrus, and which Entrance Halls room belongs to Rethilgore vs. Razorclaw, is inferred from boss order and room size/theme (bats need an open room, a chained wolf needs a small one), not from an explicit in-game label.",
-    "Ability names for Rethilgore's Soul Drain, Razorclaw's mana drain, Odo/his bats' attacks, and Nandos's worg summons come from Classic-era community guides; exact Forever tuning and spell IDs were not independently confirmed, so most of those entries have a null spell_id.",
+    "Rethilgore and Commander Springvale both carry Blizzard skull marks on the Entrance Halls map (floor 0): Rethilgore at (675,485), Springvale at (276,403). A previous pass had swapped them (Rethilgore on Springvale's skull, Springvale moved to a separate floor entirely); both are now on their own skulls. wowcalc.net's walkthrough explains the apparent paradox: Springvale's room is reached much later, via the dining hall and a stairway up, not directly from the entrance, so her approach from Silverlaine's floor is drawn as a separate, unconnected stub rather than a guessed corridor across the Entrance Halls map.",
+    "Baron Silverlaine's and Odo the Blindwatcher's skulls are unchanged and already matched (Silverlaine (300,516) on the Dining Hall map; Odo (603,555) at the end of the Wall Walk) — a previous pass had moved Odo to the wrong floor (the Observatory) and swapped Fenrus/Nandos in with him there; Odo is now on his own skull on the Wall Walk map, and Fenrus/Nandos occupy the Observatory's two skulls instead.",
+    "Fenrus the Devourer (565,420, the smaller Observatory room) and Wolf Master Nandos (691,224, the larger room guarding the stairs to Arugal's tower) are each on their own skull mark; the assignment between the two skulls follows kill order (Fenrus before Nandos per Zygor and wowforever.be), room size (a worg den for Nandos' four adds vs. a small chained-wolf room for Fenrus), and the corridor layout (the larger room's north doorway leads toward Arugal's circular chamber, matching 'Nandos guards the door' to Arugal). The two rooms are drawn on the same floor map and clearly adjoin, but the partition between them is ambiguous enough on the parchment (an interior wall/railing with no clearly sourced doorway) that the route is drawn as two separate stubs, one into each room, rather than a guessed connecting line.",
+    "The Wall Walk (floor 4, Odo) and the Observatory (floor 3, Fenrus/Nandos) are both reached in sequence per wowforever.be's text, but no source or map shows exactly how the walkway ends and the Observatory begins; the route has no connecting line between these two floors.",
+    "wallcheck flags two line segments as crossing dark pixels: the approach into Rethilgore's room on floor 0 (673,412) and into Baron Silverlaine's room on floor 1 (291,467). Both checked by eye against the source map: each is the room's own doorway notch in the wall outline, not a wall or rock band, so the crossing is the entrance threshold, not a routing error.",
+    "Archmage Arugal's position (548,360, the circular teleport chamber) was already correct and matches its skull almost exactly (about 2px off); a wowforever.be pin had suggested he and Nandos share a map with Deathsworn Captain, but the skull match for Arugal's own floor is far tighter, so that floor is kept.",
+    "Razorclaw the Butcher has no Blizzard skull on any floor map. wowforever.be's guide places a numbered pin for him on the Dining Hall map (floor 1) at (484,195), in the kitchen partway down the corridor toward Silverlaine; that pin is used as an approximate (not skull-exact) position.",
+    "The Stable (Fel Steed) pull and the rare Deathsworn Captain have no skull and no source precise enough to pin an exact point, so both are listed with floor/x/y set to null. The Stable is only placed generally ('a side room off the entrance hall') by Zygor's guide and wowforever.be's prose ('three elite horses stand in the stables'). Deathsworn Captain is only placed by wowforever.be's prose grouping him with Commander Springvale's 'upper hall' section, not a specific point.",
+    "Boss order (Rethilgore, Razorclaw, Baron Silverlaine, Commander Springvale, Deathsworn Captain, Odo the Blindwatcher, Fenrus the Devourer, Wolf Master Nandos, Archmage Arugal) follows wowforever.be's own 'The route' walkthrough text floor-by-floor, corroborated by the Zygor kill-quest order. Baron Silverlaine's optional flag is newly sourced from the same page ('he is optional').",
+    "Ability names for Rethilgore's Soul Drain, Razorclaw's mana drain, Odo/his bats' attacks, and Nandos's worg summons come from Classic-era community guides; exact Forever tuning and spell IDs were not independently confirmed, so most of those entries have a null spell_id. (wowforever.be's own ability writeups differ in some details — e.g. Springvale's Hammer of Justice/Divine Shield, Odo's Howling Rage — but reconciling full ability tuning was out of scope for this position/route pass.)",
     "Recommended level range (18-24) is the Classic Era community consensus; Forever's own leveling guide files list the dungeon across a much wider 15-30 band, which likely reflects quest routing rather than a recommended power level.",
     "Could not confirm exact Forever quest names tied to the numeric quest/item IDs pulled from the local guide converter files (1013, 1014, 1098, 1654); they're listed by ID only with a plain description of what they're for.",
-    "Boss list and order (Rethilgore, Razorclaw, Silverlaine, Springvale, Odo, Deathsworn Captain, Fenrus, Nandos, Arugal) is confirmed by independent route-order walkthroughs (wow-pro.com, method.gg) that describe the same entrance-to-tower path, not just a cross-check of community loot lists.",
-    "Razorclaw the Butcher's blood trough (the tinted rectangle around his skull mark on the Entrance Halls map) is drawn with a closed rim on every visible side; the fast route line stops at the room floor just outside it rather than guessing where the rim is crossed, since no source describes that last few feet of approach."
+    "The game's map of the hall between the Dining Hall and the Wall Walk has no boss and no source places a stop or the walk on it, so that floor is left out and the route has a gap there."
   ]
 }

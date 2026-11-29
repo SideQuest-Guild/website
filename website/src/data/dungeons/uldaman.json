@@ -247,9 +247,9 @@
       "name": "Ironaya",
       "npc_id": 7228,
       "floor": 0,
-      "x": 338,
-      "y": 455,
-      "where": "Ironaya's chamber off the Map Chamber",
+      "x": 369,
+      "y": 492,
+      "where": "The Map Chamber itself - she's sealed behind a door in the chamber wall that opens when the keystone is used",
       "summary": "A giant that only appears if you use the Staff of Prehistoria at the keystone. Making the staff needs a Revelosh kill and a trip into Dig Two for Baelog's Chest, so the fast route skips her entirely - her loot is good but not worth the extra two stops unless someone in the group is already collecting pieces.",
       "abilities": [
         {
@@ -877,6 +877,7 @@
     "https://hearthproof.com/dungeons/uldaman/",
     "https://ptgmedia.pearsoncmg.com/imprint_downloads/brady/wow/uldaman/uldaman_lr.pdf",
     "https://www.wowhead.com/forever/dungeon-journal/uldaman",
+    "https://www.wowhead.com/npc=7228/ironaya",
     "https://www.wowhead.com/classic/zone=1337/uldaman",
     "polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-uldaman-quests.guide",
     "polestar-zygor-forever/guides/alliance/dungeon/uldaman-42-52.guide",
@@ -890,7 +891,7 @@
     "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
     "Level range is disputed between sources: community Forever guides list 35-47 (used here), while the Classic-era band is 42-52 and the in-game Group Finder is said to list it from 35. Forever may have changed the tuned range from Classic; we couldn't confirm which figure the live client shows.",
     "Archaedas's add-wave health breakpoints (roughly two-thirds and one-third) are confirmed by a Classic-era strategy guide, but its exact add names there (six Earthen Guardians at 66%, two Stone Keepers at 33%) may be a loose reuse of the pedestal room's name rather than a distinct Forever add; a logged Forever kill would settle the exact names.",
-    "The pedestal room's and Archaedas's three-player altar/pedestal click counts are repeated across several community guides but we couldn't trace them to an authored primary source; treat the exact headcount as likely, not certain.",
+    "The pedestal room's and Archaedas's altar/pedestal click count is disputed between sources: the Brady Games Classic-era strategy guide (uldaman_lr.pdf) says 'at least four party members must activate the altar', while hearthproof.com and other Forever-era community guides say three (used here). We couldn't confirm which figure the current Forever client requires - Cataclysm-onward changes to the encounter may have altered it from the Classic count.",
     "Full run time (1.5-2 hours) is an estimate for a complete clear including every optional boss; our 'about 1 hour' figure is our own estimate for the fast route above and hasn't been timed.",
     "Ancient Stone Keeper, Galgann Firehammer and Grimlok's exact spell IDs weren't available in the sources we checked, so ability spell_id fields are left null.",
     "The Obsidian Sentinel's drops are new in Forever (it had no loot table in Classic); their drop chances haven't been published yet, unlike the Classic-carryover bosses."

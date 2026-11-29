@@ -313,24 +313,30 @@
     {
       "n": 6,
       "kind": "pull",
-      "name": "Trogg packs",
-      "npc_id": null,
+      "name": "Dark Iron Agent packs",
+      "npc_id": 6212,
       "floor": 3,
       "x": 440,
       "y": 440,
       "where": "The tunnel climbing from the Engineering Labs landing up into Tinkers' Court.",
-      "summary": "Several trogg packs guard the last stretch before Thermaplugg's door. A fast group pulls them one at a time rather than chaining pulls together.",
+      "summary": "Dark Iron Agents, not troggs, hold this final stretch before Thermaplugg's door; they drop Dark Iron Land Mines that arm after a few seconds and explode on whoever's nearest. A fast group pulls the packs one at a time rather than chaining them together and kills or outruns each mine as it lands.",
       "abilities": [
         {
-          "name": "Trogg melee",
+          "name": "Melee (Dark Iron Agent)",
           "spell_id": null,
-          "what": "Basic elite melee hits, sometimes with a shaman-type trogg mixed in.",
+          "what": "Basic elite dagger hits, in packs of several agents at once.",
           "answer": "tank"
+        },
+        {
+          "name": "Dark Iron Land Mine",
+          "spell_id": 11802,
+          "what": "Drops a mine on the ground; the next hostile creature near it triggers an explosion for Physical damage to everyone nearby. Mines arm for about 30 sec before fizzling.",
+          "answer": "everyone"
         }
       ],
       "tank": "Pull packs individually in the tunnel so you don't bundle two groups into one pull.",
-      "healer": "Standard group healing through the packs.",
-      "dps": "Focus any casters in a pack first.",
+      "healer": "Standard group healing through the packs; watch for anyone caught by a mine blast.",
+      "dps": "Focus any casters in a pack first, and finish off or clear away from any mine dropped before it arms.",
       "kicks_cc": "",
       "loot": [],
       "optional": false
@@ -341,9 +347,9 @@
       "name": "Dark Iron Ambassador",
       "npc_id": 6228,
       "floor": 3,
-      "x": 465,
-      "y": 347,
-      "where": "A dead-end alcove just off the tunnel, right by the door into Tinkers' Court.",
+      "x": 270,
+      "y": 325,
+      "where": "Patrolling the final stretch of tunnel just south of Tinkers' Court, right by Thermaplugg's door.",
       "summary": "A rare spawn that is not always up. Skip him if he isn't there; if he is, he summons a Burning Servant add and throws fire.",
       "abilities": [
         {
@@ -619,15 +625,6 @@
         [300, 230],
         [311, 195]
       ]
-    },
-    {
-      "floor": 3,
-      "points": [
-        [455, 418],
-        [460, 380],
-        [463, 359],
-        [465, 347]
-      ]
     }
   ],
   "safer_route": {
@@ -706,7 +703,7 @@
       "Decide early whether you're triggering Emi Shortfuse's event for Grubbis; skipping it saves a detour into the flooded cave.",
       "Face Electrocutioner 6000 and Crowd Pummeler 9-60 away from the party, both have cone or close-range effects that hit anyone in front.",
       "On Thermaplugg, tank near the room's center so bombs take longer to reach the group, and re-taunt right after every Knock Away.",
-      "Pull trogg packs in the final tunnel one at a time; it's narrow enough to bundle two packs if you're not careful."
+      "Pull Dark Iron Agent packs in the final tunnel one at a time, and clear or dodge their land mines before they arm; it's narrow enough to bundle two packs if you're not careful."
     ],
     "healer": [
       "Switch off Frost spells on Viscous Fallout, it's immune and you're just wasting mana.",
@@ -724,7 +721,7 @@
       "Interrupt the Dark Iron Ambassador's Fireball if you're doing that optional fight.",
       "Megavolt and Chain Bolt on Electrocutioner 6000 cannot be interrupted, don't waste a kick on them.",
       "Crowd Pummel on Crowd Pummeler 9-60 is an AoE silence effect, not something you can prevent, just ride it out.",
-      "No hard crowd control is needed on the trogg packs or Launch Bay sentries, focus down casters first."
+      "No hard crowd control is needed on the Dark Iron Agent packs or Launch Bay sentries, focus down casters first."
     ]
   },
   "sources": [
@@ -740,8 +737,13 @@
     "https://warcraftmaps.com/dungeons/gnomeregan",
     "https://warcraft.wiki.gg/wiki/Gnomeregan_(instance)",
     "https://www.wowhead.com/mop-classic/npc=6228/dark-iron-ambassador",
-    "https://www.wowhead.com/classic/npc=6228/dark-iron-ambassador (comments: spawns/patrols the dead-end ledge by the door to the final boss)",
-    "https://www.wowhead.com/forever/guide/gnomeregan-dungeon-overview-location-rewards (patrols the north side of the tunnel leading to Mekgineer Thermaplugg)",
+    "https://warcraftmaps.com/dungeons/gnomeregan (Dark Iron Ambassador: 'in the tunnel just south of Tinkers' Court, on the final approach to Thermaplugg')",
+    "https://www.wowhead.com/classic/npc=6228/dark-iron-ambassador (comments: 'the first time i did the gnome, this guy was on the far right ledge going up (its a dead end) at the door for the final boss'; 'when u get off the ramp near Thermaplugs door u go up the one on the opposite side')",
+    "https://www.wowhead.com/classic/guide/gnomeregan-dungeon-strategy-wow-classic (Electrocutioner 6000 'suspended above the circular walkway at the center of the room'; Dark Iron Ambassador 'located near the end of the instance leading up to the Tinkers' Court')",
+    "https://warcraft.wiki.gg/wiki/Launch_Bay",
+    "https://warcraft.wiki.gg/wiki/Mechanized_Sentry",
+    "https://warcraft.wiki.gg/wiki/Dark_Iron_Agent ('found in the Gnomeregan instance, in the hallway up to The Final Chamber, Tinker's Court')",
+    "https://www.wowhead.com/tbc/quest=2929/the-grand-betrayal (comments: 'A major chokepoint for many Gnomeregan groups is the tunnel with all the Dark Iron Agents'; 'by his door walks an RARE ELITE monster named Dark Iron Ambassador...you have to go through a couple of mine setting dwarfs to get him')",
     "https://www.icy-veins.com/wow-classic/gnomeregan-dungeon-guide",
     "https://warcraft.wiki.gg/wiki/Hall_of_Gears",
     "python3 /tmp/dg-tools/loot.py 721 (Forever item DB per-NPC drops)",
@@ -750,12 +752,13 @@
   "unverified": [
     "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
     "Level range of 29-38 (minimum entry 19) is taken from a community Forever leveling guide; we could not cross-check it against a second independent Forever-specific source.",
-    "No confirmed Dungeon Journal spell IDs exist for this Classic-era instance in Forever's client, so every spell_id is null; ability text and numbers (Megavolt, Chain Bolt, Crowd Pummel, Knock Away, Walking Bombs) come from Classic-era sources and should be treated as Classic-confirmed, Forever-assumed.",
+    "No confirmed Dungeon Journal spell IDs exist for this Classic-era instance in Forever's client, so most spell_ids are null; ability text and numbers (Megavolt, Chain Bolt, Crowd Pummel, Knock Away, Walking Bombs) come from Classic-era sources and should be treated as Classic-confirmed, Forever-assumed. The Dark Iron Agent's Dark Iron Land Mine keeps its Classic spell_id (11802) since Warcraft Wiki cites it directly.",
     "Grubbis and Viscous Fallout have thin ability lists in every source available (described as plain tank-and-spank fights); we could not confirm whether Forever gave either boss any new scripted abilities.",
-    "The rare Dark Iron Ambassador's exact spawn point is now sourced to a dead-end alcove just off the final tunnel, right by the Tinkers' Court door (Wowhead's Forever overview guide and Classic NPC comments, corroborated by warcraftmaps.com); we placed him in that alcove on the Tinkers' Court floor map rather than the earlier guess of the Engineering Labs overlook tunnel.",
+    "The rare Dark Iron Ambassador is repositioned to the final tunnel stretch just south of Tinkers' Court, right by Thermaplugg's door (warcraftmaps.com: 'in the tunnel just south of Tinkers' Court, on the final approach to Thermaplugg'; Wowhead Classic NPC comments: 'on the far right ledge going up (its a dead end) at the door for the final boss', 'when u get off the ramp near Thermaplugs door u go up the one on the opposite side'), replacing an earlier placement roughly 200px back down the tunnel toward the Engineering Labs side that didn't match any of these sources. The drawn parchment map shows no distinct alcove there, only a plain corridor, so we placed him on the main tunnel line at that spot rather than inventing an unmapped side ledge; the exact raised ledge geometry mentioned in the comments isn't resolvable from this map style.",
     "A back door into the Engineering Labs reached from outside (unlocked by the Workshop Key) is mentioned in some community write-ups but couldn't be confirmed elsewhere; this guide only describes the main front entrance.",
     "Older claims of a Horde-only teleport quest chain (Rig Wars -> Chief Engineer Scooty -> Gnomer-gooooone!) directly to the entrance are Classic-era and not confirmed to still work in Forever.",
     "The 'A Fine Mess' escort quest (Kernobee) and the Matrix Punchograph 'Data Rescue' chain are summarized from Forever's own guide files, but a numeric ID for Data Rescue itself couldn't be confirmed.",
-    "The optional Grubbis event (Blastmaster Emi Shortfuse) and the Dark Iron Ambassador rare are both treated as skippable for a fast clear per community convention; we found no explicit Forever source stating a speedrun route."
+    "The optional Grubbis event (Blastmaster Emi Shortfuse) and the Dark Iron Ambassador rare are both treated as skippable for a fast clear per community convention; we found no explicit Forever source stating a speedrun route.",
+    "The Launch Bay ring pull's room and layout are confirmed (Wowhead's Classic strategy guide: Electrocutioner 'suspended above the circular walkway at the center of the room'; Warcraft Wiki's Launch Bay page: platform 'accessible via a ramp from the west side'), and Mechanized Sentry kill-location telemetry (third-party NPC trackers, not an authored guide) places that NPC in the Launch Bay as well as the Dormitory and Tinkers' Court; we found no source pinning sentry packs specifically to the ring's near side versus elsewhere in the room, so the exact (400,435) spot on the ring is our read of the drawn walkway rather than a directly cited pull location."
   ]
 }

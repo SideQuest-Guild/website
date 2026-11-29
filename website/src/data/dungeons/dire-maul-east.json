@@ -69,24 +69,6 @@
   "stops": [
     {
       "n": 1,
-      "kind": "pull",
-      "name": "Warpwood Quarter entrance trash",
-      "npc_id": null,
-      "floor": 0,
-      "x": 880,
-      "y": 255,
-      "where": "Right inside the main entrance hall.",
-      "summary": "Wildspawn satyrs and ogres patrol the big entry hall; clear a path before starting the Pusillin chase.",
-      "abilities": [],
-      "tank": "Pull single patrols into the corners of the hall so you don't chain-pull the whole room.",
-      "healer": "Nothing special here, just keep everyone topped before the chase starts.",
-      "dps": "Clear efficiently; you'll be running back and forth through this hall several times during the chase.",
-      "kicks_cc": "",
-      "loot": [],
-      "optional": false
-    },
-    {
-      "n": 2,
       "kind": "event",
       "name": "Pusillin chase",
       "npc_id": 14354,
@@ -94,7 +76,7 @@
       "x": 700,
       "y": 255,
       "where": "He starts just inside the entrance, flees through the hall twice more, then finally stands and fights on a small platform at the far east end of the Hidden Reach.",
-      "summary": "Talk to Pusillin 4 times as he runs (northwest hall, south near the entrance, northeast hall, then deep in the Hidden Reach); on the 4th he fights alongside 4 Wildspawn Imps.",
+      "summary": "Talk to Pusillin 4 times as he runs (northwest hall, south near the entrance, northeast hall, then deep in the Hidden Reach); linked Warpwood Tangler/Warpwood Treant packs stand along the chase route and will join in if left alive, so clear them as you go. On the 4th stop he fights alongside 4 Wildspawn Imps.",
       "abilities": [
         {
           "name": "Spirit of Runn Tum",
@@ -129,7 +111,7 @@
       "optional": false
     },
     {
-      "n": 3,
+      "n": 2,
       "kind": "boss",
       "name": "Lethtendris",
       "npc_id": 14327,
@@ -178,13 +160,13 @@
       "optional": false
     },
     {
-      "n": 4,
+      "n": 3,
       "kind": "boss",
       "name": "Zevrim Thornhoof",
       "npc_id": 11490,
       "floor": 1,
-      "x": 533,
-      "y": 474,
+      "x": 576,
+      "y": 493,
       "where": "A satyr's ritual altar in a small room south of the Conservatory, reached via a branch off the main corridor; he holds Old Ironbark captive nearby. Required: Old Ironbark will not break down the sealed door blocking the way to Alzzin's Shrine until Zevrim is dead.",
       "summary": "Periodically teleports a random party member to his altar for a heavy channel, and throws out an AoE Shadow DoT. Killing him is mandatory progression, not just a loot stop \u2014 it's the only way to free Old Ironbark, who then smashes the door to Alzzin.",
       "abilities": [
@@ -238,13 +220,13 @@
       "optional": false
     },
     {
-      "n": 5,
+      "n": 4,
       "kind": "boss",
       "name": "Hydrospawn",
       "npc_id": 13280,
       "floor": 1,
-      "x": 581,
-      "y": 498,
+      "x": 536,
+      "y": 475,
       "where": "In a side pocket off Zevrim's room, in the same small complex south of the Conservatory. Unlike Zevrim, his pool doesn't block the door to Alzzin, so a fast run can skip him.",
       "summary": "A water elemental that can summon Hydroling adds. Either burn the boss down while ignoring the adds, or AoE the adds first and then finish the boss.",
       "abilities": [
@@ -295,15 +277,15 @@
       "optional": true
     },
     {
-      "n": 6,
+      "n": 5,
       "kind": "event",
       "name": "Free Old Ironbark",
       "npc_id": 11491,
-      "floor": 1,
-      "x": 425,
-      "y": 255,
-      "where": "Captive near Zevrim's altar.",
-      "summary": "Once Zevrim is dead, talk to Old Ironbark to free him. He becomes Ironbark the Redeemed and smashes down the sealed door blocking the path onward, then heads into the Conservatory toward Alzzin. Required progression step, not optional.",
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Captive in the Conservatory, cursed by Zevrim Thornhoof (per Warcraft Wiki's Old Ironbark and Conservatory pages); killing Zevrim breaks the curse and he becomes Ironbark the Redeemed on the spot, ready to smash the barred door. No source gives his exact in-room spot or a screenshot to pin it, so no position is plotted.",
+      "summary": "Once Zevrim is dead, talk to Old Ironbark to free him. He becomes Ironbark the Redeemed, offers to smash the barred door blocking the way to Alzzin's Shrine, and does so on command (\"Ironbark bashes the door in... the way is clear\" \u2014 Warcraft Wiki), then returns to the Emerald Dream. Required progression step, not optional.",
       "abilities": [],
       "tank": "",
       "healer": "",
@@ -313,7 +295,7 @@
       "optional": false
     },
     {
-      "n": 7,
+      "n": 6,
       "kind": "pull",
       "name": "Warpwood Crushers on the ramp to the Shrine",
       "npc_id": 13021,
@@ -331,7 +313,7 @@
       "optional": false
     },
     {
-      "n": 8,
+      "n": 7,
       "kind": "boss",
       "name": "Alzzin the Wildshaper",
       "npc_id": 11492,
@@ -413,7 +395,7 @@
       "optional": false
     },
     {
-      "n": 9,
+      "n": 8,
       "kind": "boss",
       "name": "Isalien",
       "npc_id": 16097,
@@ -473,8 +455,10 @@
       "floor": 0,
       "points": [
         [955, 338],
+        [938, 318],
+        [933, 305],
         [935, 300],
-        [895, 258],
+        [895, 252],
         [760, 252],
         [610, 252],
         [565, 228],
@@ -506,6 +490,7 @@
       "floor": 1,
       "points": [
         [282, 372],
+        [282, 323],
         [293, 312],
         [327, 300],
         [388, 239],
@@ -516,19 +501,34 @@
         [406, 216],
         [407, 323],
         [464, 380],
+        [500, 378],
+        [525, 382],
         [540, 395],
         [568, 425],
-        [530, 468],
-        [522, 474]
+        [568, 440],
+        [576, 460],
+        [576, 493]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [530, 468],
+        [576, 493],
+        [576, 460],
+        [568, 440],
+        [540, 440],
+        [536, 475]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
         [568, 425],
+        [560, 414],
+        [500, 380],
         [470, 398],
         [425, 330],
+        [421, 308],
         [425, 270],
         [425, 240],
         [440, 200],
@@ -591,15 +591,16 @@
     "https://games.gg/world-of-warcraft/guides/wow-forever-dire-maul-east-guide/",
     "https://www.warcrafttavern.com/forever/guides/dire-maul-east/",
     "https://warcraft.wiki.gg/wiki/Conservatory",
-    "https://warcraft.wiki.gg/wiki/Zevrim_Thornhoof"
+    "https://warcraft.wiki.gg/wiki/Zevrim_Thornhoof",
+    "https://www.wow-pro.com/55-60-dusis-guide-to-dire-maul-east/",
+    "https://www.wowhead.com/forever/guide/dire-maul-warpwood-quarter-east-dungeon-overview-location-rewards"
   ],
   "unverified": [
     "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
     "Spell tooltip values (damage/duration numbers) are pulled from Classic WoW spell data; the Forever dungeon journal reuses the same spell IDs and only flagged two minor wording/number tweaks (Void Bolt, Hydrojet), so core mechanics should carry over, but exact Forever numbers were not independently confirmed.",
     "Equipment loot for Zevrim Thornhoof, Hydrospawn and Alzzin the Wildshaper (Helm of Awareness, Clever Hat, Gloves of Shadowy Mist, Satyr's Bow, Tempest Talisman, Gloves of Restoration, Whipvine Cord) is sourced from Classic WoW loot tables; the Forever dungeon journal currently shows empty loot arrays for these three bosses, so Forever-specific drop availability/rates are unconfirmed.",
-    "Hydrospawn's exact pool position is inferred from text descriptions placing it next to Zevrim's altar in the Conservatory (confirmed by wowforever.be's numbered route map); no skull icon is visible at that spot on this cropped map image, unlike the other bosses, so the precise pixel position within that room is approximate.",
     "Pusillin's final chase location (the 'small upper platform') is placed near the spiral stairs at the east edge of the Hidden Reach on this map crop; the true platform may be slightly further east, off this cropped image.",
     "Isalien is plotted at the same coordinates as Alzzin since both occupy the Shrine of Eldretharr chamber; her precise stance within that room is approximate.",
-    "Old Ironbark's cage is placed in the corridor junction between the Conservatory and the Shrine ramp (near where he later smashes the door); no source gives an exact in-room screenshot of his cage, only that he is captive in the Conservatory near Zevrim's altar, so this precise spot is our best reading of the map rather than a confirmed screenshot match."
+    "Old Ironbark's cage has no plotted position: sources (Warcraft Wiki's Old Ironbark and Conservatory pages) only place him captive in the Conservatory near Zevrim, with no screenshot or map pin for the exact spot, so floor/x/y are null and he's listed without a pin."
   ]
 }

@@ -8,7 +8,7 @@
   "levels": "48-53",
   "players": 5,
   "duration": "about 30 minutes",
-  "summary": "Alcaz Prison is a Forever-only dungeon on Alcaz Island off the northeast coast of Dustwallow Marsh, a famous remote prison rumored to have once held King Varian Wrynn. It plays like a bigger Stockade across two levels: an upper cell block full of Strashaz naga and Defias guards, the only level a surviving fan map covers, and a lower Maximum Security level that Overseer Wrex's keyring unlocks, for which no map could be found. Groups run it for leveling gear in the high 40s to low 50s and a string of faction quests tied to the mystery of the empty royal cell.",
+  "summary": "Alcaz Prison is a Forever-only dungeon on Alcaz Island off the northeast coast of Dustwallow Marsh, a famous remote prison rumored to have once held King Varian Wrynn. It plays like a bigger Stockade across two levels: an upper cell block full of Strashaz naga and Defias guards, and a lower Maximum Security level that Overseer Wrex's keyring unlocks; Santiago Reyes drew a map for each level. Groups run it for leveling gear in the high 40s to low 50s and a string of faction quests tied to the mystery of the empty royal cell.",
   "entrance": "Alcaz Island sits off the northeast coast of Dustwallow Marsh; both factions swim or sail out to it (Alliance can come from Theramore Isle, Horde from Brackenwall Village). Land at the dock and follow the path up the hill to the keep on the north side of the island. The dungeon portal is in the building's basement, around 75, 15 on the Dustwallow Marsh map; go downstairs once inside.",
   "keys_and_quests": [
     {
@@ -40,10 +40,19 @@
     {
       "map": "floor-1.jpg",
       "title": "Alcaz Prison",
-      "note": "The entrance stairwell sits center-top on Santiago Reyes's 'Alcaz Prison' map, which covers the Upper Prison only; no map of the separate Maximum Security level below could be found anywhere. Straight down the long south corridor is Tidemistress Ca'zass's hall. Loop east through the Main Unit cell block to the circular room three cells branch off of (labelled Matarius Cell on the map) for Overseer Wrex's patrol; his keyring unlocks a door at his own south cell, where this map's corridors end, leading on to Katerina the Cleaner and Zarla Ober/Blazeroar, whose real rooms aren't pictured on any map we could find. West through a locked side door, past the fountain pool, is our best reading for The Questioner, though sources disagree on his exact room.",
+      "note": "The entrance stairwell sits center-top on Santiago Reyes's 'Alcaz Prison' map ('Pabellon Principal'), covering the Upper Prison. Straight down the long south corridor is Tidemistress Ca'zass's hall. Loop east through the Main Unit cell block to the circular room three cells branch off of (labelled Matarius Cell on the map) for Overseer Wrex's patrol. West from the entrance, a loop corridor runs past a fountain and a pool to a barred stairwell shaft down; Overseer Wrex's keyring unlocks it, leading to the 'Pabellon de Maxima Seguridad' map below (floor 2) where Katerina the Cleaner and Zarla Ober/Blazeroar are fought. The Questioner is somewhere along this same west loop, but sources disagree on his exact room and the map draws no distinct door for him, so his stop is left unpositioned.",
       "credit": {
         "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
         "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
+      }
+    },
+    {
+      "map": "floor-2.jpg",
+      "title": "Maximum Security Unit",
+      "note": "Santiago Reyes's second Alcaz Prison sheet ('Pabellon de Maxima Seguridad'), reached by the barred stairwell marked on the Upper Prison map; the connecting stairwell itself isn't drawn on either sheet (Reyes's own map page links the two with a clickable hotspot rather than a drawn passage), so no route line crosses between floor 0 and floor 1. From the west room, the corridor runs east past a four-way junction, then south into a round cell (Katerina the Cleaner, with Commander Folkar behind her) and on through a short connecting hall, where a mob pack waits, to the larger chamber beyond (Zarla Ober/Blazeroar).",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://sreyesmaps.com/mapas/la-prision-de-alcaz"
       }
     }
   ],
@@ -228,10 +237,10 @@
       "name": "Locked door to the Maximum Security level",
       "npc_id": null,
       "floor": 0,
-      "x": 650,
-      "y": 300,
-      "where": "The south cell of Overseer Wrex's circular room; this map's corridors end here, with no drawn passage onward.",
-      "summary": "Overseer Wrex's keyring unlocks the way through to Katerina the Cleaner and Zarla Ober/Blazeroar on the Maximum Security level below, off the edge of this map. No surviving map of that level could be found anywhere for this guide, so Katerina, the pack before Zarla Ober, and Zarla Ober herself are left unpositioned below (floor/x/y null) rather than guessed at; see Unverified.",
+      "x": 247,
+      "y": 337,
+      "where": "West of the entrance, along the loop corridor past the fountain and the pool, at a barred stairwell shaft. Warcraft Tavern: 'you'll come to a spot with barred doors ahead and to the right, and a passage going down to your left ... Go to the corridor taking you lower, open the barred door there.' Santiago Reyes's own map page places its link through to the 'Pabellon de Maxima Seguridad' sheet at this same spot on the Upper Prison image (hotspot centered near 24.5%/51.5%, ~(247,337) in our pixel space).",
+      "summary": "Overseer Wrex's keyring unlocks this stairwell down to the Maximum Security Unit (Katerina the Cleaner, the pack before Zarla Ober, and Zarla Ober/Blazeroar herself). The stairwell isn't drawn connecting to the lower map, so no route line crosses between the two floors; see Unverified.",
       "abilities": [],
       "tank": "",
       "healer": "",
@@ -245,10 +254,10 @@
       "kind": "boss",
       "name": "Katerina the Cleaner",
       "npc_id": 257016,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "On the Maximum Security level, past the locked door Overseer Wrex's keyring opens; no map of that level could be found anywhere for this guide, so no position is given. See Unverified.",
+      "floor": 1,
+      "x": 397,
+      "y": 480,
+      "where": "In the round cell at the end of the main corridor on the Maximum Security Unit map (floor 2), with Commander Folkar chained behind her. Warcraft Tavern: 'After the door, turn right and head into a larger open room. Katerina the Cleaner will be the next boss there ... Behind Katerina, you'll see Commander Folkar.'",
       "summary": "A rogue backed by two Alcaz Chaplains. Her Grievous Garrote keeps ticking damage until the target is healed back above 90% health, so go into the pull topped off. Horde can speak to Commander Folkar afterward for The Honor of the Kor'kron.",
       "abilities": [
         {
@@ -304,10 +313,10 @@
       "kind": "pull",
       "name": "Pack before Zarla Ober's chamber",
       "npc_id": null,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "Between Katerina's room and Zarla Ober's chamber, also on the unmapped Maximum Security level; no position is given. See Unverified.",
+      "floor": 1,
+      "x": 520,
+      "y": 480,
+      "where": "In the short hall between Katerina's cell and Zarla Ober's chamber on the Maximum Security Unit map (floor 2). Warcraft Tavern: 'Continue moving after Katerina and Folkar's room into the largest chamber of the dungeon where you'll find a pack of mobs and Zarla Ober. You can deal with the mobs before engaging the boss.'",
       "summary": "A pack of five guards and nagas waits in front of Zarla Ober's chamber door. Pull it around the doorway rather than fighting in the open so nothing extra joins the boss fight.",
       "abilities": [
         {
@@ -329,10 +338,10 @@
       "kind": "boss",
       "name": "Zarla Ober / Blazeroar",
       "npc_id": 255702,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "The last room on the Maximum Security level, past Katerina's room; no map of that level could be found anywhere for this guide, so no position is given. See Unverified.",
+      "floor": 1,
+      "x": 657,
+      "y": 480,
+      "where": "The largest chamber on the Maximum Security Unit map (floor 2), reached past Katerina's cell and the mob pack. Warcraft Tavern calls it 'the largest chamber of the dungeon'; the Horde RXP route: 'continue left toward Commander Folkar ... head left again until you see Zarla Ober.'",
       "summary": "The dungeon's final boss. Zarla Ober opens as a spellcaster (Fireball, Flamestrike) and transforms into the dragon Blazeroar at roughly 30% health, healing back to full. Both forms are immune to fire damage, so fire mages and destruction warlocks need another damage source for this fight. Alliance loot Zarla's Journal here for The Dragon's Journal; Horde complete The Honor of the Kor'kron nearby. Mason Connery only offers The Man in the Iron Chains after this kill, and only if The Questioner is still alive.",
       "abilities": [
         {
@@ -406,10 +415,10 @@
       "kind": "boss",
       "name": "The Questioner",
       "npc_id": 256236,
-      "floor": 0,
-      "x": 165,
-      "y": 225,
-      "where": "West from the entrance, through a locked side door, in the small room beside the fountain pool; sources disagree on his exact room, so this is our best reading, not a confirmed spot.",
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Somewhere along the west loop corridor past the fountain and the pool, behind a locked door; sources disagree on his exact room ('groups have met him in different places' per one guide) and Santiago Reyes's map draws no distinct door for him along that loop, so no position is given. See Unverified.",
       "summary": "An optional boss, often fought last or skipped entirely. If your group wants Mason Connery's secret quest, The Man in the Iron Chains, leave The Questioner alive through the rest of the run: Mason only offers it after Zarla Ober/Blazeroar is dead, and only while The Questioner is still up. Killing him then drops the Ornate Shackle Key needed to finish it.",
       "abilities": [
         {
@@ -478,8 +487,7 @@
         [504, 228],
         [560, 224],
         [600, 222],
-        [650, 220],
-        [650, 300]
+        [650, 220]
       ]
     },
     {
@@ -488,9 +496,19 @@
         [355, 220],
         [320, 220],
         [260, 215],
-        [220, 215],
-        [197, 203],
-        [165, 222]
+        [247, 250],
+        [247, 300],
+        [247, 337]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [397, 480],
+        [460, 480],
+        [520, 480],
+        [580, 480],
+        [657, 480]
       ]
     }
   ],
@@ -534,16 +552,18 @@
     "https://www.wow-pro.com/alcaz-prison-guide-wow-forever/",
     "https://wowcalc.net/en/forever/guides/dungeons/alcaz-prison",
     "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever (Santiago Reyes, Atlas de Azeroth: Forever map)",
+    "https://sreyesmaps.com/mapas/la-prision-de-alcaz (Santiago Reyes, Pabellon Principal + Pabellon de Maxima Seguridad direct map pages)",
     "python3 /tmp/dg-tools/loot.py 16620 (Forever item database, confirmed boss NPC ids, item ids, quality, slot)",
     "https://www.wowhead.com/forever/guide/alcaz-prison-dungeon-overview-location-rewards"
   ],
   "unverified": [
-    "This guide's only map is Santiago Reyes's 'Alcaz Prison' sheet; wowforever.gg's per-boss map links confirm it covers Tidemistress Ca'zass, Overseer Wrex and The Questioner only. The separate 'Maximum Security' sheet with Katerina the Cleaner and Zarla Ober/Blazeroar could not be found anywhere online, so both of their stops and the pack before Zarla are placed at the locked door Overseer Wrex's keyring opens, not drawn to real rooms, and no route line is drawn past that door.",
+    "Santiago Reyes draws two Alcaz Prison sheets: 'Pabellon Principal' (floor 0 here, used for Ca'zass, Wrex, and the locked stairwell) and 'Pabellon de Maxima Seguridad' (floor 1 here, used for Katerina, the pack before Zarla, and Zarla Ober/Blazeroar), both at sreyesmaps.com/mapas/la-prision-de-alcaz, which links the two sheets with a clickable hotspot rather than a drawn passage. Because the connecting stairwell isn't drawn on either sheet, there's a gap between the floor 0 and floor 1 route_paths rather than one continuous line.",
     "Which of the map's two circular rooms with branching cells is Overseer Wrex's patrol isn't named by any source. Placed at the room labelled 'Matarius Cell' because it is the only circular hub with three directly branching cells apart from Ca'zass's own hall, which several sources separately confirm is reached 'straight ahead' from the entrance rather than by a detour.",
-    "The Questioner's exact room is reported inconsistently across sources ('groups have met him in different places' per one source); placed in the small room beside the fountain pool west of the entrance as our best reading, not a confirmed spot.",
+    "The Questioner's exact room is reported inconsistently across sources ('groups have met him in different places' per one source), and Santiago Reyes's Upper Prison map draws no distinct door along the west loop corridor for him, so his stop is left unpositioned (floor/x/y null) rather than guessed at. The previous (165,225) placement sat inside the fountain pool's water, which isn't a room at all.",
     "Boss order and mechanics are corroborated by several independent community guides (Warcraft Tavern, Method, the WoW Forever Wiki on Fextralife, Clan Camp Gaming, wowforever.gg, ForG, wow-pro.com), but none link to an official Blizzard/Forever dungeon journal entry, and all were published within weeks of the dungeon's November 2026 launch.",
     "Specific ability names match multiple sources, but spell IDs are not confirmed against Forever's spell database, so all spell_id fields are null.",
     "Leaving The Questioner for a return trip at the end is explicitly described by multiple sources (wow-pro.com, ForG), but no source frames the Main Unit/Wrex cell clear as a named 'speed clear'; the full-clear timing here is this guide's reading of their shared advice, not a route anyone explicitly labeled that way.",
-    "Whether Overseer's Keyring persists for a character across repeated dungeon resets, or must be re-looted every lockout, was not confirmed by any source."
+    "Whether Overseer's Keyring persists for a character across repeated dungeon resets, or must be re-looted every lockout, was not confirmed by any source.",
+    "A second, unlabeled moon-marked circular room sits south of Overseer Wrex's 'Matarius Cell' room on the Upper Prison map, reached by continuing past his three cells; no source describes a boss or event there, and it isn't on the route to Katerina (that route starts from the opposite, west side of the entrance per Warcraft Tavern and the Horde RXP route), so it isn't used for any stop."
   ]
 }

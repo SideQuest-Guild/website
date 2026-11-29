@@ -39,18 +39,18 @@
   "floors": [
     {
       "map": "floor-2.jpg",
-      "title": "Court of the Highborne",
-      "note": "Entrance hall and the ground floor of the Court of the Highborne structure, with the garden pool to the east. First pylon and Tendris Warpwood's room."
+      "title": "Gardens and the Court",
+      "note": "The Capital Gardens' lawn with the first pylon, and the Court of the Highborne: the upper balcony with the second and third pylons and Illyanna, and Tendris's sunken courtyard in the middle. Levels overlap here, so the line doubles back where it climbs the ramp and drops into the courtyard."
     },
     {
       "map": "floor-3.jpg",
-      "title": "Upper gallery",
-      "note": "Zoomed detail of the Court of the Highborne's upper balcony, reached by the ramp. Second and third pylons, Magister Kalendris, and the Tsu'zee rare spawn."
+      "title": "Court halls",
+      "note": "The Court of the Highborne's halls on the gardens' level, off the north doorway of Tendris's courtyard: Magister Kalendris and, when she spawns, Tsu'zee. Neither is needed for Immol'thar."
     },
     {
       "map": "floor-4.jpg",
       "title": "Prison and Athenaeum",
-      "note": "The ringed demon-prison chamber with the last two pylons and Immol'thar, connected by a side tunnel to the Athenaeum library where Prince Tortheldrin waits."
+      "note": "The hallway from Tendris's courtyard, the ringed Prison of Immol'thar with the fourth and fifth pylons either side of the doorway, and the passage up to the Athenaeum, where Prince Tortheldrin waits."
     }
   ],
   "stops": [
@@ -60,10 +60,10 @@
       "name": "First Pylon",
       "npc_id": 11480,
       "floor": 0,
-      "x": 168,
-      "y": 300,
-      "where": "In the court's west walk, past the entrance garden.",
-      "summary": "A glowing arcane crystal ringed by Arcane Aberrations and Mana Remnants. All five pylons must be cleared before Immol'thar can be fought.",
+      "x": 713,
+      "y": 349,
+      "where": "In the middle of the Capital Gardens' lawn, straight ahead of the entrance.",
+      "summary": "A glowing arcane crystal ringed by eight Arcane Aberrations and Mana Remnants. All five pylons must lose their guardians before Immol'thar can be fought. Ironbark Protectors patrol the paving around the lawn, alone or in pairs; they're linked to Tendris Warpwood and join him if they're still alive, so kill them here first.",
       "abilities": [
         {
           "name": "Arcane Aberration melee",
@@ -78,22 +78,156 @@
           "answer": "kick"
         }
       ],
-      "tank": "Pick up the Aberrations first, keep Remnants off healers.",
-      "healer": "Standard group healing, nothing special.",
-      "dps": "Kill the casters (Mana Remnants) before the melee adds.",
-      "kicks_cc": "Interrupt Mana Remnant casts where possible.",
+      "tank": "Pull the Ironbark Protectors off the paving one patrol at a time, then pull the guardians in pairs.",
+      "healer": "Standard group healing. Arcane Aberrations drain nearby mana when they die, so stand back from the kill.",
+      "dps": "Kill the patrolling Ironbark Protectors before the pylon. On the guardians, focus the Mana Remnants first.",
+      "kicks_cc": "Interrupt Mana Remnant casts where possible. Both guardian types are elementals, so a warlock can banish one of a pair.",
       "loot": [],
       "optional": false
     },
     {
       "n": 2,
+      "kind": "pull",
+      "name": "Second Pylon",
+      "npc_id": 11480,
+      "floor": 0,
+      "x": 434,
+      "y": 162,
+      "where": "On the upper balcony at the north end of the Court of the Highborne. Go west through the north underpass of the bridge on the far side of the gardens, into the room on your right, up its ramp, and turn back east.",
+      "summary": "The north balcony pylon, guarded like the first. The room with the ramp is full of ghosts with a wide aggro radius, and visible and invisible Highborne spirits walk the balcony: clear the ghosts by the ramp before you climb. The Shen'dralar Ancient on this balcony gives The Madness Within.",
+      "abilities": [
+        {
+          "name": "Arcane Aberration melee",
+          "spell_id": null,
+          "what": "Basic elite melee hits.",
+          "answer": "tank"
+        },
+        {
+          "name": "Mana Remnant burst",
+          "spell_id": null,
+          "what": "Casters that burst arcane damage on a target.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Clear the ghosts by the ramp first; an Eldreth Spirit can be invisible, so watch for adds on every pull.",
+      "healer": "Standard group healing. Arcane Aberrations drain nearby mana when they die, so stand back from the kill.",
+      "dps": "Focus the Mana Remnants first. Kill the ghosts by the ramp before going up.",
+      "kicks_cc": "Interrupt Mana Remnant casts where possible. Both guardian types are elementals, so a warlock can banish one of a pair.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "pull",
+      "name": "Third Pylon",
+      "npc_id": 11480,
+      "floor": 0,
+      "x": 431,
+      "y": 553,
+      "where": "On the upper balcony at the south end of the court, across the bridge from the second pylon.",
+      "summary": "The south balcony pylon. Illyanna Ravenoak and her bear Ferra patrol this end of the balcony, so watch for them while you pull the guardians.",
+      "abilities": [
+        {
+          "name": "Arcane Aberration melee",
+          "spell_id": null,
+          "what": "Basic elite melee hits.",
+          "answer": "tank"
+        },
+        {
+          "name": "Mana Remnant burst",
+          "spell_id": null,
+          "what": "Casters that burst arcane damage on a target.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pull the guardians back toward the bridge so Illyanna's patrol doesn't walk into the fight.",
+      "healer": "Standard group healing. Arcane Aberrations drain nearby mana when they die, so stand back from the kill.",
+      "dps": "Focus the Mana Remnants first.",
+      "kicks_cc": "Interrupt Mana Remnant casts where possible. Both guardian types are elementals, so a warlock can banish one of a pair.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Illyanna Ravenoak",
+      "npc_id": 11488,
+      "floor": 0,
+      "x": 208,
+      "y": 522,
+      "where": "The southwest corner of the upper balcony, past the third pylon, with her bear Ferra (npc 14308).",
+      "summary": "An undead hunter fighting alongside her bear. Her ranged kit is heavily healing-intensive at range; fighting her in melee range avoids most of it. Optional on a speed run — skip her entirely if you don't want the loot.",
+      "abilities": [
+        {
+          "name": "Aimed Shot",
+          "spell_id": null,
+          "what": "Heavy ranged shot.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Concussive Shot",
+          "spell_id": null,
+          "what": "Slows a target's movement.",
+          "answer": "dps"
+        },
+        {
+          "name": "Immolation Trap",
+          "spell_id": null,
+          "what": "Fire patch on the ground, avoid standing in it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Volley",
+          "spell_id": null,
+          "what": "Ranged AoE hitting the whole party.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pull Ferra onto Illyanna so both are tanked together.",
+      "healer": "This fight is healing intensive if the group stands at range; stacking in melee cuts most of the damage down.",
+      "dps": "Stand in melee range to avoid her ranged kit. Kill Illyanna first, then Ferra.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Gauntlets of Accuracy",
+          "item_id": 18349,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": "Hunters."
+        },
+        {
+          "name": "Well Balanced Axe",
+          "item_id": 18347,
+          "quality": "rare",
+          "slot": "One-hand axe",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Force Imbued Gauntlets",
+          "item_id": 18383,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": "Protection warriors/paladins, +Defense."
+        },
+        {
+          "name": "Padre's Trousers",
+          "item_id": 18386,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Healers (priest)."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
       "kind": "boss",
       "name": "Tendris Warpwood",
       "npc_id": 11489,
       "floor": 0,
-      "x": 333,
-      "y": 352,
-      "where": "The main room of the Court of the Highborne, ground floor.",
+      "x": 332,
+      "y": 355,
+      "where": "The sunken courtyard in the middle of the Court of the Highborne. From the bridge, drop down onto the ramp that leads into his courtyard.",
       "summary": "A corrupted ancient treant that tramples anyone in melee range and roots ranged attackers. Clear every wandering Ancient in the courtyard first or they add on his pull.",
       "abilities": [
         {
@@ -158,38 +292,7 @@
       "optional": false
     },
     {
-      "n": 3,
-      "kind": "pull",
-      "name": "Second and Third Pylon",
-      "npc_id": 11480,
-      "floor": 1,
-      "x": 560,
-      "y": 140,
-      "where": "Along the upper gallery, at the top of the stairs.",
-      "summary": "Two more pylons guarded the same way as the first; clear both before continuing.",
-      "abilities": [
-        {
-          "name": "Arcane Aberration melee",
-          "spell_id": null,
-          "what": "Basic elite melee hits.",
-          "answer": "tank"
-        },
-        {
-          "name": "Mana Remnant burst",
-          "spell_id": null,
-          "what": "Casters that burst arcane damage on a target.",
-          "answer": "kick"
-        }
-      ],
-      "tank": "Same as the first pylon: pick up melee adds, keep casters off the healer.",
-      "healer": "Standard group healing.",
-      "dps": "Focus Mana Remnants first.",
-      "kicks_cc": "Interrupt Mana Remnant casts where possible.",
-      "loot": [],
-      "optional": false
-    },
-    {
-      "n": 4,
+      "n": 6,
       "kind": "boss",
       "name": "Tsu'zee",
       "npc_id": 11467,
@@ -254,14 +357,14 @@
       "optional": true
     },
     {
-      "n": 5,
+      "n": 7,
       "kind": "boss",
       "name": "Magister Kalendris",
       "npc_id": 11487,
       "floor": 1,
       "x": 338,
       "y": 300,
-      "where": "Roaming the upper balcony of the Court of the Highborne.",
+      "where": "The Court of the Highborne's halls on the level of the gardens. Leave Tendris's courtyard by its north doorway, keep to the northeast corner and climb the ramp. He isn't needed for Immol'thar.",
       "summary": "An undead shadow priest. He can mind control a party member and dispels their own buffs; dispel his DoT and interrupt his casts.",
       "abilities": [
         {
@@ -337,90 +440,18 @@
           "note": "Requires Tailoring 255 in Forever (was 300 in Classic Era)."
         }
       ],
-      "optional": false
-    },
-    {
-      "n": 6,
-      "kind": "boss",
-      "name": "Illyanna Ravenoak",
-      "npc_id": 11488,
-      "floor": 0,
-      "x": 208,
-      "y": 522,
-      "where": "Roaming the lower level near the Court of the Highborne, with her bear Ferra (npc 14308). Her spot is a corner off the main loop back from the upper gallery; not required for any pylon, key, or quest, so a fast run can bypass her and head straight back to the Prison of Immol'thar.",
-      "summary": "An undead hunter fighting alongside her bear. Her ranged kit is heavily healing-intensive at range; fighting her in melee range avoids most of it. Optional on a speed run — skip her entirely if you don't want the loot.",
-      "abilities": [
-        {
-          "name": "Aimed Shot",
-          "spell_id": null,
-          "what": "Heavy ranged shot.",
-          "answer": "everyone"
-        },
-        {
-          "name": "Concussive Shot",
-          "spell_id": null,
-          "what": "Slows a target's movement.",
-          "answer": "dps"
-        },
-        {
-          "name": "Immolation Trap",
-          "spell_id": null,
-          "what": "Fire patch on the ground, avoid standing in it.",
-          "answer": "everyone"
-        },
-        {
-          "name": "Volley",
-          "spell_id": null,
-          "what": "Ranged AoE hitting the whole party.",
-          "answer": "everyone"
-        }
-      ],
-      "tank": "Pull Ferra onto Illyanna so both are tanked together.",
-      "healer": "This fight is healing intensive if the group stands at range; stacking in melee cuts most of the damage down.",
-      "dps": "Stand in melee range to avoid her ranged kit. Kill Illyanna first, then Ferra.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Gauntlets of Accuracy",
-          "item_id": 18349,
-          "quality": "rare",
-          "slot": "Mail hands",
-          "note": "Hunters."
-        },
-        {
-          "name": "Well Balanced Axe",
-          "item_id": 18347,
-          "quality": "rare",
-          "slot": "One-hand axe",
-          "note": "Melee DPS."
-        },
-        {
-          "name": "Force Imbued Gauntlets",
-          "item_id": 18383,
-          "quality": "rare",
-          "slot": "Plate hands",
-          "note": "Protection warriors/paladins, +Defense."
-        },
-        {
-          "name": "Padre's Trousers",
-          "item_id": 18386,
-          "quality": "rare",
-          "slot": "Cloth legs",
-          "note": "Healers (priest)."
-        }
-      ],
       "optional": true
     },
     {
-      "n": 7,
+      "n": 8,
       "kind": "pull",
-      "name": "Fourth and Fifth Pylon",
+      "name": "Fourth Pylon",
       "npc_id": 11480,
       "floor": 2,
-      "x": 205,
-      "y": 300,
-      "where": "On the floor of the Prison of Immol'thar, outside the ring of pillars. Reached through a hallway behind Tendris Warpwood's room patrolled by visible and invisible undead highborne with a wide aggro radius; clear it fully before resting, don't try to sneak past.",
-      "summary": "The last two pylons sit inside Immol'thar's own room. Clear both to make him engageable. The outer ring between the door and the pylons is also patrolled by Residual Monstrosities (knockback, explode into adds on death) and Arcane Torrent packs; clear patrollers before starting the pylon pull so they don't add mid-fight.",
+      "x": 449,
+      "y": 231,
+      "where": "In the Prison of Immol'thar, north of the doorway you come in by, between the outer wall and the ring of pillars. The way in is the door on the west wall of Tendris's courtyard and the hallway behind it.",
+      "summary": "One of the two pylons flanking the prison's doorway. The hallway to the prison is walked by visible and invisible undead Highborne with a wide aggro radius, so clear it fully. Residual Monstrosities and Arcane Torrents patrol the outer ring: clear the patrols before you pull the guardians so they don't join.",
       "abilities": [
         {
           "name": "Arcane Aberration melee",
@@ -435,15 +466,46 @@
           "answer": "kick"
         }
       ],
-      "tank": "Same as earlier pylons. Let a Residual Monstrosity's death-spawned adds detonate at range before engaging them.",
-      "healer": "Standard group healing.",
-      "dps": "Focus Mana Remnants first.",
-      "kicks_cc": "Interrupt Mana Remnant casts where possible.",
+      "tank": "Pull the ring's patrols first. A Residual Monstrosity knocks back and splits into adds when it dies; let them come to you away from the pylon.",
+      "healer": "Standard group healing. Arcane Aberrations drain nearby mana when they die, so stand back from the kill.",
+      "dps": "Focus the Mana Remnants first; kill the patrols before the guardians.",
+      "kicks_cc": "Interrupt Mana Remnant casts where possible. Both guardian types are elementals, so a warlock can banish one of a pair.",
       "loot": [],
       "optional": false
     },
     {
-      "n": 8,
+      "n": 9,
+      "kind": "pull",
+      "name": "Fifth Pylon",
+      "npc_id": 11480,
+      "floor": 2,
+      "x": 452,
+      "y": 543,
+      "where": "In the Prison of Immol'thar, south of the doorway, between the outer wall and the ring of pillars.",
+      "summary": "The last pylon. When its guardians are dead the Highborne Summoners yell that the demon is loose, and the magic wall around Immol'thar falls.",
+      "abilities": [
+        {
+          "name": "Arcane Aberration melee",
+          "spell_id": null,
+          "what": "Basic elite melee hits.",
+          "answer": "tank"
+        },
+        {
+          "name": "Mana Remnant burst",
+          "spell_id": null,
+          "what": "Casters that burst arcane damage on a target.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Same as the fourth pylon; keep the fight on the outer ring, away from the pillars.",
+      "healer": "Standard group healing. Arcane Aberrations drain nearby mana when they die, so stand back from the kill.",
+      "dps": "Focus the Mana Remnants first.",
+      "kicks_cc": "Interrupt Mana Remnant casts where possible. Both guardian types are elementals, so a warlock can banish one of a pair.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 10,
       "kind": "boss",
       "name": "Immol'thar",
       "npc_id": 11496,
@@ -563,14 +625,14 @@
       "optional": false
     },
     {
-      "n": 9,
+      "n": 11,
       "kind": "boss",
       "name": "Prince Tortheldrin",
       "npc_id": 11486,
       "floor": 2,
       "x": 622,
       "y": 160,
-      "where": "The Athenaeum, reached through the side tunnel past Immol'thar's prison. He is only engageable after Immol'thar is dead.",
+      "where": "The Athenaeum, up the short passage from the northeast side of the prison. He only appears once Immol'thar is dead.",
       "summary": "The Highborne prince who held Immol'thar prisoner. His Arcane Blast knocks the tank back and wipes the threat table, so the group has to pause and let the tank reset aggro.",
       "abilities": [
         {
@@ -683,7 +745,7 @@
       "optional": false
     },
     {
-      "n": 10,
+      "n": 12,
       "kind": "event",
       "name": "Lord Hel'nurath",
       "npc_id": null,
@@ -771,117 +833,97 @@
     {
       "floor": 0,
       "points": [
-        [930, 410],
-        [885, 410],
-        [862, 545],
-        [700, 552],
-        [575, 552],
-        [520, 545],
-        [470, 530],
-        [300, 520],
-        [205, 510],
-        [185, 420],
-        [175, 320]
+        [940, 410],
+        [872, 410],
+        [812, 382],
+        [713, 349]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [180, 290],
-        [190, 230],
-        [250, 224],
-        [300, 232],
-        [318, 300],
-        [330, 336]
+        [713, 349],
+        [640, 328],
+        [585, 300],
+        [585, 168],
+        [524, 168],
+        [460, 185],
+        [300, 185],
+        [290, 130],
+        [222, 128]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [355, 360],
-        [395, 360]
-      ]
-    },
-    {
-      "floor": 1,
-      "points": [
-        [450, 102],
-        [520, 132],
-        [544, 138]
-      ]
-    },
-    {
-      "floor": 1,
-      "points": [
-        [545, 150],
-        [420, 150],
-        [346, 118]
-      ]
-    },
-    {
-      "floor": 1,
-      "points": [
-        [320, 125],
-        [300, 190],
-        [318, 255],
-        [334, 284]
-      ]
-    },
-    {
-      "floor": 1,
-      "points": [
-        [338, 320],
-        [330, 430],
-        [330, 550],
-        [450, 552],
-        [520, 545]
+        [226, 150],
+        [434, 156],
+        [487, 190],
+        [487, 520],
+        [431, 553]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [400, 395],
-        [390, 470],
-        [320, 500],
-        [250, 515],
-        [224, 520]
+        [431, 553],
+        [487, 520],
+        [487, 352],
+        [450, 352],
+        [385, 352],
+        [340, 352],
+        [305, 300],
+        [299, 287]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [520, 335],
-        [420, 252],
-        [300, 238],
-        [222, 290]
+        [770, 268],
+        [712, 270],
+        [693, 300],
+        [690, 350],
+        [670, 375],
+        [620, 378],
+        [590, 370],
+        [545, 300],
+        [500, 252],
+        [449, 231]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [218, 316],
-        [234, 311],
-        [250, 306],
-        [266, 315],
-        [300, 351],
-        [304, 387],
-        [320, 399],
-        [330, 383]
+        [449, 231],
+        [520, 262],
+        [555, 320],
+        [562, 385],
+        [545, 455],
+        [500, 515],
+        [452, 543]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [366, 384],
-        [472, 384],
-        [580, 392]
+        [452, 543],
+        [412, 495],
+        [375, 430],
+        [348, 390]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [612, 196],
-        [620, 178]
+        [348, 382],
+        [400, 330],
+        [443, 305],
+        [500, 262],
+        [560, 240],
+        [585, 222],
+        [598, 200],
+        [612, 175],
+        [622, 162]
       ]
     }
   ],
@@ -942,7 +984,8 @@
     "https://maxdps.com/forever/dungeons/dire-maul",
     "https://thewowdb.com/classic/npc/tendris-warpwood-11489/",
     "https://wowdex.info/npc/11467",
-    "/tmp/dmmaps/r-2557-2.jpg, r-2557-3.jpg, r-2557-4.jpg (floor maps)"
+    "/tmp/dmmaps/r-2557-2.jpg, r-2557-3.jpg, r-2557-4.jpg (floor maps)",
+    "https://www.wowhead.com/npc=11496/immolthar"
   ],
   "unverified": [
     "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
@@ -950,12 +993,9 @@
     "Community sources flag that only two abilities have changed spell values in Forever: Illyanna Ravenoak's Aimed Shot and Prince Tortheldrin's Arcane Blast. The exact new numbers were not published anywhere found.",
     "Two Forever-only quest-type drops were datamined but could not be confirmed with item quality/slot info and are left out of the loot lists: Blood of Immol'thar (item 285949) from Immol'thar, and Ancient Memento (item 272021) from Prince Tortheldrin.",
     "Item quality tags (rare/uncommon) are inferred from standard Classic-era dungeon itemization conventions for Dire Maul (named 5-man boss drops at this item level are consistently blue/rare, recipes green/uncommon), not individually reconfirmed against a live Forever item database page per item.",
-    "Pylon split is corroborated by Warcraft Wiki's Court of the Highborne and Prison of Immol'thar pages, Warcraft Tavern, and wowforever.be: 1 in the Capital Gardens entrance, 2 upstairs in the Court of the Highborne, 2 flanking the Prison of Immol'thar's door.",
-    "Tsu'zee shares Magister Kalendris's room on the upper gallery: a Wowhead player comment places her 'in the corner right below the end of the ramp heading up,' matching the floor-3.jpg position used here; Warcraft Tavern and wowforever.be agree she stands near the bottom of the ramps alongside Kalendris.",
-    "Illyanna Ravenoak's floor placement (ground level, outside the Court of the Highborne's inner structure, not the upper gallery) matches a second, distinctly-colored boss marker baked into floor-2.jpg itself at the same spot, separate from Tendris's marker inside the structure; Warcraft Wiki's Immol'thar walkthrough independently places her patrol at the south end of 'the lower balcony,' i.e. the same level as the Capital Gardens entrance, not the pylon balcony above.",
-    "The walking connector from the Court of the Highborne (where Tendris/Illyanna are, floor-2.jpg) into the Prison of Immol'thar (floor-4.jpg) is not drawn: Icy Veins describes taking 'the tunnel behind where you killed Tendris Warpwood,' but no source shows this corridor's shape and the two floor maps are independently panned screenshots with no shared pixel alignment, so the Prison route picks back up at the edge of its own open floor instead of guessing a connecting line.",
-    "Warcraft Wiki's Immol'thar walkthrough notes a hallway of 'visible and invisible undead highborne' patrolling between the Court of the Highborne and the Prison, with a wide aggro radius requiring a full clear before resting; this guide folds that warning into the Fourth and Fifth Pylon stop's tank/dps notes rather than adding an unplaced stop, since no source gives that hallway's position on the map.",
-    "Immol'thar's room and Prince Tortheldrin's Athenaeum are only connected by 'a small tunnel' per written sources, but floor-4.jpg does not show a wall-bounded path between them: the area east of the Prison room (around x660-780) is a separate, walled-off bay with no drawn opening back to the Prison's main floor, and beyond x~780 the map is undrawn blank parchment, not a corridor. The route stops at the edge of the Prison's confirmed open floor (580,392) and picks back up at the Athenaeum's south door (612,196)-(620,178) with a deliberate gap in between, rather than drawing a line through undrawn space.",
-    "Whether the Treasure of the Shen'dralar quest rewards (Bonecrusher, Backwood Helm, Sedge Boots) still exist under those names in Forever isn't confirmed; they're listed as the Classic rewards."
+    "Whether the Treasure of the Shen'dralar quest rewards (Bonecrusher, Backwood Helm, Sedge Boots) still exist under those names in Forever isn't confirmed; they're listed as the Classic rewards.",
+    "Pylon positions come from a Wowhead player comment's map pins (percent coordinates on Blizzard's Dire Maul map); the first pylon's pin lands exactly on the centre of the gardens' lawn and the prison pair lands at 1 and 5 o'clock on the ring, where Warcraft Wiki puts them. Boss positions are the maps' own skull marks.",
+    "The Court of the Highborne stacks three levels on one map, so the line from the ramp up to the second pylon and the drop from the bridge onto Tendris's ramp are drawn over each other; follow the stop text for which level you're on. Tsu'zee is a rare spawn near the bottom of the ramps and has no map mark.",
+    "The door from Tendris's courtyard to the prison is the marked door on the courtyard's west wall; the two maps don't share a frame, so the line ends there and picks up at the hallway's east end on the prison map."
   ]
 }

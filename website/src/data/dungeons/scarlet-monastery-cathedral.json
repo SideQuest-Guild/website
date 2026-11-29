@@ -28,6 +28,12 @@
       "note": "Horde quest from Varimathras in Undercity: the same three-wing boss kill (Loksey, Herod, Whitemane), shareable with the group.",
       "wowhead_id": 1048,
       "kind": "quest"
+    },
+    {
+      "name": "Hearts of Zeal",
+      "note": "Horde only, from Master Apothecary Faranell in the Undercity (after the Razorfen Kraul lead-in quest Going, Going, Guano!). Needs 20 Heart of Zeal from Scarlet Crusade humans anywhere in Scarlet Monastery; this wing's guards, casters, and Whitemane drop them, the undead Fairbanks does not.",
+      "wowhead_id": 1113,
+      "kind": "quest"
     }
   ],
   "floors": [
@@ -329,8 +335,10 @@
       "floor": 0,
       "points": [
         [627, 622],
-        [477, 600],
-        [477, 552],
+        [625, 606],
+        [616, 591],
+        [495, 588],
+        [495, 552],
         [460, 540],
         [460, 500],
         [460, 470],
@@ -407,7 +415,8 @@
     "Exact spell ids for every ability (Hammer of Justice, Divine Shield, Holy Smite, Deep Sleep, Fairbanks's kit) were not found on a Forever-specific database; mechanics are confirmed by name from Forever guide text (Warcraft Tavern, Icy Veins) but left as null ids.",
     "Courtyard and nave trash composition is now sourced to Hearthproof's pull-by-pull route and trash table (Scarlet Champion, Wizard, Sorcerer, Centurion, Abbot) and Wowhead Forever's and wowcalc.net's trash notes; no Forever-specific database gives spell ids for these, so ids stay null.",
     "Hearthproof confirms the Forever Chapel Gardens as two separate courts, each with its own fountain, and its own route instructs clearing one half of each court and staying off the fountain/middle; our fast route follows that but our specific choice of the west side over the east in each court is our call, since sources say \"whichever side you enter on\" rather than naming one.",
-    "Warcraft Tavern's Cathedral quest list also names an Horde quest 'Hearts of Zeal', but the only Hearts of Zeal quest found in the local Forever guide files (id 1113) is tied to the Graveyard wing, not the Cathedral; left out of keys_and_quests here to avoid misattributing it.",
-    "Loot quality/slot tags come from Forever's item database rather than a reconfirmed Forever-specific web page per item, though item ids match community Forever loot tables for this wing."
+    "Hearts of Zeal (quest 1113) was previously left out on a mistaken note that it was Graveyard-only; the local RXP dungeon-quests file (112-scarlet-monastery.guide) has its Heart of Zeal collection spanning the whole Scarlet Monastery run, and Hearthproof's Cathedral page states the hearts drop \"here, the Crusade trash and Whitemane\"; added to keys_and_quests.",
+    "Loot quality/slot tags come from Forever's item database rather than a reconfirmed Forever-specific web page per item, though item ids match community Forever loot tables for this wing.",
+    "The route line from the entrance into the lower court previously cut straight across the tunnel's drawn rock wall and across the gap between the tunnel and the courtyard gate; corrected by eye against floor-4.jpg to hug the tunnel's inner path and pass through the actual gate at x≈495 (wallcheck now clean)."
   ]
 }

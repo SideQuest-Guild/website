@@ -271,10 +271,10 @@
       "kind": "boss",
       "name": "Lordaeron Captain",
       "npc_id": null,
-      "floor": 0,
-      "x": 420,
-      "y": 240,
-      "where": "A rare spawn somewhere on the west side of the dungeon, around Market Street.",
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "A rare patrol somewhere on the west side of the dungeon; no source gives a fixed spawn point, and he's reported up after the other bosses are already down.",
       "summary": "A rare mob with a small chance to be up. He's hostile to Horde but cannot be attacked or killed by Alliance characters at all. A plain tank-and-spank for the Horde when he does spawn; worth a quick kill if you stumble on him, not worth waiting around for.",
       "abilities": [
         { "name": "Basic melee", "spell_id": null, "what": "No special mechanics reported.", "answer": "tank" }
@@ -415,14 +415,17 @@
     "https://wowforever.be/news/six-bosses-in-any-order-in-the-ruins-of-lordaeron/",
     "https://wowforever.be/guides/dungeons/ruins-of-lordaeron/guide/",
     "python3 /tmp/dg-tools/loot.py 16611",
-    "/tmp/dg-tools/check.py grid and guide renders against website/website/assets/dungeons/ruins-of-lordaeron/floor-1.jpg"
+    "/tmp/dg-tools/check.py grid and guide renders against website/website/assets/dungeons/ruins-of-lordaeron/floor-1.jpg",
+    "https://hearthproof.com/dungeons/ruins-of-lordaeron/",
+    "https://www.wowhead.com/forever/npc=255699/lordaeron-captain",
+    "https://www.mspaintwow.com/wow-forever/ruins-of-lordaeron/lordaeron-captain"
   ],
   "unverified": [
     "Stop positions and the route line are our reading of a fan-made map (Santiago Reyes's Atlas de Azeroth: Forever) cross-checked against GameSpot's and Warcraft Tavern's written walkthroughs; the in-game layout may differ in exact pixel placement, especially for Viktor the Vile and The Abandoned, whose precise rooms aren't separately labeled on the map.",
     "Boss order is fixed for Witherfang, The Baron, Bjork and Rath'mael per the confirmed clockwise U-shaped route (entrance north-east, around the south wall, up Market Street, double back south to the graveyard); Viktor the Vile and The Abandoned are genuinely optional side encounters per GameSpot, Warcraft Tavern and Dlonem, and the dungeon's open layout still lets a group deviate.",
     "Two different community sources give different Forever spell IDs for the same abilities (method.gg's larger Forever-specific IDs used here for Frost Nova/Life Drain/Flamestrike/Anti-Magic Shield, versus wowforever.be's lower classic-style IDs for what may be the same spells); we couldn't verify tooltip numbers or the exact IDs in-game ourselves.",
     "Viktor the Vile reportedly doesn't always spawn reliably per Wowhead's Forever beta coverage; whether that's been fixed since launch isn't confirmed.",
-    "The Lordaeron Captain rare spawn's loot, exact spawn chance, and precise location aren't documented anywhere we found; we could not confirm an NPC id for it.",
+    "The Lordaeron Captain's loot and exact spawn chance aren't documented anywhere we found; Wowhead and MSPaintWoW comments agree he's a long, roaming patrol with no reported fixed spot (one Reddit sighting places him loosely in the dungeon's north-west after all other bosses were dead), so we null his floor/x/y rather than guess a pixel; we could not confirm an NPC id either way in our own sources despite Wowhead listing npc=255699.",
     "Loot item ids and quality/slot are from the local wowsims/forever item database (zone 16611) queried directly, which we trust as authoritative for Forever."
   ]
 }

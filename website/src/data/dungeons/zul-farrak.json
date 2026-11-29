@@ -19,7 +19,7 @@
     },
     {
       "name": "Executioner's Key",
-      "note": "Drops from the Sandfury Executioner guarding the troll cages below the pyramid. Anyone can loot and use it to free Sergeant Bly and his crew and start the stairs event.",
+      "note": "Drops from the Sandfury Executioner guarding the troll cages below the Altar of Zul. Anyone can loot and use it to free Sergeant Bly and his crew and start the stairs event.",
       "wowhead_id": 8444,
       "kind": "item"
     },
@@ -40,7 +40,7 @@
     {
       "map": "floor-1.jpg",
       "title": "The Sandfury city",
-      "note": "One open ravine: Theka's scarab mound and Antu'sul's cave branch off the west side near the entrance canyon, the Altar of Zul (the pyramid) and its stairs event sit at the center, and the graveyard, Sacred Pool, and Chief Ukorz Sandscalp's chamber follow the path along the north side."
+      "note": "The Sacred Pool (Hydromancer Velratha, Gahz'rilla) sits in an alcove just off the entrance canyon's west side. Further up the same west walkway, the Altar of Zul's stairs climb past the troll cages to Nekrum Gutchewer, Shadowpriest Sezz'ziz, and Sergeant Bly in the northwest. Back down at the canyon and up its east walkway, a hub holds Theka the Martyr's mound, Antu'sul's cave through a cracked wall past Theka, and Witch Doctor Zum'rah's graveyard the other way past Theka; Chief Ukorz Sandscalp's chamber, behind the door Weegli Blastfuse blasts open, sits off the same hub guarded by Ruuzlu."
     }
   ],
   "stops": [
@@ -53,7 +53,7 @@
       "x": 574,
       "y": 580,
       "where": "The entrance ravine, just past the gate.",
-      "summary": "Sandfury troll patrols (warriors, hunters, witch doctors) wander the open canyon in small packs. There's no need to clear the whole canyon; pull what's directly in your path and keep moving toward the scarab mound.",
+      "summary": "Sandfury troll patrols (warriors, hunters, witch doctors) wander the open canyon in small packs. There's no need to clear the whole canyon; pull what's directly in your path and keep moving.",
       "abilities": [
         {
           "name": "Sand troll melee",
@@ -72,12 +72,322 @@
     {
       "n": 2,
       "kind": "boss",
+      "name": "Hydromancer Velratha",
+      "npc_id": 7795,
+      "floor": 0,
+      "x": 312,
+      "y": 273,
+      "where": "The Sacred Pool, in an alcove just off the entrance canyon's west side.",
+      "summary": "Tucked around the corner from the canyon entrance, close enough that groups stumble into her earlier than expected. Easy to accidentally pull alongside nearby trash, so clear the area around the pool first.",
+      "abilities": [
+        {
+          "name": "Healing Wave",
+          "spell_id": null,
+          "what": "A self-heal, usually used around half health.",
+          "answer": "kick"
+        },
+        {
+          "name": "Shadow Bolt / Shadow Bolt Volley",
+          "spell_id": null,
+          "what": "Single-target or group-wide Shadow damage.",
+          "answer": "kick"
+        },
+        {
+          "name": "Crashing Wave",
+          "spell_id": null,
+          "what": "A typhoon that deals damage in front of her and knocks players back.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep her away from the pool's edge so the knockback doesn't send anyone into the water or off a ledge.",
+      "healer": "Nothing unusual beyond interrupting her heal.",
+      "dps": "Stand out of the Crashing Wave's path; it only hits what's directly in front of her.",
+      "kicks_cc": "Interrupt Healing Wave and her Shadow Bolts whenever possible.",
+      "loot": [
+        {
+          "name": "Deep Ritual Girdle",
+          "item_id": 274653,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": "Good mail DPS/healer belt for the level range."
+        },
+        {
+          "name": "Wall of Water",
+          "item_id": 274652,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Good tanking or caster shield."
+        },
+        {
+          "name": "Zealot Plate",
+          "item_id": 274651,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Solid plate DPS/tank chest."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Gahz'rilla",
+      "npc_id": 7273,
+      "floor": 0,
+      "x": 295,
+      "y": 260,
+      "where": "Summoned at the Gong of Zul'Farrak, in the same Sacred Pool room as Hydromancer Velratha.",
+      "summary": "Only fightable if someone in the group has the Mallet of Zul'Farrak to strike the gong; skip this stop entirely if nobody has it. Her knockback can throw players into uncleared trash or off ledges, so fight her near a wall or in the water.",
+      "abilities": [
+        {
+          "name": "Freeze Solid",
+          "spell_id": null,
+          "what": "Stuns a player and deals repeated Frost damage for several seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Icicle",
+          "spell_id": null,
+          "what": "A Frost bolt that also slows the target's movement.",
+          "answer": "tank"
+        },
+        {
+          "name": "Gahz'rilla Slam",
+          "spell_id": null,
+          "what": "A melee hit with an area knockback.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Fight her against a wall or in the shallow pool to blunt the knockback.",
+      "healer": "Watch for anyone frozen or knocked back into trash; be ready to top them up fast.",
+      "dps": "Clear the area around the pool first so a knockback doesn't pull extra adds.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Gahz'rilla Fang",
+          "item_id": 9467,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": "Strong rogue/feral dagger."
+        },
+        {
+          "name": "Gahz'rilla Scale Armor",
+          "item_id": 9469,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Good mail DPS chest for the level range."
+        },
+        {
+          "name": "Hydra Leather Legs",
+          "item_id": 274657,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": "Solid leather DPS/healer legs."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "pull",
+      "name": "Troll cages and the Sandfury Executioner",
+      "npc_id": 7274,
+      "floor": 0,
+      "x": 370,
+      "y": 290,
+      "where": "The camp at the base of the Altar of Zul's stairs, up the canyon's west walkway past the Sacred Pool.",
+      "summary": "The Sandfury Executioner guards the cages holding Sergeant Bly and his crew. Kill him for the Executioner's Key, then free the prisoners to start the stairs event. Rest to full health and mana first; there's no break once the event begins.",
+      "abilities": [
+        {
+          "name": "Executioner melee",
+          "spell_id": null,
+          "what": "A hard-hitting elite warrior.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Tank him away from the cages so freeing the prisoners doesn't add extra mobs to the pull.",
+      "healer": "Top everyone off and refill mana before opening the cages; the stairs event is long.",
+      "dps": "Kill the Executioner fast, loot the key, then wait for the group to be ready before using it.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Bonelink Legplates",
+          "item_id": 15616,
+          "quality": "uncommon",
+          "slot": "Mail legs",
+          "note": "Decent mail leveling legs."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "event",
+      "name": "Stairs of the Altar of Zul (Nekrum Gutchewer)",
+      "npc_id": 7796,
+      "floor": 0,
+      "x": 343,
+      "y": 193,
+      "where": "The stairway climbing northwest from the troll cages, after freeing Sergeant Bly's crew.",
+      "summary": "Waves of sand trolls climb the stairs to attack the freed prisoners and your group. Hold the top of the stairs as a chokepoint so waves funnel in one at a time instead of surrounding you. Nekrum Gutchewer and Shadowpriest Sezz'ziz arrive together as the final wave; most groups kill the weaker Nekrum first while someone interrupts Sezz'ziz's heals on him.",
+      "abilities": [
+        {
+          "name": "Fevered Plague",
+          "spell_id": null,
+          "what": "Nekrum's disease, same as Theka's: a Nature hit followed by a damage-over-time tick.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Hold position at the top of the stairs through every wave; don't push down early or you'll pull two waves at once.",
+      "healer": "Save cooldowns/mana for the Nekrum and Sezz'ziz wave; it's the hardest part of the event.",
+      "dps": "Clear trash waves fully before the event starts, then focus Nekrum first once he and Sezz'ziz arrive.",
+      "kicks_cc": "Dispel or cure Fevered Plague where possible.",
+      "loot": [
+        {
+          "name": "Gutcutter Hatchet",
+          "item_id": 274643,
+          "quality": "rare",
+          "slot": "Thrown",
+          "note": "Thrown weapon drop."
+        },
+        {
+          "name": "Undying Headdress",
+          "item_id": 274644,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": "Good mail DPS/healer helm."
+        },
+        {
+          "name": "Desert Ziggurat Drape",
+          "item_id": 274645,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Solid all-purpose cloak."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Shadowpriest Sezz'ziz",
+      "npc_id": 7275,
+      "floor": 0,
+      "x": 293,
+      "y": 112,
+      "where": "The landing at the top of the stairs, in the dungeon's northwest corner.",
+      "summary": "Co-leads the pyramid assault with Nekrum and keeps him topped up with heals. Interrupt her as much as possible, and keep the group spread so her fear doesn't send anyone tumbling back down the stairs into trash.",
+      "abilities": [
+        {
+          "name": "Shadow Bolt",
+          "spell_id": null,
+          "what": "Single-target Shadow damage bolt.",
+          "answer": "kick"
+        },
+        {
+          "name": "Psychic Scream",
+          "spell_id": null,
+          "what": "Fears several nearby players for a few seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Renew / Heal",
+          "spell_id": null,
+          "what": "Heals herself or Nekrum Gutchewer.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Keep her away from the stairs edge so feared players don't fall into trash below.",
+      "healer": "Stay at range; Psychic Scream can fear healers away from the group at a bad moment.",
+      "dps": "Interrupt her heals whenever possible; she's what keeps Nekrum alive.",
+      "kicks_cc": "Interrupt Shadow Bolt, Renew, and Heal whenever you can.",
+      "loot": [
+        {
+          "name": "Bad Mojo Mask",
+          "item_id": 9470,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": "Strong caster/healer helm for the level range."
+        },
+        {
+          "name": "Jinxed Hoodoo Skin",
+          "item_id": 9473,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": "Good leather DPS/healer chest."
+        },
+        {
+          "name": "Diabolic Skiver",
+          "item_id": 9475,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": "Solid two-hand weapon for the level range."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Sergeant Bly",
+      "npc_id": 7604,
+      "floor": 0,
+      "x": 320,
+      "y": 130,
+      "where": "With his rescued crew, just below the stairs landing where Nekrum and Sezz'ziz fell.",
+      "summary": "Bly and his crew (a healer, a caster, and a melee fighter) only turn hostile if you talk to him and ask to duel for the Divino-matic Rod. Skip the conversation entirely if nobody needs it; talk to Weegli Blastfuse in the group first either way, since he's the one who blasts open the door to Chief Ukorz Sandscalp.",
+      "abilities": [
+        {
+          "name": "Shield Bash",
+          "spell_id": null,
+          "what": "A melee hit that also interrupts spellcasting for several seconds.",
+          "answer": "tank"
+        },
+        {
+          "name": "Revenge",
+          "spell_id": null,
+          "what": "A hard counterattack usable after he blocks, dodges, or parries.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Kill his healer first, then the caster, then the melee fighter, and Bly last.",
+      "healer": "Standard healing; nothing unusual beyond the extra adds.",
+      "dps": "Only worth pulling if someone wants the Divino-matic Rod quest or his loot.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Arch of the Covenant",
+          "item_id": 274646,
+          "quality": "rare",
+          "slot": "Bow",
+          "note": "Good hunter bow for the level range."
+        },
+        {
+          "name": "Farraki Kris",
+          "item_id": 274647,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": "Decent rogue/feral dagger."
+        },
+        {
+          "name": "The Desert Rose",
+          "item_id": 274648,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "A rare trinket worth a look."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 8,
+      "kind": "boss",
       "name": "Theka the Martyr",
       "npc_id": 7272,
       "floor": 0,
-      "x": 306,
-      "y": 271,
-      "where": "The scarab mound, a side room west of the entrance canyon.",
+      "x": 527,
+      "y": 175,
+      "where": "His mound, in the hub reached by climbing the canyon's east walkway.",
       "summary": "An undead sand troll who patrols a room full of neutral scarabs. The scarabs won't aggro unless you hit them with AoE, so pull Theka away from the mound before using any area effects.",
       "abilities": [
         {
@@ -99,18 +409,18 @@
       "kicks_cc": "Cure or dispel Fevered Plague if you can; otherwise just heal through it.",
       "loot": [
         {
-          "name": "Scorpashi Shoulder Pads",
-          "item_id": 14660,
-          "quality": "uncommon",
-          "slot": "Leather shoulder",
-          "note": "Solid leveling piece for leather DPS or healers."
-        },
-        {
           "name": "Sandfury Pauldrons",
           "item_id": 274638,
           "quality": "rare",
           "slot": "Mail shoulder",
           "note": "Good mail DPS/healer shoulders at this level."
+        },
+        {
+          "name": "Sacrificial Chain Vest",
+          "item_id": 274639,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Solid mail DPS/healer chest."
         },
         {
           "name": "Theka's Last Breath",
@@ -123,14 +433,14 @@
       "optional": false
     },
     {
-      "n": 3,
+      "n": 9,
       "kind": "boss",
       "name": "Antu'sul",
       "npc_id": 8127,
       "floor": 0,
-      "x": 300,
-      "y": 110,
-      "where": "A hidden cave further up the west side, past Theka's mound.",
+      "x": 643,
+      "y": 183,
+      "where": "A cave through the cracked wall to the right as you enter Theka's room.",
       "summary": "A spirit troll shaman who aggroes very easily, sometimes before you're even in his melee range, and immediately starts healing himself and his adds. Clear any patrols near the cave mouth before engaging so you aren't fighting extra mobs on top of him.",
       "abilities": [
         {
@@ -188,206 +498,14 @@
       "optional": false
     },
     {
-      "n": 4,
-      "kind": "pull",
-      "name": "Troll cages and the Sandfury Executioner",
-      "npc_id": 7274,
-      "floor": 0,
-      "x": 400,
-      "y": 255,
-      "where": "The camp at the base of the Altar of Zul, back on the main path.",
-      "summary": "The Sandfury Executioner guards the cages holding Sergeant Bly and his crew. Kill him for the Executioner's Key, then free the prisoners to start the stairs event. Rest to full health and mana first; there's no break once the event begins.",
-      "abilities": [
-        {
-          "name": "Executioner melee",
-          "spell_id": null,
-          "what": "A hard-hitting elite warrior.",
-          "answer": "tank"
-        }
-      ],
-      "tank": "Tank him away from the cages so freeing the prisoners doesn't add extra mobs to the pull.",
-      "healer": "Top everyone off and refill mana before opening the cages; the stairs event is long.",
-      "dps": "Kill the Executioner fast, loot the key, then wait for the group to be ready before using it.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Bonelink Legplates",
-          "item_id": 15616,
-          "quality": "uncommon",
-          "slot": "Mail legs",
-          "note": "Decent mail leveling legs."
-        }
-      ],
-      "optional": false
-    },
-    {
-      "n": 5,
-      "kind": "event",
-      "name": "Stairs of the Altar of Zul (Nekrum Gutchewer)",
-      "npc_id": 7796,
-      "floor": 0,
-      "x": 420,
-      "y": 235,
-      "where": "The stairway up the pyramid, after freeing Sergeant Bly's crew.",
-      "summary": "Waves of sand trolls climb the stairs to attack the freed prisoners and your group. Hold the top of the stairs as a chokepoint so waves funnel in one at a time instead of surrounding you. Nekrum Gutchewer and Shadowpriest Sezz'ziz arrive together as the final wave; most groups kill the weaker Nekrum first while someone interrupts Sezz'ziz's heals on him.",
-      "abilities": [
-        {
-          "name": "Fevered Plague",
-          "spell_id": null,
-          "what": "Nekrum's disease, same as Theka's: a Nature hit followed by a damage-over-time tick.",
-          "answer": "dispel"
-        }
-      ],
-      "tank": "Hold position at the top of the stairs through every wave; don't push down early or you'll pull two waves at once.",
-      "healer": "Save cooldowns/mana for the Nekrum and Sezz'ziz wave; it's the hardest part of the event.",
-      "dps": "Clear trash waves fully before the event starts, then focus Nekrum first once he and Sezz'ziz arrive.",
-      "kicks_cc": "Dispel or cure Fevered Plague where possible.",
-      "loot": [
-        {
-          "name": "Gutcutter Hatchet",
-          "item_id": 274643,
-          "quality": "rare",
-          "slot": "Idol",
-          "note": "Druid idol drop."
-        },
-        {
-          "name": "Undying Headdress",
-          "item_id": 274644,
-          "quality": "rare",
-          "slot": "Mail head",
-          "note": "Good mail DPS/healer helm."
-        },
-        {
-          "name": "Desert Ziggurat Drape",
-          "item_id": 274645,
-          "quality": "rare",
-          "slot": "Back",
-          "note": "Solid all-purpose cloak."
-        }
-      ],
-      "optional": false
-    },
-    {
-      "n": 6,
-      "kind": "boss",
-      "name": "Shadowpriest Sezz'ziz",
-      "npc_id": 7275,
-      "floor": 0,
-      "x": 440,
-      "y": 210,
-      "where": "Same stairway, alongside Nekrum Gutchewer.",
-      "summary": "Co-leads the pyramid assault with Nekrum and keeps him topped up with heals. Interrupt her as much as possible, and keep the group spread so her fear doesn't send anyone tumbling down the stairs into trash.",
-      "abilities": [
-        {
-          "name": "Shadow Bolt",
-          "spell_id": null,
-          "what": "Single-target Shadow damage bolt.",
-          "answer": "kick"
-        },
-        {
-          "name": "Psychic Scream",
-          "spell_id": null,
-          "what": "Fears several nearby players for a few seconds.",
-          "answer": "everyone"
-        },
-        {
-          "name": "Renew / Heal",
-          "spell_id": null,
-          "what": "Heals herself or Nekrum Gutchewer.",
-          "answer": "kick"
-        }
-      ],
-      "tank": "Keep her away from the stairs edge so feared players don't fall into trash below.",
-      "healer": "Stay at range; Psychic Scream can fear healers away from the group at a bad moment.",
-      "dps": "Interrupt her heals whenever possible; she's what keeps Nekrum alive.",
-      "kicks_cc": "Interrupt Shadow Bolt, Renew, and Heal whenever you can.",
-      "loot": [
-        {
-          "name": "Bad Mojo Mask",
-          "item_id": 9470,
-          "quality": "rare",
-          "slot": "Cloth head",
-          "note": "Strong caster/healer helm for the level range."
-        },
-        {
-          "name": "Jinxed Hoodoo Skin",
-          "item_id": 9473,
-          "quality": "rare",
-          "slot": "Leather chest",
-          "note": "Good leather DPS/healer chest."
-        },
-        {
-          "name": "Diabolic Skiver",
-          "item_id": 9475,
-          "quality": "rare",
-          "slot": "Two-hand polearm",
-          "note": "Solid two-hand weapon for the level range."
-        }
-      ],
-      "optional": false
-    },
-    {
-      "n": 7,
-      "kind": "boss",
-      "name": "Sergeant Bly",
-      "npc_id": 7604,
-      "floor": 0,
-      "x": 460,
-      "y": 185,
-      "where": "With his rescued crew, at the top of the stairs once the event ends.",
-      "summary": "Bly and his crew (a healer, a caster, and a melee fighter) only turn hostile if you talk to him and ask to duel for the Divino-matic Rod. Skip the conversation entirely if nobody needs it; talk to Weegli Blastfuse in the group first either way, since he's the one who blasts open the door to Chief Ukorz Sandscalp.",
-      "abilities": [
-        {
-          "name": "Shield Bash",
-          "spell_id": null,
-          "what": "A melee hit that also interrupts spellcasting for several seconds.",
-          "answer": "tank"
-        },
-        {
-          "name": "Revenge",
-          "spell_id": null,
-          "what": "A hard counterattack usable after he blocks, dodges, or parries.",
-          "answer": "tank"
-        }
-      ],
-      "tank": "Kill his healer first, then the caster, then the melee fighter, and Bly last.",
-      "healer": "Standard healing; nothing unusual beyond the extra adds.",
-      "dps": "Only worth pulling if someone wants the Divino-matic Rod quest or his loot.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Arch of the Covenant",
-          "item_id": 274646,
-          "quality": "rare",
-          "slot": "Bow",
-          "note": "Good hunter bow for the level range."
-        },
-        {
-          "name": "Farraki Kris",
-          "item_id": 274647,
-          "quality": "rare",
-          "slot": "Main-hand dagger",
-          "note": "Decent rogue/feral dagger."
-        },
-        {
-          "name": "The Desert Rose",
-          "item_id": 274648,
-          "quality": "rare",
-          "slot": "Trinket",
-          "note": "A rare trinket worth a look."
-        }
-      ],
-      "optional": true
-    },
-    {
-      "n": 8,
+      "n": 10,
       "kind": "boss",
       "name": "Witch Doctor Zum'rah",
       "npc_id": 7271,
       "floor": 0,
-      "x": 442,
+      "x": 441,
       "y": 116,
-      "where": "The graveyard, north of the pyramid.",
+      "where": "The graveyard, the next room past Theka's mound, back down and up the canyon's east walkway.",
       "summary": "Zum'rah stays neutral until you approach, and can raise zombies from the surrounding graves throughout the fight. Clear the graveyard (or at least the nearby camps) before pulling him and this is an easy fight; skip the pre-clear and zombie waves can make it much harder.",
       "abilities": [
         {
@@ -439,157 +557,14 @@
       "optional": false
     },
     {
-      "n": 9,
-      "kind": "boss",
-      "name": "Hydromancer Velratha",
-      "npc_id": 7795,
-      "floor": 0,
-      "x": 532,
-      "y": 174,
-      "where": "The Sacred Pool, east of the graveyard.",
-      "summary": "Stands at the edge of the pool where Gahz'rilla can be summoned. Easy to accidentally pull alongside nearby trash, so clear the area around the pool first.",
-      "abilities": [
-        {
-          "name": "Healing Wave",
-          "spell_id": null,
-          "what": "A self-heal, usually used around half health.",
-          "answer": "kick"
-        },
-        {
-          "name": "Shadow Bolt / Shadow Bolt Volley",
-          "spell_id": null,
-          "what": "Single-target or group-wide Shadow damage.",
-          "answer": "kick"
-        },
-        {
-          "name": "Crashing Wave",
-          "spell_id": null,
-          "what": "A typhoon that deals damage in front of her and knocks players back.",
-          "answer": "everyone"
-        }
-      ],
-      "tank": "Keep her away from the pool's edge so the knockback doesn't send anyone into the water or off a ledge.",
-      "healer": "Nothing unusual beyond interrupting her heal.",
-      "dps": "Stand out of the Crashing Wave's path; it only hits what's directly in front of her.",
-      "kicks_cc": "Interrupt Healing Wave and her Shadow Bolts whenever possible.",
-      "loot": [
-        {
-          "name": "Ring of Saviors",
-          "item_id": 1447,
-          "quality": "epic",
-          "slot": "Finger",
-          "note": "A rare epic drop, a big upgrade for any healer or caster who needs a ring."
-        },
-        {
-          "name": "Wall of Water",
-          "item_id": 274652,
-          "quality": "rare",
-          "slot": "Shield",
-          "note": "Good tanking or caster shield."
-        },
-        {
-          "name": "Zealot Plate",
-          "item_id": 274651,
-          "quality": "rare",
-          "slot": "Plate chest",
-          "note": "Solid plate DPS/tank chest."
-        }
-      ],
-      "optional": false
-    },
-    {
-      "n": 10,
-      "kind": "boss",
-      "name": "Gahz'rilla",
-      "npc_id": 7273,
-      "floor": 0,
-      "x": 545,
-      "y": 198,
-      "where": "Summoned at the Gong of Zul'Farrak, right next to the Sacred Pool.",
-      "summary": "Only fightable if someone in the group has the Mallet of Zul'Farrak to strike the gong; skip this stop entirely if nobody has it. Her knockback can throw players into uncleared trash or off ledges, so fight her near a wall or in the water.",
-      "abilities": [
-        {
-          "name": "Freeze Solid",
-          "spell_id": null,
-          "what": "Stuns a player and deals repeated Frost damage for several seconds.",
-          "answer": "everyone"
-        },
-        {
-          "name": "Icicle",
-          "spell_id": null,
-          "what": "A Frost bolt that also slows the target's movement.",
-          "answer": "tank"
-        },
-        {
-          "name": "Gahz'rilla Slam",
-          "spell_id": null,
-          "what": "A melee hit with an area knockback.",
-          "answer": "everyone"
-        }
-      ],
-      "tank": "Fight her against a wall or in the shallow pool to blunt the knockback.",
-      "healer": "Watch for anyone frozen or knocked back into trash; be ready to top them up fast.",
-      "dps": "Clear the area around the pool first so a knockback doesn't pull extra adds.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Gahz'rilla Fang",
-          "item_id": 9467,
-          "quality": "rare",
-          "slot": "One-hand dagger",
-          "note": "Strong rogue/feral dagger."
-        },
-        {
-          "name": "Gahz'rilla Scale Armor",
-          "item_id": 9469,
-          "quality": "rare",
-          "slot": "Mail chest",
-          "note": "Good mail DPS chest for the level range."
-        },
-        {
-          "name": "Hydra Leather Legs",
-          "item_id": 274657,
-          "quality": "rare",
-          "slot": "Leather legs",
-          "note": "Solid leather DPS/healer legs."
-        }
-      ],
-      "optional": true
-    },
-    {
       "n": 11,
-      "kind": "pull",
-      "name": "Patrols guarding the high ground",
-      "npc_id": null,
-      "floor": 0,
-      "x": 580,
-      "y": 182,
-      "where": "The open stretch between the Sacred Pool and Chief Ukorz Sandscalp's terrace.",
-      "summary": "Elite troll-and-basilisk patrols walk this approach to the high ground; a group that beelines from the pool to Ruuzlu without dealing with them gets jumped mid-pull or mid-fight. Clear them in ones and twos before pushing on.",
-      "abilities": [
-        {
-          "name": "Sand troll and basilisk melee",
-          "spell_id": null,
-          "what": "Basic elite melee from the patrolling trolls and basilisks.",
-          "answer": "tank"
-        }
-      ],
-      "tank": "Pull one patrol at a time back toward open ground; taking two packs together here is a common wipe.",
-      "healer": "Keep everyone topped up between pulls; nothing unusual once they're split up.",
-      "dps": "Focus any basilisk first in a mixed pack so it can't keep adding melee damage.",
-      "kicks_cc": "",
-      "loot": [],
-      "optional": false
-    },
-    {
-      "n": 12,
       "kind": "pull",
       "name": "Ruuzlu",
       "npc_id": 7797,
       "floor": 0,
-      "x": 615,
-      "y": 178,
-      "where": "Guarding the door to Chief Ukorz Sandscalp's chamber.",
+      "x": 405,
+      "y": 235,
+      "where": "Guarding the blasted-open door, off the same hub, that leads to Chief Ukorz Sandscalp's chamber.",
       "summary": "Chief Ukorz Sandscalp's second-in-command stands watch outside his chamber. Kill him separately so the Chief fight doesn't have an extra elite in it.",
       "abilities": [
         {
@@ -621,21 +596,21 @@
           "name": "Peacekeeper Wand",
           "item_id": 274655,
           "quality": "rare",
-          "slot": "Libram",
-          "note": "Paladin libram drop."
+          "slot": "Ranged wand",
+          "note": "Good ranged weapon for casters."
         }
       ],
       "optional": false
     },
     {
-      "n": 13,
+      "n": 12,
       "kind": "boss",
       "name": "Chief Ukorz Sandscalp",
       "npc_id": 7267,
       "floor": 0,
-      "x": 642,
-      "y": 174,
-      "where": "His audience chamber, past Ruuzlu, at the far end of the dungeon.",
+      "x": 422,
+      "y": 223,
+      "where": "His audience chamber, behind the door Weegli Blastfuse blasts open off the Theka/Zum'rah hub.",
       "summary": "Leader of the Sandfury tribe and the final boss. A straightforward warrior fight once Ruuzlu is dead, but he hits noticeably harder once he enrages partway through.",
       "abilities": [
         {
@@ -706,95 +681,131 @@
         [478, 302],
         [461, 295],
         [384, 306],
-        [306, 271]
+        [312, 273]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [306, 271],
-        [304, 250],
-        [315, 225],
-        [319, 200],
-        [325, 175],
-        [331, 150],
-        [300, 110]
+        [312, 273],
+        [295, 260]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [300, 110],
-        [340, 135],
-        [358, 150],
-        [374, 175],
-        [389, 200],
-        [402, 225],
-        [412, 250],
-        [400, 255]
+        [295, 260],
+        [312, 273],
+        [384, 306],
+        [370, 290]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [400, 255],
-        [410, 245],
-        [420, 235],
-        [440, 210],
-        [460, 185]
+        [370, 290],
+        [353, 253],
+        [343, 193]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [460, 185],
-        [450, 150],
-        [442, 130],
-        [442, 116]
+        [343, 193],
+        [315, 158],
+        [293, 112]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [442, 116],
-        [470, 140],
+        [293, 112],
+        [320, 130]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [320, 130],
+        [315, 158],
+        [343, 193],
+        [353, 253],
+        [370, 290],
+        [384, 306],
+        [461, 295],
+        [485, 285],
+        [510, 263],
+        [553, 243],
+        [572, 227],
+        [505, 170],
+        [527, 175]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [643, 183],
+        [615, 178],
+        [580, 182],
+        [570, 174],
+        [527, 175],
         [500, 160],
-        [532, 174]
+        [470, 140],
+        [441, 116]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [532, 174],
+        [527, 175],
         [570, 174],
         [580, 182],
         [615, 178],
-        [642, 174]
+        [643, 183]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [441, 116],
+        [442, 130],
+        [450, 150],
+        [460, 185],
+        [422, 223],
+        [410, 235],
+        [405, 235]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [405, 235],
+        [422, 223]
       ]
     }
   ],
   "safer_route": {
     "when": "Under-geared, below about level 46, or missing interrupts/crowd control",
-    "how": "Antu'sul aggroes very easily, sometimes before he's even visible, so clear the patrols around his cave mouth and pull him from outside rather than walking straight in. At the pyramid, fully clear the troll camp at its base instead of beelining for the stairs, then rest the group to full health and mana before freeing Sergeant Bly's crew; pushing down the stairs too early during the event can pull two or three waves at once, which is the dungeon's most common wipe point.",
+    "how": "Antu'sul aggroes very easily, sometimes before he's even visible, so clear the patrols near the cracked wall and pull him from outside his cave rather than walking straight in. At the pyramid, fully clear the troll camp at its base instead of beelining for the stairs, then rest the group to full health and mana before freeing Sergeant Bly's crew; pushing ahead too early during the event can pull two or three waves at once, which is the dungeon's most common wipe point.",
     "route_paths": [
       {
         "floor": 0,
         "points": [
-          [300, 110],
-          [260, 100],
-          [245, 130],
-          [270, 150],
-          [300, 135]
+          [643, 183],
+          [660, 165],
+          [670, 190],
+          [655, 200],
+          [643, 183]
         ]
       },
       {
         "floor": 0,
         "points": [
-          [400, 255],
-          [418, 224],
-          [425, 235],
-          [440, 235],
-          [400, 255]
+          [370, 290],
+          [388, 259],
+          [395, 270],
+          [380, 300],
+          [370, 290]
         ]
       }
     ]
@@ -802,7 +813,7 @@
   "tips": {
     "tank": [
       "Pull patrols one at a time in the open canyon; it's easy to accidentally gather two or three packs at once.",
-      "Pull Antu'sul away from his cave mouth, since he can aggro before you're even close.",
+      "Pull Antu'sul away from the cracked wall opening, since he can aggro before you're even close.",
       "Hold the top of the pyramid stairs as a chokepoint during the Sergeant Bly event instead of pushing down into the waves.",
       "Face Chief Ukorz Sandscalp away from the group once Ruuzlu is dead; his Cleave and Wide Slash both hit whoever's in front."
     ],
@@ -830,6 +841,7 @@
     "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/zulfarrak-44-49.guide",
     "https://www.icy-veins.com/wow-classic/zul-farrak-dungeon-guide",
     "https://www.warcrafttavern.com/wow-classic/guides/zulfarrak",
+    "https://www.warcrafttavern.com/forever/guides/zulfarrak/",
     "https://warcraft.wiki.gg/wiki/Theka_the_Martyr",
     "https://warcraft.wiki.gg/wiki/Witch_Doctor_Zum%27rah",
     "https://warcraft.wiki.gg/wiki/Hydromancer_Velratha",
@@ -837,6 +849,7 @@
     "https://warcraft.wiki.gg/wiki/Chief_Ukorz_Sandscalp",
     "https://warcraft.wiki.gg/wiki/Shadowpriest_Sezz%27ziz",
     "https://warcraft.wiki.gg/wiki/Nekrum_Gutchewer",
+    "https://thewowdb.com/dungeon/zul-farrak-241/ (Blizzard Adventure Guide map pins, percent coordinates converted to our 1009x673 map)",
     "https://wowcalc.net/en/classic/guides/dungeons/zul-farrak",
     "https://hearthproof.com/dungeons/zul-farrak/",
     "https://www.wow-pro.com/42-46-zulfarrak-guide/",
@@ -846,13 +859,15 @@
     "website/website/assets/dungeons/zul-farrak/floor-1.jpg (in-game map)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "MAJOR CORRECTION (two passes): Blizzard's Adventure Guide map pins (thewowdb.com/dungeon/zul-farrak-241/) show 6 of 7 skulled encounters were in the wrong room in the original guide (only Witch Doctor Zum'rah's room was already correct). After the first correction pass moved each boss onto its true skull but left the troll cages/stairs event/Sergeant Bly next to Chief Ukorz Sandscalp's room, a second pass worked out that this was wrong too: Blizzard pins Nekrum & Sezz'ziz in the northwest corner (293,112), and the drawn map art shows a continuous staircase icon running from that same northwest room down through the rock to the canyon's west walkway (traced at 300-400% zoom) - this is 'the stairs of the Altar of Zul', not the central room next to Ukorz. The troll cages, the stairs event, and Sergeant Bly were moved onto this stairway and into the northwest room with Sezz'ziz. Chief Ukorz Sandscalp's own room (422,223, matching his own skull and Adventure Guide pin) sits instead off the Theka/Zum'rah hub on the canyon's east walkway, reached through the door Weegli Blastfuse blasts open; Warcraft Tavern's WoW Forever-specific guide supports this ('Chief Ukorz Sandscalp is... located behind the door that Weegli Blastfuse... blasts open').",
+    "The canyon has two walkways branching off its main trunk: a west one (Sacred Pool, then further up to the troll cages and the Altar of Zul stairs) and an east one, reached via the main courtyard's own paved border (traced at 300% zoom), up into the Theka/Antu'sul/Zum'rah hub, with Ukorz's chamber and Ruuzlu off the same hub. Every stop is now connected by one continuous route retracing the map's own paved ground, bordered courtyard, and drawn stair icons; wallcheck.py reports 0 flags on the full route, including the backtrack from Sergeant Bly down the west walkway, across the canyon trunk, and up the east walkway's courtyard border to Theka the Martyr.",
     "Boss ability names, cast behavior, and numbers (Fevered Plague's damage, Theka's transform threshold, Antu'sul's add timing, Chief Ukorz Sandscalp's enrage threshold, etc.) are Classic Era values carried over from community sources. Forever has not published its own tooltip values for this dungeon's bosses, so exact numbers may differ even if the mechanics themselves are unchanged.",
     "The 'optional' flag on Sergeant Bly and Gahz'rilla reflects standard community practice (both require an extra choice or item to pull), not an official Forever flag.",
     "The level range (44-49) is taken from community Forever-specific leveling guides; other third-party sites suggested ranges anywhere from 42 to 54, which likely reflects Classic's wider level-47-54 group-finder range rather than Forever's actual recommendation.",
     "Group size is listed as 5 based on standard Classic-era dungeon sizing; Zul'Farrak's old 10-player raid-group allowance from very early Classic patches is not expected to still apply but wasn't separately reconfirmed for Forever.",
     "Kill priority between Nekrum Gutchewer and Shadowpriest Sezz'ziz during the stairs event is debated even across Classic-era sources; this guide follows the more common 'kill the weaker Nekrum first while interrupting Sezz'ziz's heals' approach.",
-    "Loot lists use Forever's own item database for ids/quality/slot, but item notes on intended class/spec are general inference, not individually reconfirmed against current Forever itemization.",
-    "The 'Patrols guarding the high ground' pull stop (n11) is backed by multiple community route write-ups describing elite troll/basilisk patrols on the approach to Chief Ukorz Sandscalp's terrace, but its exact position, pack size, and composition are our placement, not an official map marker; Hearthproof's own route notes flag their own pack positions the same way (their guide explicitly labels pack placements 'SPEC')."
+    "Loot lists use Forever's own item database for ids/quality/slot, but item notes on intended class/spec are general inference, not individually reconfirmed against current Forever itemization. The Warcraft Tavern Forever loot table confirms each item's boss attribution matches what this guide already had (unaffected by the room remap).",
+    "Sergeant Bly (n7) and Ruuzlu (n11) have no Blizzard skull mark, matching that neither is a Dungeon Journal boss (Bly is optional; Ruuzlu is trash guarding Ukorz's door); their positions are inferred from 'Bly's party remains after Sezz'ziz is defeated' and 'Ruuzlu stands watch outside Ukorz's chamber' (Warcraft Tavern Forever) rather than an exact pin.",
+    "The 'Patrols guarding the high ground' pull stop was removed in an earlier pass: no source placed its exact spot, and its previously folded-in reference to the Sacred Pool no longer made geographic sense once the room mapping was corrected, so it was dropped rather than carried forward wrong."
   ]
 }

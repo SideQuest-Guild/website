@@ -110,7 +110,7 @@
       "floor": 0,
       "x": 613,
       "y": 350,
-      "where": "Patrols King's Square and the street toward Market Row; a rare spawn that isn't always up.",
+      "where": "King's Square — Warcraft Wiki's infobox lists his location as King's Square, patrolling near the Stratholme Courier and Fras Siabi, with a second possible spawn across in Festival Lane; his exact spot inside the square isn't pinned by any source.",
       "summary": "A rare rogue-type spawn. Only worth the detour if he happens to be up; otherwise walk past.",
       "abilities": [
         {
@@ -151,6 +151,112 @@
     },
     {
       "n": 3,
+      "kind": "boss",
+      "name": "Timmy the Cruel",
+      "npc_id": 10808,
+      "floor": 0,
+      "x": 735,
+      "y": 134,
+      "where": "Festival Lane, the street east of King's Square, once its Scarlet packs are cleared — WoW Forever's own Stratholme Main Gate guide says the group 'clears Festival Lane for Timmy the Cruel,' who 'spawns in Festival Lane after the area is cleared.'",
+      "summary": "A straightforward melee boss who heals himself while clawing at the tank.",
+      "abilities": [
+        {
+          "name": "Ravenous Claw",
+          "spell_id": null,
+          "what": "Heals Timmy for a chunk of the damage he deals.",
+          "answer": "dps"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": 12795,
+          "what": "Boosts his damage output for a time.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Keep cooldowns ready for the Enrage window.",
+      "healer": "Top the tank off through Enrage; otherwise straightforward.",
+      "dps": "Push damage hard since he heals himself back up through Ravenous Claw.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Vambraces of the Sadist",
+          "item_id": 13400,
+          "quality": "rare",
+          "slot": "Plate wrist",
+          "note": "Tanks/plate DPS."
+        },
+        {
+          "name": "The Cruel Hand of Timmy",
+          "item_id": 13401,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Tanks or melee DPS."
+        },
+        {
+          "name": "Timmy's Galoshes",
+          "item_id": 13402,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Hunters/shaman."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "event",
+      "name": "Postmaster Malown",
+      "npc_id": 11143,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Wherever the group happens to open the third of six locked postboxes (King's Square, Ezra Grimm's shop, Market Row, Festival Lane, Crusaders' Square, or Elders' Square); no single spot is pinned to any source.",
+      "summary": "A summon-only boss: Stratholme Couriers patrolling the streets drop postbox keys, and opening the third of six locked mailboxes spawns Malown along with three Undead Postman adds. Entirely optional and slow to set up, so fast groups skip the couriers and mailboxes altogether.",
+      "abilities": [
+        {
+          "name": "Wailing Dead stacks",
+          "spell_id": null,
+          "what": "The Undead Postman adds stack a debuff on their target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Fear",
+          "spell_id": 12096,
+          "what": "Fears a random player.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Pull Malown away from any adds the group is crowd controlling.",
+      "healer": "Dispel Fear off whoever it lands on, especially the tank.",
+      "dps": "Clear the Undead Postman adds first, then burn Malown.",
+      "kicks_cc": "Shackle Undead or Turn Undead are the only real CC options on the adds.",
+      "loot": [
+        {
+          "name": "The Postmaster's Tunic",
+          "item_id": 13388,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "The Postmaster's Band",
+          "item_id": 13390,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Malown's Slam",
+          "item_id": 13393,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Tanks or melee DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
       "kind": "boss",
       "name": "The Unforgiven",
       "npc_id": 10516,
@@ -197,7 +303,7 @@
       "optional": false
     },
     {
-      "n": 4,
+      "n": 6,
       "kind": "boss",
       "name": "Hearthsinger Forresten",
       "npc_id": 10558,
@@ -245,112 +351,6 @@
           "quality": "rare",
           "slot": "Plate waist",
           "note": "Tanks/plate DPS."
-        }
-      ],
-      "optional": true
-    },
-    {
-      "n": 5,
-      "kind": "boss",
-      "name": "Timmy the Cruel",
-      "npc_id": 10808,
-      "floor": 0,
-      "x": 372,
-      "y": 182,
-      "where": "Crusaders' Square itself, once the square's Scarlet packs are cleared and right before the Scarlet Bastion's door.",
-      "summary": "A straightforward melee boss who heals himself while clawing at the tank.",
-      "abilities": [
-        {
-          "name": "Ravenous Claw",
-          "spell_id": null,
-          "what": "Heals Timmy for a chunk of the damage he deals.",
-          "answer": "dps"
-        },
-        {
-          "name": "Enrage",
-          "spell_id": 12795,
-          "what": "Boosts his damage output for a time.",
-          "answer": "tank"
-        }
-      ],
-      "tank": "Keep cooldowns ready for the Enrage window.",
-      "healer": "Top the tank off through Enrage; otherwise straightforward.",
-      "dps": "Push damage hard since he heals himself back up through Ravenous Claw.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Vambraces of the Sadist",
-          "item_id": 13400,
-          "quality": "rare",
-          "slot": "Plate wrist",
-          "note": "Tanks/plate DPS."
-        },
-        {
-          "name": "The Cruel Hand of Timmy",
-          "item_id": 13401,
-          "quality": "rare",
-          "slot": "One-hand mace",
-          "note": "Tanks or melee DPS."
-        },
-        {
-          "name": "Timmy's Galoshes",
-          "item_id": 13402,
-          "quality": "rare",
-          "slot": "Mail feet",
-          "note": "Hunters/shaman."
-        }
-      ],
-      "optional": false
-    },
-    {
-      "n": 6,
-      "kind": "event",
-      "name": "Postmaster Malown",
-      "npc_id": 11143,
-      "floor": 0,
-      "x": 755,
-      "y": 150,
-      "where": "Festival Lane, wherever the group opens the third locked mailbox.",
-      "summary": "A summon-only boss: Stratholme Couriers patrolling the streets drop postbox keys, and opening the third of six locked mailboxes spawns Malown along with three Undead Postman adds. Entirely optional and slow to set up, so fast groups skip the couriers and mailboxes altogether.",
-      "abilities": [
-        {
-          "name": "Wailing Dead stacks",
-          "spell_id": null,
-          "what": "The Undead Postman adds stack a debuff on their target.",
-          "answer": "tank"
-        },
-        {
-          "name": "Fear",
-          "spell_id": 12096,
-          "what": "Fears a random player.",
-          "answer": "dispel"
-        }
-      ],
-      "tank": "Pull Malown away from any adds the group is crowd controlling.",
-      "healer": "Dispel Fear off whoever it lands on, especially the tank.",
-      "dps": "Clear the Undead Postman adds first, then burn Malown.",
-      "kicks_cc": "Shackle Undead or Turn Undead are the only real CC options on the adds.",
-      "loot": [
-        {
-          "name": "The Postmaster's Tunic",
-          "item_id": 13388,
-          "quality": "rare",
-          "slot": "Cloth chest",
-          "note": "Caster DPS."
-        },
-        {
-          "name": "The Postmaster's Band",
-          "item_id": 13390,
-          "quality": "rare",
-          "slot": "Cloth head",
-          "note": "Caster DPS."
-        },
-        {
-          "name": "Malown's Slam",
-          "item_id": 13393,
-          "quality": "rare",
-          "slot": "Two-hand mace",
-          "note": "Tanks or melee DPS."
         }
       ],
       "optional": true
@@ -746,10 +746,10 @@
       "kind": "boss",
       "name": "Stonespine",
       "npc_id": 10809,
-      "floor": 1,
-      "x": 650,
-      "y": 150,
-      "where": "A rare that patrols the ring road between the east and northeast ziggurat rooms; exact spawn point isn't pinned down by any source, placed here as an approximation.",
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Somewhere along the Gauntlet's ring road: Stonespine is one of three mobs (with Rockwing Gargoyle and Rockwing Screecher) sharing a pool of seven patrol spawn points there, so no single spot can be pinned to a source.",
       "summary": "A rare gargoyle. Only worth the detour if he's up; his bleed hits hard so save a cooldown.",
       "abilities": [
         {
@@ -1028,8 +1028,24 @@
       "floor": 0,
       "points": [
         [613, 350],
-        [600, 300],
-        [605, 260],
+        [615, 320],
+        [640, 300],
+        [680, 280],
+        [720, 255],
+        [745, 220],
+        [760, 195],
+        [752, 165],
+        [740, 145],
+        [735, 134]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [735, 134],
+        [700, 160],
+        [660, 190],
+        [630, 210],
         [613, 221]
       ]
     },
@@ -1048,12 +1064,6 @@
         [497, 118],
         [485, 145],
         [440, 175],
-        [372, 182]
-      ]
-    },
-    {
-      "floor": 0,
-      "points": [
         [372, 182],
         [330, 230],
         [298, 268]
@@ -1189,12 +1199,6 @@
         [685, 189],
         [679, 183],
         [679, 179],
-        [650, 150]
-      ]
-    },
-    {
-      "floor": 1,
-      "points": [
         [650, 150],
         [671, 150],
         [681, 140]
@@ -1321,9 +1325,10 @@
     "Forever added its own drops to Ezra Grimm, Malor the Zealous, Crimson Hammersmith and the Black Guard Swordsmith; their drop rates aren't published.",
     "Skul's and Crimson Hammersmith's/Black Guard Swordsmith's precise abilities aren't named in any source found; they're left generic (interrupt casts / tank-and-spank) rather than guessed at.",
     "Dead Man's Plea's quest id (8945) and the Key to the City / Scarlet Key item ids (12382, 7146) are Classic-era ids pulled from Wowhead/community wikis, not independently confirmed against a Forever-specific item or quest database.",
-    "Postmaster Malown is summoned from any of six scattered postboxes (King's Square, Ezra Grimm's shop, Market Row, Festival Lane, Crusaders' Square, Elders' Square); we show him at the real Festival Lane postbox but don't draw a route line to him, since the third box opened is random and speed groups skip the whole detour per community Baron-run guides.",
+    "Postmaster Malown has no fixed spot: he's summoned at whichever of six scattered postboxes (King's Square, Ezra Grimm's shop, Market Row, Festival Lane, Crusaders' Square, Elders' Square) happens to be the third one a group opens, so his position is left unpinned (null) rather than guessed at any one box; speed groups skip the whole mailbox detour per community Baron-run guides.",
     "The safer route's drawn stretches on the Undead-side map are our best reading of where a fuller clear of the Gauntlet's side packs would route; we didn't find a published map tracing this specific path.",
     "The three ziggurats on the Undead side are the green-lit round rooms on the Gauntlet's ring road (southwest, east, and northeast); which specific named guardian (Nerub'enkan, Baroness Anastari, Maleki the Pallid) holds which of the three physical ziggurats isn't confirmed by any source found, so the assignment here (southwest/east/northeast) is our own reading of a sensible clearing order from the Elders' Square entrance, not a sourced fact.",
-    "Stonespine's exact spawn point isn't pinned down by any source; he's placed on a plausible stretch of the ring road between the east and northeast ziggurats and flagged as approximate."
+    "Stonespine shares a pool of seven patrol spawn points along the Gauntlet's ring road with Rockwing Gargoyle and Rockwing Screecher (Wowhead/Emberveil spawn data); no source pins a single spot for him, so his position is left unpinned (null) rather than guessed at a point on the ring road.",
+    "Skul is a rare with two known spawn points — patrolling King's Square near the Stratholme Courier and Fras Siabi, or in Festival Lane — per Warcraft Wiki; we show him at the King's Square spawn since that's the location his own wiki infobox lists, but no source pins an exact point inside the room."
   ]
 }

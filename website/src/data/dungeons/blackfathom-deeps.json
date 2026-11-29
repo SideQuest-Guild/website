@@ -171,10 +171,10 @@
       "kind": "boss",
       "name": "Gelihast",
       "npc_id": 6243,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "A side room full of murlocs in a parallel tunnel south of the Pool of Ask'ar, just across from the tunnel that leads to Lorgus Jett - not drawn on any of this guide's floor maps.",
+      "floor": 0,
+      "x": 548,
+      "y": 382,
+      "where": "An optional side trip, not on the route lines: a small round pool full of murlocs east of Ghamoo-ra's room. From the main path bend near the base of his corridor (about (588,485) on this map), follow the narrow tail passage north into the pool; it's also reachable from above via the passage through the Drowned Sacellum. This guide's own Blizzard skull icon marks the pool at this exact spot.",
       "summary": "An optional murloc boss. His Net roots a random player and drops their threat, so the tank has to re-engage fast. An altar just behind him grants the Blessing of Blackfathom buff after he dies.",
       "abilities": [
         {
@@ -218,10 +218,10 @@
       "kind": "boss",
       "name": "Lorgus Jett",
       "npc_id": 12902,
-      "floor": 1,
-      "x": 335,
-      "y": 435,
-      "where": "A courtyard room inside the Moonshrine Ruins, full of Twilight's Hammer followers. His exact nook inside the courtyard can vary.",
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "A courtyard room inside the Moonshrine Ruins, full of Twilight's Hammer followers. He's a patroller, not fixed to one spot: the Zygor Horde quest guide places him 'in one of the small nooks on the western side of the map' or, failing that, 'further down the path to the south' - no single source pins an exact position.",
       "summary": "An optional Twilight's Hammer shaman and the target of a Horde quest chain. He wraps himself in a shield that strikes back at anyone hitting him in melee.",
       "abilities": [
         {
@@ -412,7 +412,7 @@
       "floor": 1,
       "x": 560,
       "y": 560,
-      "where": "Around the Azshara statue in the Moonshrine Sanctum, right after Kelris dies.",
+      "where": "At the base of the Azshara statue in the Moonshrine Sanctum where Kelris channels, with one brazier at each corner of the pedestal - per Wowhead's Classic strategy guide ('At the base of the Azshara statue where Kelris channels his magic, there are four braziers positioned in each corner of the statue's pedestal') and WoW-Pro ('After Kelris, light the four braziers in the room to open the door to Aku'mai').",
       "summary": "The tank lights four braziers one at a time. Each one spawns a wave of adds, and all four waves must die before the door to Aku'mai's Lair opens - there is no way to skip or shortcut this.",
       "abilities": [
         {
@@ -435,8 +435,8 @@
       "name": "Aku'mai",
       "npc_id": 4829,
       "floor": 1,
-      "x": 900,
-      "y": 575,
+      "x": 871,
+      "y": 580,
       "where": "Aku'mai's Lair, the flooded final chamber beyond the Moonshrine Sanctum.",
       "summary": "A hydra favored by the Old Gods and the dungeon's final boss. His Frenzied Rage spikes his attack speed hard on the tank, and his Poison Cloud ticks nature damage on the group but can be interrupted.",
       "abilities": [
@@ -583,13 +583,13 @@
         [750, 568],
         [800, 573],
         [850, 578],
-        [900, 575]
+        [871, 580]
       ]
     }
   ],
   "safer_route": {
     "when": "Under-geared groups or anyone at the bottom of the level range",
-    "how": "Fully clear Gelihast's side room in the parallel tunnel south of the Pool of Ask'ar and the Lorgus Jett courtyard in the Moonshrine Ruins instead of skirting past them - the extra kills thin out wandering patrols before the brazier event and Aku'mai, and Gelihast's altar gives the whole party the Blessing of Blackfathom buff. Crowd control one of Lady Sarevess's two naga bodyguards before pulling her instead of fighting all three at once. At the brazier event, light one brazier at a time and fully clear each add wave with a short regroup before lighting the next, rather than chaining braziers quickly.",
+    "how": "Clear the Lorgus Jett courtyard in the Moonshrine Ruins instead of skirting past it on the way through to the Sanctum - the extra kills thin out wandering patrols before the brazier event and Aku'mai. Crowd control one of Lady Sarevess's two naga bodyguards before pulling her instead of fighting all three at once. At the brazier event, light one brazier at a time and fully clear each add wave with a short regroup before lighting the next, rather than chaining braziers quickly.",
     "route_paths": [
       {
         "floor": 1,
@@ -643,14 +643,19 @@
     "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-blackfathom-deeps-quests.guide",
     "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon/28-29-blackfathom-deeps.guide",
     "python3 /tmp/dg-tools/loot.py 719",
+    "https://www.wowhead.com/classic/guide/blackfathom-deeps-dungeon-strategy-wow-classic",
+    "https://www.wow-pro.com/20-27-blackfathom-deeps-guide/",
+    "https://wowforever.be (pin overlay, skull-snapped pins only)",
+    "/tmp/dg-tools/skulls.py --sheet blackfathom-deeps",
     "assets/dungeons/blackfathom-deeps/floor-1.jpg, floor-2.jpg, floor-3.jpg"
   ],
   "unverified": [
     "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
     "Lady Sarevess's hidden cave is now placed at the skull-marked side-pool northwest of Ghamoo-ra's room, per Icy Veins ('to the northwest, there is a cavern that contains Lady Sarevess') and its quests guide, which independently places Argent Guard Thaelrid's cave to the southwest of the same room - both agree the northwest cave is Sarevess's, not Gelihast's.",
-    "Gelihast's position is left unpinned (floor/x/y null) rather than guessed: sources (Icy Veins, the Warcraft Wiki 'Tunnels'/'Shrine of Gelihast' subzones, and the Icy Veins quests guide noting Lorgus Jett 'is located just after Gelihast in a parallel tunnel') agree on the relative layout - a fork south of Ask'ar, Gelihast's murloc room on one branch and Lorgus Jett's tunnel on the other - but no source pins his room to an exact spot, and none of this guide's three floor maps draws a visibly separate room for it near that fork.",
-    "Floor-1.jpg (The Pool of Ask'ar map) has a third skull/boss-style icon east of Ghamoo-ra, in a small round pool near the Drowned Sacellum label, that this guide does not route to or assign to any tracked stop - it doesn't match any source's description of Sarevess (northwest), Gelihast (reached via the southern tunnel fork, a different subzone) or Thaelrid (a non-boss quest NPC, southwest per Icy Veins); it may mark Thaelrid, the Lorgalis Manuscript chest, or elite trash using the same map icon style as bosses. Left unidentified and out of the route rather than guessed.",
-    "The Fathom Stone / Baron Aquanis spawn point and Lorgus Jett's variable spawn nook are approximate; both sources describe them as wandering within the Moonshrine Ruins courtyard rather than fixed to one spot.",
+    "Gelihast is now pinned at (548,382) on floor 0: this is the trusted Blizzard skull on floor-1.jpg's small round pool east of Ghamoo-ra (this guide's floor 0 map) - the same icon this guide's earlier draft left unidentified as a 'third skull-style icon' near the Drowned Sacellum label. wowforever.be's pin 3 independently lands on the same skull and is labeled Gelihast, confirming the identity. He's deliberately left unconnected to any route_paths or safer_route line, same as this guide's other optional off-route stops (Old Serra'kis) - his position is pinned but reaching him is a side trip, described with directions in his own `where` text rather than drawn on the map.",
+    "Aku'mai's position was corrected from (900,575) to (871,580) to sit on his trusted Blizzard skull in Aku'mai's Lair; the route leg into the lair was adjusted to end on the same point.",
+    "Lorgus Jett's position is left unpinned (floor/x/y null): he has no Blizzard skull (he's a patrolling miniboss, not a fixed journal boss), and the only source that gives his spot - the local Zygor Horde quest guide - describes him patrolling between 'one of the small nooks on the western side of the map' or, failing that, 'further down the path to the south', not a fixed point. wowforever.be's pin 4 for him is marked [pin] (not snapped to any skull) and sits 52 px from this guide's old position, so it isn't trusted either. The Fathom Stone / Baron Aquanis spawn point is left approximate for the same reason: sources describe it as somewhere under the walkway in the Moonshrine Ruins courtyard but don't pin an exact spot.",
+    "The Fire of Aku'mai braziers stop is sourced to Wowhead's Classic strategy guide and WoW-Pro, both of which place the four braziers at the corners of the Azshara statue's pedestal in the Moonshrine Sanctum, right where Kelris is found - matching this guide's existing position.",
     "Exact spell IDs for boss abilities aren't confirmed, so spell_id is left null throughout this guide.",
     "Whether Gelihast is officially 'optional' is disputed between sources (Warcraft Tavern calls him skippable, other sites don't flag him either way); treated as skippable here since nothing on the route forces the group into his room.",
     "No documented alternate door or patrol-avoidance path exists for Blackfathom Deeps beyond pull discipline; the safer_route here is our own recommendation (fuller clears plus naga CC) rather than a separately sourced alternate route.",

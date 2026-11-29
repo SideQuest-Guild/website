@@ -40,7 +40,7 @@
     {
       "map": "floor-1.jpg",
       "title": "Blackmaw Grove and the outdoor approach",
-      "note": "The furbolg village of Blackmaw Grove, where the tunnel from Azshara opens out and Impaan the Imprisoner patrols, with Festering Grotto to the north, Blackmaw Stillwater lake to the west, and Bonesnout's Thicket across a suspended bridge to the east. The winding indoor halls of Blackmaw Hold itself lie further east past the thicket and aren't drawn on this map.",
+      "note": "The furbolg village of Blackmaw Grove, where the tunnel from Azshara opens out, with Festering Grotto (and Withermaw) to the north past Blackmaw Stillwater lake, Impaan the Imprisoner said by several guides to be up an unmapped hill path to the south, and Bonesnout's Thicket across a suspended bridge to the east. The winding indoor halls of Blackmaw Hold itself lie further east past the thicket and aren't drawn on this map.",
       "credit": {
         "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
         "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
@@ -51,136 +51,12 @@
     {
       "n": 1,
       "kind": "boss",
-      "name": "Impaan the Imprisoner",
-      "npc_id": 247206,
-      "floor": 0,
-      "x": 300,
-      "y": 440,
-      "where": "Patrolling Blackmaw Grove itself, close to the dungeon's entrance, per Wow-Pro's and Wowcalc's route writeups. Warcraft Tavern and Mobalytics instead describe him being found up a winding path to a 'Defiled Peak'; no such peak is labeled on this fan map, so the pin stays at the open-grove position the majority of sources describe rather than guessing which hillside is meant (see unverified).",
-      "summary": "A satyr boss who periodically shouts \"Imps!!\" and summons three imp adds that shield him with 99% damage reduction while they live. Otherwise he just lobs shadowbolts at the tank.",
-      "abilities": [
-        {
-          "name": "Imps!!",
-          "spell_id": 1243312,
-          "what": "Instant cast; summons 3 imp adds that grant the boss 99% damage reduction while any are alive.",
-          "answer": "dps"
-        },
-        {
-          "name": "Impalpable Shadowbolt",
-          "spell_id": 1243081,
-          "what": "Interruptible shadowbolt on the tank; cast under several different \"Imp-\" names for flavor, same effect each time.",
-          "answer": "kick"
-        }
-      ],
-      "tank": "Just hold him in place; nothing hits you that hard outside of the shadowbolts.",
-      "healer": "Standard tank healing; watch for extra damage if the imps aren't killed fast.",
-      "dps": "Kill the imp adds the instant they spawn \u2014 the boss is nearly unkillable while they live.",
-      "kicks_cc": "Interrupt as many shadowbolts as you can to reduce tank damage.",
-      "loot": [
-        {
-          "name": "Flameslash Crescent",
-          "item_id": 280056,
-          "quality": "rare",
-          "slot": "Two-hand axe",
-          "note": "Melee DPS, mostly warriors."
-        },
-        {
-          "name": "Robes of Dark Summons",
-          "item_id": 280057,
-          "quality": "rare",
-          "slot": "Cloth chest",
-          "note": "Caster DPS (mage/warlock)."
-        },
-        {
-          "name": "Impish Chain Hood",
-          "item_id": 280058,
-          "quality": "rare",
-          "slot": "Mail head",
-          "note": "Hunters or enhancement shaman."
-        }
-      ],
-      "optional": false
-    },
-    {
-      "n": 2,
-      "kind": "pull",
-      "name": "Legashi Ritualists",
-      "npc_id": null,
-      "floor": 0,
-      "x": 700,
-      "y": 575,
-      "where": "Scattered around Bonesnout's Thicket, reached from Blackmaw Grove past Impaan, before the group heads into the hold's caves.",
-      "summary": "Four satyrs patrolling the thicket, each supplying 25% of Bonesnout the Unbroken's starting 100% damage reduction. Kill or hard-CC all four before (or while) fighting the boss, or he stays effectively unkillable.",
-      "abilities": [],
-      "tank": "Help round up ritualists without pulling Bonesnout's own patrol route into the fight.",
-      "healer": "Nothing special; standard trash healing.",
-      "dps": "Kill all four ritualists before committing to the boss pull.",
-      "kicks_cc": "No confirmed caster abilities on the ritualists themselves beyond the shield they grant Bonesnout.",
-      "loot": [],
-      "optional": false
-    },
-    {
-      "n": 3,
-      "kind": "boss",
-      "name": "Bonesnout the Unbroken",
-      "npc_id": 247198,
-      "floor": 0,
-      "x": 820,
-      "y": 335,
-      "where": "Patrolling Bonesnout's Thicket, reached from Blackmaw Grove past Impaan. The south-east corner of the thicket has a chance to spawn the Moontouched Wanderer rare.",
-      "summary": "A huge undead boar with 100% damage reduction until the four Legashi Ritualists in his thicket are dead. His own kit is simple melee damage \u2014 the real fight is clearing the ritualists first.",
-      "abilities": [
-        {
-          "name": "Trample",
-          "spell_id": 5568,
-          "what": "High melee-range damage to anyone standing close.",
-          "answer": "tank"
-        },
-        {
-          "name": "Stomp",
-          "spell_id": 1244416,
-          "what": "Stuns everyone in melee range for 2 seconds.",
-          "answer": "everyone"
-        }
-      ],
-      "tank": "Keep him turned away from the group; nothing he does is dangerous once ritualists are down.",
-      "healer": "Heal through Trample/Stomp; keep ranged and healer out of melee range entirely.",
-      "dps": "Stay at range where possible \u2014 both of his abilities only hit melee.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Tuskblade Halberd",
-          "item_id": 280059,
-          "quality": "rare",
-          "slot": "Two-hand polearm",
-          "note": "Melee DPS, especially warriors."
-        },
-        {
-          "name": "Lucky Shovelnose Tuft",
-          "item_id": 280060,
-          "quality": "rare",
-          "slot": "Trinket",
-          "note": "Tanks wanting an on-use dodge cooldown."
-        },
-        {
-          "name": "Spike Crested Bracers",
-          "item_id": 280061,
-          "quality": "rare",
-          "slot": "Plate wrist",
-          "note": "Plate melee DPS (warrior/paladin)."
-        }
-      ],
-      "optional": false
-    },
-    {
-      "n": 4,
-      "kind": "boss",
       "name": "Withermaw",
       "npc_id": 247195,
       "floor": 0,
       "x": 500,
       "y": 215,
-      "where": "The Festering Grotto cave, reached after Bonesnout's Thicket once the group heads toward the hold's cave network, per Wow-Pro's and Wowcalc's route order. Swarming rats, satyrs and exploding grizzlies fill the cave around him. Pinned at the cave mouth shown on the fan map \u2014 his exact spot inside the grotto isn't confirmed by any source. The route drawn on this map ends here: the winding indoor halls of Blackmaw Hold itself aren't on it.",
+      "where": "Inside the Festering Grotto cave north of Blackmaw Grove, the first boss reached from the entrance. Warcraft Tavern's walkthrough has the group move from the grove straight here (\"Move east along the path and you'll arrive to the Festering Grotto cave. Withermaw will be inside\"), and ForG's numbered walkthrough puts him at Leg 2 of 7, ahead of both Impaan and Bonesnout (\"Left from the entrance, in the cave by the lake north of the grove... Withermaw waits at the west end by the pond\"). An earlier pass at this guide had him last on the outdoor route; every source that gives an order instead has him first (see unverified). Pinned at the cave mouth shown on the fan map, beside Blackmaw Stillwater; his exact spot inside the grotto, by the pond at its west end per ForG, isn't drawn on this map.",
       "summary": "A large infested bear that fears the whole party, hits the tank hard, and keeps spawning weak adds that pile up if ignored. On the alternate route described in Blizzard's preview this may instead be a rotting bear reached by swimming a lake, leaving lava pools that must be avoided \u2014 treat that as unconfirmed for this NPC.",
       "abilities": [
         {
@@ -227,6 +103,130 @@
           "quality": "rare",
           "slot": "Leather hands",
           "note": "Caster healers (druid/shaman leather)."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Impaan the Imprisoner",
+      "npc_id": 247206,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Up a winding path to a hill called the \"Defiled Peak\", fought after Withermaw and before Bonesnout per ForG's numbered walkthrough (Leg 3 of 7: \"Back in the grove, to the right of the entrance, he roams the top of the southern hill (Defiled Peak)\"). Warcraft Tavern (\"a winding uphill path in the Blackmaw Grove to reach the Defiled Peak\") and two independently-written Mobalytics guides (\"found along the right-hand/right path up the hill from the entrance\") all agree. No peak by that name, or any path climbing the southern ridge, is drawn on this fan map \u2014 only the plain mountain border \u2014 so this guide doesn't guess a pin for him, rather than placing him in the open grove as an earlier pass here did; that placement cited Wow-Pro and Wowcalc, but Wowcalc's own text never actually gives his location and Wow-Pro's site currently refuses every connection with a broken TLS certificate and can't be checked. ForG also notes no quest needs him, so a group can skip him outright.",
+      "summary": "A satyr boss who periodically shouts \"Imps!!\" and summons three imp adds that shield him with 99% damage reduction while they live. Otherwise he just lobs shadowbolts at the tank.",
+      "abilities": [
+        {
+          "name": "Imps!!",
+          "spell_id": 1243312,
+          "what": "Instant cast; summons 3 imp adds that grant the boss 99% damage reduction while any are alive.",
+          "answer": "dps"
+        },
+        {
+          "name": "Impalpable Shadowbolt",
+          "spell_id": 1243081,
+          "what": "Interruptible shadowbolt on the tank; cast under several different \"Imp-\" names for flavor, same effect each time.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Just hold him in place; nothing hits you that hard outside of the shadowbolts.",
+      "healer": "Standard tank healing; watch for extra damage if the imps aren't killed fast.",
+      "dps": "Kill the imp adds the instant they spawn \u2014 the boss is nearly unkillable while they live.",
+      "kicks_cc": "Interrupt as many shadowbolts as you can to reduce tank damage.",
+      "loot": [
+        {
+          "name": "Flameslash Crescent",
+          "item_id": 280056,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": "Melee DPS, mostly warriors."
+        },
+        {
+          "name": "Robes of Dark Summons",
+          "item_id": 280057,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS (mage/warlock)."
+        },
+        {
+          "name": "Impish Chain Hood",
+          "item_id": 280058,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": "Hunters or enhancement shaman."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "pull",
+      "name": "Legashi Ritualists",
+      "npc_id": null,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Scattered through Bonesnout's Thicket rather than at one spot: Warcraft Tavern has them \"throughout the thicket\", and ForG and Mobalytics describe them only as spread around Bonesnout's own patrol without naming a single room or landmark. No source pins a location precise enough for one pixel, so this stop has no floor/x/y; clear them on the way through the thicket, before or while pulling Bonesnout.",
+      "summary": "Four satyrs patrolling the thicket, each supplying 25% of Bonesnout the Unbroken's starting 100% damage reduction. Kill or hard-CC all four before (or while) fighting the boss, or he stays effectively unkillable.",
+      "abilities": [],
+      "tank": "Help round up ritualists without pulling Bonesnout's own patrol route into the fight.",
+      "healer": "Nothing special; standard trash healing.",
+      "dps": "Kill all four ritualists before committing to the boss pull.",
+      "kicks_cc": "No confirmed caster abilities on the ritualists themselves beyond the shield they grant Bonesnout.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Bonesnout the Unbroken",
+      "npc_id": 247198,
+      "floor": 0,
+      "x": 820,
+      "y": 335,
+      "where": "Patrolling Bonesnout's Thicket east of the grove, fought after Withermaw and Impaan. ForG's numbered walkthrough has him \"below the hill beside the path to the central bridge\" right after Impaan's Leg 3, and Warcraft Tavern's prose reaches his thicket right after Festering Grotto, \"outside of the Festering Grotto, slightly to the south-east\". The south-east corner of the thicket has a chance to spawn the Moontouched Wanderer rare. The route drawn on this map ends here: the suspended bridge just past him leads into the winding indoor halls of Blackmaw Hold itself, which this fan map doesn't cover.",
+      "summary": "A huge undead boar with 100% damage reduction until the four Legashi Ritualists in his thicket are dead. His own kit is simple melee damage \u2014 the real fight is clearing the ritualists first.",
+      "abilities": [
+        {
+          "name": "Trample",
+          "spell_id": 5568,
+          "what": "High melee-range damage to anyone standing close.",
+          "answer": "tank"
+        },
+        {
+          "name": "Stomp",
+          "spell_id": 1244416,
+          "what": "Stuns everyone in melee range for 2 seconds.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep him turned away from the group; nothing he does is dangerous once ritualists are down.",
+      "healer": "Heal through Trample/Stomp; keep ranged and healer out of melee range entirely.",
+      "dps": "Stay at range where possible \u2014 both of his abilities only hit melee.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Tuskblade Halberd",
+          "item_id": 280059,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": "Melee DPS, especially warriors."
+        },
+        {
+          "name": "Lucky Shovelnose Tuft",
+          "item_id": 280060,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Tanks wanting an on-use dodge cooldown."
+        },
+        {
+          "name": "Spike Crested Bracers",
+          "item_id": 280061,
+          "quality": "rare",
+          "slot": "Plate wrist",
+          "note": "Plate melee DPS (warrior/paladin)."
         }
       ],
       "optional": false
@@ -479,20 +479,21 @@
       "floor": 0,
       "points": [
         [175, 480],
-        [240, 460],
-        [300, 440],
-        [420, 415],
-        [560, 440],
-        [650, 500],
-        [700, 560],
-        [700, 575],
-        [760, 460],
-        [820, 335],
-        [770, 350],
+        [220, 460],
+        [280, 430],
+        [330, 380],
+        [380, 335],
+        [430, 275],
+        [470, 235],
+        [500, 215],
+        [470, 235],
+        [430, 275],
+        [380, 335],
+        [460, 350],
+        [560, 360],
         [650, 365],
-        [560, 330],
-        [515, 260],
-        [500, 215]
+        [760, 460],
+        [820, 335]
       ]
     }
   ],
@@ -538,16 +539,18 @@
     "https://www.wow-pro.com/blackmaw-hold-guide-wow-forever/",
     "https://wowforever.be/guides/dungeons/blackmaw-hold/guide/",
     "https://www.mobalytics.gg/wow-forever/dungeons/blackmaw-hold-guide",
+    "https://www.mobalytics.gg/wow-forever/profile/uncas/dungeons/blackmaw-hold-complete-dungeon-guide",
     "https://forg.gg/en/forever/dungeons/blackmaw-hold"
   ],
   "unverified": [
-    "Blackmaw Hold has no single fixed path (confirmed independently by Warcraft Tavern, Wowcalc and Wow-Pro, all of whom describe \"several routes\"/\"no set path\"); the outdoor order here (Impaan and Bonesnout in the groves near the entrance, then Withermaw) matches all three. For the indoor half, Wowcalc's explicit numbered route and Warcraft Tavern's narrated walkthrough (left from the hold's entrance, a side-passage to Unbound Spirit, back to the main corridor and on to Elder Shaman Bloodmane's chamber, then north to Blackmaw Behemoth, Varrox last) agree with each other and are followed here; Wow-Pro instead groups Blackmaw Behemoth before Unbound Spirit in its diagram, but doesn't narrate turn-by-turn directions the way Warcraft Tavern does, so its grouping order is treated as the less precise of the two.",
-    "Only the outdoor approach (Blackmaw Grove, Festering Grotto, Blackmaw Stillwater, Bonesnout's Thicket) is drawn on the available fan map; the winding indoor halls of Blackmaw Hold itself aren't, so Unbound Spirit, Elder Shaman Bloodmane, Clawbert/Blackmaw Behemoth and Varrox Bleakhoof have no floor/x/y here rather than a guessed pin \u2014 the site lists them without a map marker. The drawn route line stops at Withermaw's grotto, the last stop the fan map actually covers.",
+    "Blackmaw Hold has no single fixed path for its indoor half (confirmed independently by Warcraft Tavern, Wowcalc and Wow-Pro, all of whom describe \"several routes\"/\"no set path\"); the outdoor order followed here is Withermaw, then Impaan, then Bonesnout. ForG's numbered walkthrough has Withermaw at Leg 2 of 7, reached first from the entrance, and Impaan at Leg 3, with Bonesnout fought right afterward on the way to the central bridge; Warcraft Tavern's prose likewise reaches Festering Grotto (Withermaw) before Bonesnout's Thicket. Wowcalc's boss list agrees Withermaw comes first but orders Bonesnout ahead of Impaan instead of after him; ForG's turn-by-turn directions are the more detailed of the two sources and are followed here. An earlier pass at this guide had Impaan first and Withermaw last, an order no source actually supports once checked. For the indoor half, Wowcalc's explicit numbered route and Warcraft Tavern's narrated walkthrough (left from the hold's entrance, a side-passage to Unbound Spirit, back to the main corridor and on to Elder Shaman Bloodmane's chamber, then north to Blackmaw Behemoth, Varrox last) agree with each other and are followed here; Wow-Pro instead groups Blackmaw Behemoth before Unbound Spirit in its diagram, but doesn't narrate turn-by-turn directions the way Warcraft Tavern does, so its grouping order is treated as the less precise of the two.",
+    "Only the outdoor approach (Blackmaw Grove, Festering Grotto, Blackmaw Stillwater, Bonesnout's Thicket) is drawn on the available fan map; the winding indoor halls of Blackmaw Hold itself aren't, so Unbound Spirit, Elder Shaman Bloodmane, Clawbert/Blackmaw Behemoth and Varrox Bleakhoof have no floor/x/y here rather than a guessed pin \u2014 the site lists them without a map marker. The drawn route line stops at Bonesnout's Thicket, the last stop the fan map actually covers; Impaan's unmapped \"Defiled Peak\" detour and the four scattered Legashi Ritualists also have no position, for the reasons given below.",
     "Whether Withermaw is actually the 'rotting bear reached by swimming a lake' described in Blizzard's own preview (with lava-pool-leaving mechanics) is ConquestCapped's inference, not independently confirmed against this specific NPC; its listed abilities here come from Method's and Wow-Pro's direct encounter writeups instead.",
     "No source gave the Legashi Ritualist any confirmed combat ability beyond granting Bonesnout's damage shield; its abilities list is left empty rather than guessed.",
     "Impaan's tank-targeted shadowbolts are cast under several different \"Imp-\" prefixed names per Method; only one example spell id (Impalpable Shadowbolt) was found and is used to represent all of them.",
     "Blackmaw Magic and Get to the Roots of It have different quest IDs per faction (and the Horde/Alliance givers differ); this guide lists one combined note per quest without a single wowhead_id rather than picking one faction's ID.",
     "The ledge-jump shortcut right at Blackmaw Hold's entrance is described by Warcraft Tavern as dropping a group straight to Blackmaw Behemoth, skipping both Unbound Spirit and Elder Shaman Bloodmane (and the corridors between them) rather than just one boss; both are marked optional here for that reason.",
-    "Impaan's exact spot is disputed: Wow-Pro and Wowcalc both place him in the open grove near the entrance (followed here), while Warcraft Tavern and Mobalytics instead describe a winding uphill path to a 'Defiled Peak'. No peak by that name is labeled on the available fan map, so this guide doesn't try to guess which hillside that would be."
+    "Impaan's exact spot: ForG's numbered walkthrough (\"to the right of the entrance, he roams the top of the southern hill (Defiled Peak)\"), Warcraft Tavern (\"a winding uphill path in the Blackmaw Grove to reach the Defiled Peak\") and two independently-written Mobalytics guides (\"found along the right-hand/right path up the hill from the entrance\") all agree he's on an unlabeled hill, not patrolling the open grove. An earlier pass at this guide placed him in the open grove citing Wow-Pro and Wowcalc, but neither source actually supports that once checked here: Wowcalc's own text never gives his location at all, and Wow-Pro's site currently refuses every connection with a broken TLS certificate and can't be read. No peak by that name, or any path climbing the southern ridge, is drawn on this fan map (only the plain mountain border), so this guide leaves him unpinned rather than guessing a hillside; ForG also notes no quest needs him, so a group can skip him outright.",
+    "No source places the four Legashi Ritualists at one spot: Warcraft Tavern has them \"throughout the thicket\", and ForG and Mobalytics describe them only as scattered around Bonesnout's own patrol without naming a single room or landmark. The pull stop here has no floor/x/y for that reason rather than a guessed point."
   ]
 }

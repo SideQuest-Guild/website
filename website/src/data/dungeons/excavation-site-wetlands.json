@@ -188,7 +188,7 @@
         {
           "name": "Enrage",
           "spell_id": 1284435,
-          "what": "Shadetooth buffs its own physical damage and attack speed by 30% once it drops to 20% health.",
+          "what": "Shadetooth buffs its own physical damage by 15 and its attack speed by 30% once it drops to 20% health.",
           "answer": "tank"
         },
         {
@@ -288,8 +288,8 @@
       "name": "Highland Horror",
       "npc_id": 260808,
       "floor": 0,
-      "x": 100,
-      "y": 312,
+      "x": 110,
+      "y": 280,
       "where": "North of the Lost Dig Site, beside a camp hut; ringed by Oil Slimes you can pull wide of.",
       "summary": "A level 28 elite bog beast and the dungeon's third named boss, but a purely optional one with no gear of its own: it only matters if someone in the group needs a Horrible Rootcore for the Alliance quest Horrors in the Highland. The Oil Slimes around it sit far enough away to pull it alone. Fast groups skip it entirely and head straight for Relic Guardian; it isn't on the critical path.",
       "abilities": [
@@ -370,7 +370,7 @@
         {
           "name": "Thunderclap",
           "spell_id": 8078,
-          "what": "Nature damage to everyone nearby, with a slow and a 33% increase to the time between their attacks.",
+          "what": "Nature damage to everyone nearby, slowing movement by 40% and increasing the time between their attacks by 33% for 10 seconds.",
           "answer": "everyone"
         },
         {
@@ -452,7 +452,7 @@
         "floor": 0,
         "points": [
           [170, 330],
-          [100, 312],
+          [110, 280],
           [170, 330]
         ]
       }
@@ -507,12 +507,13 @@
     "https://wowforever.gg/en/guides/starter-dungeons-to-level-30/excavation-site/"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of a fan-made map (Santiago Reyes's Atlas de Azeroth: Forever) cross-checked against GameSpot's, Warcraft Tavern's, wowforever.be's and ForG's written walkthroughs; the in-game layout may still differ in places, especially the exact shape of the Lost Marsh island chain and how far Shadetooth and its escorts roam.",
+    "Stop positions and the route line are our reading of a fan-made map (Santiago Reyes's Atlas de Azeroth: Forever); it draws no camp, tent, or creature icons for any of the four bosses or the trash packs, only named sub-zone labels (Lost Marsh, Stalker's Thicket, Lost Dig Site, Site of the Guardian) and a dig-pit/bones icon at the Lost Dig Site itself. Every stop position here is placed relative to those labels and to directional text from Warcraft Tavern, wowforever.be and ForG, not to a drawn pin; the in-game layout may still differ, especially the exact shape of the Lost Marsh island chain and how far Shadetooth and its escorts roam.",
     "The two entrance coordinates aren't really in conflict once cross-checked: [53.4, 65.3] (Warcraft Wiki, foreverspec.com) is the meeting stone at the base of the uphill trail near Thelgen Rock, and [48, 56.5] (Warcraft Tavern, wowforever.be) is the portal itself at the top of that trail; both are given here.",
     "The Lost Marsh's trash is now confirmed as Elder Crocolisks, Young Crocolisks, Marsh Skulkers and Highland Snapper turtles (Warcraft Tavern) in addition to Saltspine, but we didn't find exact spawn counts or positions for them beyond 'around the lake'.",
     "Relic Guardian's Stasis ability has a published name and icon but no described effect anywhere found; treat it as an unknown mechanic to watch for on a first pull.",
     "No Forever-specific quest IDs were found for any of the listed quest chains; they're named from Warcraft Wiki's quest chain listings only.",
-    "The fast route's trash-skipping advice for Thicket Lurkers (fighting only the ones that ambush) is still our own inference from mob placement and the 'call for help' warning in wowforever.be/Warcraft Tavern; no source spells out a formal skip route for them, though both the Dragonmaw camp and Highland Lurkers/Spiders pulls added here are directly sourced to wowforever.be and Warcraft Tavern's route descriptions.",
-    "Two sources disagree on Shadetooth's Rend spell id (13445 per ForG, matching what was already here, vs 772 per wowforever.be) and on his enrage threshold (20% per wowforever.be, used here, vs only 'low health' per Warcraft Tavern); we went with the more specific/consistent figures but couldn't fully reconcile the ability id."
+    "The fast route's trash-skipping advice for Thicket Lurkers (fighting only the ones that ambush) is still our own inference from mob placement and the 'call for help' warning in wowforever.be/Warcraft Tavern; no source spells out a formal skip route for them. The Dragonmaw Camp and Highland Lurkers & Spiders pull stops are sourced to named-area text only (wowforever.be: 'The Lost Dig Site. Orcs of the Dragonmaw clan...' and 'The Site of the Guardian. South of the dig site, past Highland Lurkers and Highland Spiders'; Warcraft Tavern's matching route prose) rather than to an exact drawn engagement point, since the fan map draws no camp/trash icons there; their x/y mark where the route crosses each named area rather than a precise pull spot.",
+    "Directly re-fetched wowforever.be's own walkthrough text (not just the earlier review's quotes of it) confirms Shadetooth's 'crocolisk cove on the left' pull tactic and the 20% enrage threshold, but it gives Rend as spell 772 where ForG gives 13445 (kept, since it was already here and is the more specific/consistent figure); the same re-check also turned up two more id disagreements not previously caught: Entangling Roots on Highland Horror (wowforever.be links spell 339; ForG and this guide use 1316480) and War Stomp on Relic Guardian (wowforever.be links spell 20549; ForG and this guide use 11876). None of the three conflicts could be resolved from the sources available, so the existing ids are kept rather than guessed at.",
+    "The 'crocolisk cove' Shadetooth is pulled back to (wowforever.be: 'Clear the crocolisk cove on the left first and fight there'; ForG: 'pull him to the cleared crocodile shore on the left') looks like the small bay where the Stalker's Thicket road meets the Lost Marsh shoreline, east of where this guide pins Shadetooth's patrol \u2014 we left the pin on the thicket trail itself (where he patrols, per Warcraft Tavern/ForG) rather than guessing the exact shoreline notch, since no source gives it a precise mark."
   ]
 }

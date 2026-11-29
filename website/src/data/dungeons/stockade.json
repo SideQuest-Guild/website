@@ -62,10 +62,10 @@
       "name": "Targorr the Dread",
       "npc_id": 1696,
       "floor": 0,
-      "x": 505,
-      "y": 150,
-      "where": "Somewhere along the first corridor out of the entrance hall; he isn't fixed to one cell.",
-      "summary": "A Blackrock orc who can turn up in any of several cells along the entrance corridor, usually with a couple of Defias prisoners for company. Mostly a tank-and-spank, but his hits come in fast bursts.",
+      "x": 504,
+      "y": 143,
+      "where": "In the dedicated dead-end alcove straight ahead at the top of the central corridor, past the first junction — the spot marked with a skull on the dungeon map.",
+      "summary": "A Blackrock orc with a couple of Defias prisoners for company. Classic-era guides describe him as randomized among several cells along the entrance corridor, but Forever's map marks this one alcove with a dungeon-journal skull, so this guide follows the map rather than the older randomization note (see unverified). Mostly a tank-and-spank, but his hits come in fast bursts.",
       "abilities": [
         {
           "name": "Thrash",
@@ -115,9 +115,9 @@
       "name": "Kam Deepfury",
       "npc_id": 1666,
       "floor": 0,
-      "x": 650,
-      "y": 185,
-      "where": "A cell partway along the right-hand (east) wing.",
+      "x": 702,
+      "y": 195,
+      "where": "The second (last) cell on the upper side of the east wing, just before it curves down toward Bazil Thredd's round chamber. No skull marks this cell — it's sourced from guide text and long-running player reports, not the map's own marks.",
       "summary": "A Dark Iron dwarf fighting like a defensive warrior, with a couple of Defias at his side. His block uptime makes him a slow, steady fight rather than a dangerous one.",
       "abilities": [
         {
@@ -168,9 +168,9 @@
       "name": "Hamhock",
       "npc_id": 1717,
       "floor": 0,
-      "x": 730,
-      "y": 255,
-      "where": "Near the far end of the east wing, before the round chamber.",
+      "x": 670,
+      "y": 300,
+      "where": "The last cell on the lower side of the east wing, right where the corridor opens into Bazil Thredd's round chamber. No skull marks this cell; positioned from guide text, not the map's own marks.",
       "summary": "An ogre magi with two Defias flanking him. His Chain Lightning punishes a stacked group, so spread out before the pull.",
       "abilities": [
         {
@@ -223,7 +223,7 @@
       "floor": 0,
       "x": 795,
       "y": 305,
-      "where": "The round chamber at the very end of the east wing.",
+      "where": "The round chamber at the very end of the east wing, on its own skull mark. Some guides describe him as randomized among the chamber's three side rooms rather than one fixed tile, but the map draws a single skull here, so this guide follows that.",
       "summary": "Leader of the Defias riot and the dungeon's toughest single fight. He dual-wields and hits hard, with Defias inmates to clear first.",
       "abilities": [
         {
@@ -281,10 +281,10 @@
       "kind": "boss",
       "name": "Bruegal Ironknuckle",
       "npc_id": 1720,
-      "floor": 0,
-      "x": 330,
-      "y": 150,
-      "where": "A cell partway along the west wing, on the way back toward Dextren Ward.",
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "No fixed spot: he's a true rare who can appear in a cell on either wing, east or west, in place of a normal trash group. No source pins one room, so he isn't drawn on the map.",
       "summary": "A rare spawn that doesn't always appear. No real abilities of his own; the Defias cellmates around him are the only danger.",
       "abilities": [
         {
@@ -329,9 +329,9 @@
       "name": "Dextren Ward",
       "npc_id": 1663,
       "floor": 0,
-      "x": 215,
-      "y": 170,
-      "where": "The round chamber at the very end of the west wing; the dungeon's last stop.",
+      "x": 212,
+      "y": 176,
+      "where": "The round chamber at the very end of the west wing, on its own skull mark; the dungeon's last stop. Some guides describe him as randomized among the chamber's three side rooms rather than one fixed tile, but the map draws a single skull here, so this guide follows that.",
       "summary": "A human fighter, easy once the cells around his room are cleared, but his fear can drag stray prisoners into the fight if you skip them.",
       "abilities": [
         {
@@ -403,6 +403,44 @@
         [505, 228],
         [560, 230],
         [600, 246],
+        [650, 252]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [650, 252],
+        [698, 243],
+        [702, 195]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [702, 195],
+        [698, 243],
+        [650, 252]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [650, 252],
+        [667, 267],
+        [670, 300]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [670, 300],
+        [667, 267],
+        [650, 252]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
         [650, 252],
         [700, 263],
         [757, 278],
@@ -467,23 +505,26 @@
   "sources": [
     "https://www.warcrafttavern.com/forever/guides/the-stockade-dungeon-map-location-bosses/",
     "https://www.wowhead.com/forever/guide/the-stockade-dungeon-overview-location-rewards",
-    "https://azeroth.wiki/forever/dungeons/the-stockade",
-    "https://hearthproof.com/dungeons/the-stockade/",
     "https://www.icy-veins.com/wow-classic/the-stockade-dungeon-guide",
+    "https://web.archive.org/web/20230926014447/https://www.wow-pro.com/22-30-james-the-stockade-instance-guide/",
+    "https://www.wowhead.com/classic/npc=1666/kam-deepfury (comments)",
+    "https://www.wowhead.com/classic/npc=1720/bruegal-ironknuckle (comments)",
+    "https://warcraft.wiki.gg/wiki/Stormwind_Stockade_(Classic)",
     "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/the-stockade-22-30.guide",
     "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-the-stockade-quests.guide",
     "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon-quests/06-the-stockade.guide",
     "website/website/assets/dungeons/stockade/floor-1.jpg"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
-    "Classic and Forever sources agree boss cell locations are semi-random between runs (Targorr, Kam Deepfury, Hamhock and Bruegal Ironknuckle in particular can be in any of several cells); the positions here show a typical layout, not a guaranteed one.",
-    "Community sources disagree on Forever's boss-kill order (one numbered list calls both Bazil Thredd and Dextren Ward the 'last boss'); this guide follows the order confirmed across multiple community guides instead (Targorr somewhere in the entrance corridor, then Kam Deepfury, Hamhock and Bazil Thredd on the east wing, Dextren Ward last on the west wing, Bruegal Ironknuckle as a west-wing rare).",
+    "Targorr the Dread, Bazil Thredd and Dextren Ward each sit on their own skull mark on the dungeon map (the dead-end alcove, and the two round end chambers); this guide follows those three marks even though older Classic guides (Icy Veins, wow-pro) describe Targorr as randomized among several cells in the entrance corridor, and describe Bazil Thredd and Dextren Ward as randomized among three side rooms within their own end chamber rather than one fixed tile.",
+    "Kam Deepfury and Hamhock have no skull on the map. Kam Deepfury's cell is sourced from wow-pro's guide text ('should be in the second room to the left') and three independent Wowhead player comments spanning 2005-2023 that all place him in the same room (one calling it 'the top room'); Icy Veins' own text just calls him randomized among 'multiple jail cells' without naming a side, which is the weaker, vaguer source here. Hamhock's cell is sourced from Icy Veins ('guarding the final room of the eastern corridor') and wow-pro ('right behind the doorway at the end of this hall'), both independently describing him as the fixed gatekeeper just before Bazil Thredd's chamber. Neither position is as certain as a skull-anchored one.",
+    "Bruegal Ironknuckle has floor/x/y left null: he is a true rare who every source checked (Icy Veins, wow-pro, multi-year Wowhead comments on his NPC page, the local Zygor guide) describes as appearing in a cell on either wing, east or west, replacing a normal trash group. No source pins one room, so this guide doesn't draw him on the map; fight him if he's up, wherever that turns out to be.",
+    "Community sources disagree on Forever's boss-kill order (one numbered list calls both Bazil Thredd and Dextren Ward the 'last boss'; the local Zygor guide's internal step order also lists Bruegal Ironknuckle after Dextren Ward rather than before him). This guide follows the order confirmed across multiple community route guides instead (Targorr in the entrance corridor, then Kam Deepfury, Hamhock and Bazil Thredd on the east wing, Dextren Ward last on the west wing, Bruegal Ironknuckle a rare that can turn up on either wing).",
     "No spell IDs were confirmed for any ability listed; all are left null.",
     "The Forever quest IDs behind each quest in keys_and_quests (303, 377, 378, 386, 387, 388, 391) come from community guides, not a public quest database, and could not be independently cross-checked.",
     "Exact numbers some sites give (Targorr's enrage health trigger, a Smoke Bomb threat swap) aren't confirmed, so the guide doesn't state them.",
     "How Horde groups are meant to reach a Stormwind-City dungeon is not documented anywhere found for Forever.",
     "Bruegal Ironknuckle's spawn chance/rate isn't given numerically by any source checked.",
-    "One source (hearthproof.com) describes short stairs dropping from the central crossing down into each wing corridor; no other source mentions this and our single top-down map image doesn't depict elevation, so the route is drawn flat rather than guessing at a stepped transition."
+    "A source describing short stairs dropping from the central crossing down into each wing corridor couldn't be independently confirmed from an allowed source, and our single top-down map image doesn't depict elevation, so the route is drawn flat rather than guessing at a stepped transition."
   ]
 }

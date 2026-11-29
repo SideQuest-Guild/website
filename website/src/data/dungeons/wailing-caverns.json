@@ -62,9 +62,9 @@
       "name": "Lady Anacondra",
       "npc_id": 3671,
       "floor": 0,
-      "x": 335,
-      "y": 65,
-      "where": "The first large chamber past the portal, where a stream runs down through the middle.",
+      "x": 304,
+      "y": 289,
+      "where": "The first large chamber past the portal, on the stream where Kresh also patrols.",
       "summary": "The first boss. She spawns randomly at one of several ritual torch circles on the upper ledges of this room, usually with a Druid of the Fang and a Deviate Guardian nearby. Clear the patrols before you pull her.",
       "abilities": [
         {
@@ -135,8 +135,8 @@
       "npc_id": 3669,
       "floor": 0,
       "x": 152,
-      "y": 380,
-      "where": "West side, down the long corridor into the Pit of Fangs.",
+      "y": 381,
+      "where": "West side, up the climbing tunnel into the Pit of Fangs, past where Lord Pythas camps.",
       "summary": "The second boss, waiting at the end of the corridor with three non-elite Deviate Pythons. He shifts into Cobrahn Serpent Form partway through the fight, hitting harder and faster but losing his caster abilities.",
       "abilities": [
         {
@@ -196,60 +196,13 @@
     {
       "n": 3,
       "kind": "boss",
-      "name": "Kresh",
-      "npc_id": 3653,
-      "floor": 0,
-      "x": 305,
-      "y": 290,
-      "where": "Patrolling the river on the way back from Cobrahn to the east side.",
-      "summary": "A neutral turtle that only fights if pulled. High armor and a slow, grindy tank-and-spank; the fast route just walks past him since his loot is shield-only and not worth the time for most groups.",
-      "abilities": [
-        {
-          "name": "Daze",
-          "spell_id": null,
-          "what": "A basic melee hit effect, nothing dangerous.",
-          "answer": "tank"
-        }
-      ],
-      "tank": "Face him away from the group and use a defensive cooldown; his armor makes the fight slow.",
-      "healer": "Steady single-target healing on the tank, nothing unusual.",
-      "dps": "Casters have an easier time than melee thanks to his armor.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Worn Turtle Shell Shield",
-          "item_id": 6447,
-          "quality": "rare",
-          "slot": "Off Hand",
-          "note": "Shield, bonus armor."
-        },
-        {
-          "name": "Kresh's Back",
-          "item_id": 13245,
-          "quality": "rare",
-          "slot": "Off Hand",
-          "note": "Shield, +5 Defense."
-        },
-        {
-          "name": "Cloak of Hermitic Bliss",
-          "item_id": 273084,
-          "quality": "rare",
-          "slot": "Back",
-          "note": "New Forever drop; faster swimming, slower movement."
-        }
-      ],
-      "optional": true
-    },
-    {
-      "n": 4,
-      "kind": "boss",
       "name": "Lord Pythas",
       "npc_id": 3670,
       "floor": 0,
-      "x": 553,
-      "y": 308,
-      "where": "A crossroads of tunnels on the east side, past the river.",
-      "summary": "The third boss, pulling with a Druid of the Fang and a Deviate Shambler. Other patrols wander close to his intersection, so clear them first.",
+      "x": 184,
+      "y": 267,
+      "where": "Also in the Pit of Fangs, camped partway up the same climbing tunnel as Cobrahn; a short spur off the path back out.",
+      "summary": "The third boss, pulling with a Druid of the Fang and a Deviate Shambler. Other patrols wander close to his camp, so clear them first.",
       "abilities": [
         {
           "name": "Sleep",
@@ -300,101 +253,108 @@
       "optional": false
     },
     {
-      "n": 5,
+      "n": 4,
       "kind": "boss",
-      "name": "Skum",
-      "npc_id": 3674,
+      "name": "Kresh",
+      "npc_id": 3653,
       "floor": 0,
-      "x": 625,
-      "y": 355,
-      "where": "A guarded pen in the Winding Chasm, past Pythas.",
-      "summary": "An optional thunder lizard whose pen is watched by two Druid of the Fang that can be pulled separately. His only ability is a weak chain bolt. The fast route skips him unless you want his cloak or dagger.",
+      "x": 386,
+      "y": 236,
+      "where": "Patrolling the stream east of the Pit of Fangs, on the way to the Crag of the Everliving.",
+      "summary": "A neutral turtle that only fights if pulled. High armor and a slow, grindy tank-and-spank; the fast route just walks past him since his loot is shield-only and not worth the time for most groups.",
       "abilities": [
         {
-          "name": "Chained Bolt",
-          "spell_id": 6254,
-          "what": "Jumps between melee players standing close together; hits softly.",
-          "answer": "kick"
+          "name": "Daze",
+          "spell_id": null,
+          "what": "A basic melee hit effect, nothing dangerous.",
+          "answer": "tank"
         }
       ],
-      "tank": "Face him away from the group.",
-      "healer": "Spread melee out so Chained Bolt has fewer targets to jump between.",
-      "dps": "He's immune to Nature damage; melee can stand spread out, he's not a hard fight.",
-      "kicks_cc": "Interrupt Chained Bolt if it's chaining through several players.",
+      "tank": "Face him away from the group and use a defensive cooldown; his armor makes the fight slow.",
+      "healer": "Steady single-target healing on the tank, nothing unusual.",
+      "dps": "Casters have an easier time than melee thanks to his armor.",
+      "kicks_cc": "",
       "loot": [
         {
-          "name": "Glowing Lizardscale Cloak",
-          "item_id": 6449,
-          "quality": "rare",
-          "slot": "Back",
-          "note": "Agility and Spirit."
-        },
-        {
-          "name": "Tail Spike",
-          "item_id": 6448,
-          "quality": "rare",
-          "slot": "One-Hand",
-          "note": "Dagger, Strength and Agility."
-        },
-        {
-          "name": "Skum's Bucket",
-          "item_id": 273137,
+          "name": "Worn Turtle Shell Shield",
+          "item_id": 6447,
           "quality": "rare",
           "slot": "Off Hand",
-          "note": "New Forever drop; use to restore mana."
+          "note": "Shield, bonus armor."
+        },
+        {
+          "name": "Kresh's Back",
+          "item_id": 13245,
+          "quality": "rare",
+          "slot": "Off Hand",
+          "note": "Shield, +5 Defense."
+        },
+        {
+          "name": "Cloak of Hermitic Bliss",
+          "item_id": 273084,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "New Forever drop; faster swimming, slower movement."
         }
       ],
       "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Verdan the Everliving",
+      "npc_id": 5775,
+      "floor": 0,
+      "x": 556,
+      "y": 312,
+      "where": "Where the stream opens into the Crag of the Everliving, the first boss in that wing.",
+      "summary": "A tough elemental with a much bigger health pool than the Fang lords; DPS needs to be solid or the healer runs out of mana.",
+      "abilities": [
+        {
+          "name": "Grasping Vines",
+          "spell_id": null,
+          "what": "Roots everyone within 10 yards for 10 seconds and stuns for 2; cannot be interrupted.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Use defensive cooldowns through Grasping Vines; there's no way to avoid it as the tank.",
+      "healer": "Stand past 10 yards so you don't get rooted, and shield or HoT the tank through the stun.",
+      "dps": "Ranged stay at max range to dodge Grasping Vines; melee should expect to get rooted and plan cooldowns around it.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Living Root",
+          "item_id": 6631,
+          "quality": "rare",
+          "slot": "Two-Hand",
+          "note": "Staff, healing power and Nature resistance."
+        },
+        {
+          "name": "Seedcloud Buckler",
+          "item_id": 6630,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Nature resistance, spell damage and healing."
+        },
+        {
+          "name": "Sporid Cape",
+          "item_id": 6629,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Stamina, reflects Nature damage to attackers."
+        }
+      ],
+      "optional": false
     },
     {
       "n": 6,
-      "kind": "pull",
-      "name": "Deviate Faerie Dragon (rare)",
-      "npc_id": 5912,
-      "floor": 0,
-      "x": 595,
-      "y": 400,
-      "where": "Occasionally found just past Skum's pen.",
-      "summary": "A rare spawn that doesn't always appear. It pulls with three other elites, usually two Druids of the Fang, and has low armor but hits hard. No worthwhile abilities of its own.",
-      "abilities": [
-        {
-          "name": "Druid of the Fang add Sleep",
-          "spell_id": 8040,
-          "what": "The accompanying druids can still sleep your group.",
-          "answer": "cc"
-        }
-      ],
-      "tank": "Expect three elites hitting you at once if it's up; pull carefully.",
-      "healer": "Lean on any hybrid healing in the group for the extra adds.",
-      "dps": "Crowd-control one Druid of the Fang, burn the other, then the dragon.",
-      "kicks_cc": "Crowd-control a Druid of the Fang; interrupt Sleep on the other.",
-      "loot": [
-        {
-          "name": "Firebelcher",
-          "item_id": 5243,
-          "quality": "rare",
-          "slot": "Ranged",
-          "note": "Wand, fire blast on hit."
-        },
-        {
-          "name": "Feyscale Cloak",
-          "item_id": 6632,
-          "quality": "rare",
-          "slot": "Back",
-          "note": "Stamina and spell damage."
-        }
-      ],
-      "optional": true
-    },
-    {
-      "n": 7,
       "kind": "boss",
       "name": "Lord Serpentis",
       "npc_id": 3673,
       "floor": 0,
-      "x": 600,
-      "y": 465,
-      "where": "The last of the four Lords of the Fang, in the large room before the waterfall.",
+      "x": 621,
+      "y": 360,
+      "where": "Deeper into the Crag of the Everliving, past Verdan.",
       "summary": "The fourth and final Lord of the Fang. He pulls alone with no adds, the simplest of the four fights.",
       "abilities": [
         {
@@ -453,61 +413,101 @@
       "optional": false
     },
     {
-      "n": 8,
-      "kind": "boss",
-      "name": "Verdan the Everliving",
-      "npc_id": 5775,
+      "n": 7,
+      "kind": "pull",
+      "name": "Deviate Faerie Dragon (rare)",
+      "npc_id": 5912,
       "floor": 0,
-      "x": 625,
-      "y": 495,
-      "where": "Guarding the waterfall just past Lord Serpentis.",
-      "summary": "A tough elemental with a much bigger health pool than the Fang lords; DPS needs to be solid or the healer runs out of mana. Killing him opens the waterfall shortcut behind him straight back to the entrance chamber.",
+      "x": 612,
+      "y": 428,
+      "where": "A rare spawn sometimes found between Serpentis and Skum's pen.",
+      "summary": "A rare spawn that doesn't always appear. It pulls with three other elites, usually two Druids of the Fang, and has low armor but hits hard. No worthwhile abilities of its own.",
       "abilities": [
         {
-          "name": "Grasping Vines",
-          "spell_id": null,
-          "what": "Roots everyone within 10 yards for 10 seconds and stuns for 2; cannot be interrupted.",
-          "answer": "everyone"
+          "name": "Druid of the Fang add Sleep",
+          "spell_id": 8040,
+          "what": "The accompanying druids can still sleep your group.",
+          "answer": "cc"
         }
       ],
-      "tank": "Use defensive cooldowns through Grasping Vines; there's no way to avoid it as the tank.",
-      "healer": "Stand past 10 yards so you don't get rooted, and shield or HoT the tank through the stun.",
-      "dps": "Ranged stay at max range to dodge Grasping Vines; melee should expect to get rooted and plan cooldowns around it.",
-      "kicks_cc": "",
+      "tank": "Expect three elites hitting you at once if it's up; pull carefully.",
+      "healer": "Lean on any hybrid healing in the group for the extra adds.",
+      "dps": "Crowd-control one Druid of the Fang, burn the other, then the dragon.",
+      "kicks_cc": "Crowd-control a Druid of the Fang; interrupt Sleep on the other.",
       "loot": [
         {
-          "name": "Living Root",
-          "item_id": 6631,
+          "name": "Firebelcher",
+          "item_id": 5243,
           "quality": "rare",
-          "slot": "Two-Hand",
-          "note": "Staff, healing power and Nature resistance."
+          "slot": "Ranged",
+          "note": "Wand, fire blast on hit."
         },
         {
-          "name": "Seedcloud Buckler",
-          "item_id": 6630,
-          "quality": "rare",
-          "slot": "Shield",
-          "note": "Nature resistance, spell damage and healing."
-        },
-        {
-          "name": "Sporid Cape",
-          "item_id": 6629,
+          "name": "Feyscale Cloak",
+          "item_id": 6632,
           "quality": "rare",
           "slot": "Back",
-          "note": "Stamina, reflects Nature damage to attackers."
+          "note": "Stamina and spell damage."
         }
       ],
-      "optional": false
+      "optional": true
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Skum",
+      "npc_id": 3674,
+      "floor": 0,
+      "x": 625,
+      "y": 497,
+      "where": "The deepest room of the Crag of the Everliving, past Serpentis, in a guarded pen beside a pool.",
+      "summary": "An optional thunder lizard whose pen is watched by two Druid of the Fang that can be pulled separately. His only ability is a weak chain bolt. Behind his pen is the hole that drops into a pool linked to the river, the shortcut straight back to the entrance chamber.",
+      "abilities": [
+        {
+          "name": "Chained Bolt",
+          "spell_id": 6254,
+          "what": "Jumps between melee players standing close together; hits softly.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Face him away from the group.",
+      "healer": "Spread melee out so Chained Bolt has fewer targets to jump between.",
+      "dps": "He's immune to Nature damage; melee can stand spread out, he's not a hard fight.",
+      "kicks_cc": "Interrupt Chained Bolt if it's chaining through several players.",
+      "loot": [
+        {
+          "name": "Glowing Lizardscale Cloak",
+          "item_id": 6449,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Agility and Spirit."
+        },
+        {
+          "name": "Tail Spike",
+          "item_id": 6448,
+          "quality": "rare",
+          "slot": "One-Hand",
+          "note": "Dagger, Strength and Agility."
+        },
+        {
+          "name": "Skum's Bucket",
+          "item_id": 273137,
+          "quality": "rare",
+          "slot": "Off Hand",
+          "note": "New Forever drop; use to restore mana."
+        }
+      ],
+      "optional": true
     },
     {
       "n": 9,
       "kind": "event",
       "name": "Disciple of Naralex escort",
       "npc_id": 3678,
-      "floor": 0,
-      "x": 290,
-      "y": 105,
-      "where": "Back at the entrance chamber, after the waterfall shortcut from Verdan's room.",
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Starts back at the dungeon entrance, which opens into Screaming Gully; the escort then follows the stream and the north tunnel up to Dreamer's Rock.",
       "summary": "Once all four Lords of the Fang are dead, talk to the Disciple of Naralex and escort him to the ritual stone at Dreamer's Rock. He channels a ritual to wake Naralex, and waves of oozes and snakes attack him; the event fails if he dies or the group wipes.",
       "abilities": [
         {
@@ -530,9 +530,9 @@
       "name": "Mutanus the Devourer",
       "npc_id": 3654,
       "floor": 0,
-      "x": 375,
-      "y": 105,
-      "where": "Emerges from the water near Dreamer's Rock once the Naralex ritual's add waves are cleared.",
+      "x": 342,
+      "y": 92,
+      "where": "Dreamer's Rock, the small chamber up the north tunnel from Screaming Gully, where Naralex sleeps. Emerges from the water here once the ritual's add waves are cleared.",
       "summary": "The final boss and the only requirement for the Legacy objective (Novice Spelunker). A composition check: ranged damage and interrupts matter more here than raw gear.",
       "abilities": [
         {
@@ -588,12 +588,7 @@
     {
       "floor": 0,
       "points": [
-        [335, 65],
-        [353, 131],
-        [374, 154],
-        [387, 235],
-        [351, 261],
-        [305, 290],
+        [304, 289],
         [269, 280],
         [152, 291],
         [65, 203],
@@ -604,43 +599,42 @@
         [48, 240],
         [65, 203],
         [152, 291],
+        [184, 267],
+        [152, 291],
         [269, 280],
         [305, 290],
         [351, 261],
-        [387, 235],
+        [386, 236],
         [430, 245],
         [528, 325],
         [544, 317],
-        [553, 308],
+        [556, 312],
         [590, 330],
-        [625, 355],
-        [610, 380],
-        [595, 400],
-        [586, 425],
-        [600, 465],
-        [615, 480],
-        [625, 495]
+        [621, 360],
+        [612, 415],
+        [612, 428],
+        [620, 460],
+        [625, 497]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [625, 495],
-        [600, 465],
-        [586, 425],
-        [595, 400],
-        [610, 380],
-        [625, 355],
+        [625, 497],
+        [620, 460],
+        [612, 428],
+        [612, 415],
+        [621, 360],
         [590, 330],
-        [553, 308],
+        [556, 312],
         [544, 317],
         [528, 325],
         [430, 245],
-        [387, 235],
+        [386, 236],
         [374, 154],
         [353, 131],
-        [368, 124],
-        [375, 105]
+        [345, 110],
+        [342, 92]
       ]
     }
   ],
@@ -701,7 +695,7 @@
     "Grasping Vines (Verdan) and Daze (Kresh) have no confirmed spell ID from any source checked.",
     "The exact spawn point of the rare Deviate Faerie Dragon and whether it's reachable on a given run is inherently random; its map position is a rough placement near Skum per Warcraft Tavern's description, not a fixed location.",
     "Community sources disagree on whether Snake Eye Kaleidoscope is confirmed to drop from Lady Anacondra specifically; this guide follows Forever's item database, which assigns it to her.",
-    "Sources disagree on whether Lord Serpentis and Verdan the Everliving share a room (Icy Veins) or Verdan guards the waterfall past Serpentis (Warcraft Tavern); this guide treats them as one large room, following the map's single skull mark there.",
-    "Only one floor image was supplied for this dungeon even though Wailing Caverns is known for being non-linear with overlapping paths at different heights; some corridor crossings on the route line are a simplified reading of a cave system that is more three-dimensional in-game than the parchment map shows."
+    "Prose guides (Icy Veins, Warcraft Tavern, wow-pro) describe the Crag of the Everliving trio in \"Skum, then Serpentis, then Verdan\" order; the Blizzard skull marks instead put Verdan first, Serpentis second, Skum last (confirmed via thewowdb.com's instance-map pin percentages on the same parchment art), so this guide follows the skull order over the prose order.",
+    "The Disciple of Naralex's exact standing spot at the entrance has no precise source (every guide just says \"at the entrance\"), so the escort stop has no map position rather than a guessed one."
   ]
 }

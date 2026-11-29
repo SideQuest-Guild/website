@@ -40,7 +40,7 @@
     {
       "map": "floor-1.jpg",
       "title": "Foulspore Cavern and the Wicked Grotto",
-      "note": "Both outer wings on one map image: Noxious Hollow and Foulspore Cavern (orange, west) and Vyletongue Seat/Wicked Grotto (purple, east), with Poison Falls, the green lake at the bottom, as shared ground. The map's own cave outlines don't clearly show a single walkable corridor through the rock between Razorlash's room and Vyletongue Seat; see Razorlash and Lord Vyletongue's stop text and the unverified list for what's actually confirmed."
+      "note": "Both outer wings on one map image: Noxious Hollow and Foulspore Cavern (orange, west) and Vyletongue Seat/Wicked Grotto (purple, east), with Poison Falls, the green lake at the bottom, as shared ground connecting both. Razorlash's lake connects south directly into Poison Falls (confirmed walkable on the parchment map); Lord Vyletongue's approach and Tinkerer Gizlock's chamber connect into the same Poison Falls shared ground from the purple side (also confirmed). See the stop text and unverified list for what's actually confirmed."
     },
     {
       "map": "floor-2.jpg",
@@ -55,10 +55,10 @@
       "name": "Noxxion",
       "npc_id": 13282,
       "floor": 0,
-      "x": 164,
-      "y": 225,
-      "where": "In his own orange-tinted lake in Foulspore Cavern, just past the entrance.",
-      "summary": "A slime elemental that periodically splits into several weaker copies of itself and vanishes until they're all dead.",
+      "x": 358,
+      "y": 66,
+      "where": "In The Noxious Hollow, the room at the north end of Foulspore Cavern, reached first from the entrance (the Zygor Foulspore Cavern guide kills Noxxion before Razorlash in its step order, and Icy Veins' orange-wing guide places Noxxion \"midway through the dungeon\" with Razorlash \"at the end of this wing's area\"). Backtrack from here to Razorlash, further into the cavern.",
+      "summary": "A slime elemental and the first boss of the orange wing; periodically splits into several weaker copies of itself and vanishes until they're all dead.",
       "abilities": [
         {
           "name": "Toxic Volley",
@@ -107,9 +107,9 @@
       "name": "Razorlash",
       "npc_id": 12258,
       "floor": 0,
-      "x": 358,
-      "y": 65,
-      "where": "In The Noxious Hollow, the room at the north end of Foulspore Cavern. From here the purple side (Vyletongue Seat/Wicked Grotto) is reached via the Foulspore Pools and the shared Poison Falls lake area to the south; no source gives an exact turn-by-turn path through the rock terrain in between, so follow the terrain/signage in game rather than a straight line on the map.",
+      "x": 162,
+      "y": 226,
+      "where": "In his own orange-tinted lake in Foulspore Cavern, near the end of this wing's path (Icy Veins: found \"at the end of this wing's area... inside a small cave\", just before the shared part with Celebras). Past him the floor opens south into Poison Falls, where the route continues to Meshlok's patrol and on toward Celebras the Cursed.",
       "summary": "A plant elemental and the second boss of the orange wing. Mostly a tank-and-spank with a nasty cleave.",
       "abilities": [
         {
@@ -127,7 +127,7 @@
       ],
       "tank": "Face him away from the group so Cleave doesn't tag anyone else.",
       "healer": "Watch for the Puncture bleed stacking on the tank.",
-      "dps": "Melee stay behind him out of Cleave; ranged can stand anywhere safe. On the walk here from Noxxion, pull the slow-moving Creeping Sludge oozes from range rather than letting melee engage them, and watch for roaming Celebrian Dryad packs that move fast enough to turn a clean pull into an accidental double pull.",
+      "dps": "On the walk here from Noxxion, pull the slow-moving Creeping Sludge oozes from range rather than letting melee engage them, and watch for roaming Celebrian Dryad packs that move fast enough to turn a clean pull into an accidental double pull. Melee stay behind him out of Cleave; ranged can stand anywhere safe.",
       "kicks_cc": "",
       "loot": [
         {
@@ -155,6 +155,98 @@
     },
     {
       "n": 3,
+      "kind": "boss",
+      "name": "Meshlok the Harvester",
+      "npc_id": 12237,
+      "floor": 0,
+      "x": 245,
+      "y": 370,
+      "where": "Patrolling the top of Poison Falls, the green lake between the two outer wings.",
+      "summary": "A rare spawn that looks like surrounding trash and is easy to walk past without noticing. Not guaranteed to be up.",
+      "abilities": [
+        {
+          "name": "War Stomp",
+          "spell_id": null,
+          "what": "A stomp that can catch nearby ranged players.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Plain tank-and-spank, face him away from the group.",
+      "healer": "Nothing unusual.",
+      "dps": "Spread out at range so War Stomp doesn't catch multiple people.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Fungus Shroud Armor",
+          "item_id": 17742,
+          "quality": "rare",
+          "slot": "Chest",
+          "note": "Leather chest."
+        },
+        {
+          "name": "Bloomsprout Headpiece",
+          "item_id": 17767,
+          "quality": "rare",
+          "slot": "Head",
+          "note": "Mail head."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Tinkerer Gizlock",
+      "npc_id": 13601,
+      "floor": 0,
+      "x": 504,
+      "y": 348,
+      "where": "In a small lake chamber north of Vyletongue Seat, reached by a short ramp and channel branching off the approach path to Vyletongue Seat (confirmed on the parchment map: the ramp and channel are drawn as one continuous walkway up from the open ground south of his lake, with no rock crossed). Warcraft Wiki and Legacy of Warcraft both place him in the Wicked Grotto, matching this chamber's position and its Blizzard journal skull mark. A Wowhead zone comment (Sandbylur) also describes reaching him from the Earth Song Falls side, by the inner dungeon's Rotgrip pool, but no source or map art confirms how that route links to this chamber, so treat it as a separate, unconfirmed approach. This is an optional detour off the way to Lord Vyletongue; backtrack down the same channel afterward to continue to his room.",
+      "summary": "A goblin engineer holed up in a lake chamber in the Wicked Grotto. Good loot but an optional detour; fast groups skip him.",
+      "abilities": [
+        {
+          "name": "Goblin Dragon Gun",
+          "spell_id": null,
+          "what": "A ranged shot he uses on anyone not in melee range.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Bomb",
+          "spell_id": null,
+          "what": "AoE fire damage around a random target.",
+          "answer": "dps"
+        },
+        {
+          "name": "Shoot",
+          "spell_id": null,
+          "what": "Another ranged attack he falls back on if no one is behind him.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Face him away from the group and keep him in melee range of everyone, not just you.",
+      "healer": "Watch for Bomb landing on someone standing apart from the stack.",
+      "dps": "Everyone, including healer and ranged, stacks in melee behind him to deny Goblin Dragon Gun and Shoot entirely.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Megashot Rifle",
+          "item_id": 17717,
+          "quality": "rare",
+          "slot": "Ranged",
+          "note": "Gun."
+        },
+        {
+          "name": "Inventor's Focal Sword",
+          "item_id": 17719,
+          "quality": "rare",
+          "slot": "Main-hand",
+          "note": "One-hand sword."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
       "kind": "boss",
       "name": "Lord Vyletongue",
       "npc_id": 12236,
@@ -212,47 +304,7 @@
       ]
     },
     {
-      "n": 4,
-      "kind": "boss",
-      "name": "Meshlok the Harvester",
-      "npc_id": 12237,
-      "floor": 0,
-      "x": 245,
-      "y": 370,
-      "where": "Patrolling the top of Poison Falls, the green lake between the two outer wings.",
-      "summary": "A rare spawn that looks like surrounding trash and is easy to walk past without noticing. Not guaranteed to be up.",
-      "abilities": [
-        {
-          "name": "War Stomp",
-          "spell_id": null,
-          "what": "A stomp that can catch nearby ranged players.",
-          "answer": "dps"
-        }
-      ],
-      "tank": "Plain tank-and-spank, face him away from the group.",
-      "healer": "Nothing unusual.",
-      "dps": "Spread out at range so War Stomp doesn't catch multiple people.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Fungus Shroud Armor",
-          "item_id": 17742,
-          "quality": "rare",
-          "slot": "Chest",
-          "note": "Leather chest."
-        },
-        {
-          "name": "Bloomsprout Headpiece",
-          "item_id": 17767,
-          "quality": "rare",
-          "slot": "Head",
-          "note": "Mail head."
-        }
-      ],
-      "optional": true
-    },
-    {
-      "n": 5,
+      "n": 6,
       "kind": "boss",
       "name": "Celebras the Cursed",
       "npc_id": 12225,
@@ -310,7 +362,7 @@
       ]
     },
     {
-      "n": 6,
+      "n": 7,
       "kind": "boss",
       "name": "Landslide",
       "npc_id": 12203,
@@ -363,7 +415,7 @@
       "optional": true
     },
     {
-      "n": 7,
+      "n": 8,
       "kind": "boss",
       "name": "Rotgrip",
       "npc_id": 13596,
@@ -404,58 +456,6 @@
           "quality": "rare",
           "slot": "Shoulder",
           "note": "Cloth shoulder."
-        }
-      ],
-      "optional": true
-    },
-    {
-      "n": 8,
-      "kind": "boss",
-      "name": "Tinkerer Gizlock",
-      "npc_id": 13601,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "In Earth Song Falls, not the Wicked Grotto: swim to the far (east) end of Rotgrip's pool, opposite the Princess's platform, and follow a short ramp up onto a ledge into his chamber. The parchment map's cave art stops at the pool's edge, so his room itself isn't drawn and isn't pinned here.",
-      "summary": "A goblin engineer in an undrawn side chamber off Rotgrip's pool, not off Vyletongue Seat. Good loot but an optional detour that costs the group a swim; fast groups skip him.",
-      "abilities": [
-        {
-          "name": "Goblin Dragon Gun",
-          "spell_id": null,
-          "what": "A ranged shot he uses on anyone not in melee range.",
-          "answer": "everyone"
-        },
-        {
-          "name": "Bomb",
-          "spell_id": null,
-          "what": "AoE fire damage around a random target.",
-          "answer": "dps"
-        },
-        {
-          "name": "Shoot",
-          "spell_id": null,
-          "what": "Another ranged attack he falls back on if no one is behind him.",
-          "answer": "tank"
-        }
-      ],
-      "tank": "Face him away from the group and keep him in melee range of everyone, not just you.",
-      "healer": "Watch for Bomb landing on someone standing apart from the stack.",
-      "dps": "Everyone, including healer and ranged, stacks in melee behind him to deny Goblin Dragon Gun and Shoot entirely.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Megashot Rifle",
-          "item_id": 17717,
-          "quality": "rare",
-          "slot": "Ranged",
-          "note": "Gun."
-        },
-        {
-          "name": "Inventor's Focal Sword",
-          "item_id": 17719,
-          "quality": "rare",
-          "slot": "Main-hand",
-          "note": "One-hand sword."
         }
       ],
       "optional": true
@@ -531,29 +531,54 @@
       "floor": 0,
       "points": [
         [280, 200],
-        [240, 215],
-        [200, 222],
-        [164, 225]
+        [290, 185],
+        [310, 150],
+        [330, 110],
+        [358, 66]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [164, 225],
-        [220, 222],
-        [270, 210],
-        [310, 180],
-        [335, 140],
+        [358, 66],
         [345, 100],
-        [358, 65]
+        [335, 140],
+        [310, 180],
+        [270, 210],
+        [220, 222],
+        [162, 226]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [358, 65],
-        [345, 110],
-        [335, 150]
+        [162, 226],
+        [155, 248],
+        [152, 265],
+        [158, 290],
+        [165, 315],
+        [172, 335],
+        [195, 344],
+        [222, 352],
+        [245, 370]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [420, 400],
+        [432, 393],
+        [450, 397],
+        [460, 415],
+        [465, 440],
+        [465, 458],
+        [480, 462],
+        [494, 461],
+        [505, 450],
+        [504, 431],
+        [511, 400],
+        [514, 391],
+        [506, 349]
       ]
     },
     {
@@ -682,15 +707,18 @@
     "https://www.wowhead.com/forever/dungeon-journal/maraudon",
     "https://www.wowhead.com/classic/guide/maraudon-dungeon-strategy-wow-classic",
     "https://www.wowhead.com/classic/npc=13601/tinkerer-gizlock",
-    "https://www.wowhead.com/zone=2100/maraudon (comments by Sandbylur, TheLazyRangers, Thottbot describing the route to Tinkerer Gizlock and Elder Splitrock)"
+    "https://www.wowhead.com/zone=2100/maraudon (comments by Sandbylur, TheLazyRangers, Thottbot describing the route to Tinkerer Gizlock and Elder Splitrock)",
+    "https://warcraft.wiki.gg/wiki/Tinkerer_Gizlock",
+    "https://legacyofwarcraft.com/db/classic/npc/13601.html",
+    "wowforever.be Maraudon dungeon boss map pins (cross-checked against Blizzard's own skull marks for boss positions)"
   ],
   "unverified": [
     "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
     "Community sources state bosses keep their Classic levels and abilities in Forever and only loot stats were reworked, but exact Forever spell values (damage, cast times) for any ability listed here were not individually confirmed.",
     "Precise wowhead_id numbers for the Scepter of Celebras item and for the Corruption of Earth and Seed quest were not found; Twisted Evils (7028) and the Legends of Maraudon chain (7067) use shared quest IDs seen across multiple community guides, but some steps in that chain differ by faction and weren't individually verified.",
-    "Tinkerer Gizlock has no pinned position on the floor-2 map: his chamber is confirmed to be past the east end of Rotgrip's pool (three independent written sources), but the parchment map's cave art stops at the pool's edge and doesn't draw a room beyond it, so floor/x/y are left null rather than guessed; the route line still runs to the edge of the drawn pool.",
+    "Tinkerer Gizlock's position (floor 0, a lake chamber north of Vyletongue Seat) is confirmed by a Blizzard skull mark on the floor-1 map and a wowforever.be pin snapped to that same skull; this places him in the outer Wicked Grotto rather than past Rotgrip's pool in Earth Song Falls as his stop text's cited Wowhead comment (Sandbylur) implies. The branch route up to his chamber follows the parchment map's own ramp and channel off the Vyletongue Seat approach path. No source or map art confirms exactly how (or whether) his chamber also connects down to the inner dungeon near Rotgrip's pool, so that alternate approach is left unconfirmed rather than drawn.",
     "Meshlok the Harvester's exact patrol point is approximate since rare spawns aren't marked with a fixed skull icon on the parchment map.",
-    "The map doesn't show how Razorlash's chamber connects to Vyletongue Seat/Wicked Grotto clearly enough to draw it: the rock between them reads as a solid band on the parchment art with no confirmed gap, and no source gives a turn-by-turn route through that stretch. The route line stops at each room's own confirmed doorway; follow the sourced directions in Razorlash's and Lord Vyletongue's stop text for this leg.",
+    "The exact entrance-to-Noxxion approach and the short Noxxion-Razorlash connector are approximate: no source pins the literal entrance doorway on this map, and the connector clips a couple of dark pixels on the parchment art per a brightness-dip check; follow terrain/signage in game rather than the drawn line exactly. Razorlash's room-to-Poison-Falls leg and the Vyletongue/Gizlock loop off Poison Falls, by contrast, were pixel-traced clean against the raw map (no dark crossings).",
     "The map doesn't show how Celebras the Cursed's platform connects to the Landslide/Rotgrip side of the Earth Song Falls lake clearly enough to draw it, and no source gives turn-by-turn directions down into the lake area. The route line stops at Celebras' own confirmed exit and resumes only once Landslide's and Rotgrip's spurs reach visibly open shoreline; follow the sourced directions in Celebras', Landslide's, and Rotgrip's stop text for this leg.",
     "Landslide's spur branch point itself sits partway along the above unconfirmed lakeshore stretch, so the route line to him is drawn only from a confirmed point further down the shore, not from the Celebras/fork side; follow Landslide's stop text for how to find the branch in game."
   ]

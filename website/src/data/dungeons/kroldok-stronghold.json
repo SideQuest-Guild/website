@@ -8,7 +8,7 @@
   "levels": "40-45",
   "players": 5,
   "duration": "about 35 minutes",
-  "summary": "Krol'dok Stronghold is the Twilight's Hammer-occupied capital of the Krol'dok ogre clan, perched on a hill over the new Riverglades zone. Groups run it for the blue gear off its bosses, the Krol'dok Battlegear plate pieces from Nar'gurk, and the long Riverglades Twilight's Hammer campaign that routes you through it more than once. Past Twilight Commander Zarmok's gate the road forks: most groups go right to War Handler Ashka first, then backtrack and take the left branch to Nar'gurk, before the long wooden bridge up to Overlord Mugg's keep.",
+  "summary": "Krol'dok Stronghold is the Twilight's Hammer-occupied capital of the Krol'dok ogre clan, perched on a hill over the new Riverglades zone. Groups run it for the blue gear off its bosses, the Krol'dok Battlegear plate pieces from Nar'gurk, and the long Riverglades Twilight's Hammer campaign that routes you through it more than once. Past Twilight Commander Zarmok's gate the road continues to War Handler Ashka's wolf pen and Tunk's forge, where it forks left uphill to Nar'gurk, before backtracking to the main road and the long wooden bridge up to Overlord Mugg's keep.",
   "entrance": "Krol'dok Stronghold's entrance is a small cave west of the fortress's closed main gates, around (37.5, 37.5) in the Riverglades, on the hill above Sunnyglade. Take the path beside the meeting stone to go straight in; the longer path swings through an outdoor ogre camp first. Neither faction needs a key to enter.",
   "keys_and_quests": [
     {
@@ -116,7 +116,7 @@
       "x": 402,
       "y": 475,
       "where": "At the top of the first climb past Grox's quarry, where the road loops back north into a walled compound.",
-      "summary": "Zarmok trains Twilight Grunts at the gate into the ogre city proper; clear the guards around him before pulling, since he patrols and can be pulled into the group by accident. Killing him opens the big gate behind him. Past the gate, the road runs southeast around a wall to a fork: the right branch leads to War Handler Ashka's camp; the left branch passes under a bridge to Nar'gurk. Most groups take the right branch first, then backtrack to the fork for the left branch.",
+      "summary": "Zarmok trains Twilight Grunts at the gate into the ogre city proper; clear the guards around him before pulling, since he patrols and can be pulled into the group by accident. Killing him opens the big gate behind him. Past the gate, the road continues southeast to War Handler Ashka's wolf-pen camp and Tunk's forge, where it forks left uphill to Nar'gurk.",
       "abilities": [
         {
           "name": "Strike",
@@ -174,8 +174,8 @@
       "floor": 0,
       "x": 492,
       "y": 400,
-      "where": "Down the right branch of the fork past Zarmok's gate, in a wolf camp near the river. Reached before Nar'gurk on a first clear; you'll backtrack to the fork afterward.",
-      "summary": "An ogre war handler fighting alongside her two wolves, Snarlfang and Terrorhowl. Kill the wolves before she does serious damage, or they'll keep fixating random players. Tunk's forge is in the same camp — worth a stop for the Krol'dok Moulding before you backtrack to the fork for Nar'gurk.",
+      "where": "Along the road past Zarmok's gate, in a wolf camp near Tunk's forge, before the road forks left uphill to Nar'gurk.",
+      "summary": "An ogre war handler fighting alongside her two wolves, Snarlfang and Terrorhowl. Kill the wolves before she does serious damage, or they'll keep fixating random players. Tunk's forge is in the same camp — worth a stop for the Krol'dok Moulding before continuing uphill, taking the left fork, to Nar'gurk.",
       "abilities": [
         {
           "name": "Command: Kill!",
@@ -227,8 +227,8 @@
       "floor": 0,
       "x": 556,
       "y": 385,
-      "where": "The same wolf-pen camp as War Handler Ashka, down the right branch of the fork past Zarmok's gate.",
-      "summary": "An elite ogre blacksmith at a burning forge, not one of the dungeon's required bosses. He drops the Krol'dok Moulding that starts the Compound Key questline. Skip him if nobody in the group wants the key chain; otherwise kill him while you're already at Ashka's camp, before backtracking to the fork.",
+      "where": "The same wolf-pen camp as War Handler Ashka, at a forge where the road forks left uphill to Nar'gurk.",
+      "summary": "An elite ogre blacksmith at a burning forge, not one of the dungeon's required bosses. He drops the Krol'dok Moulding that starts the Compound Key questline. Skip him if nobody in the group wants the key chain; otherwise kill him while you're already at Ashka's camp, before taking the left fork uphill to Nar'gurk.",
       "abilities": [
         {
           "name": "Melee",
@@ -252,8 +252,8 @@
       "floor": 0,
       "x": 487,
       "y": 357,
-      "where": "Back at the fork past Zarmok's gate, this time down the left branch, under a bridge, to a summoning circle at the end of the road.",
-      "summary": "An ogre magi on a ritual platform, surrounded by Twilight's Hammer cultists and Shadowhide Gnolls casting a lot of magic damage. Clear or CC the adds, then deal with his mind-control mechanic on the boss himself. Any adds killed here won't respawn on a wipe, so a second attempt is easier. Drops the Tome of Twilight quest item. Past him, the road climbs up onto the same bridge you walked under, the only way to Toof and Mugg without the Compound Key shortcut.",
+      "where": "Uphill past Tunk's forge, down the left fork, to a summoning circle at the end of the road.",
+      "summary": "An ogre magi on a ritual platform, surrounded by Twilight's Hammer cultists and Shadowhide Gnolls casting a lot of magic damage. Clear or CC the adds, then deal with his mind-control mechanic on the boss himself. Any adds killed here won't respawn on a wipe, so a second attempt is easier. Drops the Tome of Twilight quest item. Past him, the road backtracks to the main road and climbs up onto the same bridge you walked under near Tunk's forge, the only way to Toof and Mugg without the Compound Key shortcut.",
       "abilities": [
         {
           "name": "Convert",
@@ -439,10 +439,10 @@
       "kind": "boss",
       "name": "Kroog",
       "npc_id": null,
-      "floor": 0,
-      "x": 395,
-      "y": 500,
-      "where": "A rare ogre spawn somewhere in the stronghold; his exact spot isn't confirmed.",
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "A rare ogre spawn somewhere in the stronghold; no source gives his spot, so he isn't pinned on the map.",
       "summary": "An optional rare spawn, not guaranteed to be up on any given run. Kill him if your group happens to find him; don't plan a route around him.",
       "abilities": [
         {
@@ -586,20 +586,24 @@
     "https://forg.gg/en/forever/dungeons/kroldok-stronghold",
     "https://thewowdb.com/wow-forever/dungeons/kroldok-stronghold/",
     "https://legendsofazeroth.com/news/krol-dok-stronghold-shortcut-how-to-get-the-compound-key",
-    "/tmp/dg-tools/loot.py 16842 (Forever item database loot by NPC)"
+    "/tmp/dg-tools/loot.py 16842 (Forever item database loot by NPC)",
+    "https://wowforever.be/guides/dungeons/kroldok-stronghold/guide/",
+    "https://www.wowhead.com/forever/npc=262716/kroog"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of a fan-made map against several written walkthroughs; the in-game layout may differ in places. This map has no skull icons or text labels marking which building belongs to which boss — every building is drawn with the same generic icon — so stop placement is our best reading of the route descriptions (entrance, fork-and-backtrack past Zarmok's gate, the bridges, the hilltop keep) against the map's road layout, not a verified 1:1 match to named rooms.",
+    "Stop positions and the route line are our reading of a fan-made map against several written walkthroughs; the in-game layout may differ in places. This map has no skull icons or text labels marking which building belongs to which boss — every building is drawn with the same generic icon — so stop placement is our best reading of the route descriptions (entrance, the forge-and-fork past Ashka's camp, the bridges, the hilltop keep) against the map's road layout, not a verified 1:1 match to named rooms.",
     "One community source lists Nar'gurk under npc id 25896, which doesn't match any entry in Forever's item database. That database instead ties a boss with matching abilities (3 adds, a mind-control-and-burn mechanic) to npc id 258964, 'Nar'gurk' — this guide uses 258964 and treats 25896 as a transcription error.",
     "War Handler Ashka, Bossman Toof, Overlord Mugg, and Tunk's npc ids (259281, 264773, 258968, 259256) come from Forever dungeon-quest kill-target data, not the item/loot database (which only tags Grox, Zarmok, and Nar'gurk with this zone's id). They weren't independently cross-checked against a public combat log.",
     "The encounter journal reportedly names the third and sixth bosses 'Handler Ashka' and 'Overseer Mugg', while the NPC nameplate (and most community guides) use 'War Handler Ashka' and 'Overlord Mugg'. This guide follows the nameplate names used by the majority of sources.",
     "Bossman Toof's status is contested across sources: Warcraft Tavern ('six bosses inside the dungeon'), Method.gg (infobox: 'Boss Count 6'), thewowdb.com (lists him as boss 5 of 6 with no optional framing), and Warcraft Wiki's own infobox (lists him among the named bosses without the '(rare)' tag it reserves for Kroog) all treat him as one of the six standard encounters — only forg.gg calls him 'a rare outside the fixed order.' This guide follows the majority and marks him required, not optional, flagging the forg.gg outlier here. Multiple independent route write-ups (method.gg, forg.gg, thewowdb.com) and this guide's own stop order agree there is one long wooden bridge with Toof on/at it, not two separate bridges; Warcraft Tavern alone describes 'a pair of large bridges' for this same encounter, which this guide treats as the same discrepancy, unresolved.",
     "The Krol'dok Compound Key's shortcut (Wowhead News, mirrored by Legends of Azeroth) is more solid than most other claims here — both describe the same two doors, directly behind Zarmok and near the Krol'dok Gate left of Tunk's camp — but the exact door locations aren't marked on this map, so the shortcut isn't drawn as a separate route.",
     "The Horde-side questgiver name for the Krol'dok Compound Key chain (paralleling Alliance's confirmed Alphonse Dumas) came only from an unclear-authorship aggregator site and is not named here for that reason.",
-    "Kroog is a reported rare spawn with no confirmed in-dungeon location, and his loot is explicitly flagged by its source as 'reported, not confirmed.' Treat his stop as a bonus, not a planned part of the route.",
+    "Kroog is a reported rare spawn with no confirmed in-dungeon location — Wowhead's NPC page and WoWCensus both give no spawn coordinates for him, and the dungeon journal only places him between Toof and Mugg in listing order, which doesn't pin a map spot — so his floor/x/y are left null rather than guessed; his loot is also explicitly flagged by its source as 'reported, not confirmed.' Treat his stop as a bonus, not a planned part of the route.",
     "All spell ids are unknown/unconfirmed and left null. Ability names and effects are cross-checked across method.gg, forg.gg, thewowdb.com and Warcraft Tavern, not a parsed spell/combat log.",
     "Levels (40-45), player count (5), and the six-boss roster (Grox, Zarmok, Ashka, Nar'gurk, Toof, Mugg, with Kroog as the only rare/bonus spawn) are taken from Warcraft Wiki's infobox and independently matched by Warcraft Tavern, Method.gg, and thewowdb.com; some unclear-authorship aggregator sites describe this as a 10-player dungeon, which this guide treats as an error.",
     "This is a brand-new Forever-only dungeon with no Classic analogue, so none of these boss tactics could be cross-checked against established Classic mechanics; everything here is Forever-specific as reported by the sources above.",
-    "Nar'gurk's adds are named differently across sources — 'Shadowhide Gnolls and Twilight's Hammer members' (Wowhead-style framing), 'Shadowhide Curseweavers and Twilight Warlocks' (method.gg), and 'Twilight Warlocks and Shadowhide Curseweavers' (Warcraft Tavern) — but all describe the same two adjacent magic-damage add types around his platform; this guide uses the Shadowhide Gnoll / Twilight's Hammer cultist framing as the common ground."
+    "Nar'gurk's adds are named differently across sources — 'Shadowhide Gnolls and Twilight's Hammer members' (Wowhead-style framing), 'Shadowhide Curseweavers and Twilight Warlocks' (method.gg), and 'Twilight Warlocks and Shadowhide Curseweavers' (Warcraft Tavern) — but all describe the same two adjacent magic-damage add types around his platform; this guide uses the Shadowhide Gnoll / Twilight's Hammer cultist framing as the common ground.",
+    "An earlier pass described a fork with left/right branches starting right at Twilight Commander Zarmok's gate (right to Ashka, left under a bridge to Nar'gurk). Warcraft Tavern's walkthrough instead places the fork later, at Tunk's forge in Ashka's own camp: \"At the forge, kill Tunk... Continue uphill, taking the left forks to Nar'gurk's summoning circle.\" This guide now follows that: Zarmok's gate leads straight on to Ashka's wolf pen and Tunk's forge, and the left fork to Nar'gurk starts there, not at Zarmok's gate. The backtrack to the main road for the bridge happens after Nar'gurk, per the same source's next step for Bossman Toof (\"Backtrack to the main road and head toward the bridges\").",
+    "wowforever.be's text guide (no numbered map pins on this dungeon's page, confirmed by inspecting its markup — only a plain map image) describes Ashka as being \"on the east side near the river\" and Nar'gurk as \"on the west side\" among camps. Our fan map's only visible river is a band along the map's east edge, well away from both stops' plotted position, and Ashka/Nar'gurk sit close together (same small camp cluster near Tunk's forge and the bridge's foot) rather than on opposite sides of a wide east/west split. Both stops are kept where the road-sequence sources (Warcraft Tavern, RestedXP) place them — in sequence past Zarmok, through the wolf pen and forge, then up the left fork — since wowforever's east/west wording reads as flavor text from the zone's name (Riverglades) rather than a precise map reference."
   ]
 }
