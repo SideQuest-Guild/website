@@ -1,0 +1,757 @@
+/* The Map Room: dungeon guides. The route chamber shows the game's own parchment floor maps with the guild's fastest
+   route in one teal line (the colour the game's maps never use, so it reads on any floor), the safer way as a dashed
+   pale line where it differs, and the stops as night-blue seals ringed in gold. Below it, the bestiary: a rail of
+   stops in kill order beside one spread per stop. */
+
+:root {
+  --route: #5ff0dc;
+  --route-safer: #f3e6c4;
+  --answer-tank: #9fb8e6;
+  --answer-healer: #8fe0a0;
+  --answer-dps: #f0a58a;
+  --answer-kick: #c3b4ff;
+  --answer-everyone: var(--mist);
+}
+
+.dungeon-wings {
+  margin: 0;
+}
+
+/* ——— Floor maps ——— */
+.floor-map {
+  position: relative;
+  border: 1px solid var(--stone);
+  background: #2a2117;
+}
+.floor-plate {
+  position: relative;
+}
+.floor-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.floor-plate svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.route-shade,
+.route-line {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.route-shade {
+  stroke: rgba(10, 12, 16, 0.75);
+  stroke-width: 11;
+}
+.route-line {
+  stroke: var(--route);
+  stroke-width: 5;
+}
+.route-line.is-safer {
+  stroke: var(--route-safer);
+  stroke-width: 4;
+  stroke-dasharray: 10 9;
+}
+.route-arrow {
+  fill: var(--route);
+  stroke: rgba(10, 12, 16, 0.75);
+  stroke-width: 1;
+}
+.route-stop circle {
+  fill: var(--night-2);
+  stroke: var(--gold);
+  stroke-width: 3;
+}
+.route-stop.is-pull circle {
+  stroke: var(--mist);
+  stroke-width: 2.5;
+}
+.route-stop.is-event circle {
+  stroke: var(--flavor);
+  stroke-dasharray: 5 3;
+}
+.route-stop text {
+  fill: #f6f3ee;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 21px;
+  text-anchor: middle;
+  font-variant-numeric: lining-nums;
+}
+.route-stop.is-boss text {
+  fill: var(--gold);
+  font-size: 23px;
+}
+.route-halo {
+  fill: rgba(95, 240, 220, 0.16);
+  stroke: var(--route);
+  stroke-width: 2;
+}
+/* Invisible tap targets over each mark on the full maps: a stop's spread is one tap away. */
+.route-hit {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.route-hit:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* A spread's crop: the same map, zoomed onto its stop. */
+.floor-crop {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.floor-crop .floor-plate {
+  position: absolute;
+  width: var(--plate-w);
+  left: var(--plate-x);
+  top: var(--plate-y);
+  transition: scale 0.6s var(--ease);
+  transform-origin: 50% 50%;
+}
+
+/* ——— The route chamber ——— */
+.route-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 48px);
+  align-items: start;
+}
+/* No map yet: the getting-in notes take the chamber, kept to a reading measure. */
+.route-grid.no-maps {
+  grid-template-columns: minmax(0, 46rem);
+}
+.safer-when {
+  font-style: italic;
+}
+.route-legend-note {
+  font-style: italic;
+}
+.floor-tabs {
+  justify-content: flex-start;
+  margin-bottom: 14px;
+}
+.floor {
+  margin: 0;
+}
+.floor + .floor {
+  margin-top: 24px;
+}
+.floor[hidden] {
+  display: none;
+}
+.floor figcaption {
+  margin-top: 10px;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--mist-2);
+  text-wrap: pretty;
+}
+.route-side p {
+  margin: 0 0 22px;
+  color: var(--mist);
+  text-wrap: pretty;
+}
+.key-list {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.key-name {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+a.key-name:hover,
+a.key-name:focus-visible {
+  color: var(--gold);
+}
+.key-note {
+  display: block;
+  font-size: 16px;
+  color: var(--mist-2);
+}
+.route-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  font-size: var(--caps);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.route-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.legend-line {
+  width: 30px;
+  height: 4px;
+  background: var(--route);
+  outline: 2px solid rgba(10, 12, 16, 0.75);
+}
+.legend-line.is-safer {
+  background: repeating-linear-gradient(90deg, var(--route-safer) 0 8px, transparent 8px 14px);
+}
+.legend-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--night-2);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--gold);
+}
+.legend-mark.is-pull {
+  border-color: var(--mist);
+  color: #f6f3ee;
+}
+.legend-mark.is-event {
+  border-style: dashed;
+  border-color: var(--flavor);
+  color: #f6f3ee;
+}
+
+/* ——— The bestiary: rail + spreads ——— */
+.bestiary {
+  display: grid;
+  grid-template-columns: clamp(230px, 18vw, 280px) minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 48px);
+  align-items: start;
+}
+.bestiary-rail {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 16px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.role-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.role-switch button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--stone-2);
+  background: rgba(10, 16, 29, 0.6);
+  color: var(--mist);
+  font: inherit;
+  font-weight: 500;
+  font-size: var(--caps);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    border-color 0.3s,
+    background-color 0.3s;
+}
+.role-switch button:hover,
+.role-switch button:focus-visible {
+  color: var(--gold);
+  border-color: var(--gold-2);
+}
+.role-switch [aria-pressed="true"] {
+  color: #f6f3ee;
+  border-color: var(--gold-2);
+  background: linear-gradient(180deg, var(--royal-2), var(--royal));
+}
+.role-switch [data-role-pick="tank"] .ico {
+  color: var(--answer-tank);
+}
+.role-switch [data-role-pick="healer"] .ico {
+  color: var(--answer-healer);
+}
+.role-switch [data-role-pick="dps"] .ico {
+  color: var(--answer-dps);
+}
+.rail-count {
+  margin: 4px 0 0;
+  font-size: var(--caps);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mist-2);
+}
+.rail-stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--stone-2);
+}
+.rail-stops li {
+  border-bottom: 1px solid var(--stone-2);
+}
+.rail-stop {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 7px 10px 7px 6px;
+  color: var(--mist);
+  text-decoration: none;
+  transition:
+    background-color 0.35s var(--ease),
+    color 0.35s var(--ease);
+}
+.rail-stop:hover,
+.rail-stop:focus-visible {
+  color: var(--gold);
+  background: linear-gradient(90deg, rgba(46, 74, 133, 0.42), rgba(46, 74, 133, 0.06));
+}
+.rail-stop[aria-current] {
+  color: #f6f3ee;
+  background: linear-gradient(90deg, rgba(46, 74, 133, 0.7), rgba(46, 74, 133, 0.12));
+}
+.rail-n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--mist-2);
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 15px;
+  font-variant-numeric: lining-nums;
+  color: #f6f3ee;
+}
+.rail-stop.is-boss .rail-n {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.rail-stop.is-event .rail-n {
+  border-style: dashed;
+  border-color: var(--flavor);
+}
+.rail-stop[aria-current] .rail-n {
+  background: var(--night);
+  outline: 3px solid rgba(95, 240, 220, 0.35);
+}
+.rail-name {
+  font-family: var(--display);
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+.rail-stop.is-pull .rail-name,
+.rail-stop.is-event .rail-name {
+  font-family: var(--serif);
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.rail-optional {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--mist-2);
+}
+.spreads {
+  display: grid;
+  gap: clamp(64px, 5.4vw, 92px);
+  min-width: 0;
+}
+.spread {
+  scroll-margin-top: 48px;
+}
+.spread .chamber-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.spread-n {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.15em;
+  letter-spacing: 0;
+  color: var(--gold);
+}
+.spread.is-pull .spread-n,
+.spread.is-event .spread-n {
+  color: var(--mist);
+}
+.spread-top {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(22px, 2.6vw, 40px);
+  align-items: start;
+}
+.spread-top.no-crop {
+  grid-template-columns: minmax(0, 46rem);
+}
+.spread-crop {
+  display: block;
+  position: relative;
+}
+.spread-crop:hover .floor-plate,
+.spread-crop:focus-visible .floor-plate {
+  scale: 1.04;
+}
+.spread-crop:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 4px;
+}
+.crop-floor {
+  position: absolute;
+  left: 1px;
+  bottom: 1px;
+  padding: 6px 12px 5px;
+  background: rgba(10, 15, 26, 0.82);
+  font-size: var(--caps);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+.stat-kind {
+  margin: 0 0 6px;
+  font-size: var(--caps);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mist-2);
+}
+.stat-kind a {
+  color: var(--mist);
+}
+.stat-kind a:hover,
+.stat-kind a:focus-visible {
+  color: var(--gold);
+}
+/* An ability named in prose: the sentence's own colour with a dotted gold rule, so it reads as a hover target
+   without shouting over the text around it. */
+.spell-link {
+  color: inherit;
+  text-decoration: underline dotted 1px var(--gold);
+  text-underline-offset: 3px;
+}
+.spell-link:hover,
+.spell-link:focus-visible {
+  color: var(--gold);
+}
+.stat-summary {
+  margin: 0 0 6px;
+  font-size: var(--lede);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.stat-where {
+  margin: 0 0 16px;
+  font-style: italic;
+  color: var(--mist-2);
+  text-wrap: pretty;
+}
+.abilities {
+  margin: 0;
+  border-top: 1px solid var(--stone-2);
+}
+.ability {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--stone-2);
+  transition: opacity 0.35s var(--ease);
+}
+.ability dt {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+  color: #f6f3ee;
+}
+.ability dt a {
+  color: inherit;
+  text-decoration: underline 1px var(--stone);
+  text-underline-offset: 3px;
+}
+.ability dt a:hover,
+.ability dt a:focus-visible {
+  color: var(--gold);
+}
+.ability dd {
+  margin: 3px 0 0;
+  font-size: 16.5px;
+  color: var(--mist);
+  text-wrap: pretty;
+}
+.answer {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  font-size: var(--caps);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.answer-tank {
+  color: var(--answer-tank);
+}
+.answer-healer,
+.answer-dispel {
+  color: var(--answer-healer);
+}
+.answer-dps {
+  color: var(--answer-dps);
+}
+.answer-kick,
+.answer-cc {
+  color: var(--answer-kick);
+}
+.answer-everyone {
+  color: var(--answer-everyone);
+}
+
+.role-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 22px clamp(20px, 2.4vw, 36px);
+  margin-top: clamp(26px, 2.6vw, 38px);
+}
+.role-note h3 {
+  margin-bottom: 8px;
+}
+.role-note h3 .ico {
+  width: 20px;
+  height: 20px;
+}
+.note-tank h3 .ico {
+  color: var(--answer-tank);
+}
+.note-healer h3 .ico {
+  color: var(--answer-healer);
+}
+.note-dps h3 .ico {
+  color: var(--answer-dps);
+}
+.note-kicks h3 .ico {
+  color: var(--answer-kick);
+}
+.role-note p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.kicks-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 24px 0 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(195, 180, 255, 0.22);
+  background: rgba(60, 52, 110, 0.18);
+  text-wrap: pretty;
+}
+.kicks-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+  font-size: var(--caps);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--answer-kick);
+}
+.loot {
+  margin-top: 26px;
+}
+.loot ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 10px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.loot li {
+  display: grid;
+  gap: 1px;
+}
+/* As wide as its text, not the grid cell: Wowhead's tooltip anchors to the link's box. */
+.loot-name {
+  justify-self: start;
+  font-weight: 600;
+}
+.loot-name:hover,
+.loot-name:focus-visible {
+  text-decoration: underline 1px currentColor;
+  text-underline-offset: 3px;
+}
+.loot-slot {
+  font-size: var(--caps);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mist-2);
+}
+.loot-note {
+  font-size: 16px;
+  color: var(--mist);
+}
+
+/* ——— Your role: the other roles' notes step aside, and abilities that aren't yours go quiet ——— */
+html[data-dungeon-role="tank"] [data-role-note]:not([data-role-note="tank"]),
+html[data-dungeon-role="healer"] [data-role-note]:not([data-role-note="healer"]),
+html[data-dungeon-role="dps"] [data-role-note]:not([data-role-note="dps"]) {
+  display: none;
+}
+html[data-dungeon-role="tank"] .ability:not([data-answer="tank"], [data-answer="everyone"]),
+html[data-dungeon-role="healer"] .ability:not([data-answer="healer"], [data-answer="dispel"], [data-answer="everyone"]),
+html[data-dungeon-role="dps"]
+  .ability:not([data-answer="dps"], [data-answer="kick"], [data-answer="cc"], [data-answer="everyone"]) {
+  opacity: 0.42;
+}
+
+/* ——— The whole wing ——— */
+.wing-tips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 28px clamp(24px, 2.6vw, 40px);
+}
+.wing-tips ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.1em;
+  color: var(--ink);
+}
+.wing-tips li::marker {
+  color: var(--gold-2);
+}
+.guide-checks {
+  margin-top: clamp(28px, 3vw, 40px);
+  border-top: 1px solid var(--stone-2);
+  padding-top: 16px;
+  color: var(--mist);
+}
+.guide-checks summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: var(--caps);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+.guide-checks summary:hover,
+.guide-checks summary:focus-visible {
+  color: var(--gold);
+}
+.guide-checks ul {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding-left: 1.1em;
+  font-size: 16px;
+}
+
+/* ——— The index: Dire Maul's wings ——— */
+.guide-list .quest {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+}
+.guide-list .quest-when {
+  font-size: var(--caps);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1100px) {
+  .route-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .spread-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones and narrow tablets: the rail becomes one bar pinned to the top, the role switch above a sideways row of
+   stops, so the stop you're on and your role stay a thumb away. */
+@media (max-width: 900px) {
+  .bestiary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bestiary-rail {
+    top: 0;
+    z-index: 3;
+    max-height: none;
+    overflow: visible;
+    gap: 8px;
+    margin-inline: calc(-1 * var(--gut));
+    padding: 10px var(--gut);
+    background: rgba(10, 15, 26, 0.94);
+    border-bottom: 1px solid var(--gold-2);
+  }
+  .role-switch {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .role-switch button {
+    padding: 0 4px;
+    letter-spacing: 0.08em;
+  }
+  .rail-count {
+    display: none;
+  }
+  /* One sideways row (the shared .tabs-scroll behaviour from citadel.css). */
+  .rail-stops {
+    display: flex;
+    gap: 4px;
+    border: 0;
+  }
+  .rail-stops li {
+    flex: none;
+    border: 0;
+  }
+  .rail-stop {
+    grid-template-columns: 28px auto;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 12px 4px 4px;
+  }
+  .rail-optional {
+    display: none;
+  }
+  .rail-name,
+  .rail-stop.is-pull .rail-name,
+  .rail-stop.is-event .rail-name {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .spread {
+    scroll-margin-top: 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor-crop .floor-plate,
+  .ability,
+  .rail-stop {
+    transition: none;
+  }
+}

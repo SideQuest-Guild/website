@@ -1,0 +1,605 @@
+{
+  "slug": "kroldok-stronghold",
+  "dungeon": "kroldok-stronghold",
+  "dungeon_name": "Krol'dok Stronghold",
+  "wing": "",
+  "name": "Krol'dok Stronghold",
+  "subzone": "Riverglades",
+  "levels": "40-45",
+  "players": 5,
+  "duration": "about 35 minutes",
+  "summary": "Krol'dok Stronghold is the Twilight's Hammer-occupied capital of the Krol'dok ogre clan, perched on a hill over the new Riverglades zone. Groups run it for the blue gear off its bosses, the Krol'dok Battlegear plate pieces from Nar'gurk, and the long Riverglades Twilight's Hammer campaign that routes you through it more than once. Past Twilight Commander Zarmok's gate the road forks: most groups go right to War Handler Ashka first, then backtrack and take the left branch to Nar'gurk, before the long wooden bridge up to Overlord Mugg's keep.",
+  "entrance": "Krol'dok Stronghold's entrance is a small cave west of the fortress's closed main gates, around (37.5, 37.5) in the Riverglades, on the hill above Sunnyglade. Take the path beside the meeting stone to go straight in; the longer path swings through an outdoor ogre camp first. Neither faction needs a key to enter.",
+  "keys_and_quests": [
+    {
+      "name": "Krol'dok Moulding",
+      "note": "Party-loot drop from Tunk, the elite blacksmith at the forge near War Handler Ashka. Starts the Krol'dok Compound Key questline.",
+      "wowhead_id": 267137,
+      "kind": "item"
+    },
+    {
+      "name": "Krol'dok Compound Key chain",
+      "note": "Turn the Moulding in to the faction questgiver (Alphonse Dumas at Farholde Keep for Alliance; a Horde equivalent at Rog'mar) for Key Ingredients, which needs 4 Thick Leather and 12 Iron Bars to craft the key. Confirmed (Wowhead News) to open two doors on later runs: the first directly behind Zarmok, the second near the Krol'dok Gate just left of Tunk's camp, leading straight to Overlord Mugg and skipping Ashka, Nar'gurk, and Bossman Toof entirely — not required for a first clear.",
+      "wowhead_id": null,
+      "kind": "quest"
+    },
+    {
+      "name": "Krol'dok Ogre Key",
+      "note": "Drops from Overlord Mugg. Its use isn't confirmed by any reliable source yet.",
+      "wowhead_id": null,
+      "kind": "item"
+    },
+    {
+      "name": "Riverglades Twilight's Hammer campaign",
+      "note": "A long outdoor quest chain (Twilight Pages/Charms/Bangles, Twilight cultist kills) sends you in and out of the dungeon several times, including Tome of Twilight off Nar'gurk and Eye of Mugg off Overlord Mugg. Most groups just grab the quest items off bosses as they go rather than clearing specifically for trash quests.",
+      "wowhead_id": null,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Stronghold Grounds",
+      "note": "One open-air fortress climbing from the cave entrance (the swirl, bottom-left) through the ogre quarry and Zarmok's compound to a fork, then over the long wooden bridge to Overlord Mugg's keep by the river in the north.",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
+      }
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Slavecrusher Grox",
+      "npc_id": 258966,
+      "floor": 0,
+      "x": 379,
+      "y": 562,
+      "where": "Patrols a quarry down a short spur off the main road, just past the entrance.",
+      "summary": "The road forks almost immediately past the entrance; take the right-and-down branch into the quarry, where Grox patrols. Let his long patrol pass and clear the quarry before pulling him. Afterward, leave the quarry and get back on the main road, which loops north uphill to Zarmok.",
+      "abilities": [
+        {
+          "name": "Bloodlust",
+          "spell_id": null,
+          "what": "Buffs his own (and nearby allies') attack speed by about 30% for 30 seconds.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Knockdown",
+          "spell_id": null,
+          "what": "Stuns the tank for about 2 seconds.",
+          "answer": "tank"
+        },
+        {
+          "name": "Force Compliance",
+          "spell_id": null,
+          "what": "Calls non-elite Redridge Prisoner adds to help him, even after the area's been cleared.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pull him into the cleared quarry away from his patrol path; shrug off the occasional Knockdown.",
+      "healer": "Standard tank healing; watch for a damage bump whenever Bloodlust is up.",
+      "dps": "Kill the Force Compliance adds fast — they're non-elite and die in a couple of hits.",
+      "kicks_cc": "Purge or dispel Bloodlust if you have the tool for it.",
+      "loot": [
+        {
+          "name": "Slavecrusher Scepter",
+          "item_id": 274995,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Melee DPS or tanks wanting a one-hander."
+        },
+        {
+          "name": "Resistance Breaker Spaulder",
+          "item_id": 274996,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": "Hunters or enhancement shaman."
+        },
+        {
+          "name": "Chain of Binding",
+          "item_id": 274997,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": "Caster shaman (spell power on a mail piece)."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Twilight Commander Zarmok",
+      "npc_id": 258972,
+      "floor": 0,
+      "x": 402,
+      "y": 475,
+      "where": "At the top of the first climb past Grox's quarry, where the road loops back north into a walled compound.",
+      "summary": "Zarmok trains Twilight Grunts at the gate into the ogre city proper; clear the guards around him before pulling, since he patrols and can be pulled into the group by accident. Killing him opens the big gate behind him. Past the gate, the road runs southeast around a wall to a fork: the right branch leads to War Handler Ashka's camp; the left branch passes under a bridge to Nar'gurk. Most groups take the right branch first, then backtrack to the fork for the left branch.",
+      "abilities": [
+        {
+          "name": "Strike",
+          "spell_id": null,
+          "what": "A hard melee hit on his current threat target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Rending Whirl",
+          "spell_id": null,
+          "what": "Physical AoE hitting everyone within about 8 yards.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "At 30% health he buffs himself and all his abilities — expect a damage spike near the end.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Hold him near the wall you cleared to pull in; be ready to re-establish threat after a Charge.",
+      "healer": "Keep everyone topped for Rending Whirl ticks and the Charge target.",
+      "dps": "Spread out a little so Rending Whirl and Charge don't catch the whole group at once.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Shadowlight Athame",
+          "item_id": 274998,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": "Rogues or spell-power casters."
+        },
+        {
+          "name": "Shadecaster's Leggings",
+          "item_id": 274999,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Shadow/caster leggings with up to shadow spell damage."
+        },
+        {
+          "name": "Zarmok's Plated Signet",
+          "item_id": 275000,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Tanking ring (stamina, block value, hit)."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "War Handler Ashka",
+      "npc_id": 259281,
+      "floor": 0,
+      "x": 492,
+      "y": 400,
+      "where": "Down the right branch of the fork past Zarmok's gate, in a wolf camp near the river. Reached before Nar'gurk on a first clear; you'll backtrack to the fork afterward.",
+      "summary": "An ogre war handler fighting alongside her two wolves, Snarlfang and Terrorhowl. Kill the wolves before she does serious damage, or they'll keep fixating random players. Tunk's forge is in the same camp — worth a stop for the Krol'dok Moulding before you backtrack to the fork for Nar'gurk.",
+      "abilities": [
+        {
+          "name": "Command: Kill!",
+          "spell_id": null,
+          "what": "Sends her two wolves to fixate a random player for about 10 seconds each.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Strike",
+          "spell_id": null,
+          "what": "Melee hit on her current threat target.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pick up Ashka directly; let off-tank/DPS handle her pets.",
+      "healer": "Watch whoever the wolves are fixated on — they may be out of position. A Blessing of Protection on the fixated target breaks Command: Kill! early if you have one.",
+      "dps": "Stun the wolves (Hammer of Justice, Cheap Shot/Kidney Shot) and kill Snarlfang and Terrorhowl first; without them the fight is easy.",
+      "kicks_cc": "Stun the wolves to control Command: Kill! fixation; no interruptible casts confirmed on Ashka herself.",
+      "loot": [
+        {
+          "name": "Bloodied Gutslicer",
+          "item_id": 275001,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": "Melee DPS two-hander."
+        },
+        {
+          "name": "War Handler's Gaze",
+          "item_id": 275002,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": "Agility/intellect hybrid leather piece."
+        },
+        {
+          "name": "Worgbinder's Treads",
+          "item_id": 275003,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": "Strength/intellect plate (paladin)."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "pull",
+      "name": "Tunk",
+      "npc_id": 259256,
+      "floor": 0,
+      "x": 556,
+      "y": 385,
+      "where": "The same wolf-pen camp as War Handler Ashka, down the right branch of the fork past Zarmok's gate.",
+      "summary": "An elite ogre blacksmith at a burning forge, not one of the dungeon's required bosses. He drops the Krol'dok Moulding that starts the Compound Key questline. Skip him if nobody in the group wants the key chain; otherwise kill him while you're already at Ashka's camp, before backtracking to the fork.",
+      "abilities": [
+        {
+          "name": "Melee",
+          "spell_id": null,
+          "what": "Standard elite melee; nothing special reported.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Tank him like any elite trash pull.",
+      "healer": "Nothing special.",
+      "dps": "Nothing special; this is a quest-item kill, not a gear check.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Nar'gurk",
+      "npc_id": 258964,
+      "floor": 0,
+      "x": 487,
+      "y": 357,
+      "where": "Back at the fork past Zarmok's gate, this time down the left branch, under a bridge, to a summoning circle at the end of the road.",
+      "summary": "An ogre magi on a ritual platform, surrounded by Twilight's Hammer cultists and Shadowhide Gnolls casting a lot of magic damage. Clear or CC the adds, then deal with his mind-control mechanic on the boss himself. Any adds killed here won't respawn on a wipe, so a second attempt is easier. Drops the Tome of Twilight quest item. Past him, the road climbs up onto the same bridge you walked under, the only way to Toof and Mugg without the Compound Key shortcut.",
+      "abilities": [
+        {
+          "name": "Convert",
+          "spell_id": null,
+          "what": "Mind-controls a random party member; damaging the controlled player to about 50% health breaks it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shadow Bolt Volley",
+          "spell_id": null,
+          "what": "Periodic group-wide shadow damage from the boss.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Keep Nar'gurk's aggro steady through the add phase; be ready to tank whoever gets Converted if they turn on the group.",
+      "healer": "Heal through Shadow Bolt Volley; be ready to top off a Converted player once it breaks.",
+      "dps": "CC or kill the cultist and Shadowhide Gnoll adds first; burn down whoever is Converted rather than full-CCing them.",
+      "kicks_cc": "Crowd control the adds around the platform; there's no cast on Nar'gurk himself confirmed interruptible.",
+      "loot": [
+        {
+          "name": "Chain of the Corruptor",
+          "item_id": 275004,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Caster/hybrid necklace."
+        },
+        {
+          "name": "Krol'dok Warplate Chest",
+          "item_id": 275005,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Part of the Krol'dok Battlegear tank set."
+        },
+        {
+          "name": "Krol'dok Warplate Helmet",
+          "item_id": 275006,
+          "quality": "rare",
+          "slot": "Plate head",
+          "note": "Part of the Krol'dok Battlegear tank set."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Bossman Toof",
+      "npc_id": 264773,
+      "floor": 0,
+      "x": 552,
+      "y": 252,
+      "where": "At the far end of the long wooden bridge above Nar'gurk, before the climb up to Mugg's keep.",
+      "summary": "One of the dungeon's six named bosses — not a bonus pull — and the most dangerous stretch in the run. The fight starts when you engage two Krol'dok Centurions at the start of the bridge; Toof then sends waves of two Krol'dok Brutes at you as you cross. Cross down the middle of the bridge — side packs join if you drift left, and drifting too far can drop you through a hole, costing a climb back up. At the far end, two Krol'dok Shamans fight alongside Toof himself. A group that already holds the Krol'dok Compound Key from a prior clear can take the shortcut instead and skip Ashka, Nar'gurk, and this fight entirely; otherwise let one more Brute wave land before pulling Toof so you aren't fighting both at once.",
+      "abilities": [
+        {
+          "name": "Mortal Strike",
+          "spell_id": null,
+          "what": "Reduces healing taken on whoever he's hitting.",
+          "answer": "tank"
+        },
+        {
+          "name": "Thunderclap",
+          "spell_id": null,
+          "what": "AoE that slows nearby players' movement and attack speed.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Demoralizing Shout",
+          "spell_id": null,
+          "what": "Reduces attack power on nearby players.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Krol'dok Brute waves",
+          "spell_id": null,
+          "what": "Pairs of adds sent across the bridge periodically during the approach.",
+          "answer": "dps"
+        },
+        {
+          "name": "Krol'dok Shaman adds",
+          "spell_id": null,
+          "what": "Two shaman helpers that fight alongside Toof himself and can Bloodlust him.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Watch your healing taken once Mortal Strike lands; too many Brutes up at once can kill you fast. Keep your footing — drifting off the bridge's middle can drop you through a hole.",
+      "healer": "Save cooldowns for the bridge crossing — it's a sustained damage check, not a burst one.",
+      "dps": "Clear each Brute pair before the next spawns; don't let them stack up. CC or kill the two Shamans quickly once Toof himself is engaged.",
+      "kicks_cc": "Interrupt or CC the Krol'dok Shamans' casts; nothing confirmed interruptible on Toof.",
+      "loot": [
+        {
+          "name": "Toofbreaker",
+          "item_id": 286430,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Has a proc effect; tanks or melee DPS."
+        },
+        {
+          "name": "Big-Belly Belt",
+          "item_id": 286429,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": "Healer belt (spirit, healing power)."
+        },
+        {
+          "name": "Band of Bossman",
+          "item_id": 286428,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Healer ring."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Overlord Mugg",
+      "npc_id": 258968,
+      "floor": 0,
+      "x": 683,
+      "y": 121,
+      "where": "The upper hall at the top of the hill, northeast corner of the fortress, past Toof's bridge.",
+      "summary": "The final boss, backed by two Krol'dok Centurion adds. Clear the doorway and nearby packs, deal with the Centurions first, then spread out for the rest of the fight. Drops the Eye of Mugg quest item and the Krol'dok Ogre Key.",
+      "abilities": [
+        {
+          "name": "Crushing Slam",
+          "spell_id": null,
+          "what": "Leaps onto a random player and knocks back anyone standing near the landing spot.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Krol'dok Centurion adds",
+          "spell_id": null,
+          "what": "Two adds that start the fight alongside him.",
+          "answer": "cc"
+        },
+        {
+          "name": "Mugg's Fury",
+          "spell_id": null,
+          "what": "Gains attack speed as his health drops. He starts with a set of maces, then switches to a set of mauls dealing about 50% more damage.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Hold Mugg steady through Mugg's Fury; his damage output climbs hard once he switches to the mauls.",
+      "healer": "Spread-heal through Crushing Slam's landings; top everyone before the weapon switch.",
+      "dps": "CC or kill the two Krol'dok Centurions first, then push Mugg's health down before the switch if you can — he hits much harder with the mauls.",
+      "kicks_cc": "CC the two Krol'dok Centurions; nothing confirmed interruptible on Mugg himself.",
+      "loot": [
+        {
+          "name": "Emblem of Slamming",
+          "item_id": 275009,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Use: stuns target (and self) briefly; attack power trinket."
+        },
+        {
+          "name": "Mugg's Jabber",
+          "item_id": 275007,
+          "quality": "rare",
+          "slot": "One-hand fist weapon",
+          "note": "Bonus attack power vs. Undead."
+        },
+        {
+          "name": "Mugg's Crosser",
+          "item_id": 275008,
+          "quality": "rare",
+          "slot": "One-hand fist weapon",
+          "note": "Bonus attack power vs. Beasts."
+        },
+        {
+          "name": "Strongly Scented Hood",
+          "item_id": 275010,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": "Healer/caster head piece."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Kroog",
+      "npc_id": null,
+      "floor": 0,
+      "x": 395,
+      "y": 500,
+      "where": "A rare ogre spawn somewhere in the stronghold; his exact spot isn't confirmed.",
+      "summary": "An optional rare spawn, not guaranteed to be up on any given run. Kill him if your group happens to find him; don't plan a route around him.",
+      "abilities": [
+        {
+          "name": "Melee",
+          "spell_id": null,
+          "what": "Standard rare-elite melee; no special mechanics reported.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Tank him like a tough elite if you find him up.",
+      "healer": "Nothing special reported.",
+      "dps": "Nothing special reported.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Kroog's Backscratcher",
+          "item_id": 279857,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": "Low-level rogue/caster dagger (reported, not independently confirmed)."
+        },
+        {
+          "name": "Black Horn Necklace",
+          "item_id": 279863,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Healing/spell power necklace, bonus in strongholds/cities (reported, not independently confirmed)."
+        }
+      ],
+      "optional": true
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [204, 550],
+        [225, 557],
+        [227, 559],
+        [243, 576],
+        [243, 578],
+        [244, 579],
+        [246, 581],
+        [254, 575],
+        [295, 576],
+        [301, 572],
+        [315, 552],
+        [335, 555],
+        [379, 562],
+        [379, 557],
+        [371, 530],
+        [389, 511],
+        [402, 475],
+        [422, 490],
+        [436, 488],
+        [446, 488],
+        [448, 488],
+        [455, 475],
+        [461, 458],
+        [470, 456],
+        [477, 454],
+        [481, 437],
+        [482, 425],
+        [489, 416],
+        [492, 400],
+        [513, 399],
+        [531, 383],
+        [551, 379],
+        [556, 385],
+        [549, 379],
+        [527, 389],
+        [525, 391],
+        [510, 391],
+        [509, 390],
+        [492, 389],
+        [474, 374],
+        [487, 357],
+        [485, 346],
+        [493, 333],
+        [492, 332],
+        [503, 320],
+        [502, 297],
+        [511, 289],
+        [521, 278],
+        [522, 277],
+        [540, 255],
+        [552, 252],
+        [573, 233],
+        [569, 220],
+        [603, 209],
+        [635, 178],
+        [636, 166],
+        [660, 140],
+        [673, 123],
+        [677, 120],
+        [683, 121]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared, undermanned, or near the bottom of the 40-45 range",
+    "how": "Fully clear the trash packs around each boss instead of skirting past them, and kill adds in the order each fight expects: Ashka's wolves before her, the cultist/Shadowhide Gnoll adds before Nar'gurk, and the Centurions before Mugg. Consider skipping Bossman Toof's bridge gauntlet — it's the most dangerous sustained-damage stretch in the run and its loot isn't worth the risk for a group that's struggling, even though he's one of the dungeon's six named bosses rather than a true bonus pull. Only pull Tunk and the rare Kroog if you have mana and cooldowns to spare; neither is required for the clear.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Wait for Grox and other patrolling bosses to move away from their patrol path before pulling, and clear a space to fight in first.",
+      "Watch your healing-taken debuff once Bossman Toof's Mortal Strike lands; too many Brute adds up at once can kill you fast.",
+      "Hold steady through Overlord Mugg's Mugg's Fury weapon switch — his damage jumps noticeably once he's on the mauls."
+    ],
+    "healer": [
+      "Save stronger cooldowns for the Bossman Toof bridge crossing if your group runs it; it's a sustained damage check, not a burst one.",
+      "Spread-heal through Overlord Mugg's Crushing Slam landings and through Zarmok's Rending Whirl.",
+      "Be ready to top off whoever Nar'gurk's Convert lands on once the group breaks it."
+    ],
+    "dps": [
+      "Kill Slavecrusher Grox's Force Compliance (Redridge Prisoner) adds quickly — they're non-elite and die fast.",
+      "Focus down War Handler Ashka's wolves, Snarlfang and Terrorhowl, before they rack up too many Command: Kill! fixations.",
+      "CC or kill Nar'gurk's cultist and Shadowhide Gnoll adds before burning the boss, and focus whoever gets Converted rather than full-CCing them.",
+      "Skip Tunk and the rare Kroog if your group isn't after the Compound Key chain or feeling lucky — neither is required."
+    ],
+    "kicks_cc": [
+      "Purge or dispel Slavecrusher Grox's Bloodlust if you can.",
+      "Stun War Handler Ashka's wolves to shorten their Command: Kill! fixation.",
+      "Hard CC Nar'gurk's adds around the summoning platform; nothing on Nar'gurk himself is confirmed interruptible.",
+      "CC or interrupt Bossman Toof's two Krol'dok Shamans and Overlord Mugg's two Krol'dok Centurions as they arrive."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/kroldok-stronghold-40-50.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/kroldok-stronghold-40-50.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-kroldok-stronghold.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon-quests/114-kroldok-stronghold.guide",
+    "https://warcraft.wiki.gg/wiki/Krol%27dok_Stronghold",
+    "https://warcraft.wiki.gg/wiki/War_Handler_Ashka",
+    "https://www.warcrafttavern.com/forever/guides/kroldok-stronghold/",
+    "https://www.wowhead.com/forever/zone=16842/kroldok-stronghold",
+    "https://www.wowhead.com/forever/news/infiltrate-kroldok-stronghold-new-dungeon-in-wow-forever-383871",
+    "https://www.wowhead.com/forever/news/unlock-a-dungeon-shortcut-in-wow-forever-with-the-compound-key-383890",
+    "https://www.method.gg/wow-forever/dungeons/kroldok-stronghold",
+    "https://forg.gg/en/forever/dungeons/kroldok-stronghold",
+    "https://thewowdb.com/wow-forever/dungeons/kroldok-stronghold/",
+    "https://legendsofazeroth.com/news/krol-dok-stronghold-shortcut-how-to-get-the-compound-key",
+    "/tmp/dg-tools/loot.py 16842 (Forever item database loot by NPC)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of a fan-made map against several written walkthroughs; the in-game layout may differ in places. This map has no skull icons or text labels marking which building belongs to which boss — every building is drawn with the same generic icon — so stop placement is our best reading of the route descriptions (entrance, fork-and-backtrack past Zarmok's gate, the bridges, the hilltop keep) against the map's road layout, not a verified 1:1 match to named rooms.",
+    "One community source lists Nar'gurk under npc id 25896, which doesn't match any entry in Forever's item database. That database instead ties a boss with matching abilities (3 adds, a mind-control-and-burn mechanic) to npc id 258964, 'Nar'gurk' — this guide uses 258964 and treats 25896 as a transcription error.",
+    "War Handler Ashka, Bossman Toof, Overlord Mugg, and Tunk's npc ids (259281, 264773, 258968, 259256) come from Forever dungeon-quest kill-target data, not the item/loot database (which only tags Grox, Zarmok, and Nar'gurk with this zone's id). They weren't independently cross-checked against a public combat log.",
+    "The encounter journal reportedly names the third and sixth bosses 'Handler Ashka' and 'Overseer Mugg', while the NPC nameplate (and most community guides) use 'War Handler Ashka' and 'Overlord Mugg'. This guide follows the nameplate names used by the majority of sources.",
+    "Bossman Toof's status is contested across sources: Warcraft Tavern ('six bosses inside the dungeon'), Method.gg (infobox: 'Boss Count 6'), thewowdb.com (lists him as boss 5 of 6 with no optional framing), and Warcraft Wiki's own infobox (lists him among the named bosses without the '(rare)' tag it reserves for Kroog) all treat him as one of the six standard encounters — only forg.gg calls him 'a rare outside the fixed order.' This guide follows the majority and marks him required, not optional, flagging the forg.gg outlier here. Multiple independent route write-ups (method.gg, forg.gg, thewowdb.com) and this guide's own stop order agree there is one long wooden bridge with Toof on/at it, not two separate bridges; Warcraft Tavern alone describes 'a pair of large bridges' for this same encounter, which this guide treats as the same discrepancy, unresolved.",
+    "The Krol'dok Compound Key's shortcut (Wowhead News, mirrored by Legends of Azeroth) is more solid than most other claims here — both describe the same two doors, directly behind Zarmok and near the Krol'dok Gate left of Tunk's camp — but the exact door locations aren't marked on this map, so the shortcut isn't drawn as a separate route.",
+    "The Horde-side questgiver name for the Krol'dok Compound Key chain (paralleling Alliance's confirmed Alphonse Dumas) came only from an unclear-authorship aggregator site and is not named here for that reason.",
+    "Kroog is a reported rare spawn with no confirmed in-dungeon location, and his loot is explicitly flagged by its source as 'reported, not confirmed.' Treat his stop as a bonus, not a planned part of the route.",
+    "All spell ids are unknown/unconfirmed and left null. Ability names and effects are cross-checked across method.gg, forg.gg, thewowdb.com and Warcraft Tavern, not a parsed spell/combat log.",
+    "Levels (40-45), player count (5), and the six-boss roster (Grox, Zarmok, Ashka, Nar'gurk, Toof, Mugg, with Kroog as the only rare/bonus spawn) are taken from Warcraft Wiki's infobox and independently matched by Warcraft Tavern, Method.gg, and thewowdb.com; some unclear-authorship aggregator sites describe this as a 10-player dungeon, which this guide treats as an error.",
+    "This is a brand-new Forever-only dungeon with no Classic analogue, so none of these boss tactics could be cross-checked against established Classic mechanics; everything here is Forever-specific as reported by the sources above.",
+    "Nar'gurk's adds are named differently across sources — 'Shadowhide Gnolls and Twilight's Hammer members' (Wowhead-style framing), 'Shadowhide Curseweavers and Twilight Warlocks' (method.gg), and 'Twilight Warlocks and Shadowhide Curseweavers' (Warcraft Tavern) — but all describe the same two adjacent magic-damage add types around his platform; this guide uses the Shadowhide Gnoll / Twilight's Hammer cultist framing as the common ground."
+  ]
+}

@@ -1,0 +1,660 @@
+{
+  "slug": "blackfathom-deeps",
+  "dungeon": "blackfathom-deeps",
+  "dungeon_name": "Blackfathom Deeps",
+  "wing": "",
+  "name": "Blackfathom Deeps",
+  "subzone": "Zoram Strand, Ashenvale",
+  "levels": "22-30",
+  "players": 5,
+  "duration": "about 30 minutes",
+  "summary": "A flooded Night Elf temple on the Ashenvale coast, taken over by naga, murlocs, and the Twilight's Hammer cult who worship the hydra Aku'mai. Groups run it for a steady stream of rare mail and leather pieces, the Twilight Lord Girdle and Strike of the Hydra off the last two bosses, and several Alliance and Horde quest turn-ins (Twilight Falls, Blackfathom Villainy, Allegiance to the Old Gods). Most of the route is through water, so bring a way to breathe easier or plan short swims.",
+  "entrance": "The door is a sunken stone archway on the Zoram Strand coast in northwest Ashenvale. Alliance: fly to Astranaar and head northwest along the coast road (nearest flight point Stonetalon Peak). Horde: fly to Zoram'gar Outpost and follow the strand north past the naga ruins (nearest flight point Zoram'gar Outpost itself). The entrance is an underwater shaft - swim down and through a flooded passage guarded by elite naga before the tunnel opens into the dungeon proper.",
+  "keys_and_quests": [
+    {
+      "name": "Lorgalis' Manuscript",
+      "note": "Found in the Pitted Iron Chest underwater near the turtles in the Pool of Ask'ar. Needed for the Alliance quest In Search of Thaelrid.",
+      "wowhead_id": 5359,
+      "kind": "item"
+    },
+    {
+      "name": "Blackfathom Villainy",
+      "note": "Kill Twilight Lord Kelris and loot his head, then turn it in. Separate Alliance (quest 1200) and Horde (quest 6561) versions of the same quest.",
+      "wowhead_id": 1200,
+      "kind": "quest"
+    },
+    {
+      "name": "Allegiance to the Old Gods",
+      "note": "Horde-only chain that sends you to kill the optional miniboss Lorgus Jett in the Moonshrine Ruins.",
+      "wowhead_id": 6565,
+      "kind": "quest"
+    },
+    {
+      "name": "Amongst the Ruins / Baron Aquanis",
+      "note": "Horde-only: loot the Fathom Core from the underwater Fathom Stone in the Moonshrine Ruins to spawn Baron Aquanis, then loot his Strange Water Globe to start the follow-up quest. Entirely optional for everyone else.",
+      "wowhead_id": 6921,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "The Pool of Ask'ar",
+      "note": "The entrance tunnel winds down through the flooded naga shrine of the Drowned Sacellum before opening into the big circular Pool of Ask'ar. Ghamoo-ra sits in the open water; Lady Sarevess's hidden cave, Gelihast's murloc nook, and the underwater dive to the Forgotten Pool all branch off this chamber."
+    },
+    {
+      "map": "floor-2.jpg",
+      "title": "Moonshrine Ruins and Sanctum",
+      "note": "South of the Pool of Ask'ar, the Twilight's Hammer have taken over a ruined moonshrine. Lorgus Jett and the underwater Fathom Stone sit in the outer Moonshrine Ruins courtyard; Twilight Lord Kelris holds the inner Moonshrine Sanctum; Aku'mai's Lair is the flooded tunnel beyond it."
+    },
+    {
+      "map": "floor-3.jpg",
+      "title": "The Forgotten Pool",
+      "note": "A separate flooded side-cave reached by an underwater swim from the Pool of Ask'ar. Home to the optional rare Old Serra'kis; the main danger here is your breath meter, not the boss."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Ghamoo-ra",
+      "npc_id": 4887,
+      "floor": 0,
+      "x": 330,
+      "y": 405,
+      "where": "In the open water at the center of the Pool of Ask'ar, the first chamber past the entrance tunnel.",
+      "summary": "A giant tortoise with naturally heavy armor. Straightforward tank-and-spank once you're past his damage reduction; the only real mechanic is his trample hitting everyone clustered nearby.",
+      "abilities": [
+        {
+          "name": "Trample",
+          "spell_id": null,
+          "what": "A melee-range AoE hit on everyone standing near him.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Face him away from the group; nothing to reposition for beyond staying out of the pool's open water.",
+      "healer": "Light, steady damage. No dispels needed.",
+      "dps": "His heavy natural armor sharply cuts physical damage, so casters and anything that ignores armor finish him faster than pure melee.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Tortoise Armor",
+          "item_id": 6907,
+          "quality": "rare",
+          "slot": "Chest",
+          "note": "Mail chest; reduces spell damage taken in Forever."
+        },
+        {
+          "name": "Ghamoo-ra's Bind",
+          "item_id": 6908,
+          "quality": "rare",
+          "slot": "Waist",
+          "note": "Cloth waist with stamina and spell power."
+        },
+        {
+          "name": "Spiked Shell Band",
+          "item_id": 273839,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "New in Forever."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Lady Sarevess",
+      "npc_id": 4831,
+      "floor": 0,
+      "x": 105,
+      "y": 255,
+      "where": "A hidden cave to the northwest of Ghamoo-ra's room in the Pool of Ask'ar - the murky green side-pool reached by swimming through the connecting underwater channel.",
+      "summary": "A naga spellcaster who patrols with two naga bodyguards. Her Forked Lightning is a chaining frontal cone, and interrupting it carelessly can trigger an automatic root on the group.",
+      "abilities": [
+        {
+          "name": "Forked Lightning",
+          "spell_id": null,
+          "what": "A frontal cone that chains lightning between clustered players.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Frost Nova",
+          "spell_id": null,
+          "what": "Roots everyone nearby; can trigger automatically if Forked Lightning is interrupted mid-cast.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Slow",
+          "spell_id": null,
+          "what": "Cuts a target's movement and attack speed for 10 seconds.",
+          "answer": "dps"
+        },
+        {
+          "name": "Shoot",
+          "spell_id": null,
+          "what": "A basic ranged attack she uses between casts.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull her bodyguards off to the side first if you can get a clean angle; don't let all three hit the healer at once.",
+      "healer": "Watch for the Frost Nova root locking you out of movement right as damage spikes.",
+      "dps": "Spread out so Forked Lightning can't chain through the whole group.",
+      "kicks_cc": "Crowd control one of the two naga bodyguards before engaging her. Interrupting Forked Lightning works but can trigger her Frost Nova as a punish, so time it carefully.",
+      "loot": [
+        {
+          "name": "Naga Battle Gloves",
+          "item_id": 888,
+          "quality": "rare",
+          "slot": "Hands",
+          "note": "Leather hands."
+        },
+        {
+          "name": "Naga Heartpiercer",
+          "item_id": 3078,
+          "quality": "rare",
+          "slot": "Ranged",
+          "note": "Bow."
+        },
+        {
+          "name": "Darkwater Talwar",
+          "item_id": 11121,
+          "quality": "rare",
+          "slot": "One-hand",
+          "note": "Main-hand sword with a shadow bolt proc."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Gelihast",
+      "npc_id": 6243,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "A side room full of murlocs in a parallel tunnel south of the Pool of Ask'ar, just across from the tunnel that leads to Lorgus Jett - not drawn on any of this guide's floor maps.",
+      "summary": "An optional murloc boss. His Net roots a random player and drops their threat, so the tank has to re-engage fast. An altar just behind him grants the Blessing of Blackfathom buff after he dies.",
+      "abilities": [
+        {
+          "name": "Net",
+          "spell_id": null,
+          "what": "Roots a random target for 10 seconds and strips a chunk of their threat.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Re-taunt immediately if Net lands on you and your threat resets.",
+      "healer": "Nothing unusual; watch for Net landing on you and delaying heals.",
+      "dps": "Keep attacking through Net; it's an annoyance, not a damage check.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Reef Axe",
+          "item_id": 6905,
+          "quality": "rare",
+          "slot": "Two-hand",
+          "note": "Two-hand axe."
+        },
+        {
+          "name": "Algae Fists",
+          "item_id": 6906,
+          "quality": "rare",
+          "slot": "Hands",
+          "note": "Mail hands."
+        },
+        {
+          "name": "Cursed Murloc Eye",
+          "item_id": 273840,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "New in Forever."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Lorgus Jett",
+      "npc_id": 12902,
+      "floor": 1,
+      "x": 335,
+      "y": 435,
+      "where": "A courtyard room inside the Moonshrine Ruins, full of Twilight's Hammer followers. His exact nook inside the courtyard can vary.",
+      "summary": "An optional Twilight's Hammer shaman and the target of a Horde quest chain. He wraps himself in a shield that strikes back at anyone hitting him in melee.",
+      "abilities": [
+        {
+          "name": "Lightning Shield",
+          "spell_id": null,
+          "what": "Builds up charges that zap melee and ranged attackers back.",
+          "answer": "dps"
+        },
+        {
+          "name": "Lightning Bolt",
+          "spell_id": null,
+          "what": "A ranged damage cast.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Standard tank-and-spank; nothing to reposition for.",
+      "healer": "Keep an eye on whoever's eating repeated Lightning Shield zaps.",
+      "dps": "Ease off slightly if the shield is stacking hard on your melee.",
+      "kicks_cc": "Interrupt Lightning Bolt when you can.",
+      "loot": [
+        {
+          "name": "Twilight Maul",
+          "item_id": 273841,
+          "quality": "rare",
+          "slot": "Two-hand",
+          "note": "Two-hand mace. New in Forever."
+        },
+        {
+          "name": "Treacherous Treads",
+          "item_id": 273842,
+          "quality": "rare",
+          "slot": "Feet",
+          "note": "Mail feet with a threat-generation bonus. New in Forever."
+        },
+        {
+          "name": "Fallenroot Longbow",
+          "item_id": 273843,
+          "quality": "rare",
+          "slot": "Ranged",
+          "note": "Bow. New in Forever."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Baron Aquanis",
+      "npc_id": 12876,
+      "floor": 1,
+      "x": 470,
+      "y": 495,
+      "where": "He doesn't exist until summoned: a Horde player loots the Fathom Core from the underwater Fathom Stone beneath the walkway in the Moonshrine Ruins, just before the Sanctum.",
+      "summary": "Optional, Horde-quest-only encounter. Frost Nova roots everyone near him, so ranged and healers should keep their distance.",
+      "abilities": [
+        {
+          "name": "Frost Nova",
+          "spell_id": null,
+          "what": "Roots everyone close to him for up to 8 seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Frostbolt",
+          "spell_id": null,
+          "what": "A slowing ranged cast.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Stay in melee the whole fight; nothing special to reposition for.",
+      "healer": "Stand outside Frost Nova range so you can keep moving and healing.",
+      "dps": "Ranged should spread out to avoid getting chain-rooted with the tank.",
+      "kicks_cc": "Interrupt Frostbolt when possible.",
+      "loot": [],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Old Serra'kis",
+      "npc_id": 4830,
+      "floor": 2,
+      "x": 595,
+      "y": 205,
+      "where": "The Forgotten Pool, a separate flooded cave reached by an underwater swim from the Pool of Ask'ar.",
+      "summary": "An optional rare murloc in a fully submerged room. He has no real special abilities; the fight is really a race against your own breath meter.",
+      "abilities": [
+        {
+          "name": "Leech Pulse",
+          "spell_id": null,
+          "what": "Drains health from his target to heal himself while attacking.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Keep him facing away from the group if you can manage it underwater.",
+      "healer": "Save a cooldown or Unending Breath-style buff rather than healing through drowning damage.",
+      "dps": "Burn him fast; the breath meter is the real clock, not his health bar.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Glowing Thresher Cape",
+          "item_id": 6901,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "name": "Bands of Serra'kis",
+          "item_id": 6902,
+          "quality": "rare",
+          "slot": "Wrist",
+          "note": "Leather wrist."
+        },
+        {
+          "name": "Bite of Serra'kis",
+          "item_id": 6904,
+          "quality": "rare",
+          "slot": "One-hand",
+          "note": "Dagger with a poison proc."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Twilight Lord Kelris",
+      "npc_id": 4832,
+      "floor": 1,
+      "x": 535,
+      "y": 555,
+      "where": "The Moonshrine Sanctum, the cult's inner chamber just before Aku'mai's Lair.",
+      "summary": "The Twilight's Hammer cult leader. His Sleep effect cannot be interrupted and needs a dispel to wake sleeping players before they get chain-hit, and threat passes off if the tank gets slept.",
+      "abilities": [
+        {
+          "name": "Sleep",
+          "spell_id": null,
+          "what": "Puts nearby players to sleep for up to 10 seconds; damage wakes them, but it cannot be interrupted.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Mind Blast",
+          "spell_id": null,
+          "what": "A hard-hitting cast that also cannot be interrupted.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Re-taunt the instant your Sleep wears off or breaks; threat can pass to whoever's awake.",
+      "healer": "Dispel Sleep off the tank or off yourself as a priority; a slept healer is the most dangerous version of this.",
+      "dps": "Ease off damage briefly if the tank gets slept so a DPS doesn't pull aggro into a sleeping tank.",
+      "kicks_cc": "Sleep and Mind Blast can't be interrupted; dispel Sleep instead.",
+      "loot": [
+        {
+          "name": "Rod of the Sleepwalker",
+          "item_id": 1155,
+          "quality": "rare",
+          "slot": "Two-hand",
+          "note": "Caster staff."
+        },
+        {
+          "name": "Gaze Dreamer Pants",
+          "item_id": 6903,
+          "quality": "rare",
+          "slot": "Legs",
+          "note": "Cloth legs."
+        },
+        {
+          "name": "Wisdom's Leather Helm",
+          "item_id": 252515,
+          "quality": "rare",
+          "slot": "Head",
+          "note": "Leather head."
+        },
+        {
+          "name": "Twilight Lord Girdle",
+          "item_id": 273846,
+          "quality": "rare",
+          "slot": "Waist",
+          "note": "Mail waist. New in Forever."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "event",
+      "name": "Fire of Aku'mai braziers",
+      "npc_id": null,
+      "floor": 1,
+      "x": 560,
+      "y": 560,
+      "where": "Around the Azshara statue in the Moonshrine Sanctum, right after Kelris dies.",
+      "summary": "The tank lights four braziers one at a time. Each one spawns a wave of adds, and all four waves must die before the door to Aku'mai's Lair opens - there is no way to skip or shortcut this.",
+      "abilities": [
+        {
+          "name": "Add wave",
+          "spell_id": null,
+          "what": "Each brazier spawns a fresh group of Twilight's Hammer adds to kill before lighting the next one.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Light one brazier, let the group clear that wave, then light the next. Don't light multiple at once.",
+      "healer": "Save mana between waves; four back-to-back packs add up.",
+      "dps": "Focus down each wave completely before the next brazier gets lit.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Aku'mai",
+      "npc_id": 4829,
+      "floor": 1,
+      "x": 900,
+      "y": 575,
+      "where": "Aku'mai's Lair, the flooded final chamber beyond the Moonshrine Sanctum.",
+      "summary": "A hydra favored by the Old Gods and the dungeon's final boss. His Frenzied Rage spikes his attack speed hard on the tank, and his Poison Cloud ticks nature damage on the group but can be interrupted.",
+      "abilities": [
+        {
+          "name": "Frenzied Rage",
+          "spell_id": null,
+          "what": "Raises his attack speed by 75% for 5 seconds, hitting the tank much harder.",
+          "answer": "healer"
+        },
+        {
+          "name": "Poison Cloud",
+          "spell_id": null,
+          "what": "Pulses nature damage to the group every 5 seconds for 45 seconds.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pop a cooldown or healthstone/potion when Frenzied Rage goes up. He can be stunned, which helps smooth out the spike.",
+      "healer": "Save extra healing for Frenzied Rage windows; that's where tank damage spikes.",
+      "dps": "An under-geared group can slow him with Hamstring/Wing Clip-style effects and kite a little instead of face-tanking the full Frenzied Rage.",
+      "kicks_cc": "Interrupt Poison Cloud when you have the cooldown available.",
+      "loot": [
+        {
+          "name": "Strike of the Hydra",
+          "item_id": 6909,
+          "quality": "rare",
+          "slot": "Two-hand",
+          "note": "Two-hand sword with a fire/frost slow proc."
+        },
+        {
+          "name": "Leech Pants",
+          "item_id": 6910,
+          "quality": "rare",
+          "slot": "Legs",
+          "note": "Cloth legs that restore health and mana per 5 seconds."
+        },
+        {
+          "name": "Moss Cinch",
+          "item_id": 6911,
+          "quality": "rare",
+          "slot": "Waist",
+          "note": "Leather waist."
+        },
+        {
+          "name": "Stormrider's Leather Helm",
+          "item_id": 252514,
+          "quality": "rare",
+          "slot": "Head",
+          "note": "Leather head."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [455, 75],
+        [480, 113],
+        [497, 163],
+        [480, 197],
+        [440, 223],
+        [413, 247],
+        [380, 280],
+        [353, 307],
+        [330, 330],
+        [330, 405]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [330, 405],
+        [280, 355],
+        [230, 310],
+        [180, 295],
+        [140, 290],
+        [115, 275],
+        [105, 255],
+        [115, 275],
+        [140, 290],
+        [180, 295],
+        [230, 310],
+        [280, 355],
+        [330, 405]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [330, 405],
+        [320, 460],
+        [300, 510],
+        [311, 560],
+        [306, 595],
+        [320, 615],
+        [350, 618],
+        [380, 622],
+        [410, 623],
+        [440, 623],
+        [470, 620],
+        [490, 612],
+        [510, 600],
+        [530, 597],
+        [550, 593],
+        [560, 560],
+        [575, 503],
+        [588, 485]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [390, 184],
+        [387, 230],
+        [392, 255],
+        [380, 280],
+        [365, 305],
+        [372, 322],
+        [365, 338],
+        [372, 358],
+        [365, 372],
+        [370, 400],
+        [395, 415],
+        [410, 440],
+        [415, 465],
+        [425, 485],
+        [465, 515],
+        [470, 528],
+        [490, 528],
+        [535, 530],
+        [535, 555]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [560, 560],
+        [580, 578],
+        [595, 595],
+        [610, 603],
+        [660, 605],
+        [700, 565],
+        [750, 568],
+        [800, 573],
+        [850, 578],
+        [900, 575]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared groups or anyone at the bottom of the level range",
+    "how": "Fully clear Gelihast's side room in the parallel tunnel south of the Pool of Ask'ar and the Lorgus Jett courtyard in the Moonshrine Ruins instead of skirting past them - the extra kills thin out wandering patrols before the brazier event and Aku'mai, and Gelihast's altar gives the whole party the Blessing of Blackfathom buff. Crowd control one of Lady Sarevess's two naga bodyguards before pulling her instead of fighting all three at once. At the brazier event, light one brazier at a time and fully clear each add wave with a short regroup before lighting the next, rather than chaining braziers quickly.",
+    "route_paths": [
+      {
+        "floor": 1,
+        "points": [
+          [370, 400],
+          [395, 415],
+          [335, 435],
+          [400, 450],
+          [470, 495],
+          [425, 485]
+        ]
+      }
+    ]
+  },
+  "tips": {
+    "tank": [
+      "Crowd control or isolate one of Lady Sarevess's naga bodyguards before engaging her; pulling all three together is the single most dangerous pull in the dungeon's main path.",
+      "Light the Aku'mai braziers one at a time and let the group finish each wave first - there's no way to skip the event, so don't make it harder by rushing it.",
+      "Save a cooldown for Aku'mai's Frenzied Rage; it's the one real damage spike in the fight.",
+      "Re-taunt immediately after Kelris's Sleep wears off or breaks - threat passes to whoever's still awake."
+    ],
+    "healer": [
+      "Dispel Lady Sarevess's Slow and Twilight Lord Kelris's Sleep on sight; Sleep especially needs to come off the tank or off you fast.",
+      "Save mana between the four Aku'mai brazier waves rather than burning cooldowns on the first one.",
+      "Stand outside Frost Nova range on Baron Aquanis (if your group engages him) so you can keep moving and healing.",
+      "Heal through Aku'mai's Frenzied Rage window proactively rather than reactively; it ramps up fast."
+    ],
+    "dps": [
+      "Skip Gelihast, Lorgus Jett, Baron Aquanis, and Old Serra'kis for a fast clear - none of them block the route to Kelris and Aku'mai.",
+      "Spread out on Lady Sarevess so her Forked Lightning can't chain through the whole group.",
+      "Ease off Twilight Lord Kelris briefly if the tank gets slept so threat doesn't pull a sleeping tank into combat early.",
+      "On Old Serra'kis, burn him fast if you do fight him - the underwater breath meter is the real clock, not his health."
+    ],
+    "kicks_cc": [
+      "Interrupt Fallenroot Hellcaller's Mana Burn on sight; it drains healer mana fast.",
+      "Interrupt Twilight Shadowmage's Dominate Mind, then kill the Shadowmage.",
+      "Interrupt Lorgus Jett's and Baron Aquanis's ranged casts (Lightning Bolt, Frostbolt) if you take those optional fights.",
+      "Twilight Lord Kelris's Sleep and Mind Blast cannot be interrupted - dispel Sleep instead and heal through Mind Blast."
+    ]
+  },
+  "sources": [
+    "https://warcraftmaps.com/dungeons/blackfathom-deeps",
+    "https://thewowdb.com/wow-forever/dungeons/blackfathom-deeps/",
+    "https://us.millenium.gg/guide/5346.html",
+    "https://warcraft.wiki.gg/wiki/Blackfathom_Deeps_(Classic)",
+    "https://warcraft.wiki.gg/wiki/Pool_of_Ask%27ar",
+    "https://www.icy-veins.com/wow-classic/blackfathom-deeps-dungeon-guide",
+    "https://www.icy-veins.com/wow-classic/blackfathom-deeps-quests-guide",
+    "https://www.wowhead.com/classic/npc=4831/lady-sarevess",
+    "https://www.wowhead.com/classic/npc=4787/argent-guard-thaelrid",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-blackfathom-deeps-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon/28-29-blackfathom-deeps.guide",
+    "python3 /tmp/dg-tools/loot.py 719",
+    "assets/dungeons/blackfathom-deeps/floor-1.jpg, floor-2.jpg, floor-3.jpg"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Lady Sarevess's hidden cave is now placed at the skull-marked side-pool northwest of Ghamoo-ra's room, per Icy Veins ('to the northwest, there is a cavern that contains Lady Sarevess') and its quests guide, which independently places Argent Guard Thaelrid's cave to the southwest of the same room - both agree the northwest cave is Sarevess's, not Gelihast's.",
+    "Gelihast's position is left unpinned (floor/x/y null) rather than guessed: sources (Icy Veins, the Warcraft Wiki 'Tunnels'/'Shrine of Gelihast' subzones, and the Icy Veins quests guide noting Lorgus Jett 'is located just after Gelihast in a parallel tunnel') agree on the relative layout - a fork south of Ask'ar, Gelihast's murloc room on one branch and Lorgus Jett's tunnel on the other - but no source pins his room to an exact spot, and none of this guide's three floor maps draws a visibly separate room for it near that fork.",
+    "Floor-1.jpg (The Pool of Ask'ar map) has a third skull/boss-style icon east of Ghamoo-ra, in a small round pool near the Drowned Sacellum label, that this guide does not route to or assign to any tracked stop - it doesn't match any source's description of Sarevess (northwest), Gelihast (reached via the southern tunnel fork, a different subzone) or Thaelrid (a non-boss quest NPC, southwest per Icy Veins); it may mark Thaelrid, the Lorgalis Manuscript chest, or elite trash using the same map icon style as bosses. Left unidentified and out of the route rather than guessed.",
+    "The Fathom Stone / Baron Aquanis spawn point and Lorgus Jett's variable spawn nook are approximate; both sources describe them as wandering within the Moonshrine Ruins courtyard rather than fixed to one spot.",
+    "Exact spell IDs for boss abilities aren't confirmed, so spell_id is left null throughout this guide.",
+    "Whether Gelihast is officially 'optional' is disputed between sources (Warcraft Tavern calls him skippable, other sites don't flag him either way); treated as skippable here since nothing on the route forces the group into his room.",
+    "No documented alternate door or patrol-avoidance path exists for Blackfathom Deeps beyond pull discipline; the safer_route here is our own recommendation (fuller clears plus naga CC) rather than a separately sourced alternate route.",
+    "Boss levels, loot quality (several Classic greens are Forever blues) and Baron Aquanis being Horde-only come from Forever's own item and quest data; live numbers may still shift.",
+    "Baron Aquanis has no confirmed equippable loot in the Forever item database checked here; he is listed as dropping only the quest item Strange Water Globe."
+  ]
+}

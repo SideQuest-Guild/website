@@ -1,0 +1,261 @@
+{
+  "slug": "scarlet-monastery-armory",
+  "dungeon": "scarlet-monastery",
+  "dungeon_name": "Scarlet Monastery",
+  "wing": "Armory",
+  "name": "Scarlet Monastery Armory",
+  "subzone": "Tirisfal Glades",
+  "levels": "35-40",
+  "players": 5,
+  "duration": "about 15 minutes",
+  "summary": "The Armory is the shortest wing of the Scarlet Monastery: one locked door, one corridor of Scarlet Crusade soldiers, and a single boss, Herod, waiting in the circular Hall of Champions at the end. Groups run it fast for Herod's mail and weapon drops and for the 'In the Name of the Light' kill quest, often clearing it back-to-back with the Cathedral since both share the same key.",
+  "entrance": "Scarlet Monastery sits northeast of the Undercity in Tirisfal Glades. From the main hall inside the front door, the Armory entrance is one of the two locked doors (the other is the Cathedral). You need The Scarlet Key to open it; a rogue with enough Lockpicking can pick it instead, or an engineer can blast it open.",
+  "keys_and_quests": [
+    {
+      "name": "The Scarlet Key",
+      "note": "Opens both the Armory and Cathedral doors for the whole group. Comes from a chest found after clearing the Library wing (behind Arcanist Doan).",
+      "wowhead_id": 7146,
+      "kind": "item"
+    },
+    {
+      "name": "In the Name of the Light",
+      "note": "Kill quest: slay Herod here, plus Houndmaster Loksey (Library), Scarlet Commander Mograine and High Inquisitor Whitemane (Cathedral), then report back outside. Not an Armory-exclusive quest, it needs all three other wings too.",
+      "wowhead_id": 1053,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-3.jpg",
+      "title": "The Armory",
+      "note": "One corridor, three rooms: the Training Grounds yard at the entrance, then Footman's Armory and Crusader's Armory stacked above it, ending at the circular Hall of Champions where Herod waits."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Training Grounds trash",
+      "npc_id": null,
+      "floor": 0,
+      "x": 700,
+      "y": 600,
+      "where": "The fenced yard just inside the Armory door.",
+      "summary": "Scarlet Guardsmen and Myrmidons drilling in the entrance yard. There's only the one corridor north from here, so there's nothing to skip.",
+      "abilities": [
+        {
+          "name": "Guardsman Disarm",
+          "spell_id": null,
+          "what": "Can disarm the main tank's weapon for a few seconds.",
+          "answer": "tank"
+        },
+        {
+          "name": "Myrmidon fury",
+          "spell_id": null,
+          "what": "Hits much harder as it drops low; kill Myrmidons promptly instead of letting them linger.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pick up the Guardsmen first and keep a weapon ready in case you get disarmed.",
+      "healer": "Routine group healing, nothing unusual here.",
+      "dps": "Kill the Myrmidons before they get low and start hitting harder.",
+      "kicks_cc": "Almost every Scarlet mob in this wing flees at low health; stun, slow or finish off fleeing Guardsmen and Myrmidons fast so they don't run into the next pack.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "pull",
+      "name": "Footman's & Crusader's Armory trash",
+      "npc_id": null,
+      "floor": 0,
+      "x": 735,
+      "y": 210,
+      "where": "The two stacked armory rooms in the corridor between the entrance yard and the Hall of Champions.",
+      "summary": "Scarlet Conjurors, Evokers, Protectors and Defenders hold these rooms in tight packs. It's the only way through to Herod, so pull carefully rather than trying to rush past. Trash can respawn behind you here, so don't dawdle once a room is clear.",
+      "abilities": [
+        {
+          "name": "Conjuror / Evoker Fireball",
+          "spell_id": null,
+          "what": "Ranged fire bolts from the casters; focus them down first.",
+          "answer": "kick"
+        },
+        {
+          "name": "Protector heal",
+          "spell_id": null,
+          "what": "Heals nearby Scarlet mobs; interrupt or kill it quickly.",
+          "answer": "kick"
+        },
+        {
+          "name": "Defender Shield Bash",
+          "spell_id": null,
+          "what": "Stuns or silences whoever it hits, often a healer if they're too close.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Body-block in the doorways so casters can't kite around the pillars.",
+      "healer": "Watch for Fireball volleys stacking on whoever is closest to the casters.",
+      "dps": "Kill casters and Protectors before the melee adds, and drop Defenders fast so Shield Bash doesn't lock down the healer.",
+      "kicks_cc": "Interrupt Conjuror, Evoker and Protector casts whenever you can; no hard CC is needed otherwise. These mobs flee at low health too; kill or snare runners before they reach another pack.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Herod",
+      "npc_id": 3975,
+      "floor": 0,
+      "x": 805,
+      "y": 75,
+      "where": "The circular Hall of Champions at the top of the Armory, the last room in the wing.",
+      "summary": "A level 40 human Scarlet Crusade warrior and the only boss of the wing. He hits hard in melee and periodically channels a Whirlwind that damages everyone close to him while he's immune to magic.",
+      "abilities": [
+        {
+          "name": "Cleave",
+          "spell_id": null,
+          "what": "Hits his melee target and whoever is standing right next to them.",
+          "answer": "dps"
+        },
+        {
+          "name": "Whirlwind",
+          "spell_id": null,
+          "what": "Channels for several seconds, damaging everyone nearby and making him immune to magic. Everyone, tank included, must move out of melee range until it ends.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "Attacks noticeably faster once he drops below about half health.",
+          "answer": "tank"
+        },
+        {
+          "name": "Rushing Charge",
+          "spell_id": null,
+          "what": "If aggro lands on someone outside the small fighting area, he charges and hits hard enough to kill a squishy target outright.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep him in the middle of the room and hold threat tightly so Rushing Charge never triggers on anyone else; stay in melee range yourself except during Whirlwind.",
+      "healer": "Top the group off before each Whirlwind, the damage lands fast once it starts, then be ready for a second spike when his trainees rush in after he dies.",
+      "dps": "Melee should spread out so Cleave can't hit two people at once, and back off completely the instant Whirlwind starts. When Herod dies, a group of non-elite Scarlet trainees rushes the room; be ready to AoE them down.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Ravager",
+          "item_id": 7717,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": "Warrior or hunter melee weapon."
+        },
+        {
+          "name": "Herod's Shoulder",
+          "item_id": 7718,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": "Hunter or shaman."
+        },
+        {
+          "name": "Raging Berserker's Helm",
+          "item_id": 7719,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": "Melee hunter or shaman."
+        },
+        {
+          "name": "Scarlet Leggings",
+          "item_id": 10330,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": "Also drops from Scarlet Commander Mograine in the Cathedral."
+        },
+        {
+          "name": "Band of Crimson Light",
+          "item_id": 274295,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "General caster or melee ring."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [618, 638],
+        [637, 622],
+        [637, 617],
+        [649, 606],
+        [694, 606],
+        [700, 600],
+        [700, 498],
+        [688, 485],
+        [688, 433],
+        [708, 413],
+        [710, 406],
+        [746, 370],
+        [751, 360],
+        [790, 321],
+        [791, 270],
+        [733, 208],
+        [728, 197],
+        [691, 160],
+        [690, 147],
+        [706, 146],
+        [727, 125],
+        [795, 125],
+        [796, 84],
+        [805, 75]
+      ]
+    }
+  ],
+  "safer_route": null,
+  "tips": {
+    "tank": [
+      "Fight Herod in the center of the room and never let threat slip onto a caster near the edge, Rushing Charge can one-shot them.",
+      "There's no shortcut through Footman's or Crusader's Armory, pick up every pack cleanly before it reaches the healer.",
+      "Stay in melee range of Herod except during Whirlwind, so Rushing Charge never triggers on you either."
+    ],
+    "healer": [
+      "Pre-heal the group before every Whirlwind, the damage is heavy and lands fast once it starts.",
+      "Keep mana in reserve for the non-elite trainee rush right after Herod dies, it's a real spike, not just cleanup.",
+      "Watch for Conjuror/Evoker Fireball volleys stacking on whoever is closest in the armory rooms."
+    ],
+    "dps": [
+      "Kill casters (Conjurors, Evokers, Protectors) before melee adds in both armory rooms.",
+      "Spread out in melee on Herod so Cleave doesn't double-hit two people at once.",
+      "Move out of melee range the instant Herod starts channeling Whirlwind, then move back in as soon as it ends."
+    ],
+    "kicks_cc": [
+      "Interrupt Protector heals and Conjuror/Evoker casts wherever you can; no hard CC is needed otherwise.",
+      "Whirlwind can't be interrupted, just move out of range instead.",
+      "Kill Defenders quickly so their Shield Bash doesn't lock down your healer mid-pull."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/scarlet-monastery-armory-35-40.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-scarlet-monastery-armory-quests.guide",
+    "https://www.wowhead.com/classic/npc=3975/herod",
+    "https://www.icy-veins.com/wow-classic/scarlet-monastery-armory-dungeon-guide",
+    "https://www.warcrafttavern.com/wow-classic/guides/scarlet-monastery-armory/",
+    "https://wowalmanac.com/en/bosses/herod/",
+    "https://www.wowhead.com/classic/guide/scarlet-monastery-dungeon-strategy-wow-classic",
+    "https://www.wowhead.com/classic/item=7146/the-scarlet-key",
+    "https://www.wowhead.com/classic/quest=1053/in-the-name-of-the-light",
+    "https://www.method.gg/wow-forever/dungeons/scarlet-monastery-armory",
+    "https://wowforever.be/guides/dungeons/scarlet-monastery-armory/guide/",
+    "https://warcraft.wiki.gg/wiki/Scarlet_Monastery_Armory",
+    "https://warcraft.wiki.gg/wiki/Herod",
+    "https://wowdex.info/npc/3975",
+    "assets/dungeons/scarlet-monastery/floor-3.jpg"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "No fast/safe route split is given: the Armory is a single narrow corridor from the door to Herod with no alternate path, shortcut, or skip documented anywhere we found, so fast and safer routes would be identical; safer_route is left null rather than invented.",
+    "Herod's exact spell IDs (Cleave, Whirlwind, Enrage, Rushing Charge) weren't confirmed on a Forever-specific source, so they're left null instead of guessed from generic Classic ability pages.",
+    "Trash names and abilities (Conjuror, Evoker, Protector, Defender, Myrmidon, Guardsman) come from Classic-era strategy guides, not individually confirmed against Forever's live NPC data; treated as Classic-confirmed, Forever-assumed, same as the rest of this dungeon's trash.",
+    "Quest 1053 (In the Name of the Light) requires bosses across all four Scarlet Monastery wings, not just Armory; it's listed here because Herod is one of its kill targets."
+  ]
+}

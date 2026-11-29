@@ -1,0 +1,1329 @@
+{
+  "slug": "stratholme",
+  "dungeon": "stratholme",
+  "dungeon_name": "Stratholme",
+  "wing": "",
+  "name": "Stratholme",
+  "subzone": "Eastern Plaguelands",
+  "levels": "58-60",
+  "players": 5,
+  "duration": "about 45 minutes a side; 90 for both",
+  "summary": "Stratholme is a burning Scourge-occupied city with two separate entrances that lead into what is really one huge instance: the Main Gate opens onto the Scarlet Crusade's Living side, ending at Grand Crusader Dathrohan (who transforms into the demon Balnazzar) on the Crimson Throne; the Service Gate opens onto the Undead side, where three Scourge-held ziggurats guard the Slaughterhouse and the death knight Baron Rivendare. Groups run it for Baron's mount drop and the paladin/warrior/priest Tier 0 leg armor, for Scourgestone reputation farming with the Argent Dawn, and for the Scarlet Monastery-gated shortcuts that speed up later runs. The Undead side is also home to the classic 'Baron run': open the Gauntlet gate and you have 45 minutes to engage Rivendare for the Dead Man's Plea questline.",
+  "entrance": "Both doors sit in the northwest corner of Eastern Plaguelands, a short ride from Light's Hope Chapel for either faction. The Main Gate (Living side) is the western door; the Service Gate/Eastwall Gate (Undead side) is a short way east along the same wall. You can also cross between the two sides from the inside: the Elders' Square Service Gate on the Undead side and the King's Square Gate on the Living side both need the Key to the City, which only drops from Magistrate Barthilas on the Undead side.",
+  "keys_and_quests": [
+    {
+      "name": "Key to the City",
+      "note": "Drops from Magistrate Barthilas (Undead side). Opens the Elders' Square Service Gate, the two Gauntlet Gates, and the King's Square Gate back to the Living side. A rogue with high enough Lockpicking can open these gates instead.",
+      "wowhead_id": 12382,
+      "kind": "item"
+    },
+    {
+      "name": "The Scarlet Key",
+      "note": "Found in Doan's strongbox in the Scarlet Monastery Library, after Arcanist Doan. Opens the Bastion Door, the Hoard door, and the Hall of High Command door on the Living side as shortcuts; none of these are required to reach Balnazzar on the main path.",
+      "wowhead_id": 7146,
+      "kind": "item"
+    },
+    {
+      "name": "Dead Man's Plea",
+      "note": "Picked up from the ghost Anthion Harmon outside Stratholme. Rescue his wife Ysida from Baron Rivendare; this is the quest behind the 45-minute Baron run timer and leads into Proof of Life. Classic-era quest id, not independently reconfirmed on a Forever quest database.",
+      "wowhead_id": 8945,
+      "kind": "quest"
+    },
+    {
+      "name": "Argent Dawn Commission",
+      "note": "Wearing it lets Scourgestones drop from undead kills in both Stratholme and Scholomance, the fastest way to grind Argent Dawn reputation at this level.",
+      "wowhead_id": null,
+      "kind": "item"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Living side: King's Square to the Crimson Throne",
+      "note": "The Scarlet Crusade's half of the city. From the Main Gate, King's Square opens north into Market Row and Festival Lane, and west into Crusaders' Square; the Hoard's side corridor and the Crimson Throne, where Balnazzar waits, sit further southwest."
+    },
+    {
+      "map": "floor-2.jpg",
+      "title": "Undead side: Elders' Square to the Slaughterhouse",
+      "note": "The Scourge's half of the city. From the Service Gate, Elders' Square leads north into the Gauntlet, a ring road holding the three ziggurats; once they're cleared, the ring opens northwest into Slaughter Square, where Ramstein the Gorger spawns, and the Slaughterhouse building inside it holds Baron Rivendare."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Ezra Grimm",
+      "npc_id": 11058,
+      "floor": 0,
+      "x": 668,
+      "y": 430,
+      "where": "Right inside the Main Gate, at his tobacco shop at the edge of King's Square.",
+      "summary": "A Scarlet quartermaster standing guard over his own shop just past the entrance. Not a mandatory kill, but he's right on the path in and has decent Forever-exclusive loot, so most groups kill him on the way past.",
+      "abilities": [
+        {
+          "name": "Flame Breath",
+          "spell_id": null,
+          "what": "A frontal cone of fire damage.",
+          "answer": "dps"
+        },
+        {
+          "name": "Smoke Bomb",
+          "spell_id": null,
+          "what": "Stuns anyone caught in the cloud.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Face him away from the group so Flame Breath doesn't hit everyone.",
+      "healer": "Nothing unusual; heal through the stun if anyone gets caught by Smoke Bomb.",
+      "dps": "Spread out a little so Flame Breath and Smoke Bomb can't catch the whole group at once.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Luxurious Smoking Jacket",
+          "item_id": 276394,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS; a Forever-added drop."
+        },
+        {
+          "name": "Grimm's Packing Gloves",
+          "item_id": 276395,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Ezra's Seal of Authenticity",
+          "item_id": 276396,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Any caster or healer."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Skul",
+      "npc_id": 10393,
+      "floor": 0,
+      "x": 613,
+      "y": 350,
+      "where": "Patrols King's Square and the street toward Market Row; a rare spawn that isn't always up.",
+      "summary": "A rare rogue-type spawn. Only worth the detour if he happens to be up; otherwise walk past.",
+      "abilities": [
+        {
+          "name": "Unnamed spell casts",
+          "spell_id": null,
+          "what": "He casts a few abilities that are worth interrupting, though Forever hasn't published exact names.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Tank-and-spank.",
+      "healer": "Standard group healing.",
+      "dps": "Interrupt what you can; nothing else special.",
+      "kicks_cc": "Interrupt his casts where possible.",
+      "loot": [
+        {
+          "name": "Skul's Cold Embrace",
+          "item_id": 13394,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Tanks or plate DPS."
+        },
+        {
+          "name": "Skul's Fingerbone Claws",
+          "item_id": 13395,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Rogues/druids."
+        },
+        {
+          "name": "Skul's Ghastly Touch",
+          "item_id": 13396,
+          "quality": "rare",
+          "slot": "Libram",
+          "note": "Paladins."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "The Unforgiven",
+      "npc_id": 10516,
+      "floor": 0,
+      "x": 613,
+      "y": 221,
+      "where": "Spawns as the group walks through the gate between King's Square and Market Row/Crusaders' Square.",
+      "summary": "An undead spirit that rises with a handful of non-elite ghost adds as soon as you pass through. Not skippable; make sure the group is topped off before walking through the gate.",
+      "abilities": [
+        {
+          "name": "Spirit adds",
+          "spell_id": null,
+          "what": "Several weak non-elite adds spawn alongside him.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Hold the boss while the adds get cleared first.",
+      "healer": "Heal through the extra add damage; nothing else unusual.",
+      "dps": "Kill the non-elite adds first, then switch fully onto The Unforgiven.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Mask of the Unforgiven",
+          "item_id": 13404,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": "Rogues/druids."
+        },
+        {
+          "name": "Wailing Nightbane Pauldrons",
+          "item_id": 13405,
+          "quality": "rare",
+          "slot": "Plate shoulder",
+          "note": "Tanks/plate DPS."
+        },
+        {
+          "name": "Soul Breaker",
+          "item_id": 13408,
+          "quality": "rare",
+          "slot": "Main-hand axe",
+          "note": "Melee DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Hearthsinger Forresten",
+      "npc_id": 10558,
+      "floor": 0,
+      "x": 497,
+      "y": 118,
+      "where": "A rare that can show up at the crossroads between Crusaders' Square and Market Row, past the gate where Skul also roams.",
+      "summary": "A rare bard-type gunman. Only worth killing if he's up; he's not required to proceed.",
+      "abilities": [
+        {
+          "name": "Enchanting Lullaby",
+          "spell_id": 16798,
+          "what": "Puts a random player to sleep for 8 seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Multi-Shot",
+          "spell_id": 14443,
+          "what": "Hits several targets at once.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Re-establish threat quickly if Enchanting Lullaby puts you to sleep.",
+      "healer": "Keep the group topped through Multi-Shot's spread damage.",
+      "dps": "Spread out so Multi-Shot can't line up too many of you.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Songbird Blouse",
+          "item_id": 13378,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": "Rogues/druids."
+        },
+        {
+          "name": "Woollies of the Prancing Minstrel",
+          "item_id": 13383,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": "Hunters/shaman."
+        },
+        {
+          "name": "Rainbow Girdle",
+          "item_id": 13384,
+          "quality": "rare",
+          "slot": "Plate waist",
+          "note": "Tanks/plate DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Timmy the Cruel",
+      "npc_id": 10808,
+      "floor": 0,
+      "x": 372,
+      "y": 182,
+      "where": "Crusaders' Square itself, once the square's Scarlet packs are cleared and right before the Scarlet Bastion's door.",
+      "summary": "A straightforward melee boss who heals himself while clawing at the tank.",
+      "abilities": [
+        {
+          "name": "Ravenous Claw",
+          "spell_id": null,
+          "what": "Heals Timmy for a chunk of the damage he deals.",
+          "answer": "dps"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": 12795,
+          "what": "Boosts his damage output for a time.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Keep cooldowns ready for the Enrage window.",
+      "healer": "Top the tank off through Enrage; otherwise straightforward.",
+      "dps": "Push damage hard since he heals himself back up through Ravenous Claw.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Vambraces of the Sadist",
+          "item_id": 13400,
+          "quality": "rare",
+          "slot": "Plate wrist",
+          "note": "Tanks/plate DPS."
+        },
+        {
+          "name": "The Cruel Hand of Timmy",
+          "item_id": 13401,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Tanks or melee DPS."
+        },
+        {
+          "name": "Timmy's Galoshes",
+          "item_id": 13402,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Hunters/shaman."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "event",
+      "name": "Postmaster Malown",
+      "npc_id": 11143,
+      "floor": 0,
+      "x": 755,
+      "y": 150,
+      "where": "Festival Lane, wherever the group opens the third locked mailbox.",
+      "summary": "A summon-only boss: Stratholme Couriers patrolling the streets drop postbox keys, and opening the third of six locked mailboxes spawns Malown along with three Undead Postman adds. Entirely optional and slow to set up, so fast groups skip the couriers and mailboxes altogether.",
+      "abilities": [
+        {
+          "name": "Wailing Dead stacks",
+          "spell_id": null,
+          "what": "The Undead Postman adds stack a debuff on their target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Fear",
+          "spell_id": 12096,
+          "what": "Fears a random player.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Pull Malown away from any adds the group is crowd controlling.",
+      "healer": "Dispel Fear off whoever it lands on, especially the tank.",
+      "dps": "Clear the Undead Postman adds first, then burn Malown.",
+      "kicks_cc": "Shackle Undead or Turn Undead are the only real CC options on the adds.",
+      "loot": [
+        {
+          "name": "The Postmaster's Tunic",
+          "item_id": 13388,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "The Postmaster's Band",
+          "item_id": 13390,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Malown's Slam",
+          "item_id": 13393,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Tanks or melee DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Malor the Zealous",
+      "npc_id": 11032,
+      "floor": 0,
+      "x": 298,
+      "y": 268,
+      "where": "A side room on the left of the Scarlet Bastion's first corridor, just past the door from Crusaders' Square.",
+      "summary": "A Scarlet commander who heals himself significantly mid-fight. The chest behind him holds the Medallion of Faith for paladins doing that quest.",
+      "abilities": [
+        {
+          "name": "Lay on Hands",
+          "spell_id": null,
+          "what": "Heals Malor for a large chunk of health.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Standard tanking; nothing special beyond holding threat through the heal.",
+      "healer": "Nothing unusual; keep the tank topped.",
+      "dps": "Push through the Lay on Hands heal with steady damage; don't waste cooldowns waiting for a 'phase'.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Hand of the Zealous",
+          "item_id": 276397,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Tanks or melee DPS; a Forever-added drop."
+        },
+        {
+          "name": "Scarlet Malice",
+          "item_id": 276398,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Plate of the Scarlet Bastion",
+          "item_id": 276399,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Tanks/plate DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Crimson Hammersmith",
+      "npc_id": 11120,
+      "floor": 0,
+      "x": 58,
+      "y": 328,
+      "where": "The Hoard, on a table right next to Cannon Master Willey; stepping up to the blacksmithing plans summons him.",
+      "summary": "A blacksmithing-quest boss who only appears if someone clicks the summoning pattern on the floor. Entirely skippable unless your group needs his Weaponsmith plans drop.",
+      "abilities": [
+        {
+          "name": "Melee attacks",
+          "spell_id": null,
+          "what": "Straightforward melee damage, no special mechanics reported.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Tank-and-spank.",
+      "healer": "Standard group healing.",
+      "dps": "Nothing special; burn him down.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Scarlet Bonebreaker",
+          "item_id": 276403,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Tanks or melee DPS; a Forever-added drop."
+        },
+        {
+          "name": "Lightcrest Hammer",
+          "item_id": 276419,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Melee DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Cannon Master Willey",
+      "npc_id": 10997,
+      "floor": 0,
+      "x": 38,
+      "y": 342,
+      "where": "The Hoard, a dead-end wing behind a locked door on the Bastion's third corridor, flanked by two cannons.",
+      "summary": "Summons waves of Crimson Riflemen adds. The room has usable cannons that can fire on the adds for big damage if someone wants to man one.",
+      "abilities": [
+        {
+          "name": "Crimson Riflemen adds",
+          "spell_id": null,
+          "what": "Summons groups of ranged adds during the fight.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Keep Willey's aggro while adds spawn in waves.",
+      "healer": "Stay out of the adds' line of fire; use a cannon room pillar for cover if needed.",
+      "dps": "Clear adds as they spawn; someone can hop on a cannon for extra burst.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Willey's Portable Howitzer",
+          "item_id": 13380,
+          "quality": "rare",
+          "slot": "Gun",
+          "note": "Hunters."
+        },
+        {
+          "name": "Master Cannoneer Boots",
+          "item_id": 13381,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": "Tanks/plate DPS."
+        },
+        {
+          "name": "Redemption",
+          "item_id": 22406,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Healers."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 10,
+      "kind": "boss",
+      "name": "Archivist Galford",
+      "npc_id": 10811,
+      "floor": 0,
+      "x": 273,
+      "y": 497,
+      "where": "A side room in the Scarlet Bastion's final hall, across from the Crimson Throne.",
+      "summary": "A Scarlet archivist whose Burning Winds DoT can land on anyone in the group, not just the tank, and can force a threat reset when it does.",
+      "abilities": [
+        {
+          "name": "Burning Winds",
+          "spell_id": 17293,
+          "what": "A heavy damage-over-time effect that can hit any player.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Re-establish threat quickly if Burning Winds causes him to swap targets.",
+      "healer": "This fight is healing-intensive; be ready to top off whoever Burning Winds lands on.",
+      "dps": "Standard DPS; help peel if Galford switches onto someone squishy.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Tome of Knowledge",
+          "item_id": 13385,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Archivist Cape",
+          "item_id": 13386,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Any caster."
+        },
+        {
+          "name": "Foresight Girdle",
+          "item_id": 13387,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": "Hunters/shaman."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 11,
+      "kind": "boss",
+      "name": "Grand Crusader Dathrohan / Balnazzar",
+      "npc_id": 10813,
+      "floor": 0,
+      "x": 203,
+      "y": 541,
+      "where": "The Crimson Throne, the final room at the southwest end of the Living side.",
+      "summary": "The Living side's final boss. Dathrohan fights as a normal Scarlet commander at first, then transforms mid-encounter into the demon Balnazzar.",
+      "abilities": [
+        {
+          "name": "Deep Sleep",
+          "spell_id": 9256,
+          "what": "Puts a player to sleep; dispellable.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Psychic Scream",
+          "spell_id": 15398,
+          "what": "Fears anyone nearby.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Tank him centrally so the group can spread out for Psychic Scream.",
+      "healer": "Dispel Deep Sleep off whoever it lands on.",
+      "dps": "Stand at range when possible to avoid Psychic Scream fears.",
+      "kicks_cc": "Dispel Deep Sleep.",
+      "loot": [
+        {
+          "name": "Star of Mystaria",
+          "item_id": 12103,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Any caster or healer."
+        },
+        {
+          "name": "Demonshear",
+          "item_id": 13348,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": "Tanks or melee DPS."
+        },
+        {
+          "name": "Hammer of the Grand Crusader",
+          "item_id": 18717,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Tanks or melee DPS."
+        },
+        {
+          "name": "Band of Mending",
+          "item_id": 22334,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Healers."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 12,
+      "kind": "boss",
+      "name": "Nerub'enkan",
+      "npc_id": 10437,
+      "floor": 1,
+      "x": 573,
+      "y": 307,
+      "where": "The first ziggurat, in the green-lit round room on the southwest side of the Gauntlet's ring road.",
+      "summary": "A giant spider-like guardian holding the first of the Gauntlet's three ziggurats. All three ziggurat guardians have to die, and their Thuzadin Acolytes cleared, before the way into Slaughter Square opens.",
+      "abilities": [
+        {
+          "name": "Crypt Scarabs",
+          "spell_id": 16418,
+          "what": "Summons a handful of low-health scarab adds.",
+          "answer": "dps"
+        },
+        {
+          "name": "Encasing Webs",
+          "spell_id": 4962,
+          "what": "Snares his current target.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Hold threat through the Encasing Webs snare; don't let it drop you off the top of the ziggurat.",
+      "healer": "Standard healing; nothing unusual.",
+      "dps": "AoE down the Crypt Scarabs quickly, they're low health.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Husk of Nerub'enkan",
+          "item_id": 13529,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        },
+        {
+          "name": "Carapace Spine Crossbow",
+          "item_id": 18738,
+          "quality": "rare",
+          "slot": "Crossbow",
+          "note": "Hunters."
+        },
+        {
+          "name": "Chitinous Plate Legguards",
+          "item_id": 18739,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": "Tanks/plate DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 13,
+      "kind": "boss",
+      "name": "Baroness Anastari",
+      "npc_id": 10436,
+      "floor": 1,
+      "x": 747,
+      "y": 307,
+      "where": "The second ziggurat, in the round room on the east side of the Gauntlet's ring road.",
+      "summary": "A banshee who can mind-control a party member. The group has to damage the possessed ally down to about half health to break it, then heal them back up.",
+      "abilities": [
+        {
+          "name": "Possess",
+          "spell_id": 17244,
+          "what": "Mind-controls a random party member; damaging them to ~50% health breaks it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Silence",
+          "spell_id": 18327,
+          "what": "Silences a random target.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Banshee Curse",
+          "spell_id": 16867,
+          "what": "A dispellable curse.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Re-taunt as soon as a possessed ally returns to normal, since threat resets.",
+      "healer": "Dispel Banshee Curse; be ready to top off whoever was possessed once it breaks.",
+      "dps": "Carefully damage down a possessed ally rather than ignoring them, but don't overkill them.",
+      "kicks_cc": "Dispel Banshee Curse on sight.",
+      "loot": [
+        {
+          "name": "Banshee Finger",
+          "item_id": 13534,
+          "quality": "rare",
+          "slot": "Libram",
+          "note": "Paladins."
+        },
+        {
+          "name": "Coldtouch Phantom Wraps",
+          "item_id": 13535,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Screeching Bow",
+          "item_id": 18729,
+          "quality": "rare",
+          "slot": "Bow",
+          "note": "Hunters."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 14,
+      "kind": "boss",
+      "name": "Black Guard Swordsmith",
+      "npc_id": 11121,
+      "floor": 1,
+      "x": 725,
+      "y": 295,
+      "where": "Beside the stairs of Baroness Anastari's ziggurat; the blacksmithing plans that summon him sit on the ground right next to her.",
+      "summary": "A blacksmithing-quest boss, the Undead side's counterpart to Crimson Hammersmith. Skip unless your group needs his Armorsmith plans drop.",
+      "abilities": [
+        {
+          "name": "Melee attacks",
+          "spell_id": null,
+          "what": "Straightforward melee damage, no special mechanics reported.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Tank-and-spank.",
+      "healer": "Standard group healing.",
+      "dps": "Nothing special; burn him down.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Plague Defiled Buckler",
+          "item_id": 276456,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks; a Forever-added drop."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 15,
+      "kind": "boss",
+      "name": "Stonespine",
+      "npc_id": 10809,
+      "floor": 1,
+      "x": 650,
+      "y": 150,
+      "where": "A rare that patrols the ring road between the east and northeast ziggurat rooms; exact spawn point isn't pinned down by any source, placed here as an approximation.",
+      "summary": "A rare gargoyle. Only worth the detour if he's up; his bleed hits hard so save a cooldown.",
+      "abilities": [
+        {
+          "name": "Vicious Rend",
+          "spell_id": 14331,
+          "what": "A heavy bleed effect on the tank.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Use a defensive cooldown to ride out Vicious Rend.",
+      "healer": "Be ready for a burst of bleed damage on the tank.",
+      "dps": "Nothing special otherwise.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Stoneskin Gargoyle Cape",
+          "item_id": 13397,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Tanks or melee DPS."
+        },
+        {
+          "name": "Gargoyle Shredder Talons",
+          "item_id": 13399,
+          "quality": "rare",
+          "slot": "Off-hand fist weapon",
+          "note": "Rogues/enhancement."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 16,
+      "kind": "boss",
+      "name": "Maleki the Pallid",
+      "npc_id": 10438,
+      "floor": 1,
+      "x": 682,
+      "y": 140,
+      "where": "The third and final ziggurat, in the round room on the northeast side of the Gauntlet's ring road.",
+      "summary": "The last ziggurat guardian. Hits hard in melee and can freeze the tank solid, dropping to the next-highest threat target in the meantime.",
+      "abilities": [
+        {
+          "name": "Ice Tomb",
+          "spell_id": 16869,
+          "what": "Freezes his current target for several seconds and switches target to whoever has second-highest threat.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Drain Life",
+          "spell_id": 17238,
+          "what": "Heals him while damaging his target.",
+          "answer": "kick"
+        },
+        {
+          "name": "Frostbolt",
+          "spell_id": 17503,
+          "what": "A ranged frost damage cast.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Taunt back immediately once Ice Tomb breaks and he's moved to a new target.",
+      "healer": "Be ready to heal whoever Maleki switches to during Ice Tomb.",
+      "dps": "Interrupt Drain Life and Frostbolt when you have a kick up.",
+      "kicks_cc": "Interrupt Drain Life and Frostbolt.",
+      "loot": [
+        {
+          "name": "Skull of Burning Shadows",
+          "item_id": 13524,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Pale Moon Cloak",
+          "item_id": 18734,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Any caster."
+        },
+        {
+          "name": "Bone Slicing Hatchet",
+          "item_id": 18737,
+          "quality": "rare",
+          "slot": "One-hand axe",
+          "note": "Melee DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 17,
+      "kind": "boss",
+      "name": "Magistrate Barthilas",
+      "npc_id": 10435,
+      "floor": 1,
+      "x": 568,
+      "y": 102,
+      "where": "The passage on the north side of the Gauntlet, where it opens into Slaughter Square. He flees here from Elders' Square the moment you engage him at the entrance, and can only be run down and killed once all three ziggurats are cleared.",
+      "summary": "He drops the Key to the City, so he's worth tracking down the first time through, even though speed groups who already hold a key skip chasing him entirely.",
+      "abilities": [
+        {
+          "name": "Mighty Blow",
+          "spell_id": 14099,
+          "what": "A heavy melee hit that knocks the tank back.",
+          "answer": "tank"
+        },
+        {
+          "name": "Crowd Pummel",
+          "spell_id": 10887,
+          "what": "A melee flurry that can hit the whole group if they're stacked on him.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep your back to a wall so Mighty Blow's knockback doesn't send you flying into more mobs.",
+      "healer": "Standard healing; watch for Crowd Pummel if people are stacked too close.",
+      "dps": "Don't stack directly on top of him.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Royal Tribunal Cloak",
+          "item_id": 13376,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Any caster."
+        },
+        {
+          "name": "Peacemaker",
+          "item_id": 18725,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": "Tanks or melee DPS."
+        },
+        {
+          "name": "Death Grips",
+          "item_id": 18722,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": "Tanks/plate DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 18,
+      "kind": "boss",
+      "name": "Ramstein the Gorger",
+      "npc_id": 10439,
+      "floor": 1,
+      "x": 452,
+      "y": 133,
+      "where": "Slaughter Square itself, the pink-lit plaza beyond the Gauntlet, once all three ziggurats and their Thuzadin Acolytes are cleared.",
+      "summary": "A hulking abomination that spawns in Slaughter Square once the three ziggurats are down and the surrounding Scourge trash is cleared. He can knock aggro onto whoever has second-highest threat, so keep a taunt ready.",
+      "abilities": [
+        {
+          "name": "Knockout",
+          "spell_id": 17307,
+          "what": "Drops his threat on the tank and moves to the next-highest threat target.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Keep a taunt available to pull him back after Knockout switches targets.",
+      "healer": "Be ready to heal whoever he switches to.",
+      "dps": "Watch your threat; a plate DPS or a kiting ranged DPS should hold second place so the switch isn't dangerous.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Slavedriver's Cane",
+          "item_id": 13372,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster DPS or healers."
+        },
+        {
+          "name": "Crest of Retribution",
+          "item_id": 13375,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        },
+        {
+          "name": "Ramstein's Lightning Bolts",
+          "item_id": 13515,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Melee DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 19,
+      "kind": "boss",
+      "name": "Baron Rivendare",
+      "npc_id": 10440,
+      "floor": 1,
+      "x": 388,
+      "y": 135,
+      "where": "The Slaughterhouse, the dark spiked building inside Slaughter Square; the door seals once the group enters.",
+      "summary": "The final boss and the reason most groups come back again and again: his loot table includes the Deathcharger's Reins epic mount and Tier 0 leg pieces. Skeleton adds spawn periodically throughout the fight.",
+      "abilities": [
+        {
+          "name": "Mortal Strike",
+          "spell_id": 19643,
+          "what": "Reduces healing taken on his target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Unholy Aura",
+          "spell_id": 28340,
+          "what": "Deals ongoing AoE damage to anyone standing near him.",
+          "answer": "dps"
+        },
+        {
+          "name": "Skeleton adds",
+          "spell_id": null,
+          "what": "Periodically spawns skeletons that need to be cleared.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pull him to a back corner with your back to the wall so melee avoid Cleave; use a cooldown for Mortal Strike.",
+      "healer": "Stay out of Unholy Aura's radius, well back from the boss; heal the tank through Mortal Strike's healing reduction.",
+      "dps": "Kill skeleton adds quickly without pulling the boss out of position; ranged should stay out of Unholy Aura range.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Deathcharger's Reins",
+          "item_id": 13335,
+          "quality": "epic",
+          "slot": "Mount",
+          "note": "Summons the Deathcharger mount; the single biggest reason groups farm this boss."
+        },
+        {
+          "name": "Runeblade of Baron Rivendare",
+          "item_id": 13505,
+          "quality": "epic",
+          "slot": "Two-hand sword",
+          "note": "Tanks or melee DPS."
+        },
+        {
+          "name": "Helm of the Executioner",
+          "item_id": 22411,
+          "quality": "rare",
+          "slot": "Plate head",
+          "note": "Warrior Tier 0 leg-armor set piece."
+        },
+        {
+          "name": "Ritssyn's Wand of Bad Mojo",
+          "item_id": 22408,
+          "quality": "rare",
+          "slot": "Libram",
+          "note": "Paladins."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [660, 560],
+        [660, 480],
+        [668, 430]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [668, 430],
+        [650, 390],
+        [613, 350]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [613, 350],
+        [600, 300],
+        [605, 260],
+        [613, 221]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [613, 221],
+        [597, 221],
+        [511, 135],
+        [497, 118]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [497, 118],
+        [485, 145],
+        [440, 175],
+        [372, 182]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [372, 182],
+        [330, 230],
+        [298, 268]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [298, 268],
+        [280, 282],
+        [260, 296],
+        [262, 301],
+        [252, 308],
+        [235, 305],
+        [220, 308],
+        [205, 320],
+        [195, 340],
+        [175, 360],
+        [155, 375],
+        [150, 365],
+        [140, 352],
+        [130, 340],
+        [115, 333],
+        [105, 325],
+        [105, 315],
+        [95, 311],
+        [85, 314],
+        [80, 310],
+        [58, 328]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [58, 328],
+        [38, 342]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [38, 342],
+        [58, 328],
+        [80, 310],
+        [85, 314],
+        [95, 311],
+        [105, 315],
+        [105, 325],
+        [115, 333],
+        [130, 340],
+        [140, 352],
+        [150, 365],
+        [155, 375],
+        [175, 360],
+        [195, 340],
+        [205, 320],
+        [220, 308],
+        [210, 320],
+        [197, 335],
+        [192, 350],
+        [205, 368],
+        [220, 385],
+        [235, 405],
+        [248, 425],
+        [260, 445],
+        [270, 462],
+        [278, 478],
+        [273, 497]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [273, 497],
+        [230, 520],
+        [203, 541]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [660, 605],
+        [660, 591],
+        [684, 567],
+        [684, 546],
+        [612, 474],
+        [595, 473],
+        [580, 458],
+        [580, 443],
+        [548, 411],
+        [539, 407],
+        [526, 394],
+        [526, 371],
+        [536, 365],
+        [544, 357],
+        [547, 336],
+        [551, 329],
+        [573, 307]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [573, 307],
+        [644, 307],
+        [649, 312],
+        [661, 313],
+        [668, 320],
+        [734, 320],
+        [747, 307]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [747, 307],
+        [737, 307],
+        [725, 295]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [725, 295],
+        [725, 269],
+        [715, 259],
+        [706, 246],
+        [703, 238],
+        [691, 226],
+        [688, 218],
+        [688, 206],
+        [685, 202],
+        [685, 189],
+        [679, 183],
+        [679, 179],
+        [650, 150]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [650, 150],
+        [671, 150],
+        [681, 140]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [681, 140],
+        [658, 140],
+        [645, 153],
+        [629, 155],
+        [624, 160],
+        [608, 160],
+        [584, 136],
+        [572, 120],
+        [572, 106],
+        [568, 102]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [568, 102],
+        [558, 102],
+        [548, 112],
+        [516, 120],
+        [465, 120],
+        [452, 133]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [452, 133],
+        [442, 133],
+        [431, 122],
+        [427, 122],
+        [413, 109],
+        [410, 109],
+        [403, 118],
+        [403, 120],
+        [388, 135]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared groups, or anyone not using a Priest for Shackle Undead on the Undead side.",
+    "how": "On the Living side, clear the street packs around Market Row and Crusaders' Square fully instead of pulling bosses past them, and loot trash as you go instead of beelining for the next boss. On the Undead side, fight each ziggurat guardian where they stand and clear every Thuzadin Acolyte around their ziggurat instead of LOS-pulling the boss away from the pack, and finish off all the trash in Slaughter Square before pulling Ramstein instead of skipping packs. If your group isn't comfortable with the full run in one sitting, treat the Living and Undead sides as two separate trips through the Main Gate and the Service Gate rather than one continuous clear.",
+    "route_paths": [
+      {
+        "floor": 1,
+        "points": [
+          [573, 307],
+          [590, 330],
+          [560, 330],
+          [573, 307]
+        ]
+      },
+      {
+        "floor": 1,
+        "points": [
+          [682, 140],
+          [660, 160],
+          [700, 160],
+          [682, 140]
+        ]
+      }
+    ]
+  },
+  "tips": {
+    "tank": [
+      "Face Ezra Grimm and Magistrate Barthilas away from the group so their knockback/cone effects don't scatter everyone.",
+      "Re-taunt immediately after any threat-reset mechanic: Baroness Anastari's Possess ending, Maleki's Ice Tomb breaking, Ramstein's Knockout.",
+      "Save a defensive cooldown for Stonespine's Vicious Rend bleed and for Baron Rivendare's Mortal Strike window.",
+      "Pull Baron Rivendare to a back corner with your back to the wall so melee can avoid his Cleave."
+    ],
+    "healer": [
+      "Dispel on sight: Banshee Curse (Baroness Anastari), Deep Sleep (Balnazzar), and Fear (Postmaster Malown).",
+      "Archivist Galford's Burning Winds and Baron Rivendare's Mortal Strike both punish slow reactions; keep cooldowns ready going into both fights.",
+      "Stay out of Baron Rivendare's Unholy Aura radius entirely; it's a constant AoE tick that adds up fast if you're standing in melee range.",
+      "On Baroness Anastari, be ready to top off whoever was mind-controlled the instant Possess breaks."
+    ],
+    "dps": [
+      "Skul, Hearthsinger Forresten, Stonespine, Postmaster Malown, Crimson Hammersmith, and Black Guard Swordsmith are all optional; skip them if they aren't up or your group doesn't need their drops.",
+      "Clear every ziggurat's Thuzadin Acolytes completely or Slaughter Square stays sealed off.",
+      "Kill Undead Postman and skeleton adds fast; they're usually low-health and exist to punish a group that ignores them.",
+      "On Ramstein the Gorger, whoever holds second-highest threat should be ready for a sudden target switch from Knockout."
+    ],
+    "kicks_cc": [
+      "Interrupt Maleki the Pallid's Drain Life and Frostbolt whenever you have a kick up.",
+      "Shackle Undead or Turn Undead are the only real crowd control options on Scourge trash and on Postmaster Malown's adds.",
+      "Dispel Baroness Anastari's Banshee Curse and Balnazzar's Deep Sleep as soon as they land.",
+      "No hard CC is needed on most Living-side trash; focus-fire casters first."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/stratholme-live-58-60.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/stratholme-undead-58-60.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-stratholme-live-side-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-stratholme-undead-side-quests.guide",
+    "https://www.warcrafttavern.com/forever/guides/stratholme-living/",
+    "https://www.warcrafttavern.com/forever/guides/stratholme-undead/",
+    "https://www.warcrafttavern.com/forever/guides/stratholme/",
+    "https://warcraft.wiki.gg/wiki/Stratholme_(Classic)",
+    "https://warcraft.wiki.gg/wiki/Dead_Man%27s_Plea",
+    "https://thewowdb.com/dungeon/stratholme-main-gate-236/",
+    "https://wowcalc.net/en/classic/guides/dungeons/stratholme",
+    "https://www.blizzardguides.com/45_baron_run_ud_stratholme_strat.php",
+    "https://www.wowhead.com/classic/quest=8945/dead-mans-plea",
+    "https://www.wow-pro.com/42-56-james-stratholme-guide/",
+    "https://theamazonbasin.com/wiki/index.php/Stratholme",
+    "https://www.warcrafttavern.com/wow-classic/guides/stratholme-living/",
+    "https://www.icy-veins.com/wow-classic/stratholme-undead-dungeon-guide",
+    "https://warcraft.wiki.gg/wiki/Hoard",
+    "https://warcraft.wiki.gg/wiki/Scarlet_Bastion",
+    "https://warcraft.wiki.gg/wiki/Cannon_Master_Willey",
+    "https://wowpedia.fandom.com/wiki/Black_Guard_Swordsmith",
+    "https://www.wowhead.com/classic/npc=11121/black-guard-swordsmith"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Stratholme wasn't open during the Forever beta, so the boss abilities here are Classic's; we found no Forever changes to them.",
+    "Forever added its own drops to Ezra Grimm, Malor the Zealous, Crimson Hammersmith and the Black Guard Swordsmith; their drop rates aren't published.",
+    "Skul's and Crimson Hammersmith's/Black Guard Swordsmith's precise abilities aren't named in any source found; they're left generic (interrupt casts / tank-and-spank) rather than guessed at.",
+    "Dead Man's Plea's quest id (8945) and the Key to the City / Scarlet Key item ids (12382, 7146) are Classic-era ids pulled from Wowhead/community wikis, not independently confirmed against a Forever-specific item or quest database.",
+    "Postmaster Malown is summoned from any of six scattered postboxes (King's Square, Ezra Grimm's shop, Market Row, Festival Lane, Crusaders' Square, Elders' Square); we show him at the real Festival Lane postbox but don't draw a route line to him, since the third box opened is random and speed groups skip the whole detour per community Baron-run guides.",
+    "The safer route's drawn stretches on the Undead-side map are our best reading of where a fuller clear of the Gauntlet's side packs would route; we didn't find a published map tracing this specific path.",
+    "The three ziggurats on the Undead side are the green-lit round rooms on the Gauntlet's ring road (southwest, east, and northeast); which specific named guardian (Nerub'enkan, Baroness Anastari, Maleki the Pallid) holds which of the three physical ziggurats isn't confirmed by any source found, so the assignment here (southwest/east/northeast) is our own reading of a sensible clearing order from the Elders' Square entrance, not a sourced fact.",
+    "Stonespine's exact spawn point isn't pinned down by any source; he's placed on a plausible stretch of the ring road between the east and northeast ziggurats and flagged as approximate."
+  ]
+}

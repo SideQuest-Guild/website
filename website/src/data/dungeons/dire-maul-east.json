@@ -1,0 +1,605 @@
+{
+  "slug": "dire-maul-east",
+  "dungeon": "dire-maul",
+  "dungeon_name": "Dire Maul",
+  "wing": "East",
+  "name": "Dire Maul East",
+  "subzone": "Warpwood Quarter",
+  "levels": "55-60",
+  "players": 5,
+  "duration": "about 45 minutes",
+  "summary": "The shortest and easiest of the three Dire Maul wings, and the most linear: a group chases down the imp Pusillin for the Crescent Key that unlocks North and West, kills Lethtendris on the way up, then must kill Zevrim Thornhoof so Old Ironbark can smash down the sealed door to Alzzin the Wildshaper's Shrine. Hydrospawn sits in a side pocket off Zevrim's room and can be skipped on a fast run; Zevrim and the Old Ironbark event cannot. Most guilds run East first to key up for the rest of Dire Maul and to pick up the Shen'dralar quest chain.",
+  "entrance": "From Feralas, head to Dire Maul outside Feathermoon Stronghold. The East wing has its own entrance on the east side of the central courtyard/arena; no key is needed to zone in. Pusillin is just inside the front hall.",
+  "keys_and_quests": [
+    {
+      "name": "Crescent Key",
+      "note": "Dropped by Pusillin at the end of the chase. Opens Dire Maul North (Gordok Commons) and Dire Maul West (Capital Gardens).",
+      "wowhead_id": 18249,
+      "kind": "item"
+    },
+    {
+      "name": "A Reliquary of Purity",
+      "note": "Picked up outside the instance; collect the Sealed Reliquary of Purity from the building near the entrance before you go in. Needed to start Shards of the Felvine.",
+      "wowhead_id": 5527,
+      "kind": "quest"
+    },
+    {
+      "name": "Shards of the Felvine",
+      "note": "Use the Sealed Reliquary next to the withered vine by Alzzin's body, then loot a Felvine Shard off the ground nearby. Turned in outside the instance in Moonglade.",
+      "wowhead_id": 5526,
+      "kind": "quest"
+    },
+    {
+      "name": "Pusillin and the Elder Azj'Tordin",
+      "note": "Talk through all 4 of Pusillin's chase conversations, kill him, and loot the Book of Incantations off his corpse.",
+      "wowhead_id": 7441,
+      "kind": "quest"
+    },
+    {
+      "name": "Lethtendris's Web",
+      "note": "Alliance only. Loot Lethtendris's Web off her corpse and turn it in at Feathermoon Stronghold for the Lorespinner dagger.",
+      "wowhead_id": 7488,
+      "kind": "quest"
+    },
+    {
+      "name": "Arcane Refreshment",
+      "note": "Mage only. Needs an essence drop from Hydrospawn.",
+      "wowhead_id": 7463,
+      "kind": "quest"
+    },
+    {
+      "name": "Lord Valthalak's Amulet pieces",
+      "note": "Optional. Two of the four amulet pieces (Left/Right Piece) drop from the optional boss Isalien; the completed amulet is used much later to summon Lord Valthalak in Upper Blackrock Spire.",
+      "wowhead_id": null,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-5.jpg",
+      "title": "The Hidden Reach",
+      "note": "Entrance hall, Pusillin's chase route, Lethtendris's upper platform in the middle structure, and Hydrospawn's pool in the Hidden Reach hall to the east."
+    },
+    {
+      "map": "floor-6.jpg",
+      "title": "Conservatory and Shrine",
+      "note": "Deeper into the wing: Zevrim Thornhoof's altar and Old Ironbark's cage south of the Conservatory, and Alzzin the Wildshaper's grove in the round Shrine of Eldretharr at the north end."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Warpwood Quarter entrance trash",
+      "npc_id": null,
+      "floor": 0,
+      "x": 880,
+      "y": 255,
+      "where": "Right inside the main entrance hall.",
+      "summary": "Wildspawn satyrs and ogres patrol the big entry hall; clear a path before starting the Pusillin chase.",
+      "abilities": [],
+      "tank": "Pull single patrols into the corners of the hall so you don't chain-pull the whole room.",
+      "healer": "Nothing special here, just keep everyone topped before the chase starts.",
+      "dps": "Clear efficiently; you'll be running back and forth through this hall several times during the chase.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "event",
+      "name": "Pusillin chase",
+      "npc_id": 14354,
+      "floor": 0,
+      "x": 700,
+      "y": 255,
+      "where": "He starts just inside the entrance, flees through the hall twice more, then finally stands and fights on a small platform at the far east end of the Hidden Reach.",
+      "summary": "Talk to Pusillin 4 times as he runs (northwest hall, south near the entrance, northeast hall, then deep in the Hidden Reach); on the 4th he fights alongside 4 Wildspawn Imps.",
+      "abilities": [
+        {
+          "name": "Spirit of Runn Tum",
+          "spell_id": 22735,
+          "what": "Self-buff: Pusillin grows larger, gains 20% melee haste, and reflects 50% of spells cast on him.",
+          "answer": "dps"
+        },
+        {
+          "name": "Blast Wave",
+          "spell_id": 17145,
+          "what": "AoE fire damage around him plus a movement slow.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Fire Blast",
+          "spell_id": 14145,
+          "what": "Instant fire bolt at a random target.",
+          "answer": "kick"
+        },
+        {
+          "name": "Fireball",
+          "spell_id": 15242,
+          "what": "Slower fire bolt at a random target.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Grab Pusillin as soon as he commits to the fight; the 4 imps die fast to AoE so keep him turned away from the group.",
+      "healer": "Imps hit for Fire damage on the whole group briefly; a couple of group heals cover it.",
+      "dps": "AoE the 4 Wildspawn Imps down first, then focus Pusillin. Avoid casting into him while Spirit of Runn Tum is up (reflect chance).",
+      "kicks_cc": "Interrupt his Fire Blast/Fireball casts when you can; casters should watch for the reflect buff.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Lethtendris",
+      "npc_id": 14327,
+      "floor": 0,
+      "x": 437,
+      "y": 322,
+      "where": "On the upper platform in the middle structure between the entrance hall and the Hidden Reach, reached by the ramp going up from the room to the south.",
+      "summary": "Blood elf mage boss accompanied by her fire imp, Pimgib. Kill the imp first, then burn Lethtendris down.",
+      "abilities": [
+        {
+          "name": "Void Bolt",
+          "spell_id": 22709,
+          "what": "4-second cast, heavy Shadow damage to one target.",
+          "answer": "kick"
+        },
+        {
+          "name": "Curse of Thorns",
+          "spell_id": 16247,
+          "what": "Curse that damages the afflicted player whenever they attack.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Curse of Tongues",
+          "spell_id": 13338,
+          "what": "Curse that slows the afflicted player's casting.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Shadow Bolt Volley",
+          "spell_id": 14887,
+          "what": "Pimgib's AoE Shadow damage around Lethtendris.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Immolate",
+          "spell_id": 20787,
+          "what": "Pimgib's fire DoT on the tank.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Keep Lethtendris away from Pimgib so the group can burn the imp down without extra splash damage.",
+      "healer": "Keep a decurse ready for Curse of Thorns/Tongues; they stack if left up.",
+      "dps": "Kill Pimgib first (about a third of Lethtendris's health), then switch fully onto Lethtendris.",
+      "kicks_cc": "Interrupt Void Bolt whenever it's up; it's a long cast for big Shadow damage. Mages/Druids decurse the group.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Zevrim Thornhoof",
+      "npc_id": 11490,
+      "floor": 1,
+      "x": 533,
+      "y": 474,
+      "where": "A satyr's ritual altar in a small room south of the Conservatory, reached via a branch off the main corridor; he holds Old Ironbark captive nearby. Required: Old Ironbark will not break down the sealed door blocking the way to Alzzin's Shrine until Zevrim is dead.",
+      "summary": "Periodically teleports a random party member to his altar for a heavy channel, and throws out an AoE Shadow DoT. Killing him is mandatory progression, not just a loot stop \u2014 it's the only way to free Old Ironbark, who then smashes the door to Alzzin.",
+      "abilities": [
+        {
+          "name": "Sacrifice",
+          "spell_id": 22651,
+          "what": "Teleports a random player to his altar, stuns them, and drains their health into Zevrim for several seconds.",
+          "answer": "healer"
+        },
+        {
+          "name": "Intense Pain",
+          "spell_id": 22478,
+          "what": "AoE Shadow damage over time to everyone nearby.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Keep Zevrim on you between his Sacrifice casts; his melee isn't the main threat here.",
+      "healer": "Be ready to land a big heal fast on whoever gets pulled to the altar for Sacrifice.",
+      "dps": "Help dispel Intense Pain if you can (Mage/Druid), and stay spread out to limit its tick damage.",
+      "kicks_cc": "Dispel Intense Pain when it stacks up.",
+      "loot": [
+        {
+          "name": "Helm of Awareness",
+          "item_id": 18313,
+          "quality": "rare",
+          "slot": "Plate head",
+          "note": "Tank plate head with dodge chance; warriors/paladins."
+        },
+        {
+          "name": "Clever Hat",
+          "item_id": 18308,
+          "quality": "uncommon",
+          "slot": "Leather head",
+          "note": "Healer leather head with mana regen; druids/shaman."
+        },
+        {
+          "name": "Gloves of Shadowy Mist",
+          "item_id": 18306,
+          "quality": "uncommon",
+          "slot": "Cloth hands",
+          "note": "Shadow damage hands for priests/warlocks."
+        },
+        {
+          "name": "Satyr's Bow",
+          "item_id": 18323,
+          "quality": "rare",
+          "slot": "Bow",
+          "note": "Ranged weapon with hit chance; hunters, and warriors/rogues who want a ranged pull option."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Hydrospawn",
+      "npc_id": 13280,
+      "floor": 1,
+      "x": 581,
+      "y": 498,
+      "where": "In a side pocket off Zevrim's room, in the same small complex south of the Conservatory. Unlike Zevrim, his pool doesn't block the door to Alzzin, so a fast run can skip him.",
+      "summary": "A water elemental that can summon Hydroling adds. Either burn the boss down while ignoring the adds, or AoE the adds first and then finish the boss.",
+      "abilities": [
+        {
+          "name": "Submersion",
+          "spell_id": 22420,
+          "what": "Reduces nearby party members' Stamina for a short time.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Massive Geyser",
+          "spell_id": 22421,
+          "what": "Summons a geyser hazard on the ground.",
+          "answer": "dps"
+        },
+        {
+          "name": "Riptide",
+          "spell_id": 22419,
+          "what": "Frontal Frost damage, knockback and a brief disarm.",
+          "answer": "tank"
+        },
+        {
+          "name": "Summon Hydroling",
+          "spell_id": 22714,
+          "what": "Summons 2 Hydroling adds to fight alongside Hydrospawn.",
+          "answer": "dps"
+        },
+        {
+          "name": "Hydrojet",
+          "spell_id": 22715,
+          "what": "Knocks nearby enemies back and slows their movement.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Face Hydrospawn away from the group so Riptide's knockback/disarm doesn't scatter squishies.",
+      "healer": "The Hydrolings usually do more damage as a group than Hydrospawn itself; watch health if adds stack up.",
+      "dps": "Pick a plan: burn Hydrospawn down and ignore the Hydrolings, or AoE the adds first then nuke the boss.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Tempest Talisman",
+          "item_id": 18317,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Caster neck piece (Int/Spirit, spell crit); good for any spellcaster DPS or healer."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "event",
+      "name": "Free Old Ironbark",
+      "npc_id": 11491,
+      "floor": 1,
+      "x": 425,
+      "y": 255,
+      "where": "Captive near Zevrim's altar.",
+      "summary": "Once Zevrim is dead, talk to Old Ironbark to free him. He becomes Ironbark the Redeemed and smashes down the sealed door blocking the path onward, then heads into the Conservatory toward Alzzin. Required progression step, not optional.",
+      "abilities": [],
+      "tank": "",
+      "healer": "",
+      "dps": "",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 7,
+      "kind": "pull",
+      "name": "Warpwood Crushers on the ramp to the Shrine",
+      "npc_id": 13021,
+      "floor": 1,
+      "x": 455,
+      "y": 197,
+      "where": "On the ramp curving up out of the Conservatory into the round Shrine of Eldretharr, right after Old Ironbark smashes the sealed door open.",
+      "summary": "Several Warpwood Crushers patrol this ramp, with lasher packs waiting in the room at the bottom near Alzzin's grove. Any left alive will join the Alzzin fight once he reaches 35% health and the wall behind him crumbles, so clear the whole ramp and the room before pulling him.",
+      "abilities": [],
+      "tank": "Pull the Crushers one at a time on the way up; they hit hard and have a long aggro range, so clear every one before the group bunches up near the shrine entrance.",
+      "healer": "Nothing unusual here, just keep the tank topped through the Crushers' heavy melee hits.",
+      "dps": "Clear every Crusher on the ramp and the lasher pack down in the shrine room itself \u2014 anything left alive joins Alzzin's fight once he hits 35% health and the wall behind him crumbles.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Alzzin the Wildshaper",
+      "npc_id": 11492,
+      "floor": 1,
+      "x": 560,
+      "y": 192,
+      "where": "In the Shrine of Eldretharr, the round grove room at the north end of the wing.",
+      "summary": "The last boss. Shapeshifts between Satyr, Tree and Dire Wolf forms (dropping aggro each time) and calls in a wave of imp adds partway through the fight.",
+      "abilities": [
+        {
+          "name": "Enervate",
+          "spell_id": 22661,
+          "what": "Satyr form. Periodically drains mana from the tank.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Wither",
+          "spell_id": 22662,
+          "what": "Satyr form. Nature damage plus a damage-over-time and Strength reduction.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Thorns",
+          "spell_id": 22128,
+          "what": "Satyr form self-buff; damages melee attackers.",
+          "answer": "tank"
+        },
+        {
+          "name": "Disarm",
+          "spell_id": 22691,
+          "what": "Tree form. Disarms the tank briefly.",
+          "answer": "tank"
+        },
+        {
+          "name": "Knock Away",
+          "spell_id": 10101,
+          "what": "Tree form. Physical hit with a knockback.",
+          "answer": "tank"
+        },
+        {
+          "name": "Wild Regeneration",
+          "spell_id": 7948,
+          "what": "Tree form self-heal over time.",
+          "answer": "dps"
+        },
+        {
+          "name": "Mangle",
+          "spell_id": 22689,
+          "what": "Dire Wolf form. Physical bleed and movement slow on the tank.",
+          "answer": "tank"
+        },
+        {
+          "name": "Vicious Bite",
+          "spell_id": 19319,
+          "what": "Dire Wolf form. Large single-target physical hit.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Reacquire aggro quickly after every shapeshift since he drops established threat each time. His armor spikes hard in Tree form, so use Sunder Armor/Expose Armor stacks if you have them.",
+      "healer": "Cleanse Enervate (mana drain) and Wither (disease DoT) off whoever is tagged; both can be dispelled.",
+      "dps": "At roughly 35% health a wall behind him crumbles and a group of non-elite imps rushes out; AoE them down quickly, then finish Alzzin.",
+      "kicks_cc": "Interrupt Enervate and Wither casts when possible; dispel both if they land.",
+      "loot": [
+        {
+          "name": "Gloves of Restoration",
+          "item_id": 18309,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Healing power leather hands for druids/shaman/paladins."
+        },
+        {
+          "name": "Whipvine Cord",
+          "item_id": 18327,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": "Healing power and mana regen cloth waist for priests/druids/shaman."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Isalien",
+      "npc_id": 16097,
+      "floor": 1,
+      "x": 612,
+      "y": 228,
+      "where": "Summoned in Alzzin's room using the reliquary item from the Lord Valthalak's Amulet quest chain.",
+      "summary": "Optional extra kill tied to the Valthalak's Amulet questline. Straightforward if you interrupt her self-heal and kill her pet first.",
+      "abilities": [
+        {
+          "name": "Call Pet",
+          "spell_id": 27639,
+          "what": "Summons a pet (Empyrean) to fight alongside her.",
+          "answer": "dps"
+        },
+        {
+          "name": "Multi-Shot",
+          "spell_id": 14443,
+          "what": "Ranged hit that can strike up to 3 targets.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Net",
+          "spell_id": 12024,
+          "what": "Roots a target in place briefly.",
+          "answer": "cc"
+        },
+        {
+          "name": "Regrowth",
+          "spell_id": 27637,
+          "what": "Self/pet heal over time.",
+          "answer": "kick"
+        },
+        {
+          "name": "Starshards",
+          "spell_id": 27636,
+          "what": "Channeled Arcane damage over time.",
+          "answer": "kick"
+        },
+        {
+          "name": "Vengeance",
+          "spell_id": 25164,
+          "what": "Self-buff increasing her attack speed and movement.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Tank her away from the group; nothing especially threatening unless Net roots you out of position.",
+      "healer": "Standard single-target healing; no big damage spikes.",
+      "dps": "Kill her summoned pet first, then interrupt Regrowth and Starshards and burn her down.",
+      "kicks_cc": "Interrupt Regrowth and Starshards; Net can be shaken off or just waited out.",
+      "loot": [],
+      "optional": true
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [955, 338],
+        [935, 300],
+        [895, 258],
+        [760, 252],
+        [610, 252],
+        [565, 228],
+        [520, 180],
+        [440, 178],
+        [440, 218],
+        [430, 290],
+        [437, 312]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [437, 335],
+        [437, 420],
+        [437, 437],
+        [437, 460],
+        [352, 467],
+        [352, 530],
+        [320, 550],
+        [290, 572],
+        [250, 580],
+        [200, 580],
+        [178, 572],
+        [163, 566]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [282, 372],
+        [293, 312],
+        [327, 300],
+        [388, 239],
+        [406, 189],
+        [455, 174],
+        [447, 194],
+        [416, 201],
+        [406, 216],
+        [407, 323],
+        [464, 380],
+        [540, 395],
+        [568, 425],
+        [530, 468],
+        [522, 474]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [530, 468],
+        [568, 425],
+        [470, 398],
+        [425, 330],
+        [425, 270],
+        [425, 240],
+        [440, 200],
+        [480, 190],
+        [545, 192]
+      ]
+    }
+  ],
+  "safer_route": null,
+  "tips": {
+    "tank": [
+      "Grab Pusillin's imp wave fast; they die to AoE in seconds but can tear into squishies if ignored.",
+      "On Alzzin, expect to re-establish aggro three separate times as he cycles through Satyr, Tree and Dire Wolf forms.",
+      "Zevrim and Hydrospawn both have mechanics that pull players away from the group (Sacrifice teleport, Riptide knockback); keep bosses positioned so those effects don't scatter the party into trash. Zevrim is mandatory (Old Ironbark won't break the door to Alzzin until he's dead); Hydrospawn is a side pocket off that same room and can be skipped."
+    ],
+    "healer": [
+      "Save a big heal for whoever gets teleported by Zevrim Thornhoof's Sacrifice; it's the hardest single hit in the wing.",
+      "Keep a decurse/dispel ready through Lethtendris (curses) and Alzzin (poison/disease); both Satyr-type debuffs are removable.",
+      "Hydrospawn's adds usually outdamage the boss itself, so top the group off if the group lets Hydrolings pile up."
+    ],
+    "dps": [
+      "On Lethtendris, kill the imp Pimgib first; it's only about a third of her health and removes a lot of incoming damage.",
+      "On Alzzin, be ready for a wave of weak imp adds around 35% health; switch to AoE briefly then go back to the boss.",
+      "Talk to Pusillin all 4 times during the chase or he won't be killable for the Crescent Key and quest."
+    ],
+    "kicks_cc": [
+      "Interrupt Lethtendris's Void Bolt and Pusillin's Fireball/Fire Blast whenever they're up.",
+      "Dispel Zevrim's Intense Pain and Alzzin's Enervate/Wither; all are removable debuffs.",
+      "No hard crowd control is required anywhere in this wing; focus on interrupts and dispels instead."
+    ]
+  },
+  "sources": [
+    "https://www.wowhead.com/forever/dungeon-journal/dire-maul-east",
+    "https://warcraft.wiki.gg/wiki/Old_Ironbark",
+    "https://www.wowhead.com/forever/dungeon-journal/dire-maul-east/zevrim-thornhoof",
+    "https://www.wowhead.com/classic/npc=14354/pusillin",
+    "https://www.wowhead.com/classic/npc=11490/zevrim-thornhoof",
+    "https://www.wowhead.com/classic/npc=11492/alzzin-the-wildshaper",
+    "https://www.wowhead.com/classic/npc=13280/hydrospawn",
+    "https://www.wowhead.com/classic/guide/dire-maul-east-dungeon-strategy-wow-classic",
+    "https://www.wowhead.com/classic/guide/dire-maul-dungeon-strategy-wow-classic",
+    "https://www.wowhead.com/classic/guide/classic-wow-dire-maul-dungeon-quests",
+    "https://www.wowhead.com/classic/item=18249/crescent-key",
+    "https://www.wowhead.com/classic/item=18317/tempest-talisman",
+    "https://www.wowhead.com/classic/item=18313/helm-of-awareness",
+    "https://www.wowhead.com/classic/item=18308/clever-hat",
+    "https://www.wowhead.com/classic/item=18306/gloves-of-shadowy-mist",
+    "https://www.wowhead.com/classic/item=18323/satyrs-bow",
+    "https://www.wowhead.com/classic/item=18309/gloves-of-restoration",
+    "https://www.wowhead.com/classic/item=18327/whipvine-cord",
+    "https://www.wowhead.com/classic/quest=5526/shards-of-the-felvine (via search cache)",
+    "https://www.wowhead.com/classic/quest=7488/lethtendriss-web (via search cache)",
+    "https://www.wowhead.com/classic/quest=7441/pusillin-and-the-elder-azjtordin (via search cache)",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dire-maul-east-58-60.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-dire-maul-east-quests.guide",
+    "/tmp/dmmaps/r-2557-5.jpg",
+    "/tmp/dmmaps/r-2557-6.jpg",
+    "https://wowforever.be/guides/dungeons/dire-maul-east/guide/",
+    "https://www.icy-veins.com/wow-classic/dire-maul-east-dungeon-guide",
+    "https://games.gg/world-of-warcraft/guides/wow-forever-dire-maul-east-guide/",
+    "https://www.warcrafttavern.com/forever/guides/dire-maul-east/",
+    "https://warcraft.wiki.gg/wiki/Conservatory",
+    "https://warcraft.wiki.gg/wiki/Zevrim_Thornhoof"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Spell tooltip values (damage/duration numbers) are pulled from Classic WoW spell data; the Forever dungeon journal reuses the same spell IDs and only flagged two minor wording/number tweaks (Void Bolt, Hydrojet), so core mechanics should carry over, but exact Forever numbers were not independently confirmed.",
+    "Equipment loot for Zevrim Thornhoof, Hydrospawn and Alzzin the Wildshaper (Helm of Awareness, Clever Hat, Gloves of Shadowy Mist, Satyr's Bow, Tempest Talisman, Gloves of Restoration, Whipvine Cord) is sourced from Classic WoW loot tables; the Forever dungeon journal currently shows empty loot arrays for these three bosses, so Forever-specific drop availability/rates are unconfirmed.",
+    "Hydrospawn's exact pool position is inferred from text descriptions placing it next to Zevrim's altar in the Conservatory (confirmed by wowforever.be's numbered route map); no skull icon is visible at that spot on this cropped map image, unlike the other bosses, so the precise pixel position within that room is approximate.",
+    "Pusillin's final chase location (the 'small upper platform') is placed near the spiral stairs at the east edge of the Hidden Reach on this map crop; the true platform may be slightly further east, off this cropped image.",
+    "Isalien is plotted at the same coordinates as Alzzin since both occupy the Shrine of Eldretharr chamber; her precise stance within that room is approximate.",
+    "Old Ironbark's cage is placed in the corridor junction between the Conservatory and the Shrine ramp (near where he later smashes the door); no source gives an exact in-room screenshot of his cage, only that he is captive in the Conservatory near Zevrim's altar, so this precise spot is our best reading of the map rather than a confirmed screenshot match."
+  ]
+}

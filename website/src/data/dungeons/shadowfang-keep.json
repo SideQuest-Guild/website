@@ -1,0 +1,676 @@
+{
+  "slug": "shadowfang-keep",
+  "dungeon": "shadowfang-keep",
+  "dungeon_name": "Shadowfang Keep",
+  "wing": "",
+  "name": "Shadowfang Keep",
+  "subzone": "Silverpine Forest",
+  "levels": "18-24",
+  "players": 5,
+  "duration": "about 35 minutes",
+  "summary": "Shadowfang Keep is Archmage Arugal's haunted castle on a cliff above Pyrewood Village, crawling with worgen, ghosts, and the Baron's old household staff turned undead. It's a short, almost entirely linear run: kill the first boss to free a prisoner and open the courtyard, then push straight through the keep to Arugal's tower. Groups run it for Alliance Paladin and Warlock class quests, a handful of good-looking early rare-quality drops, and because it's quick and quiet compared to other dungeons its level.",
+  "entrance": "The keep sits in northern Silverpine Forest, on a cliff north of Pyrewood Village, around 45, 68 on the zone map. Horde players can ride straight there from the Undercity; Alliance groups usually sail from Menethil Harbor to the Wetlands and ride north through Silverpine. No key is needed, the courtyard gate just needs the first boss dead and his prisoner freed.",
+  "keys_and_quests": [
+    {
+      "name": "Free the courtyard prisoner",
+      "note": "Killing Rethilgore unlocks his cell. Open the cage and talk to the prisoner inside (a lever/task prompt) to open the gate into the rest of the keep.",
+      "wowhead_id": null,
+      "kind": "quest"
+    },
+    {
+      "name": "Book of Ur",
+      "note": "Sits on a bookshelf in Fenrus the Devourer's room. Needed to complete a Shadowfang Keep dungeon quest.",
+      "wowhead_id": 6283,
+      "kind": "item"
+    },
+    {
+      "name": "Arugal's Head",
+      "note": "Loots off Archmage Arugal after he dies; turns in a dungeon quest once you leave.",
+      "wowhead_id": 5442,
+      "kind": "item"
+    },
+    {
+      "name": "Paladin class quest collectible",
+      "note": "Paladins only: interact with a caged object in the stable area to collect an item for their class questline.",
+      "wowhead_id": 6895,
+      "kind": "item"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Entrance Halls",
+      "note": "The prison block just inside the gate. Rethilgore is held in a cell on the left; a side room off the hall stables three tame Fel Steeds (skippable); Razorclaw the Butcher works in the slaughterhouse to the right."
+    },
+    {
+      "map": "floor-2.jpg",
+      "title": "Approach to Silverlaine",
+      "note": "A long sloped corridor leading down to Baron Silverlaine's chamber."
+    },
+    {
+      "map": "floor-3.jpg",
+      "title": "Dining Hall",
+      "note": "Commander Springvale's walled-off dining hall."
+    },
+    {
+      "map": "floor-6.jpg",
+      "title": "Kennels",
+      "note": "Two adjoining rooms: Odo the Blindwatcher roosts with his bats in the larger one, Fenrus the Devourer is chained in the smaller one. The rare Deathsworn Captain sometimes patrols the corridor between them."
+    },
+    {
+      "map": "floor-7.jpg",
+      "title": "Outer Walk",
+      "note": "A winding stone walkway around the back of the keep, ending in the small chamber where Wolf Master Nandos keeps his worgs."
+    },
+    {
+      "map": "floor-4.jpg",
+      "title": "Arugal's Tower",
+      "note": "The circular upper chamber where Archmage Arugal teleports between platforms."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Rethilgore",
+      "npc_id": 3914,
+      "floor": 0,
+      "x": 278,
+      "y": 403,
+      "where": "A cell just inside the entrance hall.",
+      "summary": "The first boss and a plain fight. He has one ability worth knowing and dying frees the prisoner who opens the rest of the keep.",
+      "abilities": [
+        {
+          "name": "Soul Drain",
+          "spell_id": null,
+          "what": "Channeled cast that immobilizes his current target and heals him while it channels.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Tank him normally, nothing to position around.",
+      "healer": "No special healing pattern.",
+      "dps": "Interrupt Soul Drain if you have a kick available; it's not dangerous to ignore, just slows the kill.",
+      "kicks_cc": "Interrupt Soul Drain where possible.",
+      "loot": [
+        {
+          "name": "Rugged Spaulders",
+          "item_id": 5254,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": "Druid/rogue leather DPS."
+        },
+        {
+          "name": "Cell Keeper's Claws",
+          "item_id": 273456,
+          "quality": "rare",
+          "slot": "Main-hand fist weapon",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Sorcerer Collar",
+          "item_id": 273457,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Caster DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "pull",
+      "name": "Stable (Fel Steeds)",
+      "npc_id": 3865,
+      "floor": 0,
+      "x": 130,
+      "y": 460,
+      "where": "A side room off the entrance hall, back toward the gate.",
+      "summary": "Three tame Fel Steed / Shadow Charger mounts penned together. Pulling one pulls all three and they hit hard, but they're pure side content for a 10-slot bag. The fast route skips this room entirely.",
+      "abilities": [
+        {
+          "name": "Trample",
+          "spell_id": null,
+          "what": "Heavy melee damage from all three at once if pulled together.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "If you bother with this room, pick up all three before anyone else engages.",
+      "healer": "Expect a damage spike if the group pulls all three; otherwise skip it.",
+      "dps": "Only worth pulling if your group wants a shot at the Fel Steed Saddlebags; otherwise walk past.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Fel Steed Saddlebags",
+          "item_id": 932,
+          "quality": "uncommon",
+          "slot": "Bag",
+          "note": "10-slot bag, low drop chance."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Razorclaw the Butcher",
+      "npc_id": 3886,
+      "floor": 0,
+      "x": 668,
+      "y": 478,
+      "where": "The slaughterhouse on the far side of the entrance hall.",
+      "summary": "A straightforward fight for most tanks. He drains mana from whoever is tanking him, which only really matters if that's a Paladin.",
+      "abilities": [
+        {
+          "name": "Mana drain",
+          "spell_id": null,
+          "what": "Steadily drains mana from his melee target.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "A Warrior or Druid tank has no trouble here; a Paladin tank will struggle to hold threat as their mana drains out.",
+      "healer": "Nothing unusual to heal through.",
+      "dps": "Clear the room before pulling him so nothing adds mid-fight.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Butcher's Cleaver",
+          "item_id": 1292,
+          "quality": "rare",
+          "slot": "One-hand axe",
+          "note": "Melee DPS/tanks."
+        },
+        {
+          "name": "Butcher's Slicer",
+          "item_id": 6633,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Bloody Apron",
+          "item_id": 6226,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Baron Silverlaine",
+      "npc_id": 3887,
+      "floor": 1,
+      "x": 290,
+      "y": 500,
+      "where": "Down the long sloped corridor past the entrance hall.",
+      "summary": "The keep's original owner, now undead. His curse cuts healing on its target by three quarters, so it needs to come off fast.",
+      "abilities": [
+        {
+          "name": "Veil of Shadow",
+          "spell_id": 7068,
+          "what": "Curse that reduces healing received by 75% for 15 seconds.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Nothing special positionally; just hold him still.",
+      "healer": "Call for a dispel on Veil of Shadow the moment it lands, and have a hybrid DPS ready to off-heal the afflicted player while it's up.",
+      "dps": "Bring a Mage or Druid if you can; they're the only classes that can remove Veil of Shadow.",
+      "kicks_cc": "Dispel Veil of Shadow on sight.",
+      "loot": [
+        {
+          "name": "Baron's Scepter",
+          "item_id": 6323,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": "Healers/tanks."
+        },
+        {
+          "name": "Silverlaine's Family Seal",
+          "item_id": 6321,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "General DPS."
+        },
+        {
+          "name": "Blade of Silverlaine",
+          "item_id": 273637,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": "Melee DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Commander Springvale",
+      "npc_id": 4278,
+      "floor": 2,
+      "x": 550,
+      "y": 300,
+      "where": "A walled-off dining hall further into the keep.",
+      "summary": "Starts the fight with two adds, a Haunted Servitor and a Wailing Guardsman. Kill the Servitor first; let a pet or off-tank hold the Guardsman if you have one.",
+      "abilities": [
+        {
+          "name": "Holy Light",
+          "spell_id": 635,
+          "what": "A large heal he casts on himself.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pick up both adds immediately so they don't run loose.",
+      "healer": "Standard group healing once the adds are down.",
+      "dps": "Burn the Haunted Servitor down first, then the Guardsman or Springvale depending on your off-tank situation. Interrupt Holy Light whenever you can.",
+      "kicks_cc": "Interrupt Holy Light.",
+      "loot": [
+        {
+          "name": "Arced War Axe",
+          "item_id": 3191,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Commander's Crest",
+          "item_id": 6320,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        },
+        {
+          "name": "Worgenbane Talisman",
+          "item_id": 273643,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "General DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Odo the Blindwatcher",
+      "npc_id": 4279,
+      "floor": 3,
+      "x": 690,
+      "y": 228,
+      "where": "The larger of the two kennel rooms, roosting with his bats.",
+      "summary": "A blind beast that fights alongside several bats. Kill the bats first and keep them facing away from the group.",
+      "abilities": [
+        {
+          "name": "Sonic screech",
+          "spell_id": null,
+          "what": "His bats have a cone attack that hits anyone in front of them.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Keep Odo and his bats faced away from the party.",
+      "healer": "Watch for spikes while the bats are still up.",
+      "dps": "Kill the bats before focusing Odo; standing behind them avoids their cone attack entirely.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Odo's Ley Staff",
+          "item_id": 6318,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Girdle of the Blindwatcher",
+          "item_id": 6319,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": "Druid/rogue DPS."
+        },
+        {
+          "name": "Blindwatcher's Sight",
+          "item_id": 273645,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": "Caster DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Deathsworn Captain",
+      "npc_id": 3872,
+      "floor": 3,
+      "x": 600,
+      "y": 350,
+      "where": "The corridor between the two kennel rooms, in place of a trash pack.",
+      "summary": "A rare spawn that may not be up. If he is, he's an easy bonus kill as long as the tank keeps him away from the group.",
+      "abilities": [
+        {
+          "name": "Silencing shout",
+          "spell_id": null,
+          "what": "An area silence around him.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pull him at least 10 yards from the rest of the party so his silence doesn't catch your healer or casters.",
+      "healer": "Stay well outside silence range.",
+      "dps": "Nothing special, just stay spread out from his position.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Haunting Blade",
+          "item_id": 6641,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Phantom Armor",
+          "item_id": 6642,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Hunters/shaman."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Fenrus the Devourer",
+      "npc_id": 4274,
+      "floor": 3,
+      "x": 575,
+      "y": 418,
+      "where": "The smaller kennel room, chained in place.",
+      "summary": "A big wolf with a draining bite. Simple fight for most tanks, but watch for trash that spawns right after he dies.",
+      "abilities": [
+        {
+          "name": "Toxic Saliva",
+          "spell_id": 7125,
+          "what": "A mana-draining attack; only matters to mana-based tanks like Paladins.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "A Warrior or Druid tank won't notice Toxic Saliva; a Paladin tank will run low on mana.",
+      "healer": "No special healing pattern.",
+      "dps": "Grab the Book of Ur from the bookshelf in this room before moving on, and be ready for trash immediately after the kill.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Fenrus' Hide",
+          "item_id": 6340,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "General DPS."
+        },
+        {
+          "name": "Black Wolf Bracers",
+          "item_id": 3230,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": "Druid/rogue DPS."
+        },
+        {
+          "name": "Half-Eaten Boots",
+          "item_id": 273646,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Hunters/shaman."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Wolf Master Nandos",
+      "npc_id": 3927,
+      "floor": 4,
+      "x": 605,
+      "y": 545,
+      "where": "A small chamber at the end of the outer walkway, kennel for his worgs.",
+      "summary": "Four worg adds stand in his room; clear them before pulling him, and kill the extra worgs he summons mid-fight quickly.",
+      "abilities": [
+        {
+          "name": "Summon Worg",
+          "spell_id": null,
+          "what": "Calls in extra worg adds during the fight.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pick up summoned worgs as they appear.",
+      "healer": "Healing gets busier whenever he summons; otherwise straightforward.",
+      "dps": "Clear his room's four worgs first, then kill any summoned adds on sight so they don't pile up.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Wolfmaster Cape",
+          "item_id": 6314,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "General DPS."
+        },
+        {
+          "name": "Feline Mantle",
+          "item_id": 3748,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Worgpelt Leggings",
+          "item_id": 273647,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": "Druid/rogue DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 10,
+      "kind": "boss",
+      "name": "Archmage Arugal",
+      "npc_id": 4275,
+      "floor": 5,
+      "x": 550,
+      "y": 360,
+      "where": "The circular upper chamber at the top of the tower.",
+      "summary": "The final boss. He teleports between platforms around the circular room while hammering the tank at range and stunning anyone near him in melee. His curse can turn a party member hostile to the group for a short time.",
+      "abilities": [
+        {
+          "name": "Void Bolt",
+          "spell_id": 7588,
+          "what": "Heavy ranged shadow damage on his current target, recast after every teleport.",
+          "answer": "tank"
+        },
+        {
+          "name": "Thundershock",
+          "spell_id": 7803,
+          "what": "AoE stun on anyone near him in melee range, lasts about 5 seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Arugal's Curse",
+          "spell_id": 7621,
+          "what": "Makes the target hostile to their own party for about 10 seconds.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Stay on him through each teleport and keep calling for heals; Void Bolt hits hard and doesn't stop.",
+      "healer": "If Arugal's Curse lands on you, have another healer or a hybrid DPS cover the tank until it wears off. Don't lose line of sight chasing him between platforms.",
+      "dps": "Expect periodic stuns if you're in melee range when he casts Thundershock; if his curse lands on you, stop attacking the party until it ends.",
+      "kicks_cc": "No hard crowd control needed; just manage the curse and stay spread so Thundershock doesn't stack damage.",
+      "loot": [
+        {
+          "name": "Meteor Shard",
+          "item_id": 6220,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": "Caster off-hand/melee."
+        },
+        {
+          "name": "Robes of Arugal",
+          "item_id": 6324,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Belt of Arugal",
+          "item_id": 6392,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": "Caster DPS."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [65, 600],
+        [75, 585],
+        [80, 550],
+        [220, 500],
+        [230, 480],
+        [260, 440],
+        [278, 403]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [278, 403],
+        [300, 385],
+        [350, 360],
+        [365, 370],
+        [400, 385],
+        [480, 400],
+        [560, 400],
+        [605, 375],
+        [670, 395],
+        [667, 406]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [610, 90],
+        [550, 98],
+        [460, 200],
+        [425, 335],
+        [300, 410],
+        [290, 460],
+        [290, 500]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [560, 100],
+        [590, 150],
+        [570, 200],
+        [585, 255],
+        [550, 300]
+      ]
+    },
+    {
+      "floor": 3,
+      "points": [
+        [700, 100],
+        [690, 105],
+        [670, 160],
+        [690, 228],
+        [640, 285],
+        [610, 330],
+        [600, 350],
+        [590, 385],
+        [575, 418]
+      ]
+    },
+    {
+      "floor": 4,
+      "points": [
+        [470, 140],
+        [462, 180],
+        [460, 225],
+        [440, 260],
+        [428, 282],
+        [445, 305],
+        [600, 355],
+        [700, 400],
+        [735, 425],
+        [715, 470],
+        [690, 490],
+        [630, 525],
+        [605, 545]
+      ]
+    },
+    {
+      "floor": 5,
+      "points": [
+        [630, 230],
+        [612, 249],
+        [570, 320],
+        [550, 360]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the level range",
+    "how": "Clear the Shadowfang Moonwalker packs in the entrance hall completely rather than pulling past partial groups, since they periodically go magic-immune and can overwhelm a caster-heavy group if left half-dead behind you. At Odo the Blindwatcher, send a ranged puller ahead to peel the bats one or two at a time instead of walking the whole group into the room at once. On Archmage Arugal, have the tank hold him near the entrance platform instead of chasing him across the room, so the healer never loses line of sight.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Bring a Warrior or Druid if you can. Paladins struggle here, since Razorclaw and Fenrus both drain mana and several packs carry AoE silence.",
+      "Hold Deathsworn Captain at least 10 yards from the party if he's up; his silence can shut down your healer.",
+      "On Arugal, stay on him through every teleport rather than waiting for him to come back to you."
+    ],
+    "healer": [
+      "Keep a dispel ready for Baron Silverlaine's Veil of Shadow the instant it lands.",
+      "If Arugal's Curse lands on you, let another healer or hybrid DPS cover the tank until it wears off.",
+      "Nothing in this dungeon is a heavy sustained check outside of Silverlaine's curse and Arugal; pace your mana normally."
+    ],
+    "dps": [
+      "At Commander Springvale, kill the Haunted Servitor add first.",
+      "Grab the Book of Ur off the bookshelf in Fenrus the Devourer's room while you're there.",
+      "Spread out on Arugal so his melee stun (Thundershock) and curse don't chain-wreck the group."
+    ],
+    "kicks_cc": [
+      "Interrupt Commander Springvale's Holy Light if you have a kick free.",
+      "Dispel Veil of Shadow off Baron Silverlaine on sight; a Mage or Druid is close to mandatory for this.",
+      "No hard crowd control is required anywhere in the dungeon."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/shadowfang-keep-22-30.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/shadowfang-keep-22-30.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-shadowfang-keep-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/speedrun/22-24-hillsbrad.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/leveling/paladin-class-quests.guide",
+    "https://www.icy-veins.com/wow-classic/shadowfang-keep-dungeon-guide",
+    "https://warcraft.wiki.gg/wiki/Shadowfang_Keep_(Classic)",
+    "https://www.method.gg/wow-forever/dungeons/shadowfang-keep",
+    "https://www.wow-pro.com/16-26-snowflakes-shadowfang-keep-guide/",
+    "python3 /tmp/dg-tools/loot.py 209",
+    "/Users/coffee/git/public/sidequest-guild/website/website/assets/dungeons/shadowfang-keep/floor-1.jpg through floor-7.jpg"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Of the eight bosses, the maps carry explicit skull markers for seven of them; Commander Springvale's room (on the Dining Hall map) has no skull in the source image, so his position is our best estimate of the room's center rather than a marked point.",
+    "Which of the two Kennels rooms belongs to Odo vs. Fenrus, and which Entrance Halls room belongs to Rethilgore vs. Razorclaw, is inferred from boss order and room size/theme (bats need an open room, a chained wolf needs a small one), not from an explicit in-game label.",
+    "Ability names for Rethilgore's Soul Drain, Razorclaw's mana drain, Odo/his bats' attacks, and Nandos's worg summons come from Classic-era community guides; exact Forever tuning and spell IDs were not independently confirmed, so most of those entries have a null spell_id.",
+    "Recommended level range (18-24) is the Classic Era community consensus; Forever's own leveling guide files list the dungeon across a much wider 15-30 band, which likely reflects quest routing rather than a recommended power level.",
+    "Could not confirm exact Forever quest names tied to the numeric quest/item IDs pulled from the local guide converter files (1013, 1014, 1098, 1654); they're listed by ID only with a plain description of what they're for.",
+    "Boss list and order (Rethilgore, Razorclaw, Silverlaine, Springvale, Odo, Deathsworn Captain, Fenrus, Nandos, Arugal) is confirmed by independent route-order walkthroughs (wow-pro.com, method.gg) that describe the same entrance-to-tower path, not just a cross-check of community loot lists.",
+    "Razorclaw the Butcher's blood trough (the tinted rectangle around his skull mark on the Entrance Halls map) is drawn with a closed rim on every visible side; the fast route line stops at the room floor just outside it rather than guessing where the rim is crossed, since no source describes that last few feet of approach."
+  ]
+}

@@ -1,0 +1,776 @@
+{
+  "slug": "dire-maul-north",
+  "dungeon": "dire-maul",
+  "dungeon_name": "Dire Maul",
+  "wing": "North",
+  "name": "Dire Maul North",
+  "subzone": "Gordok Commons",
+  "levels": "58-60",
+  "players": 5,
+  "duration": "about 45 minutes",
+  "summary": "Gordok Commons is the ogre-held wing of Dire Maul: a string of courtyards and halls guarded by named Gordok ogres, ending at King Gordok's throne. Groups run it either as a straight kill-everything clear for gear, or as the Tribute Run, where every named guard except King Gordok is bypassed alive to crown a party member King of the Gordok and open a bonus loot chest. Hardest trash-tier dungeon in the Dire Maul set; expect heavy melee damage and frequent fears/knockbacks from the ogre guards.",
+  "entrance": "From Feathermoon Stronghold in Feralas, head to Dire Maul. The shared courtyard outside the three wings has a sealed door into Gordok Commons (the north wing). Only one group member needs a Crescent Key to open it; the key is not consumed and also opens the Dire Maul West door. The Crescent Key drops from Pusillin after his chase event in Dire Maul East, so most groups clear or at least start East first.",
+  "keys_and_quests": [
+    {
+      "name": "Crescent Key",
+      "note": "Opens the Gordok Commons entrance (and the Dire Maul West door). Drops from Pusillin in Dire Maul East. Only one person in the group needs it.",
+      "wowhead_id": 18249,
+      "kind": "item"
+    },
+    {
+      "name": "Gordok Inner Door Key",
+      "note": "Opens the inner Gordok Courtyard Door deeper in the instance. Drops from Guard Mol'dar, Guard Fengus, Guard Slip'kik, or Captain Kromcrush. On a Tribute run you cannot kill any of them for it, so a Rogue (lockpicking), Engineer (Large Seaforium Charge), or Blacksmith (Truesilver Skeleton Key) opens the door instead.",
+      "wowhead_id": 18268,
+      "kind": "item"
+    },
+    {
+      "name": "Gordok Courtyard Key",
+      "note": "Opens the Gordok Courtyard Door on the west side of the first room. Dropped by Guard Fengus or looted from Fengus's Chest.",
+      "wowhead_id": 18266,
+      "kind": "item"
+    },
+    {
+      "name": "A Broken Trap",
+      "note": "Repair the Broken Trap near Knot Thimblejack with 1 Frost Oil and 1 Thorium Widget, then lure Guard Slip'kik over it to freeze him in place without a fight. Required for a full Tribute run.",
+      "wowhead_id": 1193,
+      "kind": "quest"
+    },
+    {
+      "name": "Frost Oil",
+      "note": "Alchemist-crafted (Khadgar's Whisker x4, Wintersbite x2, Leaded Vial) or buy from the Auction House. Needed to fix the Broken Trap.",
+      "wowhead_id": 3829,
+      "kind": "item"
+    },
+    {
+      "name": "Thorium Widget",
+      "note": "Engineer-crafted (3 Thorium Bar, 1 Runecloth) or buy from the Auction House. Needed to fix the Broken Trap.",
+      "wowhead_id": 15994,
+      "kind": "item"
+    },
+    {
+      "name": "The Gordok Ogre Suit",
+      "note": "Bring 4 Bolt of Runecloth, 8 Rugged Leather, 2 Rune Thread, and an Ogre Tannin (looted in-instance on the balcony just past Guard Slip'kik) to Knot Thimblejack in the Halls of Destruction for a Gordok Ogre Suit. Equip it only once you are standing in front of Captain Kromcrush, then talk to him with the disguise dialogue option to send him away without a fight.",
+      "wowhead_id": 5518,
+      "kind": "quest"
+    },
+    {
+      "name": "Gordok Ogre Suit",
+      "note": "10-minute disguise item from Knot Thimblejack. Only works on Captain Kromcrush, and only one suit's worth of mats are needed per Tribute run (one disguised member talks to him).",
+      "wowhead_id": 18258,
+      "kind": "item"
+    },
+    {
+      "name": "Ogre Tannin",
+      "note": "Looted from a basket on the balcony just past Guard Slip'kik. Soulbound, so decide who is making the Ogre Suit before looting it.",
+      "wowhead_id": 18240,
+      "kind": "item"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Gordok Commons",
+      "note": "The whole North wing on one map: twin entrance courtyards at the bottom, the winding Halls of Destruction corridor on the west side, and the round Gordok's Seat throne room at the top."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "event",
+      "name": "Gordok Commons entrance",
+      "npc_id": null,
+      "floor": 0,
+      "x": 720,
+      "y": 616,
+      "where": "The sealed door off the main Dire Maul courtyard.",
+      "summary": "Unlock with a Crescent Key and drop down into the first courtyard.",
+      "abilities": [],
+      "tank": "",
+      "healer": "",
+      "dps": "",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Guard Mol'dar",
+      "npc_id": 14326,
+      "floor": 0,
+      "x": 612,
+      "y": 462,
+      "where": "Patrolling the first courtyard you land in after the entrance.",
+      "summary": "A hard-hitting ogre guard; the first named target on a full clear. On a Tribute run, hug the north wall and sneak past instead of fighting him.",
+      "abilities": [
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "Self-buff that increases his melee damage.",
+          "answer": "tank"
+        },
+        {
+          "name": "Knock Away",
+          "spell_id": null,
+          "what": "Melee knockback that can scatter a nearby target.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shield Bash",
+          "spell_id": null,
+          "what": "He silences a caster to stop a heal or spell.",
+          "answer": "healer"
+        },
+        {
+          "name": "Shield Charge",
+          "spell_id": null,
+          "what": "Charges and stuns whichever ranged/caster is furthest from him.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Tank him away from the rest of the group so Knock Away and Shield Charge don't scatter ranged into other patrols.",
+      "healer": "Standard tank healing; watch for the Shield Charge target taking a stun-into-damage spike.",
+      "dps": "Ranged and casters keep some distance but stay inside the room; Shield Charge picks the farthest target.",
+      "kicks_cc": "No hard CC needed on a full clear.",
+      "loot": [
+        {
+          "name": "Hyena Hide Belt",
+          "item_id": 18451,
+          "quality": "uncommon",
+          "slot": "Leather waist",
+          "note": "Attack power leather belt, also drops from Fengus and Slip'kik."
+        },
+        {
+          "name": "Gordok Inner Door Key",
+          "item_id": 18268,
+          "quality": "common",
+          "slot": "Key",
+          "note": "Opens the inner Gordok Courtyard Door; only needed if nobody can lockpick/blast/key it open."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Stomper Kreeg",
+      "npc_id": 14322,
+      "floor": 0,
+      "x": 697,
+      "y": 512,
+      "where": "The same first courtyard, near the keg-lined pool area.",
+      "summary": "A drunk ogre brewer. His Booze Spit is the signature annoyance here: it tanks your whole group's hit chance for a while. On a Tribute run he also must be left alive: skirt around his pool area rather than engaging.",
+      "abilities": [
+        {
+          "name": "Booze Spit",
+          "spell_id": null,
+          "what": "AoE that cuts the group's chance to hit by 75% for its duration.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Drunken Rage",
+          "spell_id": null,
+          "what": "Self-buff tied to his drunken state that boosts his damage.",
+          "answer": "tank"
+        },
+        {
+          "name": "Whirlwind",
+          "spell_id": null,
+          "what": "Hits everyone in melee range.",
+          "answer": "dps"
+        },
+        {
+          "name": "War Stomp",
+          "spell_id": null,
+          "what": "AoE stun centered on him.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep him turned away from the group; there's no way to avoid Whirlwind except backing off when it's clearly coming.",
+      "healer": "Top everyone off before Booze Spit lands since missed attacks mean a longer fight and more incoming damage.",
+      "dps": "Melee back off during Whirlwind windows; just push through the accuracy debuff otherwise.",
+      "kicks_cc": "No reliable interrupt on Booze Spit; it's not a cast you can stop.",
+      "loot": [
+        {
+          "name": "Kreeg's Mug",
+          "item_id": 18425,
+          "quality": "uncommon",
+          "slot": "Off-hand (caster)",
+          "note": "Spirit/Intellect off-hand, good early caster/healer item."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Guard Fengus",
+      "npc_id": 14321,
+      "floor": 0,
+      "x": 470,
+      "y": 505,
+      "where": "Patrolling the second courtyard (west of the first), near the golden dais.",
+      "summary": "Another Gordok guard with the same kit as Mol'dar. On a Tribute run, hug the right side of the room and use the north ramp to sneak past him to his chest.",
+      "abilities": [
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "Self-buff that increases his melee damage.",
+          "answer": "tank"
+        },
+        {
+          "name": "Knock Away",
+          "spell_id": null,
+          "what": "Melee knockback.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shield Bash",
+          "spell_id": null,
+          "what": "Silences a caster.",
+          "answer": "healer"
+        },
+        {
+          "name": "Shield Charge",
+          "spell_id": null,
+          "what": "Charges and stuns the farthest ranged/caster target.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Same approach as Mol'dar: keep him off ranged.",
+      "healer": "Standard tank healing.",
+      "dps": "Ranged stay at a sane distance to limit how often Shield Charge singles them out.",
+      "kicks_cc": "None required on a full clear.",
+      "loot": [
+        {
+          "name": "Hyena Hide Belt",
+          "item_id": 18451,
+          "quality": "uncommon",
+          "slot": "Leather waist",
+          "note": "Same belt as Mol'dar/Slip'kik."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "event",
+      "name": "Fengus's Chest",
+      "npc_id": null,
+      "floor": 0,
+      "x": 500,
+      "y": 528,
+      "where": "On the golden dais in the center of Fengus's courtyard, reachable via a north ramp.",
+      "summary": "Lootable chest holding a Gordok Courtyard Key. On a Tribute run this is the only way to get past the locked western door without killing Fengus.",
+      "abilities": [],
+      "tank": "",
+      "healer": "",
+      "dps": "",
+      "kicks_cc": "Rogues/Druids can stealth to it; otherwise time it for Fengus's patrol to be elsewhere.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Guard Slip'kik",
+      "npc_id": 14323,
+      "floor": 0,
+      "x": 430,
+      "y": 560,
+      "where": "Patrolling the west side of Fengus's courtyard, on the way to the Halls of Destruction.",
+      "summary": "Third of the generic Gordok guards. On a Tribute run he is never fought: repair the nearby Broken Trap and let his patrol walk into it to freeze him in place.",
+      "abilities": [
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "Self-buff that increases his melee damage.",
+          "answer": "tank"
+        },
+        {
+          "name": "Knock Away",
+          "spell_id": null,
+          "what": "Melee knockback.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shield Bash",
+          "spell_id": null,
+          "what": "Silences a caster.",
+          "answer": "healer"
+        },
+        {
+          "name": "Shield Charge",
+          "spell_id": null,
+          "what": "Charges and stuns the farthest ranged/caster target.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Same as the other two guards.",
+      "healer": "Standard tank healing.",
+      "dps": "Clear the room's trash first and watch for his patrol timing before engaging.",
+      "kicks_cc": "None required on a full clear.",
+      "loot": [
+        {
+          "name": "Robe of Combustion",
+          "item_id": 18450,
+          "quality": "uncommon",
+          "slot": "Cloth chest",
+          "note": "Fire damage caster robe."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "event",
+      "name": "Broken Trap",
+      "npc_id": null,
+      "floor": 0,
+      "x": 300,
+      "y": 522,
+      "where": "In the corridor to the Halls of Destruction, close to Guard Slip'kik's patrol.",
+      "summary": "Repair with 1 Frost Oil and 1 Thorium Widget (quest: A Broken Trap), then wait for Slip'kik to patrol over it. This is the standard way to neutralize him on a Tribute run.",
+      "abilities": [],
+      "tank": "",
+      "healer": "",
+      "dps": "",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "event",
+      "name": "Knot Thimblejack",
+      "npc_id": 14338,
+      "floor": 0,
+      "x": 250,
+      "y": 422,
+      "where": "Chained up inside the small Halls of Destruction room.",
+      "summary": "Imprisoned goblin quest giver. Sells the Gordok Ogre Suit (for an Ogre Tannin plus cloth/leather/thread) and explains the Broken Trap. Essential stop for a Tribute run.",
+      "abilities": [],
+      "tank": "",
+      "healer": "",
+      "dps": "",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Captain Kromcrush",
+      "npc_id": 14325,
+      "floor": 0,
+      "x": 318,
+      "y": 333,
+      "where": "Guarding the upper corridor of the Halls of Destruction, on the approach to Gordok's Seat.",
+      "summary": "The hardest-hitting guard before the throne room; he calls in adds partway through the fight. On a Tribute run, equip the Gordok Ogre Suit in front of him and use the disguise dialogue to make him leave without a fight.",
+      "abilities": [
+        {
+          "name": "Call Reavers",
+          "spell_id": null,
+          "what": "At roughly 50% health he summons two Gordok Reavers as adds.",
+          "answer": "cc"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "Self-buff boosting his melee damage.",
+          "answer": "tank"
+        },
+        {
+          "name": "Intimidating Shout",
+          "spell_id": null,
+          "what": "Fears nearby party members.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Mortal Cleave",
+          "spell_id": null,
+          "what": "Heavy cleave that also reduces healing on those it hits.",
+          "answer": "healer"
+        },
+        {
+          "name": "Retaliation",
+          "spell_id": null,
+          "what": "Reflects melee attacks back at attackers for a short window.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Clear the room of trash before pulling him; keep him faced away from the group for Mortal Cleave.",
+      "healer": "Expect a healing-intensive fight; watch for the Mortal Cleave healing-reduction debuff on the tank.",
+      "dps": "Watch for the Retaliation window and hold melee swings when it's up; CC the two Gordok Reavers the moment they spawn.",
+      "kicks_cc": "Sheep/sap/root the two Gordok Reaver adds as soon as Call Reavers triggers.",
+      "loot": [
+        {
+          "name": "Boots of the Full Moon",
+          "item_id": 18507,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": "Healing-power boots, good for priests/druids."
+        },
+        {
+          "name": "Mugger's Belt",
+          "item_id": 18505,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": "Crit chance leather belt for rogues."
+        },
+        {
+          "name": "Kromcrush's Chestplate",
+          "item_id": 18503,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Defense-rating plate chest for protection warriors/paladins."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 10,
+      "kind": "boss",
+      "name": "Cho'Rush the Observer",
+      "npc_id": 14324,
+      "floor": 0,
+      "x": 287,
+      "y": 212,
+      "where": "Inside Gordok's Seat, alongside King Gordok's throne.",
+      "summary": "Ogre mage who backs up King Gordok. On a full clear he must be kept alive and never looted on a Tribute run; instead he is off-tanked and kept busy while King Gordok dies.",
+      "abilities": [
+        {
+          "name": "Mind Blast",
+          "spell_id": null,
+          "what": "Shadow damage bolt on a ranged/caster target.",
+          "answer": "healer"
+        },
+        {
+          "name": "Psychic Scream",
+          "spell_id": null,
+          "what": "AoE fear on nearby players.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Power Word: Shield",
+          "spell_id": null,
+          "what": "Shields himself.",
+          "answer": "dps"
+        },
+        {
+          "name": "Heal",
+          "spell_id": null,
+          "what": "Heals himself or King Gordok.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "On a full clear, burn him down first (he's the squishier of the two) while the main tank holds King Gordok.",
+      "healer": "Keep the off-tank/kiter on Cho'Rush topped up through Mind Blast; he's not a big healing load otherwise.",
+      "dps": "Interrupt his Heal and Power Word: Shield casts whenever possible so he dies faster; on a Tribute run, just keep him occupied without killing him while the group focuses King Gordok.",
+      "kicks_cc": "Interrupt Heal on sight; a shaman/paladin/druid can off-tank him solo on a Tribute run.",
+      "loot": [
+        {
+          "name": "Insightful Hood",
+          "item_id": 18490,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": "Healing/spell crit leather hood, popular with resto druids."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 11,
+      "kind": "boss",
+      "name": "King Gordok",
+      "npc_id": 11501,
+      "floor": 0,
+      "x": 318,
+      "y": 172,
+      "where": "On his throne in Gordok's Seat, the round room at the top of the wing.",
+      "summary": "Final boss of the wing on both a full clear and a Tribute run. Hits hard and needs his own Heal interrupted; killing him ends the instance objective either way.",
+      "abilities": [
+        {
+          "name": "Berserker Charge",
+          "spell_id": null,
+          "what": "Charges a distant target, closing the gap fast.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Mortal Strike",
+          "spell_id": null,
+          "what": "Heavy strike that reduces healing received on the target.",
+          "answer": "healer"
+        },
+        {
+          "name": "Sunder Armor",
+          "spell_id": null,
+          "what": "Reduces the tank's armor over the fight.",
+          "answer": "tank"
+        },
+        {
+          "name": "War Stomp",
+          "spell_id": null,
+          "what": "AoE stun centered on him.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Heal",
+          "spell_id": null,
+          "what": "Heals himself for a large chunk.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Expect your armor to drop over the fight from Sunder Armor stacks; healing needs ramp up as the fight goes on.",
+      "healer": "Watch for Mortal Strike on the tank reducing your healing throughput; plan bigger heals or trinket cooldowns around it.",
+      "dps": "Interrupt his Heal on cooldown, it's a big chunk of health back if it lands.",
+      "kicks_cc": "Interrupt Heal every time it's available; this is the single most important job in the fight.",
+      "loot": [
+        {
+          "name": "Barbarous Blade",
+          "item_id": 18520,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": "Attack power/crit two-hander for warriors."
+        },
+        {
+          "name": "Brightly Glowing Stone",
+          "item_id": 18523,
+          "quality": "rare",
+          "slot": "Off-hand",
+          "note": "Healing power off-hand, 25% drop chance. On Forever this item's tooltip grants +14 Stamina instead of Classic's +7, a confirmed Forever-specific stat change."
+        },
+        {
+          "name": "Treant's Bane",
+          "item_id": 18538,
+          "quality": "epic",
+          "slot": "Two-hand axe",
+          "note": "The signature epic drop of the wing; also the headline reward of a full Tribute run."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 12,
+      "kind": "event",
+      "name": "Gordok Tribute",
+      "npc_id": null,
+      "floor": 0,
+      "x": 349,
+      "y": 212,
+      "where": "At Gordok's Seat, just in front of where King Gordok stood.",
+      "summary": "After King Gordok dies on a Tribute run, Mizzle the Crafty appears. Talk to him through two dialogue steps to be crowned King of the Gordok (every surviving guard turns friendly) and spawn the Gordok Tribute chest. Chest loot quality scales with how many named guards you kept alive.",
+      "abilities": [],
+      "tank": "",
+      "healer": "",
+      "dps": "",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Rod of the Ogre Magi",
+          "item_id": 18534,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster staff with spell damage."
+        },
+        {
+          "name": "Unyielding Maul",
+          "item_id": 18531,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Strength two-hand mace for warriors/paladins."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [720, 612],
+        [700, 588],
+        [695, 572],
+        [694, 520],
+        [693, 478],
+        [650, 463],
+        [609, 453]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [609, 453],
+        [650, 460],
+        [692, 468],
+        [694, 502]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [694, 502],
+        [693, 470],
+        [650, 463],
+        [605, 472],
+        [545, 475],
+        [500, 465],
+        [495, 495],
+        [480, 503],
+        [470, 505]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [470, 505],
+        [485, 498],
+        [498, 512],
+        [500, 528]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [500, 528],
+        [460, 522],
+        [445, 520],
+        [423, 511],
+        [428, 540],
+        [430, 560]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [430, 560],
+        [428, 540],
+        [423, 511],
+        [400, 513],
+        [350, 520],
+        [300, 522]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [300, 522],
+        [282, 508],
+        [275, 495],
+        [265, 490],
+        [262, 467],
+        [258, 445],
+        [250, 422]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [250, 422],
+        [265, 425],
+        [295, 430],
+        [320, 430],
+        [318, 410],
+        [318, 352]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [318, 315],
+        [318, 260],
+        [300, 232]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [300, 205],
+        [312, 188]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [330, 182],
+        [342, 198]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Lower-level or under-geared groups doing a normal kill-everything clear who want to avoid this wing's heaviest melee fights.",
+    "how": "Instead of fighting Guard Mol'dar, Stomper Kreeg, Guard Fengus, Guard Slip'kik, and Captain Kromcrush, use the Tribute-run bypasses for all five: hug the walls to stay out of their patrol lines, loot Fengus's Chest for the Courtyard Key while he's away, repair the Broken Trap with Frost Oil and a Thorium Widget to freeze Slip'kik, and wear a Gordok Ogre Suit to talk past Kromcrush. The only required fights become Cho'Rush (kept alive, just occupied) and King Gordok, cutting out most of the wing's hard-hitting ogre melee at the cost of extra time for prep and careful patrol timing.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Every named Gordok guard shares the same generic ability kit (Enrage, Knock Away, Shield Bash, Shield Charge), so positioning away from the group handles most of the early wing.",
+      "King Gordok's Sunder Armor stacks up over the fight; expect to take more damage in the back half.",
+      "On a Tribute run, an off-tank (shaman/paladin/druid works well) can solo-hold Cho'Rush while the main tank stays on King Gordok."
+    ],
+    "healer": [
+      "Save bigger cooldowns for Captain Kromcrush and King Gordok, both of which apply healing-reduction debuffs on the tank.",
+      "Booze Spit from Stomper Kreeg doesn't hit you directly but makes the fight drag on longer; keep everyone topped before it lands.",
+      "Nothing in this wing needs a dispel; your job is almost entirely tank healing plus the occasional fear/stun top-off."
+    ],
+    "dps": [
+      "Interrupt Heal on both Cho'Rush and King Gordok; it's the single biggest mechanic in the final room.",
+      "CC the two Gordok Reavers the instant Captain Kromcrush calls them in.",
+      "On a Tribute run, never attack a named guard you're trying to bypass, even accidentally with an AoE; one hit can turn them hostile and end the attempt."
+    ],
+    "kicks_cc": [
+      "Priority interrupt list: Cho'Rush's Heal and Power Word: Shield, King Gordok's Heal.",
+      "Sheep/sap/trap the Gordok Reaver adds from Captain Kromcrush immediately; they hit hard if left alone.",
+      "For the Tribute run: freeze Slip'kik with the repaired Broken Trap, loot Fengus's Chest while he's patrolled away, and disguise past Kromcrush instead of fighting any of them."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dire-maul-north-58-60.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dire-maul-north-tribute-58-60.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-dire-maul-north-quests.guide",
+    "/tmp/dmmaps/r-2557-1.jpg",
+    "https://www.wowhead.com/classic/guide/dire-maul-north-dungeon-strategy-wow-classic",
+    "https://www.wowhead.com/guide/its-good-to-be-the-king-the-dire-maul-tribute-run-4043",
+    "https://www.wowhead.com/classic/news/dire-maul-classic-wow-dungeon-loot-tables-295568",
+    "https://www.wowhead.com/classic/npc=14321/guard-fengus",
+    "https://www.wowhead.com/classic/npc=14324/chorush-the-observer",
+    "https://www.wowhead.com/classic/npc=11501/king-gordok",
+    "https://warcraft.wiki.gg/wiki/Cho%27Rush_the_Observer",
+    "https://warcraft.wiki.gg/wiki/Gordok_Ogre_Suit",
+    "https://warcraft.wiki.gg/wiki/Knot_Thimblejack",
+    "https://www.wowhead.com/classic/item=18249/crescent-key",
+    "https://www.wowhead.com/classic/item=18268/gordok-inner-door-key",
+    "https://www.wowhead.com/classic/item=18240/ogre-tannin",
+    "https://www.wowhead.com/classic/item=18425/kreegs-mug",
+    "https://www.wowhead.com/classic/item=18451/hyena-hide-belt",
+    "https://www.wowhead.com/classic/item=18450/robe-of-combustion",
+    "https://www.wowhead.com/classic/item=18507/boots-of-the-full-moon",
+    "https://www.wowhead.com/classic/item=18505/muggers-belt",
+    "https://www.wowhead.com/classic/item=18503/kromcrushs-chestplate",
+    "https://www.wowhead.com/classic/item=18520/barbarous-blade",
+    "https://www.wowhead.com/classic/item=18523/brightly-glowing-stone",
+    "https://www.wowhead.com/classic/item=18490/insightful-hood",
+    "https://www.wowhead.com/classic/item=18538/treants-bane",
+    "https://www.wowhead.com/classic/item=18534/rod-of-the-ogre-magi",
+    "https://www.wowhead.com/classic/item=18531/unyielding-maul",
+    "https://tierhall.app/wow/items/18523",
+    "https://www.wowhead.com/classic/object=179564/gordok-tribute",
+    "https://keldurn.com/en/classic/db/object/179564-gordok-tribute",
+    "https://www.warcrafttavern.com/wow-classic/guides/dire-maul-north/",
+    "https://www.icy-veins.com/wow-classic/dire-maul-north-dungeon-guide",
+    "https://wowforever.be/guides/dungeons/dire-maul-north/guide/"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "The parchment map only marks one skull icon per room/area, so the exact in-room position of each named ogre (e.g. Mol'dar vs. Stomper Kreeg sharing the first courtyard) is inferred from guide text, not individually labeled on the map; treat stop coordinates within a shared room as approximate.",
+    "Guard Fengus and Guard Slip'kik's ability lists are assumed identical to Guard Mol'dar's generic 'Guard' kit (Enrage/Knock Away/Shield Bash/Shield Charge) based on shared NPC template conventions; not independently confirmed per-NPC on Forever.",
+    "Could not find a Forever-specific ability or encounter-mechanics page for Dire Maul North bosses; ability names/effects are sourced from WoW Classic and assumed unchanged except where a Forever-specific item tooltip difference was directly confirmed (Brightly Glowing Stone).",
+    "Gordok Tribute chest's full loot table and how strongly it scales with the number of guards kept alive on Forever specifically was not confirmed beyond the two rare weapons and the epic axe listed.",
+    "Whether the Crescent Key is consumed on use in Forever (classic sources disagree between 'Unique' one-time pickup and a reusable 'Use: Opening' key) was not confirmed.",
+    "Spell IDs for all listed abilities were not available from the sources checked and are left null.",
+    "Ogre Tannin, A Broken Trap quest, and The Gordok Ogre Suit quest item wowhead_ids for the quest entries themselves (as opposed to the items) were not looked up.",
+    "Stomper Kreeg's inclusion among the guards who must survive for a full Gordok Tribute is per a community tribute-run guide (written for the Cataclysm-era version of the dungeon, which points Classic players elsewhere for mechanics); his Classic/Forever-specific tribute status was not independently re-confirmed on a Classic-labeled source.",
+    "Guard Slip'kik and the Broken Trap were renumbered from the original draft (Slip'kik n=6, Broken Trap n=7): the floor map's corridor geometry shows the fast route reaching Slip'kik's patrol spot first, then backtracking through a junction to reach the Broken Trap before Knot Thimblejack's room, not the other way around; no written source gives pixel-level order for this stretch, so the renumbering is based on the map's own walls/doorways plus Warcraft Tavern confirming Thimblejack and Slip'kik share the lower level of this corridor complex.",
+    "The fast route from the entrance to Guard Fengus (hugging Guard Mol'dar's corridor before doubling back into the pool room for Stomper Kreeg, then using Fengus's courtyard's north and west doorways) is drawn from the floor map's own doors/walls, cross-checked against Zygor's tribute note that Mol'dar and Kreeg are both avoided by hugging the room's left/ledge side and that Fengus's Chest is reached via 'the ramp up North'; no source gives an exact in-room path for a full-clear run, so the line is our best reading of the map geometry rather than a walkthrough citation."
+  ]
+}

@@ -1,0 +1,28 @@
+---
+// Guide prose with every ability it names linked to the spell on Wowhead, whose script turns the link into a hover
+// tooltip (the same as the ability's own name in the stat block). `data-wh-icon-added` stops the script putting a
+// spell icon inside the sentence.
+import type { TextPart } from "../../data/dungeons";
+
+interface Props {
+  parts: TextPart[];
+}
+
+const { parts } = Astro.props;
+---
+
+{parts.map((part) =>
+  part.spell ? (
+    <a
+      class="spell-link"
+      href={`https://www.wowhead.com/forever/spell=${part.spell}`}
+      rel="noopener"
+      target="_blank"
+      data-wh-icon-added="true"
+    >
+      {part.text}
+    </a>
+  ) : (
+    part.text
+  ),
+)}

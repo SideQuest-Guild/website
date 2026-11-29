@@ -1,0 +1,1124 @@
+{
+  "slug": "lower-blackrock-spire",
+  "dungeon": "blackrock-spire",
+  "dungeon_name": "Blackrock Spire",
+  "wing": "Lower",
+  "name": "Lower Blackrock Spire",
+  "subzone": "Blackrock Mountain",
+  "levels": "55-60",
+  "players": 5,
+  "duration": "about 60 minutes",
+  "summary": "Lower Blackrock Spire is Warchief Rend Blackhand's city: Dark Horde orcs, Spirestone ogres, Smolderthorn trolls and giant spiders packed into Hordemar City, Tazz'Alor and the Skitterweb Tunnels on the way to Overlord Wyrmthalak. Groups run it for the pre-raid mail and plate it drops, the Seal of Ascension key that opens Upper Blackrock Spire, and a string of faction quests that reward the same gear. It is the longest 5-man in the level 55-60 bracket, with nine named bosses and a pile of optional rares along the way.",
+  "entrance": "Blackrock Mountain sits on the border of Searing Gorge and the Burning Steppes. From the meeting stone, take the door into the mountain and follow the path up past a few elites, or climb the chain along the outside wall to the balcony where the gnome Bodley stands and jump down in front of the portal to skip them. The portal drops you into Lower Blackrock Spire; the door immediately upstairs to the left leads into Upper Blackrock Spire instead - leave it closed for this run.",
+  "keys_and_quests": [
+    {
+      "name": "Seal of Ascension",
+      "note": "Alliance and Horde quest chain started by the Scarshield Infiltrator/Vaelan on a ledge over the entrance room. Turn in an Unadorned Seal of Ascension (drops off most mobs here) to start it, then loot three gemstones from Highlord Omokk, War Master Voone and Overlord Wyrmthalak and turn them in. The follow-up quest requires killing Emberstrife in Dustwallow Marsh and rewards the Seal of Ascension item that opens the Upper Blackrock Spire door.",
+      "wowhead_id": 4742,
+      "kind": "quest"
+    },
+    {
+      "name": "Unadorned Seal of Ascension",
+      "note": "Trash drop needed to start the Seal of Ascension chain; talk to the hostile-looking Scarshield Infiltrator up the rubble ramp in the first room while holding it to reveal Vaelan.",
+      "wowhead_id": 12219,
+      "kind": "item"
+    },
+    {
+      "name": "Roughshod Pike",
+      "note": "Found leaning against the wall just past the first bridge in Hordemar City. Needed together with Highlord Omokk's head (looted from Omokk) at the Tribute Pile to summon Urok Doomhowl.",
+      "wowhead_id": 12533,
+      "kind": "item"
+    },
+    {
+      "name": "Maxwell's Mission / Warlord's Command",
+      "note": "Alliance (Marshal Maxwell, Burning Steppes) and Horde (Warlord Goretooth, Badlands) versions of the same quest: kill War Master Voone, Highlord Omokk and Overlord Wyrmthalak. The Horde version also needs a looted scroll, Inconspicuous Documents, found near one of those three bosses.",
+      "wowhead_id": 5081,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-2.jpg",
+      "title": "Hordemar City and the upper tunnels",
+      "note": "The bridged city room past the entrance, and the troll and spider rooms it opens into: Shadow Hunter Vosh'gajin's chamber and the top of Mother Smolderweb's web."
+    },
+    {
+      "map": "floor-3.jpg",
+      "title": "Mok'Doom",
+      "note": "The Spirestone ogre hall west of Hordemar City where Highlord Omokk holds court."
+    },
+    {
+      "map": "floor-1.jpg",
+      "title": "Tazz'Alor",
+      "note": "The Smolderthorn trolls' lower hall, reached by ramp from Vosh'gajin's level, where War Master Voone waits."
+    },
+    {
+      "map": "floor-4.jpg",
+      "title": "The ogre camp beyond the tunnels",
+      "note": "The room on the far side of the Skitterweb Tunnels where Urok Doomhowl's Tribute Pile sits."
+    },
+    {
+      "map": "floor-5.jpg",
+      "title": "The Storehouse and Halycon's Lair",
+      "note": "Two rooms off the same junction: Quartermaster Zigris in the Storehouse, and Halycon with Gizrul the Slavener in the worg lair."
+    },
+    {
+      "map": "floor-6.jpg",
+      "title": "Chamber of Battle",
+      "note": "The final hall where Overlord Wyrmthalak holds the bridge to Upper Blackrock Spire."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Burning Felguard",
+      "npc_id": 10263,
+      "floor": 0,
+      "x": 490,
+      "y": 230,
+      "where": "On the bridges crossing into Hordemar City, right after the entrance.",
+      "summary": "Scarshield Warlocks here summon Imps through portals; occasionally a rare Burning Felguard comes through instead. Not a required pull, just a chance encounter while clearing the bridge trash.",
+      "abilities": [
+        {
+          "name": "Thunderclap",
+          "spell_id": null,
+          "what": "AoE melee damage and slow.",
+          "answer": "dps"
+        },
+        {
+          "name": "Strike",
+          "spell_id": null,
+          "what": "Hard-hitting melee strike on the tank.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pick it up like any other elite melee add.",
+      "healer": "Standard tank healing, nothing special.",
+      "dps": "Tank-and-spank once it's picked up.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Demonskin Gloves",
+          "item_id": 13181,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Phase Blade",
+          "item_id": 13182,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": "Melee DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Highlord Omokk",
+      "npc_id": 9196,
+      "floor": 1,
+      "x": 385,
+      "y": 387,
+      "where": "In Mok'Doom, the ogre hall west of Hordemar City.",
+      "summary": "The first boss, a level 59 ogre elite who fights alongside two ogre adds. One of three rare Spirestone ogres can replace a trash mob in the pack right before his room.",
+      "abilities": [
+        {
+          "name": "Knock Away",
+          "spell_id": 10101,
+          "what": "Knockback on his melee target; keep him against a wall so the tank isn't thrown into the group.",
+          "answer": "tank"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": 8269,
+          "what": "Periodic damage buff that makes him hit much harder.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Back him into a wall away from the raid so Knock Away doesn't scatter anyone, and hold threat on the free add if one isn't crowd controlled.",
+      "healer": "Watch for spikes when his Enrage is up.",
+      "dps": "CC one or both ogre adds if you can; kill the free add (or Omokk) first, then clean up.",
+      "kicks_cc": "Crowd control the adds; nothing to interrupt on Omokk himself.",
+      "loot": [
+        {
+          "name": "Slamshot Shoulders",
+          "item_id": 13166,
+          "quality": "rare",
+          "slot": "Plate shoulder",
+          "note": "Warrior/paladin tanks."
+        },
+        {
+          "name": "Fist of Omokk",
+          "item_id": 13167,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Plate of the Shaman King",
+          "item_id": 13168,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Warrior/paladin tanks."
+        },
+        {
+          "name": "Tressermane Leggings",
+          "item_id": 13169,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": "Druid/rogue DPS."
+        },
+        {
+          "name": "Skyshroud Leggings",
+          "item_id": 13170,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Boots of Elements",
+          "item_id": 16670,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Shaman/hunter."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "pull",
+      "name": "Spirestone rare (Butcher / Battle Lord / Lord Magus)",
+      "npc_id": null,
+      "floor": 1,
+      "x": 350,
+      "y": 370,
+      "where": "In the pack right before Highlord Omokk's room.",
+      "summary": "One of three rare Spirestone ogres can spawn in place of a regular trash mob here: the Butcher and Battle Lord are plain tank-and-spank elites, while the Lord Magus can Polymorph party members and needs dispelling.",
+      "abilities": [
+        {
+          "name": "Polymorph (Lord Magus only)",
+          "spell_id": 13323,
+          "what": "Turns a party member into a sheep; dispel it.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Tank and spank whichever one spawns.",
+      "healer": "Dispel Polymorph off party members if the Lord Magus is the one up.",
+      "dps": "Focus the rare down with the rest of the pack; dispel Polymorph when it lands.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Butcher's Apron",
+          "item_id": 12608,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Rivenspike",
+          "item_id": 13286,
+          "quality": "rare",
+          "slot": "One-hand axe",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Swiftdart Battleboots",
+          "item_id": 13284,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Hunter/shaman."
+        },
+        {
+          "name": "The Blackrock Slicer",
+          "item_id": 13285,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Globe of D'sak",
+          "item_id": 13261,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": "Caster."
+        },
+        {
+          "name": "Magus Ring",
+          "item_id": 13283,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Caster."
+        },
+        {
+          "name": "Ogreseer Tower Boots",
+          "item_id": 13282,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": "Caster."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Shadow Hunter Vosh'gajin",
+      "npc_id": 9236,
+      "floor": 0,
+      "x": 550,
+      "y": 457,
+      "where": "Back through Hordemar City, in a troll chamber past the gong - she's standing with her back to the entrance.",
+      "summary": "A level 59 forest troll shadow hunter with two Smolderthorn Shadow Priest adds.",
+      "abilities": [
+        {
+          "name": "Hex",
+          "spell_id": 16097,
+          "what": "Turns a player into a frog; can hit multiple party members.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Curse of Blood",
+          "spell_id": 8282,
+          "what": "Increases physical damage taken; decurse it.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Pull her away from the Shadow Priest adds so DPS can work them down.",
+      "healer": "Watch for Hex on random party members and decurse Curse of Blood whenever it's up.",
+      "dps": "CC both Shadow Priests if possible; if only one CC is up, kill the uncontrolled priest first, then the boss.",
+      "kicks_cc": "CC the two priest adds; decurse Curse of Blood, dispel Hex.",
+      "loot": [
+        {
+          "name": "Funeral Cuffs",
+          "item_id": 12626,
+          "quality": "rare",
+          "slot": "Cloth wrist",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Blackcrow",
+          "item_id": 12651,
+          "quality": "rare",
+          "slot": "Crossbow",
+          "note": "Hunter."
+        },
+        {
+          "name": "Riphook",
+          "item_id": 12653,
+          "quality": "rare",
+          "slot": "Bow",
+          "note": "Hunter."
+        },
+        {
+          "name": "Trueaim Gauntlets",
+          "item_id": 13255,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": "Hunter/shaman."
+        },
+        {
+          "name": "Demonic Runed Spaulders",
+          "item_id": 13257,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": "Druid/rogue DPS."
+        },
+        {
+          "name": "Shadowcraft Gloves",
+          "item_id": 16712,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Rogue."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "War Master Voone",
+      "npc_id": 9237,
+      "floor": 2,
+      "x": 520,
+      "y": 360,
+      "where": "Down the big ramp from Vosh'gajin, at the end of the long troll-filled hall in Tazz'Alor.",
+      "summary": "A level 59 troll elite with no adds, but he hits very hard.",
+      "abilities": [
+        {
+          "name": "Cleave",
+          "spell_id": 15284,
+          "what": "Frontal melee cleave; stand behind him.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pull him away from the group and put your back to a wall; use defensive cooldowns as needed.",
+      "healer": "He hits hard - keep the tank topped off at all times.",
+      "dps": "Stay out from in front of him to avoid Cleave; don't pull him off the tank.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Keris of Zul'Serak",
+          "item_id": 12582,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": "Rogue."
+        },
+        {
+          "name": "Talisman of Evasion",
+          "item_id": 13177,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Brazecore Armguards",
+          "item_id": 13179,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": "Hunter/shaman."
+        },
+        {
+          "name": "Beaststalker's Gloves",
+          "item_id": 16676,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": "Hunter."
+        },
+        {
+          "name": "Kayser's Boots of Precision",
+          "item_id": 22231,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": "Caster DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Mor Grayhoof",
+      "npc_id": 16080,
+      "floor": 2,
+      "x": 505,
+      "y": 375,
+      "where": "Summoned in War Master Voone's room using the Brazier of Beckoning.",
+      "summary": "A Tier 0.5 class-quest summon for druids; only appears if someone in the group has the quest item to use the brazier. Shifts between a Faerie Dragon and Cat form.",
+      "abilities": [
+        {
+          "name": "Hurricane",
+          "spell_id": 27530,
+          "what": "AoE nature damage around him; don't stand in it.",
+          "answer": "dps"
+        },
+        {
+          "name": "Rejuvenation",
+          "spell_id": 27532,
+          "what": "Self-heal; purge it if you can.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Reflection",
+          "spell_id": 27564,
+          "what": "While in Faerie Dragon form, reflects a spell back at the caster.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Tank him in the middle of the room and keep primary threat through both forms.",
+      "healer": "Purge Rejuvenation if you can and stay out of Hurricane.",
+      "dps": "Interrupt Healing Touch, purge Rejuvenation, and avoid standing in Hurricane.",
+      "kicks_cc": "Interrupt Healing Touch; purge Rejuvenation.",
+      "loot": [
+        {
+          "name": "Belt of the Trickster",
+          "item_id": 22325,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": "Druid/rogue DPS."
+        },
+        {
+          "name": "Idol of Rejuvenation",
+          "item_id": 22398,
+          "quality": "rare",
+          "slot": "Thrown",
+          "note": "Druid."
+        },
+        {
+          "name": "Ironweave Belt",
+          "item_id": 22306,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": "Caster."
+        },
+        {
+          "name": "The Jaw Breaker",
+          "item_id": 22322,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Healer."
+        },
+        {
+          "name": "Tome of Divine Right",
+          "item_id": 22319,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": "Healer."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "pull",
+      "name": "Bannok Grimaxe",
+      "npc_id": 9596,
+      "floor": 0,
+      "x": 590,
+      "y": 440,
+      "where": "In the orc camp before Mother Smolderweb's lair; he may be seated or sleeping among the tents.",
+      "summary": "A rare orc spawn, easy to miss among the tents. Tank-and-spank once spotted.",
+      "abilities": [],
+      "tank": "Tank and spank.",
+      "healer": "Keep the tank topped off while the rest of the camp is handled.",
+      "dps": "CC the other orcs in the camp and focus Bannok down.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Demonfork",
+          "item_id": 12621,
+          "quality": "rare",
+          "slot": "Main-hand axe",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Chiselbrand Girdle",
+          "item_id": 12634,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": "Hunter/shaman."
+        },
+        {
+          "name": "Backusarian Gauntlets",
+          "item_id": 12637,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": "Warrior/paladin."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Mother Smolderweb",
+      "npc_id": 10596,
+      "floor": 0,
+      "x": 615,
+      "y": 490,
+      "where": "At the top of the webbed Skitterweb Tunnels, surrounded by Spire Spiders and Spiderlings.",
+      "summary": "A level 59 elite spider. Both of her abilities stun, and her poison debuff is needed for a Burning Steppes quest - don't dispel it if anyone in the group is on that quest.",
+      "abilities": [
+        {
+          "name": "Crystallize",
+          "spell_id": 16104,
+          "what": "Stuns the tank periodically; stay behind her to avoid it hitting the group.",
+          "answer": "tank"
+        },
+        {
+          "name": "Mother's Milk",
+          "spell_id": 16468,
+          "what": "Poisons and stuns at range; stay at max range or behind her to avoid it.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Face her away from the group; keep threat high enough that DPS don't pull her off you while stunned.",
+      "healer": "Heal through Crystallize stuns on the tank and keep clear of Mother's Milk range.",
+      "dps": "Stay behind her and at range to minimize stun uptime. Immature Venom Sacs from the surrounding spiders cure Mother's Milk if someone needs it removed.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Venomspitter",
+          "item_id": 13183,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Healer/caster."
+        },
+        {
+          "name": "Smolderweb's Eye",
+          "item_id": 13213,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Gilded Gauntlets",
+          "item_id": 13244,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": "Hunter/shaman."
+        },
+        {
+          "name": "Wildheart Boots",
+          "item_id": 16715,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": "Druid/rogue."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "pull",
+      "name": "Crystal Fang",
+      "npc_id": 10376,
+      "floor": 0,
+      "x": 632,
+      "y": 497,
+      "where": "Just past Mother Smolderweb's web.",
+      "summary": "A rare spider, straightforward tank-and-spank. A handful of non-elite adds spawn when it dies.",
+      "abilities": [],
+      "tank": "Tank and spank.",
+      "healer": "Be ready to heal the group through the small adds that spawn on its death.",
+      "dps": "Focus the rare down, then clean up the non-elite adds that spawn when it dies.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Fallbrush Handgrips",
+          "item_id": 13184,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Druid/rogue."
+        },
+        {
+          "name": "Sunderseer Mantle",
+          "item_id": 13185,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": "Caster."
+        },
+        {
+          "name": "Fang of the Crystal Spider",
+          "item_id": 13218,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": "Rogue."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 10,
+      "kind": "event",
+      "name": "Urok Doomhowl",
+      "npc_id": 10584,
+      "floor": 3,
+      "x": 447,
+      "y": 360,
+      "where": "At the Tribute Pile in the ogre room on the far side of the Skitterweb Tunnels.",
+      "summary": "An optional summoned boss: place Highlord Omokk's Head and a Roughshod Pike on the Tribute Pile to trigger waves of elite ogres, then Urok himself. Only worth doing for the Urok Doomhowl quest or the extra loot chance; skip it entirely by just walking past the pile.",
+      "abilities": [
+        {
+          "name": "Intimidating Roar",
+          "spell_id": 16508,
+          "what": "Fears the group; can be dispelled.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Pick up as many ogre adds as you can during the waves; Urok himself hits hard once he appears.",
+      "healer": "Keep the tank up through the waves and watch for an ogre running down whoever's CC breaks.",
+      "dps": "CC ogres as they flood in; the Roughshod Pike on the pile kills one every 30 seconds. Switch to Urok once he appears and the last adds are down.",
+      "kicks_cc": "CC the ogre waves; dispel Intimidating Roar.",
+      "loot": [
+        {
+          "name": "Rosewine Circle",
+          "item_id": 13178,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Slaghide Gauntlets",
+          "item_id": 13258,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Druid/rogue."
+        },
+        {
+          "name": "Ribsteel Footguards",
+          "item_id": 13259,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": "Warrior/paladin."
+        },
+        {
+          "name": "Marksman's Girdle",
+          "item_id": 22232,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": "Hunter."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 11,
+      "kind": "boss",
+      "name": "Quartermaster Zigris",
+      "npc_id": 9736,
+      "floor": 4,
+      "x": 535,
+      "y": 560,
+      "where": "In the Storehouse, up a side fork off the junction past the ogre camp.",
+      "summary": "A short, easy tank-and-spank fight in the Storehouse, up a side fork that isn't on the direct path to Halycon's Lair. Fast groups skip the detour entirely; it's worth the short side trip if the group wants the extra loot or a low-risk practice pull.",
+      "abilities": [
+        {
+          "name": "Stun Bomb",
+          "spell_id": 16497,
+          "what": "AoE stun centered on a random player; spread out.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Tank and spank, spread out from the group for Stun Bomb.",
+      "healer": "Tank and spank, spread out from the group for Stun Bomb.",
+      "dps": "Tank and spank, spread out from the group for Stun Bomb.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Cloudrunner Girdle",
+          "item_id": 13252,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": "Druid/rogue."
+        },
+        {
+          "name": "Hands of Power",
+          "item_id": 13253,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": "Caster."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 12,
+      "kind": "boss",
+      "name": "Halycon",
+      "npc_id": 10220,
+      "floor": 4,
+      "x": 377,
+      "y": 555,
+      "where": "In Halycon's Lair, back at the main junction past the ogre camp.",
+      "summary": "A giant worg boss accompanied by several Bloodaxe Worg Pups. Gizrul the Slavener comes in to fight almost immediately after she dies, so be ready.",
+      "abilities": [],
+      "tank": "Let DPS clear the low-health pups first, then pick up Halycon and hold threat.",
+      "healer": "Use shields/HoTs on DPS taking pup damage early, then switch to healing the tank once the pups are down.",
+      "dps": "Kill the Worg Pups first, then switch to Halycon.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Pads of the Dread Wolf",
+          "item_id": 13210,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": "Druid/rogue."
+        },
+        {
+          "name": "Slashclaw Bracers",
+          "item_id": 13211,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": "Hunter/shaman."
+        },
+        {
+          "name": "Halycon's Spiked Collar",
+          "item_id": 13212,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Ironweave Bracers",
+          "item_id": 22313,
+          "quality": "rare",
+          "slot": "Cloth wrist",
+          "note": "Caster."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 13,
+      "kind": "boss",
+      "name": "Gizrul the Slavener",
+      "npc_id": 10268,
+      "floor": 4,
+      "x": 390,
+      "y": 540,
+      "where": "Right where Halycon fell - he runs in moments after her death.",
+      "summary": "A second worg boss that arrives almost immediately after Halycon dies. Eat and drink fast before he comes in.",
+      "abilities": [
+        {
+          "name": "Enrage",
+          "spell_id": 8269,
+          "what": "Damage buff; use tank cooldowns when it's up.",
+          "answer": "tank"
+        },
+        {
+          "name": "Infected Bite",
+          "spell_id": 16128,
+          "what": "DoT effect on the tank.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Use defensive cooldowns through his Enrage and expect extra healing from the Infected Bite DoT.",
+      "healer": "The tank takes steady extra damage from Infected Bite on top of normal melee; keep them topped.",
+      "dps": "Tank-and-spank once he's picked up.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Rhombeard Protector",
+          "item_id": 13205,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        },
+        {
+          "name": "Wolfshear Leggings",
+          "item_id": 13206,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Caster."
+        },
+        {
+          "name": "Bleak Howler Armguards",
+          "item_id": 13208,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": "Druid/rogue."
+        },
+        {
+          "name": "Wildheart Spaulders",
+          "item_id": 16718,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": "Druid/rogue."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 14,
+      "kind": "pull",
+      "name": "Ghok Bashguud",
+      "npc_id": 9718,
+      "floor": 5,
+      "x": 480,
+      "y": 400,
+      "where": "In the room before the bridge to Overlord Wyrmthalak's chamber, up the stairs from Halycon's Lair.",
+      "summary": "A rare orc spawn accompanied by two elite adds, easy to walk past if you don't want the pull.",
+      "abilities": [],
+      "tank": "Pick up the boss and hold him while the adds are handled.",
+      "healer": "Tank-and-spank once CC is applied to the adds.",
+      "dps": "CC the two adds and burn Ghok down.",
+      "kicks_cc": "CC the two adds.",
+      "loot": [
+        {
+          "name": "Hurd Smasher",
+          "item_id": 13198,
+          "quality": "rare",
+          "slot": "One-hand fist weapon",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Armswake Cloak",
+          "item_id": 13203,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Bashguuder",
+          "item_id": 13204,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Healer/caster."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 15,
+      "kind": "boss",
+      "name": "Overlord Wyrmthalak",
+      "npc_id": 9568,
+      "floor": 5,
+      "x": 572,
+      "y": 402,
+      "where": "In the Chamber of Battle, across the bridge at the back of the instance.",
+      "summary": "The final boss of Lower Blackrock Spire, guarding the way into Upper Blackrock Spire. He summons adds at 50% health.",
+      "abilities": [
+        {
+          "name": "Cleave",
+          "spell_id": 15284,
+          "what": "Frontal melee cleave.",
+          "answer": "dps"
+        },
+        {
+          "name": "Sweeping Slam",
+          "spell_id": 12887,
+          "what": "Ranged knockdown/damage; stay at max range to avoid it.",
+          "answer": "dps"
+        },
+        {
+          "name": "Add summon (50%)",
+          "spell_id": null,
+          "what": "Summons adds at half health that can be crowd controlled.",
+          "answer": "cc"
+        }
+      ],
+      "tank": "Tank him against the wall behind his spawn point so neither ability scatters the group.",
+      "healer": "Straightforward healing; watch threat for a few seconds while adds spawn at 50% so the tank can pick them up.",
+      "dps": "Stay behind him for Cleave and at range for Sweeping Slam. CC the adds at 50% and finish the boss before mopping them up.",
+      "kicks_cc": "CC the adds that spawn at 50% health.",
+      "loot": [
+        {
+          "name": "Mark of the Dragon Lord",
+          "item_id": 13143,
+          "quality": "epic",
+          "slot": "Finger",
+          "note": "Any DPS."
+        },
+        {
+          "name": "Trindlehaven Staff",
+          "item_id": 13161,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster."
+        },
+        {
+          "name": "Reiver Claws",
+          "item_id": 13162,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": "Warrior/paladin."
+        },
+        {
+          "name": "Relentless Scythe",
+          "item_id": 13163,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Heart of the Scale",
+          "item_id": 13164,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Beaststalker's Mantle",
+          "item_id": 16679,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": "Hunter."
+        },
+        {
+          "name": "Heart of Wyrmthalak",
+          "item_id": 22321,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Caster DPS."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [520, 150],
+        [505, 200],
+        [490, 230],
+        [460, 280],
+        [430, 320]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [490, 345],
+        [460, 348],
+        [411, 357],
+        [400, 375],
+        [385, 387],
+        [360, 375],
+        [350, 370]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [430, 320],
+        [470, 300],
+        [500, 320],
+        [540, 330],
+        [540, 346],
+        [535, 415],
+        [548, 440],
+        [550, 457]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [560, 300],
+        [540, 330],
+        [520, 360],
+        [510, 370],
+        [505, 375]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [550, 457],
+        [560, 440],
+        [570, 440],
+        [590, 440],
+        [610, 460],
+        [620, 490],
+        [632, 497]
+      ]
+    },
+    {
+      "floor": 3,
+      "points": [
+        [600, 460],
+        [500, 460],
+        [471, 378],
+        [447, 360]
+      ]
+    },
+    {
+      "floor": 4,
+      "points": [
+        [447, 360],
+        [430, 373],
+        [430, 437],
+        [420, 485],
+        [403, 518],
+        [390, 530],
+        [382, 543],
+        [377, 555]
+      ]
+    },
+    {
+      "floor": 4,
+      "points": [
+        [377, 555],
+        [385, 548],
+        [390, 540]
+      ]
+    },
+    {
+      "floor": 5,
+      "points": [
+        [390, 540],
+        [408, 460],
+        [408, 420],
+        [440, 408],
+        [480, 400],
+        [530, 400],
+        [572, 402]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the level range",
+    "how": "Pull Highlord Omokk and his two ogre adds back out of Mok'Doom into the corridor junction instead of fighting inside the room, so a wandering Hordemar City patrol can't walk in and add to the fight. Do the same at Halycon's Lair: pull Halycon and the Worg Pups back to the corridor above the Storehouse/Halycon junction instead of engaging in the open lair, so the pups can't surround the group and a bad pull can still be disengaged. On Overlord Wyrmthalak, have a second player ready to grab the 50% add wave the instant it spawns rather than relying on the main tank's taunt, so an add never gets loose on the healer.",
+    "route_paths": [
+      {
+        "floor": 1,
+        "points": [
+          [385, 387],
+          [400, 375],
+          [411, 357],
+          [430, 355]
+        ]
+      },
+      {
+        "floor": 4,
+        "points": [
+          [377, 555],
+          [382, 543],
+          [390, 530],
+          [403, 518],
+          [420, 485],
+          [430, 437],
+          [430, 373]
+        ]
+      }
+    ]
+  },
+  "tips": {
+    "tank": [
+      "Position Omokk and Voone against a wall - Knock Away and Cleave both punish fighting in the open.",
+      "Hold threat through Mother Smolderweb's Crystallize stuns; DPS keeps hitting while you're locked down.",
+      "Tank Wyrmthalak against the wall behind his spawn point so Cleave and Sweeping Slam don't catch the group.",
+      "Use cooldowns on Gizrul the Slavener's Enrage and the steady Infected Bite damage."
+    ],
+    "healer": [
+      "Decurse Curse of Blood and dispel Hex on Shadow Hunter Vosh'gajin.",
+      "Stay out of Mother's Milk range on Mother Smolderweb, and don't dispel the poison if anyone in the group needs it for the Mother's Milk quest.",
+      "Watch your healing threat for a few seconds when Wyrmthalak's adds spawn at 50%, so the tank can pick them up.",
+      "Conserve mana through the Urok Doomhowl ogre waves if you choose to do the event - it's a long fight."
+    ],
+    "dps": [
+      "Crowd control both adds on Omokk and both Shadow Priests on Vosh'gajin when you can; kill the uncontrolled add first otherwise.",
+      "Stay behind Mother Smolderweb and at range to minimize stun uptime from her two abilities.",
+      "Kill the Worg Pups before Halycon, and be ready to fight Gizrul the Slavener again within seconds of her death.",
+      "On Wyrmthalak, stay out of Cleave and Sweeping Slam, then CC the 50% adds and finish the boss first."
+    ],
+    "kicks_cc": [
+      "CC the ogre adds on Omokk (or focus the uncontrolled one down first).",
+      "CC both Smolderthorn Shadow Priests on Vosh'gajin if possible.",
+      "Dispel Polymorph if the Spirestone Lord Magus rare is up instead of the Butcher or Battle Lord.",
+      "CC Wyrmthalak's adds at 50% health; dispel Intimidating Roar if you're doing the Urok Doomhowl event."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/lower-blackrock-spire-55-60.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/lower-blackrock-spire-55-60.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-lower-blackrock-spire-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-lower-blackrock-spire-quests.guide",
+    "https://www.warcrafttavern.com/wow-classic/guides/lower-blackrock-spire/",
+    "https://wowforever.be/guides/dungeons/lower-blackrock-spire/guide/",
+    "https://foreverlevels.com/dungeons/lower-blackrock-spire",
+    "https://warcraft.wiki.gg/wiki/Lower_Blackrock_Spire",
+    "https://warcraft.wiki.gg/wiki/Tazz%27Alor",
+    "https://warcraft.wiki.gg/wiki/Shadow_Hunter_Vosh%27gajin",
+    "https://warcraft.wiki.gg/wiki/Ghok_Bashguud",
+    "https://warcraft.wiki.gg/wiki/Highlord_Omokk",
+    "https://warcraft.wiki.gg/wiki/Lower_Blackrock_Spire_walkthrough",
+    "https://www.wowhead.com/classic/guide/lower-blackrock-spire-lbrs-dungeon-strategy-wow-classic",
+    "python3 /tmp/dg-tools/loot.py 1583 (Forever item DB, authoritative for item ids/slots/quality)",
+    "/Users/coffee/git/public/sidequest-guild/website/website/assets/dungeons/blackrock-spire/floor-1.jpg..floor-6.jpg (parchment maps)"
+  ],
+  "unverified": [
+    "Stop positions were cross-checked against the skull markers drawn on the game's own parchment maps (all within about a half-icon-width of our plotted spot: Omokk, Vosh'gajin, Voone, Mother Smolderweb, Urok's Tribute Pile, Halycon, Zigris and Wyrmthalak all match) and against the room-by-room path in the Warcraft Wiki walkthrough (fork after the entrance platforms to Omokk vs. the troll area, the backtrack-and-drop shortcut from Voone's room to the spider tunnels, the optional Zigris side-fork). Every fast and safer route leg was additionally pixel-sampled against the raw map outlines (wallcheck.py) and redrawn where it crossed a drawn wall - through the Hordemar City building's actual north door and the stairway down to Vosh'gajin's alcove, around the walled room south of Skitterweb Tunnels to the tribute pile's own east doorway, down the correct branch of the split corridor to Halycon's Lair, and up through the connector to Ghok Bashguud/Wyrmthalak - so the lines now follow drawn floor and doorway gaps rather than our first freehand reading of the parchment outline.",
+    "Some community maps label Vosh'gajin and Smolderweb together as Hordemar City/Skitterweb Tunnels, and group Urok Doomhowl's room with a separate 'Hordemar City' map even though our map shows it under Skitterweb Tunnels. The boss-to-room assignment follows the community's Forever-specific grouping; only the exact spot within each room is our own read of the skull icon.",
+    "Whether the Mor Grayhoof Tier 0.5 class-quest summon still exists in Forever is unconfirmed by community sources as of this writing; included here as optional/Classic-sourced since his loot does appear in Forever's item database.",
+    "Burning Felguard's random-replacement spawn mechanic (filling in for a summoned Imp) is Classic-sourced and not individually reconfirmed for Forever, though his loot does appear in the Forever item database for this zone.",
+    "Whether the fast route's Storehouse/Zigris skip and the Urok Doomhowl event are actually commonly skipped by live Forever groups (as opposed to Classic-era convention) is inferred from the dungeon's unchanged room layout and loot value, not confirmed against current Forever player behavior.",
+    "Item quality tags come directly from Forever's item database and are not additionally cross-checked against a live in-game tooltip."
+  ]
+}

@@ -1,0 +1,413 @@
+{
+  "slug": "scarlet-monastery-cathedral",
+  "dungeon": "scarlet-monastery",
+  "dungeon_name": "Scarlet Monastery",
+  "wing": "Cathedral",
+  "name": "Scarlet Monastery Cathedral",
+  "subzone": "Tirisfal Glades",
+  "levels": "38-46",
+  "players": 5,
+  "duration": "about 40 minutes",
+  "summary": "The Cathedral is the last and toughest of the Scarlet Monastery's four wings: a courtyard full of Scarlet Crusade guards leading into a church where Scarlet Commander Mograine and High Inquisitor Whitemane fight you together at the altar. Groups run it for Mograine's two-hand mace and plate pieces, Whitemane's healing mace and caster gear, and the optional hidden boss High Inquisitor Fairbanks behind a side-room torch. It also carries the cross-wing quest that needs bosses from the Library and Armory killed too.",
+  "entrance": "Scarlet Monastery sits in the northeast corner of Tirisfal Glades; Horde can walk straight there from Undercity, Alliance usually comes through Silverpine Forest from Hillsbrad Foothills or the Alterac Mountains. Inside the entry building, the four wing portals are behind doors; the Cathedral door is on the left and is locked. Open it with The Scarlet Key (looted from a chest behind Arcanist Doan in the Library wing), a rogue picking the lock, a Truesilver Key, or an engineer blasting it open.",
+  "keys_and_quests": [
+    {
+      "name": "The Scarlet Key",
+      "note": "Opens the Cathedral (and North) door for the whole group. Drops from a chest behind Arcanist Doan in the Library wing. A high-lockpicking rogue, a Truesilver Key, or an engineer's blast can substitute.",
+      "wowhead_id": 7146,
+      "kind": "item"
+    },
+    {
+      "name": "In the Name of the Light",
+      "note": "Alliance quest from Raleigh the Devout in Hillsbrad Foothills: kill Houndmaster Loksey (Library), Herod (Armory), and High Inquisitor Whitemane (Cathedral) across the three wings.",
+      "wowhead_id": 1053,
+      "kind": "quest"
+    },
+    {
+      "name": "Into The Scarlet Monastery",
+      "note": "Horde quest from Varimathras in Undercity: the same three-wing boss kill (Loksey, Herod, Whitemane), shareable with the group.",
+      "wowhead_id": 1048,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-4.jpg",
+      "title": "The Cathedral",
+      "note": "One floor: the twin Chapel Gardens courtyards lead into the Crusader's Chapel building. Its central hall is where Mograine and Whitemane fight at the altar beyond, with Fairbanks's hidden room off to the right."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Chapel Gardens, lower court guards",
+      "npc_id": null,
+      "floor": 0,
+      "x": 460,
+      "y": 500,
+      "where": "The first, lower Chapel Gardens courtyard just past the entrance tunnel; a stone fountain fills its center, with grass and an outer walkway on either side and steps at the far end up into the second courtyard.",
+      "summary": "Scarlet Crusade guards and casters hold both sides of this court. Clear only the half you entered on (west side here) up the grass past the fountain to the steps; leave the far side's pack alone rather than cutting through the fountain itself. The outer walkway next to the walls carries its own patrol that joins any fight it can see, so pull back around a wall corner instead of fighting out in the open.",
+      "abilities": [
+        {
+          "name": "Scarlet Centurion melee",
+          "spell_id": null,
+          "what": "Hits hard in melee and casts Battle Shout to raise its own attack power.",
+          "answer": "tank"
+        },
+        {
+          "name": "Scarlet Abbot heals",
+          "spell_id": null,
+          "what": "Heals and Renews its pack, and enrages instead of fleeing once it's low rather than running for help.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pull each guard pack back around a wall corner on your chosen side so the outer-walkway patrol can't see the fight and join in; leave the far half of the court alone.",
+      "healer": "Nothing unusual; keep the tank topped through two or three guards at once.",
+      "dps": "Kill the Abbot first in any mixed pack so it stops healing the others.",
+      "kicks_cc": "Interrupt the Abbot's Heal.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "pull",
+      "name": "Chapel Gardens, upper court guards",
+      "npc_id": null,
+      "floor": 0,
+      "x": 460,
+      "y": 365,
+      "where": "Up the steps from the lower court into the second, larger Chapel Gardens courtyard, which also has its own fountain at the center and its own outer walkway patrol before the chapel's double doors.",
+      "summary": "Stay on the same side you cleared below and keep going past this court's fountain rather than crossing it; clear only what stands between you and the door on that side. The walkway packs here are casters (Wizards and Sorcerers) that see and join fights from range, so break line of sight before pulling.",
+      "abilities": [
+        {
+          "name": "Scarlet Wizard casting",
+          "spell_id": null,
+          "what": "Casts Arcane Explosion on anyone standing close and Fire Shield on an ally, which burns melee who stay near it.",
+          "answer": "dps"
+        },
+        {
+          "name": "Scarlet Sorcerer casting",
+          "spell_id": null,
+          "what": "Drops a Blizzard on the ground, casts Frostbolt, and Slows a target's movement and attack speed by half for 8 seconds.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pull from around a corner so the walkway's Wizards and Sorcerers walk to you instead of spotting the fight and adding from range.",
+      "healer": "Watch for anyone standing in a Blizzard patch; move them out rather than healing through it.",
+      "dps": "Kill the Wizard first in a mixed pack and spread out so its Arcane Explosion and Fire Shield don't chain damage through the group.",
+      "kicks_cc": "Interrupt Frostbolt casts when you can; step out of Blizzard rather than trying to outheal it.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "pull",
+      "name": "Nave guards",
+      "npc_id": null,
+      "floor": 0,
+      "x": 497,
+      "y": 260,
+      "where": "The long pew-lined hall leading from the garden's double doors up into the Crusader's Chapel's main room.",
+      "summary": "More Scarlet guards and Champions line this corridor in small clusters. Tag the first pack just inside the doors and fall back into the courtyard to fight it, so the door frame blocks the rest of the nave from seeing the pull, then clear cluster by cluster up the pews; nothing here is worth skipping since it opens straight into Mograine's room.",
+      "abilities": [
+        {
+          "name": "Scarlet Champion melee",
+          "spell_id": null,
+          "what": "Hits with Holy Strike, a hard-hitting weapon swing; dangerous mainly when an Abbot is healing the pack behind it.",
+          "answer": "tank"
+        },
+        {
+          "name": "Scarlet Abbot heals",
+          "spell_id": null,
+          "what": "Heals and Renews its pack, and enrages instead of fleeing once it's low rather than running for help.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pull cluster by cluster rather than running the whole hall at once; use the doorway to break line of sight on the first pack.",
+      "healer": "Standard group healing.",
+      "dps": "Kill the Abbot first so it stops healing the pack it's standing in.",
+      "kicks_cc": "Interrupt the Abbot's Heal.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "High Inquisitor Fairbanks",
+      "npc_id": 4542,
+      "floor": 0,
+      "x": 562,
+      "y": 167,
+      "where": "A hidden alcove off the right side of the main hall, opened by interacting with a torch/lever on the wall.",
+      "summary": "An entirely optional undead priest. He is not guarded by any adds, but the room is only reachable after the main hall's guards are cleared. A lot easier than the two-boss fight ahead; speed-focused groups skip opening his wall and go straight to Mograine.",
+      "abilities": [
+        {
+          "name": "Heal",
+          "spell_id": null,
+          "what": "Casts a self-heal when he gets low.",
+          "answer": "kick"
+        },
+        {
+          "name": "Dispel Magic",
+          "spell_id": null,
+          "what": "Strips a beneficial buff off the tank; just reapply it.",
+          "answer": "tank"
+        },
+        {
+          "name": "Curse of Blood",
+          "spell_id": null,
+          "what": "Increases physical damage taken by the target.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Fear / Sleep",
+          "spell_id": null,
+          "what": "Random crowd control on party members.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Tank-and-spank; keep him faced away from the group.",
+      "healer": "Standard single-target healing; watch for Fear or Sleep scattering the group.",
+      "dps": "Interrupt his Heal when he tries to top himself off, otherwise just burn him down.",
+      "kicks_cc": "Kick Heal. Dispel Curse of Blood if a mage or druid is along.",
+      "loot": [
+        {
+          "name": "Inquisitor's Shawl",
+          "item_id": 19507,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": "Caster DPS or healers."
+        },
+        {
+          "name": "Branded Leather Bracers",
+          "item_id": 19508,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": "Leather DPS or feral/rogue."
+        },
+        {
+          "name": "Dusty Mail Boots",
+          "item_id": 19509,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Hunters or shaman."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Scarlet Commander Mograine",
+      "npc_id": 3976,
+      "floor": 0,
+      "x": 495,
+      "y": 185,
+      "where": "The main hall of the Crusader's Chapel, standing in front of the altar at the back.",
+      "summary": "The first half of the Cathedral's double-boss finale. Clear every guard in this room before pulling him, or he pulls them all onto you. He hits like a paladin, including a stun and a self-immunity, and when he finally dies High Inquisitor Whitemane joins the fight to raise him back up.",
+      "abilities": [
+        {
+          "name": "Hammer of Justice",
+          "spell_id": null,
+          "what": "Stuns his target for 3 seconds.",
+          "answer": "tank"
+        },
+        {
+          "name": "Divine Shield",
+          "spell_id": null,
+          "what": "Makes him immune to all damage for a few seconds.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Make sure the room is fully clear before you pull; stray adds here chain onto the fight.",
+      "healer": "Keep the tank up through stun windows when someone else may take a hit.",
+      "dps": "Stop attacking while Divine Shield is up, there's no point wasting damage on it.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Mograine's Might",
+          "item_id": 7723,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Strength/intellect hybrid weapon, paladins and warriors."
+        },
+        {
+          "name": "Gauntlets of Divinity",
+          "item_id": 7724,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": "Shaman or hunter."
+        },
+        {
+          "name": "Aegis of the Scarlet Commander",
+          "item_id": 7726,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Strength shield, warrior or paladin tanks."
+        },
+        {
+          "name": "Scarlet Leggings",
+          "item_id": 10330,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": "Shaman or hunter; also drops from Herod in the Armory."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "High Inquisitor Whitemane",
+      "npc_id": 3977,
+      "floor": 0,
+      "x": 495,
+      "y": 110,
+      "where": "The round altar chamber directly behind Mograine, where she joins the fight once he falls.",
+      "summary": "Whitemane appears the instant Mograine dies and attacks with Holy Smite. Around 30% health she casts Deep Sleep on the whole party, then fully heals and resurrects Mograine, and both fight you together for the rest of the encounter. Focus Whitemane first in the second phase; she's squishier and gains no new abilities.",
+      "abilities": [
+        {
+          "name": "Holy Smite",
+          "spell_id": null,
+          "what": "Her main attack, heavy magic damage to the tank.",
+          "answer": "healer"
+        },
+        {
+          "name": "Deep Sleep",
+          "spell_id": null,
+          "what": "Puts the whole group to sleep around 30% health, then revives and fully heals Mograine.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Re-establish threat on both of them the instant Deep Sleep wears off and Mograine is back up.",
+      "healer": "Hold cooldowns for right after Deep Sleep ends, both bosses hit at once from full health.",
+      "dps": "Kill Whitemane first once both are up; she dies faster and stops the Deep Sleep/resurrect cycle for good.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Whitemane's Chapeau",
+          "item_id": 7720,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": "Caster DPS or healers."
+        },
+        {
+          "name": "Triune Amulet",
+          "item_id": 7722,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Spellpower casters."
+        },
+        {
+          "name": "Hand of Righteousness",
+          "item_id": 7721,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": "Healing mainhand for priests, druids, paladins, shaman."
+        },
+        {
+          "name": "Captain's Buckler",
+          "item_id": 7495,
+          "quality": "uncommon",
+          "slot": "Shield",
+          "note": "Early tanking shield."
+        },
+        {
+          "name": "Jouster's Chestplate",
+          "item_id": 8157,
+          "quality": "uncommon",
+          "slot": "Plate chest",
+          "note": "Warrior or paladin."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [627, 622],
+        [477, 600],
+        [477, 552],
+        [460, 540],
+        [460, 500],
+        [460, 470],
+        [480, 455],
+        [497, 440],
+        [497, 400],
+        [480, 385],
+        [460, 365],
+        [460, 350],
+        [490, 320],
+        [497, 290],
+        [497, 260],
+        [495, 220],
+        [495, 185]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [495, 185],
+        [495, 140],
+        [495, 110]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the level range",
+    "how": "Clear both halves of both Chapel Gardens courtyards completely instead of just the chosen side, so no outer-walkway patrol can wander in mid-fight. Open High Inquisitor Fairbanks's side room and kill him before pulling Mograine; he's an easy extra kill that pads the group's buffs and confidence before the harder double-boss fight. Most importantly, make sure every guard in the main hall is dead before anyone pulls Mograine; pulling him early drags the whole room onto the fight, which is the single most common wipe cause in this wing.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Clear the main hall completely before pulling Mograine; leftover guards chain onto the pull.",
+      "Watch for Hammer of Justice stuns and let the healer know when one lands on you.",
+      "The instant Deep Sleep ends and Mograine is back up, re-taunt both bosses immediately."
+    ],
+    "healer": [
+      "Dispel Curse of Blood off whoever it lands on if you're fighting Fairbanks.",
+      "Save cooldowns for the moment Deep Sleep wears off: both bosses come back at full health together.",
+      "Keep the tank topped through Holy Smite; it's Whitemane's main damage source."
+    ],
+    "dps": [
+      "Stop attacking Mograine the moment Divine Shield goes up, you're just wasting resources.",
+      "Once Whitemane rezzes Mograine, focus Whitemane down first; she dies faster and ends the sleep/rez cycle.",
+      "Skipping Fairbanks saves time if your group doesn't need his gear; he's entirely optional."
+    ],
+    "kicks_cc": [
+      "Interrupt Fairbanks's Heal cast whenever you have one available.",
+      "No hard CC is needed on the courtyard or nave guards; focus down any healer-type adds first.",
+      "Nothing is interruptible on Mograine or Whitemane; their key moments (stun, immunity, sleep) have to be played around, not kicked."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/scarlet-monastery-cathedral-36-42.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/scarlet-monastery-cathedral-36-42.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-scarlet-monastery-cathedral-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-scarlet-monastery-cathedral-quests.guide",
+    "https://www.warcrafttavern.com/forever/guides/scarlet-monastery-cathedral/",
+    "https://www.icy-veins.com/wow-forever/scarlet-monastery-cathedral-guide",
+    "https://wowcensus.io/forever/npc/high-inquisitor-fairbanks/",
+    "https://wowforever.wiki.fextralife.com/Scarlet_Monastery:_Cathedral",
+    "https://hearthproof.com/dungeons/scarlet-monastery-cathedral/",
+    "https://www.wowhead.com/forever/guide/scarlet-monastery-cathedral-dungeon-overview-location-rewards",
+    "https://wowcalc.net/en/forever/guides/gold-farming/scarlet-monastery-cathedral",
+    "https://warcraft.wiki.gg/wiki/High_Inquisitor_Fairbanks",
+    "https://warcraft.wiki.gg/wiki/High_Inquisitor_Whitemane_(Classic)",
+    "https://warcraft.wiki.gg/wiki/Scarlet_Monastery_Cathedral",
+    "https://almarsguides.com/wow/instances/classic/SMCathedral/",
+    "/tmp/dg-tools/loot.py 796 (Forever item database)",
+    "website/website/assets/dungeons/scarlet-monastery/floor-4.jpg (map)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Exact spell ids for every ability (Hammer of Justice, Divine Shield, Holy Smite, Deep Sleep, Fairbanks's kit) were not found on a Forever-specific database; mechanics are confirmed by name from Forever guide text (Warcraft Tavern, Icy Veins) but left as null ids.",
+    "Courtyard and nave trash composition is now sourced to Hearthproof's pull-by-pull route and trash table (Scarlet Champion, Wizard, Sorcerer, Centurion, Abbot) and Wowhead Forever's and wowcalc.net's trash notes; no Forever-specific database gives spell ids for these, so ids stay null.",
+    "Hearthproof confirms the Forever Chapel Gardens as two separate courts, each with its own fountain, and its own route instructs clearing one half of each court and staying off the fountain/middle; our fast route follows that but our specific choice of the west side over the east in each court is our call, since sources say \"whichever side you enter on\" rather than naming one.",
+    "Warcraft Tavern's Cathedral quest list also names an Horde quest 'Hearts of Zeal', but the only Hearts of Zeal quest found in the local Forever guide files (id 1113) is tied to the Graveyard wing, not the Cathedral; left out of keys_and_quests here to avoid misattributing it.",
+    "Loot quality/slot tags come from Forever's item database rather than a reconfirmed Forever-specific web page per item, though item ids match community Forever loot tables for this wing."
+  ]
+}

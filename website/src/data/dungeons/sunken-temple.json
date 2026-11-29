@@ -1,0 +1,678 @@
+{
+  "slug": "sunken-temple",
+  "dungeon": "sunken-temple",
+  "dungeon_name": "Sunken Temple",
+  "wing": "",
+  "name": "Sunken Temple",
+  "subzone": "Swamp of Sorrows",
+  "levels": "50-60",
+  "players": 5,
+  "duration": "about 45 minutes",
+  "summary": "The Temple of Atal'Hakkar is a trash-heavy troll and dragon dungeon sunk beneath the Pool of Tears, built by the Atal'ai to revive the blood god Hakkar before Ysera's dragons crushed it. Groups run it for Jammal'an's and the Shade of Eranikus's caster sets, a handful of green-dragon off-hand items, and the optional Avatar of Hakkar fight if someone's carrying the summoning egg. It has a reputation for being long because of the statue puzzle and six troll guardians; a geared group can skip most of that and cut straight to the good bosses.",
+  "entrance": "The entrance sits atop a ruin in the middle of the Pool of Tears in eastern Swamp of Sorrows, around 70, 53 on the zone map. Horde have the short run from Stonard; Alliance should fly to Nethergarde Keep in the Blasted Lands and head north, or cross Deadwind Pass from Darkshire. Swim to the ruin and climb the stairs on its south side, then follow the flooded passages down and around (Broken Hall, Hall of Masks, Den of the Caller, Hall of Ritual, Hall of Bones) to the dungeon portal on the middle tier.",
+  "keys_and_quests": [
+    {
+      "name": "Egg of Hakkar",
+      "note": "Quest item used to summon the Avatar of Hakkar inside the Sanctum of the Fallen God (5-minute cooldown). Comes from the Tanaris quest chain The God Hakkar; most groups skip this boss unless someone already has it.",
+      "wowhead_id": 10465,
+      "kind": "item"
+    },
+    {
+      "name": "Yeh'kinya's Scroll",
+      "note": "Reusable alternative to the Egg of Hakkar once you've completed the quest chain; talk to Yeh'kinya in Tanaris again to get it. Doesn't get consumed on use.",
+      "wowhead_id": 10818,
+      "kind": "item"
+    },
+    {
+      "name": "The God Hakkar",
+      "note": "Final quest in the Tanaris chain (after Screecher Spirits, The Prophecy of Mosh'aru, and The Ancient Egg) that unlocks repeated Avatar of Hakkar summons.",
+      "wowhead_id": 3528,
+      "kind": "quest"
+    },
+    {
+      "name": "Jammal'an the Prophet",
+      "note": "Kill-quest for Jammal'an, picked up from an Atal'ai Exile in the Hinterlands; a natural pickup on the way to this run.",
+      "wowhead_id": 1446,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "The Temple of Atal'Hakkar",
+      "note": "The whole dungeon on one level: the entrance ramp drops into the central Pit of Sacrifice, which radiates out to the Sanctum of the Fallen God (west), the Lair of the Chosen (east), and a south corridor leading to the Chamber of the Dreamer."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Spawn of Hakkar",
+      "npc_id": 5708,
+      "floor": 0,
+      "x": 560,
+      "y": 255,
+      "where": "A roaming wind serpent that patrols the ring around the Pit of Sacrifice, near the entrance.",
+      "summary": "A rare beast prized by hunters as a tame. It isn't guaranteed to be up; kill it in passing if your group crosses its patrol.",
+      "abilities": [
+        {
+          "name": "Acid of Hakkar",
+          "spell_id": 12280,
+          "what": "A damage-over-time poison effect.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Tank-and-spank, nothing unusual.",
+      "healer": "Dispel the acid DoT if it stacks up on anyone.",
+      "dps": "Burn it down quickly if you catch it on its patrol.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Slitherscale Boots",
+          "item_id": 10801,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": "Leather or caster DPS."
+        },
+        {
+          "name": "Wingveil Cloak",
+          "item_id": 10802,
+          "quality": "uncommon",
+          "slot": "Back",
+          "note": "General DPS back slot."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Atal'alarion",
+      "npc_id": 8580,
+      "floor": 0,
+      "x": 500,
+      "y": 303,
+      "where": "In the sunken pit at the center of the Pit of Sacrifice, just past the entrance ramp.",
+      "summary": "Summoned by clicking the six serpent statues ringing the pit in order: South, North, Southwest, Southeast, Northwest, Northeast. Get the order wrong and the puzzle resets. He isn't required for anything further in the dungeon, so a fast group skips him and the statue clicking entirely and just passes through the pit.",
+      "abilities": [
+        {
+          "name": "Sweeping Slam",
+          "spell_id": 12887,
+          "what": "A frontal cone melee hit.",
+          "answer": "tank"
+        },
+        {
+          "name": "Knock-up",
+          "spell_id": null,
+          "what": "Tosses a random player airborne; they take fall damage on landing.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Face him into a wall to keep Sweeping Slam off the group; if the healer gets tossed, kite him until they land and can heal again.",
+      "healer": "Watch for whoever gets knocked airborne and be ready to heal the fall damage immediately.",
+      "dps": "Melee open once the tank has threat; ranged stay back so a threat wipe doesn't catch them in his melee range.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Atal'alarion's Tusk Ring",
+          "item_id": 10798,
+          "quality": "rare",
+          "slot": "Plate waist",
+          "note": "Tanks or plate DPS."
+        },
+        {
+          "name": "Headspike",
+          "item_id": 10799,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Darkwater Bracers",
+          "item_id": 10800,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": "Druid or rogue DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "event",
+      "name": "Six Atal'ai Defenders",
+      "npc_id": null,
+      "floor": 0,
+      "x": 640,
+      "y": 220,
+      "where": "On balconies ringing the upper level above the Pit of Sacrifice, on the way toward the Lair of the Chosen.",
+      "summary": "Loro, Gasher, Mijan, Zolo, Zul'lor, and Hukku each hold their own platform. All six must die before the force field blocking the Lair of the Chosen drops — this part can't be skipped. None of them are individually tough; it's just six back-to-back tank-and-spanks.",
+      "abilities": [
+        {
+          "name": "Hukku's Shadow Bolt and demon pets",
+          "spell_id": null,
+          "what": "Hukku casts Shadow Bolt and summons an Imp, Voidwalker, or Succubus.",
+          "answer": "kick"
+        },
+        {
+          "name": "Zolo's Chain Lightning and totems",
+          "spell_id": null,
+          "what": "Chain Lightning damage plus skeleton-summoning totems.",
+          "answer": "dps"
+        },
+        {
+          "name": "Mijan's Healing Ward",
+          "spell_id": null,
+          "what": "A totem that heals Mijan over time.",
+          "answer": "dps"
+        },
+        {
+          "name": "Zul'lor's Frailty",
+          "spell_id": null,
+          "what": "A curse that weakens the group's stats.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Straight tank-and-spank on each one; none hit hard.",
+      "healer": "Keep everyone topped off between pulls; nothing unusual.",
+      "dps": "Kill Zolo's and Mijan's totems fast, and interrupt Hukku's Shadow Bolt when you can.",
+      "kicks_cc": "Interrupt Hukku's casts; dispel Zul'lor's Frailty curse.",
+      "loot": [
+        {
+          "name": "Atal'ai Spaulders",
+          "item_id": 10783,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": "Druid or rogue DPS."
+        },
+        {
+          "name": "Atal'ai Breastplate",
+          "item_id": 10784,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Hunters or shaman."
+        },
+        {
+          "name": "Atal'ai Leggings",
+          "item_id": 10785,
+          "quality": "uncommon",
+          "slot": "Leather legs",
+          "note": "Druid or rogue DPS."
+        },
+        {
+          "name": "Atal'ai Boots",
+          "item_id": 10786,
+          "quality": "uncommon",
+          "slot": "Mail feet",
+          "note": "Hunters or shaman."
+        },
+        {
+          "name": "Atal'ai Gloves",
+          "item_id": 10787,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Atal'ai Girdle",
+          "item_id": 10788,
+          "quality": "uncommon",
+          "slot": "Plate waist",
+          "note": "Protection warriors/paladins."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Jammal'an the Prophet",
+      "npc_id": 5710,
+      "floor": 0,
+      "x": 755,
+      "y": 300,
+      "where": "In the Lair of the Chosen, the east wing, alongside Ogom the Wretched.",
+      "summary": "The force field drops once the six defenders are dead, opening the Lair of the Chosen. Clear the Atal'ai trash inside before pulling; Jammal'an and Ogom fight together, and Ogom dies much faster so he's worth burning down first.",
+      "abilities": [
+        {
+          "name": "Flamestrike",
+          "spell_id": 12468,
+          "what": "A ground-targeted fire patch that keeps burning anyone standing in it.",
+          "answer": "dps"
+        },
+        {
+          "name": "Hex of Jammal'an",
+          "spell_id": 12480,
+          "what": "Transforms a party member into a hostile Berserker that attacks the group.",
+          "answer": "cc"
+        },
+        {
+          "name": "Shadow Word: Pain",
+          "spell_id": 10892,
+          "what": "A dispellable shadow DoT.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Curse of Weakness",
+          "spell_id": 11707,
+          "what": "Weakens physical damage; dispellable.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Split Ogom off onto an off-tank or strong melee DPS if you have one, and keep Jammal'an separated from the group.",
+      "healer": "Healing is heaviest early while both are alive; dispel Shadow Word: Pain and remove Curse of Weakness from the tank and physical DPS.",
+      "dps": "Focus Ogom first since he has less health. Spread out so Flamestrike and the Hex of Jammal'an berserker can't catch multiple people.",
+      "kicks_cc": "Stun or otherwise control whoever gets hit by Hex of Jammal'an until it wears off.",
+      "loot": [
+        {
+          "name": "Vestments of the Atal'ai Prophet",
+          "item_id": 10806,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Kilt of the Atal'ai Prophet",
+          "item_id": 10807,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Gloves of the Atal'ai Prophet",
+          "item_id": 10808,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Blade of the Wretched",
+          "item_id": 10803,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": "Melee DPS, from Ogom."
+        },
+        {
+          "name": "Fist of the Damned",
+          "item_id": 10804,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Melee DPS, from Ogom."
+        },
+        {
+          "name": "Eater of the Dead",
+          "item_id": 10805,
+          "quality": "rare",
+          "slot": "Main-hand axe",
+          "note": "Melee DPS, from Ogom."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Weaver & Dreamscythe",
+      "npc_id": 5721,
+      "floor": 0,
+      "x": 460,
+      "y": 340,
+      "where": "Patrolling the Pit of Sacrifice, spawning once Jammal'an is dead.",
+      "summary": "Two green drakes that patrol the same loop; only pull one at a time or they'll both come. A fast group can often slip past them instead of fighting, since the loot is minor, but anyone left alive can run to help the Shade of Eranikus later if you're not careful about pulling them away from his room first.",
+      "abilities": [
+        {
+          "name": "Frontal breath",
+          "spell_id": null,
+          "what": "A cone attack in front of the drake.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Knockback",
+          "spell_id": null,
+          "what": "Knocks the tank's target back.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull with a ranged opener so you only get one, and tank it against a wall facing away from the group.",
+      "healer": "Stay out of the frontal cone and heal the tank; nobody else should be taking damage.",
+      "dps": "Stand to the side, not in front, and keep hitting whichever one the tank has.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Drakeclaw Band",
+          "item_id": 10795,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "General DPS ring."
+        },
+        {
+          "name": "Drakestone",
+          "item_id": 10796,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": "Casters."
+        },
+        {
+          "name": "Firebreather",
+          "item_id": 10797,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Smoldering Claw",
+          "item_id": 12243,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Bloodfire Talons",
+          "item_id": 12464,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Druid or rogue DPS."
+        },
+        {
+          "name": "Dawnspire Cord",
+          "item_id": 12466,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": "Caster DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Hazzas & Morphaz",
+      "npc_id": 5722,
+      "floor": 0,
+      "x": 500,
+      "y": 580,
+      "where": "In the corridor south of the Pit of Sacrifice, on the way to the Chamber of the Dreamer. They spawn once Weaver and Dreamscythe are dead.",
+      "summary": "The second drake pair; same fight as Weaver and Dreamscythe, and they can't be split up — expect to fight both together. If you're planning to skip them, clear this corridor carefully so neither one is left patrolling into the Shade of Eranikus's room.",
+      "abilities": [
+        {
+          "name": "Frontal breath",
+          "spell_id": null,
+          "what": "A cone attack in front of the drake.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Knockback",
+          "spell_id": null,
+          "what": "Knocks the tank's target back.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull both into the corridor and tank them against a wall facing away from the group.",
+      "healer": "Stay out front of them and keep the tank topped off.",
+      "dps": "Stand to the side of both drakes and burn the one the tank is holding.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Shade of Eranikus",
+      "npc_id": 5709,
+      "floor": 0,
+      "x": 680,
+      "y": 580,
+      "where": "In the Chamber of the Dreamer, southeast of the Pit of Sacrifice.",
+      "summary": "A long, healing-intensive fight and the real test of the dungeon. Make sure every dragonkin elsewhere in the instance is dead first — any left alive will run in and join the fight, which can wipe a group.",
+      "abilities": [
+        {
+          "name": "Corrosive Acid Breath",
+          "spell_id": 16359,
+          "what": "A frontal cone breath attack.",
+          "answer": "tank"
+        },
+        {
+          "name": "Deep Slumber",
+          "spell_id": 12890,
+          "what": "Incapacitates the current highest-threat target for 15 seconds.",
+          "answer": "tank"
+        },
+        {
+          "name": "War Stomp",
+          "spell_id": 11876,
+          "what": "An AoE stun hitting everyone nearby.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Engage him facing away from the group so only you eat Corrosive Acid Breath. Have a second tank (or a pet) ready to pick him up the moment Deep Slumber lands on you.",
+      "healer": "This is a long fight; pace your mana. A Grounding Totem can eat Deep Slumber entirely if you have one.",
+      "dps": "Stay at max range and out of his front arc to dodge War Stomp and the acid breath.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Templar Boots",
+          "item_id": 10167,
+          "quality": "uncommon",
+          "slot": "Plate feet",
+          "note": "Healers."
+        },
+        {
+          "name": "Dire Nail",
+          "item_id": 10828,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": "Rogue or caster DPS."
+        },
+        {
+          "name": "Dragon's Eye",
+          "item_id": 10829,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "General DPS."
+        },
+        {
+          "name": "Horns of Eranikus",
+          "item_id": 10833,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": "Hunters or shaman."
+        },
+        {
+          "name": "Crest of Supremacy",
+          "item_id": 10835,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        },
+        {
+          "name": "Tooth of Eranikus",
+          "item_id": 10837,
+          "quality": "rare",
+          "slot": "Main-hand axe",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Dragon's Call",
+          "item_id": 10847,
+          "quality": "epic",
+          "slot": "One-hand sword",
+          "note": "Melee DPS, the best drop in the dungeon."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Avatar of Hakkar",
+      "npc_id": 8443,
+      "floor": 0,
+      "x": 240,
+      "y": 300,
+      "where": "In the Sanctum of the Fallen God, the west wing of the Pit of Sacrifice.",
+      "summary": "Optional, and most groups skip it: someone needs an Egg of Hakkar or Yeh'kinya's Scroll to summon him. Using the egg spawns waves of adds, including Hakkari Bloodkeepers; collect their Hakkari Blood and use it to put out all four braziers around the room, then the Avatar appears. A recent Forever hotfix fixed a bug where he could fail to spawn after the braziers went out.",
+      "abilities": [
+        {
+          "name": "Cause Insanity",
+          "spell_id": 12888,
+          "what": "Mind-controls a random player.",
+          "answer": "cc"
+        },
+        {
+          "name": "Shadow Word: Pain",
+          "spell_id": 10892,
+          "what": "A dispellable shadow DoT.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Curse of Tongues",
+          "spell_id": 13338,
+          "what": "Slows spellcasting; dispellable.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Hold him in the center of the room for the whole fight; threat doesn't reset the way it does on some of the earlier bosses.",
+      "healer": "Keep everyone topped off in case the mind-controlled player under Cause Insanity gets attacked. Dispel Shadow Word: Pain on sight.",
+      "dps": "Spread out, and stun or CC whoever is mind-controlled by Cause Insanity until it wears off. Decurse Curse of Tongues from yourself and other casters.",
+      "kicks_cc": "Stun or control the player hit by Cause Insanity; dispel Shadow Word: Pain and Curse of Tongues.",
+      "loot": [
+        {
+          "name": "Might of Hakkar",
+          "item_id": 10838,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Windscale Sarong",
+          "item_id": 10842,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": "Druid or rogue DPS."
+        },
+        {
+          "name": "Featherskin Cape",
+          "item_id": 10843,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "General DPS."
+        },
+        {
+          "name": "Spire of Hakkar",
+          "item_id": 10844,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Warrior's Embrace",
+          "item_id": 10845,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Tanks or plate DPS."
+        },
+        {
+          "name": "Bloodshot Greaves",
+          "item_id": 10846,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Hunters or shaman."
+        },
+        {
+          "name": "Embrace of the Wind Serpent",
+          "item_id": 12462,
+          "quality": "epic",
+          "slot": "Cloth chest",
+          "note": "Caster DPS, the best drop if you can get the fight."
+        }
+      ],
+      "optional": true
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [505, 60],
+        [505, 150],
+        [505, 300],
+        [600, 230],
+        [597, 271],
+        [597, 335],
+        [609, 344],
+        [664, 377],
+        [720, 409],
+        [740, 400],
+        [755, 300],
+        [740, 400],
+        [720, 409],
+        [664, 377],
+        [609, 344],
+        [597, 335],
+        [597, 271],
+        [600, 230],
+        [505, 300],
+        [505, 400],
+        [505, 500],
+        [505, 580],
+        [600, 580],
+        [680, 580]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or bottom-of-range groups, or anyone who's wiped to adds joining the Shade of Eranikus.",
+    "how": "Instead of running past Weaver, Dreamscythe, Hazzas, and Morphaz, pull each pair properly: open at range so you only aggro one drake at a time, drag it into the corridor, and tank it against a wall facing away from the group. Clear all four fully before heading into the Chamber of the Dreamer so nothing can wander in and add to Eranikus. It's also worth fully clearing the Atal'ai trash in the Lair of the Chosen before pulling Jammal'an, rather than pulling him with stragglers still up.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Face every boss away from the group before it goes off — Atal'alarion, the drakes, and Eranikus all have frontal cone or knockback attacks.",
+      "Keep taunt ready through Hex of Jammal'an and have a backup tank or pet ready to grab Eranikus the instant Deep Slumber lands on you."
+    ],
+    "healer": [
+      "Watch for fall damage after Atal'alarion's knock-up and pace your mana for the long Shade of Eranikus fight.",
+      "You'll dispel Shadow Word: Pain on three different bosses in this dungeon — Jammal'an, Zul'lor's Frailty counterpart, and the Avatar of Hakkar — so keep a dispel ready."
+    ],
+    "dps": [
+      "Burn Ogom down first when he's paired with Jammal'an; he has much less health and stops splitting your healer's attention.",
+      "Only pull one drake at a time with Weaver/Dreamscythe and Hazzas/Morphaz if you're fighting them at all — don't let both patrol partners aggro together."
+    ],
+    "kicks_cc": [
+      "Interrupt Hukku's Shadow Bolt and kill Zolo's and Mijan's totems fast during the Six Defenders gauntlet.",
+      "Stun or otherwise control whoever is hit by Hex of Jammal'an or the Avatar of Hakkar's Cause Insanity."
+    ]
+  },
+  "sources": [
+    "https://www.warcrafttavern.com/forever/guides/sunken-temple/",
+    "https://www.wowhead.com/forever/guide/the-temple-of-atalhakkar-dungeon-overview-location-rewards",
+    "https://warcraftmaps.com/guides/sunken-temple-guide",
+    "https://wowcensus.io/forever/dungeons/sunken-temple/",
+    "https://wowcensus.io/forever/npc/hukku/",
+    "https://wowcensus.io/forever/npc/zullor/",
+    "https://wowcensus.io/forever/npc/loro/",
+    "https://wowcensus.io/forever/npc/gasher/",
+    "https://wowcensus.io/forever/npc/zolo/",
+    "https://wowcensus.io/forever/npc/mijan/",
+    "https://warcraft.wiki.gg/wiki/Egg_of_Hakkar",
+    "https://warcraft.wiki.gg/wiki/Yeh%27kinya%27s_Scroll",
+    "https://www.wowhead.com/npc=8443/avatar-of-hakkar",
+    "https://www.wowhead.com/tbc/npc=5708/spawn-of-hakkar",
+    "https://wythic.com/en/forever/dungeons/1417",
+    "https://www.wowhead.com/classic/guide/temple-of-atalhakkar-sunken-temple-dungeon-strategy-wow-classic",
+    "https://warcraft.wiki.gg/wiki/Sunken_Temple_%28Classic%29",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/the-temple-of-atalhakkar-50-60.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-temple-of-atalhakkar-quests.guide",
+    "python3 /tmp/dg-tools/loot.py 1477",
+    "assets/dungeons/sunken-temple/floor-1.jpg"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "This map prints the entrance hub as \"The Pit of Sacrifice,\" while most third-party guides call the same statue-puzzle room \"the Pit of Refuse.\" We used the map's own label.",
+    "Exact Forever NPC IDs for the six individual Atal'ai Defenders (Loro, Gasher, Mijan, Zolo, Zul'lor, Hukku) aren't confirmed separately; Forever's item database reports them as one grouped entry, so the group stop uses npc_id: null.",
+    "Ability spell IDs for the six Troll Mini-Bosses and the four drake bosses (Weaver, Dreamscythe, Hazzas, Morphaz) aren't confirmed for Forever specifically; we used Classic-era ability names as a base and left spell_id null where unconfirmed.",
+    "Spawn of Hakkar's exact spawn odds and patrol path on Forever aren't confirmed; included as a known Classic-era rare.",
+    "A recent Forever hotfix (\"The Avatar of Hakkar should no longer fail to spawn\") is noted on that stop; we couldn't verify the underlying bug mechanics beyond the hotfix note itself.",
+    "We dropped the safer_route's drawn detour line: pixel-level wall checking against the raw floor map shows the alcove it hugged west of the main corridor (around 450-470,400-540) is walled off from both the north and south ends on this map, so there's no separate walkable path to draw there. The safer_route tactic itself (open at range, pull one drake at a time, tank against a wall) still applies in the same corridor as the fast route; only the drawn polyline was removed."
+  ]
+}

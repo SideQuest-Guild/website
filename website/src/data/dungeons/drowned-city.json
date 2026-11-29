@@ -1,0 +1,606 @@
+{
+  "slug": "drowned-city",
+  "dungeon": "drowned-city",
+  "dungeon_name": "The Drowned City",
+  "wing": "",
+  "name": "The Drowned City",
+  "subzone": "Stranglethorn Vale",
+  "levels": "35-42",
+  "players": 5,
+  "duration": "about 35 minutes",
+  "summary": "A Forever-exclusive dungeon in the sunken troll city of I'lalai, reached through an underwater cave off the Stranglethorn coast south of the Haunted Isle. Groups run it for its quest chain (both factions have one), for the mail, leather and caster gear off its six bosses, and for a shot at three rare spawns that don't always appear. The city itself is dry once you're past the entrance cave; only the Primeval Elemental's side room stays underwater.",
+  "entrance": "The entrance is underwater at roughly (21.5, 27.8) in Stranglethorn Vale, west of the Vile Reef and south of the Haunted Isle. Swim down to the cavern mouth marked by a large tablet. Horde can fly to Grom'gol Base Camp and swim out from there; Alliance fly to Booty Bay (Darkshire in Duskwood is the next-closest flight path). Bring water breathing for the swim in and for the Primeval Elemental's room later. A spirit healer stands right outside, so a wipe only costs a short run back in.",
+  "keys_and_quests": [
+    {
+      "name": "Magics of the Drowned City",
+      "note": "Alliance quest chain (from Dalaran, via Southshore). Needs 5x I'lalai Fetish from Profane Necromancers and Risen Sentries, found throughout the dungeon.",
+      "wowhead_id": 95788,
+      "kind": "quest"
+    },
+    {
+      "name": "Take Two With Water",
+      "note": "Alliance follow-up: find all four Tablets of I'lalai (down the stairs to the left after Zul'Alai, beside Var'Taka, in the pirate area near Captain Dreadrise, and behind Min'loth the Serpent).",
+      "wowhead_id": 95787,
+      "kind": "quest"
+    },
+    {
+      "name": "Ancient Gurubashi Secrets",
+      "note": "Alliance quest: kill Deathless Marrow and loot the Ancient Gurubashi Idol.",
+      "wowhead_id": 97130,
+      "kind": "quest"
+    },
+    {
+      "name": "The Drowned City",
+      "note": "Horde quest chain (from Grom'gol): find the four Tablets of I'lalai and kill Var'Taka.",
+      "wowhead_id": 95775,
+      "kind": "quest"
+    },
+    {
+      "name": "The Only Good Brinescale...",
+      "note": "Horde follow-up tied to the Var'Taka tablet objective.",
+      "wowhead_id": 95776,
+      "kind": "quest"
+    },
+    {
+      "name": "Ancient Gurubashi Idol",
+      "note": "Horde quest: kill Deathless Marrow and loot the Ancient Gurubashi Idol. Shares the same kill as the Alliance Ancient Gurubashi Secrets quest.",
+      "wowhead_id": 96774,
+      "kind": "quest"
+    },
+    {
+      "name": "Shady Saltseers",
+      "note": "Neutral quest: loot Voodoo-Infused Artifacts from Saltseer pirates scattered around Captain Dreadrise's area.",
+      "wowhead_id": 95789,
+      "kind": "quest"
+    },
+    {
+      "name": "The Saltseer Captain",
+      "note": "Neutral quest: kill Saltseer Coroners and Captain Dreadrise.",
+      "wowhead_id": 95791,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "The Drowned City",
+      "note": "Entrance is at the Sunken Hollow in the east, with Zul'Alai at the top of the climb from there. Eternal Amphitheater (naga, west) and Deep Archives (south) flank the central walled courtyard and its pool; Captain Dreadrise patrols the courtyard's north side. Abyssal Dais sits isolated to the far west, and the Altar of the Serpent, the final boss room, is north of the courtyard.",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
+      }
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Entrance climb",
+      "npc_id": null,
+      "floor": 0,
+      "x": 800,
+      "y": 345,
+      "where": "Sunken Hollow, up from the entrance cave on the far east side.",
+      "summary": "Makrura Snappers and Chasm Crawlers hold the first stretch of the climb; Risen Sentries and Profane Necromancers come in packs further along. A geared group can pull through most of this rather than clearing every pack; just watch for patrols wandering into a pull.",
+      "abilities": [
+        {
+          "name": "Chasm Crawler's Muscle Tear",
+          "spell_id": 12166,
+          "what": "Weakens the tank's Strength; stack is manageable with slow, controlled pulls.",
+          "answer": "tank"
+        },
+        {
+          "name": "Risen Sentry charge",
+          "spell_id": null,
+          "what": "Knocks players back; stand on top of the pack so the charge does nothing.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull packs one at a time where the path allows; stand on top of Risen Sentry packs so their charge whiffs.",
+      "healer": "Nothing special, just keep the group topped before Zul'Alai. Remove poison where you can to save mana later.",
+      "dps": "Kill the Profane Necromancer in each pack first so it can't summon a Drowned Spirit.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Zul'Alai",
+      "npc_id": 258905,
+      "floor": 0,
+      "x": 655,
+      "y": 330,
+      "where": "At the chokepoint where Sunken Hollow opens into the central courtyard; the first boss, at the top of the climb.",
+      "summary": "A level 37 elite undead troll. Straightforward tank-and-spank with one debuff to dispel and an enrage to race.",
+      "abilities": [
+        {
+          "name": "Monstrous Slam",
+          "spell_id": 1464,
+          "what": "Stuns nearby players for 2-3 seconds; the cast is visible, so move out of melee range if you can.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Rotted Strike",
+          "spell_id": null,
+          "what": "Debuff that slows movement and attack speed.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Undying Oath",
+          "spell_id": null,
+          "what": "At 30% health he regenerates and attacks 30% faster; burn him down past that point.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Face him away from the group; expect a damage spike once he hits 30%.",
+      "healer": "Keep out of melee range of Monstrous Slam. Watch for incoming damage to ramp up hard after Undying Oath triggers.",
+      "dps": "Save cooldowns for the 30% mark so he doesn't out-heal your damage.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Linken's Boots of Iron", "item_id": 271718, "quality": "rare", "slot": "Mail feet", "note": "" },
+        { "name": "Bloodslash Axe", "item_id": 274598, "quality": "rare", "slot": "One-hand axe", "note": "" },
+        { "name": "Oathbound Bracers", "item_id": 274599, "quality": "rare", "slot": "Leather wrist", "note": "" },
+        { "name": "Berserker Shackles", "item_id": 274600, "quality": "rare", "slot": "Mail wrist", "note": "" }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Umbra",
+      "npc_id": null,
+      "floor": 0,
+      "x": 430,
+      "y": 345,
+      "where": "Near the stairs leading down from the courtyard to Eternal Amphitheater and Var'Taka.",
+      "summary": "A level 38 rare elite murloc that doesn't always spawn, backed by 5 Saltscale Murloc adds whose bleeds add up fast. Umbra has no notable abilities of his own.",
+      "abilities": [
+        {
+          "name": "Saltscale Murloc bleed",
+          "spell_id": null,
+          "what": "The adds apply a stacking bleed effect.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Pick up the 5 adds quickly so they don't spread bleeds across the group.",
+      "healer": "Keep an eye on bleed stacks on anyone who gets add aggro.",
+      "dps": "Kill Umbra quickly, then clean up the murlocs.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Deep-Dweller's Grips", "item_id": 286662, "quality": "rare", "slot": "Cloth hands", "note": "" },
+        { "name": "Umbral Scaled Belt", "item_id": 286658, "quality": "rare", "slot": "Mail waist", "note": "" }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Var'Taka",
+      "npc_id": 258924,
+      "floor": 0,
+      "x": 290,
+      "y": 345,
+      "where": "Eternal Amphitheater, the naga section west of the central courtyard. Second boss in the normal run order.",
+      "summary": "A level 38 elite naga with two level 37 elite Brinescale Priestess adds who heal him and themselves and throw Frostbolt at the tank. One of the two Glowing Pearls that drop the barrier blocking the central courtyard's pool sits here; click it after the kill.",
+      "abilities": [
+        {
+          "name": "Brinescale Priestess heal and Frostbolt",
+          "spell_id": 116,
+          "what": "The two adds heal Var'Taka and themselves and cast Frostbolt at the tank.",
+          "answer": "kick"
+        },
+        {
+          "name": "Harpoon",
+          "spell_id": null,
+          "what": "Pulls a random player to Var'Taka; run clear of his cleave afterward.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Arcing Smash",
+          "spell_id": 8374,
+          "what": "Frontal cleave; only the tank should stand in front of him.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Keep him faced away from the group at all times because of the cleave. Clear the packs on both sides of the room before pulling.",
+      "healer": "Be ready to top off whoever gets Harpooned before they clear the cleave arc.",
+      "dps": "Kill the Brinescale Priestesses first, or lock one down with Polymorph/Sap while the group burns the other; killing Var'Taka first just leaves healed-up adds to clean up after.",
+      "kicks_cc": "Interrupt the Priestesses' Frostbolt and heals, or CC one while the group burns the other.",
+      "loot": [
+        { "name": "Linken's Boots of Iron", "item_id": 271718, "quality": "rare", "slot": "Mail feet", "note": "" },
+        { "name": "Harpoon of Command", "item_id": 274601, "quality": "rare", "slot": "Two-hand polearm", "note": "" },
+        { "name": "Brinebelly Leggings", "item_id": 274602, "quality": "rare", "slot": "Leather legs", "note": "" },
+        { "name": "Priestess Cloak", "item_id": 274613, "quality": "rare", "slot": "Back", "note": "" }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "pull",
+      "name": "Archives approach",
+      "npc_id": null,
+      "floor": 0,
+      "x": 400,
+      "y": 400,
+      "where": "The corridor south of Eternal Amphitheater, leading into Deep Archives.",
+      "summary": "A short stretch of trash on the way down from Var'Taka's wing into Deep Archives.",
+      "abilities": [],
+      "tank": "Pull trash on the way in normally; nothing unusual here.",
+      "healer": "Nothing special.",
+      "dps": "Nothing special.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Gill",
+      "npc_id": null,
+      "floor": 0,
+      "x": 460,
+      "y": 415,
+      "where": "Inside Deep Archives, on the path to the Primeval Elemental.",
+      "summary": "A rare elite goblin boss that doesn't always appear. An easy fight as long as you don't pull the trash next to him along with it. Throws dynamite at the tank.",
+      "abilities": [
+        {
+          "name": "Throw Dynamite",
+          "spell_id": null,
+          "what": "AoE damage centered on the tank's target.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep him away from the rest of the group once dynamite starts flying, and don't pull the nearby trash into the fight.",
+      "healer": "Standard group healing; just watch for anyone caught in the dynamite radius.",
+      "dps": "Spread out so the dynamite AoE doesn't hit the whole group.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Gill's Gills", "item_id": 286646, "quality": "rare", "slot": "Trinket", "note": "" },
+        { "name": "Tidebound Dagger", "item_id": 286649, "quality": "rare", "slot": "Main-hand dagger", "note": "" }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Primeval Elemental",
+      "npc_id": 263886,
+      "floor": 0,
+      "x": 515,
+      "y": 495,
+      "where": "Deep Archives, reached via a side corridor off the central courtyard near Var'Taka's wing. Third boss in the normal run order, though it ties to no quest.",
+      "summary": "A level 38 elite. Some sources describe a side pool here full of Undying Offering trolls that must be cleared to spawn him; bring water breathing just in case. Otherwise a light fight: one slowing AoE and an interruptible bolt. Not a hidden or skippable boss: wowforever.be lists him third in the normal run order.",
+      "abilities": [
+        {
+          "name": "Freeze Water",
+          "spell_id": null,
+          "what": "Area spell that slows the whole group; interrupt it every time.",
+          "answer": "kick"
+        },
+        {
+          "name": "Waterbolt",
+          "spell_id": null,
+          "what": "Cast on the tank.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Hold aggro through the slow; nothing unusual.",
+      "healer": "Light, steady damage; no real threat here.",
+      "dps": "Interrupt Freeze Water and Waterbolt whenever you can; otherwise just burn him down.",
+      "kicks_cc": "Interrupt Freeze Water and Waterbolt.",
+      "loot": [
+        { "name": "Linken's Boots of Iron", "item_id": 271718, "quality": "rare", "slot": "Mail feet", "note": "" },
+        { "name": "Heart of the Primeval", "item_id": 274615, "quality": "rare", "slot": "Trinket", "note": "" },
+        { "name": "Robe of the Drowned", "item_id": 274611, "quality": "rare", "slot": "Cloth chest", "note": "" },
+        { "name": "Waterlogged Burial Shroud", "item_id": 274612, "quality": "rare", "slot": "Back", "note": "" }
+      ],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Captain Dreadrise",
+      "npc_id": 260042,
+      "floor": 0,
+      "x": 555,
+      "y": 335,
+      "where": "Patrolling the north side of the central courtyard's pool. Fourth boss in the normal run order.",
+      "summary": "A level 38 elite orc who leads the Saltseer Pirates. The second Glowing Pearl that drops the central barrier is near him; click it after the kill. Clear the area first so no patrol joins the fight.",
+      "abilities": [
+        {
+          "name": "Embrine",
+          "spell_id": null,
+          "what": "Locks a random player in an Abyssal Bubble, drowning them; kill the bubble before they drown.",
+          "answer": "dps"
+        },
+        {
+          "name": "Waterbolt Volley",
+          "spell_id": null,
+          "what": "Hits the whole group with water damage.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "He patrols, so pull him away from other Saltseer packs if possible.",
+      "healer": "Expect regular group-wide damage from Waterbolt Volley between interrupts.",
+      "dps": "Switch to whoever's trapped in the Abyssal Bubble immediately to free them.",
+      "kicks_cc": "Interrupt Waterbolt Volley every time it's up.",
+      "loot": [
+        { "name": "Linken's Boots of Iron", "item_id": 271718, "quality": "rare", "slot": "Mail feet", "note": "" },
+        { "name": "Dreadfrost Saber", "item_id": 274603, "quality": "rare", "slot": "Main-hand sword", "note": "" },
+        { "name": "Frosty Blunderbuss", "item_id": 274604, "quality": "rare", "slot": "Gun", "note": "" },
+        { "name": "Briny Sash", "item_id": 274605, "quality": "rare", "slot": "Cloth waist", "note": "" }
+      ],
+      "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "\"Pyromancer\" Braxton",
+      "npc_id": null,
+      "floor": 0,
+      "x": 690,
+      "y": 310,
+      "where": "The pirate section near Captain Dreadrise, toward Sunken Hollow, when he spawns.",
+      "summary": "A rare elite human boss that doesn't always appear. Throws dynamite at the tank that damages everyone standing near them.",
+      "abilities": [
+        {
+          "name": "Throw Dynamite",
+          "spell_id": null,
+          "what": "AoE damage centered on the tank's target.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep him away from the rest of the group once dynamite starts flying.",
+      "healer": "Standard group healing; just watch for anyone caught in the dynamite radius.",
+      "dps": "Spread out so the dynamite AoE doesn't hit the whole group.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Flamestarter's Signet", "item_id": 286651, "quality": "rare", "slot": "Finger", "note": "" },
+        { "name": "Pyromancer's Baton", "item_id": 286650, "quality": "rare", "slot": "One-hand mace", "note": "" }
+      ],
+      "optional": true
+    },
+    {
+      "n": 10,
+      "kind": "pull",
+      "name": "Abyssal Dais approach",
+      "npc_id": null,
+      "floor": 0,
+      "x": 220,
+      "y": 355,
+      "where": "West past Eternal Amphitheater, on the way to the isolated Abyssal Dais.",
+      "summary": "A detour away from the central courtyard. Groups going for the Ancient Gurubashi Idol quest or Deathless Marrow's loot backtrack here; fast farm runs with no quest need often skip it entirely.",
+      "abilities": [],
+      "tank": "Pull trash on the way in normally; nothing unusual here.",
+      "healer": "Nothing special.",
+      "dps": "Nothing special.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": true
+    },
+    {
+      "n": 11,
+      "kind": "boss",
+      "name": "Deathless Marrow",
+      "npc_id": null,
+      "floor": 0,
+      "x": 150,
+      "y": 370,
+      "where": "At an altar on Abyssal Dais, the isolated area far west of the dungeon. Fifth boss in the normal run order, and by far the hardest fight.",
+      "summary": "A level 39 elite elemental with a very large health pool that casts Bloodbolt again and again while waves of three level 39 elite naga adds (Deathless Guardians, Deathless Sorcerers, Deathless Watchers) keep coming. Every add killed makes the boss take 20% more damage, so don't ignore them. Several independent sources list him as one of the dungeon's five main-route bosses (not a hidden or rare one like Primeval Elemental), and one describes the final corridor to Min'loth running directly past his altar with no trash in between, so we no longer call him skippable.",
+      "abilities": [
+        {
+          "name": "Bloodbolt",
+          "spell_id": null,
+          "what": "Regular AoE damage to the group throughout the fight.",
+          "answer": "healer"
+        },
+        {
+          "name": "Damage buff on add kill",
+          "spell_id": null,
+          "what": "Each add killed increases the group's damage to the boss by 20%; you need several stacks before burning it down or the waves overwhelm you.",
+          "answer": "dps"
+        },
+        {
+          "name": "Deathless Guardian's Shield Slam",
+          "spell_id": 23922,
+          "what": "These adds hit hard; kill them first out of each wave.",
+          "answer": "cc"
+        }
+      ],
+      "tank": "Gather the adds so the group can cleave them down alongside the boss.",
+      "healer": "Steady AoE healing for Bloodbolt plus burst healing once stacks are built and everyone's cleaving the boss.",
+      "dps": "Clear add waves fast to stack the damage buff, prioritizing Deathless Guardians, then switch fully to the boss once you have enough stacks to kill it before the next wave arrives.",
+      "kicks_cc": "The naga adds can be crowd controlled if your group is struggling with the waves.",
+      "loot": [
+        { "name": "Bloodspine Staff", "item_id": 274606, "quality": "rare", "slot": "Two-hand staff", "note": "" },
+        { "name": "Knucklebone Ring", "item_id": 274614, "quality": "rare", "slot": "Finger", "note": "" },
+        { "name": "Viscera Spaulders", "item_id": 274607, "quality": "rare", "slot": "Mail shoulder", "note": "" }
+      ],
+      "optional": false
+    },
+    {
+      "n": 12,
+      "kind": "boss",
+      "name": "Min'loth the Serpent",
+      "npc_id": 260243,
+      "floor": 0,
+      "x": 585,
+      "y": 200,
+      "where": "The Altar of the Serpent, north of the central courtyard; the dungeon's final boss room. Mist and rain build into a storm here before the fight.",
+      "summary": "A level 40 elite troll and the dungeon's final boss. Two phases: a straightforward troll phase, then a serpent transformation at 0% health that adds poison damage and a fear.",
+      "abilities": [
+        {
+          "name": "Drench",
+          "spell_id": null,
+          "what": "Heavy single-target hit on the tank in his troll phase.",
+          "answer": "tank"
+        },
+        {
+          "name": "Deluge",
+          "spell_id": null,
+          "what": "Channeled spell that hits the whole group in his troll phase.",
+          "answer": "healer"
+        },
+        {
+          "name": "Serpent-phase poison",
+          "spell_id": null,
+          "what": "Poisons everyone in the party once he transforms at 0% health.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Fear",
+          "spell_id": null,
+          "what": "Cast during the serpent phase on a random player.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Troll phase is a tank-and-spank; turn him away from the group through both phases.",
+      "healer": "Save cooldowns or AoE heals for the serpent phase's poison, and cleanse it fast.",
+      "dps": "Burn through the troll phase quickly; once he drops to 0% and transforms, keep attacking through the poison. The fight ends when the serpent form drops to 0%.",
+      "kicks_cc": "Cleanse the serpent phase's poison as fast as you can.",
+      "loot": [
+        { "name": "Linken's Boots of Iron", "item_id": 271718, "quality": "rare", "slot": "Mail feet", "note": "" },
+        { "name": "Maw of Min'loth", "item_id": 274608, "quality": "rare", "slot": "Shield", "note": "" },
+        { "name": "Serpentbane Crown", "item_id": 274609, "quality": "rare", "slot": "Mail head", "note": "" },
+        { "name": "Ritual-Binder's Gloves", "item_id": 274610, "quality": "rare", "slot": "Leather hands", "note": "" }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [865, 345],
+        [800, 345],
+        [820, 310],
+        [770, 275],
+        [700, 285],
+        [655, 275],
+        [655, 330]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [655, 330],
+        [610, 315],
+        [560, 300],
+        [480, 330],
+        [430, 345],
+        [395, 328],
+        [360, 325],
+        [325, 328],
+        [290, 345]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [655, 330],
+        [675, 320],
+        [690, 310]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [560, 300],
+        [580, 312],
+        [565, 325],
+        [555, 335]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [430, 345],
+        [415, 375],
+        [400, 400],
+        [430, 410],
+        [460, 415],
+        [490, 430],
+        [515, 460],
+        [515, 495]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [290, 345],
+        [255, 342],
+        [220, 347],
+        [185, 358],
+        [150, 370]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [655, 330],
+        [665, 290],
+        [670, 270],
+        [605, 250],
+        [580, 215],
+        [585, 200]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared groups or anyone at the bottom of the 35-42 range",
+    "how": "Clear the entrance trash fully instead of pulling past packs, since the hill up to Zul'Alai has nowhere to kite a bad pull. On Var'Taka, pull the two Brinescale Priestess adds off to the side and CC or kill one before engaging the boss rather than cleaving all three down together. Both Primeval Elemental and Deathless Marrow sit on the normal run's path and aren't worth trying to skip; budget extra time for Primeval Elemental's underwater add room and Deathless Marrow's wave mechanic rather than rushing them. Wait for Captain Dreadrise's patrol to separate from nearby Saltseer packs before pulling him so you aren't fighting two groups at once.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Face Var'Taka and Captain Dreadrise away from the group; both punish standing in front of them.",
+      "Stand on top of Risen Sentry trash packs so their charge does nothing.",
+      "Captain Dreadrise patrols, so pull him away from nearby Saltseer packs rather than fighting both at once.",
+      "Keep threat on Min'loth through his transformation into the serpent phase; the fight doesn't reset but the damage profile changes."
+    ],
+    "healer": [
+      "A Druid, Shaman or Paladin who can remove poison saves a lot of mana over the course of this run.",
+      "Dispel Zul'Alai's Rotted Strike and Min'loth's serpent-phase poison on sight.",
+      "Deathless Marrow is a steady AoE healing check (Bloodbolt) the whole fight, not just during wave spikes.",
+      "Captain Dreadrise's bubbled target needs quick top-offs once the group frees them from the Abyssal Bubble."
+    ],
+    "dps": [
+      "Burn Zul'Alai hard once he hits 30% and gains Undying Oath; he heals through slow damage after that.",
+      "Kill or crowd control Var'Taka's two Brinescale Priestess adds first; don't let them heal him back up.",
+      "On Deathless Marrow, prioritize killing Deathless Guardians first since they hit hard, and build enough of the damage-increase stacks before committing to the boss.",
+      "Swap to Captain Dreadrise's Abyssal Bubble target immediately when someone gets trapped."
+    ],
+    "kicks_cc": [
+      "Interrupt Captain Dreadrise's Waterbolt Volley and the Primeval Elemental's Freeze Water and Waterbolt whenever you can.",
+      "Interrupt or CC Var'Taka's healing Brinescale Priestesses rather than ignoring them.",
+      "A Shaman's Tremor Totem helps a lot against Brinescale Sorcerer trash: one feared player in these crowded streets can pull the next pack.",
+      "Cleanse poison from Min'loth's serpent phase as fast as you can."
+    ]
+  },
+  "sources": [
+    "https://warcraft.wiki.gg/wiki/Drowned_City",
+    "https://www.warcrafttavern.com/forever/guides/the-drowned-city/",
+    "https://www.wowhead.com/forever/guide/the-drowned-city-dungeon-overview-location-rewards",
+    "https://www.wowhead.com/forever/zone=16550/the-drowned-city",
+    "https://wowforever.be/guides/dungeons/the-drowned-city/guide/",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon-quests/11-the-drowned-city.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon-quests/111-the-drowned-city.guide",
+    "python3 /tmp/dg-tools/loot.py 16550",
+    "/Users/coffee/.cache/wowsims-forever/assets/database/db.json (npcs and items for zone 16550)",
+    "website/website/assets/dungeons/drowned-city/floor-1.jpg (Santiago Reyes, Atlas de Azeroth: Forever)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of a fan-made map combined with wowforever.be's prose walkthrough (the only source found that states the full boss order: Zul'Alai, Var'Taka, Primeval Elemental, Captain Dreadrise, Deathless Marrow, Min'loth the Serpent); the in-game layout may differ in places from this reconstruction.",
+    "Which labelled map area is Deathless Marrow's is inferred by elimination (Sunken Hollow/Zul'Alai, Eternal Amphitheater/Var'Taka, Deep Archives/Primeval Elemental via Gill's stated location, and Altar of the Serpent/Min'loth are all directly sourced; only Abyssal Dais is left unassigned by name, and Deathless Marrow is the only remaining boss), not confirmed by any source directly naming his room.",
+    "Whether Primeval Elemental truly requires clearing an underwater room of Undying Offering trolls to spawn (per Warcraft Tavern) is unconfirmed; wowforever.be's walkthrough describes him as a straightforward side fight with no such prerequisite, so this guide keeps the mechanic as a maybe rather than dropping it outright.",
+    "Deathless Marrow's NPC id and the rare spawns' (Umbra, \"Pyromancer\" Braxton) NPC ids could not be confirmed; the local wowsims-forever database only carries the five main bosses that have sim-relevant loot entries, not every NPC in the zone. Gill's NPC id (264177) came from wowforever.be.",
+    "Most boss ability names and spell ids come from wowforever.be, which links Wowhead spell pages for several; a few (Embrine, Harpoon, Rotted Strike, Fear, and the rares' Throw Dynamite) have no published spell id anywhere found, so those spell_id fields stay null.",
+    "Levels 35-42 and the final boss being level 40 both come from Warcraft Wiki; wowforever.be and several other sites give a narrower 35-40 range, which may just reflect those sites rounding to the boss levels rather than a real discrepancy.",
+    "Whether Captain Dreadrise must be killed for the Alliance quest chain (versus just reaching the nearby tablet) wasn't confirmed; the Horde quest explicitly requires his kill, so this guide treats him as a mandatory stop for both factions.",
+    "Zin'aka, an elite shark mentioned by wowforever.be as a non-boss hazard that nearly always wipes groups and drops nothing, is left out of the stop list entirely; groups should simply swim around it if encountered underwater.",
+    "The route line leaves a gap between Umbra/the courtyard and Archives approach, and between Var'Taka's temple and Abyssal Dais approach/Deathless Marrow: on the map, both connections would have to pass through the small walled structure just east of Var'Taka's temple, and no drawn opening into it could be confirmed on either side. Groups should still be able to walk it in-game; the exact doorway just isn't verifiable from this fan map.",
+    "No route line could be confirmed from the courtyard/western wings up to Min'loth's Altar of the Serpent; every line we tried through the Eternal Amphitheater's small side building crossed drawn walls. The dungeon is known to be one-way past the Glowing Pearl barrier (Var'Taka's and Captain Dreadrise's pearls must both be used), so the path exists in-game, but we left it undrawn rather than guess through the walls."
+  ]
+}

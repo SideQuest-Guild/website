@@ -1,0 +1,428 @@
+{
+  "slug": "ruins-of-lordaeron",
+  "dungeon": "ruins-of-lordaeron",
+  "dungeon_name": "Ruins of Lordaeron",
+  "wing": "",
+  "name": "Ruins of Lordaeron",
+  "subzone": "Tirisfal Glades",
+  "levels": "15-22",
+  "players": 5,
+  "duration": "about 30 minutes",
+  "summary": "Ruins of Lordaeron is a Forever-only dungeon sitting above the Forsaken capital of the Undercity: a non-instanced, open-air ruin of the old human capital, now crawling with Scourge leftovers and Forsaken abominations. Groups run it for the matching green mail/cloth/leather sets off each boss, a short Alliance quest chain, and the Horde-only Wrath of Rath'mael chain. Because it isn't phased or instanced, you can see (and skip past) other groups, and nothing stops you walking past a fight you don't want.",
+  "entrance": "Horde: from Brill in Tirisfal Glades, head to the Undercity's front gate. Before going down into the keep, look left and take the stairs up into the ruins (the portal sits at roughly 72.4, 11.6). Alliance: travel to Southshore in Hillsbrad Foothills by boat (Stormwind Harbor -> Auberdine -> Menethil Harbor -> Southshore, or the Dalaran portal for Skyborne), then north through Silverpine Forest into Tirisfal Glades to the same stairs. Dying inside sends your ghost to the courtyard just past the entrance, so corpse runs are short.",
+  "keys_and_quests": [
+    {
+      "name": "Crest of Lordaeron",
+      "note": "Both factions, no map marker. Spawns in one of several spots: the top of the tower by the entrance (King's Alley), the crypt just outside The Baron, the top of the Market Street tower, the back wall of Bjork's room, or behind the banshee door in the spider courtyard. Check each as you pass rather than backtracking.",
+      "wowhead_id": 95189,
+      "kind": "quest"
+    },
+    {
+      "name": "Abominable Creatures",
+      "note": "Alliance, from Captain Truman just inside the entrance (turn left). Slay The Baron and bring back the Head of the Baron; you'll need to walk back to him at the end, or hand it over at the end of the run.",
+      "wowhead_id": 95250,
+      "kind": "quest"
+    },
+    {
+      "name": "Bloodied Insignia",
+      "note": "Alliance; drops off undead trash (Skeletal Soldiers, Shrieking Banshees) throughout the dungeon. Picks itself up automatically on first drop.",
+      "wowhead_id": 95195,
+      "kind": "quest"
+    },
+    {
+      "name": "Remember That I Love You",
+      "note": "Alliance; the Blood-Stained Letter lies on the ground near Rath'mael in the graveyard, after he's dead.",
+      "wowhead_id": 92415,
+      "kind": "quest"
+    },
+    {
+      "name": "The Wrath of Rath'mael",
+      "note": "Horde, from Deathguard Kristof near Brill; needs the Rear Guard Patrol chain finished first. Finishes by killing Rath'mael.",
+      "wowhead_id": 92422,
+      "kind": "quest"
+    },
+    {
+      "name": "A Frightened Request",
+      "note": "Horde, from Tabitha Heartweaver at The Sepulcher in Silverpine Forest. Auto-completes near Edward Heartweaver's body in Rath'mael's graveyard once nearby ghouls are cleared.",
+      "wowhead_id": 92401,
+      "kind": "quest"
+    },
+    {
+      "name": "The New Plague",
+      "note": "Horde, needs the A Recipe for Death chain finished first. Collect a Highly Toxic Strain off Witherfang.",
+      "wowhead_id": 95216,
+      "kind": "quest"
+    },
+    {
+      "name": "Unending Torment",
+      "note": "Horde; loot and use the Abominable Head that drops off The Baron to start it, then turn in at Master Apothecary Faranell in Undercity.",
+      "wowhead_id": 97288,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Ruins of Lordaeron overview",
+      "note": "The whole open-air ruin in one map. The entrance sits at the north-east; King's Alley runs south from there along the east wall to The Baron. The route then loops clockwise along the southern wall, up through Market Street on the west side to Bjork, then doubles back south to Rath'mael's fenced graveyard, which you can see across the courtyard from The Baron's room much earlier in the run.",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
+      }
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Witherfang",
+      "npc_id": 250483,
+      "floor": 0,
+      "x": 745,
+      "y": 280,
+      "where": "King's Alley, just south-east of the entrance.",
+      "summary": "A giant spider patrolling with two smaller spiderlings. She currently doesn't call her patrol in on a ranged pull, so you can often fight her alone. Fast route: from the entrance, ignore the large web-covered gate and jump through the window to its right to skip the first spider packs entirely, then clear only what stands directly in Witherfang's path.",
+      "abilities": [
+        {
+          "name": "Leech Poison",
+          "spell_id": 3358,
+          "what": "A poison DoT on the tank that heals Witherfang for the damage done.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Hold Witherfang in place; let the healer know when Leech Poison is ticking so they can top you.",
+      "healer": "Dispel Leech Poison off the tank if you can; otherwise just heal through it.",
+      "dps": "Focus the two spiderlings down first if they're up; otherwise it's a clean single-target fight.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Atrophic Girdle", "item_id": 271201, "quality": "rare", "slot": "Mail waist", "note": "" },
+        { "name": "Witherbite Bracers", "item_id": 271202, "quality": "rare", "slot": "Leather wrist", "note": "" },
+        { "name": "Segmented Spider Leg", "item_id": 271203, "quality": "rare", "slot": "Two-hand staff", "note": "" }
+      ],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "pull",
+      "name": "Ghostly Citizens turn",
+      "npc_id": null,
+      "floor": 0,
+      "x": 710,
+      "y": 420,
+      "where": "South end of King's Alley, where a side passage turns west toward The Baron.",
+      "summary": "Stick to the left wall heading south to limit how much trash you pull. At the spot with three Ghostly Citizens, turn west into the side passage; that's the way to The Baron's room. Skeletal Soldiers and Skeletal Mages also guard this approach in packs of three.",
+      "abilities": [
+        {
+          "name": "Skeletal Mage casts",
+          "spell_id": null,
+          "what": "Ranged casters mixed into the melee packs; they also buff themselves with Frost Armor, so a dispel speeds the kill.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pick up each pack fully before DPS opens up.",
+      "healer": "Watch for spike damage if two packs get linked.",
+      "dps": "Kill the Skeletal Mages first; dispelling their Frost Armor if you can makes them die faster.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "The Baron",
+      "npc_id": 250660,
+      "floor": 0,
+      "x": 670,
+      "y": 460,
+      "where": "Blocking a gap in the wall at the south end of King's Alley.",
+      "summary": "An oversized Flesh Golem-type abomination with a strong knockback and a cone/melee-range AoE. From here you can already see Rath'mael's fenced-off summoning circle across the courtyard to the south-west; you'll loop all the way around to reach it later. Fast route: after looting The Baron, jump the broken pillar behind him onto the low wall to skip back-tracking through his room (Hunters and Warlocks should dismiss pets first).",
+      "abilities": [
+        {
+          "name": "Knockout",
+          "spell_id": 17307,
+          "what": "A powerful knockback that also stuns the target for several seconds; whoever it lands on will likely pull aggro while stunned.",
+          "answer": "tank"
+        },
+        {
+          "name": "Melee-range AoE / cone",
+          "spell_id": null,
+          "what": "Hits everyone in melee range in front of him; ranged players should spread out so the boss doesn't chain into them if he switches targets.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep your back to a wall; if Knockout stuns you, be ready to re-taunt the moment you can act again.",
+      "healer": "Keep the tank topped before Knockout lands; the hit is heavy on top of the stun.",
+      "dps": "Stay spread out and out of his frontal cone; stun him when you can.",
+      "kicks_cc": "Stun The Baron when you can to deny a Knockout.",
+      "loot": [
+        { "name": "Meathook Slicer", "item_id": 271204, "quality": "rare", "slot": "One-hand dagger", "note": "" },
+        { "name": "Abomination Bones", "item_id": 271205, "quality": "rare", "slot": "Mail chest", "note": "" },
+        { "name": "Leftover Abomination Skin", "item_id": 271206, "quality": "rare", "slot": "Cloth chest", "note": "" }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "event",
+      "name": "Viktor the Vile",
+      "npc_id": 256035,
+      "floor": 0,
+      "x": 460,
+      "y": 565,
+      "where": "A burned-down house next to a round tower, along the southern road west of The Baron, just before Market Street.",
+      "summary": "An optional wave gauntlet: interacting with the fireplace (reads 'Warm Kindling') spawns five waves of undead, then Viktor appears on the sixth. He doesn't always spawn reliably. No quest needs him and his loot is skippable, so a fast run leaves the fireplace alone.",
+      "abilities": [
+        {
+          "name": "Leech Poison",
+          "spell_id": 3358,
+          "what": "Same poison DoT/self-heal as Witherfang, cast on the tank; not a big deal even without a dispel.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Get threat on Viktor immediately when he spawns; his melee hits hard after five waves of chip damage.",
+      "healer": "Make sure the group is at full mana before clicking the fireplace; there's little downtime between the five add waves.",
+      "dps": "Clear each wave quickly, the next starts almost immediately. Viktor himself is a plain tank-and-spank once he's out.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Vileblood Scimitar", "item_id": 271218, "quality": "rare", "slot": "One-hand sword", "note": "" },
+        { "name": "Bloodied Chestwraps", "item_id": 271212, "quality": "rare", "slot": "Leather chest", "note": "" },
+        { "name": "Vilewalkers", "item_id": 271211, "quality": "rare", "slot": "Mail feet", "note": "" }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "event",
+      "name": "The Abandoned",
+      "npc_id": 250631,
+      "floor": 0,
+      "x": 340,
+      "y": 400,
+      "where": "Just inside Market Street's southern archway; a glowing-eyed statue to the right of the courtyard triggers the fight.",
+      "summary": "Entering through the archway lights a lantern and starts three waves of undead that can come from corridors on both sides (watch for stragglers getting stuck mid-corridor and stalling the event). After the waves, The Abandoned emerges from the statue. No quest needs this fight and the loot is skippable, so a fast run walks past the statue without touching it.",
+      "abilities": [
+        {
+          "name": "Frost Nova",
+          "spell_id": 1220855,
+          "what": "Roots nearby players in place; undispellable, just wait it out.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Chilled on melee hit",
+          "spell_id": null,
+          "what": "Melee attackers against The Abandoned get slowed from his undispellable Frost Armor.",
+          "answer": "dps"
+        },
+        {
+          "name": "Life Drain",
+          "spell_id": 1266011,
+          "what": "A channel on the tank that heals The Abandoned; interrupt or stun it.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Hold aggro through the Frost Nova roots; there's nothing to do about the root itself.",
+      "healer": "Make sure the group has full mana before triggering the statue; heal through the three add waves before the boss itself.",
+      "dps": "Help the tank gather stragglers that get stuck in the side corridors so the wave event doesn't stall. Interrupt Life Drain the moment it starts.",
+      "kicks_cc": "Stun or interrupt Life Drain as soon as the cast begins.",
+      "loot": [
+        {
+          "name": "Scepter of the Abandoned",
+          "item_id": 271216,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": ""
+        },
+        { "name": "Grip of Fear", "item_id": 271208, "quality": "rare", "slot": "Mail hands", "note": "" },
+        { "name": "Rotmender's Leggings", "item_id": 271207, "quality": "rare", "slot": "Cloth legs", "note": "" }
+      ],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Bjork",
+      "npc_id": 256097,
+      "floor": 0,
+      "x": 380,
+      "y": 300,
+      "where": "Patrolling Market Street, the corridor along the west wall.",
+      "summary": "A simple tank-and-spank patrol boss whose only trick is a short Anti-Magic Shield. Fast route: from The Abandoned's courtyard, go through the area with the narrow staircase, out the other end, turn right and jump through the large window to reach Market Street and skip more trash on the way to Bjork. Stone Watcher gargoyles up here pose as statues until you get close, then turn back to stone mid-fight (immune to physical, regenerating) -- switch to spells during that phase.",
+      "abilities": [
+        {
+          "name": "Anti-Magic Shield",
+          "spell_id": 1301635,
+          "what": "A short shield that blocks spell damage while active; switch to physical attacks or wait it out.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep your back to a wall against trash knockbacks nearby so you don't get bumped into other packs.",
+      "healer": "Standard single-target healing, nothing special.",
+      "dps": "Swap to physical damage while Anti-Magic Shield is up; use magic on Stone Watchers once they go stone-form.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Corpse Chopper", "item_id": 271217, "quality": "rare", "slot": "Two-hand axe", "note": "" },
+        { "name": "Bonerust Leggings", "item_id": 271209, "quality": "rare", "slot": "Mail legs", "note": "" },
+        { "name": "Tuskwrap Belt", "item_id": 271210, "quality": "rare", "slot": "Cloth waist", "note": "" }
+      ],
+      "optional": false
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Lordaeron Captain",
+      "npc_id": null,
+      "floor": 0,
+      "x": 420,
+      "y": 240,
+      "where": "A rare spawn somewhere on the west side of the dungeon, around Market Street.",
+      "summary": "A rare mob with a small chance to be up. He's hostile to Horde but cannot be attacked or killed by Alliance characters at all. A plain tank-and-spank for the Horde when he does spawn; worth a quick kill if you stumble on him, not worth waiting around for.",
+      "abilities": [
+        { "name": "Basic melee", "spell_id": null, "what": "No special mechanics reported.", "answer": "tank" }
+      ],
+      "tank": "Simple tank and spank; watch for nearby trash joining the pull.",
+      "healer": "Standard healing, nothing special.",
+      "dps": "Nothing special; just don't pull extra adds alongside him.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": true
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Rath'mael",
+      "npc_id": 250657,
+      "floor": 0,
+      "x": 385,
+      "y": 490,
+      "where": "Lordaeron Graveyard, a fenced summoning circle south of Market Street and Bjork.",
+      "summary": "The final boss: from Bjork, head straight south back down Market Street to reach him (you'll have already glimpsed this fenced graveyard from The Baron's room much earlier in the run). He's a skeleton mage who is mostly bark: one interruptible Flamestrike and nothing else. Edward Heartweaver's body and the Blood-Stained Letter are nearby in the same graveyard once he's dead.",
+      "abilities": [
+        {
+          "name": "Flamestrike",
+          "spell_id": 1279983,
+          "what": "A fire patch centered on wherever the tank is standing; move off it, then reposition the boss once the cast finishes.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Move off your own Flamestrike patch and reposition the boss once the cast ends.",
+      "healer": "Light healing fight; nothing unusual once people are out of Flamestrike.",
+      "dps": "Interrupt or stun Flamestrike if you can; otherwise just step out of the patch.",
+      "kicks_cc": "Interrupt or stun to prevent a Flamestrike cast outright.",
+      "loot": [
+        { "name": "Mirror of Rath'mael", "item_id": 271213, "quality": "rare", "slot": "Shield", "note": "" },
+        { "name": "Coldspire Staff", "item_id": 271215, "quality": "rare", "slot": "Two-hand staff", "note": "" },
+        { "name": "Rotmender's Treads", "item_id": 271214, "quality": "rare", "slot": "Cloth feet", "note": "" }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [700, 130],
+        [730, 160],
+        [745, 200],
+        [745, 280],
+        [745, 390],
+        [710, 420],
+        [670, 460],
+        [650, 500],
+        [590, 545],
+        [515, 596],
+        [445, 593],
+        [383, 523],
+        [336, 470],
+        [348, 432],
+        [318, 404],
+        [314, 348],
+        [310, 314],
+        [375, 318],
+        [380, 300],
+        [375, 318],
+        [310, 314],
+        [314, 348],
+        [318, 404],
+        [348, 432],
+        [336, 470],
+        [385, 490]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the 15-22 level range",
+    "how": "Fight Viktor the Vile and The Abandoned instead of skipping them; the extra kills and gear help before Bjork and Rath'mael, and both wave events are manageable as long as the group has full mana before triggering the fireplace or statue. Clear the Skeletal Soldier/Mage packs guarding The Baron's approach and the Ghostly Citizens fully instead of skip-pulling past them, and skip the window/pillar movement shortcuts if anyone in the group can't make the jumps safely. During The Abandoned's wave event, actively chase down any undead that get stuck in the side corridors so the event doesn't stall out with the group split.",
+    "route_paths": [
+      {
+        "floor": 0,
+        "points": [
+          [510, 560],
+          [480, 562],
+          [460, 565],
+          [480, 562],
+          [510, 560]
+        ]
+      },
+      {
+        "floor": 0,
+        "points": [
+          [380, 390],
+          [360, 395],
+          [340, 400],
+          [360, 395],
+          [380, 390]
+        ]
+      }
+    ]
+  },
+  "tips": {
+    "tank": [
+      "Keep your back to a wall for The Baron's Knockout so you don't get displaced into other mobs while stunned.",
+      "Reposition Rath'mael off your own Flamestrike patch every time the cast lands.",
+      "Pull Witherfang at range where possible; she currently doesn't call her patrol in on a ranged pull.",
+      "Get threat on Viktor the Vile immediately when he spawns if your group is running that optional fight; he hits much harder than the waves before him."
+    ],
+    "healer": [
+      "Dispel Leech Poison off the tank on Witherfang and Viktor the Vile if you can; it heals the boss for the damage.",
+      "Make sure the group is at full mana before triggering Viktor's fireplace or The Abandoned's statue; both gauntlets give little breathing room.",
+      "Cure Ghoul Plague the moment it lands; it slows movement and damage for 30 minutes if ignored.",
+      "Dispel Frost Armor off Skeletal Mages to help DPS kill them faster."
+    ],
+    "dps": [
+      "Jump through the window right of the web-covered gate near the entrance to skip the first spider packs before Witherfang.",
+      "Jump the broken pillar behind The Baron to skip backtracking through his room on the way out.",
+      "On the fast route, walk past Viktor's fireplace and The Abandoned's statue without touching them; neither drops quest items and both cost real time.",
+      "Switch to physical damage during Bjork's Anti-Magic Shield, and to magic on Stone Watchers once they turn to stone mid-fight."
+    ],
+    "kicks_cc": [
+      "Interrupt or stun The Abandoned's Life Drain the instant it starts casting.",
+      "Stun The Baron to deny a Knockout.",
+      "Interrupt or stun Rath'mael to deny a Flamestrike cast outright.",
+      "No hard CC is needed on trash packs; focus down casters (Skeletal Mages, Banshees) first."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/ruins-of-lordaeron-15-20.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-ruins-of-lordaeron-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon/17-18-ruins-of-lordaeron.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon/18-19-ruins-of-lordaeron.guide",
+    "https://www.method.gg/wow-forever/dungeons/ruins-of-lordaeron",
+    "https://warcraft.wiki.gg/wiki/Ruins_of_Lordaeron_(instance)",
+    "https://www.gamespot.com/articles/wow-forever-ruins-of-lordaeron-dungeon-guide-quests-bosses-and-loot/",
+    "https://www.warcrafttavern.com/forever/guides/the-ruins-of-lordaeron/",
+    "https://dlonem.com/wow-forever/dungeons/ruins-of-lordaeron/",
+    "https://wowforever.be/news/a-window-and-a-pillar-shorten-the-ruins-of-lordaeron/",
+    "https://wowforever.be/news/six-bosses-in-any-order-in-the-ruins-of-lordaeron/",
+    "https://wowforever.be/guides/dungeons/ruins-of-lordaeron/guide/",
+    "python3 /tmp/dg-tools/loot.py 16611",
+    "/tmp/dg-tools/check.py grid and guide renders against website/website/assets/dungeons/ruins-of-lordaeron/floor-1.jpg"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of a fan-made map (Santiago Reyes's Atlas de Azeroth: Forever) cross-checked against GameSpot's and Warcraft Tavern's written walkthroughs; the in-game layout may differ in exact pixel placement, especially for Viktor the Vile and The Abandoned, whose precise rooms aren't separately labeled on the map.",
+    "Boss order is fixed for Witherfang, The Baron, Bjork and Rath'mael per the confirmed clockwise U-shaped route (entrance north-east, around the south wall, up Market Street, double back south to the graveyard); Viktor the Vile and The Abandoned are genuinely optional side encounters per GameSpot, Warcraft Tavern and Dlonem, and the dungeon's open layout still lets a group deviate.",
+    "Two different community sources give different Forever spell IDs for the same abilities (method.gg's larger Forever-specific IDs used here for Frost Nova/Life Drain/Flamestrike/Anti-Magic Shield, versus wowforever.be's lower classic-style IDs for what may be the same spells); we couldn't verify tooltip numbers or the exact IDs in-game ourselves.",
+    "Viktor the Vile reportedly doesn't always spawn reliably per Wowhead's Forever beta coverage; whether that's been fixed since launch isn't confirmed.",
+    "The Lordaeron Captain rare spawn's loot, exact spawn chance, and precise location aren't documented anywhere we found; we could not confirm an NPC id for it.",
+    "Loot item ids and quality/slot are from the local wowsims/forever item database (zone 16611) queried directly, which we trust as authoritative for Forever."
+  ]
+}

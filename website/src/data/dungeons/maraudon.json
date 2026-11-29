@@ -1,0 +1,697 @@
+{
+  "slug": "maraudon",
+  "dungeon": "maraudon",
+  "dungeon_name": "Maraudon",
+  "wing": "",
+  "name": "Maraudon",
+  "subzone": "Valley of Spears",
+  "levels": "45-52",
+  "players": 5,
+  "duration": "about 45 minutes",
+  "summary": "Maraudon is three dungeons stitched into one: the orange Foulspore Cavern, the purple Wicked Grotto, and the inner Earth Song Falls where the earth princess Theradras guards her father Zaetar's grave. Groups run it for a long centaur and elemental quest chain, for the Blackstone Ring and Blade of Eternal Darkness off Theradras, and for the Scepter of Celebras, a repeatable-run shortcut you earn on your first clear. A full run through both outer wings plus the inner princess fight is one of the longest 5-mans in this level range, so most groups skip the side bosses that don't add loot or quest progress.",
+  "entrance": "In the Valley of Spears in southern Desolace, head to the stone door cut into the western cliff face (same door for both factions). A linear tunnel of centaur spirits and Shadowshard elementals leads down to Zaetar's Choice, a three-way fork: the right-hand path, lined with orange crystals, runs through the Foulspore Pools to its own portal into Foulspore Cavern; the left-hand path, lined with purple crystals, climbs through the upper Wicked Tunnels (stay on the upper level, don't drop down) to a separate portal into the Wicked Grotto; the middle path between two statues leads through Earth Song Gate to a third portal straight into Earth Song Falls, usable only with the Scepter of Celebras once you've earned it. This route takes the right-hand orange path in; the two outer wings are connected on the inside, so you don't need the purple portal separately, and you walk down into Earth Song Falls from inside the dungeon rather than through the middle portal. Kill Shadowshard Rumblers/Smashers just outside for the Twisted Evils fragment quest before you go in.",
+  "keys_and_quests": [
+    {
+      "name": "Twisted Evils",
+      "note": "Collect 15 Theradric Crystal Carving (item 17684) from trash anywhere in or around Maraudon. Turn in outside the dungeon.",
+      "wowhead_id": 7028,
+      "kind": "quest"
+    },
+    {
+      "name": "Legends of Maraudon chain",
+      "note": "A repeatable centaur-spirit chain outside the instance; loot a Celebrian Rod from Noxxion and a Celebrian Diamond from Lord Vyletongue, then combine Gems of the Khans into an Amulet of Union. Worth doing on your first run since it feeds into the Scepter of Celebras.",
+      "wowhead_id": 7067,
+      "kind": "quest"
+    },
+    {
+      "name": "Scepter of Celebras",
+      "note": "Kill Celebras the Cursed, then follow Celebras the Redeemed to a ritual stone and interact with it. The resulting Scepter of Celebras can be used on the braziers on the dungeon's middle path to teleport straight to Earth Song Falls on later runs, skipping both outer wings.",
+      "wowhead_id": null,
+      "kind": "item"
+    },
+    {
+      "name": "Corruption of Earth and Seed",
+      "note": "Kill Princess Theradras to complete. Quest ID differs by faction; accepted before or during the run depending on faction.",
+      "wowhead_id": null,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Foulspore Cavern and the Wicked Grotto",
+      "note": "Both outer wings on one map image: Noxious Hollow and Foulspore Cavern (orange, west) and Vyletongue Seat/Wicked Grotto (purple, east), with Poison Falls, the green lake at the bottom, as shared ground. The map's own cave outlines don't clearly show a single walkable corridor through the rock between Razorlash's room and Vyletongue Seat; see Razorlash and Lord Vyletongue's stop text and the unverified list for what's actually confirmed."
+    },
+    {
+      "map": "floor-2.jpg",
+      "title": "Earth Song Falls and Zaetar's Grave",
+      "note": "The inner dungeon. Celebras the Cursed guards the entrance from Poison Falls; the Earth Song Falls lake and its side caves hold Landslide and Rotgrip; Zaetar's Grave at the south end is Princess Theradras' chamber."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Noxxion",
+      "npc_id": 13282,
+      "floor": 0,
+      "x": 164,
+      "y": 225,
+      "where": "In his own orange-tinted lake in Foulspore Cavern, just past the entrance.",
+      "summary": "A slime elemental that periodically splits into several weaker copies of itself and vanishes until they're all dead.",
+      "abilities": [
+        {
+          "name": "Toxic Volley",
+          "spell_id": null,
+          "what": "A poison AoE hitting the whole group.",
+          "answer": "healer"
+        },
+        {
+          "name": "Splits into spawns",
+          "spell_id": null,
+          "what": "Noxxion disappears and summons several lower-HP copies of himself; he can't be hurt again until they're dead.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pull him onto dry land before the pull if you can; he's otherwise a straightforward tank-and-spank.",
+      "healer": "Keep the group topped during Toxic Volley; nothing else unusual.",
+      "dps": "The instant he splits, kill every spawn before touching him again, or he stays untargetable.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Heart of Noxxion",
+          "item_id": 17744,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "On-use Nature Resistance trinket."
+        },
+        {
+          "name": "Noxious Shooter",
+          "item_id": 17745,
+          "quality": "rare",
+          "slot": "Relic",
+          "note": "Hunter libram."
+        },
+        {
+          "name": "Noxxion's Shackles",
+          "item_id": 17746,
+          "quality": "rare",
+          "slot": "Wrist",
+          "note": "Plate wrist."
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Razorlash",
+      "npc_id": 12258,
+      "floor": 0,
+      "x": 358,
+      "y": 65,
+      "where": "In The Noxious Hollow, the room at the north end of Foulspore Cavern. From here the purple side (Vyletongue Seat/Wicked Grotto) is reached via the Foulspore Pools and the shared Poison Falls lake area to the south; no source gives an exact turn-by-turn path through the rock terrain in between, so follow the terrain/signage in game rather than a straight line on the map.",
+      "summary": "A plant elemental and the second boss of the orange wing. Mostly a tank-and-spank with a nasty cleave.",
+      "abilities": [
+        {
+          "name": "Cleave",
+          "spell_id": null,
+          "what": "Hits everyone in front of him.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Puncture",
+          "spell_id": null,
+          "what": "A bleed effect on his current melee target.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Face him away from the group so Cleave doesn't tag anyone else.",
+      "healer": "Watch for the Puncture bleed stacking on the tank.",
+      "dps": "Melee stay behind him out of Cleave; ranged can stand anywhere safe. On the walk here from Noxxion, pull the slow-moving Creeping Sludge oozes from range rather than letting melee engage them, and watch for roaming Celebrian Dryad packs that move fast enough to turn a clean pull into an accidental double pull.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Vinerot Sandals",
+          "item_id": 17748,
+          "quality": "rare",
+          "slot": "Feet",
+          "note": "Cloth feet."
+        },
+        {
+          "name": "Phytoskin Spaulders",
+          "item_id": 17749,
+          "quality": "rare",
+          "slot": "Shoulder",
+          "note": "Leather shoulder."
+        },
+        {
+          "name": "Brusslehide Leggings",
+          "item_id": 17751,
+          "quality": "rare",
+          "slot": "Legs",
+          "note": "Leather legs."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Lord Vyletongue",
+      "npc_id": 12236,
+      "floor": 0,
+      "x": 374,
+      "y": 474,
+      "where": "Vyletongue Seat, the throne room at the end of the purple wing's main path, reached from Foulspore Cavern/Noxious Hollow by way of the shared Poison Falls lake area to the south (exact turn-by-turn connection not confirmed by any source; follow signage/terrain in game).",
+      "summary": "A satyr demon with two permanent stealthed adds and a nasty ranged kit if the group lets him get distance.",
+      "abilities": [
+        {
+          "name": "Smoke Bomb",
+          "spell_id": null,
+          "what": "A short stun on the group.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Blink",
+          "spell_id": null,
+          "what": "Teleports away to re-range with Multi-Shot.",
+          "answer": "tank"
+        },
+        {
+          "name": "Multi-Shot",
+          "spell_id": null,
+          "what": "A ranged volley that hits multiple players if the group isn't stacked on him.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Re-taunt the instant he Blinks back into range; don't chase him out of the room.",
+      "healer": "Heaviest damage window is right after a Blink/Multi-Shot volley before the group re-stacks.",
+      "dps": "Rush into melee range immediately on the pull and stay stacked on him; this denies most of his ranged kit. CC or focus the two demon adds alongside him if your group can't just burn through all three. The approach to his room runs along an elevated path with satyr and stealthed Putridus Shadowstalker packs below; stay away from the ledge edges so you don't pull them into the group by accident.",
+      "kicks_cc": "CC one of the two adds if you have it (trap, sap, banish); otherwise tank all three together.",
+      "loot": [
+        {
+          "name": "Satyr's Lash",
+          "item_id": 17752,
+          "quality": "rare",
+          "slot": "Main-hand",
+          "note": "Dagger."
+        },
+        {
+          "name": "Satyrmane Sash",
+          "item_id": 17755,
+          "quality": "rare",
+          "slot": "Waist",
+          "note": "Cloth waist."
+        },
+        {
+          "name": "Putridus Wall",
+          "item_id": 275864,
+          "quality": "rare",
+          "slot": "Off-hand",
+          "note": "Shield."
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Meshlok the Harvester",
+      "npc_id": 12237,
+      "floor": 0,
+      "x": 245,
+      "y": 370,
+      "where": "Patrolling the top of Poison Falls, the green lake between the two outer wings.",
+      "summary": "A rare spawn that looks like surrounding trash and is easy to walk past without noticing. Not guaranteed to be up.",
+      "abilities": [
+        {
+          "name": "War Stomp",
+          "spell_id": null,
+          "what": "A stomp that can catch nearby ranged players.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Plain tank-and-spank, face him away from the group.",
+      "healer": "Nothing unusual.",
+      "dps": "Spread out at range so War Stomp doesn't catch multiple people.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Fungus Shroud Armor",
+          "item_id": 17742,
+          "quality": "rare",
+          "slot": "Chest",
+          "note": "Leather chest."
+        },
+        {
+          "name": "Bloomsprout Headpiece",
+          "item_id": 17767,
+          "quality": "rare",
+          "slot": "Head",
+          "note": "Mail head."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Celebras the Cursed",
+      "npc_id": 12225,
+      "floor": 1,
+      "x": 243,
+      "y": 86,
+      "where": "At the top of Earth Song Falls, right where Poison Falls opens into the inner dungeon. Past him the Earth Song Falls lake opens up toward Landslide's ramp and Rotgrip; no source gives an exact turn-by-turn path down into/around the lake from here, so follow the shoreline/terrain in game rather than a straight map line.",
+      "summary": "A corrupted keeper of the grove who keeps summoning treant adds. Killing him spawns Celebras the Redeemed, who starts the Scepter of Celebras quest.",
+      "abilities": [
+        {
+          "name": "Entangling Roots",
+          "spell_id": null,
+          "what": "Roots a random player in place.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Wrath",
+          "spell_id": null,
+          "what": "A nature bolt cast on his current target.",
+          "answer": "kick"
+        },
+        {
+          "name": "Twisted Tranquility",
+          "spell_id": null,
+          "what": "An AoE heal-check that hits the raid.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Keep Celebras and his treants together; don't let them wander off the stack.",
+      "healer": "Rotate heals through the group during Twisted Tranquility.",
+      "dps": "Focus Celebras, not the treants; he keeps replacing any treant you kill, so damage on them is wasted. Interrupt Wrath if you can.",
+      "kicks_cc": "Dispel Entangling Roots off anyone it lands on; interrupt Wrath.",
+      "loot": [
+        {
+          "name": "Claw of Celebras",
+          "item_id": 17738,
+          "quality": "rare",
+          "slot": "Off-hand",
+          "note": "Fist weapon."
+        },
+        {
+          "name": "Grovekeeper's Drape",
+          "item_id": 17739,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Cloak."
+        },
+        {
+          "name": "Soothsayer's Headdress",
+          "item_id": 17740,
+          "quality": "rare",
+          "slot": "Head",
+          "note": "Leather head."
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Landslide",
+      "npc_id": 12203,
+      "floor": 1,
+      "x": 413,
+      "y": 318,
+      "where": "Up a spiral ramp off Earth Song Falls, a right-hand branch off the main path down to Zaetar's Grave (the left/straight branch continues on toward Theradras). The branch point itself is partway down the lakeshore from Celebras; exact footing through that stretch isn't confirmed by any source, so follow the shoreline/terrain in game.",
+      "summary": "A giant earth elemental off the direct path to Theradras. Optional: good plate/mail loot but no quest tie-in, so fast groups skip him.",
+      "abilities": [
+        {
+          "name": "Knock Away",
+          "spell_id": null,
+          "what": "A knockback that can shove the tank off position.",
+          "answer": "tank"
+        },
+        {
+          "name": "Summon Shardlings",
+          "spell_id": null,
+          "what": "Summons Theradrim Shardling adds that despawn when he dies.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Fight with your back to a wall so Knock Away doesn't send you tumbling.",
+      "healer": "Stay at range; the knockback can clip melee-range healers too.",
+      "dps": "Ignore the shardling adds completely and focus the boss; they disappear on his death.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Helm of the Mountain",
+          "item_id": 17734,
+          "quality": "rare",
+          "slot": "Head",
+          "note": "Plate head."
+        },
+        {
+          "name": "Rockgrip Gauntlets",
+          "item_id": 17736,
+          "quality": "rare",
+          "slot": "Hands",
+          "note": "Mail hands."
+        },
+        {
+          "name": "Fist of Stone",
+          "item_id": 17943,
+          "quality": "rare",
+          "slot": "Main-hand",
+          "note": "Mace."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Rotgrip",
+      "npc_id": 13596,
+      "floor": 1,
+      "x": 419,
+      "y": 547,
+      "where": "In the water just before Zaetar's Grave, guarded by a pack of hydras.",
+      "summary": "An albino crocolisk boss. Another optional side fight, heavy on healing if fought in the water.",
+      "abilities": [
+        {
+          "name": "Puncture",
+          "spell_id": null,
+          "what": "A hard melee bite.",
+          "answer": "tank"
+        },
+        {
+          "name": "Fatal Bite",
+          "spell_id": null,
+          "what": "A heavy bleed that ramps up late in the fight.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Clear or carefully pull the Thessala Hydra pack guarding him first; their knockback can scatter the group into more of the pool. Pop a defensive cooldown when Fatal Bite lands, and try to drag him out of the water onto the nearby bank first.",
+      "healer": "Heavy single-target healing fight if you stay in the water; bring Water Breathing if you do.",
+      "dps": "Don't pull threat, he kills squishy targets fast once he's past the tank.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Gatorbite Axe",
+          "item_id": 17730,
+          "quality": "rare",
+          "slot": "Main-hand",
+          "note": "Two-hand axe."
+        },
+        {
+          "name": "Rotgrip Mantle",
+          "item_id": 17732,
+          "quality": "rare",
+          "slot": "Shoulder",
+          "note": "Cloth shoulder."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Tinkerer Gizlock",
+      "npc_id": 13601,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "In Earth Song Falls, not the Wicked Grotto: swim to the far (east) end of Rotgrip's pool, opposite the Princess's platform, and follow a short ramp up onto a ledge into his chamber. The parchment map's cave art stops at the pool's edge, so his room itself isn't drawn and isn't pinned here.",
+      "summary": "A goblin engineer in an undrawn side chamber off Rotgrip's pool, not off Vyletongue Seat. Good loot but an optional detour that costs the group a swim; fast groups skip him.",
+      "abilities": [
+        {
+          "name": "Goblin Dragon Gun",
+          "spell_id": null,
+          "what": "A ranged shot he uses on anyone not in melee range.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Bomb",
+          "spell_id": null,
+          "what": "AoE fire damage around a random target.",
+          "answer": "dps"
+        },
+        {
+          "name": "Shoot",
+          "spell_id": null,
+          "what": "Another ranged attack he falls back on if no one is behind him.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Face him away from the group and keep him in melee range of everyone, not just you.",
+      "healer": "Watch for Bomb landing on someone standing apart from the stack.",
+      "dps": "Everyone, including healer and ranged, stacks in melee behind him to deny Goblin Dragon Gun and Shoot entirely.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Megashot Rifle",
+          "item_id": 17717,
+          "quality": "rare",
+          "slot": "Ranged",
+          "note": "Gun."
+        },
+        {
+          "name": "Inventor's Focal Sword",
+          "item_id": 17719,
+          "quality": "rare",
+          "slot": "Main-hand",
+          "note": "One-hand sword."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Princess Theradras",
+      "npc_id": 12201,
+      "floor": 1,
+      "x": 260,
+      "y": 520,
+      "where": "On her platform at the back of Zaetar's Grave, the final chamber of the dungeon.",
+      "summary": "The final boss and the whole reason most groups do this full run: a fear, a knockback field, and solid plate/leather/rare loot, including a pre-raid best-in-slot ring.",
+      "abilities": [
+        {
+          "name": "Repulsive Gaze",
+          "spell_id": null,
+          "what": "Fears the entire group.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Dust Field",
+          "spell_id": null,
+          "what": "A damaging knockback field around her.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Boulder",
+          "spell_id": null,
+          "what": "A thrown rock at a random player.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Hold her near the back wall so the raid has room to spread out; Berserker Rage or a similar fear-break helps you keep uptime through Repulsive Gaze.",
+      "healer": "Use Fear Ward or a Tremor Totem on the group if you have one; stay at max range to avoid Dust Field's damage and knockback while staying in heal range.",
+      "dps": "Stay at max range from her when possible; melee will get knocked back repeatedly and should just run back in quickly rather than fight the field.",
+      "kicks_cc": "Fear Ward or Tremor Totem negate Repulsive Gaze if available; nothing else to dispel or interrupt.",
+      "loot": [
+        {
+          "name": "Blackstone Ring",
+          "item_id": 17713,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Pre-raid best-in-slot for many physical classes."
+        },
+        {
+          "name": "Blade of Eternal Darkness",
+          "item_id": 17780,
+          "quality": "epic",
+          "slot": "Main-hand",
+          "note": "Dagger."
+        },
+        {
+          "name": "Eye of Theradras",
+          "item_id": 17715,
+          "quality": "rare",
+          "slot": "Head",
+          "note": "Cloth head."
+        },
+        {
+          "name": "Princess Theradras' Scepter",
+          "item_id": 17766,
+          "quality": "rare",
+          "slot": "Two-hand",
+          "note": "Mace."
+        }
+      ]
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [280, 200],
+        [240, 215],
+        [200, 222],
+        [164, 225]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [164, 225],
+        [220, 222],
+        [270, 210],
+        [310, 180],
+        [335, 140],
+        [345, 100],
+        [358, 65]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [358, 65],
+        [345, 110],
+        [335, 150]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [420, 400],
+        [374, 440],
+        [374, 474]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [374, 474],
+        [340, 450],
+        [310, 430],
+        [280, 415],
+        [250, 405],
+        [230, 420],
+        [230, 480],
+        [227, 550],
+        [243, 610]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [243, 86],
+        [243, 140],
+        [235, 170]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [370, 310],
+        [400, 315],
+        [413, 318]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [255, 470],
+        [260, 500],
+        [290, 520],
+        [340, 530],
+        [380, 540],
+        [419, 547]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [419, 547],
+        [460, 540],
+        [490, 520],
+        [510, 519]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [419, 547],
+        [380, 535],
+        [330, 528],
+        [260, 520]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "A group at the bottom of the level range (45-47) or without a way to crowd-control Lord Vyletongue's two demon adds.",
+    "how": "Pull Lord Vyletongue to the doorway of Vyletongue Seat instead of walking into the open room and stacking on him immediately; this lets you trap, sap, or banish one add and fight the boss plus one add at a time rather than all three at once. It also gives you an escape line of sight if the pull goes wide. If your group is well under level 48, stop after Celebras the Cursed and come back for Princess Theradras once you're closer to 50; her fear and knockback field punish undergeared groups hard.",
+    "route_paths": [
+      {
+        "floor": 0,
+        "points": [
+          [430, 440],
+          [380, 450],
+          [330, 445]
+        ]
+      }
+    ]
+  },
+  "tips": {
+    "tank": [
+      "Retaunt the instant Lord Vyletongue blinks back into range; don't chase him out of the room.",
+      "Face Razorlash, Tinkerer Gizlock, and Rotgrip away from the group so their frontal hits don't tag anyone else.",
+      "Fight Landslide with your back to a wall; his knockback can shove you off position otherwise.",
+      "Hold Princess Theradras near the back wall of her platform so the raid has room to spread out from Dust Field."
+    ],
+    "healer": [
+      "The heaviest healing windows are right after Lord Vyletongue's Blink/Multi-Shot and during Celebras's Twisted Tranquility.",
+      "Bring Water Breathing or similar if your group fights Rotgrip in the water rather than dragging him out.",
+      "Use Fear Ward or a Tremor Totem on Princess Theradras if you have one; otherwise everyone just rides out Repulsive Gaze.",
+      "Stay at max range on Princess Theradras to dodge Dust Field while staying in heal range of the raid."
+    ],
+    "dps": [
+      "On Lord Vyletongue, rush into melee range immediately on the pull; this shuts down most of his ranged kit.",
+      "On Celebras the Cursed, focus the boss, not the treants. He just replaces any treant you kill.",
+      "Ignore Landslide's shardling adds entirely; they despawn with him.",
+      "Skip Tinkerer Gizlock, Landslide, Rotgrip, and the Meshlok rare spawn if your group just wants quests and Theradras done quickly; none of them are required to reach her."
+    ],
+    "kicks_cc": [
+      "Interrupt Celebras the Cursed's Wrath when you can.",
+      "Dispel Entangling Roots off whoever it lands on.",
+      "CC one of Lord Vyletongue's two demon adds if your group has trap, sap, or banish available.",
+      "Nothing on Princess Theradras is dispellable or interruptible; a Fear Ward or Tremor Totem is the only counter to Repulsive Gaze."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/maraudon-foulspore-cavern-orange-45-53.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/maraudon-wicked-grotto-purple-45-53.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/maraudon-earth-song-falls-inner-48-57.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/maraudon-poison-falls-inner-48-57.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-maraudon-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon/49-50-maraudon.guide",
+    "https://www.icy-veins.com/wow-classic/maraudon-orange-wing-dungeon-guide",
+    "https://www.icy-veins.com/wow-classic/maraudon-purple-wing-dungeon-guide",
+    "https://www.warcrafttavern.com/wow-classic/guides/maraudon/",
+    "https://www.warcrafttavern.com/forever/guides/maraudon/",
+    "https://www.bonkr.net/dungeon-guides/maraudon",
+    "https://warcraft.wiki.gg/wiki/Maraudon",
+    "https://warcraft.wiki.gg/wiki/Zaetar%27s_Choice",
+    "https://warcraft.wiki.gg/wiki/Rotgrip",
+    "https://www.wowhead.com/forever/dungeon-journal/maraudon",
+    "https://www.wowhead.com/classic/guide/maraudon-dungeon-strategy-wow-classic",
+    "https://www.wowhead.com/classic/npc=13601/tinkerer-gizlock",
+    "https://www.wowhead.com/zone=2100/maraudon (comments by Sandbylur, TheLazyRangers, Thottbot describing the route to Tinkerer Gizlock and Elder Splitrock)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Community sources state bosses keep their Classic levels and abilities in Forever and only loot stats were reworked, but exact Forever spell values (damage, cast times) for any ability listed here were not individually confirmed.",
+    "Precise wowhead_id numbers for the Scepter of Celebras item and for the Corruption of Earth and Seed quest were not found; Twisted Evils (7028) and the Legends of Maraudon chain (7067) use shared quest IDs seen across multiple community guides, but some steps in that chain differ by faction and weren't individually verified.",
+    "Tinkerer Gizlock has no pinned position on the floor-2 map: his chamber is confirmed to be past the east end of Rotgrip's pool (three independent written sources), but the parchment map's cave art stops at the pool's edge and doesn't draw a room beyond it, so floor/x/y are left null rather than guessed; the route line still runs to the edge of the drawn pool.",
+    "Meshlok the Harvester's exact patrol point is approximate since rare spawns aren't marked with a fixed skull icon on the parchment map.",
+    "The map doesn't show how Razorlash's chamber connects to Vyletongue Seat/Wicked Grotto clearly enough to draw it: the rock between them reads as a solid band on the parchment art with no confirmed gap, and no source gives a turn-by-turn route through that stretch. The route line stops at each room's own confirmed doorway; follow the sourced directions in Razorlash's and Lord Vyletongue's stop text for this leg.",
+    "The map doesn't show how Celebras the Cursed's platform connects to the Landslide/Rotgrip side of the Earth Song Falls lake clearly enough to draw it, and no source gives turn-by-turn directions down into the lake area. The route line stops at Celebras' own confirmed exit and resumes only once Landslide's and Rotgrip's spurs reach visibly open shoreline; follow the sourced directions in Celebras', Landslide's, and Rotgrip's stop text for this leg.",
+    "Landslide's spur branch point itself sits partway along the above unconfirmed lakeshore stretch, so the route line to him is drawn only from a confirmed point further down the shore, not from the Celebras/fork side; follow Landslide's stop text for how to find the branch in game."
+  ]
+}

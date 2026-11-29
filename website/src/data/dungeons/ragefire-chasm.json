@@ -1,0 +1,374 @@
+{
+  "slug": "ragefire-chasm",
+  "dungeon": "ragefire-chasm",
+  "dungeon_name": "Ragefire Chasm",
+  "wing": "",
+  "name": "Ragefire Chasm",
+  "subzone": "Orgrimmar",
+  "levels": "13-18",
+  "players": 5,
+  "duration": "about 20 minutes",
+  "summary": "Ragefire Chasm is the Horde's first dungeon, a short volcanic cave dug into the rock under Orgrimmar itself. Troggs squat in the upper tunnels and Searing Blade cultists hold the lower chasm around a lava pit, with four easy bosses strung along the way. Most groups run it back-to-back with its own quest chain from Thrall and Neeru Fireblade for early gear and a quick jump in levels.",
+  "entrance": "Horde only. In Orgrimmar, head to the Cleft of Shadow (the lower tier near the Valley of Spirits) and find Neeru Fireblade's tent; the cave mouth down into the chasm is right beside it. Alliance characters cannot queue for or easily reach this dungeon.",
+  "keys_and_quests": [
+    {
+      "name": "Searching for the Lost Satchel",
+      "note": "Picked up from Rahauro in Thunder Bluff. Find Maur Grimtotem's corpse in the chasm (in Oggleflint's cave) and loot the satchel; turn in inside the dungeon and pick up the follow-up on the spot.",
+      "wowhead_id": 5722,
+      "kind": "quest"
+    },
+    {
+      "name": "Testing an Enemy's Strength",
+      "note": "Kill 8 Ragefire Troggs and 8 Ragefire Shamans. They're common trash throughout the upper tunnels and canyon, so this fills itself in on a normal clear.",
+      "wowhead_id": 5723,
+      "kind": "quest"
+    },
+    {
+      "name": "The Power to Destroy...",
+      "note": "Picked up in Undercity. Collect Spells of Shadow and Incantations from the Nether, which only drop from Searing Blade Cultists and Warlocks around the lava cavern and final rooms.",
+      "wowhead_id": 5725,
+      "kind": "quest"
+    },
+    {
+      "name": "Hidden Enemies",
+      "note": "Started from Thrall after the Lieutenant's Insignia pre-quest outside in Durotar. Requires killing both Bazzalan and Jergosh the Invoker inside the chasm, then turning in to Thrall.",
+      "wowhead_id": 5728,
+      "kind": "quest"
+    },
+    {
+      "name": "Slaying the Beast",
+      "note": "Kill Taragaman the Hungerer and loot his Heart, then carry it back to Neeru Fireblade beside the chasm entrance.",
+      "wowhead_id": 5761,
+      "kind": "quest"
+    },
+    {
+      "name": "Lieutenant's Insignia",
+      "note": "Low drop-rate item from Burning Blade Orcs outside the dungeon (Durotar/Skull Rock); needed to pick up the Hidden Enemies pre-quest chain before you go in.",
+      "wowhead_id": 14544,
+      "kind": "item"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Ragefire Chasm",
+      "note": "The entire dungeon is one level. A winding trogg-infested tunnel drops down from the entrance to a lava-bridged pit in the middle of the chasm, with the final two bosses in rooms past it."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Entry tunnel troggs",
+      "npc_id": 11318,
+      "floor": 0,
+      "x": 620,
+      "y": 155,
+      "where": "The winding tunnel just inside the entrance, before the cave opens up.",
+      "summary": "Earthborers and Molten Elementals guard the cave mouth first, then Ragefire Troggs and Ragefire Shamans stand in small packs down the entry tunnel and the canyon below it. Nothing dangerous, but there's enough trogg/shaman trash to fill the 8-and-8 kill quest without detouring.",
+      "abilities": [
+        {
+          "name": "Shaman casts",
+          "spell_id": null,
+          "what": "Ragefire Shamans throw weak shocks and heals from range.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pull packs one at a time where the tunnel narrows; it pinches between two lava pools partway down, so finish fights from the wider first room if you can rather than mid-squeeze.",
+      "healer": "Trivial healing until the group is close to Taragaman's room.",
+      "dps": "Kill the Shamans first in mixed packs, then the Troggs.",
+      "kicks_cc": "Not needed; interrupts on Shamans are a nice-to-have only.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Oggleflint",
+      "npc_id": 11517,
+      "floor": 0,
+      "x": 540,
+      "y": 195,
+      "where": "A side cave reached by a short branch west off the main tunnel, before the lava pit room. Maur Grimtotem's corpse (the Lost Satchel quest) sits in the same cave.",
+      "summary": "An elite Trogg guarded by two more Troggs. Easy fight, and skippable if you've already got his loot or no quest need: worth the short detour if you're still on Searching for the Lost Satchel (his cave holds the corpse) or need more Ragefire Trogg/Shaman kills for Testing an Enemy's Strength.",
+      "abilities": [
+        {
+          "name": "Cleave",
+          "spell_id": 5532,
+          "what": "Melee hit that also strikes whoever stands next to his target.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Face him away from the party so Cleave only catches you.",
+      "healer": "Nothing notable; keep the tank topped through Cleave.",
+      "dps": "Burn down one Trogg guard while the other is controlled, then switch to Oggleflint, then clean up the CC'd add.",
+      "kicks_cc": "CC one of his two Trogg guards before pulling.",
+      "loot": [
+        {
+          "name": "Trogg Scepter",
+          "item_id": 272996,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": "Early tank or melee weapon."
+        },
+        {
+          "name": "Bone Knuckles",
+          "item_id": 272998,
+          "quality": "rare",
+          "slot": "Main-hand fist weapon",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Barbaric Crossbow",
+          "item_id": 272999,
+          "quality": "rare",
+          "slot": "Crossbow",
+          "note": "Hunters."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Taragaman the Hungerer",
+      "npc_id": 11520,
+      "floor": 0,
+      "x": 405,
+      "y": 390,
+      "where": "The middle of the lava cavern: a pit split into four lava-filled corners with stone bridges crossing between them.",
+      "summary": "A fire elemental standing where the bridges cross. Clear the trash packs in the four corners and watch for a patrol before pulling; his knockback can send people into the lava if you fight too close to the edge.",
+      "abilities": [
+        {
+          "name": "Uppercut",
+          "spell_id": 18072,
+          "what": "A heavy knockback on his melee target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Fire Nova",
+          "spell_id": 11970,
+          "what": "Fire damage to everyone standing near him.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pull him toward the middle of the bridge, away from the lava edges, so Uppercut can't knock anyone in.",
+      "healer": "Keep ranged topped through Fire Nova pulses; otherwise a simple fight.",
+      "dps": "Stand at max range if you can to shrug off Fire Nova; nothing to interrupt.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Cursed Felblade",
+          "item_id": 14145,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Crystalline Cuffs",
+          "item_id": 14148,
+          "quality": "rare",
+          "slot": "Cloth wrist",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Subterranean Cape",
+          "item_id": 14149,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Any DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Jergosh the Invoker",
+      "npc_id": 11518,
+      "floor": 0,
+      "x": 350,
+      "y": 545,
+      "where": "The floor of the final room, past the lava cavern.",
+      "summary": "An orc warlock with two Searing Blade guards. His curse and burn are an annoyance more than a threat, but they do make the fight a bit of a healing and threat check for a new tank.",
+      "abilities": [
+        {
+          "name": "Immolate",
+          "spell_id": 20800,
+          "what": "Burns his target, then ticks fire damage for several seconds.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Curse of Weakness",
+          "spell_id": 18267,
+          "what": "Lowers physical damage on the target; slows the tank's threat generation.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Expect your threat to lag a little under Curse of Weakness; don't be afraid to ask DPS to pause a beat after it lands.",
+      "healer": "Dispel Immolate's burn if you have a priest; otherwise just heal through it.",
+      "dps": "CC one of his two Searing Blade guards, kill the other, then Jergosh.",
+      "kicks_cc": "CC one guard before the pull; dispel Immolate or Curse of Weakness if you can.",
+      "loot": [
+        {
+          "name": "Chanting Blade",
+          "item_id": 14151,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": "Rogues or caster off-hand."
+        },
+        {
+          "name": "Cavedweller Bracers",
+          "item_id": 14147,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": "Hunters/shaman."
+        },
+        {
+          "name": "Robe of Evocation",
+          "item_id": 14150,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Bazzalan",
+      "npc_id": 11519,
+      "floor": 0,
+      "x": 690,
+      "y": 420,
+      "where": "A raised walkway on the upper level directly behind Jergosh's chamber, not a separate tunnel back near the entrance: hop onto the low wall right behind where Jergosh stood and follow it up.",
+      "summary": "A satyr with two Searing Blade Cultist guards, reached by a short climb behind Jergosh rather than any backtrack. Required alongside Jergosh for Hidden Enemies, and the Searing Blade orcs guarding the walkway up can finish The Power to Destroy... if you still need those drops; the long way back through the lava cavern's lower path also reaches him if your group would rather clear more trash, but the climb behind Jergosh is faster.",
+      "abilities": [
+        {
+          "name": "Sinister Strike",
+          "spell_id": 1752,
+          "what": "Extra melee damage, hits hard on a single target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Deadly Poison",
+          "spell_id": 2835,
+          "what": "Poison damage over time on his melee target.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "He hits one target hard; keep cooldowns ready if the fight runs long.",
+      "healer": "Cure the poison if your class can; otherwise heal through the ticks.",
+      "dps": "The left-hand cultist can be pulled alone without aggroing Bazzalan or the other cultist; CC the right one, then burn Bazzalan fast.",
+      "kicks_cc": "CC the second Searing Blade Cultist; cure Deadly Poison if possible.",
+      "loot": [
+        {
+          "name": "Searing Dagger",
+          "item_id": 273003,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": "Rogues."
+        },
+        {
+          "name": "Satyrskin Cloak",
+          "item_id": 273005,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Any DPS."
+        },
+        {
+          "name": "Chasm Walkers",
+          "item_id": 273007,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": "Druid/rogue."
+        }
+      ],
+      "optional": true
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [615, 50],
+        [621, 74],
+        [625, 103],
+        [617, 132],
+        [608, 154],
+        [606, 175],
+        [608, 197],
+        [614, 219],
+        [617, 237],
+        [608, 240],
+        [584, 264],
+        [542, 306],
+        [464, 330],
+        [410, 384],
+        [395, 405],
+        [381, 427],
+        [363, 448],
+        [348, 474],
+        [341, 500],
+        [339, 521],
+        [350, 545]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared, below the recommended level range, or a brand-new group",
+    "how": "Clear each trash pack in the entry tunnel fully before pushing on; partway down it pinches into a narrow neck with a lava pool on each side, and there's no room to back up or reposition if a pull goes wide once you're in that stretch. Before engaging Taragaman, clear all four corners of his lava cavern first and wait for the wandering patrol to pass rather than pulling while it's still up, so it can't wander in mid-fight. Pull him back to the cavern's entrance instead of walking out onto the bridge crossing to fight him there: the lava stays off to the sides instead of surrounding the group, and the tank has room to step back if Uppercut connects near an edge.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Face Oggleflint and Taragaman away from the group; Cleave and Uppercut both punish standing in front of or next to them.",
+      "Pull Taragaman toward the middle of the bridges, not the edges, so his knockback can't drop anyone into the lava.",
+      "Expect a threat hiccup on Jergosh right after Curse of Weakness lands; don't chase it, just keep swinging.",
+      "Bazzalan hits a single target hard with Sinister Strike; watch your health if the fight runs past a few seconds longer than expected."
+    ],
+    "healer": [
+      "Nothing in this dungeon is a hard healing check; mana is rarely a concern for a full run.",
+      "Dispel Immolate off the tank on Jergosh if you have the tool for it; otherwise just heal through the burn.",
+      "Cure Deadly Poison on Bazzalan if your class can; it's minor damage either way.",
+      "Stay out of melee range on Taragaman so Fire Nova pulses don't eat your mana for nothing."
+    ],
+    "dps": [
+      "CC one guard on Oggleflint, Jergosh, and Bazzalan before every pull; all three bosses come with two adds.",
+      "On Bazzalan, the left-hand cultist can be pulled alone first without aggroing the boss or the other cultist.",
+      "Clear the four lava-cavern corners and watch for a patrol before pulling Taragaman so nothing adds mid-fight.",
+      "Kill Shamans before Troggs in mixed trash packs on the way in; they're the only ones doing anything dangerous."
+    ],
+    "kicks_cc": [
+      "CC a guard before every boss with adds: one Trogg on Oggleflint, one Searing Blade Cultist on Jergosh, one Searing Blade Cultist on Bazzalan.",
+      "No hard interrupts are required anywhere in this dungeon; Jergosh's Immolate and Curse of Weakness are dispels, not casts to kick.",
+      "Pull the lone cultist next to Bazzalan separately if you can; it saves a CC for the fight itself."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/ragefire-chasm-13-18.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-ragefire-chasm-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon-quests/101-ragefire-chasm.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon/16-17-ragefire-chasm.guide",
+    "https://www.icy-veins.com/wow-classic/ragefire-chasm-dungeon-guide",
+    "https://www.wowhead.com/classic/quest=5722/searching-for-the-lost-satchel",
+    "https://www.wowhead.com/classic/quest=5761/slaying-the-beast",
+    "https://keldurn.com/en/classic/db/quest/5728-hidden-enemies",
+    "https://www.wowhead.com/quest=5728/hidden-enemies",
+    "/tmp/dg-tools/loot.py 2437 (Forever item DB loot table)",
+    "website/website/assets/dungeons/ragefire-chasm/floor-1.jpg (in-game map)",
+    "https://warcraft.wiki.gg/wiki/Ragefire_Chasm_(Classic)",
+    "https://www.warcrafttavern.com/forever/guides/ragefire-chasm/",
+    "https://warcraftmaps.com/worldmap/dungeon/ragefire-chasm",
+    "https://warcraftmaps.com/dungeons/ragefire-chasm"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "The parchment map (floor-1.jpg) leaves the stretch between Jergosh's chamber and Bazzalan's walkway blank: that area was apparently never explored when the screenshot was taken, so no corridor is drawn there, and no route line is shown for that leg. Jergosh and Bazzalan are adjacent per Warcraft Tavern's described shortcut (hop onto the low wall behind Jergosh and follow it up to reach him), but the exact walkable path isn't visible on this map image.",
+    "All boss abilities and trash behavior are Classic-era knowledge carried over from community guides; nothing found suggests Forever changed Ragefire Chasm's bosses, and it isn't on the list of dungeons Forever redesigned, but no Forever-specific patch note confirming the abilities are unchanged was found.",
+    "Spell IDs for Cleave, Uppercut, Fire Nova, Immolate, Curse of Weakness, Sinister Strike, and Deadly Poison are Classic Era spell IDs (via Icy Veins); not individually reconfirmed against the Forever client's current spell data.",
+    "Exact quest names for some of the chain (the Hidden Enemies pre-quest steps and some turn-in NPCs) were cross-referenced with Classic-era quest databases, not a Forever-specific quest text source; wording may differ slightly in Forever.",
+    "Recommended level range and duration are approximate, built from the local guides' 13-18 range and Icy Veins' description; Forever's exact level-locking for this dungeon wasn't independently confirmed."
+  ]
+}

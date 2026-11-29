@@ -1,0 +1,961 @@
+{
+  "slug": "dire-maul-west",
+  "dungeon": "dire-maul",
+  "dungeon_name": "Dire Maul",
+  "wing": "West",
+  "name": "Dire Maul West",
+  "subzone": "Capital Gardens",
+  "levels": "56-60",
+  "players": 5,
+  "duration": "about 45 minutes",
+  "summary": "The West wing is the Shen'dralar's home turf: undead highborne, arcane elementals, and the imprisoned demon Immol'thar, all guarding Prince Tortheldrin in the Athenaeum library. Guilds run it for the mail and plate pieces off Immol'thar and Tortheldrin, the warlock Dreadsteed questline through Lord Hel'nurath, and the Treasure of the Shen'dralar reward choice. Expect five pylon trash packs before you can even touch the final two bosses; Illyanna Ravenoak is a side-room kill that guards nothing and can be skipped on a fast run.",
+  "entrance": "From Feathermoon Stronghold in Feralas, head to the Dire Maul courtyard in the center of the zone. The West wing door sits on the west side of the courtyard next to the North door. You need a Crescent Key (item 18249, drops from Pusillin in Dire Maul East) to open it, or bring a rogue to pick the lock.",
+  "keys_and_quests": [
+    {
+      "name": "Crescent Key",
+      "note": "Opens the West and North doors for the whole group. Drops from Pusillin in Dire Maul East.",
+      "wowhead_id": 18249,
+      "kind": "item"
+    },
+    {
+      "name": "The Madness Within",
+      "note": "Shen'dralar Ancient quest: kill Immol'thar, then Prince Tortheldrin, turn in inside the dungeon.",
+      "wowhead_id": 7461,
+      "kind": "quest"
+    },
+    {
+      "name": "Treasure of the Shen'dralar",
+      "note": "Follow-up quest; reward is a choice of Bonecrusher (two-hand mace), Backwood Helm (mail head), or Sedge Boots (leather healer feet). Also unlocks the Treasure of the Shen'dralar chest near the Athenaeum ramp.",
+      "wowhead_id": 7462,
+      "kind": "quest"
+    },
+    {
+      "name": "Dreadsteed of Xoroth chain",
+      "note": "Warlock epic mount quest. Needs J'eevee's Jar, Black Lodestone, and Xorothian Glyphs; used where Immol'thar died to summon a demon horse, then Lord Hel'nurath at 50% horse health.",
+      "wowhead_id": null,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-2.jpg",
+      "title": "Court of the Highborne",
+      "note": "Entrance hall and the ground floor of the Court of the Highborne structure, with the garden pool to the east. First pylon and Tendris Warpwood's room."
+    },
+    {
+      "map": "floor-3.jpg",
+      "title": "Upper gallery",
+      "note": "Zoomed detail of the Court of the Highborne's upper balcony, reached by the ramp. Second and third pylons, Magister Kalendris, and the Tsu'zee rare spawn."
+    },
+    {
+      "map": "floor-4.jpg",
+      "title": "Prison and Athenaeum",
+      "note": "The ringed demon-prison chamber with the last two pylons and Immol'thar, connected by a side tunnel to the Athenaeum library where Prince Tortheldrin waits."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "First Pylon",
+      "npc_id": 11480,
+      "floor": 0,
+      "x": 168,
+      "y": 300,
+      "where": "In the court's west walk, past the entrance garden.",
+      "summary": "A glowing arcane crystal ringed by Arcane Aberrations and Mana Remnants. All five pylons must be cleared before Immol'thar can be fought.",
+      "abilities": [
+        {
+          "name": "Arcane Aberration melee",
+          "spell_id": null,
+          "what": "Basic elite melee hits.",
+          "answer": "tank"
+        },
+        {
+          "name": "Mana Remnant burst",
+          "spell_id": null,
+          "what": "Casters that burst arcane damage on a target.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pick up the Aberrations first, keep Remnants off healers.",
+      "healer": "Standard group healing, nothing special.",
+      "dps": "Kill the casters (Mana Remnants) before the melee adds.",
+      "kicks_cc": "Interrupt Mana Remnant casts where possible.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Tendris Warpwood",
+      "npc_id": 11489,
+      "floor": 0,
+      "x": 333,
+      "y": 352,
+      "where": "The main room of the Court of the Highborne, ground floor.",
+      "summary": "A corrupted ancient treant that tramples anyone in melee range and roots ranged attackers. Clear every wandering Ancient in the courtyard first or they add on his pull.",
+      "abilities": [
+        {
+          "name": "Trample",
+          "spell_id": null,
+          "what": "AoE melee knockdown hitting everyone close to him.",
+          "answer": "dps"
+        },
+        {
+          "name": "Entangle",
+          "spell_id": null,
+          "what": "Roots a ranged target in place; cannot be dispelled.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Grasping Vines",
+          "spell_id": null,
+          "what": "Snares/damages players standing at range.",
+          "answer": "dps"
+        },
+        {
+          "name": "Uppercut",
+          "spell_id": null,
+          "what": "Knockback/stun on his melee target.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Face him into a corner so Uppercut knockback doesn't scatter the group.",
+      "healer": "Watch for Trample damage spikes on melee; keep ranged topped through Entangle roots.",
+      "dps": "Melee should step out briefly when Trample is coming; ranged stay at max range to shrug off Entangle more easily.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Petrified Bark Shield",
+          "item_id": 18352,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        },
+        {
+          "name": "Stoneflower Staff",
+          "item_id": 18353,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster DPS or healers."
+        },
+        {
+          "name": "Tanglemoss Leggings",
+          "item_id": 18390,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": "Healers (druid/priest leather-wearers)."
+        },
+        {
+          "name": "Warpwood Binding",
+          "item_id": 18393,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": "Hunters or shaman."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "pull",
+      "name": "Second and Third Pylon",
+      "npc_id": 11480,
+      "floor": 1,
+      "x": 560,
+      "y": 140,
+      "where": "Along the upper gallery, at the top of the stairs.",
+      "summary": "Two more pylons guarded the same way as the first; clear both before continuing.",
+      "abilities": [
+        {
+          "name": "Arcane Aberration melee",
+          "spell_id": null,
+          "what": "Basic elite melee hits.",
+          "answer": "tank"
+        },
+        {
+          "name": "Mana Remnant burst",
+          "spell_id": null,
+          "what": "Casters that burst arcane damage on a target.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Same as the first pylon: pick up melee adds, keep casters off the healer.",
+      "healer": "Standard group healing.",
+      "dps": "Focus Mana Remnants first.",
+      "kicks_cc": "Interrupt Mana Remnant casts where possible.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Tsu'zee",
+      "npc_id": 11467,
+      "floor": 1,
+      "x": 330,
+      "y": 108,
+      "where": "At the top of the stairs on the upper gallery, where a trash pack stands when she hasn't spawned.",
+      "summary": "A rare rogue-type spawn. Only shows up sometimes in place of a trash pack; worth a quick kill if she's up.",
+      "abilities": [
+        {
+          "name": "Backstab",
+          "spell_id": null,
+          "what": "Heavy damage from behind.",
+          "answer": "tank"
+        },
+        {
+          "name": "Gouge",
+          "spell_id": null,
+          "what": "Incapacitates her current target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Blind",
+          "spell_id": null,
+          "what": "Blinds a target, can be dispelled.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Sinister Strike",
+          "spell_id": null,
+          "what": "Extra melee damage.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Keep her facing away from the group to avoid Backstab; re-taunt promptly after Gouge wears off.",
+      "healer": "Dispel Blind if it lands on you or another healer.",
+      "dps": "Nothing special, burn her down.",
+      "kicks_cc": "Dispel Blind.",
+      "loot": [
+        {
+          "name": "Murmuring Ring",
+          "item_id": 18345,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Silence-resist proc, casters."
+        },
+        {
+          "name": "Threadbare Trousers",
+          "item_id": 18346,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Brightspark Gloves",
+          "item_id": 18387,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": "Caster DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Magister Kalendris",
+      "npc_id": 11487,
+      "floor": 1,
+      "x": 338,
+      "y": 300,
+      "where": "Roaming the upper balcony of the Court of the Highborne.",
+      "summary": "An undead shadow priest. He can mind control a party member and dispels their own buffs; dispel his DoT and interrupt his casts.",
+      "abilities": [
+        {
+          "name": "Mind Blast",
+          "spell_id": null,
+          "what": "Shadow damage cast.",
+          "answer": "kick"
+        },
+        {
+          "name": "Mind Flay",
+          "spell_id": null,
+          "what": "Channeled shadow damage.",
+          "answer": "kick"
+        },
+        {
+          "name": "Dominate Mind",
+          "spell_id": null,
+          "what": "Mind controls a party member; their threat resets when it ends.",
+          "answer": "cc"
+        },
+        {
+          "name": "Shadow Word: Pain",
+          "spell_id": null,
+          "what": "Dispellable shadow DoT on a random player.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Re-taunt immediately after Dominate Mind wears off on a controlled ally, since threat resets.",
+      "healer": "Dispel Shadow Word: Pain on sight; be ready to heal through a controlled party member's actions.",
+      "dps": "Interrupt Mind Blast and Mind Flay whenever you have a kick available.",
+      "kicks_cc": "Interrupt casts; dispel Shadow Word: Pain; crowd control or simply wait out Dominate Mind on whoever is afflicted.",
+      "loot": [
+        {
+          "name": "Amplifying Cloak",
+          "item_id": 18350,
+          "quality": "rare",
+          "slot": "Cloth back",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Magically Sealed Bracers",
+          "item_id": 18351,
+          "quality": "rare",
+          "slot": "Plate wrist",
+          "note": "Protection warriors/paladins, +Defense."
+        },
+        {
+          "name": "Elder Magus Pendant",
+          "item_id": 18397,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Flamescarred Shoulders",
+          "item_id": 18374,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": "Druid or rogue DPS."
+        },
+        {
+          "name": "Mindtap Talisman",
+          "item_id": 18371,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Mana on hit, casters."
+        },
+        {
+          "name": "Pattern: Big Bag of Enchantment",
+          "item_id": 22309,
+          "quality": "uncommon",
+          "slot": "Tailoring recipe",
+          "note": "Requires Tailoring 255 in Forever (was 300 in Classic Era)."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Illyanna Ravenoak",
+      "npc_id": 11488,
+      "floor": 0,
+      "x": 208,
+      "y": 522,
+      "where": "Roaming the lower level near the Court of the Highborne, with her bear Ferra (npc 14308). Her spot is a corner off the main loop back from the upper gallery; not required for any pylon, key, or quest, so a fast run can bypass her and head straight back to the Prison of Immol'thar.",
+      "summary": "An undead hunter fighting alongside her bear. Her ranged kit is heavily healing-intensive at range; fighting her in melee range avoids most of it. Optional on a speed run — skip her entirely if you don't want the loot.",
+      "abilities": [
+        {
+          "name": "Aimed Shot",
+          "spell_id": null,
+          "what": "Heavy ranged shot.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Concussive Shot",
+          "spell_id": null,
+          "what": "Slows a target's movement.",
+          "answer": "dps"
+        },
+        {
+          "name": "Immolation Trap",
+          "spell_id": null,
+          "what": "Fire patch on the ground, avoid standing in it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Volley",
+          "spell_id": null,
+          "what": "Ranged AoE hitting the whole party.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pull Ferra onto Illyanna so both are tanked together.",
+      "healer": "This fight is healing intensive if the group stands at range; stacking in melee cuts most of the damage down.",
+      "dps": "Stand in melee range to avoid her ranged kit. Kill Illyanna first, then Ferra.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Gauntlets of Accuracy",
+          "item_id": 18349,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": "Hunters."
+        },
+        {
+          "name": "Well Balanced Axe",
+          "item_id": 18347,
+          "quality": "rare",
+          "slot": "One-hand axe",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Force Imbued Gauntlets",
+          "item_id": 18383,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": "Protection warriors/paladins, +Defense."
+        },
+        {
+          "name": "Padre's Trousers",
+          "item_id": 18386,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Healers (priest)."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "pull",
+      "name": "Fourth and Fifth Pylon",
+      "npc_id": 11480,
+      "floor": 2,
+      "x": 205,
+      "y": 300,
+      "where": "On the floor of the Prison of Immol'thar, outside the ring of pillars. Reached through a hallway behind Tendris Warpwood's room patrolled by visible and invisible undead highborne with a wide aggro radius; clear it fully before resting, don't try to sneak past.",
+      "summary": "The last two pylons sit inside Immol'thar's own room. Clear both to make him engageable. The outer ring between the door and the pylons is also patrolled by Residual Monstrosities (knockback, explode into adds on death) and Arcane Torrent packs; clear patrollers before starting the pylon pull so they don't add mid-fight.",
+      "abilities": [
+        {
+          "name": "Arcane Aberration melee",
+          "spell_id": null,
+          "what": "Basic elite melee hits.",
+          "answer": "tank"
+        },
+        {
+          "name": "Mana Remnant burst",
+          "spell_id": null,
+          "what": "Casters that burst arcane damage on a target.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Same as earlier pylons. Let a Residual Monstrosity's death-spawned adds detonate at range before engaging them.",
+      "healer": "Standard group healing.",
+      "dps": "Focus Mana Remnants first.",
+      "kicks_cc": "Interrupt Mana Remnant casts where possible.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Immol'thar",
+      "npc_id": 11496,
+      "floor": 2,
+      "x": 348,
+      "y": 382,
+      "where": "Center of the ringed Prison of Immol'thar chamber.",
+      "summary": "The imprisoned demon behind the dungeon's gate. He enrages early at 50% health and spawns eye adds that must be killed fast.",
+      "abilities": [
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "Triggers at 50% health; attack speed and damage jump sharply afterward.",
+          "answer": "healer"
+        },
+        {
+          "name": "Eye of Immol'thar",
+          "spell_id": null,
+          "what": "Spawns eye adds that channel a stacking slow debuff on their target.",
+          "answer": "dps"
+        },
+        {
+          "name": "Infected Bite",
+          "spell_id": null,
+          "what": "Extra tank damage proc.",
+          "answer": "tank"
+        },
+        {
+          "name": "Portal of Immol'thar",
+          "spell_id": null,
+          "what": "Teleports a random player to mid-room and drops their threat.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Trample",
+          "spell_id": null,
+          "what": "AoE melee hit on nearby players.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Save a cooldown for the enrage phase at 50%; re-establish threat fast if you get ported.",
+      "healer": "Save your big cooldowns for after the 50% enrage; heal through Infected Bite spikes.",
+      "dps": "Assign one ranged DPS to snipe Eye of Immol'thar adds immediately; stop attacking if you get ported until the tank regains threat.",
+      "kicks_cc": "Kill eye adds on sight; no kicks needed.",
+      "loot": [
+        {
+          "name": "Bile-etched Spaulders",
+          "item_id": 18384,
+          "quality": "rare",
+          "slot": "Plate shoulder",
+          "note": "Tanks, high drop rate."
+        },
+        {
+          "name": "Blade of the New Moon",
+          "item_id": 18372,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": "Rogues/casters."
+        },
+        {
+          "name": "Cloak of the Cosmos",
+          "item_id": 18389,
+          "quality": "rare",
+          "slot": "Cloth back",
+          "note": "Healers, high drop rate."
+        },
+        {
+          "name": "Demon Howl Wristguards",
+          "item_id": 18394,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": "Hunters/shaman."
+        },
+        {
+          "name": "Evil Eye Pendant",
+          "item_id": 18381,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "High drop rate."
+        },
+        {
+          "name": "Eyestalk Cord",
+          "item_id": 18391,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": "High drop rate."
+        },
+        {
+          "name": "Odious Greaves",
+          "item_id": 18379,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Hunters/shaman."
+        },
+        {
+          "name": "Quickdraw Gloves",
+          "item_id": 18377,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Rogues/druids."
+        },
+        {
+          "name": "Robe of Everlasting Night",
+          "item_id": 18385,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS, high drop rate."
+        },
+        {
+          "name": "Vigilance Charm",
+          "item_id": 18370,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Dodge proc, tanks."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Prince Tortheldrin",
+      "npc_id": 11486,
+      "floor": 2,
+      "x": 622,
+      "y": 160,
+      "where": "The Athenaeum, reached through the side tunnel past Immol'thar's prison. He is only engageable after Immol'thar is dead.",
+      "summary": "The Highborne prince who held Immol'thar prisoner. His Arcane Blast knocks the tank back and wipes the threat table, so the group has to pause and let the tank reset aggro.",
+      "abilities": [
+        {
+          "name": "Arcane Blast",
+          "spell_id": null,
+          "what": "Knocks the tank back and resets his entire threat table.",
+          "answer": "tank"
+        },
+        {
+          "name": "Counterspell",
+          "spell_id": null,
+          "what": "Silences a caster.",
+          "answer": "dps"
+        },
+        {
+          "name": "Summon",
+          "spell_id": null,
+          "what": "Summons extra adds.",
+          "answer": "dps"
+        },
+        {
+          "name": "Thrash",
+          "spell_id": null,
+          "what": "Melee attack speed buff on himself.",
+          "answer": "healer"
+        },
+        {
+          "name": "Whirlwind",
+          "spell_id": null,
+          "what": "Melee AoE hitting everyone near him.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Stand with your back to the wall so Arcane Blast's knockback doesn't send you flying; reposition and re-establish threat immediately after each one.",
+      "healer": "Heavy healing fight; this is the hardest healing check of the wing, especially during Whirlwind and right after an Arcane Blast reset.",
+      "dps": "Stop attacking the instant Arcane Blast goes off so the tank can regain aggro before you pull.",
+      "kicks_cc": "Interrupt Counterspell targets if it lands on a healer mid-cast.",
+      "loot": [
+        {
+          "name": "Bracers of the Eclipse",
+          "item_id": 18375,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": "Druid/rogue DPS."
+        },
+        {
+          "name": "Chestplate of Tranquility",
+          "item_id": 18373,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": "Healers (druid)."
+        },
+        {
+          "name": "Distracting Dagger",
+          "item_id": 18392,
+          "quality": "rare",
+          "slot": "Off-hand dagger",
+          "note": "Rogues."
+        },
+        {
+          "name": "Eldritch Reinforced Legplates",
+          "item_id": 18380,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": "Tanks."
+        },
+        {
+          "name": "Emerald Flame Ring",
+          "item_id": 18395,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Healers."
+        },
+        {
+          "name": "Fluctuating Cloak",
+          "item_id": 18382,
+          "quality": "rare",
+          "slot": "Cloth back",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Mind Carver",
+          "item_id": 18396,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": "Caster off-hand weapon/melee."
+        },
+        {
+          "name": "Silvermoon Leggings",
+          "item_id": 18378,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": "Hunters/shaman."
+        },
+        {
+          "name": "Stoneshatter",
+          "item_id": 18388,
+          "quality": "rare",
+          "slot": "Ranged crossbow",
+          "note": "Hunters."
+        },
+        {
+          "name": "Timeworn Mace",
+          "item_id": 18376,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Healers/tanks."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 10,
+      "kind": "event",
+      "name": "Lord Hel'nurath",
+      "npc_id": null,
+      "floor": 2,
+      "x": 385,
+      "y": 420,
+      "where": "Summoned on the spot where Immol'thar died, after the chamber is otherwise clear.",
+      "summary": "Final step of the warlock Dreadsteed of Xoroth questline. A warlock uses quest items to summon a demon horse while the group clears waves of imp adds; when the horse reaches 50% health, Lord Hel'nurath spawns.",
+      "abilities": [
+        {
+          "name": "Cripple",
+          "spell_id": null,
+          "what": "Slows and weakens a target.",
+          "answer": "dps"
+        },
+        {
+          "name": "Knock Away",
+          "spell_id": null,
+          "what": "Knockback on his melee target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Shadow Bolt Volley",
+          "spell_id": null,
+          "what": "Ranged AoE shadow damage.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shadow Word: Pain",
+          "spell_id": null,
+          "what": "Dispellable shadow DoT.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Sleep",
+          "spell_id": null,
+          "what": "Incapacitates a target.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Veil of Shadow",
+          "spell_id": null,
+          "what": "Reduces healing received.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Hold him in place; reposition after Knock Away.",
+      "healer": "Dispel Shadow Word: Pain; expect reduced healing from Veil of Shadow.",
+      "dps": "Clear the imp waves during the summon before focusing Hel'nurath himself.",
+      "kicks_cc": "Dispel Shadow Word: Pain; use crowd control on extra imp adds if the pulls get heavy.",
+      "loot": [
+        {
+          "name": "Diabolic Mantle",
+          "item_id": 18757,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Dreadguard's Protector",
+          "item_id": 18756,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        },
+        {
+          "name": "Fel Hardened Bracers",
+          "item_id": 18754,
+          "quality": "rare",
+          "slot": "Plate wrist",
+          "note": "Tanks."
+        },
+        {
+          "name": "Xorothian Firestick",
+          "item_id": 18755,
+          "quality": "rare",
+          "slot": "Ranged gun",
+          "note": "Hunters."
+        }
+      ],
+      "optional": true
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [930, 410],
+        [885, 410],
+        [862, 545],
+        [700, 552],
+        [575, 552],
+        [520, 545],
+        [470, 530],
+        [300, 520],
+        [205, 510],
+        [185, 420],
+        [175, 320]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [180, 290],
+        [190, 230],
+        [250, 224],
+        [300, 232],
+        [318, 300],
+        [330, 336]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [355, 360],
+        [395, 360]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [450, 102],
+        [520, 132],
+        [544, 138]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [545, 150],
+        [420, 150],
+        [346, 118]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [320, 125],
+        [300, 190],
+        [318, 255],
+        [334, 284]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [338, 320],
+        [330, 430],
+        [330, 550],
+        [450, 552],
+        [520, 545]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [400, 395],
+        [390, 470],
+        [320, 500],
+        [250, 515],
+        [224, 520]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [520, 335],
+        [420, 252],
+        [300, 238],
+        [222, 290]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [218, 316],
+        [234, 311],
+        [250, 306],
+        [266, 315],
+        [300, 351],
+        [304, 387],
+        [320, 399],
+        [330, 383]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [366, 384],
+        [472, 384],
+        [580, 392]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [612, 196],
+        [620, 178]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Lower-level or under-geared groups worried about Immol'thar's 50% enrage spike or Tortheldrin's threat-wiping Arcane Blast.",
+    "how": "Skip the optional Illyanna Ravenoak detour (she's off the critical path and guards nothing) so the group takes fewer unnecessary hits before the real test. Split the paired pylon packs (Second/Third, Fourth/Fifth) into two smaller pulls instead of training both at once, and dedicate one ranged DPS purely to sniping Eye of Immol'thar adds the instant they spawn so the healer isn't also covering add damage. On Tortheldrin, everyone fully stops attacking the moment Arcane Blast goes off and waits for the tank to regain threat before resuming, even if that costs a few extra seconds per reset.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Pick up the wandering Ancients in the first courtyard before anyone pulls Tendris Warpwood; they add on his aggro.",
+      "Stand with your back to a wall for both Magister Kalendris style knockbacks and Prince Tortheldrin's Arcane Blast.",
+      "Re-taunt immediately after any threat-reset mechanic (Dominate Mind ending, Portal of Immol'thar, Arcane Blast).",
+      "Save a cooldown for Immol'thar's 50% enrage; the fight gets noticeably harder after that point."
+    ],
+    "healer": [
+      "Dispel on sight: Shadow Word: Pain (Kalendris, Hel'nurath) and Blind (Tsu'zee).",
+      "Illyanna Ravenoak is much easier to heal through if the group fights her in melee range instead of at range.",
+      "Tortheldrin is the heaviest healing check in the wing, especially right after an Arcane Blast reset while the tank regains threat.",
+      "Keep mana for Immol'thar's post-enrage phase; it ramps up fast at 50%."
+    ],
+    "dps": [
+      "Clear every pylon's Arcane Aberrations and Mana Remnants completely or Immol'thar stays unkillable.",
+      "Kill Eye of Immol'thar adds immediately, they stack a nasty slow on whoever they target.",
+      "Stop attacking the instant Prince Tortheldrin casts Arcane Blast so the tank can rebuild threat before you resume.",
+      "On Illyanna Ravenoak, stack in melee range to avoid her ranged kit entirely."
+    ],
+    "kicks_cc": [
+      "Interrupt Magister Kalendris's Mind Blast and Mind Flay whenever possible.",
+      "Dispel Dominate Mind is not possible, just wait it out and re-taunt after.",
+      "Dispel Blind off Tsu'zee if it lands on a healer.",
+      "No hard crowd control is required on trash; focus-fire casters (Mana Remnants) first."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dire-maul-west-58-60.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-dire-maul-west-quests.guide",
+    "https://www.wowhead.com/classic/npc=11489/tendris-warpwood",
+    "https://www.wowhead.com/classic/npc=11487/magister-kalendris",
+    "https://www.wowhead.com/npc=11488/illyanna-ravenoak",
+    "https://www.wowhead.com/npc=11467/tsuzee",
+    "https://www.wowhead.com/npc=14358/shendralar-ancient",
+    "https://www.wowhead.com/classic/npc=11496/immolthar",
+    "https://www.wowhead.com/classic/npc=11486/prince-tortheldrin",
+    "https://warcraft.wiki.gg/wiki/Athenaeum_(Dire_Maul)",
+    "https://warcraft.wiki.gg/wiki/Prince_Tortheldrin",
+    "https://warcraft.wiki.gg/wiki/Court_of_the_Highborne",
+    "https://warcraft.wiki.gg/wiki/Prison_of_Immol%27thar",
+    "https://warcraft.wiki.gg/wiki/Immol%27thar",
+    "https://warcraft.wiki.gg/wiki/Capital_Gardens",
+    "https://www.icy-veins.com/wow-classic/dire-maul-west-dungeon-guide",
+    "https://www.warcrafttavern.com/forever/guides/dire-maul-west/",
+    "https://wowforever.be/guides/dungeons/dire-maul-west/guide/",
+    "https://esports-video.com/wow-guide-dire-maul/",
+    "https://games.gg/world-of-warcraft/guides/wow-forever-dire-maul-west-guide/",
+    "https://mobalytics.gg/wow-forever/dungeons/dire-maul-west-guide",
+    "https://warcraftmaps.com/dungeons/dire-maul",
+    "https://maxdps.com/forever/dungeons/dire-maul",
+    "https://thewowdb.com/classic/npc/tendris-warpwood-11489/",
+    "https://wowdex.info/npc/11467",
+    "/tmp/dmmaps/r-2557-2.jpg, r-2557-3.jpg, r-2557-4.jpg (floor maps)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "No source confirms Dire Maul West has actually been played live in WoW Forever; community guides note the West wing's guide reuses Classic tactics because the wing was not accessible during the Forever beta. All boss abilities listed here should be treated as Classic-confirmed, Forever-assumed.",
+    "Community sources flag that only two abilities have changed spell values in Forever: Illyanna Ravenoak's Aimed Shot and Prince Tortheldrin's Arcane Blast. The exact new numbers were not published anywhere found.",
+    "Two Forever-only quest-type drops were datamined but could not be confirmed with item quality/slot info and are left out of the loot lists: Blood of Immol'thar (item 285949) from Immol'thar, and Ancient Memento (item 272021) from Prince Tortheldrin.",
+    "Item quality tags (rare/uncommon) are inferred from standard Classic-era dungeon itemization conventions for Dire Maul (named 5-man boss drops at this item level are consistently blue/rare, recipes green/uncommon), not individually reconfirmed against a live Forever item database page per item.",
+    "Pylon split is corroborated by Warcraft Wiki's Court of the Highborne and Prison of Immol'thar pages, Warcraft Tavern, and wowforever.be: 1 in the Capital Gardens entrance, 2 upstairs in the Court of the Highborne, 2 flanking the Prison of Immol'thar's door.",
+    "Tsu'zee shares Magister Kalendris's room on the upper gallery: a Wowhead player comment places her 'in the corner right below the end of the ramp heading up,' matching the floor-3.jpg position used here; Warcraft Tavern and wowforever.be agree she stands near the bottom of the ramps alongside Kalendris.",
+    "Illyanna Ravenoak's floor placement (ground level, outside the Court of the Highborne's inner structure, not the upper gallery) matches a second, distinctly-colored boss marker baked into floor-2.jpg itself at the same spot, separate from Tendris's marker inside the structure; Warcraft Wiki's Immol'thar walkthrough independently places her patrol at the south end of 'the lower balcony,' i.e. the same level as the Capital Gardens entrance, not the pylon balcony above.",
+    "The walking connector from the Court of the Highborne (where Tendris/Illyanna are, floor-2.jpg) into the Prison of Immol'thar (floor-4.jpg) is not drawn: Icy Veins describes taking 'the tunnel behind where you killed Tendris Warpwood,' but no source shows this corridor's shape and the two floor maps are independently panned screenshots with no shared pixel alignment, so the Prison route picks back up at the edge of its own open floor instead of guessing a connecting line.",
+    "Warcraft Wiki's Immol'thar walkthrough notes a hallway of 'visible and invisible undead highborne' patrolling between the Court of the Highborne and the Prison, with a wide aggro radius requiring a full clear before resting; this guide folds that warning into the Fourth and Fifth Pylon stop's tank/dps notes rather than adding an unplaced stop, since no source gives that hallway's position on the map.",
+    "Immol'thar's room and Prince Tortheldrin's Athenaeum are only connected by 'a small tunnel' per written sources, but floor-4.jpg does not show a wall-bounded path between them: the area east of the Prison room (around x660-780) is a separate, walled-off bay with no drawn opening back to the Prison's main floor, and beyond x~780 the map is undrawn blank parchment, not a corridor. The route stops at the edge of the Prison's confirmed open floor (580,392) and picks back up at the Athenaeum's south door (612,196)-(620,178) with a deliberate gap in between, rather than drawing a line through undrawn space.",
+    "Whether the Treasure of the Shen'dralar quest rewards (Bonecrusher, Backwood Helm, Sedge Boots) still exist under those names in Forever isn't confirmed; they're listed as the Classic rewards."
+  ]
+}

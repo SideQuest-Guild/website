@@ -1,0 +1,208 @@
+// The guild's dungeon guides: hand-written JSON, one file per guide (a dungeon, or one wing of it), checked here at
+// build time so a typo in a guide fails the build instead of shipping a broken page. Floor maps are the game's own
+// parchment maps or, for dungeons the game has none for, a credited fan map; they live in
+// assets/dungeons/<dungeon>/floor-<n>.jpg and every position in a guide is in that map's 1009 x 673 pixel space.
+// A guide with no map has no floors, and its stops have no position. On a mapped guide, a stop the map doesn't
+// draw (say, rooms past the edge of a fan map) has no position either, rather than a guessed one.
+import type { ImageMetadata } from "astro";
+
+export const MAP_WIDTH = 1009;
+export const MAP_HEIGHT = 673;
+
+export type Role = "tank" | "healer" | "dps";
+/** Who deals with an ability: a role, an interrupt, crowd control, a dispel, or the whole group. */
+export type Answer = Role | "kick" | "cc" | "dispel" | "everyone";
+export type Quality = "common" | "uncommon" | "rare" | "epic";
+
+export interface Ability {
+  name: string;
+  spell_id: number | null;
+  what: string;
+  answer: Answer;
+}
+
+export interface Loot {
+  name: string;
+  item_id: number;
+  quality: Quality;
+  slot: string;
+  note: string;
+}
+
+export interface Stop {
+  n: number;
+  kind: "boss" | "pull" | "event";
+  name: string;
+  npc_id: number | null;
+  /** Index into the guide's floors; null with the position when the guide has no maps. */
+  floor: number | null;
+  x: number | null;
+  y: number | null;
+  where: string;
+  summary: string;
+  abilities: Ability[];
+  tank: string;
+  healer: string;
+  dps: string;
+  kicks_cc: string;
+  loot: Loot[];
+  /** Set on stops a group may skip (a rare spawn, a class quest). */
+  optional?: boolean;
+}
+
+/** A stop placed on one of its guide's maps. */
+export type MappedStop = Stop & { floor: number; x: number; y: number };
+
+export function isMapped(stop: Stop): stop is MappedStop {
+  return stop.floor !== null && stop.x !== null && stop.y !== null;
+}
+
+export interface Floor {
+  /** File name under assets/dungeons/<dungeon>/. */
+  map: string;
+  title: string;
+  note: string;
+  /** Who drew the map, when it isn't the game's own; shown under it. */
+  credit?: { name: string; url: string };
+}
+
+export interface KeyOrQuest {
+  name: string;
+  note: string;
+  /** Wowhead id: an item for keys, a quest otherwise. */
+  wowhead_id: number | null;
+  kind: "item" | "quest";
+}
+
+/** A line drawn over one floor map, in that map's pixels. */
+export interface RoutePath {
+  floor: number;
+  points: [number, number][];
+}
+
+/** The slower, safer way through for groups under the level range or short on gear. */
+export interface SaferRoute {
+  /** Who should take it. */
+  when: string;
+  how: string;
+  /** Only the stretches that differ from the fast route; empty when the difference can't be drawn. */
+  route_paths: RoutePath[];
+}
+
+export interface Guide {
+  /** The page's URL segment. */
+  slug: string;
+  /** The dungeon's folder under assets/dungeons/; wings of one dungeon share it. */
+  dungeon: string;
+  dungeon_name: string;
+  /** "" for a dungeon in one piece. */
+  wing: string;
+  name: string;
+  subzone: string;
+  levels: string;
+  players: number;
+  duration: string;
+  summary: string;
+  entrance: string;
+  keys_and_quests: KeyOrQuest[];
+  floors: Floor[];
+  stops: Stop[];
+  /** The fastest sensible way through for a geared group at level. */
+  route_paths: RoutePath[];
+  /** Null when there's no meaningfully safer way. */
+  safer_route: SaferRoute | null;
+  tips: Record<Role | "kicks_cc", string[]>;
+  sources: string[];
+  /** What we couldn't confirm for Forever yet, said plainly on the page. */
+  unverified: string[];
+}
+
+/** The lowest level a guide's range starts at, for ordering. */
+export function minLevel(guide: Guide): number {
+  return Number.parseInt(guide.levels, 10);
+}
+
+const files = import.meta.glob<Guide>("./*.json", { eager: true, import: "default" });
+
+/** Every guide, lowest level first. */
+export const GUIDES: Guide[] = Object.values(files).toSorted(
+  (a, b) => minLevel(a) - minLevel(b) || a.name.localeCompare(b.name),
+);
+
+const maps = import.meta.glob<ImageMetadata>("../../../assets/dungeons/*/*.jpg", { eager: true, import: "default" });
+
+/** The floor map's image, or a build error naming the missing file. */
+export function floorImage(guide: Guide, floor: Floor): ImageMetadata {
+  const image = maps[`../../../assets/dungeons/${guide.dungeon}/${floor.map}`];
+  if (!image) {
+    throw new Error(`Guide ${guide.slug}: no map ${floor.map} in assets/dungeons/${guide.dungeon}/`);
+  }
+  return image;
+}
+
+/** The stop's anchor id on its guide page. */
+export function stopId(stop: Stop): string {
+  return `stop-${stop.n}`;
+}
+
+/** A run of guide text: plain, or an ability name with its Wowhead spell. */
+export type TextPart = { text: string; spell?: number };
+
+const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
+
+/**
+ * Splits guide prose so every ability named in it (by the name its stat block gives it, with or without a trailing
+ * "(who casts it)") becomes a spell link. Only abilities with a known spell id link; longer names win, so "Arcane
+ * Blast" isn't cut short by a shorter "Blast". Whole words only, so "Fear" doesn't match inside "Fearless".
+ */
+export function spellLinker(guide: Guide): (text: string) => TextPart[] {
+  const spells = new Map<string, number>();
+  for (const ability of guide.stops.flatMap((stop) => stop.abilities)) {
+    if (ability.spell_id !== null) {
+      for (const name of [ability.name, ability.name.replace(/\s*\([^)]*\)$/, "")]) {
+        spells.set(name, ability.spell_id);
+      }
+    }
+  }
+  if (spells.size === 0) {
+    return (text) => [{ text }];
+  }
+  const names = [...spells.keys()].toSorted((a, b) => b.length - a.length);
+  const pattern = new RegExp(
+    `(?<![\\w'])(${names.map((name) => name.replace(REGEX_SPECIAL, "\\$&")).join("|")})(?![\\w'])`,
+    "g",
+  );
+  return (text) =>
+    text
+      .split(pattern)
+      .filter((part) => part !== "")
+      .map((part) => (spells.has(part) ? { text: part, spell: spells.get(part) } : { text: part }));
+}
+
+for (const guide of GUIDES) {
+  if (Number.isNaN(minLevel(guide))) {
+    throw new Error(`Guide ${guide.slug}: levels "${guide.levels}" doesn't start with a number`);
+  }
+  for (const stop of guide.stops) {
+    if (guide.floors.length === 0) {
+      if (stop.floor !== null || stop.x !== null || stop.y !== null) {
+        throw new Error(`Guide ${guide.slug}: stop ${stop.n} has a position, but the guide has no maps`);
+      }
+      continue;
+    }
+    if (stop.floor === null && stop.x === null && stop.y === null) {
+      continue;
+    }
+    if (!isMapped(stop) || !guide.floors[stop.floor]) {
+      throw new Error(`Guide ${guide.slug}: stop ${stop.n} isn't on one of the guide's floors`);
+    }
+    if (stop.x < 0 || stop.x > MAP_WIDTH || stop.y < 0 || stop.y > MAP_HEIGHT) {
+      throw new Error(`Guide ${guide.slug}: stop ${stop.n} sits outside its map`);
+    }
+  }
+  for (const route of [...guide.route_paths, ...(guide.safer_route?.route_paths ?? [])]) {
+    if (!guide.floors[route.floor]) {
+      throw new Error(`Guide ${guide.slug}: a route line is on floor ${route.floor}, which the guide doesn't have`);
+    }
+  }
+}

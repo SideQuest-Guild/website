@@ -133,7 +133,7 @@ test.describe("desktop group panel", () => {
     site.signIn(MEMBER);
     await page.goto("/events/");
 
-    const raids = page.getByRole("button", { name: "Raids", exact: true });
+    const raids = page.getByRole("button", { name: "Dungeons & raids", exact: true });
     const guild = page.getByRole("button", { name: "Guild", exact: true });
     const panel = page.locator("[data-nav-panel]");
 
@@ -165,7 +165,7 @@ test.describe("desktop group panel", () => {
     site.signIn(MEMBER);
     await page.goto("/");
 
-    const raids = page.getByRole("button", { name: "Raids", exact: true });
+    const raids = page.getByRole("button", { name: "Dungeons & raids", exact: true });
     await raids.focus();
     const panel = page.locator("[data-nav-panel]");
     await expect(panel).toBeVisible();
@@ -179,7 +179,7 @@ test.describe("desktop group panel", () => {
     site.signIn(MEMBER);
     await page.goto("/");
 
-    const raids = page.getByRole("button", { name: "Raids", exact: true });
+    const raids = page.getByRole("button", { name: "Dungeons & raids", exact: true });
     const panel = page.locator("[data-nav-panel]");
     await raids.hover();
     await expect(panel.getByRole("link", { name: "How raid nights work" })).toBeVisible();
@@ -198,7 +198,7 @@ test.describe("desktop group panel", () => {
     await page.goto("/");
     await page.evaluate(() => Object.assign(window, { e2eDocument: true }));
 
-    await page.getByRole("button", { name: "Raids", exact: true }).focus();
+    await page.getByRole("button", { name: "Dungeons & raids", exact: true }).focus();
     await page.locator("[data-nav-panel]").getByRole("link", { name: "Loot ledger" }).click();
     await expect(page).toHaveURL("/ledger/");
     expect(await sameDocument(page), "a link loaded a new document").toBe(true);
@@ -207,7 +207,10 @@ test.describe("desktop group panel", () => {
   test("the Raids trigger is current on the ledger page", async ({ page, site }) => {
     site.signIn(MEMBER);
     await page.goto("/ledger/");
-    await expect(page.getByRole("button", { name: "Raids", exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("button", { name: "Dungeons & raids", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   test("the Guild trigger is current on the rules page", async ({ page, site }) => {

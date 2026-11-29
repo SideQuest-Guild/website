@@ -1,0 +1,761 @@
+{
+  "slug": "gnomeregan",
+  "dungeon": "gnomeregan",
+  "dungeon_name": "Gnomeregan",
+  "wing": "",
+  "name": "Gnomeregan",
+  "subzone": "Dun Morogh",
+  "levels": "29-38",
+  "players": 5,
+  "duration": "about 40 minutes",
+  "summary": "Gnomeregan is the gnomes' irradiated, trogg-infested capital under north-western Dun Morogh, sealed off after Mekgineer Thermaplugg's betrayal flooded it with radiation. Groups run it for the Hall of Gears/Launch Bay/Engineering Labs gauntlet of five mechanical bosses, the Manual Crowd Pummeler farm, and the long dungeon quest chain that ends with Thermaplugg's death. The whole run is a single looping corridor from the entrance down to his throne room in Tinkers' Court.",
+  "entrance": "The front door sits in north-western Dun Morogh at roughly (24, 40), a short walk or flight from Ironforge. An elevator just inside drops the group straight down into the Hall of Gears. Horde have no faster way in than the same walk through Dun Morogh; treat any claim of a Horde teleport quest chain as unconfirmed for Forever.",
+  "keys_and_quests": [
+    {
+      "name": "Workshop Key",
+      "note": "Drops from Electrocutioner 6000. Opens a northern back door into the Engineering Labs from outside, handy for a return trip but useless on a first run since the key only drops inside.",
+      "wowhead_id": 6893,
+      "kind": "item"
+    },
+    {
+      "name": "Data Rescue",
+      "note": "Matrix Punchograph access-card chain: upgrade a punch card at machines in the Dormitory, on the Launch Bay platform, and in the Engineering Labs. A fast clear that skips the Dormitory will need to pick this quest up another time.",
+      "wowhead_id": null,
+      "kind": "quest"
+    },
+    {
+      "name": "A Fine Mess",
+      "note": "Escort quest: find Kernobee in the Dormitory and walk him back out to the dungeon entrance portal.",
+      "wowhead_id": 2904,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "The Hall of Gears",
+      "note": "Entrance level. The corridor down from the elevator drops into the Hall of Gears; a flooded side-tunnel to the east is Grubbis's cave, and the Clean Zone/Dormitory quest rooms branch off to the south."
+    },
+    {
+      "map": "floor-2.jpg",
+      "title": "Lower Hall of Gears and the Launch Bay",
+      "note": "A level below the entrance. Viscous Fallout sits in the lower Hall of Gears, reached by jumping down from the room above; the Launch Bay's circular walkway holds Electrocutioner 6000 on its central platform, with the lower Dormitory alongside."
+    },
+    {
+      "map": "floor-3.jpg",
+      "title": "Launch Bay overlook and the Engineering Labs",
+      "note": "The upper walkway above the Launch Bay leads south into the ring-shaped Engineering Labs, with Crowd Pummeler 9-60 in the room at the bottom. The tunnel east leads to a stairway down toward Tinkers' Court."
+    },
+    {
+      "map": "floor-4.jpg",
+      "title": "Tinkers' Court",
+      "note": "The final stretch, climbing from the Engineering Labs tunnel up through a trogg-infested approach into Mekgineer Thermaplugg's round throne room; a dead-end alcove just off that tunnel, right by the court door, is where the rare Dark Iron Ambassador sometimes patrols."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Grubbis",
+      "npc_id": 7361,
+      "floor": 0,
+      "x": 789,
+      "y": 446,
+      "where": "A flooded side-cave east of the Hall of Gears.",
+      "summary": "Grubbis and his pet basilisk Chomper only spawn after Blastmaster Emi Shortfuse's cave-in event is triggered near the entrance. A fast group that never talks to her skips this fight entirely; a full clear gets an easy tank-and-spank with a pet to manage.",
+      "abilities": [
+        {
+          "name": "Melee (Grubbis)",
+          "spell_id": null,
+          "what": "Plain elite melee swings, nothing scripted.",
+          "answer": "tank"
+        },
+        {
+          "name": "Melee (Chomper)",
+          "spell_id": null,
+          "what": "The pet basilisk hits softer than Grubbis but needs its own tanking or it runs loose on the group.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Hold both Grubbis and Chomper; if you only have one tank, keep Chomper close so off-tank-less groups can still peel it.",
+      "healer": "Standard single-target healing on the tank, nothing unusual.",
+      "dps": "Kill Chomper first if it's loose, then burn Grubbis. Both can be stunned or feared if threat slips.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Grubbis Paws",
+          "item_id": 9445,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": "Hunters or shaman."
+        },
+        {
+          "name": "Irradiated Shield",
+          "item_id": 274043,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        },
+        {
+          "name": "Skullduggery Belt",
+          "item_id": 274042,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": "Rogues or feral druids."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Viscous Fallout",
+      "npc_id": 7079,
+      "floor": 1,
+      "x": 770,
+      "y": 313,
+      "where": "The lower level of the Hall of Gears, reached by jumping down from the upper room on floor 1.",
+      "summary": "A mass of radioactive ooze formed from the city's contamination. Clear the room's trash before pulling; the fight itself is a straightforward tank-and-spank.",
+      "abilities": [
+        {
+          "name": "Melee",
+          "spell_id": null,
+          "what": "Plain elite melee, no cast bar.",
+          "answer": "tank"
+        },
+        {
+          "name": "Frost immunity",
+          "spell_id": null,
+          "what": "Takes no Frost damage; frost-spec casters should switch schools for this fight.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Tank-and-spank; build threat early so DPS can go all-out.",
+      "healer": "Focus the tank, nothing special to dispel.",
+      "dps": "Switch off Frost damage, Viscous Fallout shrugs it off completely.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Hydrocane",
+          "item_id": 9452,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster DPS or healers."
+        },
+        {
+          "name": "Toxic Revenger",
+          "item_id": 9453,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": "Rogues."
+        },
+        {
+          "name": "Acidic Walkers",
+          "item_id": 9454,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": "Casters."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "pull",
+      "name": "Launch Bay ring",
+      "npc_id": 6233,
+      "floor": 1,
+      "x": 400,
+      "y": 435,
+      "where": "The circular walkway ringing the Launch Bay, before the central platform.",
+      "summary": "Mechanized Sentries patrol the ring in small packs; a fast group only needs to clear a lane straight to the platform, but the sentries occasionally drop a notable cloth item.",
+      "abilities": [
+        {
+          "name": "Mechanized Sentry melee",
+          "spell_id": null,
+          "what": "Basic elite turret/sentry attacks.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull one pack at a time along the straight lane to the platform; don't drag the whole ring.",
+      "healer": "Standard group healing through the pulls.",
+      "dps": "Cleave what's tanked, no need to chase sentries around the far side of the ring on a fast clear.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Moccasins of the White Hare",
+          "item_id": 13099,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": "Rare drop off Mechanized Sentries, not guaranteed every run."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Electrocutioner 6000",
+      "npc_id": 6235,
+      "floor": 1,
+      "x": 241,
+      "y": 455,
+      "where": "Center platform of the Launch Bay.",
+      "summary": "A gnomish spider-tank mech piloted by a lieutenant. Megavolt and Chain Bolt can't be interrupted, so the fight is about positioning rather than kicks.",
+      "abilities": [
+        {
+          "name": "Shock",
+          "spell_id": null,
+          "what": "A lightning bolt thrown at its current target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Megavolt",
+          "spell_id": null,
+          "what": "A cone of Nature damage in front of it; cannot be interrupted.",
+          "answer": "tank"
+        },
+        {
+          "name": "Chain Bolt",
+          "spell_id": null,
+          "what": "Arcs Nature damage between up to 3 nearby targets; cannot be interrupted.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Face it away from the group; stand at max melee so Chain Bolt has fewer nearby targets to arc to.",
+      "healer": "Top the group right after a Chain Bolt, it can tag three people at once.",
+      "dps": "Spread out so Chain Bolt doesn't arc cleanly between you; neither Megavolt nor Chain Bolt can be stopped, so just keep attacking.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Electrocutioner Leg",
+          "item_id": 9446,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Electrocutioner Lagnut",
+          "item_id": 9447,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Any melee or hybrid."
+        },
+        {
+          "name": "Spidertank Oilrag",
+          "item_id": 9448,
+          "quality": "rare",
+          "slot": "Cloth wrist",
+          "note": "Casters."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Crowd Pummeler 9-60",
+      "npc_id": 6229,
+      "floor": 2,
+      "x": 436,
+      "y": 590,
+      "where": "The room at the bottom of the ring-shaped Engineering Labs.",
+      "summary": "A gnomish mech that hits everyone close to it. Keep the group spread and backed into a corner so its cone and pummel can't catch the whole party at once.",
+      "abilities": [
+        {
+          "name": "Arcing Smash",
+          "spell_id": null,
+          "what": "A melee-range cone of Physical damage in front of it.",
+          "answer": "tank"
+        },
+        {
+          "name": "Crowd Pummel",
+          "spell_id": null,
+          "what": "Pummels everyone close by for damage and interrupts their casting for a few seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Trample",
+          "spell_id": null,
+          "what": "Extra melee damage to anyone nearby on top of its normal attack.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Back it into a corner facing away from the party so Arcing Smash only catches you.",
+      "healer": "Stay at max range, Crowd Pummel and Trample both hit anyone standing close.",
+      "dps": "Casters stay at range; melee expect your casts to get cut short by Crowd Pummel occasionally.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Manual Crowd Pummeler",
+          "item_id": 9449,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Melee DPS; a classic feral druid farm target."
+        },
+        {
+          "name": "Gnomebot Operating Boots",
+          "item_id": 9450,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": "Feral druids or rogues."
+        },
+        {
+          "name": "Thermaplugg Medal of Honor",
+          "item_id": 274068,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Any DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "pull",
+      "name": "Trogg packs",
+      "npc_id": null,
+      "floor": 3,
+      "x": 440,
+      "y": 440,
+      "where": "The tunnel climbing from the Engineering Labs landing up into Tinkers' Court.",
+      "summary": "Several trogg packs guard the last stretch before Thermaplugg's door. A fast group pulls them one at a time rather than chaining pulls together.",
+      "abilities": [
+        {
+          "name": "Trogg melee",
+          "spell_id": null,
+          "what": "Basic elite melee hits, sometimes with a shaman-type trogg mixed in.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull packs individually in the tunnel so you don't bundle two groups into one pull.",
+      "healer": "Standard group healing through the packs.",
+      "dps": "Focus any casters in a pack first.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Dark Iron Ambassador",
+      "npc_id": 6228,
+      "floor": 3,
+      "x": 465,
+      "y": 347,
+      "where": "A dead-end alcove just off the tunnel, right by the door into Tinkers' Court.",
+      "summary": "A rare spawn that is not always up. Skip him if he isn't there; if he is, he summons a Burning Servant add and throws fire.",
+      "abilities": [
+        {
+          "name": "Summon Burning Servant",
+          "spell_id": null,
+          "what": "Summons a fire add to fight alongside him.",
+          "answer": "tank"
+        },
+        {
+          "name": "Fireball",
+          "spell_id": null,
+          "what": "A Fire bolt at his current target.",
+          "answer": "kick"
+        },
+        {
+          "name": "Fire Shield II",
+          "spell_id": null,
+          "what": "Shields an ally and periodically burns anyone standing close.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pick up the Burning Servant the moment it's summoned so it doesn't run at the healer.",
+      "healer": "Heal from range, nothing to dispel.",
+      "dps": "Kill the Burning Servant add fast and interrupt Fireball where you can.",
+      "kicks_cc": "Interrupt Fireball.",
+      "loot": [
+        {
+          "name": "Emissary Cuffs",
+          "item_id": 9455,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": "Feral druids or rogues."
+        },
+        {
+          "name": "Glass Shooter",
+          "item_id": 9456,
+          "quality": "rare",
+          "slot": "Gun",
+          "note": "Hunters."
+        },
+        {
+          "name": "Royal Diplomatic Scepter",
+          "item_id": 9457,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": "Healers or caster hybrids."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Mekgineer Thermaplugg",
+      "npc_id": 7800,
+      "floor": 3,
+      "x": 311,
+      "y": 195,
+      "where": "His round throne room, Tinkers' Court, six bomb dispensers built into the walls around it.",
+      "summary": "The final boss and the architect of Gnomeregan's fall. He periodically activates the dispensers to release Walking Bombs that must be killed or defused before they reach the party, and this happens faster as his health drops.",
+      "abilities": [
+        {
+          "name": "Knock Away",
+          "spell_id": null,
+          "what": "Extra melee damage plus a knockback that wipes the tank's threat on him.",
+          "answer": "tank"
+        },
+        {
+          "name": "Walking Bombs",
+          "spell_id": null,
+          "what": "Dispensers around the room release homing bombs; pressing the button beside an active dispenser stops it, otherwise the bombs must be killed before they reach the group. Activates more often at 50% and again at 20% health.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Tank him near the center of the room so bombs take longer to reach the party, and re-taunt immediately after every Knock Away.",
+      "healer": "Keep clear of spawned bombs and be ready to top off whoever gets caught by one.",
+      "dps": "Kill Walking Bombs as they spawn; consider sending one ranged DPS to hit dispenser buttons once bombs start overlapping, especially past 50% and 20% health.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Thermaplugg's Central Core",
+          "item_id": 9458,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        },
+        {
+          "name": "Thermaplugg's Left Arm",
+          "item_id": 9459,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Charged Gear",
+          "item_id": 9461,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Any DPS."
+        },
+        {
+          "name": "Electromagnetic Gigaflux Reactivator",
+          "item_id": 9492,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": "Casters."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [651, 184],
+        [638, 200],
+        [612, 222],
+        [585, 238],
+        [563, 250],
+        [562, 276],
+        [562, 283],
+        [567, 340],
+        [574, 368],
+        [577, 378],
+        [585, 410],
+        [610, 425],
+        [660, 440],
+        [710, 450],
+        [760, 448],
+        [787, 443]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [787, 443],
+        [760, 448],
+        [710, 450],
+        [660, 440],
+        [610, 425],
+        [585, 410],
+        [576, 377],
+        [574, 368],
+        [567, 340],
+        [562, 283]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [685, 315],
+        [770, 313]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [770, 313],
+        [705, 330],
+        [680, 348],
+        [670, 356],
+        [655, 368],
+        [630, 390],
+        [605, 430],
+        [585, 465],
+        [540, 473],
+        [520, 475],
+        [480, 460],
+        [444, 439],
+        [430, 430],
+        [400, 418],
+        [385, 422],
+        [371, 424],
+        [360, 392],
+        [340, 363],
+        [313, 340],
+        [282, 326],
+        [248, 319],
+        [213, 322],
+        [181, 333],
+        [152, 353],
+        [129, 380],
+        [115, 411],
+        [110, 429],
+        [152, 436],
+        [241, 455]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [255, 200],
+        [255, 250],
+        [294, 246],
+        [303, 249],
+        [350, 288],
+        [400, 330],
+        [415, 344],
+        [423, 351],
+        [430, 430],
+        [390, 427],
+        [377, 427],
+        [377, 460],
+        [377, 475],
+        [377, 503],
+        [377, 532],
+        [377, 545],
+        [390, 575],
+        [403, 579],
+        [436, 590]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [436, 590],
+        [462, 583],
+        [480, 578],
+        [509, 581],
+        [527, 583],
+        [525, 561],
+        [527, 540],
+        [527, 503],
+        [527, 460],
+        [512, 436],
+        [507, 427],
+        [560, 405],
+        [600, 460],
+        [610, 466],
+        [650, 490],
+        [700, 494],
+        [756, 494],
+        [764, 480],
+        [780, 460],
+        [784, 443],
+        [790, 425],
+        [820, 425],
+        [862, 420],
+        [862, 340],
+        [880, 320]
+      ]
+    },
+    {
+      "floor": 3,
+      "points": [
+        [690, 550],
+        [617, 559],
+        [610, 560],
+        [589, 572],
+        [520, 555],
+        [473, 524],
+        [460, 520],
+        [442, 491],
+        [440, 480],
+        [440, 465],
+        [440, 440]
+      ]
+    },
+    {
+      "floor": 3,
+      "points": [
+        [440, 440],
+        [465, 422],
+        [438, 415],
+        [420, 408],
+        [350, 403],
+        [290, 402],
+        [280, 402],
+        [267, 357],
+        [265, 350],
+        [275, 300],
+        [300, 230],
+        [311, 195]
+      ]
+    },
+    {
+      "floor": 3,
+      "points": [
+        [455, 418],
+        [460, 380],
+        [463, 359],
+        [465, 347]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the level range (around 29-31)",
+    "how": "Trigger Blastmaster Emi Shortfuse's event and kill Grubbis anyway for the extra trash XP and loot, and take the Clean Zone/Dormitory loop off the Hall of Gears instead of jumping straight down, which also picks up the Matrix Punchograph access-card quest along the way. In the Launch Bay, clear the full outer ring of Mechanized Sentries before engaging Electrocutioner 6000 rather than cutting a single lane to the platform, so nothing trains the group from behind mid-fight.",
+    "route_paths": [
+      {
+        "floor": 0,
+        "points": [
+          [563, 250],
+          [538, 253],
+          [525, 255],
+          [486, 256],
+          [470, 262],
+          [455, 290],
+          [427, 332],
+          [455, 420],
+          [430, 435],
+          [409, 446],
+          [400, 450],
+          [380, 475],
+          [410, 495],
+          [425, 507],
+          [435, 515],
+          [455, 575],
+          [471, 603]
+        ]
+      },
+      {
+        "floor": 1,
+        "points": [
+          [371, 424],
+          [374, 459],
+          [367, 493],
+          [353, 524],
+          [330, 551],
+          [301, 571],
+          [269, 582],
+          [234, 585],
+          [200, 578],
+          [169, 564],
+          [142, 541],
+          [122, 512],
+          [111, 480],
+          [108, 445],
+          [115, 411],
+          [129, 380],
+          [152, 353],
+          [181, 333],
+          [213, 322],
+          [248, 319],
+          [282, 326],
+          [313, 340],
+          [340, 363],
+          [360, 392],
+          [371, 424],
+          [360, 392],
+          [340, 363],
+          [313, 340],
+          [282, 326],
+          [248, 319],
+          [213, 322],
+          [181, 333],
+          [152, 353],
+          [129, 380],
+          [115, 411],
+          [110, 429],
+          [152, 436],
+          [241, 455]
+        ]
+      }
+    ]
+  },
+  "tips": {
+    "tank": [
+      "Decide early whether you're triggering Emi Shortfuse's event for Grubbis; skipping it saves a detour into the flooded cave.",
+      "Face Electrocutioner 6000 and Crowd Pummeler 9-60 away from the party, both have cone or close-range effects that hit anyone in front.",
+      "On Thermaplugg, tank near the room's center so bombs take longer to reach the group, and re-taunt right after every Knock Away.",
+      "Pull trogg packs in the final tunnel one at a time; it's narrow enough to bundle two packs if you're not careful."
+    ],
+    "healer": [
+      "Switch off Frost spells on Viscous Fallout, it's immune and you're just wasting mana.",
+      "Expect a healing spike right after Electrocutioner 6000's Chain Bolt, it can hit three people at once.",
+      "Stay at range from Crowd Pummel and Trample on Crowd Pummeler 9-60.",
+      "Keep clear of Thermaplugg's Walking Bombs and be ready to top off anyone they catch."
+    ],
+    "dps": [
+      "A fast run can skip Grubbis entirely by never talking to Blastmaster Emi Shortfuse.",
+      "Spread out on Electrocutioner 6000 so Chain Bolt can't arc cleanly between you.",
+      "Kill the rare Dark Iron Ambassador's Burning Servant add quickly if he's up; skip the fight if he isn't.",
+      "On Thermaplugg, switch to Walking Bombs as soon as they spawn, especially once he's below 50% and they start appearing faster."
+    ],
+    "kicks_cc": [
+      "Interrupt the Dark Iron Ambassador's Fireball if you're doing that optional fight.",
+      "Megavolt and Chain Bolt on Electrocutioner 6000 cannot be interrupted, don't waste a kick on them.",
+      "Crowd Pummel on Crowd Pummeler 9-60 is an AoE silence effect, not something you can prevent, just ride it out.",
+      "No hard crowd control is needed on the trogg packs or Launch Bay sentries, focus down casters first."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/gnomeregan-29-38.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-gnomeregan-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-gnomeregan-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever (thousand-needles-33-34.guide dungeon steps)",
+    "https://www.warcrafttavern.com/wow-classic/guides/gnomeregan/",
+    "https://warcraft.wiki.gg/wiki/Electrocutioner_6000",
+    "https://warcraft.wiki.gg/wiki/Viscous_Fallout",
+    "https://www.wowhead.com/mop-classic/npc=6235/electrocutioner-6000",
+    "https://www.wowhead.com/classic/spell=6306/acid-splash",
+    "https://warcraftmaps.com/dungeons/gnomeregan",
+    "https://warcraft.wiki.gg/wiki/Gnomeregan_(instance)",
+    "https://www.wowhead.com/mop-classic/npc=6228/dark-iron-ambassador",
+    "https://www.wowhead.com/classic/npc=6228/dark-iron-ambassador (comments: spawns/patrols the dead-end ledge by the door to the final boss)",
+    "https://www.wowhead.com/forever/guide/gnomeregan-dungeon-overview-location-rewards (patrols the north side of the tunnel leading to Mekgineer Thermaplugg)",
+    "https://www.icy-veins.com/wow-classic/gnomeregan-dungeon-guide",
+    "https://warcraft.wiki.gg/wiki/Hall_of_Gears",
+    "python3 /tmp/dg-tools/loot.py 721 (Forever item DB per-NPC drops)",
+    "assets/dungeons/gnomeregan/floor-1.jpg, floor-2.jpg, floor-3.jpg, floor-4.jpg (in-game maps)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Level range of 29-38 (minimum entry 19) is taken from a community Forever leveling guide; we could not cross-check it against a second independent Forever-specific source.",
+    "No confirmed Dungeon Journal spell IDs exist for this Classic-era instance in Forever's client, so every spell_id is null; ability text and numbers (Megavolt, Chain Bolt, Crowd Pummel, Knock Away, Walking Bombs) come from Classic-era sources and should be treated as Classic-confirmed, Forever-assumed.",
+    "Grubbis and Viscous Fallout have thin ability lists in every source available (described as plain tank-and-spank fights); we could not confirm whether Forever gave either boss any new scripted abilities.",
+    "The rare Dark Iron Ambassador's exact spawn point is now sourced to a dead-end alcove just off the final tunnel, right by the Tinkers' Court door (Wowhead's Forever overview guide and Classic NPC comments, corroborated by warcraftmaps.com); we placed him in that alcove on the Tinkers' Court floor map rather than the earlier guess of the Engineering Labs overlook tunnel.",
+    "A back door into the Engineering Labs reached from outside (unlocked by the Workshop Key) is mentioned in some community write-ups but couldn't be confirmed elsewhere; this guide only describes the main front entrance.",
+    "Older claims of a Horde-only teleport quest chain (Rig Wars -> Chief Engineer Scooty -> Gnomer-gooooone!) directly to the entrance are Classic-era and not confirmed to still work in Forever.",
+    "The 'A Fine Mess' escort quest (Kernobee) and the Matrix Punchograph 'Data Rescue' chain are summarized from Forever's own guide files, but a numeric ID for Data Rescue itself couldn't be confirmed.",
+    "The optional Grubbis event (Blastmaster Emi Shortfuse) and the Dark Iron Ambassador rare are both treated as skippable for a fast clear per community convention; we found no explicit Forever source stating a speedrun route."
+  ]
+}

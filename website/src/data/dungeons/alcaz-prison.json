@@ -1,0 +1,549 @@
+{
+  "slug": "alcaz-prison",
+  "dungeon": "alcaz-prison",
+  "dungeon_name": "Alcaz Prison",
+  "wing": "",
+  "name": "Alcaz Prison",
+  "subzone": "Alcaz Island",
+  "levels": "48-53",
+  "players": 5,
+  "duration": "about 30 minutes",
+  "summary": "Alcaz Prison is a Forever-only dungeon on Alcaz Island off the northeast coast of Dustwallow Marsh, a famous remote prison rumored to have once held King Varian Wrynn. It plays like a bigger Stockade across two levels: an upper cell block full of Strashaz naga and Defias guards, the only level a surviving fan map covers, and a lower Maximum Security level that Overseer Wrex's keyring unlocks, for which no map could be found. Groups run it for leveling gear in the high 40s to low 50s and a string of faction quests tied to the mystery of the empty royal cell.",
+  "entrance": "Alcaz Island sits off the northeast coast of Dustwallow Marsh; both factions swim or sail out to it (Alliance can come from Theramore Isle, Horde from Brackenwall Village). Land at the dock and follow the path up the hill to the keep on the north side of the island. The dungeon portal is in the building's basement, around 75, 15 on the Dustwallow Marsh map; go downstairs once inside.",
+  "keys_and_quests": [
+    {
+      "name": "Overseer's Keyring",
+      "note": "Drops from Overseer Wrex. Unlocks the way down to the lower floor (Katerina the Cleaner and Zarla Ober's chamber). Only one group member needs to loot it.",
+      "wowhead_id": 263992,
+      "kind": "item"
+    },
+    {
+      "name": "Ca'zass's Head",
+      "note": "Quest item looted from Tidemistress Ca'zass, used for A Little Payback (Horde) and A Bit of Wet Work (Alliance).",
+      "wowhead_id": 273883,
+      "kind": "item"
+    },
+    {
+      "name": "Ornate Shackle Key",
+      "note": "Quest item looted from The Questioner, needed for Mason Connery's The Man in the Iron Chains. Only drops once that quest is active.",
+      "wowhead_id": 274029,
+      "kind": "item"
+    },
+    {
+      "name": "The Man in the Iron Chains",
+      "note": "Mason Connery only offers this quest after Zarla Ober/Blazeroar is dead, and only if The Questioner is still alive at that point. Leave The Questioner alive through the rest of the run if your group wants it; it sends you back to kill him for the Ornate Shackle Key.",
+      "wowhead_id": 96335,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Alcaz Prison",
+      "note": "The entrance stairwell sits center-top on Santiago Reyes's 'Alcaz Prison' map, which covers the Upper Prison only; no map of the separate Maximum Security level below could be found anywhere. Straight down the long south corridor is Tidemistress Ca'zass's hall. Loop east through the Main Unit cell block to the circular room three cells branch off of (labelled Matarius Cell on the map) for Overseer Wrex's patrol; his keyring unlocks a door at his own south cell, where this map's corridors end, leading on to Katerina the Cleaner and Zarla Ober/Blazeroar, whose real rooms aren't pictured on any map we could find. West through a locked side door, past the fountain pool, is our best reading for The Questioner, though sources disagree on his exact room.",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
+      }
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Strashaz corridor",
+      "npc_id": null,
+      "floor": 0,
+      "x": 355,
+      "y": 300,
+      "where": "Straight ahead from the entrance, down the main corridor.",
+      "summary": "A long hall of Strashaz Soldiers and Strashaz Enchantresses leads to the first boss. Fast groups pull in twos and threes instead of clearing every mob; only stop to farm kills here if someone still needs A Little Payback or A Bit of Wet Work (15 Soldiers, 8 Enchantresses).",
+      "abilities": [
+        {
+          "name": "Charge",
+          "spell_id": null,
+          "what": "Strashaz Soldiers charge distant players; staying close keeps you out of range.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Polymorph",
+          "spell_id": null,
+          "what": "Strashaz Enchantresses turn a random player into a sheep.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pick up Soldiers first and keep Enchantresses from free-casting.",
+      "healer": "Nothing dangerous yet; top off as needed.",
+      "dps": "Kill Enchantresses first so their Polymorph stops.",
+      "kicks_cc": "Interrupt Strashaz Enchantress Polymorph casts when you can.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Tidemistress Ca'zass",
+      "npc_id": 255997,
+      "floor": 0,
+      "x": 355,
+      "y": 460,
+      "where": "In a central hall at the end of the main corridor, near the entrance.",
+      "summary": "The dungeon's first boss, a naga sea witch fought alongside two Strashaz Enchantresses. CC or burst the adds down fast; their Polymorph is the main danger in the fight.",
+      "abilities": [
+        {
+          "name": "Frostbolt Volley",
+          "spell_id": null,
+          "what": "A castable raid-wide frost volley that applies a dispellable slow.",
+          "answer": "kick"
+        },
+        {
+          "name": "Frost Nova",
+          "spell_id": null,
+          "what": "Roots a player in place; can't be interrupted, but the root can be dispelled or trinketed.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Blizzard",
+          "spell_id": null,
+          "what": "Drops a damaging ice storm on the ground; move out of it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Polymorph",
+          "spell_id": null,
+          "what": "Her two Strashaz Enchantress adds turn a random player into a sheep.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Keep Ca'zass and her two adds together; nothing unusual to juggle.",
+      "healer": "Dispel Frost Nova roots and top through Frostbolt Volley and Blizzard; keep your own distance to dodge the storm.",
+      "dps": "CC one Enchantress, burn the other, then Ca'zass; or just kill both adds fast before engaging her.",
+      "kicks_cc": "Interrupt Frostbolt Volley and the Enchantresses' Polymorph casts.",
+      "loot": [
+        {
+          "name": "Cloak of the Tidemistress",
+          "item_id": 276737,
+          "quality": "rare",
+          "slot": "Back (cloth)",
+          "note": "Casters or healers."
+        },
+        {
+          "name": "Tidesong Wand",
+          "item_id": 276735,
+          "quality": "rare",
+          "slot": "Ranged (wand)",
+          "note": "Healers and caster DPS."
+        },
+        {
+          "name": "Seascale Bracers",
+          "item_id": 276736,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": "Shaman or hunters."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "pull",
+      "name": "Main Unit and Overseer Wrex's three cells",
+      "npc_id": null,
+      "floor": 0,
+      "x": 504,
+      "y": 228,
+      "where": "Not toward Ca'zass: back at the junction just past the entrance, branch east through the gate into the Main Unit cell block (Alcaz Jailers and Defias guards), then on to a circular room three cells further east branch off of, one of them labelled Matarius Cell on the map, where Overseer Wrex patrols.",
+      "summary": "Alcaz Jailers and Defias guards hold the Main Unit cells on the way in; three more cells ring the circular room beyond where Wrex patrols between them. Every source agrees this needs a full clear, not a partial one: pulling Wrex while anything in those three cells is still alive calls all of it into the fight at once, and that pull isn't survivable. Wait for his patrol to walk into one of the three cells, then clear the other two from the corridor side.",
+      "abilities": [
+        {
+          "name": "Cleave",
+          "spell_id": null,
+          "what": "Defias Bounty Hunters and Alcaz Jailers cleave melee.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Clear each of the three cells completely before anyone goes near Wrex; nothing here is skippable.",
+      "healer": "Standard group healing on the cell packs.",
+      "dps": "There's no partial-clear option for Wrex's three cells, so clear every one fully before he's pulled.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Overseer Wrex",
+      "npc_id": 255391,
+      "floor": 0,
+      "x": 650,
+      "y": 220,
+      "where": "The circular room at the heart of the three cells east of the Main Unit block, the map's 'Matarius Cell' cross.",
+      "summary": "A Defias overseer whose Overseer's Keyring unlocks the way down to the Maximum Security level (Katerina, Zarla Ober). Required to progress; not skippable.",
+      "abilities": [
+        {
+          "name": "Battle Shout",
+          "spell_id": null,
+          "what": "Calls every remaining enemy in the three cells into the fight if he's pulled before they're cleared.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Mortal Strike",
+          "spell_id": null,
+          "what": "Reduces healing received by his melee target by 50% for 5 seconds.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Only pull once all three cells are clear; face him away from the group.",
+      "healer": "Pre-heal or overheal the tank through Mortal Strike windows.",
+      "dps": "Nothing special once the cells are clear; just burn him down.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Alcaz Willcrusher",
+          "item_id": 276732,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Feral druids or warriors."
+        },
+        {
+          "name": "Grips of Control",
+          "item_id": 276733,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": "Paladins or warriors."
+        },
+        {
+          "name": "Wrex's Pinky Ring",
+          "item_id": 276734,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Hunters."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "event",
+      "name": "Locked door to the Maximum Security level",
+      "npc_id": null,
+      "floor": 0,
+      "x": 650,
+      "y": 300,
+      "where": "The south cell of Overseer Wrex's circular room; this map's corridors end here, with no drawn passage onward.",
+      "summary": "Overseer Wrex's keyring unlocks the way through to Katerina the Cleaner and Zarla Ober/Blazeroar on the Maximum Security level below, off the edge of this map. No surviving map of that level could be found anywhere for this guide, so Katerina, the pack before Zarla Ober, and Zarla Ober herself are left unpositioned below (floor/x/y null) rather than guessed at; see Unverified.",
+      "abilities": [],
+      "tank": "",
+      "healer": "",
+      "dps": "",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Katerina the Cleaner",
+      "npc_id": 257016,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "On the Maximum Security level, past the locked door Overseer Wrex's keyring opens; no map of that level could be found anywhere for this guide, so no position is given. See Unverified.",
+      "summary": "A rogue backed by two Alcaz Chaplains. Her Grievous Garrote keeps ticking damage until the target is healed back above 90% health, so go into the pull topped off. Horde can speak to Commander Folkar afterward for The Honor of the Kor'kron.",
+      "abilities": [
+        {
+          "name": "Grievous Garrote",
+          "spell_id": null,
+          "what": "Teleports her behind a random player for an initial hit, then a DoT that only clears once that player is healed above 90% health.",
+          "answer": "healer"
+        },
+        {
+          "name": "Deadly Poison",
+          "spell_id": null,
+          "what": "A nature damage DoT applied to her primary target (usually the tank); doesn't fall off on its own, needs a dispel.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Chaplain heals",
+          "spell_id": null,
+          "what": "The two Alcaz Chaplains heal Katerina and themselves.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Keep Katerina's attention; nothing unusual beyond Deadly Poison needing a dispel.",
+      "healer": "Start the pull at full health so Grievous Garrote clears quickly, and dispel Deadly Poison off the tank.",
+      "dps": "Kill both Chaplains first so their heals stop, then burn Katerina.",
+      "kicks_cc": "Interrupt the Alcaz Chaplains' heals.",
+      "loot": [
+        {
+          "name": "Cutthroat Chestguard",
+          "item_id": 276739,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Enhancement shaman or hunters."
+        },
+        {
+          "name": "Katerina's Shanker",
+          "item_id": 276738,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": "Rogues or feral druids."
+        },
+        {
+          "name": "Sentimental Locket",
+          "item_id": 276740,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Melee DPS: shaman, warriors, or paladins."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 7,
+      "kind": "pull",
+      "name": "Pack before Zarla Ober's chamber",
+      "npc_id": null,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Between Katerina's room and Zarla Ober's chamber, also on the unmapped Maximum Security level; no position is given. See Unverified.",
+      "summary": "A pack of five guards and nagas waits in front of Zarla Ober's chamber door. Pull it around the doorway rather than fighting in the open so nothing extra joins the boss fight.",
+      "abilities": [
+        {
+          "name": "Mixed melee",
+          "spell_id": null,
+          "what": "Basic elite melee from the pack.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull it around the doorway rather than fighting in the open, per the sourced route below.",
+      "healer": "Watch for overlapping pulls if the group goes too fast.",
+      "dps": "AoE adds down if your group has it; otherwise focus-fire.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Zarla Ober / Blazeroar",
+      "npc_id": 255702,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The last room on the Maximum Security level, past Katerina's room; no map of that level could be found anywhere for this guide, so no position is given. See Unverified.",
+      "summary": "The dungeon's final boss. Zarla Ober opens as a spellcaster (Fireball, Flamestrike) and transforms into the dragon Blazeroar at roughly 30% health, healing back to full. Both forms are immune to fire damage, so fire mages and destruction warlocks need another damage source for this fight. Alliance loot Zarla's Journal here for The Dragon's Journal; Horde complete The Honor of the Kor'kron nearby. Mason Connery only offers The Man in the Iron Chains after this kill, and only if The Questioner is still alive.",
+      "abilities": [
+        {
+          "name": "Fireball",
+          "spell_id": null,
+          "what": "Zarla Ober's interruptible ranged fire bolt.",
+          "answer": "kick"
+        },
+        {
+          "name": "Flamestrike",
+          "spell_id": null,
+          "what": "A ground-targeted fire pillar that leaves a damaging patch; step out of it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Flame Breath",
+          "spell_id": null,
+          "what": "Blazeroar's frontal cone breath after the transform; can't be interrupted or dispelled.",
+          "answer": "tank"
+        },
+        {
+          "name": "Terrifying Roar",
+          "spell_id": null,
+          "what": "An AoE fear; ranged and casters should stay far enough away that getting feared doesn't pull them into Blazeroar. A Tremor Totem or Fear Ward helps.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Searing Scales",
+          "spell_id": null,
+          "what": "A passive aura that damages everyone near Blazeroar; melee need extra healing.",
+          "answer": "healer"
+        },
+        {
+          "name": "Thrash",
+          "spell_id": null,
+          "what": "A hard-hitting single-target attack on whoever has highest threat (the tank); can't be prevented, just healed through.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Face Blazeroar away from the party the instant she transforms; Flame Breath is a frontal cone.",
+      "healer": "Save a cooldown for right after the transform; Searing Scales and Thrash hit much harder than the Zarla Ober mage phase.",
+      "dps": "Switch off fire damage the moment she becomes Blazeroar; both forms are immune to it. Stop attacking briefly if Terrifying Roar lands on an unwarded tank so you don't pull aggro while feared.",
+      "kicks_cc": "Interrupt Fireball where you can.",
+      "loot": [
+        {
+          "name": "Zarla's Snack Pouch",
+          "item_id": 276744,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Druids or warlocks."
+        },
+        {
+          "name": "Beastbond Robe",
+          "item_id": 276745,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Healers (priest)."
+        },
+        {
+          "name": "Defias Enforcer's Legguards",
+          "item_id": 276746,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": "Rogues."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "The Questioner",
+      "npc_id": 256236,
+      "floor": 0,
+      "x": 165,
+      "y": 225,
+      "where": "West from the entrance, through a locked side door, in the small room beside the fountain pool; sources disagree on his exact room, so this is our best reading, not a confirmed spot.",
+      "summary": "An optional boss, often fought last or skipped entirely. If your group wants Mason Connery's secret quest, The Man in the Iron Chains, leave The Questioner alive through the rest of the run: Mason only offers it after Zarla Ober/Blazeroar is dead, and only while The Questioner is still up. Killing him then drops the Ornate Shackle Key needed to finish it.",
+      "abilities": [
+        {
+          "name": "Drain Life",
+          "spell_id": null,
+          "what": "Channeled life drain that heals him; interrupt it.",
+          "answer": "kick"
+        },
+        {
+          "name": "Rend",
+          "spell_id": null,
+          "what": "A bleed DoT on the tank that can't be prevented; just heal through it.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Pick up his two Defias Truthfinder adds first.",
+      "healer": "Heal through Rend's bleed; nothing else unusual.",
+      "dps": "Clear the adds, then interrupt Drain Life.",
+      "kicks_cc": "Interrupt Drain Life.",
+      "loot": [
+        {
+          "name": "Defias Enforcer's Shoulderpads",
+          "item_id": 276741,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": "Rogues."
+        },
+        {
+          "name": "Girdle of Extracted Answers",
+          "item_id": 276742,
+          "quality": "rare",
+          "slot": "Plate waist",
+          "note": "Protection warriors or paladins."
+        },
+        {
+          "name": "Fingerbreaker Stamp",
+          "item_id": 276743,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "General-purpose trinket."
+        }
+      ],
+      "optional": true
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [355, 100],
+        [355, 160],
+        [355, 220],
+        [355, 300],
+        [355, 375],
+        [355, 420],
+        [355, 460]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [355, 220],
+        [378, 222],
+        [430, 224],
+        [460, 226],
+        [504, 228],
+        [560, 224],
+        [600, 222],
+        [650, 220],
+        [650, 300]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [355, 220],
+        [320, 220],
+        [260, 215],
+        [220, 215],
+        [197, 203],
+        [165, 222]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the 48-53 range",
+    "how": "Fully clear every mob in Overseer Wrex's three cells instead of just enough to avoid an overlap, so nothing wanders in mid-fight, and wait for his patrol to walk well clear before pulling. Pull Katerina the Cleaner's two Alcaz Chaplains one at a time around the corner rather than all at once, and clear the full mob pack outside Zarla Ober's chamber before engaging so nothing adds onto the dragon phase.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Clear every cell before pulling Overseer Wrex; Battle Shout calls in anything still alive nearby.",
+      "Face Blazeroar away from the party the instant Zarla Ober transforms; Flame Breath is a frontal cone and can't be interrupted or dispelled.",
+      "Mortal Strike on Overseer Wrex cuts your self-healing by half for 5 seconds every time it lands."
+    ],
+    "healer": [
+      "Dispel Frost Nova's root off whoever it lands on during Tidemistress Ca'zass, and Deadly Poison off the tank during Katerina the Cleaner.",
+      "Start the Katerina pull at full health; her Grievous Garrote DoT only clears once the target is healed back above 90%.",
+      "Save a cooldown for right after the Blazeroar transform; Searing Scales and Thrash hit much harder than the Zarla Ober mage phase."
+    ],
+    "dps": [
+      "CC or burst down Tidemistress Ca'zass's two Strashaz Enchantress adds quickly; their Polymorph is the real threat, not her melee range.",
+      "Switch off fire damage the moment Zarla Ober becomes Blazeroar; both forms are confirmed immune to it.",
+      "The Questioner is entirely skippable on a fast run. If your group wants the secret Man in the Iron Chains quest, leave him alive until after Blazeroar; Mason Connery won't offer it otherwise."
+    ],
+    "kicks_cc": [
+      "Interrupt Tidemistress Ca'zass's Frostbolt Volley and her Enchantress adds' Polymorph.",
+      "Interrupt the two Alcaz Chaplains' heals during Katerina the Cleaner so she doesn't get topped off.",
+      "A Tremor Totem or Fear Ward helps a lot against Blazeroar's Terrifying Roar."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon-quests/16-alcaz-prison.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon-quests/117-alcaz-prison.guide",
+    "https://www.warcrafttavern.com/forever/guides/alcaz-island-prison/",
+    "https://www.method.gg/wow-forever/dungeons/alcaz-prison",
+    "https://wowforever.wiki.fextralife.com/Alcaz_Prison",
+    "https://clancamp.gg/wow/forever/news/wow-forever-alcaz-prison-dungeon-guide",
+    "https://wythic.com/en/forever/dungeons/16620",
+    "https://wowforever.gg/en/guides/dungeons-level-30-60/alcaz-prison/",
+    "https://forg.gg/en/forever/dungeons/alcaz-prison",
+    "https://www.wow-pro.com/alcaz-prison-guide-wow-forever/",
+    "https://wowcalc.net/en/forever/guides/dungeons/alcaz-prison",
+    "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever (Santiago Reyes, Atlas de Azeroth: Forever map)",
+    "python3 /tmp/dg-tools/loot.py 16620 (Forever item database, confirmed boss NPC ids, item ids, quality, slot)",
+    "https://www.wowhead.com/forever/guide/alcaz-prison-dungeon-overview-location-rewards"
+  ],
+  "unverified": [
+    "This guide's only map is Santiago Reyes's 'Alcaz Prison' sheet; wowforever.gg's per-boss map links confirm it covers Tidemistress Ca'zass, Overseer Wrex and The Questioner only. The separate 'Maximum Security' sheet with Katerina the Cleaner and Zarla Ober/Blazeroar could not be found anywhere online, so both of their stops and the pack before Zarla are placed at the locked door Overseer Wrex's keyring opens, not drawn to real rooms, and no route line is drawn past that door.",
+    "Which of the map's two circular rooms with branching cells is Overseer Wrex's patrol isn't named by any source. Placed at the room labelled 'Matarius Cell' because it is the only circular hub with three directly branching cells apart from Ca'zass's own hall, which several sources separately confirm is reached 'straight ahead' from the entrance rather than by a detour.",
+    "The Questioner's exact room is reported inconsistently across sources ('groups have met him in different places' per one source); placed in the small room beside the fountain pool west of the entrance as our best reading, not a confirmed spot.",
+    "Boss order and mechanics are corroborated by several independent community guides (Warcraft Tavern, Method, the WoW Forever Wiki on Fextralife, Clan Camp Gaming, wowforever.gg, ForG, wow-pro.com), but none link to an official Blizzard/Forever dungeon journal entry, and all were published within weeks of the dungeon's November 2026 launch.",
+    "Specific ability names match multiple sources, but spell IDs are not confirmed against Forever's spell database, so all spell_id fields are null.",
+    "Leaving The Questioner for a return trip at the end is explicitly described by multiple sources (wow-pro.com, ForG), but no source frames the Main Unit/Wrex cell clear as a named 'speed clear'; the full-clear timing here is this guide's reading of their shared advice, not a route anyone explicitly labeled that way.",
+    "Whether Overseer's Keyring persists for a character across repeated dungeon resets, or must be re-looted every lockout, was not confirmed by any source."
+  ]
+}

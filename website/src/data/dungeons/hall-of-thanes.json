@@ -1,0 +1,423 @@
+{
+  "slug": "hall-of-thanes",
+  "dungeon": "hall-of-thanes",
+  "dungeon_name": "The Hall of Thanes",
+  "wing": "",
+  "name": "The Hall of Thanes",
+  "subzone": "Ironforge",
+  "levels": "13-18",
+  "players": 5,
+  "duration": "about 25-35 minutes",
+  "summary": "A new Forever dungeon beneath Ironforge's High Seat: the royal tomb of the ancient dwarven thanes, broken into by Dark Iron dwarves and now haunted by restless spirits. It's the Alliance's first dungeon, sitting at the same level as Ragefire Chasm on the Horde side, and groups run it for the four bosses' rare-quality gear, a short quest chain, and the Legacy system's first dungeon tier. Horde players who want to clear it have to sneak or fight their way through Ironforge to reach the entrance first.",
+  "entrance": "From the Great Forge in Ironforge, head into the High Seat (King Magni's throne room). Take the web-covered corridor on the left as you enter and follow it down the winding stairs and stone walkways into Old Ironforge; the dungeon entrance is at the bottom. Quest givers Thom Filch and Afadra Dunwall stand by the bridge and above the entrance. Horde groups need to make their way into Ironforge itself before they can reach it, since the dungeon has no separate outside entrance.",
+  "keys_and_quests": [
+    {
+      "name": "The Restless Dead",
+      "note": "Picked up from Afadra Dunwall above the entrance. Kill 15 Enraged Apparitions and 10 Tormented Souls inside the tomb.",
+      "wowhead_id": 96394,
+      "kind": "quest"
+    },
+    {
+      "name": "Important Heirlooms",
+      "note": "Picked up from Thom Filch by the entrance bridge (both factions). Collect 8 Dwarven Heirlooms from urns, chests and tables scattered through the tomb, especially around the western hall and the eastern hall/Dark Iron Ingress approach to Magmatus.",
+      "wowhead_id": 96403,
+      "kind": "quest"
+    },
+    {
+      "name": "An Ancient Grudge",
+      "note": "Accepted from the Ghostly Attendant just inside the west wing (both factions). Requires killing Faldrim Anvilmar.",
+      "wowhead_id": 96395,
+      "kind": "quest"
+    },
+    {
+      "name": "Old Ironforge Incursion",
+      "note": "Alliance-only chain: farm Dark Iron dwarves at Ironband's Compound in Dun Morogh for an Underground Map, take it to Earthseer Farsen on the hillside, then bring back Durgen Dirgehammer's Head once he's dead.",
+      "wowhead_id": 96393,
+      "kind": "quest"
+    },
+    {
+      "name": "The Treaty of Understanding",
+      "note": "Picked up by clicking a stone tablet behind a vault door in Durgen Dirgehammer's room (Alliance-only); turn it in to King Magni Bronzebeard back in Ironforge.",
+      "wowhead_id": 98423,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Old Ironforge tomb",
+      "note": "The whole dungeon on one map: from the entrance swirl at the bottom, the route snakes west through Anvilmar's Rest into the central tomb chamber, east through the Dark Iron Ingress cavern, back into the braziered central hall, then north across the bridge to the round Reliquary of Kings.",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
+      }
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Entrance ghosts",
+      "npc_id": null,
+      "floor": 0,
+      "x": 515,
+      "y": 595,
+      "where": "The first room just past the entrance swirl, before the door north into Anvilmar's Rest.",
+      "summary": "Enraged Apparitions and Tormented Souls fill the first room; they're the fodder for The Restless Dead. Clear them, then go through the door north and take the corridor to the left (west) into Anvilmar's Rest rather than pushing straight ahead.",
+      "abilities": [
+        {
+          "name": "Apparition/Soul melee",
+          "spell_id": null,
+          "what": "Basic spirit melee hits, nothing special.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Group spirits up so AoE can clear them quickly if you're going for The Restless Dead.",
+      "healer": "Light, steady damage; nothing to watch for here.",
+      "dps": "AoE if you have it and are doing the quest; otherwise just clear through toward the western hall.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Faldrim Anvilmar",
+      "npc_id": 261306,
+      "floor": 0,
+      "x": 515,
+      "y": 450,
+      "where": "The central tomb chamber, reached by snaking west along the bottom corridor and through the alcove-lined western hall.",
+      "summary": "The Ghostly Attendant (An Ancient Grudge) waits in the room just before the western hall. Clear the western hall's alcoves, then fight Faldrim as he patrols the central tomb chamber; killing him completes An Ancient Grudge.",
+      "abilities": [
+        {
+          "name": "Anvilmar's Curse",
+          "spell_id": null,
+          "what": "Slows the target's attack speed, which slows threat generation if it lands on the tank.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Shadow bolt-style cast",
+          "spell_id": null,
+          "what": "Some groups report an interruptible shadow bolt cast.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Keep threat solid; if the curse lands on you your attacks (and threat) slow down, so give DPS a moment before they open up.",
+      "healer": "Remove Anvilmar's Curse if you have a dispel; otherwise just heal through the slower threat phase.",
+      "dps": "Essentially a tank-and-spank once the room is clear. Interrupt the shadow bolt-style cast if you can.",
+      "kicks_cc": "Interrupt the shadow bolt cast where possible; dispel Anvilmar's Curse off whoever it lands on.",
+      "loot": [
+        {
+          "name": "Ephemeral Choker",
+          "item_id": 270227,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Any caster or healer."
+        },
+        {
+          "name": "Aetherwisp Bracers",
+          "item_id": 271096,
+          "quality": "rare",
+          "slot": "Cloth wrist",
+          "note": "Casters/healers."
+        },
+        {
+          "name": "Spiritwraith Drape",
+          "item_id": 271097,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "General DPS cloak."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Magmatus",
+      "npc_id": 261316,
+      "floor": 0,
+      "x": 725,
+      "y": 315,
+      "where": "Up in the natural cavern of the Dark Iron Ingress, reached out the south-east corridor from the tomb chamber through the eastern hall.",
+      "summary": "A large fire elemental, heavily guarded by Dark Iron Looters, Bloodhound Runts, Engineers with blasting-powder kegs, and Summoners in the eastern hall and cave approach. A second Dark Iron Summoner patrols the cave by itself; kill it before pulling Magmatus so it can't join the fight. Pull the casters out with line-of-sight and crowd-control the engineers before engaging Magmatus himself; some beta client data also labels this encounter Infurnus, but it's one boss under both names.",
+      "abilities": [
+        {
+          "name": "Combust",
+          "spell_id": null,
+          "what": "A 360-degree burst of fire that hits everyone standing near him.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Fire Nova",
+          "spell_id": null,
+          "what": "A periodic area fire effect used on top of Combust.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Dark Iron Summoner adds",
+          "spell_id": null,
+          "what": "A caster guarding Magmatus that casts Fireball and summons a Fiery Assistant (a temporary fire elemental) if left alive.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Turn Magmatus away from the group so Combust/Fire Nova don't cleave the whole party, and don't stack melee on top of him.",
+      "healer": "Expect periodic burst damage to everyone near the boss from Combust and Fire Nova; top the group up before each wave.",
+      "dps": "Kill the lone patrolling Dark Iron Summoner in the cave before pulling Magmatus. Then focus Magmatus's own Dark Iron Summoner down first so it can't keep summoning Fiery Assistants, and switch to Magmatus. Step out when Combust is coming.",
+      "kicks_cc": "Interrupt the Dark Iron Summoner's Fireball; crowd-control any Dark Iron Engineers and their blasting-powder kegs pulled in with the group.",
+      "loot": [
+        {
+          "name": "Fang of Magmatus",
+          "item_id": 271095,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": "Rogues or casters."
+        },
+        {
+          "name": "Kindlegem Girdle",
+          "item_id": 270230,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": "Hunters/shaman."
+        },
+        {
+          "name": "Flamefist Grips",
+          "item_id": 270231,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Druids/rogues."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "pull",
+      "name": "Back into the Hall",
+      "npc_id": null,
+      "floor": 0,
+      "x": 515,
+      "y": 345,
+      "where": "Back west through the grey passage into the braziered central hall, before the bridge north.",
+      "summary": "A pack of four Dark Iron dwarves blocks this hall on the only way back from Magmatus toward Plunder, each guarding one of two Seaforium Blasting Powder kegs. Shoot both kegs from range before engaging; the hall is a dead-end around them, so there's no way to run past this pack even for a geared group.",
+      "abilities": [
+        {
+          "name": "Dark Iron dwarf melee",
+          "spell_id": null,
+          "what": "Basic elite melee and the usual Dark Iron caster/engineer kit, nothing new here.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Let ranged shoot both Seaforium kegs first, then pull the four dwarves together; there's nowhere to drag them to avoid the blast.",
+      "healer": "Standard group healing; the keg blasts do most of the early damage to the pack before anyone's even in melee range.",
+      "dps": "Shoot both Seaforium Blasting Powder kegs from range before the pull lands, then clear the pack before continuing toward Plunder.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Plunder",
+      "npc_id": 261311,
+      "floor": 0,
+      "x": 515,
+      "y": 305,
+      "where": "Patrolling the hallway at the north end of the braziered central hall, just before the bridge.",
+      "summary": "A golem that throws the group around with knockbacks and charges. Catch him on his patrol and pull him away from the Dark Iron pack behind you before the bridge north.",
+      "abilities": [
+        {
+          "name": "Knock-up",
+          "spell_id": null,
+          "what": "Throws everyone near him into the air.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Charge",
+          "spell_id": null,
+          "what": "Charges a random party member and briefly stuns them; if it's the healer, keep an eye on the group's health.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull him into the hallway away from the Dark Iron pack so his knockback and charge don't pull anything else in; re-taunt him immediately after each Charge.",
+      "healer": "Watch for whoever gets Charged, especially if it's you; the group can go a few seconds without heals while you reposition.",
+      "dps": "Don't let the Dark Iron pack join the pull. Keep steady damage up through the knockbacks.",
+      "kicks_cc": "None required if he's pulled alone; just be ready to reposition after Knock-up.",
+      "loot": [
+        {
+          "name": "Golemheart Stave",
+          "item_id": 270228,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster DPS or healers."
+        },
+        {
+          "name": "Golemguard Chest",
+          "item_id": 271098,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Hunters/shaman."
+        },
+        {
+          "name": "Treads of the Protector Golem",
+          "item_id": 270229,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Hunters/shaman."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Durgen Dirgehammer",
+      "npc_id": 261319,
+      "floor": 0,
+      "x": 515,
+      "y": 115,
+      "where": "Across the bridge north, in the round, vault-lined Reliquary of Kings.",
+      "summary": "The final boss, fought in the round Reliquary of Kings alongside two Lesser Stone Golems met crossing the bridge and two more in the room itself. Kill the golems quickly, loot Durgen's head for Old Ironforge Incursion, and check the vault doors in the room for the Treaty of Understanding tablet before leaving; the doors south back to the entrance open once the dungeon is cleared.",
+      "abilities": [
+        {
+          "name": "Bleed",
+          "spell_id": null,
+          "what": "A damage-over-time wound applied to his melee target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Fear",
+          "spell_id": null,
+          "what": "An area fear that can scatter the group at a bad moment; use stuns on Durgen to interrupt it where you can.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Stone golems",
+          "spell_id": null,
+          "what": "Lesser Stone Golems join the fight and hit harder than they look.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Keep the golems and Durgen's aggro separated if possible; expect steady Bleed damage on yourself throughout.",
+      "healer": "Watch for people running around feared pulling threat onto themselves; top off right after each Fear.",
+      "dps": "Kill the golems quickly before focusing Durgen fully; keep an eye on your own threat after Fear wears off.",
+      "kicks_cc": "Stun Durgen if you can to shorten his Fear casts.",
+      "loot": [
+        {
+          "name": "Durgen's Crescent Axe",
+          "item_id": 270256,
+          "quality": "rare",
+          "slot": "Main-hand axe",
+          "note": "Warrior/paladin melee."
+        },
+        {
+          "name": "Robes of the Disgraced Thane",
+          "item_id": 270261,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Casters."
+        },
+        {
+          "name": "Direhammer Leggings",
+          "item_id": 270260,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": "Druids/rogues."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [515, 635],
+        [515, 595],
+        [515, 555],
+        [515, 515],
+        [345, 515],
+        [345, 472],
+        [345, 442],
+        [345, 472],
+        [345, 515],
+        [515, 515],
+        [515, 450],
+        [515, 515],
+        [698, 515],
+        [698, 475],
+        [698, 435],
+        [698, 395],
+        [698, 355],
+        [698, 330],
+        [722, 320],
+        [690, 340],
+        [650, 345],
+        [560, 345],
+        [515, 345],
+        [515, 305],
+        [515, 150],
+        [515, 118]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared groups or anyone at the bottom of the 13-18 range.",
+    "how": "Clear the entrance ghosts fully, then shoot both Seaforium kegs on the Dark Iron pack in the central hall from max range before pulling it, since this dungeon has no shortcuts or alternate doors to speak of. Around Magmatus especially, pull the Dark Iron Looters, Engineers and Summoners out with line-of-sight one at a time rather than charging the whole cavern, and crowd-control the Engineers instead of eating their kegs. Catch Plunder on his patrol away from the Dark Iron pack rather than chain-pulling them together.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Bring (or pair with) someone who can dispel for Faldrim Anvilmar's Curse; it hurts your threat if it lands on you.",
+      "Turn Magmatus away from the group before each Combust/Fire Nova burst.",
+      "Pull Plunder into the north hallway away from the Dark Iron pack behind you so his Knock-up and Charge don't drag anything else in.",
+      "Re-taunt immediately after Plunder's Charge and after Durgen's Fear wears off."
+    ],
+    "healer": [
+      "Save some mana for the Magmatus cavern and the Plunder/Durgen stretch; the guarded approaches and burst mechanics there are the heaviest part of the run.",
+      "Dispel Anvilmar's Curse off whoever it lands on if you can.",
+      "Watch for whoever gets Charged by Plunder, especially if it's you.",
+      "Top the group up right after Durgen's Fear before anyone's wandering threat becomes a problem."
+    ],
+    "dps": [
+      "Pick up Important Heirlooms as you pass through the western hall and the eastern hall/Dark Iron Ingress; there isn't always time to backtrack.",
+      "Focus the Dark Iron Summoner down before Magmatus so it stops summoning Fire Elementals.",
+      "Don't let the Dark Iron pack in the central hall join the Plunder pull.",
+      "Kill Durgen's stone golems quickly, they hit harder than they look."
+    ],
+    "kicks_cc": [
+      "Interrupt Faldrim Anvilmar's shadow bolt-style cast when it comes up.",
+      "Interrupt the Dark Iron Summoner's Fireball near Magmatus; Polymorph or Sap the Dark Iron Engineers rather than eating their keg blasts.",
+      "Stun Durgen Dirgehammer to cut his Fear casts short where possible.",
+      "The entrance ghosts and the central-hall Dark Iron pack don't need hard CC; shoot the two Seaforium kegs on the central-hall pack from range before pulling it rather than eating the blast in melee."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/hall-of-thanes-15-25.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-hall-of-thanes-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon/17-18-hall-of-thanes.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon-quests/01-hall-of-thanes.guide",
+    "https://www.warcraftforever.wiki/wiki/Hall_of_Thanes",
+    "https://wowforever.wiki.fextralife.com/Hall_of_Thanes",
+    "https://www.wowhead.com/forever/dungeon-journal/the-hall-of-thanes/durgen-dirgehammer",
+    "https://www.wowhead.com/forever/zone=16919/the-hall-of-thanes",
+    "https://forever.wowcoach.gg/dungeons/the-hall-of-thanes/",
+    "https://classicwowforever.com/dungeon-journal/",
+    "https://www.gamespot.com/articles/wow-forever-hall-of-thanes-dungeon-guide-quests-map-bosses-loot/",
+    "https://dlonem.com/wow-forever/dungeons/hall-of-thanes/",
+    "https://www.warcrafttavern.com/forever/guides/hall-of-thanes/",
+    "https://wowforever.be/guides/dungeons/hall-of-thanes/guide/",
+    "https://wowforeverinfo.com/guides/hall-of-thanes/",
+    "/tmp/dg-tools/loot.py 16919 (Forever item database loot by NPC)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of a fan-made map; the in-game layout may differ in places.",
+    "Some beta-era client data labels the second boss 'Infurnus' instead of 'Magmatus'; third-party loot logs and walkthroughs consistently treat it as one boss (Magmatus), which this guide follows.",
+    "Exact npc ids for Dark Iron Looters/Engineers guarding the Magmatus approach weren't found individually; only the Dark Iron Summoner's id was confirmed. The entry-room spirits' ids (Enraged Apparition, Tormented Soul) and the Durgen-approach Looter pack's id are taken from the local Forever guide data.",
+    "All spell ids are unknown/unconfirmed and left null; ability descriptions are a synthesis of community Forever guides and wiki/guide text, not a confirmed spell list.",
+    "Quest reward item choices, reputation amounts and XP values are as reported on third-party wiki pages for the Forever beta and may change before or after launch.",
+    "This is a brand-new Forever-only dungeon with no Classic analogue, so none of the boss tactics could be cross-checked against established Classic mechanics; everything here is Forever-specific as reported by the sources above.",
+    "The lone Dark Iron Summoner that patrols the Magmatus cave is confirmed by one source but its exact patrol path/position isn't pinned down on the map here; kill it on sight before pulling Magmatus."
+  ]
+}

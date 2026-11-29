@@ -1,0 +1,114 @@
+---
+// One of a dungeon's parchment floor maps with the guild's route drawn over it: the solid teal line is the fastest way
+// through, a dashed line marks where the safer way differs, numbered marks are the stops in order. With `focus`, it's
+// the same map zoomed and centred on that stop (a boss spread's crop), so every crop is a window onto the one route
+// rather than a separate picture.
+import { getImage } from "astro:assets";
+import { type Guide, MAP_HEIGHT, MAP_WIDTH, type MappedStop, floorImage, isMapped, stopId } from "../../data/dungeons";
+
+interface Props {
+  guide: Guide;
+  floor: number;
+  /** Zoom onto this stop instead of showing the whole floor. */
+  focus?: MappedStop;
+  /** Larger maps load first; crops further down the page wait until they're near. */
+  eager?: boolean;
+}
+
+const { guide, floor, focus, eager = false } = Astro.props;
+const info = guide.floors[floor]!;
+const image = floorImage(guide, info);
+const widths = focus ? [480, 760, 1100] : [640, 1009];
+const [avif, webp] = await Promise.all([
+  getImage({ src: image, widths, format: "avif", quality: 55 }),
+  getImage({ src: image, widths, format: "webp", quality: 72 }),
+]);
+
+const stops = guide.stops.filter(isMapped).filter((stop) => stop.floor === floor);
+const routes = guide.route_paths.filter((route) => route.floor === floor);
+const saferRoutes = (guide.safer_route?.route_paths ?? []).filter((route) => route.floor === floor);
+const pathData = (points: [number, number][]) => `M${points.map(([x, y]) => `${x} ${y}`).join(" L")}`;
+const markerId = `arrow-${guide.slug}-${floor}${focus ? `-${focus.n}` : ""}`;
+
+// A crop is a 4:3 window; the map inside it is ZOOM times the window's width, shifted so the stop sits in the middle
+// unless that would show past the map's edge.
+const ZOOM = 2.2;
+const CROP_ASPECT = 4 / 3;
+const plateHeight = (ZOOM * 100 * CROP_ASPECT * MAP_HEIGHT) / MAP_WIDTH;
+const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
+const cropStyle = focus
+  ? [
+      `--plate-w: ${ZOOM * 100}%`,
+      `--plate-x: ${clamp(50 - (focus.x / MAP_WIDTH) * ZOOM * 100, 100 - ZOOM * 100, 0).toFixed(2)}%`,
+      `--plate-y: ${clamp(50 - (focus.y / MAP_HEIGHT) * plateHeight, 100 - plateHeight, 0).toFixed(2)}%`,
+    ].join("; ")
+  : undefined;
+const alt = focus
+  ? `${info.title} map, zoomed in on stop ${focus.n}, ${focus.name}`
+  : `${info.title} map with the route and numbered stops`;
+---
+
+<div class:list={["floor-map", { "floor-crop": focus }]} style={cropStyle}>
+  <div class="floor-plate">
+    <picture>
+      <source
+        type="image/avif"
+        srcset={avif.srcSet.attribute}
+        sizes={focus ? "(max-width: 900px) 220vw, 1100px" : "(max-width: 900px) 100vw, 1009px"}
+      />
+      <img
+        src={webp.src}
+        srcset={webp.srcSet.attribute}
+        sizes={focus ? "(max-width: 900px) 220vw, 1100px" : "(max-width: 900px) 100vw, 1009px"}
+        width={MAP_WIDTH}
+        height={MAP_HEIGHT}
+        alt={alt}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
+    </picture>
+    <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true" focusable="false">
+      <defs>
+        <marker id={markerId} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+          <path d="M1 1 9 5 1 9z" class="route-arrow"></path>
+        </marker>
+      </defs>
+      {saferRoutes.map((route) => (
+        <>
+          <path class="route-shade" d={pathData(route.points)} />
+          <path class="route-line is-safer" d={pathData(route.points)} />
+        </>
+      ))}
+      {routes.map((route) => (
+        <>
+          <path class="route-shade" d={pathData(route.points)} />
+          <path
+            class="route-line"
+            d={pathData(route.points)}
+            marker-mid={`url(#${markerId})`}
+            marker-end={`url(#${markerId})`}
+          />
+        </>
+      ))}
+      {stops.map((stop) => (
+        <g
+          class:list={["route-stop", `is-${stop.kind}`, { "is-focus": focus?.n === stop.n }]}
+          transform={`translate(${stop.x} ${stop.y})`}
+        >
+          {focus?.n === stop.n && <circle class="route-halo" r="40" />}
+          <circle r={stop.kind === "boss" ? 21 : 17} />
+          <text dy="0.36em">{stop.n}</text>
+        </g>
+      ))}
+    </svg>
+    {!focus &&
+      stops.map((stop) => (
+        <a
+          class="route-hit"
+          href={`#${stopId(stop)}`}
+          style={`left: ${((stop.x / MAP_WIDTH) * 100).toFixed(2)}%; top: ${((stop.y / MAP_HEIGHT) * 100).toFixed(2)}%`}
+          aria-label={`Stop ${stop.n}: ${stop.name}`}
+        />
+      ))}
+  </div>
+</div>

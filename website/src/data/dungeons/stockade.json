@@ -1,0 +1,489 @@
+{
+  "slug": "stockade",
+  "dungeon": "stockade",
+  "dungeon_name": "The Stockade",
+  "wing": "",
+  "name": "The Stockade",
+  "subzone": "Stormwind City",
+  "levels": "24-32",
+  "players": 5,
+  "duration": "about 20 minutes",
+  "summary": "The Stockade is Stormwind's own prison, taken over in a Defias-led riot and sealed off in the Canals near the Mage Quarter. It's one straight corridor with a wing branching left and right, cells full of rioting prisoners on both sides, and five named inmates (plus a rare sixth) who can turn up in almost any cell. Groups run it for a fast clear, a shelf of Stormwind-quest turn-ins that send you all over Elwynn, Redridge, Duskwood and the Wetlands, and a handful of rare drops off the named prisoners.",
+  "entrance": "The door is in the Canals of Stormwind City, near the Mage Quarter. Warden Thelwater is nearby and hands out the dungeon's intro quest. There's no key or attunement. Horde groups need some way into the Alliance capital first (a guildmate's summon, a sneaky flight path, or similar); nothing about getting in is documented as Forever-specific.",
+  "keys_and_quests": [
+    {
+      "name": "Quell the Uprising",
+      "note": "From Warden Thelwater outside the entrance. Kill 10 Defias Prisoners, 8 Defias Convicts and 8 Defias Insurgents inside; easy to finish just by clearing cells on the way to the bosses.",
+      "wowhead_id": null,
+      "kind": "quest"
+    },
+    {
+      "name": "The Color of Blood",
+      "note": "From Nikova Raskol, who patrols Old Town in Stormwind. Collect 10 Red Wool Bandanas off Defias inmates while clearing.",
+      "wowhead_id": null,
+      "kind": "quest"
+    },
+    {
+      "name": "What Comes Around…",
+      "note": "From Guard Berton in Lakeshire, Redridge Mountains. Bring back the Head of Targorr the Dread.",
+      "wowhead_id": null,
+      "kind": "quest"
+    },
+    {
+      "name": "Crime and Punishment",
+      "note": "From Councilman Millstipe in Darkshire, Duskwood. Bring back the Hand of Dextren Ward.",
+      "wowhead_id": null,
+      "kind": "quest"
+    },
+    {
+      "name": "The Fury Runs Deep",
+      "note": "From Motley Garmason at Dun Modr in the Wetlands. Bring back Kam Deepfury's head. Needs 'The Dark Iron War' finished first, from the same giver.",
+      "wowhead_id": null,
+      "kind": "quest"
+    },
+    {
+      "name": "The Stockade Riots",
+      "note": "From Warden Thelwater, but only after the Deadmines/Unsent Letter chain through Baros Alexston in Stormwind. Bring back the Head of Bazil Thredd.",
+      "wowhead_id": null,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "The Stockade",
+      "note": "One floor: an entrance hall, a straight corridor north lined with cells, a dead-end cell block straight ahead at the top, and a wing curving away to each side ending in a round chamber."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Targorr the Dread",
+      "npc_id": 1696,
+      "floor": 0,
+      "x": 505,
+      "y": 150,
+      "where": "Somewhere along the first corridor out of the entrance hall; he isn't fixed to one cell.",
+      "summary": "A Blackrock orc who can turn up in any of several cells along the entrance corridor, usually with a couple of Defias prisoners for company. Mostly a tank-and-spank, but his hits come in fast bursts.",
+      "abilities": [
+        {
+          "name": "Thrash",
+          "spell_id": null,
+          "what": "Grants him extra attacks, so his damage comes in sudden spikes on the tank.",
+          "answer": "tank"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "Boosts his physical damage and attack speed for about two minutes partway through the fight.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Keep him turned away from the group; nothing fancy, just soak Thrash.",
+      "healer": "Watch for a healing spike once he enrages.",
+      "dps": "Kill the Defias cellmates first so they don't pile onto the tank mid-fight.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Executioner Mantle",
+          "item_id": 273804,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": "Leather DPS."
+        },
+        {
+          "name": "Blackrock Harness",
+          "item_id": 273805,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": "Leather DPS or healers."
+        },
+        {
+          "name": "Dark Horde Band",
+          "item_id": 273806,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Any melee or caster."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Kam Deepfury",
+      "npc_id": 1666,
+      "floor": 0,
+      "x": 650,
+      "y": 185,
+      "where": "A cell partway along the right-hand (east) wing.",
+      "summary": "A Dark Iron dwarf fighting like a defensive warrior, with a couple of Defias at his side. His block uptime makes him a slow, steady fight rather than a dangerous one.",
+      "abilities": [
+        {
+          "name": "Shield Slam",
+          "spell_id": null,
+          "what": "A hard physical hit that briefly stuns whoever he's attacking.",
+          "answer": "tank"
+        },
+        {
+          "name": "Improved Blocking",
+          "spell_id": null,
+          "what": "Raises his block chance sharply for several seconds; damage output dips during it.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Just hold aggro through the stun; it's not a big damage spike.",
+      "healer": "Standard single-target healing, nothing unusual.",
+      "dps": "Clear his Defias first, then push through; don't waste cooldowns while Improved Blocking is up.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Kam's Walking Stick",
+          "item_id": 2280,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster DPS or healers."
+        },
+        {
+          "name": "Demolition Girdle",
+          "item_id": 273807,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": "Leather DPS."
+        },
+        {
+          "name": "Bridgebreaker Bindings",
+          "item_id": 273808,
+          "quality": "rare",
+          "slot": "Cloth wrist",
+          "note": "Caster DPS or healers."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Hamhock",
+      "npc_id": 1717,
+      "floor": 0,
+      "x": 730,
+      "y": 255,
+      "where": "Near the far end of the east wing, before the round chamber.",
+      "summary": "An ogre magi with two Defias flanking him. His Chain Lightning punishes a stacked group, so spread out before the pull.",
+      "abilities": [
+        {
+          "name": "Chain Lightning",
+          "spell_id": null,
+          "what": "A bolt that jumps between players standing close together.",
+          "answer": "kick"
+        },
+        {
+          "name": "Bloodlust",
+          "spell_id": null,
+          "what": "Speeds up his own attacks for a while.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Fight him away from his two Defias adds if you can separate the pull.",
+      "healer": "Keep an eye on whoever Chain Lightning is bouncing through.",
+      "dps": "Spread out so Chain Lightning only hits one target; a shaman or priest should purge/dispel Bloodlust if it's up.",
+      "kicks_cc": "Interrupt Chain Lightning when you can.",
+      "loot": [
+        {
+          "name": "Hamhock's Cleaver",
+          "item_id": 273809,
+          "quality": "rare",
+          "slot": "Main-hand axe",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Ogre Grips",
+          "item_id": 273810,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": "Hunters or shaman."
+        },
+        {
+          "name": "Repurposed Rack",
+          "item_id": 273811,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Bazil Thredd",
+      "npc_id": 1716,
+      "floor": 0,
+      "x": 795,
+      "y": 305,
+      "where": "The round chamber at the very end of the east wing.",
+      "summary": "Leader of the Defias riot and the dungeon's toughest single fight. He dual-wields and hits hard, with Defias inmates to clear first.",
+      "abilities": [
+        {
+          "name": "Smoke Bomb",
+          "spell_id": null,
+          "what": "Stuns everyone standing near him for about 4 seconds; some guides say he can switch to attacking whoever isn't stunned during it.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Get topped off before each Smoke Bomb; some guides say he can switch targets onto anyone not stunned, so don't assume you're safe.",
+      "healer": "Heal the tank up before Smoke Bomb lands, and keep an eye on the rest of the group in case he switches targets during the stun.",
+      "dps": "Clear the surrounding Defias before the pull, and don't bunch up on Bazil himself.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Stormrider's Leather Helm",
+          "item_id": 252514,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": "Leather DPS."
+        },
+        {
+          "name": "Defias Jailbreakers",
+          "item_id": 273824,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Leather DPS."
+        },
+        {
+          "name": "Red Wool Cloak",
+          "item_id": 273825,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Any class."
+        },
+        {
+          "name": "Debt Collector",
+          "item_id": 273827,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Concealed Hand Crossbow",
+          "item_id": 273829,
+          "quality": "rare",
+          "slot": "Crossbow",
+          "note": "Hunters."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Bruegal Ironknuckle",
+      "npc_id": 1720,
+      "floor": 0,
+      "x": 330,
+      "y": 150,
+      "where": "A cell partway along the west wing, on the way back toward Dextren Ward.",
+      "summary": "A rare spawn that doesn't always appear. No real abilities of his own; the Defias cellmates around him are the only danger.",
+      "abilities": [
+        {
+          "name": "Basic melee",
+          "spell_id": null,
+          "what": "Plain weapon swings, nothing special.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Tank and spank; keep the adds off the healer.",
+      "healer": "Nothing unusual.",
+      "dps": "Clear his cellmates, then burn him down if he's up; don't go out of your way looking for him.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Prison Shank",
+          "item_id": 2941,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": "Rogues or melee DPS."
+        },
+        {
+          "name": "Iron Knuckles",
+          "item_id": 2942,
+          "quality": "rare",
+          "slot": "One-hand fist weapon",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Jimmied Handcuffs",
+          "item_id": 3228,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": "Hunters or shaman."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Dextren Ward",
+      "npc_id": 1663,
+      "floor": 0,
+      "x": 215,
+      "y": 170,
+      "where": "The round chamber at the very end of the west wing; the dungeon's last stop.",
+      "summary": "A human fighter, easy once the cells around his room are cleared, but his fear can drag stray prisoners into the fight if you skip them.",
+      "abilities": [
+        {
+          "name": "Intimidating Shout",
+          "spell_id": null,
+          "what": "Fears the group; feared players can run into nearby cells and aggro more Defias.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Re-engage the moment the fear wears off; he isn't dangerous otherwise.",
+      "healer": "Keep track of where everyone scatters to during the fear so you don't lose line of sight.",
+      "dps": "Clear every cell around his room first so a feared run doesn't pull more adds. A shaman's Tremor Totem stops the fear outright.",
+      "kicks_cc": "No dispel works on Intimidating Shout; only a Tremor Totem prevents it.",
+      "loot": [
+        {
+          "name": "Graverobber's Shovel",
+          "item_id": 273817,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Melee DPS or tanks."
+        },
+        {
+          "name": "Boneslicer",
+          "item_id": 273819,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Nightskulker Ring",
+          "item_id": 273820,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Any melee or caster."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [505, 560],
+        [505, 460],
+        [505, 350],
+        [505, 260]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [505, 260],
+        [505, 200],
+        [505, 150]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [505, 150],
+        [505, 200],
+        [505, 228]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [505, 228],
+        [560, 230],
+        [600, 246],
+        [650, 252],
+        [700, 263],
+        [757, 278],
+        [795, 305]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [795, 305],
+        [757, 278],
+        [700, 263],
+        [650, 252],
+        [600, 246],
+        [560, 230],
+        [505, 228]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [505, 228],
+        [493, 228],
+        [460, 231],
+        [410, 249],
+        [360, 238],
+        [330, 223],
+        [280, 210],
+        [250, 198],
+        [215, 170]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the level range",
+    "how": "The Stockade is one corridor with two wings; there's no alternate door or shortcut to take. The only real difference for a shakier group is pace: clear every cell as you pass instead of rushing past ones without a boss in them, since the named prisoners move between cells and a skipped room can still aggro onto a feared or fleeing player later. Fight Bruegal Ironknuckle if he's up rather than skipping him for speed, and use Tremor Totem or just extra space around Dextren Ward's room so his fear can't drag in cells you didn't clear.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Pull Targorr's cellmates with him; they're minor but add up if ignored.",
+      "Top off before Bazil Thredd's Smoke Bomb lands; some guides say he can swap off you onto someone else during the stun.",
+      "Clear every cell around Dextren Ward before pulling so a feared ally can't run into fresh adds."
+    ],
+    "healer": [
+      "Watch for a burst of damage when Targorr enrages.",
+      "Be ready to top off whoever Bazil Thredd might target after a Smoke Bomb stun, not just the tank.",
+      "Keep track of where the group scatters during Dextren Ward's fear so no one gets left unhealed."
+    ],
+    "dps": [
+      "Spread out before pulling Hamhock so Chain Lightning only hits one person.",
+      "Clear the Defias around Bazil Thredd and Dextren Ward before engaging either boss.",
+      "Don't go hunting for Bruegal Ironknuckle; take him if he's up, skip him if he isn't.",
+      "Trash respawns, so expect to re-clear a few cells when you walk back out of a wing to reach the other one."
+    ],
+    "kicks_cc": [
+      "Interrupt Hamhock's Chain Lightning whenever you can.",
+      "Purge or dispel Hamhock's Bloodlust if a shaman or priest is free.",
+      "Nothing dispels Dextren Ward's fear except a Tremor Totem; everyone else just rides it out."
+    ]
+  },
+  "sources": [
+    "https://www.warcrafttavern.com/forever/guides/the-stockade-dungeon-map-location-bosses/",
+    "https://www.wowhead.com/forever/guide/the-stockade-dungeon-overview-location-rewards",
+    "https://azeroth.wiki/forever/dungeons/the-stockade",
+    "https://hearthproof.com/dungeons/the-stockade/",
+    "https://www.icy-veins.com/wow-classic/the-stockade-dungeon-guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/the-stockade-22-30.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-the-stockade-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon-quests/06-the-stockade.guide",
+    "website/website/assets/dungeons/stockade/floor-1.jpg"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Classic and Forever sources agree boss cell locations are semi-random between runs (Targorr, Kam Deepfury, Hamhock and Bruegal Ironknuckle in particular can be in any of several cells); the positions here show a typical layout, not a guaranteed one.",
+    "Community sources disagree on Forever's boss-kill order (one numbered list calls both Bazil Thredd and Dextren Ward the 'last boss'); this guide follows the order confirmed across multiple community guides instead (Targorr somewhere in the entrance corridor, then Kam Deepfury, Hamhock and Bazil Thredd on the east wing, Dextren Ward last on the west wing, Bruegal Ironknuckle as a west-wing rare).",
+    "No spell IDs were confirmed for any ability listed; all are left null.",
+    "The Forever quest IDs behind each quest in keys_and_quests (303, 377, 378, 386, 387, 388, 391) come from community guides, not a public quest database, and could not be independently cross-checked.",
+    "Exact numbers some sites give (Targorr's enrage health trigger, a Smoke Bomb threat swap) aren't confirmed, so the guide doesn't state them.",
+    "How Horde groups are meant to reach a Stormwind-City dungeon is not documented anywhere found for Forever.",
+    "Bruegal Ironknuckle's spawn chance/rate isn't given numerically by any source checked.",
+    "One source (hearthproof.com) describes short stairs dropping from the central crossing down into each wing corridor; no other source mentions this and our single top-down map image doesn't depict elevation, so the route is drawn flat rather than guessing at a stepped transition."
+  ]
+}

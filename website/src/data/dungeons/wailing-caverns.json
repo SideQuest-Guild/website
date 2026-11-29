@@ -1,0 +1,707 @@
+{
+  "slug": "wailing-caverns",
+  "dungeon": "wailing-caverns",
+  "dungeon_name": "Wailing Caverns",
+  "wing": "",
+  "name": "Wailing Caverns",
+  "subzone": "The Barrens",
+  "levels": "15-24",
+  "players": 5,
+  "duration": "about 35 minutes",
+  "summary": "A sprawling, non-linear cave system in the Lushwater Oasis where Naralex's attempt to heal the Barrens through the Emerald Dream went wrong, turning his own druids into the Serpent Lords and corrupting the wildlife into Deviates. Groups run it for the four Lords of the Fang, the leather Embrace of the Viper set, and the Naralex escort event that unlocks Mutanus the Devourer. It's the game's first non-linear dungeon, so it's easy to get turned around on a first run.",
+  "entrance": "The cave mouth sits in the Lushwater Oasis, southwest of the Crossroads in The Barrens, at about 46, 36 (the Cavern of Mists). Horde players ride straight there from the Crossroads. Alliance players usually sail Booty Bay to Ratchet and ride west, or come overland from Astranaar in Ashenvale, east past the river and south into the Barrens. Wind down through the outer cave past a pool guarded by elite patrols to find the instance portal at about 47.7, 35.0.",
+  "keys_and_quests": [
+    {
+      "name": "Deviate Hides",
+      "note": "Collect 20 Deviate Hide from skinnable beasts inside and outside the cave; picked up from Nalpak in the hidden alcove above the entrance.",
+      "wowhead_id": 1486,
+      "kind": "quest"
+    },
+    {
+      "name": "Deviate Eradication",
+      "note": "Kill 7 each of Deviate Ravager, Viper, Shambler and Dreadfang, all found inside the instance; picked up from Ebru in the same alcove as Nalpak.",
+      "wowhead_id": 1487,
+      "kind": "quest"
+    },
+    {
+      "name": "Smart Drinks",
+      "note": "Collect 6 Wailing Essence from the dungeon's Ectoplasms (Devouring, Evolving, Nightmare), inside and outside the portal.",
+      "wowhead_id": 1491,
+      "kind": "quest"
+    },
+    {
+      "name": "Leaders of the Fang",
+      "note": "Horde quest chain ending with Nara Wildmane in Thunder Bluff: collect a gem from each of the four Lords of the Fang (Anacondra, Cobrahn, Pythas, Serpentis).",
+      "wowhead_id": 914,
+      "kind": "quest"
+    },
+    {
+      "name": "Serpentbloom",
+      "note": "Horde quest from Apothecary Zamah in Thunder Bluff: pick 10 Serpentbloom plants near the cave walls, inside and outside the portal. Few nodes exist, so not everyone in the group may finish in one run.",
+      "wowhead_id": 962,
+      "kind": "quest"
+    },
+    {
+      "name": "The Glowing Shard",
+      "note": "Mutanus the Devourer drops the Glowing Shard, which starts a turn-in chain (Sputtervalve in Ratchet, then Falla Sagewind above the entrance) leading into In Nightmares.",
+      "wowhead_id": 10441,
+      "kind": "item"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Wailing Caverns",
+      "note": "The whole dungeon is one sprawling cave system: a maze of ledges, pools and tunnels. From the entrance chamber the path splits west into the Pit of Fangs, then loops east and south through the Winding Chasm to a waterfall room, with a jump-shortcut back to the start behind the last boss there."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Lady Anacondra",
+      "npc_id": 3671,
+      "floor": 0,
+      "x": 335,
+      "y": 65,
+      "where": "The first large chamber past the portal, where a stream runs down through the middle.",
+      "summary": "The first boss. She spawns randomly at one of several ritual torch circles on the upper ledges of this room, usually with a Druid of the Fang and a Deviate Guardian nearby. Clear the patrols before you pull her.",
+      "abilities": [
+        {
+          "name": "Sleep",
+          "spell_id": 8399,
+          "what": "Puts a random player to sleep; a second application on top of it can wipe the group.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Healing Touch",
+          "spell_id": 5185,
+          "what": "A big self-heal cast.",
+          "answer": "kick"
+        },
+        {
+          "name": "Lightning Bolt",
+          "spell_id": null,
+          "what": "A ranged nature bolt.",
+          "answer": "kick"
+        },
+        {
+          "name": "Thorns Aura",
+          "spell_id": null,
+          "what": "Passive damage reflect on melee hits; cannot be purged or dispelled off her.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Hold her clear of any patrol that wanders in before DPS go all-in.",
+      "healer": "Sleep can land on you or the tank; a Shaman's Grounding or Tremor Totem helps keep it off cooldown.",
+      "dps": "Interrupt Sleep first, Healing Touch second. Kill any Druid of the Fang or Deviate Guardian that joins before focusing her.",
+      "kicks_cc": "Interrupt Sleep and Healing Touch; dispel Sleep if it lands.",
+      "loot": [
+        {
+          "name": "Serpent's Shoulders",
+          "item_id": 5404,
+          "quality": "rare",
+          "slot": "Shoulder",
+          "note": "Leather, +5 Agility."
+        },
+        {
+          "name": "Belt of the Fang",
+          "item_id": 10412,
+          "quality": "rare",
+          "slot": "Waist",
+          "note": "Leather, Embrace of the Viper set piece."
+        },
+        {
+          "name": "Snakeskin Bag",
+          "item_id": 6446,
+          "quality": "uncommon",
+          "slot": "Bag",
+          "note": "10-slot bag, useful for anyone."
+        },
+        {
+          "name": "Snake Eye Kaleidoscope",
+          "item_id": 273088,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "New Forever drop; +1 to all stats and resistances."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Lord Cobrahn",
+      "npc_id": 3669,
+      "floor": 0,
+      "x": 152,
+      "y": 380,
+      "where": "West side, down the long corridor into the Pit of Fangs.",
+      "summary": "The second boss, waiting at the end of the corridor with three non-elite Deviate Pythons. He shifts into Cobrahn Serpent Form partway through the fight, hitting harder and faster but losing his caster abilities.",
+      "abilities": [
+        {
+          "name": "Druid's Slumber",
+          "spell_id": 8040,
+          "what": "Sleeps a player for several seconds.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Healing Touch",
+          "spell_id": 5185,
+          "what": "A big self-heal cast.",
+          "answer": "kick"
+        },
+        {
+          "name": "Lightning Bolt",
+          "spell_id": null,
+          "what": "A ranged nature bolt.",
+          "answer": "kick"
+        },
+        {
+          "name": "Cobrahn Serpent Form",
+          "spell_id": null,
+          "what": "Transforms around half health into a faster, harder-hitting snake and stops casting.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Gather the three pythons on yourself for the area damage; pop a cooldown if your healer gets slept.",
+      "healer": "Keep a heal-over-time rolling on the tank in case Slumber lands on you.",
+      "dps": "Kill the three pythons first, then interrupt Slumber and Healing Touch on Cobrahn.",
+      "kicks_cc": "Interrupt Druid's Slumber and Healing Touch; dispel Slumber off whoever it hits.",
+      "loot": [
+        {
+          "name": "Robe of the Moccasin",
+          "item_id": 6465,
+          "quality": "rare",
+          "slot": "Chest",
+          "note": "Cloth, +10 Spirit, healing power."
+        },
+        {
+          "name": "Cobrahn's Grasp",
+          "item_id": 6460,
+          "quality": "rare",
+          "slot": "Waist",
+          "note": "Mail, Strength and Agility."
+        },
+        {
+          "name": "Leggings of the Fang",
+          "item_id": 10410,
+          "quality": "rare",
+          "slot": "Legs",
+          "note": "Leather, Embrace of the Viper set piece."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Kresh",
+      "npc_id": 3653,
+      "floor": 0,
+      "x": 305,
+      "y": 290,
+      "where": "Patrolling the river on the way back from Cobrahn to the east side.",
+      "summary": "A neutral turtle that only fights if pulled. High armor and a slow, grindy tank-and-spank; the fast route just walks past him since his loot is shield-only and not worth the time for most groups.",
+      "abilities": [
+        {
+          "name": "Daze",
+          "spell_id": null,
+          "what": "A basic melee hit effect, nothing dangerous.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Face him away from the group and use a defensive cooldown; his armor makes the fight slow.",
+      "healer": "Steady single-target healing on the tank, nothing unusual.",
+      "dps": "Casters have an easier time than melee thanks to his armor.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Worn Turtle Shell Shield",
+          "item_id": 6447,
+          "quality": "rare",
+          "slot": "Off Hand",
+          "note": "Shield, bonus armor."
+        },
+        {
+          "name": "Kresh's Back",
+          "item_id": 13245,
+          "quality": "rare",
+          "slot": "Off Hand",
+          "note": "Shield, +5 Defense."
+        },
+        {
+          "name": "Cloak of Hermitic Bliss",
+          "item_id": 273084,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "New Forever drop; faster swimming, slower movement."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Lord Pythas",
+      "npc_id": 3670,
+      "floor": 0,
+      "x": 553,
+      "y": 308,
+      "where": "A crossroads of tunnels on the east side, past the river.",
+      "summary": "The third boss, pulling with a Druid of the Fang and a Deviate Shambler. Other patrols wander close to his intersection, so clear them first.",
+      "abilities": [
+        {
+          "name": "Sleep",
+          "spell_id": 8399,
+          "what": "Sleeps a random player.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Healing Touch",
+          "spell_id": 5185,
+          "what": "A big self-heal cast.",
+          "answer": "kick"
+        },
+        {
+          "name": "Thunderclap",
+          "spell_id": 8147,
+          "what": "A melee-range AoE that slows attack speed.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Hold Pythas and the Druid of the Fang together; interrupt Sleep whenever you see it.",
+      "healer": "Stay outside Thunderclap range when you can; the tank takes extra damage from the adds.",
+      "dps": "Crowd-control the Druid of the Fang, kill the Shambler first, then burn Pythas.",
+      "kicks_cc": "Interrupt Sleep and Healing Touch; crowd-control the accompanying Druid of the Fang.",
+      "loot": [
+        {
+          "name": "Armor of the Fang",
+          "item_id": 6473,
+          "quality": "rare",
+          "slot": "Chest",
+          "note": "Leather, Embrace of the Viper set piece."
+        },
+        {
+          "name": "Stinging Viper",
+          "item_id": 6472,
+          "quality": "rare",
+          "slot": "One-Hand",
+          "note": "Mace, poison on hit."
+        },
+        {
+          "name": "Slither Cord",
+          "item_id": 273089,
+          "quality": "rare",
+          "slot": "Waist",
+          "note": "New Forever drop; use to escape immobilizing effects."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Skum",
+      "npc_id": 3674,
+      "floor": 0,
+      "x": 625,
+      "y": 355,
+      "where": "A guarded pen in the Winding Chasm, past Pythas.",
+      "summary": "An optional thunder lizard whose pen is watched by two Druid of the Fang that can be pulled separately. His only ability is a weak chain bolt. The fast route skips him unless you want his cloak or dagger.",
+      "abilities": [
+        {
+          "name": "Chained Bolt",
+          "spell_id": 6254,
+          "what": "Jumps between melee players standing close together; hits softly.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Face him away from the group.",
+      "healer": "Spread melee out so Chained Bolt has fewer targets to jump between.",
+      "dps": "He's immune to Nature damage; melee can stand spread out, he's not a hard fight.",
+      "kicks_cc": "Interrupt Chained Bolt if it's chaining through several players.",
+      "loot": [
+        {
+          "name": "Glowing Lizardscale Cloak",
+          "item_id": 6449,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Agility and Spirit."
+        },
+        {
+          "name": "Tail Spike",
+          "item_id": 6448,
+          "quality": "rare",
+          "slot": "One-Hand",
+          "note": "Dagger, Strength and Agility."
+        },
+        {
+          "name": "Skum's Bucket",
+          "item_id": 273137,
+          "quality": "rare",
+          "slot": "Off Hand",
+          "note": "New Forever drop; use to restore mana."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "pull",
+      "name": "Deviate Faerie Dragon (rare)",
+      "npc_id": 5912,
+      "floor": 0,
+      "x": 595,
+      "y": 400,
+      "where": "Occasionally found just past Skum's pen.",
+      "summary": "A rare spawn that doesn't always appear. It pulls with three other elites, usually two Druids of the Fang, and has low armor but hits hard. No worthwhile abilities of its own.",
+      "abilities": [
+        {
+          "name": "Druid of the Fang add Sleep",
+          "spell_id": 8040,
+          "what": "The accompanying druids can still sleep your group.",
+          "answer": "cc"
+        }
+      ],
+      "tank": "Expect three elites hitting you at once if it's up; pull carefully.",
+      "healer": "Lean on any hybrid healing in the group for the extra adds.",
+      "dps": "Crowd-control one Druid of the Fang, burn the other, then the dragon.",
+      "kicks_cc": "Crowd-control a Druid of the Fang; interrupt Sleep on the other.",
+      "loot": [
+        {
+          "name": "Firebelcher",
+          "item_id": 5243,
+          "quality": "rare",
+          "slot": "Ranged",
+          "note": "Wand, fire blast on hit."
+        },
+        {
+          "name": "Feyscale Cloak",
+          "item_id": 6632,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Stamina and spell damage."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Lord Serpentis",
+      "npc_id": 3673,
+      "floor": 0,
+      "x": 600,
+      "y": 465,
+      "where": "The last of the four Lords of the Fang, in the large room before the waterfall.",
+      "summary": "The fourth and final Lord of the Fang. He pulls alone with no adds, the simplest of the four fights.",
+      "abilities": [
+        {
+          "name": "Sleep",
+          "spell_id": 8399,
+          "what": "Sleeps a random player.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Healing Touch",
+          "spell_id": 5185,
+          "what": "A big self-heal cast.",
+          "answer": "kick"
+        },
+        {
+          "name": "Lightning Bolt",
+          "spell_id": null,
+          "what": "A ranged nature bolt.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pull him straight in, no adds to worry about.",
+      "healer": "Watch for Sleep landing on you or the tank.",
+      "dps": "Interrupt Sleep first, then Healing Touch.",
+      "kicks_cc": "Interrupt Sleep and Healing Touch.",
+      "loot": [
+        {
+          "name": "Savage Trodders",
+          "item_id": 6459,
+          "quality": "rare",
+          "slot": "Feet",
+          "note": "Mail, Stamina and health regen."
+        },
+        {
+          "name": "Serpent Gloves",
+          "item_id": 5970,
+          "quality": "rare",
+          "slot": "Hands",
+          "note": "Cloth, Agility and spell power."
+        },
+        {
+          "name": "Footpads of the Fang",
+          "item_id": 10411,
+          "quality": "rare",
+          "slot": "Feet",
+          "note": "Leather, Embrace of the Viper set piece."
+        },
+        {
+          "name": "Venomstrike",
+          "item_id": 6469,
+          "quality": "rare",
+          "slot": "Ranged",
+          "note": "Bow, poison effect on hit."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Verdan the Everliving",
+      "npc_id": 5775,
+      "floor": 0,
+      "x": 625,
+      "y": 495,
+      "where": "Guarding the waterfall just past Lord Serpentis.",
+      "summary": "A tough elemental with a much bigger health pool than the Fang lords; DPS needs to be solid or the healer runs out of mana. Killing him opens the waterfall shortcut behind him straight back to the entrance chamber.",
+      "abilities": [
+        {
+          "name": "Grasping Vines",
+          "spell_id": null,
+          "what": "Roots everyone within 10 yards for 10 seconds and stuns for 2; cannot be interrupted.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Use defensive cooldowns through Grasping Vines; there's no way to avoid it as the tank.",
+      "healer": "Stand past 10 yards so you don't get rooted, and shield or HoT the tank through the stun.",
+      "dps": "Ranged stay at max range to dodge Grasping Vines; melee should expect to get rooted and plan cooldowns around it.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Living Root",
+          "item_id": 6631,
+          "quality": "rare",
+          "slot": "Two-Hand",
+          "note": "Staff, healing power and Nature resistance."
+        },
+        {
+          "name": "Seedcloud Buckler",
+          "item_id": 6630,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Nature resistance, spell damage and healing."
+        },
+        {
+          "name": "Sporid Cape",
+          "item_id": 6629,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Stamina, reflects Nature damage to attackers."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "event",
+      "name": "Disciple of Naralex escort",
+      "npc_id": 3678,
+      "floor": 0,
+      "x": 290,
+      "y": 105,
+      "where": "Back at the entrance chamber, after the waterfall shortcut from Verdan's room.",
+      "summary": "Once all four Lords of the Fang are dead, talk to the Disciple of Naralex and escort him to the ritual stone at Dreamer's Rock. He channels a ritual to wake Naralex, and waves of oozes and snakes attack him; the event fails if he dies or the group wipes.",
+      "abilities": [
+        {
+          "name": "Add waves",
+          "spell_id": null,
+          "what": "Several waves of Ooze and Snake adds attack the Disciple during the ritual, ending with Mutanus the Devourer climbing out of the water.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pick up each wave of adds away from the Disciple so he doesn't take damage.",
+      "healer": "Keep the Disciple topped up along with the group.",
+      "dps": "Kill every add fast; the event can't continue if the Disciple dies.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 10,
+      "kind": "boss",
+      "name": "Mutanus the Devourer",
+      "npc_id": 3654,
+      "floor": 0,
+      "x": 375,
+      "y": 105,
+      "where": "Emerges from the water near Dreamer's Rock once the Naralex ritual's add waves are cleared.",
+      "summary": "The final boss and the only requirement for the Legacy objective (Novice Spelunker). A composition check: ranged damage and interrupts matter more here than raw gear.",
+      "abilities": [
+        {
+          "name": "Thundercrack",
+          "spell_id": 8150,
+          "what": "Heavy AoE damage to anyone standing near him.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Terrify",
+          "spell_id": null,
+          "what": "An instant fear on a random player.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Naralex's Nightmare",
+          "spell_id": 7967,
+          "what": "Sleeps a player; hitting a slept ally wakes them.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Drag him away from the Disciple so Thundercrack and melee swings don't hit him.",
+      "healer": "Stay at max range and top off melee right after each Thundercrack.",
+      "dps": "Interrupt Naralex's Nightmare, hit anyone it lands on to wake them, and stay spread for Thundercrack.",
+      "kicks_cc": "Interrupt Naralex's Nightmare.",
+      "loot": [
+        {
+          "name": "Deep Fathom Ring",
+          "item_id": 6463,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Stamina, Spirit, Spell Penetration."
+        },
+        {
+          "name": "Slime-encrusted Pads",
+          "item_id": 6461,
+          "quality": "rare",
+          "slot": "Shoulder",
+          "note": "Cloth, mana and health regen."
+        },
+        {
+          "name": "Mutant Scale Breastplate",
+          "item_id": 6627,
+          "quality": "rare",
+          "slot": "Chest",
+          "note": "Mail, Strength and Stamina."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [335, 65],
+        [353, 131],
+        [374, 154],
+        [387, 235],
+        [351, 261],
+        [305, 290],
+        [269, 280],
+        [152, 291],
+        [65, 203],
+        [48, 240],
+        [71, 298],
+        [152, 380],
+        [71, 298],
+        [48, 240],
+        [65, 203],
+        [152, 291],
+        [269, 280],
+        [305, 290],
+        [351, 261],
+        [387, 235],
+        [430, 245],
+        [528, 325],
+        [544, 317],
+        [553, 308],
+        [590, 330],
+        [625, 355],
+        [610, 380],
+        [595, 400],
+        [586, 425],
+        [600, 465],
+        [615, 480],
+        [625, 495]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [625, 495],
+        [600, 465],
+        [586, 425],
+        [595, 400],
+        [610, 380],
+        [625, 355],
+        [590, 330],
+        [553, 308],
+        [544, 317],
+        [528, 325],
+        [430, 245],
+        [387, 235],
+        [374, 154],
+        [353, 131],
+        [368, 124],
+        [375, 105]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the level range (15-17), or missing a dedicated interrupt/CC class",
+    "how": "Don't rush past Kresh and Skum: kill them properly instead of skipping, since both are easy fights that hand out extra gear and let the group warm up its interrupt rotation before the harder Pythas and Serpentis pulls. Pull every Druid of the Fang pack one at a time with crowd control on at least one at all times; their Sleep can chain-lock a healer if two or more are fighting the group together. If the Faerie Dragon rare is up, treat its two Druid of the Fang escorts the same way rather than pulling all four at once.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Face every boss away from the group; several of them (Kresh, Skum, Serpentis) have no real mechanic beyond melee threat.",
+      "Call out Sleep and Druid's Slumber the instant you see the cast bar so DPS can interrupt before it lands on the healer.",
+      "Use a defensive cooldown on Verdan's Grasping Vines; there is nothing you can do to prevent the root and stun.",
+      "On Mutanus, drag him well away from the Disciple of Naralex so Thundercrack and cleave don't hit him."
+    ],
+    "healer": [
+      "Keep a heal-over-time on the tank through every Fang lord fight in case Sleep lands on you mid-cast.",
+      "Stand outside 10 yards on Verdan and outside melee range on Mutanus to dodge Grasping Vines and Thundercrack.",
+      "A Priest can dispel Sleep and Druid's Slumber; a Shaman's Tremor Totem wakes slept players every few seconds instead.",
+      "Sit and drink between the Naralex event's add waves if your mana is low; there's a pause between them."
+    ],
+    "dps": [
+      "Interrupt every Sleep, Druid's Slumber and Healing Touch you can on the four Lords of the Fang; missed interrupts are what wipe groups here, not raw damage.",
+      "Kill Lord Cobrahn's three Deviate Pythons and Lord Pythas's Deviate Shambler before focusing the boss.",
+      "On Mutanus, kill the ooze and snake adds fast and hit anyone put to sleep by Naralex's Nightmare to wake them.",
+      "Rogues and Mages get a lot of value from Sap and Polymorph on the Druid of the Fang trash throughout the dungeon."
+    ],
+    "kicks_cc": [
+      "Sleep, Druid's Slumber and Healing Touch are the three casts worth interrupting on every Fang lord; Lightning Bolt is lower priority.",
+      "Crowd-control Druid of the Fang adds rather than cleaving them down; their Slumber can chain-lock whoever it hits.",
+      "Skum's Chained Bolt and Mutanus's Naralex's Nightmare are both interruptible if your group has spare kicks.",
+      "Verdan's Grasping Vines and Mutanus's Terrify cannot be interrupted or dispelled; just play around them."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-wailing-caverns-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/wailing-caverns-15-25.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon/21-22-wailing-caverns.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon-quests/103-wailing-caverns.guide",
+    "https://www.icy-veins.com/wow-classic/wailing-caverns-dungeon-guide",
+    "https://www.warcrafttavern.com/forever/guides/wailing-caverns/",
+    "https://www.warcrafttavern.com/forever/guides/wailing-caverns-quests/",
+    "https://warcraftmaps.com/guides/wailing-caverns-guide",
+    "https://www.wow-pro.com/17-23-james-wailing-caverns-guide/",
+    "https://www.icy-veins.com/wow-forever/wailing-caverns-guide",
+    "https://wow-forever.gg/dungeons/wailing-caverns/",
+    "https://azeroth.wiki/forever/dungeons/wailing-caverns/lord-serpentis",
+    "https://warcraft.wiki.gg/wiki/Wailing_Caverns",
+    "https://warcraft.wiki.gg/wiki/Kresh",
+    "https://mmonerds.com/guides/wailing-caverns-guide-classic-wow/",
+    "python3 /tmp/dg-tools/loot.py 718 (wowsims/forever item DB)",
+    "assets/dungeons/wailing-caverns/floor-1.jpg (in-game parchment map)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Warcraft Tavern says nothing meaningful changed about the dungeon layout in Forever beyond loot, so the Classic route and trash placement (Icy Veins, Warcraft Tavern) are treated as still accurate.",
+    "Spell IDs (Sleep 8399, Druid's Slumber 8040, Healing Touch 5185, Thunderclap 8147, Chained Bolt 6254, Thundercrack 8150, Naralex's Nightmare 7967) come from Classic-era spell links on Icy Veins' Classic guide; Forever is built on the 1.60.x client so these are very likely unchanged, but no Forever-specific spell page was checked for each one individually.",
+    "Grasping Vines (Verdan) and Daze (Kresh) have no confirmed spell ID from any source checked.",
+    "The exact spawn point of the rare Deviate Faerie Dragon and whether it's reachable on a given run is inherently random; its map position is a rough placement near Skum per Warcraft Tavern's description, not a fixed location.",
+    "Community sources disagree on whether Snake Eye Kaleidoscope is confirmed to drop from Lady Anacondra specifically; this guide follows Forever's item database, which assigns it to her.",
+    "Sources disagree on whether Lord Serpentis and Verdan the Everliving share a room (Icy Veins) or Verdan guards the waterfall past Serpentis (Warcraft Tavern); this guide treats them as one large room, following the map's single skull mark there.",
+    "Only one floor image was supplied for this dungeon even though Wailing Caverns is known for being non-linear with overlapping paths at different heights; some corridor crossings on the route line are a simplified reading of a cave system that is more three-dimensional in-game than the parchment map shows."
+  ]
+}

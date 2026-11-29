@@ -1,0 +1,518 @@
+{
+  "slug": "excavation-site-wetlands",
+  "dungeon": "excavation-site-wetlands",
+  "dungeon_name": "Excavation Site: Wetlands",
+  "wing": "",
+  "name": "Excavation Site: Wetlands",
+  "subzone": "Wetlands",
+  "levels": "26-32",
+  "players": 5,
+  "duration": "about 25 minutes",
+  "summary": "A Forever-exclusive dungeon above Whelgar's Excavation Site: a Titan dig that woke a crocolisk matriarch, a pack of raptors, and the stone guardian they were digging up in the first place. It's a short, mostly linear run through the Lost Marsh and Stalker's Thicket to the Site of the Guardian, and the main draw is the Forever-only quest chains that only start or finish inside it, plus the four named bosses' gear.",
+  "entrance": "Follow the road south of Thelgen Rock in the southern Wetlands (there's a meeting stone at the base of the trail, around [53.4, 65.3]) and climb the new path uphill to the portal at the top, around [48, 56.5]. Alliance groups usually sail from Stormwind to Auberdine, catch the connecting boat to Menethil Harbor, then run east across the Wetlands before heading south down to Thelgen Rock; Horde groups go through Silverpine Forest into Hillsbrad Foothills, then the Arathi Highlands down into the Wetlands. No key or quest is needed to zone in.",
+  "keys_and_quests": [
+    {
+      "name": "Titan Relic",
+      "note": "Drops from Relic Guardian and starts the Alliance quest chain Lost Relic Carry into Prehistoric Prism.",
+      "wowhead_id": null,
+      "kind": "item"
+    },
+    {
+      "name": "Horrors in the Highland",
+      "note": "Alliance quest: kill the Highland Horror north of the Lost Dig Site inside the instance (and its twin out in the Wetlands) for Horrible Rootcores.",
+      "wowhead_id": null,
+      "kind": "quest"
+    },
+    {
+      "name": "Seeking Caitlin -> Lost in the Thicket Things -> Heartwoven",
+      "note": "Alliance chain that runs through the Stalker's Thicket portion of the run; pick it up in Redridge Mountains or the Wetlands before queueing.",
+      "wowhead_id": null,
+      "kind": "quest"
+    },
+    {
+      "name": "Changing Tastes / Elder Knowledge -> Earthen Echo / Dragonmaw Rumors -> Open the Maw",
+      "note": "Horde quest chains tied to this dungeon, picked up in Orgrimmar and at Hammerfall in the Arathi Highlands. Earthen Echo turns in inside the dungeon itself.",
+      "wowhead_id": null,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Excavation Site: Wetlands",
+      "note": "The whole instance on one parchment map: Lost Marsh by the entrance holds Saltspine, Stalker's Thicket in the middle holds Shadetooth and the raptor trash, Lost Dig Site to the west holds a Dragonmaw orc camp plus the optional Highland Horror detour, and Site of the Guardian at the south holds the final boss past a stretch of Highland spiders.",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
+      }
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Saltspine",
+      "npc_id": 260322,
+      "floor": 0,
+      "x": 490,
+      "y": 295,
+      "where": "Patrolling the open water of the Lost Marsh; pull it onto the small patch of land at the marsh's western edge, right before the crossing into Stalker's Thicket.",
+      "summary": "A level 28 elite crocolisk. The marsh itself is mostly open water with a chain of small islands you can cross on; clear enough space on that last patch of land before the Stalker's Thicket crossing so Dust Storm doesn't also catch anyone still picking through the lake behind you.",
+      "abilities": [
+        {
+          "name": "Dust Storm",
+          "spell_id": 1316382,
+          "what": "Kicks up dust for 35 physical damage to everyone within 10 yards and cuts attack hit chance by 25% for a few seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Fatal Bite",
+          "spell_id": 16495,
+          "what": "Drains health from its target and heals itself for up to twice that amount.",
+          "answer": "healer"
+        },
+        {
+          "name": "Tendon Rip",
+          "spell_id": 3604,
+          "what": "Cuts its target's movement speed by 71% for 8 seconds.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull it onto solid ground on the island chain rather than fighting mid-water, so nothing wanders in from the lake behind you.",
+      "healer": "Watch for health swings from Fatal Bite; it's a straightforward single-target heal check otherwise.",
+      "dps": "Nothing special, just stay topped through the periodic Dust Storm pulses.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Glinteye Slippers",
+          "item_id": 273024,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": "Caster DPS or healers."
+        },
+        {
+          "name": "Saltscale Girdle",
+          "item_id": 273023,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": "Hunters or enhancement/elemental shaman."
+        },
+        {
+          "name": "Supple Bellyskin Leggings",
+          "item_id": 273022,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": "Feral/physical leather wearers."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "pull",
+      "name": "Thicket Lurkers",
+      "npc_id": 260800,
+      "floor": 0,
+      "x": 390,
+      "y": 300,
+      "where": "Scattered through Stalker's Thicket on the way to Shadetooth.",
+      "summary": "Stealthed level 27 elite raptors that bleed with Rend Flesh and otherwise hit like normal trash. A fast group only fights the ones that actually stealth-aggro along the direct path instead of hunting down every one in the thicket.",
+      "abilities": [
+        {
+          "name": "Stealth",
+          "spell_id": 1286462,
+          "what": "Stays hidden until it ambushes someone who walks too close.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Rend Flesh",
+          "spell_id": 1309069,
+          "what": "A bleed DoT on its target.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Keep an eye out, they can open on a healer or ranged DPS if the group spreads out.",
+      "healer": "Dispel isn't an option for the bleed; just heal through it.",
+      "dps": "Fast groups only kill the ones that ambush; don't go out of your way to clear the whole thicket unless gearing up for a harder pull.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Double Link Tunic",
+          "item_id": 1717,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Hunters or shaman."
+        },
+        {
+          "name": "Sparkleshell Mantle",
+          "item_id": 13131,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": "Hunters or shaman."
+        },
+        {
+          "name": "Ancient Cleaver",
+          "item_id": 286983,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": "Strength or caster hybrid weapon."
+        },
+        {
+          "name": "Abandoned Leggings",
+          "item_id": 286986,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Casters."
+        },
+        {
+          "name": "Excavated Dagger",
+          "item_id": 287068,
+          "quality": "rare",
+          "slot": "Idol",
+          "note": "Druid relic; check tooltip before rolling, the name is misleading."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Shadetooth",
+      "npc_id": 260325,
+      "floor": 0,
+      "x": 350,
+      "y": 300,
+      "where": "Roaming the trail through Stalker's Thicket with two Thicket Hunters at its side.",
+      "summary": "A level 29 elite raptor that patrols with its two Thicket Hunter escorts and is the toughest fight in the dungeon. Stay on the worn trail: walking into the tall grass on either side can spawn extra raptors and turn this into a wipe. Pull it back to the cleared crocolisk cove at the edge of the Lost Marsh crossing rather than fighting it out in the open grass \u2014 but don't drag it all the way back into the marsh itself, or the fight resets.",
+      "abilities": [
+        {
+          "name": "Enrage",
+          "spell_id": 1284435,
+          "what": "Shadetooth buffs its own physical damage and attack speed by 30% once it drops to 20% health.",
+          "answer": "tank"
+        },
+        {
+          "name": "Rend",
+          "spell_id": 13445,
+          "what": "A physical bleed DoT on its target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Terrifying Roar",
+          "spell_id": 14100,
+          "what": "Fears everyone nearby for 5 seconds.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pull it and the two Thicket Hunters back to the crocolisk cove by the Lost Marsh crossing so Terrifying Roar doesn't scatter anyone into more trash; don't drag it past the marsh edge or the encounter resets.",
+      "healer": "Trinket or ward the fear if you have one; otherwise just wait it out and keep healing after.",
+      "dps": "Kill the two Thicket Hunter adds (their Infected Wound debuff stacks up the physical damage everyone takes) before burning down Shadetooth; expect him to hit much harder once he Enrages at 20% health.",
+      "kicks_cc": "Nothing castable to interrupt; just manage the fear and the adds.",
+      "loot": [
+        {
+          "name": "Garb of Florid Feathers",
+          "item_id": 273026,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": "Caster/healer leather."
+        },
+        {
+          "name": "Raptorclaw Greaves",
+          "item_id": 273025,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Hunters or shaman."
+        },
+        {
+          "name": "Raptor's Gaze",
+          "item_id": 273027,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": "Casters/healers."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "pull",
+      "name": "Dragonmaw Camp",
+      "npc_id": null,
+      "floor": 0,
+      "x": 170,
+      "y": 330,
+      "where": "The Dragonmaw orc camp at the Lost Dig Site, right where the main trail bends south toward the Guardian (the Highland Horror side path also branches off here).",
+      "summary": "A camp of Dragonmaw clan orcs sits directly on the trail: Warders, Thaumaturgists, and Saboteurs. None of them hit hard alone, but the camp is wide enough that walking straight through pulls several of them at once, so bring them in with controlled pulls instead of training past.",
+      "abilities": [
+        {
+          "name": "Net",
+          "spell_id": null,
+          "what": "A Dragonmaw Warder root lasting about 10 seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Mortal Strike",
+          "spell_id": 12294,
+          "what": "A Dragonmaw Warder melee strike that reduces healing received on its target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Immolate",
+          "spell_id": 348,
+          "what": "A fire damage-over-time curse from Dragonmaw Thaumaturgists, who also summon a fire elemental to fight alongside them.",
+          "answer": "dps"
+        },
+        {
+          "name": "Curse of Weakness",
+          "spell_id": 702,
+          "what": "Lowers physical damage dealt by its target, cast by Dragonmaw Thaumaturgists.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Bomb toss",
+          "spell_id": null,
+          "what": "Dragonmaw Saboteurs lob a bomb at a telegraphed spot; just step out of it before it detonates.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pull the Warders and Thaumaturgists in small groups rather than letting the party walk through the whole camp at once.",
+      "healer": "Watch for Mortal Strike's healing reduction on the tank, and dispel Curse of Weakness when you can.",
+      "dps": "Kill each Thaumaturgist's summoned fire elemental first, then the casters; step out of the Saboteurs' bomb markers.",
+      "kicks_cc": "Nothing here is interruptible; it's a pull-size and positioning problem, not a kick check.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Highland Horror",
+      "npc_id": 260808,
+      "floor": 0,
+      "x": 100,
+      "y": 312,
+      "where": "North of the Lost Dig Site, beside a camp hut; ringed by Oil Slimes you can pull wide of.",
+      "summary": "A level 28 elite bog beast and the dungeon's third named boss, but a purely optional one with no gear of its own: it only matters if someone in the group needs a Horrible Rootcore for the Alliance quest Horrors in the Highland. The Oil Slimes around it sit far enough away to pull it alone. Fast groups skip it entirely and head straight for Relic Guardian; it isn't on the critical path.",
+      "abilities": [
+        {
+          "name": "Entangling Roots",
+          "spell_id": 1316480,
+          "what": "Roots nearby enemies and ticks nature damage for up to 15 seconds.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Wild Regeneration",
+          "spell_id": 9616,
+          "what": "A 3 second cast that heals it steadily for 20 seconds if left alone.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Nothing special if you choose to kill it; a normal trash tank job, just keep it off the nearby Oil Slimes.",
+      "healer": "Dispel the root off anyone it catches if you have a magic dispel, otherwise just wait it out.",
+      "dps": "Skip it on a fast clear; only pull it if someone needs the quest item, and interrupt Wild Regeneration every time it casts if you do fight it.",
+      "kicks_cc": "Interrupt Wild Regeneration whenever it's up; left alone it heals the boss back a large chunk.",
+      "loot": [],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "pull",
+      "name": "Highland Lurkers & Spiders",
+      "npc_id": null,
+      "floor": 0,
+      "x": 260,
+      "y": 430,
+      "where": "Along the valley trail south of the Lost Dig Site, on the way down to the Site of the Guardian.",
+      "summary": "Highland Lurkers and Highland Spiders guard this stretch of the path. Nothing here hits hard, but the spiders' poison and lingering Highland Venom disease are worth cleaning up as you go rather than stacking up before the final boss.",
+      "abilities": [
+        {
+          "name": "Poison bite",
+          "spell_id": null,
+          "what": "A poison bite from the Highland Spiders.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Highland Venom",
+          "spell_id": 1316489,
+          "what": "A disease from the spiders that lowers movement speed and damage dealt.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Standard trash tanking; nothing here needs special positioning.",
+      "healer": "Dispel the poison and Highland Venom stacks off anyone who's picked them up before they pile up going into Relic Guardian.",
+      "dps": "Clear through at your own pace; nothing here calls for help or chain-pulls like the thicket raptors do.",
+      "kicks_cc": "Nothing castable worth interrupting here.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Relic Guardian",
+      "npc_id": 260326,
+      "floor": 0,
+      "x": 320,
+      "y": 448,
+      "where": "The Site of the Guardian, at the back of the instance; the fight starts when you activate the Archival Panel to the golem's right.",
+      "summary": "A level 31 elite golem, the dungeon's final boss, woken by the Archival Panel next to it rather than by patrolling or aggroing on sight. It's a long fight built around knockback/stun windows rather than burst, so pace cooldowns instead of popping everything on pull. There's a shortcut down the hill behind the Guardian's arena once it's dead, so you don't have to walk all the way back out.",
+      "abilities": [
+        {
+          "name": "Arcing Smash",
+          "spell_id": 8374,
+          "what": "A cone cleave in front of it.",
+          "answer": "tank"
+        },
+        {
+          "name": "Knock Away",
+          "spell_id": 10101,
+          "what": "Extra damage plus a knockback on its target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Thunderclap",
+          "spell_id": 8078,
+          "what": "Nature damage to everyone nearby, with a slow and a 33% increase to the time between their attacks.",
+          "answer": "everyone"
+        },
+        {
+          "name": "War Stomp",
+          "spell_id": 11876,
+          "what": "AoE damage, knockback, and a 5 second stun to everyone nearby.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Stasis",
+          "spell_id": 1284450,
+          "what": "An unidentified effect (icon only published); watch combat log the first time and be ready to react.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Face it away from the group for Arcing Smash, and expect to eat War Stomp's stun every time it comes up.",
+      "healer": "Thunderclap and War Stomp both hit the whole group on a timer; keep cooldowns ready for the overlap.",
+      "dps": "Stay spread so Arcing Smash's cone and War Stomp's AoE don't clip everyone at once.",
+      "kicks_cc": "No interruptible casts; it's a positioning and cooldown fight, not a kick check.",
+      "loot": [
+        {
+          "name": "Golemsight Long Gun",
+          "item_id": 273029,
+          "quality": "rare",
+          "slot": "Gun",
+          "note": "Hunters."
+        },
+        {
+          "name": "Reliquary Mantle",
+          "item_id": 273028,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": "Hunters or shaman."
+        },
+        {
+          "name": "Ring of Power Regulation",
+          "item_id": 273030,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Casters/healers; unique-equipped."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [895, 175],
+        [865, 165],
+        [825, 168],
+        [780, 162],
+        [730, 165],
+        [680, 170],
+        [650, 175],
+        [615, 185],
+        [598, 214],
+        [590, 250],
+        [540, 280],
+        [490, 295],
+        [420, 320],
+        [390, 300],
+        [350, 300],
+        [250, 320],
+        [170, 330],
+        [200, 390],
+        [260, 430],
+        [300, 440],
+        [320, 448]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared groups or anyone at the bottom of the level range (around 26-27).",
+    "how": "Clear the Thicket Lurkers in Stalker's Thicket properly instead of pulling past them, since their Stealth means an unkilled one can ambush you mid-fight on Shadetooth. Pull Shadetooth's two Thicket Hunter escorts off to the side first if you can, so you're never tanking all three raptors at once. Clear the Dragonmaw camp at the Lost Dig Site in full rather than pulling it in small groups, since an under-geared party has less margin for a mispull there. It's also worth killing the Highland Horror at the Lost Dig Site on the way through for the extra experience and a head start on Horrors in the Highland rather than skipping it. Rest to full and hold cooldowns for Relic Guardian, since the Thunderclap/War Stomp combo punishes a group that's already low on health or mana.",
+    "route_paths": [
+      {
+        "floor": 0,
+        "points": [
+          [170, 330],
+          [100, 312],
+          [170, 330]
+        ]
+      }
+    ]
+  },
+  "tips": {
+    "tank": [
+      "Keep Saltspine pinned near the entrance rather than letting it patrol you into more marsh trash.",
+      "Pull Shadetooth and both Thicket Hunters into one spot so Terrifying Roar doesn't scatter the group into the thicket.",
+      "Pull the Dragonmaw camp's Warders and Thaumaturgists a few at a time instead of walking the group straight through it.",
+      "Face Relic Guardian away from the party for Arcing Smash and expect to eat War Stomp's stun on its timer.",
+      "Watch for stealthed Thicket Lurkers ambushing from the sides while escorting the group through the thicket."
+    ],
+    "healer": [
+      "Fatal Bite is the only real single-target spike on Saltspine; otherwise it's standard group healing.",
+      "Bring a fear ward or trinket for Terrifying Roar if your class has one; it's not dispellable.",
+      "Dispel Curse of Weakness in the Dragonmaw camp and Highland Venom off the spiders south of the Lost Dig Site before either stacks up.",
+      "Save cooldowns for the Thunderclap/War Stomp overlap on Relic Guardian.",
+      "Entangling Roots on a Highland Horror can be magic-dispelled if you choose to fight it."
+    ],
+    "dps": [
+      "Don't bother clearing every Thicket Lurker in the thicket on a fast run; only kill the ones that actually ambush you.",
+      "Kill Shadetooth's two Thicket Hunter adds before focusing him; he enrages once he's alone with the tank.",
+      "Burn down each Dragonmaw Thaumaturgist's summoned fire elemental first at the Lost Dig Site camp.",
+      "Highland Horror north of the Lost Dig Site is entirely skippable unless someone needs the quest item.",
+      "Spread out on Relic Guardian so Arcing Smash's cone and War Stomp's AoE don't hit everyone."
+    ],
+    "kicks_cc": [
+      "Interrupt Highland Horror's Wild Regeneration if you fight it; every other ability in this dungeon is melee, AoE, or a passive buff with nothing else to kick.",
+      "Dispel Entangling Roots off anyone caught by a Highland Horror, if you bother fighting it.",
+      "No hard CC is required on trash; just watch for Thicket Lurkers breaking stealth out of position.",
+      "There's nothing to kick on Relic Guardian; it's a pure positioning and cooldown fight."
+    ]
+  },
+  "sources": [
+    "https://warcraft.wiki.gg/wiki/Excavation_Site:_Wetlands",
+    "https://warcraft.wiki.gg/wiki/Saltspine",
+    "https://warcraft.wiki.gg/wiki/Shadetooth",
+    "https://warcraft.wiki.gg/wiki/Relic_Guardian",
+    "https://warcraft.wiki.gg/wiki/Thicket_Lurker",
+    "https://warcraft.wiki.gg/wiki/Thicket_Hunter_(Forever)",
+    "https://warcraft.wiki.gg/wiki/Highland_Horror",
+    "https://warcraft.wiki.gg/wiki/Whelgar%27s_Excavation_Site",
+    "https://www.wowhead.com/forever/guide/excavation-site-wetlands-dungeon-overview-location-rewards",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon-quests/07-excavation-site-wetlands.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon/27-29-wetlands-excavation-site.guide",
+    "python3 /tmp/dg-tools/loot.py 16732 (wowsims/forever item database)",
+    "https://www.gamespot.com/articles/wow-forever-excavation-site-wetlands-dungeon-guide-quests-bosses-and-loot/",
+    "https://www.warcrafttavern.com/forever/guides/excavation-site-wetlands/",
+    "https://wowforever.be/guides/dungeons/excavation-site-wetlands/guide/",
+    "https://forg.gg/en/forever/dungeons/whelgar-excavation",
+    "https://wowforever.gg/en/guides/starter-dungeons-to-level-30/excavation-site/"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of a fan-made map (Santiago Reyes's Atlas de Azeroth: Forever) cross-checked against GameSpot's, Warcraft Tavern's, wowforever.be's and ForG's written walkthroughs; the in-game layout may still differ in places, especially the exact shape of the Lost Marsh island chain and how far Shadetooth and its escorts roam.",
+    "The two entrance coordinates aren't really in conflict once cross-checked: [53.4, 65.3] (Warcraft Wiki, foreverspec.com) is the meeting stone at the base of the uphill trail near Thelgen Rock, and [48, 56.5] (Warcraft Tavern, wowforever.be) is the portal itself at the top of that trail; both are given here.",
+    "The Lost Marsh's trash is now confirmed as Elder Crocolisks, Young Crocolisks, Marsh Skulkers and Highland Snapper turtles (Warcraft Tavern) in addition to Saltspine, but we didn't find exact spawn counts or positions for them beyond 'around the lake'.",
+    "Relic Guardian's Stasis ability has a published name and icon but no described effect anywhere found; treat it as an unknown mechanic to watch for on a first pull.",
+    "No Forever-specific quest IDs were found for any of the listed quest chains; they're named from Warcraft Wiki's quest chain listings only.",
+    "The fast route's trash-skipping advice for Thicket Lurkers (fighting only the ones that ambush) is still our own inference from mob placement and the 'call for help' warning in wowforever.be/Warcraft Tavern; no source spells out a formal skip route for them, though both the Dragonmaw camp and Highland Lurkers/Spiders pulls added here are directly sourced to wowforever.be and Warcraft Tavern's route descriptions.",
+    "Two sources disagree on Shadetooth's Rend spell id (13445 per ForG, matching what was already here, vs 772 per wowforever.be) and on his enrage threshold (20% per wowforever.be, used here, vs only 'low health' per Warcraft Tavern); we went with the more specific/consistent figures but couldn't fully reconcile the ability id."
+  ]
+}

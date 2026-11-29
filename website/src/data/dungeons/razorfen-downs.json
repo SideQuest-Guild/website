@@ -1,0 +1,572 @@
+{
+  "slug": "razorfen-downs",
+  "dungeon": "razorfen-downs",
+  "dungeon_name": "Razorfen Downs",
+  "wing": "",
+  "name": "Razorfen Downs",
+  "subzone": "The Barrens",
+  "levels": "37-46",
+  "players": 5,
+  "duration": "about 40 minutes",
+  "summary": "Razorfen Downs is the ancestral burial ground of the quilboar, now overrun by the Scourge under the lich Amnennar the Coldbringer. Groups run it for the plate, mail, leather and caster gear off its bosses, the faction quests tied to killing Amnennar, and an optional escort and rare spawn for a bit of extra loot. From the entrance the dungeon forks into two dead-end branches: a shorter one through the Caller's Chamber to Tuten'kash and Mordresh Fire Eye, and a tougher one through the circular Spiral of Thorns to Glutton and Amnennar himself.",
+  "entrance": "The dungeon entrance sits in the southern Barrens, near the Great Lift road to Thousand Needles and directly across the road from Razorfen Kraul. There's no key or quest needed to open it; both factions reach it the same way, through a stretch of bramble maze patrolled by elite quilboar.",
+  "keys_and_quests": [
+    {
+      "name": "Scourge of the Downs",
+      "note": "Hand Belnistrasz's Oathstone back to Belnistrasz, caged near the Murder Pens, to free him. All group members should accept and turn this in together before starting the next quest.",
+      "wowhead_id": 3523,
+      "kind": "quest"
+    },
+    {
+      "name": "Extinguishing the Idol",
+      "note": "Escort Belnistrasz to the Quillboar Idol and protect him from waves of adds; he can't be healed, so keep threat off him. Plaguemaw the Rotting appears at the end as the escort's boss. Reward is the Dragonclaw Ring (item 10710).",
+      "wowhead_id": 3525,
+      "kind": "quest"
+    },
+    {
+      "name": "Bring the Light",
+      "note": "Alliance-only quest from Archbishop Benedictus in Stormwind: kill Amnennar the Coldbringer, the final boss of the Spiral of Thorns.",
+      "wowhead_id": 3636,
+      "kind": "quest"
+    },
+    {
+      "name": "Bring the End",
+      "note": "Horde-only quest from Andrew Brownell in Undercity: loot the Skull of the Coldbringer (item 10420) off Amnennar the Coldbringer.",
+      "wowhead_id": 3341,
+      "kind": "quest"
+    },
+    {
+      "name": "An Unholy Alliance",
+      "note": "Horde-only chain that starts from a Small Scroll (item 17008) dropped by Amnennar the Coldbringer; turn it in to Varimathras in Undercity to continue it.",
+      "wowhead_id": 6521,
+      "kind": "quest"
+    },
+    {
+      "name": "A Host of Evil",
+      "note": "Neutral quest picked up outside the dungeon from Myriam Moonsinger; the kills (Razorfen Battleguards, Thornweavers, Death's Head Cultists) happen in the brambles outside, not inside the instance.",
+      "wowhead_id": 6626,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Razorfen Downs",
+      "note": "The whole dungeon on one map. From the entrance (top left) the bramble maze forks: east leads to the Caller's Chamber (Tuten'kash's gong room), on to the Murder Pens and the dead-end Bone Pile; south leads down into the circular Spiral of Thorns, home to Glutton and Amnennar the Coldbringer."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Tuten'kash",
+      "npc_id": 7355,
+      "floor": 0,
+      "x": 600,
+      "y": 228,
+      "where": "The Caller's Chamber, the round room with the gong",
+      "summary": "Ring the gong to summon waves of elite spiders; the first two rings each spawn a wave you need to clear, and the third ring summons Tuten'kash himself. Mob groups flank the room on both sides before you even start.",
+      "abilities": [
+        {
+          "name": "Web Spray",
+          "spell_id": 12252,
+          "what": "A cone in front of Tuten'kash that roots anyone caught in it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Curse of Tuten'kash",
+          "spell_id": 12255,
+          "what": "A curse that lands on a random player; not dangerous but worth clearing.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Pick up Tuten'kash and face him away from the group to keep Web Spray off everyone else.",
+      "healer": "Stand behind the boss with the group and focus heals on the tank; save mana during the two spider waves for the real fight.",
+      "dps": "Stay out of the frontal cone and decurse Curse of Tuten'kash off whoever gets it.",
+      "kicks_cc": "Nothing to interrupt; clear both flanking mob groups before the third gong ring rather than pulling them mid-fight.",
+      "loot": [
+        {
+          "name": "Carapace of Tuten'kash",
+          "item_id": 10775,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Main tank chest piece."
+        },
+        {
+          "name": "Silky Spider Cape",
+          "item_id": 10776,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Caster/healer cloak."
+        },
+        {
+          "name": "Arachnid Gloves",
+          "item_id": 10777,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Rogue/druid hands."
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Glutton",
+      "npc_id": 8567,
+      "floor": 0,
+      "x": 350,
+      "y": 454,
+      "where": "The near edge of the Spiral of Thorns, patrolling the lower path",
+      "summary": "A straightforward tank-and-spank abomination. As his health drops you'll see warnings that he's 'hungry' and then 'very hungry' — his attack speed is increasing each time.",
+      "abilities": [
+        {
+          "name": "Disease Cloud",
+          "spell_id": 16345,
+          "what": "A damaging cloud around Glutton; melee should step out of it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "Attack speed ramps up twice during the fight ('hungry', then 'very hungry').",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Pick him up and face him away from the group.",
+      "healer": "Expect tank damage to climb sharply at each enrage step; keep cooldowns ready for the second one.",
+      "dps": "Melee stay behind the boss and step out when Disease Cloud drops.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Glutton's Cleaver",
+          "item_id": 10772,
+          "quality": "rare",
+          "slot": "One-hand axe",
+          "note": ""
+        },
+        {
+          "name": "Fleshhide Shoulders",
+          "item_id": 10774,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": ""
+        },
+        {
+          "name": "Abomination Chain",
+          "item_id": 274385,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Ragglesnout",
+      "npc_id": 7354,
+      "floor": 0,
+      "x": 466,
+      "y": 343,
+      "where": "Roams the Spiral of Thorns (rare spawn, three possible spots, not always up)",
+      "summary": "An optional rare quillboar. Only worth a detour if your group happens to run across him; don't go hunting for him on a fast clear.",
+      "abilities": [
+        {
+          "name": "Dominate Mind",
+          "spell_id": 7645,
+          "what": "Mind controls a party member for a short time.",
+          "answer": "cc"
+        },
+        {
+          "name": "Shadow Bolt",
+          "spell_id": 11659,
+          "what": "A standard shadow bolt cast.",
+          "answer": "kick"
+        },
+        {
+          "name": "Heal",
+          "spell_id": 12039,
+          "what": "A self-heal that must be interrupted or the fight drags on.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Face him away from the group; rotate interrupts with the rest of the party.",
+      "healer": "If you get mind controlled, the group needs to pick up healing or crowd control you until it wears off.",
+      "dps": "Interrupt Heal and Shadow Bolt on cooldown; crowd control whoever is mind controlled.",
+      "kicks_cc": "Shared interrupt rotation on Heal and Shadow Bolt; CC the mind-controlled ally rather than fighting them.",
+      "loot": [
+        {
+          "name": "X'caliboar",
+          "item_id": 10758,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Savage Boar's Guard",
+          "item_id": 10767,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": ""
+        },
+        {
+          "name": "Boar Champion's Belt",
+          "item_id": 10768,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": ""
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Amnennar the Coldbringer",
+      "npc_id": 7358,
+      "floor": 0,
+      "x": 447,
+      "y": 404,
+      "where": "The pool at the center of the Spiral of Thorns",
+      "summary": "A lich servant of the Lich King and the dungeon's real final boss. He throws frost spells, knocks people back, and calls in Frost Spectre adds partway through the fight.",
+      "abilities": [
+        {
+          "name": "Frost Nova",
+          "spell_id": 15531,
+          "what": "Roots everyone nearby; stacking up shrinks how far it reaches.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Amnennar's Wrath",
+          "spell_id": 13009,
+          "what": "A knockback aimed at whoever he's facing.",
+          "answer": "tank"
+        },
+        {
+          "name": "Frost Spectre adds",
+          "spell_id": null,
+          "what": "Spectres spawn around 60% and 30% health and need to die quickly.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Face him toward the tent/pool edge so only you eat Amnennar's Wrath.",
+      "healer": "Stack with the group to limit Frost Nova's spread, and watch for extra damage while the Frost Spectres are up.",
+      "dps": "Stack up with the group, and when Frost Spectres spawn, burn them down before switching back to the boss.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Coldrage Dagger",
+          "item_id": 10761,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": ""
+        },
+        {
+          "name": "Robes of the Lich",
+          "item_id": 10762,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Icemetal Barbute",
+          "item_id": 10763,
+          "quality": "rare",
+          "slot": "Plate head",
+          "note": ""
+        },
+        {
+          "name": "Deathchill Armor",
+          "item_id": 10764,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": ""
+        },
+        {
+          "name": "Bonefingers",
+          "item_id": 10765,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": ""
+        },
+        {
+          "name": "Coldbringer Spine",
+          "item_id": 274381,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "kind": "event",
+      "name": "Extinguishing the Idol escort",
+      "npc_id": 8516,
+      "floor": 0,
+      "x": 745,
+      "y": 95,
+      "where": "The Murder Pens, from Belnistrasz's cage to the Quillboar Idol",
+      "summary": "Optional escort quest: lead Belnistrasz from his cage to the idol while waves of quilboar and Scourge adds attack. He can't be healed, so keeping aggro off him is the whole fight. A fast-clearing group usually skips this entirely.",
+      "abilities": [
+        {
+          "name": "Add waves",
+          "spell_id": null,
+          "what": "Mobs spawn repeatedly to attack Belnistrasz during the escort.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pick up and mark every add as it spawns; keep all of them off Belnistrasz and the healer.",
+      "healer": "Your own threat on the adds is the main risk — let the tank and any off-tanks hold them instead of pulling aggro yourself.",
+      "dps": "Help pick up or crowd control adds; classes with off-tanking tools make this much smoother.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Plaguemaw the Rotting",
+      "npc_id": 7356,
+      "floor": 0,
+      "x": 775,
+      "y": 125,
+      "where": "The Quillboar Idol, Murder Pens (only appears after the escort)",
+      "summary": "A simple tank-and-spank once he's summoned at the end of the Extinguishing the Idol escort. The adds beforehand are the hard part, not the boss himself.",
+      "abilities": [
+        {
+          "name": "Putrid Stench",
+          "spell_id": null,
+          "what": "A damaging effect around Plaguemaw.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Withered Touch",
+          "spell_id": null,
+          "what": "A disease applied to the tank.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Tank and spank; keep him turned away from the group.",
+      "healer": "Straightforward single-target healing once the escort adds are cleared.",
+      "dps": "Maximize damage; nothing unusual to play around.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Plaguerot Sprig",
+          "item_id": 10766,
+          "quality": "rare",
+          "slot": "Ranged (wand)",
+          "note": ""
+        },
+        {
+          "name": "Swine Fists",
+          "item_id": 10760,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": ""
+        },
+        {
+          "name": "Decaying Flesh Bands",
+          "item_id": 274380,
+          "quality": "rare",
+          "slot": "Cloth wrist",
+          "note": ""
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Mordresh Fire Eye",
+      "npc_id": 7357,
+      "floor": 0,
+      "x": 866,
+      "y": 318,
+      "where": "The Bone Pile, atop a mound of bones at the dungeon's dead end",
+      "summary": "A caster skeleton boss surrounded by non-elite skeleton adds he's 'dancing' with. Don't pull early — attacking any of the skeletons around him starts the fight.",
+      "abilities": [
+        {
+          "name": "Fireball",
+          "spell_id": 12466,
+          "what": "A standard fireball cast.",
+          "answer": "kick"
+        },
+        {
+          "name": "Fire Nova",
+          "spell_id": 12470,
+          "what": "A damaging pulse around Mordresh.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Build threat on the adds first with an AoE ability, then establish threat on Mordresh; interrupt Fireball when you can.",
+      "healer": "Hold off on healing until the tank has threat on the adds and the boss — early heals can pull the whole group's aggro onto you.",
+      "dps": "AoE the skeleton adds down first, then focus Mordresh and interrupt Fireball when possible.",
+      "kicks_cc": "Interrupt Fireball; clear the adds with AoE before focusing the boss.",
+      "loot": [
+        {
+          "name": "Glowing Eye of Mordresh",
+          "item_id": 10769,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "name": "Mordresh's Lifeless Skull",
+          "item_id": 10770,
+          "quality": "rare",
+          "slot": "Held in off-hand",
+          "note": ""
+        },
+        {
+          "name": "Deathmage Sash",
+          "item_id": 10771,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [220, 125],
+        [236, 140],
+        [255, 150],
+        [280, 175],
+        [320, 195],
+        [344, 199],
+        [370, 205],
+        [420, 200],
+        [439, 199],
+        [460, 200],
+        [510, 180],
+        [560, 170],
+        [600, 190],
+        [600, 228],
+        [560, 250],
+        [480, 290],
+        [420, 320],
+        [380, 330],
+        [353, 333],
+        [341, 339],
+        [338, 351],
+        [350, 367],
+        [355, 391],
+        [376, 408],
+        [379, 441],
+        [365, 455],
+        [350, 454],
+        [365, 455],
+        [374, 461],
+        [397, 454],
+        [433, 418],
+        [440, 405],
+        [447, 404],
+        [440, 405],
+        [433, 418],
+        [397, 454],
+        [374, 461],
+        [365, 455],
+        [350, 454],
+        [365, 455],
+        [379, 441],
+        [376, 408],
+        [355, 391],
+        [350, 367],
+        [338, 351],
+        [341, 339],
+        [353, 333],
+        [420, 320],
+        [480, 290],
+        [560, 250],
+        [600, 228],
+        [630, 230],
+        [625, 235],
+        [629, 262],
+        [655, 279],
+        [682, 278],
+        [708, 261],
+        [750, 252],
+        [768, 237],
+        [767, 212],
+        [782, 196],
+        [811, 178],
+        [813, 157],
+        [788, 138],
+        [788, 124],
+        [793, 117],
+        [789, 105],
+        [759, 100],
+        [745, 95],
+        [750, 105],
+        [748, 119],
+        [756, 127],
+        [775, 125],
+        [781, 111],
+        [789, 109],
+        [793, 118],
+        [788, 125],
+        [788, 138],
+        [800, 144],
+        [813, 162],
+        [811, 178],
+        [785, 193],
+        [767, 217],
+        [780, 234],
+        [780, 244],
+        [825, 277],
+        [854, 315],
+        [866, 318]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the level range (low-to-mid 30s)",
+    "how": "Clear both mob groups flanking the Tuten'kash gong room completely before ringing it a third time rather than pulling them together, and use Shackle Undead or Mind Control on the Death's Head casters instead of fighting through them. Skip Ragglesnout and the Extinguishing the Idol escort outright — the add waves can overwhelm a squishier group.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Face every boss away from the group — Tuten'kash's Web Spray, Glutton's Disease Cloud, and Amnennar's Wrath all punish whoever's standing in front.",
+      "Clear both mob groups flanking the Tuten'kash gong room before the third ring; the pull radius there is tight.",
+      "If you run the Belnistrasz escort, mark and grab adds the instant they spawn — he can't be healed, so threat management is the whole encounter."
+    ],
+    "healer": [
+      "Save cooldowns through the two gong-summoned spider waves for the Tuten'kash fight itself.",
+      "Stack with the group on Amnennar to shrink Frost Nova's reach, and expect extra damage while Frost Spectres are up.",
+      "On the escort, your own threat on adds is the main danger — let the tank and off-tanks hold them instead."
+    ],
+    "dps": [
+      "Decurse Curse of Tuten'kash when it lands; it's minor but easy to clear.",
+      "AoE the skeleton trash around Mordresh Fire Eye down first, then switch fully to the boss.",
+      "The Spiral of Thorns has its own weak skeleton/banshee patrols on the way to Glutton and Amnennar — AoE them down rather than skipping them; the gap near the entrance that looks like a shortcut straight to the middle doesn't actually connect, so there's no way to skip this trash."
+    ],
+    "kicks_cc": [
+      "Interrupt Mordresh Fire Eye's Fireball and Ragglesnout's Heal/Shadow Bolt when they're up.",
+      "If Ragglesnout mind controls your tank or healer, crowd control them until it fades rather than fighting them.",
+      "Nothing worth interrupting on Tuten'kash, Glutton, Amnennar, or Plaguemaw — just play around their ground effects."
+    ]
+  },
+  "sources": [
+    "https://www.warcrafttavern.com/forever/guides/razorfen-downs/",
+    "https://www.warcrafttavern.com/wow-classic/guides/razorfen-downs/",
+    "https://warcraft.wiki.gg/wiki/Razorfen_Downs_(Classic)",
+    "https://almarsguides.com/WoW/Instances/Classic/RazorfenDowns/",
+    "/tmp/dg-tools/loot.py 722 (Forever item database)",
+    "polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-razorfen-downs-quests.guide",
+    "polestar-zygor-forever/guides/alliance/dungeon/razorfen-downs-37-43.guide",
+    "polestar-rxp-forever/guides/horde/dungeon/38-39-razorfen-downs.guide",
+    "website/website/assets/dungeons/razorfen-downs/floor-1.jpg"
+  ],
+  "unverified": [
+    "Boss room positions for Tuten'kash, Glutton, Mordresh Fire Eye, Amnennar the Coldbringer and Ragglesnout's middle spawn point are plotted from warcraft.wiki.gg's in-game coordinates and match this map pixel-for-pixel; the shape of the connecting corridors and the Spiral of Thorns' ring banding is still our own reading of the map art, not a traced screenshot.",
+    "Boss ability spell IDs, exact numeric thresholds (Amnennar's add timing, Mordresh's non-elite count), and Ragglesnout's three spawn points come from Classic-era sources; Forever's own pages only say loot and rewards were updated, so we assumed the mechanics are unchanged.",
+    "Plaguemaw the Rotting's Putrid Stench and Withered Touch abilities are named in Classic guides without spell IDs, so those are left null.",
+    "Some older Classic sources list a seventh boss, Lady Falther'ess, tied to the time-limited Scourge Invasion pre-Naxxramas event; we found no evidence she is present in Forever's standing version of the dungeon, so she isn't included as a stop.",
+    "warcraft.wiki.gg explicitly warns that a straight-across path near the Spiral of Thorns' entrance 'looks like a passable shortcut, but is not' — so the route here follows the full ring in both directions instead of cutting across; the exact on-the-ground shape of that ring (vs. our reading of the map's color banding) isn't confirmed by a traced screenshot."
+  ]
+}

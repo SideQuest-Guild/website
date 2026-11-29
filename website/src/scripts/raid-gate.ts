@@ -1,6 +1,6 @@
 // Reveals the homepage's RAIDS band and footer link only once a raid is actually scheduled. Any fetch failure, or
-// no scheduled raids, leaves both hidden as the markup has them. (The nav's own Raids group always links to
-// /raids/, /ledger/ and /events/?kind=raid regardless of whether one is currently scheduled.)
+// no scheduled raids, leaves both hidden as the markup has them. (The nav's own Dungeons & raids group always links
+// to /raids/, /ledger/ and /events/?kind=raid regardless of whether one is currently scheduled.)
 import { apiFetch, escapeHtml, onFreshData, type EventSummary } from "./api";
 import { onPage } from "./page";
 import { seriesRefText } from "./series";

@@ -1,0 +1,799 @@
+{
+  "slug": "upper-blackrock-spire",
+  "dungeon": "blackrock-spire",
+  "dungeon_name": "Blackrock Spire",
+  "wing": "Upper",
+  "name": "Upper Blackrock Spire",
+  "subzone": "Blackrock Mountain",
+  "levels": "58-60",
+  "players": 10,
+  "duration": "about 1 to 1.5 hours",
+  "summary": "The Upper wing of Blackrock Spire is a 10-player raid-sized dungeon built around the Dark Iron dragonflight experiments and Rend Blackhand's war council. Groups come for Tier 0 class set pieces off General Drakkisath, the Blackwing Lair shortcut attunement, and a handful of very good rare-quality drops off Gyth, Rend, and The Beast. Getting in requires a Seal of Ascension from Lower Blackrock Spire, and the run gates through a multi-wave stadium gauntlet before the last two bosses.",
+  "entrance": "Both factions reach Blackrock Spire from inside Blackrock Mountain, either by climbing the chain up to Bodley's balcony or by the ramps inside the mountain to the instance portal. The first room past the portal has two ramps up to a bridge with an opening on either end: the right side leads into Lower Blackrock Spire, the left side is the Upper Blackrock Spire door. That door will not open until a group member carrying a Seal of Ascension (earned from a Lower Blackrock Spire quest) approaches it.",
+  "keys_and_quests": [
+    {
+      "name": "Seal of Ascension",
+      "note": "Rare finger item; required in a group member's possession to open the Upper Blackrock Spire door from the shared bridge room. Earned by completing the Seal of Ascension questline inside Lower Blackrock Spire.",
+      "wowhead_id": 12344,
+      "kind": "item"
+    },
+    {
+      "name": "Blackhand's Command",
+      "note": "Blackwing Lair attunement quest. Loot the letter from the Scarshield Quartermaster who patrols the hallway just outside the Blackrock Spire entrance, right-click it to start the quest, then kill General Drakkisath and touch the Orb of Command in the room behind him to finish it and unlock the Blackwing Lair shortcut.",
+      "wowhead_id": 7761,
+      "kind": "quest"
+    },
+    {
+      "name": "Mea Culpa, Lord Valthalak",
+      "note": "Tier 0.5 (Dungeon Set 2) class questline step that rewards a Brazier of Beckoning. Using the brazier in The Furnace summons the optional boss Lord Valthalak; he does not spawn otherwise.",
+      "wowhead_id": null,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-7.jpg",
+      "title": "Upper Blackrock Spire",
+      "note": "The whole Upper wing in one view: Hall of Blackhand at the entrance (trash-filled alcoves gate the way in, with the unlabeled altar chamber just south of it for Pyroguard Emberseer), the Rookery corridor leading east for the Father Flame/Solakar event, a rubble ramp back up into Hall of Blackhand's upper level (Goraluk Anvilcrack and Jed Runewatcher) just west of Blackrock Stadium at the top, The Furnace to the east, and Spire Throne at the bottom across a short bridge from The Furnace, reached by the long corridor looping around from the Stadium/Furnace side."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Dragonspire Hall",
+      "npc_id": null,
+      "floor": 0,
+      "x": 303,
+      "y": 182,
+      "where": "The first room past the bridge door: a central hall ringed with seven small rune-lit alcoves. The parchment map labels this whole area Hall of Blackhand.",
+      "summary": "Every alcove holds a few orcs and a glowing rune; a rune goes dark once its alcove's orcs are dead, and the door deeper into the Spire only opens once all seven are out. This clear is completely mandatory and gates the run, so a fast route cannot route around it.",
+      "abilities": [
+        {
+          "name": "Blackhand Summoner's summon",
+          "spell_id": null,
+          "what": "Calls in more level 60 elite orcs if left alone.",
+          "answer": "kick"
+        },
+        {
+          "name": "Blackhand Veteran's knockback",
+          "spell_id": null,
+          "what": "Knocks its target back; can shove someone into a neighboring still-active alcove.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Clear the dragonkin standing loose in the open hall first, then take the raid into one alcove at a time with everyone's back to a wall so a knockback can't send someone into an adjacent pack.",
+      "healer": "Standard raid healing through each alcove; nothing unusual as long as pulls stay contained to one alcove at a time.",
+      "dps": "Kill each alcove's Blackhand Summoner first so it can't call in reinforcements, then clear the rest of that alcove before moving to the next.",
+      "kicks_cc": "Interrupt or stun Blackhand Summoners before their summon finishes; Polymorph/Sap the humanoid orcs if a stubborn alcove needs thinning.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "event",
+      "name": "Blackhand Incarcerators",
+      "npc_id": null,
+      "floor": 0,
+      "x": 330,
+      "y": 240,
+      "where": "The altar chamber just south of Dragonspire Hall, where Pyroguard Emberseer is chained up.",
+      "summary": "A small pack of orcs guarding the altar that binds Pyroguard Emberseer. Someone clicks the Blackrock Altar to start the release; the Incarcerators have to die to free him.",
+      "abilities": [
+        {
+          "name": "Incarcerator melee",
+          "spell_id": null,
+          "what": "Low-HP elites, mostly a DPS check.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pick up all the Incarcerators before DPS starts AoEing them down.",
+      "healer": "Nothing unusual, keep the tank topped through the short pull.",
+      "dps": "AoE the pack down fast so Emberseer is freed and the fight can start on your terms.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Pyroguard Emberseer",
+      "npc_id": 9816,
+      "floor": 0,
+      "x": 330,
+      "y": 270,
+      "where": "The altar chamber, immediately after the Incarcerators die and he's released from the altar.",
+      "summary": "A fire elemental held captive by the Blackhand clan. The first mandatory boss of the run; straightforward but hits melee hard with his fire splash.",
+      "abilities": [
+        {
+          "name": "Fire Nova",
+          "spell_id": null,
+          "what": "AoE fire damage around him, hits anyone in melee range.",
+          "answer": "tank"
+        },
+        {
+          "name": "Flame Buffet",
+          "spell_id": null,
+          "what": "Stacking debuff that increases fire damage taken on his current target.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Fight him away from ranged/healers so Fire Nova doesn't tag them too; expect rising damage from Flame Buffet stacks and plan a cooldown or tank swap if it gets high.",
+      "healer": "Heal through the melee group's Fire Nova splash on top of normal tank healing.",
+      "dps": "Melee take Fire Nova splash damage; ranged can stay fully safe at range.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Wildfire Cape",
+          "item_id": 12905,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Physical DPS back."
+        },
+        {
+          "name": "Emberfury Talisman",
+          "item_id": 12929,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Caster DPS neck."
+        },
+        {
+          "name": "Truestrike Shoulders",
+          "item_id": 12927,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Flaming Band",
+          "item_id": 12926,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Caster DPS ring."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Solakar Flamewreath",
+      "npc_id": 10264,
+      "floor": 0,
+      "x": 430,
+      "y": 225,
+      "where": "The Rookery, the egg-filled corridor east of the altar chamber.",
+      "summary": "An optional dragon boss summoned by clicking the Father Flame object on the left side of the Rookery as you enter. The room is packed with dragon eggs that hatch into whelps if disturbed, so a lot of groups skip this fight and the eggs entirely by hugging the right side and heading straight for the ramp out.",
+      "abilities": [
+        {
+          "name": "War Stomp",
+          "spell_id": null,
+          "what": "Raid-wide stun centered on him.",
+          "answer": "tank"
+        },
+        {
+          "name": "Rookery Hatchers",
+          "spell_id": null,
+          "what": "Adds that break eggs, spawning more whelps if left alive.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Tank Solakar with his back to a wall once Father Flame is clicked and the wave of adds starts.",
+      "healer": "Stay out of War Stomp range where possible and keep everyone topped before the stun chains hit.",
+      "dps": "Kill Rookery Hatchers the instant they spawn so they can't break more eggs, then clear the rest of the wave, then burn Solakar.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Polychromatic Visionwrap",
+          "item_id": 12609,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS chest."
+        },
+        {
+          "name": "Nightbrace Tunic",
+          "item_id": 12603,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": "Melee DPS chest."
+        },
+        {
+          "name": "Devout Mantle",
+          "item_id": 16695,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": "Healer shoulders."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Goraluk Anvilcrack",
+      "npc_id": 10899,
+      "floor": 0,
+      "x": 415,
+      "y": 174,
+      "where": "Hall of Blackhand's upper level, reached by climbing the rubble ramp out of the back of the Rookery; he's at the western end of this room.",
+      "summary": "A Dark Iron blacksmith guarding the upper hall past the Rookery. Fully optional and a fast fight once the room's trash is cleared; plenty of groups skip straight past him to the Stadium instead.",
+      "abilities": [
+        {
+          "name": "Backhand",
+          "spell_id": null,
+          "what": "Stuns whoever he's attacking.",
+          "answer": "tank"
+        },
+        {
+          "name": "Head Crack",
+          "spell_id": null,
+          "what": "Heavy single-target melee hit.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Clear the room's trash before engaging, then tank him against a wall; if he stuns you, have the off-tank taunt immediately.",
+      "healer": "Top the tank off right after a Backhand stun lands, since there's a gap before the off-tank can pick threat back up.",
+      "dps": "Plain tank-and-spank once the trash is down, don't pull ahead of the tank.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Handcrafted Mastersmith Leggings",
+          "item_id": 13498,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": "Plate melee DPS."
+        },
+        {
+          "name": "Handcrafted Mastersmith Girdle",
+          "item_id": 13502,
+          "quality": "rare",
+          "slot": "Plate waist",
+          "note": "Plate tank/DPS."
+        },
+        {
+          "name": "Mastersmith's Hammer",
+          "item_id": 18048,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": "Melee weapon."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Jed Runewatcher",
+      "npc_id": 10509,
+      "floor": 0,
+      "x": 435,
+      "y": 174,
+      "where": "The eastern end of the same upper Hall of Blackhand room as Goraluk Anvilcrack; a rare spawn, and he can occasionally be found patrolling The Furnace instead.",
+      "summary": "A rare spawn, not guaranteed to be up in either of his two known spots. Worth killing for his caster trinket if your group happens to find him.",
+      "abilities": [
+        {
+          "name": "Basic melee/spells",
+          "spell_id": null,
+          "what": "Nothing out of the ordinary.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Clear the room's trash first, then tank him against a wall like any other patrol.",
+      "healer": "Standard healing, no special damage pattern.",
+      "dps": "Burn him down before he resets if your group isn't pulling him on purpose.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Briarwood Reed",
+          "item_id": 12930,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Caster trinket, sought after for healers and casters."
+        },
+        {
+          "name": "Starfire Tiara",
+          "item_id": 12604,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Serpentine Skuller",
+          "item_id": 12605,
+          "quality": "rare",
+          "slot": "Libram",
+          "note": "Paladin relic."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "pull",
+      "name": "Blackrock Stadium Gauntlet",
+      "npc_id": null,
+      "floor": 0,
+      "x": 460,
+      "y": 190,
+      "where": "Blackrock Stadium, the arena reached just past Hall of Blackhand's upper level.",
+      "summary": "Seven or eight waves of Blackhand orcs and Rage Talon dragonspawn have to be cleared before Gyth and Rend Blackhand will come out to fight. This is the real difficulty check of the instance.",
+      "abilities": [
+        {
+          "name": "Rage Talon Fire Tongue's Fire Nova",
+          "spell_id": null,
+          "what": "A caster add that lets off a damaging fire burst if left alone.",
+          "answer": "kick"
+        },
+        {
+          "name": "Orc casters/sheep-able adds",
+          "spell_id": null,
+          "what": "Several Blackhand orc types can be crowd controlled.",
+          "answer": "cc"
+        }
+      ],
+      "tank": "Keep the adds grouped up for AoE, prioritize whichever wave is currently hitting hardest.",
+      "healer": "Raid-wide healing through every wave; this is the heaviest sustained damage of the run before the last two bosses.",
+      "dps": "Kill order: Fire Tongue adds first (interrupt or kill fast), then Dragonguard, then dragonspawn/whelps, then the orc waves; use CC on sheep-able orcs to thin pulls.",
+      "kicks_cc": "Interrupt the Rage Talon Fire Tongue's Fire Nova cast; Polymorph works on the humanoid orc adds.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Gyth & Warchief Rend Blackhand",
+      "npc_id": 10339,
+      "floor": 0,
+      "x": 495,
+      "y": 150,
+      "where": "Blackrock Stadium, once the gauntlet is fully cleared and they're beckoned onto the field.",
+      "summary": "Rend Blackhand rides his drake Gyth into the arena. The fight burns Gyth down first; around 20% Rend dismounts and becomes a separate target that has to be tanked and killed on its own.",
+      "abilities": [
+        {
+          "name": "Gyth's breath attacks",
+          "spell_id": null,
+          "what": "Frontal cone breath (acid/flame); only hits whoever is in front of him.",
+          "answer": "tank"
+        },
+        {
+          "name": "Gyth freeze",
+          "spell_id": null,
+          "what": "Can freeze the main tank briefly, letting Gyth go after someone else if not picked up fast.",
+          "answer": "tank"
+        },
+        {
+          "name": "Rend's Whirlwind",
+          "spell_id": null,
+          "what": "Melee cleave hitting everyone around him once he dismounts.",
+          "answer": "tank"
+        },
+        {
+          "name": "Rend's Thunderclap",
+          "spell_id": null,
+          "what": "AoE damage, worse up close.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Main tank stays on Gyth and keeps him facing away from the raid; off-tank stands ready to pick up Rend the instant he dismounts, and to pick up the main tank's aggro if Gyth's freeze lands.",
+      "healer": "Heal both tanks and spread raid damage from the breath attacks and Rend's melee/AoE; stay at max range.",
+      "dps": "Stay out of Gyth's frontal breath cone, avoid Rend's Whirlwind in melee, burn Gyth to about 20% then switch the whole raid onto Rend once he dismounts.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Felstriker",
+          "item_id": 12590,
+          "quality": "epic",
+          "slot": "One-hand dagger",
+          "note": "Classic melee DPS weapon, chance on hit to guarantee crit/hit."
+        },
+        {
+          "name": "Dal'Rend's Tribal Guardian",
+          "item_id": 12939,
+          "quality": "rare",
+          "slot": "Off-hand sword",
+          "note": "Paired with Dal'Rend's Sacred Charge for a set bonus."
+        },
+        {
+          "name": "Dal'Rend's Sacred Charge",
+          "item_id": 12940,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": "Paired with Dal'Rend's Tribal Guardian."
+        },
+        {
+          "name": "Blackhand Doomsaw",
+          "item_id": 12583,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": "Melee DPS weapon."
+        },
+        {
+          "name": "Gyth's Skull",
+          "item_id": 12952,
+          "quality": "rare",
+          "slot": "Plate head",
+          "note": "Tank/melee plate head."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "The Beast",
+      "npc_id": 10430,
+      "floor": 0,
+      "x": 650,
+      "y": 205,
+      "where": "The Furnace, through the passage east of Blackrock Stadium.",
+      "summary": "A captive core hound used in Nefarian's breeding experiments. Hits hard with fear and a knockback, but otherwise a straightforward tank-and-spank.",
+      "abilities": [
+        {
+          "name": "Flamebreak",
+          "spell_id": null,
+          "what": "AoE fire damage with a knockback.",
+          "answer": "tank"
+        },
+        {
+          "name": "Fear",
+          "spell_id": null,
+          "what": "Fears nearby players; ranged should stay at max range to avoid it.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Stand with your back to a wall so the knockback doesn't send you flying; hold top threat so he returns to you instead of chasing whoever he charged.",
+      "healer": "Expect a burst heal on whoever gets charged, and raid-wide topping after Flamebreak.",
+      "dps": "Ranged stay at max range to dodge Fear and Flamebreak; melee keep self-healing or defensives up since charges land on random raid members.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Seeping Willow",
+          "item_id": 12969,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Melee DPS weapon."
+        },
+        {
+          "name": "Pip's Skinner",
+          "item_id": 12709,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": "Required with 300 Skinning to skin The Beast for the Tier 0.5 questline."
+        },
+        {
+          "name": "Bloodmoon Cloak",
+          "item_id": 12967,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Melee DPS back."
+        },
+        {
+          "name": "Blademaster Leggings",
+          "item_id": 12963,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": "Melee DPS legs."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 10,
+      "kind": "boss",
+      "name": "Lord Valthalak",
+      "npc_id": 16042,
+      "floor": 0,
+      "x": 665,
+      "y": 230,
+      "where": "The Beast's room in The Furnace; only appears if summoned.",
+      "summary": "Not a normal encounter: he's summoned using a Brazier of Beckoning earned from the Tier 0.5 class questline. Skip this entirely unless someone in the group needs the quest kill.",
+      "abilities": [
+        {
+          "name": "Adds with a channeled cast",
+          "spell_id": null,
+          "what": "Must be killed or interrupted before the channel finishes.",
+          "answer": "kick"
+        },
+        {
+          "name": "Shadow Bolt Volley",
+          "spell_id": null,
+          "what": "Raid-wide shadow damage that starts once adds stop spawning, below 40%.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Hold him in the center of the room and save a cooldown for the last 20%, where he hits noticeably harder.",
+      "healer": "Focus heal the tank; raid only takes occasional Shadow Bolt Volley damage until the final phase.",
+      "dps": "Kill his adds immediately to stop their channeled cast from completing; mana drain effects help weaken him.",
+      "kicks_cc": "Interrupt or kill the add's channeled cast before it finishes.",
+      "loot": [
+        {
+          "name": "Lord Valthalak's Staff of Command",
+          "item_id": 22335,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster DPS staff."
+        },
+        {
+          "name": "Draconian Aegis of the Legion",
+          "item_id": 22336,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tank shield."
+        },
+        {
+          "name": "Shroud of Domination",
+          "item_id": 22337,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Caster DPS back."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 11,
+      "kind": "pull",
+      "name": "Spire Throne Hall",
+      "npc_id": null,
+      "floor": 0,
+      "x": 355,
+      "y": 290,
+      "where": "Across the short stone bridge from The Furnace, in the hall leading to Spire Throne.",
+      "summary": "Orcs guard the bridge itself, and Drakkisath's hall beyond it holds five packs (each a Rage Talon Captain, a Rage Talon Flamescale, and four orcs) plus two patrols. All of it has to die before pulling the General; a fast route cannot walk past it, since the packs sit close enough together to chain-pull.",
+      "abilities": [
+        {
+          "name": "Rage Talon Flamescale's AoE cast",
+          "spell_id": null,
+          "what": "Area fire damage if left alone.",
+          "answer": "kick"
+        },
+        {
+          "name": "Rage Talon Captain",
+          "spell_id": null,
+          "what": "Hard-hitting pack leader.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Clear the bridge orcs first, then post up in the first corner of the hall and pull one pack at a time, backs to the wall; wait in that corner for each patrol to wander over rather than chasing it.",
+      "healer": "Standard raid healing through each pack; watch for patrol pulls landing on top of an active pack.",
+      "dps": "Kill each pack's Rage Talon Flamescale first, then its Captain, then the remaining orcs; CC or off-tank stragglers so packs don't merge.",
+      "kicks_cc": "Interrupt or kill the Rage Talon Flamescale's cast before it finishes; Polymorph/Sap the humanoid orcs if a pack needs thinning.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 12,
+      "kind": "boss",
+      "name": "General Drakkisath",
+      "npc_id": 10363,
+      "floor": 0,
+      "x": 345,
+      "y": 320,
+      "where": "Spire Throne, once the bridge and hall packs are cleared.",
+      "summary": "The final boss, Nefarian's hand in Blackrock Spire. He spawns with two Chromatic Elite Guards, and the fight has a signature kiting mechanic where he periodically charges a random raid member. Required for both the Onyxia and Blackwing Lair attunements, and drops Tier 0 class set pieces.",
+      "abilities": [
+        {
+          "name": "Conflagration",
+          "spell_id": null,
+          "what": "Heavy single-target damage on his current target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Flame Breath / Cleave",
+          "spell_id": null,
+          "what": "Frontal damage; stand behind him.",
+          "answer": "tank"
+        },
+        {
+          "name": "Charge",
+          "spell_id": null,
+          "what": "Periodically charges a random raid member, who should be kited away from the group.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Thunderclap",
+          "spell_id": null,
+          "what": "AoE damage worse at melee range.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "One tank per Chromatic Elite Guard; the main tank's guard should die first so the main tank can reposition onto Drakkisath, with the off-tank taunting whenever Conflagration is cast on the current tank.",
+      "healer": "Heal the assigned tanks and spread HoTs on the raid, but don't cast any heals on whoever's being charged/kited, it can pull Drakkisath's aggro back into the raid.",
+      "dps": "Kill the main tank's Chromatic Elite Guard first, then the off-tank's, then switch to Drakkisath; stay behind him to avoid Flame Breath and Cleave, and keep ranged attackers at max range for Conflagration and Thunderclap.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Blackblade of Shahram",
+          "item_id": 12592,
+          "quality": "epic",
+          "slot": "Two-hand sword",
+          "note": "Top melee DPS weapon of the instance."
+        },
+        {
+          "name": "Draconian Deflector",
+          "item_id": 12602,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tank shield."
+        },
+        {
+          "name": "Tooth of Gnarr",
+          "item_id": 13141,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Tank neck."
+        },
+        {
+          "name": "Lightforge Breastplate",
+          "item_id": 16726,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Tier 0 Lightforge set chest."
+        },
+        {
+          "name": "Magister's Robes",
+          "item_id": 16688,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Tier 0 Magister's set chest."
+        },
+        {
+          "name": "Spellweaver's Turban",
+          "item_id": 22267,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": "Caster DPS head."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [310, 160],
+        [303, 182],
+        [305, 204],
+        [312, 219],
+        [322, 232],
+        [330, 240],
+        [330, 270],
+        [330, 230],
+        [332, 212],
+        [348, 203],
+        [365, 200],
+        [390, 200],
+        [420, 222],
+        [430, 225],
+        [426, 205],
+        [420, 188],
+        [415, 174],
+        [420, 188],
+        [426, 185],
+        [430, 188],
+        [435, 174],
+        [430, 188],
+        [426, 188],
+        [460, 190],
+        [478, 184],
+        [488, 165],
+        [495, 150],
+        [502, 200],
+        [522, 212],
+        [548, 215],
+        [570, 240],
+        [595, 270],
+        [610, 305],
+        [635, 260],
+        [650, 205],
+        [665, 230],
+        [672, 248],
+        [685, 285],
+        [650, 320],
+        [600, 310],
+        [550, 300],
+        [520, 295],
+        [460, 285],
+        [410, 255],
+        [400, 248],
+        [375, 258],
+        [355, 290],
+        [345, 300],
+        [345, 320]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the 58-60 range, or a raid without strong AoE/CC for the Stadium gauntlet.",
+    "how": "Clear Goraluk Anvilcrack and Jed Runewatcher in Hall of Blackhand's upper level past the Rookery instead of skipping them; it's a free warm-up pull and extra gear before the harder fights. In the Rookery, approach Father Flame hugging the left wall and kill Rookery Hatchers one at a time rather than pulling the whole room, so eggs don't chain-hatch into a whelp swarm. If the group is still shaky after The Beast, consider ending the night there and finishing General Drakkisath on a second clear rather than pushing into Spire Throne under-healed.",
+    "route_paths": [
+      {
+        "floor": 0,
+        "points": [
+          [350, 190],
+          [365, 200],
+          [390, 200],
+          [420, 222],
+          [430, 225]
+        ]
+      }
+    ]
+  },
+  "tips": {
+    "tank": [
+      "Fight Pyroguard Emberseer away from the rest of the raid so Fire Nova only hits melee.",
+      "On Gyth & Rend, the off-tank must be ready to taunt Rend the instant he dismounts around 20% combined health.",
+      "Stand with your back to a wall against The Beast so its knockback doesn't send you flying off the platform.",
+      "On General Drakkisath, let your Chromatic Elite Guard die first so you can reposition onto Drakkisath while the off-tank's guard is still being finished."
+    ],
+    "healer": [
+      "Save extra healing for the Stadium gauntlet; it's the most sustained raid damage in the run.",
+      "Don't heal whoever Drakkisath is charging/kiting, it can pull his aggro straight back into the raid.",
+      "Keep mana in reserve for Gyth & Rend's tank swap and for The Beast's charge-and-knockback bursts.",
+      "Dispel is rarely needed in this wing; most of the damage here is physical or unmitigable raid damage, not a debuff to remove."
+    ],
+    "dps": [
+      "Skip Solakar Flamewreath unless your group wants the extra gear check; the egg room punishes sloppy pulls hard.",
+      "On the Stadium gauntlet, kill Rage Talon Fire Tongues first, they let off a damaging Fire Nova if ignored.",
+      "Burn Gyth down to about 20% before the raid switches fully onto Rend Blackhand.",
+      "Stay out of Gyth's and Drakkisath's frontal cone attacks; both only threaten whoever is standing in front."
+    ],
+    "kicks_cc": [
+      "Interrupt or stun Dragonspire Hall's Blackhand Summoners before their summon finishes; they're the first mandatory trash of the run.",
+      "Interrupt the Rage Talon Fire Tongue's Fire Nova cast during the Stadium gauntlet.",
+      "Polymorph or similar CC works on the humanoid Blackhand orc waves to thin pulls.",
+      "In Spire Throne, kill each pack's Rage Talon Flamescale before its Captain to shut down the AoE fire damage.",
+      "If summoning Lord Valthalak, interrupt or kill his adds before their channeled cast completes.",
+      "No hard interrupts are required on any of the mandatory bosses; this wing is mostly a positioning and cooldown-management check."
+    ]
+  },
+  "sources": [
+    "https://warcraft.wiki.gg/wiki/Upper_Blackrock_Spire_(Classic)",
+    "https://warcraft.wiki.gg/wiki/Pyroguard_Emberseer",
+    "https://warcraft.wiki.gg/wiki/Solakar_Flamewreath",
+    "https://warcraft.wiki.gg/wiki/Goraluk_Anvilcrack",
+    "https://warcraft.wiki.gg/wiki/General_Drakkisath",
+    "https://warcraft.wiki.gg/wiki/Lord_Valthalak",
+    "https://warcraft.wiki.gg/wiki/Jed_Runewatcher",
+    "https://warcraft.wiki.gg/wiki/Rend_Blackhand_(tactics)",
+    "https://www.wowhead.com/classic/guide/upper-blackrock-spire-ubrs-dungeon-strategy-wow-classic",
+    "https://www.wowhead.com/classic/npc=9816/pyroguard-emberseer",
+    "https://www.wowhead.com/classic/npc=10264/solakar-flamewreath",
+    "https://www.wowhead.com/classic/npc=10899/goraluk-anvilcrack",
+    "https://www.wowhead.com/classic/npc=10339/gyth",
+    "https://www.wowhead.com/classic/npc=10429/warchief-rend-blackhand",
+    "https://www.wowhead.com/classic/npc=10430/the-beast",
+    "https://www.wowhead.com/classic/npc=10363/general-drakkisath",
+    "https://www.wowhead.com/classic/npc=10509/jed-runewatcher",
+    "https://www.wowhead.com/classic/npc=16042/lord-valthalak",
+    "https://www.wowhead.com/classic/quest=7761/blackhands-command",
+    "https://www.wowhead.com/classic/item=12344/seal-of-ascension",
+    "https://www.wowhead.com/classic/zone=1583/blackrock-spire",
+    "https://www.warcrafttavern.com/wow-classic/guides/upper-blackrock-spire/",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-upper-blackrock-spire-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-upper-blackrock-spire-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon-quests/21-upper-blackrock-spire.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon-quests/121-upper-blackrock-spire.guide",
+    "python3 /tmp/dg-tools/loot.py 1583 (Forever item database, Upper Blackrock Spire boss drops)",
+    "assets/dungeons/blackrock-spire/floor-7.jpg (parchment map)",
+    "https://www.icy-veins.com/wow-classic/upper-blackrock-spire-guide",
+    "https://www.wow-pro.com/60-james-upper-blackrock-spire-guide-ubrs/",
+    "https://www.wowhead.com/forever/guide/upper-blackrock-spire-dungeon-overview-location-rewards",
+    "https://warcraft.wiki.gg/wiki/Hall_of_Blackhand",
+    "https://warcraft.wiki.gg/wiki/Dragonspire_Hall",
+    "https://warcraft.wiki.gg/wiki/Hall_of_Binding",
+    "https://warcraft.wiki.gg/wiki/Rookery_(Blackrock_Spire)",
+    "https://warcraft.wiki.gg/wiki/Furnace_(Blackrock_Spire)",
+    "https://warcraft.wiki.gg/wiki/Spire_Throne"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game map plus the sourced room order; boss rooms follow the map's own skull marks where present.",
+    "The single available map labels the whole entrance complex and Hall of Blackhand's post-Rookery upper level the same way (\"Hall of Blackhand\"); it doesn't separately mark Dragonspire Hall, the Hall of Binding altar chamber, or the Rookery's rubble ramp. Room order and which sub-area holds which boss (confirmed cross-source: Dragonspire Hall trash -> Hall of Binding/Emberseer -> Rookery/Solakar -> Hall of Blackhand upper level/Goraluk & Jed -> Stadium -> Furnace -> Spire Throne) come from Wowhead, Warcraft Wiki, Icy Veins and wow-pro.com, not an explicit map label.",
+    "Players is 10, as in Classic (Seal of Ascension gate, raid-sized Stadium gauntlet); no trustworthy source confirms Forever's cap.",
+    "All boss abilities, the Dragonspire Hall/Stadium gauntlet/Spire Throne hall trash compositions, and the Seal of Ascension/Blackhand's Command quest chain are Classic-confirmed; whether Forever changed any ability tuning, pack composition, or added mechanics for this wing was not confirmed and should be treated as Classic-assumed.",
+    "Jed Runewatcher is a rare patrol spawn; sources agree he's usually at the east end of Hall of Blackhand's upper level but can occasionally be found in The Furnace instead. His exact patrol path and spawn timer are not confirmed.",
+    "Lord Valthalak's summoning quest is referred to here as 'Mea Culpa, Lord Valthalak' per community naming; its exact quest ID could not be confirmed and is left null.",
+    "Loot lists are the notable equippable rare/epic drops per Forever's item database, not the full drop table; trash and recipe/pattern drops are omitted."
+  ]
+}

@@ -28,6 +28,9 @@ const PAGES = [
   { name: "companion", path: "/companion/" },
   { name: "raids", path: "/raids/" },
   { name: "ledger", path: "/ledger/" },
+  { name: "dungeons", path: "/dungeons/" },
+  { name: "dungeon guide", path: "/dungeons/dire-maul-west/" },
+  { name: "dungeon guide with stops past its map", path: "/dungeons/blackmaw-hold/" },
   { name: "guild", path: "/guild/" },
   { name: "guild market", path: "/guild/#market" },
   { name: "guild professions", path: "/guild/#professions" },
@@ -68,7 +71,8 @@ const PAGES = [
 ];
 
 // Text and controls a visitor reads or taps; decorative layers may bleed past the edge on purpose. A page's tab row
-// (`.tabs-scroll`) must fit, but the tabs inside it scroll sideways on phones by design.
+// (`.tabs-scroll`) must fit, but the tabs inside it scroll sideways on phones by design. A dungeon guide's map crop
+// (`.floor-crop`) must fit too, but the map inside it is larger than the crop and clipped by it on purpose.
 const CONTENT = "h1, h2, h3, p, li, a, button, input, select, textarea, label, img, .chamber, .tabs-scroll";
 
 type Offender = { what: string; left: number; right: number };
@@ -85,7 +89,7 @@ async function offScreen(page: Page): Promise<{ width: number; scrollWidth: numb
         rect.height === 0 ||
         style.visibility === "hidden" ||
         el.closest("[hidden], .sr-only") ||
-        el.parentElement?.closest(".tabs-scroll")
+        el.parentElement?.closest(".tabs-scroll, .floor-crop")
       ) {
         continue;
       }
@@ -228,7 +232,7 @@ test.describe("nav panel and sheet", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    await page.getByRole("button", { name: "Raids", exact: true }).click();
+    await page.getByRole("button", { name: "Dungeons & raids", exact: true }).click();
     await expect(page.locator("[data-nav-panel]")).toBeVisible();
 
     const layout = await offScreen(page);

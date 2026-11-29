@@ -1,0 +1,623 @@
+{
+  "slug": "city-of-dalaran",
+  "dungeon": "city-of-dalaran",
+  "dungeon_name": "City of Dalaran",
+  "wing": "",
+  "name": "City of Dalaran",
+  "subzone": "Alterac Mountains",
+  "levels": "28-35",
+  "players": 5,
+  "duration": "about 30-40 minutes",
+  "summary": "A Forever-exclusive dungeon built from the familiar Dalaran streets and sewers, where arcane magic has gone haywire. You fight through undead necromancers in the sewer Underbelly before climbing up into the city itself to deal with rogue arcane elementals and malfunctioning golems guarding the Violet Citadel. Finishing its quests for the first time unlocks the open-world, non-floating version of Dalaran.",
+  "entrance": "Both factions enter through a sewer grate in Silverpine Forest at roughly 69,46, next to the Image of Archmage Modera. Alliance players get the quest chain from Emissary Jacques in Southshore (Hillsbrad Foothills); Horde players start a longer chain from Magus Wordeen Voidglare in Tarren Mill. Either way, one member of the group needs the Dalaran Sewer Key to open the gate - everyone else can just follow them in.",
+  "keys_and_quests": [
+    {
+      "name": "Dalaran Sewer Key",
+      "note": "Required to open the sewer gate. Only one group member needs it; anyone in the party can then walk through. Alliance gets it from An Alarming Request -> Heart of Disruption; Horde earns it through a longer chain starting at Magus Wordeen Voidglare in Tarren Mill.",
+      "wowhead_id": 277507,
+      "kind": "item"
+    },
+    {
+      "name": "Tome of Dalaran",
+      "note": "Made by using the Black Tome (dropped in Shadowfang Keep) on the Ambermill Leyline Focus next to Archmage Ataeric. Use it on the summoning circle in the side room off the Underbelly to spawn the optional boss Lyn the Ignored. Not consumed - resets after about 3 minutes if the group wipes.",
+      "wowhead_id": 275989,
+      "kind": "item"
+    },
+    {
+      "name": "Heart of Disruption",
+      "note": "Dungeon quest to loot the Arcane Mote from Shade of the Archmage. Completing it unlocks access to Forever's open-world Dalaran (Alliance) or a promise of future access (Horde, where the city guards still attack on sight).",
+      "wowhead_id": 92458,
+      "kind": "quest"
+    },
+    {
+      "name": "Power Overwhelming",
+      "note": "Alliance quest to kill the Arcanic Enigma; the Horde equivalent is Source of Power, which asks for Cracked Sentry Cores off the Fragmented Sentries instead.",
+      "wowhead_id": 92489,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "The City of Dalaran",
+      "note": "The walled city above the sewers: The Violet Hold (SW) where the Underbelly ramp lets out, Presage Plaza directly east of the entrance, The Eventide and The Atrium of Fortune along the west side, Runeweaver Square in the center, the Magus Commerce Exchange to the northeast, and The Violet Citadel at the north end.",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
+      }
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "The Underbelly approach",
+      "npc_id": null,
+      "floor": 0,
+      "x": 480,
+      "y": 635,
+      "where": "Across the bridge just inside the sewer entrance, then right through three large pipes into the Underbelly.",
+      "summary": "The Underbelly is patrolled by Kirin Tor Necromancers (which keep raising skeletons and buff themselves with Unholy Frenzy) and Mindless Horrors (which fear and can chain-pull the whole room). A locked door up the path on the left reportedly leads straight to the Violet Citadel, skipping almost the whole dungeon, but nobody has worked out how to open it yet, so don't plan around it.",
+      "abilities": [
+        {
+          "name": "Mindless Horror fear",
+          "spell_id": null,
+          "what": "Fears its target, who can run into the next pack and chain-pull the room. A Tremor Totem prevents this.",
+          "answer": "cc"
+        },
+        {
+          "name": "Necromancer skeleton summons",
+          "spell_id": null,
+          "what": "Kirin Tor Necromancers keep raising 2 skeletons at a time until killed.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull necromancers and horrors away from each other so a fear can't chain into a second pack.",
+      "healer": "Standard group healing; nothing unusual yet.",
+      "dps": "Kill casters (necromancers) first so they stop raising more skeletons.",
+      "kicks_cc": "A Tremor Totem or fear ward keeps Mindless Horror fears from scattering the group.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Atrexis the Grave Knight",
+      "npc_id": 247126,
+      "floor": 0,
+      "x": 505,
+      "y": 615,
+      "where": "A purple ritual circle in the middle of the Underbelly, with three more Kirin Tor Necromancers standing nearby.",
+      "summary": "The dungeon's first boss, a souped-up necromancer, not even a minute into the run. He disarms the tank, keeps raising skeletons, and buffs himself and his allies with Unholy Frenzy. The main danger is overpulling the necromancers around him.",
+      "abilities": [
+        {
+          "name": "Summon Frail Skeleton",
+          "spell_id": null,
+          "what": "Periodically raises skeleton adds the tank must grab immediately.",
+          "answer": "tank"
+        },
+        {
+          "name": "Unholy Frenzy",
+          "spell_id": 8699,
+          "what": "Gives himself and nearby allies +75% attack speed for 20 seconds. Purge or dispel it if you can.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Disarm",
+          "spell_id": null,
+          "what": "Briefly disarms the main tank.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Hold aggro through the disarm and grab skeleton adds the instant they spawn.",
+      "healer": "Spot-heal the tank through Unholy Frenzy windows; nothing else unusual.",
+      "dps": "Thin out at least two of the three nearby necromancers before the pull so they can't reinforce him mid-fight.",
+      "kicks_cc": "Purge or dispel Unholy Frenzy if your group has the tools.",
+      "loot": [
+        {
+          "name": "Bonebinder's Signet",
+          "item_id": 273032,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Any ring-wearer, req. level 25."
+        },
+        {
+          "name": "Gravespike Repeater",
+          "item_id": 273033,
+          "quality": "rare",
+          "slot": "Crossbow",
+          "note": "Hunters, req. level 26."
+        },
+        {
+          "name": "Graveweave Bindings",
+          "item_id": 273036,
+          "quality": "rare",
+          "slot": "Cloth wrist",
+          "note": "Casters, req. level 26."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Lyn the Ignored",
+      "npc_id": 247032,
+      "floor": 0,
+      "x": 540,
+      "y": 615,
+      "where": "A side room off the Underbelly with a summoning circle on the floor, across the room from Atrexis; reached through a short side passage before the ramp out of the sewers.",
+      "summary": "A secret, fully optional boss. She only appears if someone in the group uses a Tome of Dalaran on the summoning circle after clearing the side room. Skip her entirely if nobody has the tome - she isn't required for any quest, and once your group reaches the streets above (Arcane Anomaly) you've already walked past her for good this run.",
+      "abilities": [
+        {
+          "name": "Summon skeletons",
+          "spell_id": null,
+          "what": "Raises skeleton adds like Atrexis does.",
+          "answer": "tank"
+        },
+        {
+          "name": "Shadow Bolt Volley",
+          "spell_id": 9081,
+          "what": "Raid-wide shadow damage.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Curse of Thorns",
+          "spell_id": 6909,
+          "what": "Curses the tank so attacking has a chance to deal damage back to them. Remove it if you can.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Same as Atrexis: grab the skeleton adds right away.",
+      "healer": "Heal through Shadow Bolt Volley and keep the tank up while Curse of Thorns is active.",
+      "dps": "Kill skeleton adds quickly so they don't stack up.",
+      "kicks_cc": "Remove Curse of Thorns from the tank if your healer/dispeller can.",
+      "loot": [
+        {
+          "name": "Tendonscraper Dagger",
+          "item_id": 273053,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": "Rogues."
+        },
+        {
+          "name": "Cartilage Shapers",
+          "item_id": 273054,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Feral druids/rogues."
+        },
+        {
+          "name": "Bonepile Gaze",
+          "item_id": 273055,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Arcane Anomaly",
+      "npc_id": 245999,
+      "floor": 0,
+      "x": 645,
+      "y": 440,
+      "where": "A terrace around Presage Plaza, directly to the right (east) of the ramp where you climb out of the sewers onto the streets - in the area old-Dalaran players would remember as Krasus' Landing. It's the first boss most groups meet up on the surface.",
+      "summary": "A large arcane elemental that hits hard and fires off a sweeping beam. Easiest if the whole group stays close behind it.",
+      "abilities": [
+        {
+          "name": "Arcane Bolt",
+          "spell_id": 13748,
+          "what": "Heavy single-target hit on the tank, roughly 500 Arcane damage.",
+          "answer": "tank"
+        },
+        {
+          "name": "Focal Blast",
+          "spell_id": 1241501,
+          "what": "A frontal beam that sweeps around the room after a 3-second cast; much easier to avoid while standing close to the boss than at range.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Tank it in place; the damage is steady and manageable.",
+      "healer": "Top the tank through Arcane Bolt hits.",
+      "dps": "Stay close behind the boss during Focal Blast rather than at range - the sweep is far easier to dodge up close.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Runemender's Seal",
+          "item_id": 273031,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Any ring-wearer, req. level 27."
+        },
+        {
+          "name": "Ephemeral Grips",
+          "item_id": 273034,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": "Casters, req. level 27."
+        },
+        {
+          "name": "Mana-Warped Chain Shirt",
+          "item_id": 273035,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Hunters/shaman, req. level 27."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Mana Devourer",
+      "npc_id": 246008,
+      "floor": 0,
+      "x": 365,
+      "y": 545,
+      "where": "The Violet Hold, reached by turning left (southwest) from the sewer exit, back past the entrance and across to the far side of the streets.",
+      "summary": "A mana serpent that is immune to Arcane damage and mostly a healer/mana check. Clear every monster in the hold first - anything left alive joins the fight the moment you pull the boss.",
+      "abilities": [
+        {
+          "name": "Drain Vitality",
+          "spell_id": 1240738,
+          "what": "A damage-over-time effect on the tank.",
+          "answer": "healer"
+        },
+        {
+          "name": "Debilitate",
+          "spell_id": null,
+          "what": "Hits everyone in the party and drains 200 mana from each player.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Hold the boss in place; nothing special beyond the DoT.",
+      "healer": "Keep the tank topped through Drain Vitality and heal through the periodic Debilitate hits.",
+      "dps": "Burn it down quickly - Debilitate drains everyone's mana, and the boss shrugs off Arcane damage so non-Arcane classes carry more of the fight.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Spine of the Devourer",
+          "item_id": 273040,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Slitherwrap Girdle",
+          "item_id": 273041,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": "Feral/rogue."
+        },
+        {
+          "name": "Manascale Treads",
+          "item_id": 273042,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Hunters/shaman."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Fel Ancient",
+      "npc_id": 246003,
+      "floor": 0,
+      "x": 555,
+      "y": 355,
+      "where": "Runeweaver Square, the city's central plaza, crossed on the way from the Violet Hold toward the backstreets. Talk to Magus Fansy Goodbringer to drop the mana barrier protecting the boss.",
+      "summary": "A corrupted ancient surrounded by Suffused Treants. Its Entangle-plus-Fel Timbers combo can be deadly if you don't move out of the pools quickly.",
+      "abilities": [
+        {
+          "name": "Entangle",
+          "spell_id": null,
+          "what": "Roots a player for 10 seconds and deals damage the whole time.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Fel Timbers",
+          "spell_id": 1240692,
+          "what": "Runs to a player, hits everyone within 5 yards, and leaves a damaging green pool on the ground.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Tank the boss away from the group so the pools don't land on healers or ranged.",
+      "healer": "Heal through rooted/poisoned players; use anti-root cooldowns if your class has them.",
+      "dps": "Move out of green Fel Timbers pools immediately. A Blessing of Freedom or shapeshift gets you out of Entangle if you're rooted in one.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Felbough Arm",
+          "item_id": 273037,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": "Melee DPS, req. level 29."
+        },
+        {
+          "name": "Garb of Fallen Felbark",
+          "item_id": 273038,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": "Feral/rogue, req. level 29."
+        },
+        {
+          "name": "Blightleaf Rope",
+          "item_id": 273039,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": "Casters, req. level 29."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Unstable Sentinel",
+      "npc_id": 246017,
+      "floor": 0,
+      "x": 680,
+      "y": 265,
+      "where": "The Magus Commerce Exchange, tucked in the backstreets to the northeast - one of the two bosses here that groups moving straight for the Citadel can easily walk past.",
+      "summary": "A malfunctioning golem guarded by Angry Tomes that spawn out of the nearby buildings. Its only dangerous move is a heavy point-blank AoE.",
+      "abilities": [
+        {
+          "name": "Arcing Smash",
+          "spell_id": null,
+          "what": "Cleave that hits everyone standing in front of the boss.",
+          "answer": "tank"
+        },
+        {
+          "name": "Malfunction",
+          "spell_id": 1241329,
+          "what": "2-second windup, then hits everyone within 25 yards every 2 seconds for 6 seconds. A stun on the cast cancels it entirely.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Turn the boss away from the raid so Arcing Smash doesn't cleave anyone else.",
+      "healer": "Top the group up before Malfunction casts land.",
+      "dps": "Ranged stay beyond 25 yards and melee step out during Malfunction, or stun the cast if your group has one up.",
+      "kicks_cc": "A stun on the Malfunction cast prevents it from going off.",
+      "loot": [
+        {
+          "name": "Guardian's Dualblade",
+          "item_id": 273046,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": "Melee DPS, req. level 28."
+        },
+        {
+          "name": "Unstable Crystalline Shoulderpads",
+          "item_id": 273047,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": "Feral/rogue, req. level 28."
+        },
+        {
+          "name": "Refractory Scaleguards",
+          "item_id": 273048,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": "Hunters/shaman, req. level 28."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Arcanic Enigma",
+      "npc_id": 246016,
+      "floor": 0,
+      "x": 390,
+      "y": 255,
+      "where": "The Atrium of Fortune, on the Path of Renewal corner in the city's northwest backstreets - the other boss that's easy to miss if you beeline for the Citadel.",
+      "summary": "Fought alongside two Mana Phantoms that must die first. The boss itself polymorphs random players, silences everyone nearby, and spawns small Arcane Manaling adds.",
+      "abilities": [
+        {
+          "name": "Mana Burn (Mana Phantom)",
+          "spell_id": 13321,
+          "what": "Heavy mana burn cast by the two accompanying Mana Phantoms; they aren't elite, so interrupt or stun and kill them first.",
+          "answer": "kick"
+        },
+        {
+          "name": "Manamorph",
+          "spell_id": 1240869,
+          "what": "Turns a random player into an animal for 8 seconds. It's Magic, so dispel it (Druids in Cat Form are immune).",
+          "answer": "dispel"
+        },
+        {
+          "name": "Silence",
+          "spell_id": 6726,
+          "what": "AoE silence around the boss - healer and ranged should stand far away.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Arcane Manaling adds",
+          "spell_id": null,
+          "what": "Small adds that keep spawning through the fight.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Keep the boss away from healer and ranged so Silence doesn't reach them.",
+      "healer": "Stand at max range to stay out of the Silence radius.",
+      "dps": "Kill both Mana Phantoms first with an interrupt or stun on Mana Burn, then cleave down Manalings while still putting damage on the boss.",
+      "kicks_cc": "Interrupt or stun the Mana Phantoms' Mana Burn before they cast it.",
+      "loot": [
+        {
+          "name": "Wand of Mana Concentration",
+          "item_id": 273043,
+          "quality": "rare",
+          "slot": "Libram",
+          "note": "Paladins."
+        },
+        {
+          "name": "Violet Sorcerer's Robes",
+          "item_id": 273044,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Casters, req. level 27."
+        },
+        {
+          "name": "Drape of Shifting Energy",
+          "item_id": 273045,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Any, req. level 27."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Shade of the Archmage",
+      "npc_id": 246020,
+      "floor": 0,
+      "x": 520,
+      "y": 110,
+      "where": "The Violet Chamber atop the Violet Citadel at the city's north end. Talk to Archmage Modera on the steps outside to be teleported up; the Shade appears as soon as you enter.",
+      "summary": "The final boss, fought in a cramped room. Must be killed last no matter what order you take the other bosses in. If anyone leaves the room mid-fight the boss resets to full health.",
+      "abilities": [
+        {
+          "name": "Arcane Bolt",
+          "spell_id": null,
+          "what": "Heavy single-target hit on the tank.",
+          "answer": "tank"
+        },
+        {
+          "name": "Bounding Mana",
+          "spell_id": 1241515,
+          "what": "Sends a slow sphere of mana out to a player and back, hurting and silencing anyone caught in its path for 6 seconds. Don't stand between the boss and its target.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Arcane Explosion",
+          "spell_id": null,
+          "what": "Follows Bounding Mana, hitting everyone within 20 yards.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Mass Polymorph / Evocation",
+          "spell_id": 1303598,
+          "what": "When the boss runs out of mana it polymorphs the whole group for 8 seconds, then evocates to refill mana and resumes the fight. Break free if you can, or hide behind the wall.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep the boss still and don't let it line up Bounding Mana through your squishier allies.",
+      "healer": "Top everyone off before a Mass Polymorph phase and spread at range to avoid Bounding Mana's path.",
+      "dps": "Spread out, stay out of Bounding Mana's path, and hide behind the room's wall if you can't break Mass Polymorph.",
+      "kicks_cc": "Nothing to interrupt; a CC-break trinket or ability lets you escape Mass Polymorph early.",
+      "loot": [
+        {
+          "name": "Archmagister's Faceted Pendant",
+          "item_id": 273049,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Casters, req. level 30."
+        },
+        {
+          "name": "Violet Sorcerer's Mantle",
+          "item_id": 273051,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": "Casters, req. level 30."
+        },
+        {
+          "name": "Ponderous Orb",
+          "item_id": 273052,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": "Casters, req. level 30."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [480, 635],
+        [505, 615],
+        [520, 615],
+        [475, 545],
+        [460, 530],
+        [645, 440],
+        [440, 540],
+        [440, 560],
+        [365, 545],
+        [340, 530],
+        [370, 490],
+        [420, 390],
+        [555, 355],
+        [600, 330],
+        [650, 300],
+        [680, 265],
+        [600, 310],
+        [480, 270],
+        [410, 240],
+        [390, 255],
+        [390, 200],
+        [440, 230],
+        [500, 170],
+        [520, 110]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared groups or anyone at the bottom of the level range (28-30)",
+    "how": "Fully clear each room instead of skirting the edges: kill all three Underbelly necromancers before pulling Atrexis rather than just two, clear the whole Violet Hold before Mana Devourer (not just a lane to the boss), and kill both Mana Phantoms and the nearby Angry Tomes well before engaging Arcanic Enigma and Unstable Sentinel so they can't add mid-fight. Skip the optional Lyn the Ignored entirely unless your group already has a spare Tome of Dalaran and spell-interrupts to spare - she adds skeleton-add pressure for no quest reward. Pull Mindless Horrors one at a time around a corner so a resisted fear can't chain into the next pack.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Watch for Atrexis's disarm and keep picking up his skeleton adds immediately.",
+      "Face Unstable Sentinel and Fel Ancient away from the group so their cleaves/pools don't hit anyone else.",
+      "Don't let Shade of the Archmage line up Bounding Mana through your ranged players."
+    ],
+    "healer": [
+      "Arcane damage is common here and can't be blocked by Warrior/Paladin tanks, so expect steadier incoming damage than a typical Classic-era dungeon.",
+      "Stand at max range from Arcanic Enigma to avoid its AoE Silence.",
+      "Save cooldowns for Mana Devourer's Debilitate and Shade of the Archmage's Mass Polymorph phases."
+    ],
+    "dps": [
+      "Almost every monster here is immune to Arcane damage, so Arcane Explosion, Arcane Shot, and Counterspell underperform - plan around that if you're an Arcane mage or hunter.",
+      "Kill casters (necromancers, Mana Phantoms) before melee adds in every pull.",
+      "Stay close to Arcane Anomaly during Focal Blast rather than backing off - the sweep is easier to dodge up close.",
+      "The optional boss Lyn the Ignored only appears if someone uses a Tome of Dalaran; skip her if nobody has one, she isn't required for any quest.",
+      "Unstable Sentinel and Arcanic Enigma both sit off the main thoroughfare - don't forget them on the way to the Citadel."
+    ],
+    "kicks_cc": [
+      "Interrupt or stun Mana Phantoms' Mana Burn before they finish casting.",
+      "A stun on Unstable Sentinel's Malfunction cast cancels the AoE outright.",
+      "Dispel Manamorph (Arcanic Enigma) and Curse of Thorns (Atrexis/Lyn the Ignored) when you can."
+    ]
+  },
+  "sources": [
+    "https://www.gamespot.com/articles/wow-forever-city-of-dalaran-dungeon-guide-quests-bosses-and-loot/",
+    "https://dlonem.com/wow-forever/dungeons/city-of-dalaran/",
+    "https://wowforever.be/guides/dungeons/city-of-dalaran/guide/",
+    "https://www.warcrafttavern.com/forever/guides/city-of-dalaran/",
+    "https://www.method.gg/wow-forever/dungeons/city-of-dalaran",
+    "polestar-zygor-forever/guides/alliance/dungeon/city-of-dalaran-30-38.guide",
+    "polestar-zygor-forever/guides/horde/dungeon/city-of-dalaran-30-38.guide",
+    "polestar-rxp-forever/guides/alliance/dungeon-quests/09-city-of-dalaran.guide",
+    "polestar-rxp-forever/guides/horde/dungeon-quests/109-city-of-dalaran.guide",
+    "python3 /tmp/dg-tools/loot.py 16544 (Forever wowsims item/loot database)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of a fan-made map; the in-game layout may differ in places.",
+    "The street-level boss order comes from two independent firsthand accounts (GameSpot's own clear and Dlonem's two recorded runs), both of which fight Arcane Anomaly first on the surface, then Mana Devourer, Fel Ancient, Unstable Sentinel, and Arcanic Enigma before the Citadel - this contradicts one written-only guide (wowforever.be) that lists Mana Devourer before Arcane Anomaly, which we no longer follow.",
+    "A locked door just inside the entrance reportedly leads directly to the Violet Citadel, skipping almost the whole dungeon, but how to open it is not publicly known, so it isn't used as the fast route here.",
+    "Some ability names (e.g. Atrexis's Unholy Frenzy) appear under slightly different spell IDs across different community sources; the ID listed is the best-supported one found, not confirmed against the live tooltip.",
+    "Recommended level range is reported inconsistently across sources (26-35); 28-35 was used as the middle ground.",
+    "Lyn the Ignored's exact loot-table-to-boss mapping relies on matching kill logs to the Forever item database by NPC ID rather than an official loot table listing."
+  ]
+}

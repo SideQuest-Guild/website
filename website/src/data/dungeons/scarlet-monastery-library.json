@@ -1,0 +1,304 @@
+{
+  "slug": "scarlet-monastery-library",
+  "dungeon": "scarlet-monastery",
+  "dungeon_name": "Scarlet Monastery",
+  "wing": "Library",
+  "name": "Scarlet Monastery Library",
+  "subzone": "Tirisfal Glades",
+  "levels": "29-37",
+  "players": 5,
+  "duration": "about 20 minutes",
+  "summary": "The Library is one of the two wings open from the start (with the Graveyard) and the only one you must clear, since Arcanist Doan at the far end drops the Scarlet Key needed to unlock the Armory and Cathedral doors. On the way you pass Houndmaster Loksey and his kennel of hounds in a side room, then push east through the bookshelf halls of the Gallery of Treasures and the Athenaeum to Doan himself.",
+  "entrance": "The monastery sits in southern Tirisfal Glades. Horde can ride straight down from Brill; Alliance can avoid the Western Plaguelands by going west around Lordamere Lake from Southshore instead. At the Grand Vestibule in the middle of the monastery, two of the four wing doors are open without a key: the Graveyard on the west side and the Library on the east side. Take the Library door; no key is needed to enter it.",
+  "keys_and_quests": [
+    {
+      "name": "The Scarlet Key",
+      "note": "Found in a strongbox on the ground behind where Arcanist Doan spawns, at the back of the Athenaeum. Needed to unlock the Armory and Cathedral doors back at the Grand Vestibule (and the Scarlet Bastion/Hall of High Command doors in Stratholme). Loot your own copy if your group plans to run those wings too.",
+      "wowhead_id": 7146,
+      "kind": "item"
+    },
+    {
+      "name": "In the Name of the Light / Into the Scarlet Monastery",
+      "note": "Multi-wing Scarlet Monastery quest (Alliance quest 1053, Horde quest 1048). One of its kill objectives is Houndmaster Loksey; the quest isn't finished until your group has also killed bosses in the Armory and Cathedral.",
+      "wowhead_id": 1053,
+      "kind": "quest"
+    },
+    {
+      "name": "Mythology of the Titans",
+      "note": "Alliance-only, picked up from Librarian Mae Paledust. Collect the book item on the ground in the Gallery of Treasures room, on the left side below a window.",
+      "wowhead_id": 1050,
+      "kind": "quest"
+    },
+    {
+      "name": "Lost Magic of the Runemasters",
+      "note": "Picked up in Dalaran City. Interact with a Runemasters' object in the Athenaeum to collect the quest item. This quest is not from Classic; treat it as Forever-specific.",
+      "wowhead_id": 96800,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-2.jpg",
+      "title": "Library",
+      "note": "The whole wing on one map: entrance corridor and Huntsman's Cloister at the west end (with Houndmaster Loksey's side room to the south), the Gallery of Treasures and bookshelf halls across the middle, and the circular Athenaeum chamber at the east end where Arcanist Doan waits."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Huntsman's Cloister kennels",
+      "npc_id": null,
+      "floor": 0,
+      "x": 300,
+      "y": 400,
+      "where": "The open courtyard just past the entrance corridor.",
+      "summary": "Scarlet beastmasters and their Scarlet Tracking Hounds patrol this courtyard. A geared group can often pull them in small bites or walk past along the east wall without pulling the whole yard; a slower group should clear it properly before going near Loksey's room so nothing adds on the boss pull.",
+      "abilities": [],
+      "tank": "Grab aggro on the beastmaster first; hounds hit harder than their masters.",
+      "healer": "Nothing unusual, just steady damage from multiple attackers at once if a pack is pulled whole.",
+      "dps": "Kill order: hounds before beastmasters if several are up, since loose hounds will keep attacking on their own.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": true
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Houndmaster Loksey",
+      "npc_id": 3974,
+      "floor": 0,
+      "x": 290,
+      "y": 565,
+      "where": "A small dead-end room south of Huntsman's Cloister, down the spur off the main courtyard.",
+      "summary": "Loksey fights alongside 3 elite Scarlet Tracking Hounds. He's a side detour, not on the path to Doan, so speed-running groups often skip him entirely. Worth doing for the quest kill and his loot if anyone's questing or still gearing up.",
+      "abilities": [
+        {
+          "name": "Loksey's hounds",
+          "spell_id": null,
+          "what": "3 elite hounds come in with him and hit hard in a pack; they can be trapped, sheeped, scared, or rooted (Freezing Trap, Hibernate, Scare Beast, Entangling Roots and Polymorph all hold them; Sap does not).",
+          "answer": "cc"
+        }
+      ],
+      "tank": "Pull Loksey away from the hound pack if you can, or be ready to pick up all 3 hounds plus Loksey at once.",
+      "healer": "Burst healing window while the hounds are still up; settles down once they're dead.",
+      "dps": "Help burn down or CC the hounds first so the healer isn't juggling four targets; then focus Loksey.",
+      "kicks_cc": "Trap, sheep, or root the hounds; none are worth a kick.",
+      "loot": [
+        {
+          "name": "Dog Whistle",
+          "item_id": 3456,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Hunter pet trinket."
+        },
+        {
+          "name": "Loksey's Training Stick",
+          "item_id": 7710,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster or feral weapon option."
+        },
+        {
+          "name": "Dog Training Gloves",
+          "item_id": 7756,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Hunter or rogue leather."
+        },
+        {
+          "name": "Houndmaster Boomerang",
+          "item_id": 274292,
+          "quality": "rare",
+          "slot": "Idol",
+          "note": "Druid idol."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "pull",
+      "name": "Gallery of Treasures scribes",
+      "npc_id": null,
+      "floor": 0,
+      "x": 450,
+      "y": 210,
+      "where": "The narrow diamond-shaped rooms north of the Cloister, before the bookshelf halls.",
+      "summary": "Scarlet scribes and initiates with heals and shadow bolts line this stretch. The corridors are tight, so pull from the doorways rather than walking into a room full of casters.",
+      "abilities": [],
+      "tank": "Hold position in doorways to limit how many casters can see you at once.",
+      "healer": "Watch for burst damage spikes from grouped caster packs.",
+      "dps": "Kill any healer-type scribes first so packs don't out-heal your damage.",
+      "kicks_cc": "Interrupt scribe heals where possible.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "pull",
+      "name": "Athenaeum bookshelf halls",
+      "npc_id": null,
+      "floor": 0,
+      "x": 700,
+      "y": 200,
+      "where": "The rows of bookshelf-lined rooms leading into the Athenaeum, before Doan's chamber.",
+      "summary": "More scarlet casters and guards among the bookshelves. A geared group can often skirt the edges and pull only what's directly in the path; clear more thoroughly if your group is undergeared, so nothing wanders into the Doan fight.",
+      "abilities": [],
+      "tank": "Same doorway-pulling approach as the Gallery; don't let packs stack up before Doan's room.",
+      "healer": "Keep an eye on mana before the Doan pull, this is the last chance to drink.",
+      "dps": "Clear a clean path to Doan's doorway so nothing trails into his fight.",
+      "kicks_cc": "Interrupt caster heals and shadow bolts where possible.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Arcanist Doan",
+      "npc_id": 6487,
+      "floor": 0,
+      "x": 845,
+      "y": 500,
+      "where": "The circular Athenaeum chamber at the very end of the wing.",
+      "summary": "The wing's only required boss and the source of the Scarlet Key. A mage that silences casters, blasts the group with arcane explosions, and at roughly half health shields himself before unleashing Detonation, a heavy fire nova on everyone nearby.",
+      "abilities": [
+        {
+          "name": "Detonation",
+          "spell_id": 9435,
+          "what": "5-second cast, fire damage to everyone within 30 yards when it goes off (usually right after he shields himself around half health). Break line of sight behind a pillar or in the doorway to avoid it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Arcane Bubble",
+          "spell_id": null,
+          "what": "Shields himself, immune to all damage for several seconds, right before casting Detonation.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Arcane Explosion",
+          "spell_id": null,
+          "what": "Instant arcane damage to everyone standing close to him.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Silence",
+          "spell_id": null,
+          "what": "Silences nearby casters for several seconds; keep ranged casters a little further back than usual.",
+          "answer": "dps"
+        },
+        {
+          "name": "Polymorph",
+          "spell_id": null,
+          "what": "Sheeps whoever has second-highest threat, usually a caster; they can't act until it breaks.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Tank him in the doorway so you and the group can duck around the corner the instant Arcane Bubble goes up (Detonation is coming).",
+      "healer": "Stay spread so Arcane Explosion doesn't chunk the whole group at once; this fight is healing-intensive right around the Detonation window.",
+      "dps": "Watch for the bubble; it's your cue to get out of line of sight before Detonation lands. Keep ranged a bit further back to dodge Silence more easily.",
+      "kicks_cc": "Silence can't be interrupted; just wait it out. No trash adds to worry about once the room is clear.",
+      "loot": [
+        {
+          "name": "Illusionary Rod",
+          "item_id": 7713,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Caster weapon, well known as an early caster upgrade."
+        },
+        {
+          "name": "Hypnotic Blade",
+          "item_id": 7714,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": "Rogue or caster off-hand option."
+        },
+        {
+          "name": "Spellsever Crossbow",
+          "item_id": 274293,
+          "quality": "rare",
+          "slot": "Crossbow",
+          "note": "Hunter ranged weapon."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [125, 185],
+        [125, 345],
+        [180, 332],
+        [260, 332],
+        [395, 360],
+        [415, 355],
+        [435, 290],
+        [450, 210],
+        [490, 201],
+        [560, 210],
+        [650, 195],
+        [730, 195],
+        [800, 230],
+        [830, 245],
+        [845, 310],
+        [845, 420],
+        [845, 500]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the level range.",
+    "how": "Pull the Huntsman's Cloister kennels in small bites instead of skirting past the whole courtyard, sheeping or rooting hounds so the tank only ever faces one beastmaster pack at a time. Clear the Gallery of Treasures and bookshelf-hall casters fully from the doorways rather than pushing past anything live, and stop to rest to full mana before engaging Arcanist Doan, since his Detonation phase is healing-intensive and punishes a group that walks in already low.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Decide before pulling the Cloister whether your group is skipping Loksey; if so, hug the east side of the courtyard and don't wake the kennel packs at all.",
+      "Tank Doan in the doorway so the group has an instant line-of-sight break for Detonation.",
+      "Watch for Arcane Bubble; it's the tell that Detonation is coming next."
+    ],
+    "healer": [
+      "Save cooldowns for right after Doan's Arcane Bubble goes up, that's when Detonation lands.",
+      "Top everyone off before the push into the Athenaeum bookshelf halls; it's the last breather before Doan.",
+      "If someone gets Polymorphed near Doan, just keep healing through it until it breaks."
+    ],
+    "dps": [
+      "Loksey and the courtyard kennels are both skippable if nobody needs the kill or the loot; the direct route runs from the entrance straight to the Gallery of Treasures without touching either.",
+      "Break off Doan the moment Arcane Bubble appears and get behind the pillar or around the doorway before Detonation lands.",
+      "Kill healer-type scribes and initiates first in the Gallery and bookshelf halls so packs don't out-heal your damage."
+    ],
+    "kicks_cc": [
+      "Polymorph, Freezing Trap, Hibernate, or root Loksey's hounds; none are immune to crowd control.",
+      "Doan's Silence can't be interrupted, just ride it out.",
+      "Interrupt caster heals on the scribe/initiate trash through the Gallery and bookshelf halls where possible."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/scarlet-monastery-library-31-37.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-scarlet-monastery-library-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-scarlet-monastery-library-quests.guide",
+    "https://www.wowhead.com/classic/npc=3974/houndmaster-loksey",
+    "https://www.wowhead.com/classic/npc=6487/arcanist-doan",
+    "https://www.wowhead.com/classic/npc=4304/scarlet-tracking-hound",
+    "https://www.wowhead.com/classic/item=7146/the-scarlet-key",
+    "https://www.wowhead.com/classic/quest=1053/in-the-name-of-the-light",
+    "https://www.wowhead.com/classic/quest=1048/into-the-scarlet-monastery",
+    "https://www.wowhead.com/classic/quest=1050/mythology-of-the-titans",
+    "https://www.wowhead.com/classic/guide/scarlet-monastery-dungeon-strategy-wow-classic",
+    "https://warcraft.wiki.gg/wiki/Arcanist_Doan",
+    "https://warcraft.wiki.gg/wiki/Houndmaster_Loksey_(tactics)",
+    "https://warcraft.wiki.gg/wiki/Scarlet_Monastery_Library",
+    "https://hearthproof.com/dungeons/scarlet-monastery-library/",
+    "https://wowforever.be/guides/dungeons/scarlet-monastery-library/guide/",
+    "/Users/coffee/git/public/sidequest-guild/website/website/assets/dungeons/scarlet-monastery/floor-2.jpg (floor map)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "All boss abilities and loot here come from Classic-era sources; nothing confirms the Library wing's exact spell values or tuning in WoW Forever specifically, so treat mechanics as Classic-confirmed, Forever-assumed.",
+    "Quest 96800 (Lost Magic of the Runemasters) is a Forever-specific quest picked up in Dalaran City; it was not cross-checked against any Forever quest database beyond a community guide.",
+    "The Houndmaster Loksey/Cloister-kennel pull being safely skippable on the fast route is our own judgment based on his room being a dead-end spur off the main path, not something confirmed by a published Forever speedrun source.",
+    "Loksey's hounds' crowd-control options (Freezing Trap, Hibernate, Scare Beast, Entangling Roots, Polymorph all work; Sap doesn't) are Classic-confirmed and repeated by a Forever-specific source (Hearthproof); not individually reconfirmed on a live Forever server."
+  ]
+}

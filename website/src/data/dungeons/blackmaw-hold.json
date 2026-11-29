@@ -1,0 +1,553 @@
+{
+  "slug": "blackmaw-hold",
+  "dungeon": "blackmaw-hold",
+  "dungeon_name": "Blackmaw Hold",
+  "wing": "",
+  "name": "Blackmaw Hold",
+  "subzone": "Azshara",
+  "levels": "55-60",
+  "players": 5,
+  "duration": "about 60 minutes",
+  "summary": "Blackmaw Hold is WoW Forever's newest max-level dungeon: a sprawling furbolg city behind a long-sealed gate in Azshara that the game files still file under the old name Timbermaw Hold. The Blackmaw clan is fighting a corruption spreading through its groves and winding mountain tunnels, with Legashi satyrs, corrupted beasts, and infested furbolgs standing between you and seven bosses. Groups come for the gear off all seven named kills, a quest chain that runs through Azshara, Thunder Bluff, Darnassus and Dalaran, and the Master Spelunker Legacy point for killing Varrox Bleakhoof, who also guards one of the entrances to the Barrow Deeps raid.",
+  "entrance": "The entrance is a walkable tunnel in northern Azshara at roughly 38.7, 33.4, under a carved bear-head lintel with a Meeting Stone beside it. No key is needed. Horde: fly to Valormok in western Azshara and ride north-east. Alliance: fly to Talrendis Point in south-western Azshara (or Astranaar in Ashenvale if you lack that flight point) and make the longer ride north-east. The tunnel climbs north-west for about a minute before opening into Blackmaw Grove, the dungeon's outdoor starting area.",
+  "keys_and_quests": [
+    {
+      "name": "A Lost Memento",
+      "note": "Loot a Feathered Charm Necklace from satyrs inside the dungeon and turn it in. Requires Neutral with Timbermaw Hold.",
+      "wowhead_id": 92070,
+      "kind": "quest"
+    },
+    {
+      "name": "Claws That Rend, Tusks that Gore",
+      "note": "Kill Withermaw and Bonesnout the Unbroken for Claws of the Great Bear and Tusks of the Unbroken, then turn in to Ogtinc on the Azshara cliffs north-east of the Ruins of Eldarath.",
+      "wowhead_id": 92069,
+      "kind": "quest"
+    },
+    {
+      "name": "Blackmaw Magic",
+      "note": "Recover a Blackmaw Ritual Totem from Elder Shaman Bloodmane. Picked up from Archmage Timear in Dalaran (Alliance) or Muln Earthfury in Mulgore (Horde); the two quests use different IDs.",
+      "wowhead_id": null,
+      "kind": "quest"
+    },
+    {
+      "name": "Get to the Roots of It",
+      "note": "Collect 10 Nordrassil Root Caps (party loot) from deep inside the hold, after the lead-in quest Beneath Nordrassil. Picked up in Darnassus (Alliance) or Thunder Bluff (Horde); the two quests use different IDs.",
+      "wowhead_id": null,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Blackmaw Grove and the outdoor approach",
+      "note": "The furbolg village of Blackmaw Grove, where the tunnel from Azshara opens out and Impaan the Imprisoner patrols, with Festering Grotto to the north, Blackmaw Stillwater lake to the west, and Bonesnout's Thicket across a suspended bridge to the east. The winding indoor halls of Blackmaw Hold itself lie further east past the thicket and aren't drawn on this map.",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
+      }
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Impaan the Imprisoner",
+      "npc_id": 247206,
+      "floor": 0,
+      "x": 300,
+      "y": 440,
+      "where": "Patrolling Blackmaw Grove itself, close to the dungeon's entrance, per Wow-Pro's and Wowcalc's route writeups. Warcraft Tavern and Mobalytics instead describe him being found up a winding path to a 'Defiled Peak'; no such peak is labeled on this fan map, so the pin stays at the open-grove position the majority of sources describe rather than guessing which hillside is meant (see unverified).",
+      "summary": "A satyr boss who periodically shouts \"Imps!!\" and summons three imp adds that shield him with 99% damage reduction while they live. Otherwise he just lobs shadowbolts at the tank.",
+      "abilities": [
+        {
+          "name": "Imps!!",
+          "spell_id": 1243312,
+          "what": "Instant cast; summons 3 imp adds that grant the boss 99% damage reduction while any are alive.",
+          "answer": "dps"
+        },
+        {
+          "name": "Impalpable Shadowbolt",
+          "spell_id": 1243081,
+          "what": "Interruptible shadowbolt on the tank; cast under several different \"Imp-\" names for flavor, same effect each time.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Just hold him in place; nothing hits you that hard outside of the shadowbolts.",
+      "healer": "Standard tank healing; watch for extra damage if the imps aren't killed fast.",
+      "dps": "Kill the imp adds the instant they spawn \u2014 the boss is nearly unkillable while they live.",
+      "kicks_cc": "Interrupt as many shadowbolts as you can to reduce tank damage.",
+      "loot": [
+        {
+          "name": "Flameslash Crescent",
+          "item_id": 280056,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": "Melee DPS, mostly warriors."
+        },
+        {
+          "name": "Robes of Dark Summons",
+          "item_id": 280057,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster DPS (mage/warlock)."
+        },
+        {
+          "name": "Impish Chain Hood",
+          "item_id": 280058,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": "Hunters or enhancement shaman."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "pull",
+      "name": "Legashi Ritualists",
+      "npc_id": null,
+      "floor": 0,
+      "x": 700,
+      "y": 575,
+      "where": "Scattered around Bonesnout's Thicket, reached from Blackmaw Grove past Impaan, before the group heads into the hold's caves.",
+      "summary": "Four satyrs patrolling the thicket, each supplying 25% of Bonesnout the Unbroken's starting 100% damage reduction. Kill or hard-CC all four before (or while) fighting the boss, or he stays effectively unkillable.",
+      "abilities": [],
+      "tank": "Help round up ritualists without pulling Bonesnout's own patrol route into the fight.",
+      "healer": "Nothing special; standard trash healing.",
+      "dps": "Kill all four ritualists before committing to the boss pull.",
+      "kicks_cc": "No confirmed caster abilities on the ritualists themselves beyond the shield they grant Bonesnout.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Bonesnout the Unbroken",
+      "npc_id": 247198,
+      "floor": 0,
+      "x": 820,
+      "y": 335,
+      "where": "Patrolling Bonesnout's Thicket, reached from Blackmaw Grove past Impaan. The south-east corner of the thicket has a chance to spawn the Moontouched Wanderer rare.",
+      "summary": "A huge undead boar with 100% damage reduction until the four Legashi Ritualists in his thicket are dead. His own kit is simple melee damage \u2014 the real fight is clearing the ritualists first.",
+      "abilities": [
+        {
+          "name": "Trample",
+          "spell_id": 5568,
+          "what": "High melee-range damage to anyone standing close.",
+          "answer": "tank"
+        },
+        {
+          "name": "Stomp",
+          "spell_id": 1244416,
+          "what": "Stuns everyone in melee range for 2 seconds.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep him turned away from the group; nothing he does is dangerous once ritualists are down.",
+      "healer": "Heal through Trample/Stomp; keep ranged and healer out of melee range entirely.",
+      "dps": "Stay at range where possible \u2014 both of his abilities only hit melee.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Tuskblade Halberd",
+          "item_id": 280059,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": "Melee DPS, especially warriors."
+        },
+        {
+          "name": "Lucky Shovelnose Tuft",
+          "item_id": 280060,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Tanks wanting an on-use dodge cooldown."
+        },
+        {
+          "name": "Spike Crested Bracers",
+          "item_id": 280061,
+          "quality": "rare",
+          "slot": "Plate wrist",
+          "note": "Plate melee DPS (warrior/paladin)."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Withermaw",
+      "npc_id": 247195,
+      "floor": 0,
+      "x": 500,
+      "y": 215,
+      "where": "The Festering Grotto cave, reached after Bonesnout's Thicket once the group heads toward the hold's cave network, per Wow-Pro's and Wowcalc's route order. Swarming rats, satyrs and exploding grizzlies fill the cave around him. Pinned at the cave mouth shown on the fan map \u2014 his exact spot inside the grotto isn't confirmed by any source. The route drawn on this map ends here: the winding indoor halls of Blackmaw Hold itself aren't on it.",
+      "summary": "A large infested bear that fears the whole party, hits the tank hard, and keeps spawning weak adds that pile up if ignored. On the alternate route described in Blizzard's preview this may instead be a rotting bear reached by swimming a lake, leaving lava pools that must be avoided \u2014 treat that as unconfirmed for this NPC.",
+      "abilities": [
+        {
+          "name": "Intimidating Roar",
+          "spell_id": 1242884,
+          "what": "Fears the whole party for 8 seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Writhing Mass",
+          "spell_id": 1302780,
+          "what": "Continuously spawns low-HP Flesh Maggots that melee; harmless alone but dangerous if allowed to stack.",
+          "answer": "dps"
+        },
+        {
+          "name": "Maul",
+          "spell_id": 1242907,
+          "what": "Large physical hit on the tank.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pop a defensive through Maul; be ready to reposition after any fear.",
+      "healer": "Use fear-ward/fear-break cooldowns if you have them and prioritize topping the tank through fears.",
+      "dps": "AoE down the Flesh Maggots as they spawn instead of letting them build up.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Cloak of the Fleshborer",
+          "item_id": 280062,
+          "quality": "rare",
+          "slot": "Cloth back",
+          "note": "Any caster or hybrid; flexible all-stat back piece."
+        },
+        {
+          "name": "Bloodfur Bulwark",
+          "item_id": 280063,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        },
+        {
+          "name": "Withering Grips",
+          "item_id": 280064,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Caster healers (druid/shaman leather)."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Unbound Spirit",
+      "npc_id": 247231,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Inside Blackmaw Hold's interior: from the hold's entrance (across the bridge past Withermaw's grotto), head left along a winding corridor, cross a hollowed-out tree-trunk bridge, then take a side-passage south, per Warcraft Tavern's narrated walkthrough. The fight starts by speaking to the friendly furbolg Elder Bramblesnap. Skipped by geared groups who instead jump down the ledge right at the hold's entrance, landing straight at Blackmaw Behemoth. Past the edge of the available fan map, which only covers the outdoor approach \u2014 no position is shown for this stop.",
+      "summary": "Starts invulnerable behind three Profane Totems. Speak to the friendly furbolg Elder Bramblesnap to begin; he channels on one totem at a time (the only one that can be damaged) while Ethereal adds spawn and try to kill him. Once all three totems die the boss itself is a simple burn.",
+      "abilities": [
+        {
+          "name": "Fire Nova",
+          "spell_id": 1248008,
+          "what": "Pulses damage on the party throughout the totem phase.",
+          "answer": "healer"
+        },
+        {
+          "name": "Fireball",
+          "spell_id": 1248131,
+          "what": "Basic interruptible damage spell once the boss itself is attackable.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pick up the Ethereal Spiders/Wolves/Bears before they can kill Elder Bramblesnap.",
+      "healer": "Keep the party topped through the Fire Nova pulses during the totem phase.",
+      "dps": "Focus the totem Bramblesnap is channeling on; only peel off to help kill adds if he's close to dying.",
+      "kicks_cc": "Kick Fireball once the totems are down and the boss is exposed.",
+      "loot": [
+        {
+          "name": "Flamebreak Talisman",
+          "item_id": 280071,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Melee DPS; situational fire-resist/agility trinket."
+        },
+        {
+          "name": "Cowl of Dark Ambition",
+          "item_id": 280072,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": "Caster DPS."
+        },
+        {
+          "name": "Burnished Pridescales",
+          "item_id": 280073,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Protection paladins or warrior tanks."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Elder Shaman Bloodmane",
+      "npc_id": 247209,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Further into Blackmaw Hold's interior: after Unbound Spirit, return to the main corridor and continue east and down with a wall on the right to reach a wide chamber, per Warcraft Tavern's narrated walkthrough. Skipped by geared groups who instead jump down the ledge right at the hold's entrance, landing straight at Blackmaw Behemoth. Past the edge of the available fan map, which only covers the outdoor approach \u2014 no position is shown for this stop.",
+      "summary": "Clear the non-elite Blackmaw Devotees crowding the room before pulling the boss. He opens by summoning two hard-hitting Feral Spirits, then fights like a real shaman with Chain Lightning and Purge.",
+      "abilities": [
+        {
+          "name": "Feral Spirit",
+          "spell_id": 1245338,
+          "what": "Summons two hard-hitting melee wolf adds at the start of the fight.",
+          "answer": "tank"
+        },
+        {
+          "name": "Purge",
+          "spell_id": 1245883,
+          "what": "Stuns and strips a buff from a party member.",
+          "answer": "healer"
+        },
+        {
+          "name": "Chain Lightning",
+          "spell_id": 1245324,
+          "what": "Interruptible damage that jumps between nearby party members.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Hold aggro on both Feral Spirits before DPS starts AoEing.",
+      "healer": "Heal through Purge; it's a stun, not damage, so watch positioning more than health.",
+      "dps": "Clear the Devotees first, don't AoE the Feral Spirits before the tank has them, and spread out for Chain Lightning.",
+      "kicks_cc": "Interrupt Chain Lightning on cooldown.",
+      "loot": [
+        {
+          "name": "Bloody Claws of Attack",
+          "item_id": 280068,
+          "quality": "rare",
+          "slot": "One-hand fist weapon",
+          "note": "Enhancement shaman or rogue."
+        },
+        {
+          "name": "Shamanic Wristguards",
+          "item_id": 280069,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": "Restoration shaman."
+        },
+        {
+          "name": "Veilpiercer Girdle",
+          "item_id": 280070,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": "Feral druid tanks or defense-focused leather wearers."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Clawbert and Blackmaw Behemoth",
+      "npc_id": 247207,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Leave Elder Shaman Bloodmane's chamber on the opposite end heading north, then turn right after a ramp to reach this room, per Warcraft Tavern's narrated walkthrough. Geared groups reach it directly from the hold's entrance by jumping down a ledge (Slow Fall, Levitate, or a racial like Walk on Air makes the landing safe), skipping both Unbound Spirit and Elder Shaman Bloodmane and most of the interior corridors. Past the edge of the available fan map, which only covers the outdoor approach \u2014 no position is shown for this stop.",
+      "summary": "A two-phase dual fight. Clawbert is a small furbolg shaman casting Lightning Bolt and an uninterruptible Restore that fully heals the Behemoth \u2014 focus him down first and ignore the Behemoth. Once Clawbert dies the Behemoth eats him, healing to full and gaining his abilities alongside its own.",
+      "abilities": [
+        {
+          "name": "Lightning Bolt",
+          "spell_id": 1244981,
+          "what": "Clawbert's ranged damage spell; the Behemoth also gains it after eating him.",
+          "answer": "dps"
+        },
+        {
+          "name": "Bestial Roar",
+          "spell_id": 1245119,
+          "what": "Interruptible cast that reduces the party's damage, phase 1 only.",
+          "answer": "kick"
+        },
+        {
+          "name": "Thunder Roar",
+          "spell_id": 1245154,
+          "what": "Phase 2 replacement for Bestial Roar; stuns all players for 3 seconds. Still interruptible.",
+          "answer": "kick"
+        },
+        {
+          "name": "Whirlwind",
+          "spell_id": null,
+          "what": "The Behemoth picks Clawbert up as an improvised weapon and spins, hitting everyone in melee range; stronger in phase 2.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep the Behemoth turned away from the group through both Whirlwinds.",
+      "healer": "Top everyone up before Whirlwind and after Thunder Roar's stun wears off.",
+      "dps": "Ignore the Behemoth entirely until Clawbert is dead; don't let a Restore cast finish uninterrupted.",
+      "kicks_cc": "Kick Bestial Roar / Thunder Roar every cast; both are a party-wide debuff or stun.",
+      "loot": [
+        {
+          "name": "Blackmaw Chain Belt",
+          "item_id": 280067,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": "Hunters or enhancement shaman."
+        },
+        {
+          "name": "Trousers of the Ebon Giant",
+          "item_id": 280066,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Caster DPS or healers."
+        },
+        {
+          "name": "Behemoth Bones",
+          "item_id": 280065,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Melee DPS; on-use self-heal trinket."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Varrox Bleakhoof",
+      "npc_id": 247234,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Down a sparkling hole in Clawbert's room, dropping into a large pool directly in front of him, per Warcraft Tavern's narrated walkthrough. This is the dungeon's final boss and the kill needed for the Master Spelunker Legacy point. The Barrow Deeps raid entrance sits just behind him. Past the edge of the available fan map, which only covers the outdoor approach \u2014 no position is shown for this stop.",
+      "summary": "Mostly a manageable tank-and-spank with one dangerous mechanic: he yanks a random player toward him and then detonates them, dealing heavy AoE damage and leaving a persistent damage pool on the ground.",
+      "abilities": [
+        {
+          "name": "Crimson Wrest",
+          "spell_id": 1246456,
+          "what": "Pulls the Nightmare Detonation target toward the boss.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Nightmare Detonation",
+          "spell_id": 1246362,
+          "what": "Marks a random player; after Crimson Wrest expires the target has about 1.5 seconds to move away before it detonates, hitting nearby players hard and leaving a damaging ground pool.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Fear",
+          "spell_id": 1247087,
+          "what": "Interruptible fear on a random player.",
+          "answer": "kick"
+        },
+        {
+          "name": "Shadow Bolt Volley",
+          "spell_id": 9081,
+          "what": "Interruptible shadowbolt hitting the whole party.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Keep the boss away from any existing Nightmare Detonation void zones on the ground.",
+      "healer": "Top everyone before each Shadow Bolt Volley and after any Nightmare Detonation goes off.",
+      "dps": "Move away from the marked player the moment Crimson Wrest expires so the detonation doesn't catch the group.",
+      "kicks_cc": "Interrupt Fear and Shadow Bolt Volley whenever they're up.",
+      "loot": [
+        {
+          "name": "Horns of Varrox",
+          "item_id": 280076,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": "Feral druid or rogue."
+        },
+        {
+          "name": "Bleak Eye Shoulderplates",
+          "item_id": 280075,
+          "quality": "rare",
+          "slot": "Plate shoulder",
+          "note": "Hybrid plate wearer (paladin)."
+        },
+        {
+          "name": "Scalding Flamehoof",
+          "item_id": 280074,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Situational; its on-use buff also raises your own fire damage taken, so time it carefully."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [175, 480],
+        [240, 460],
+        [300, 440],
+        [420, 415],
+        [560, 440],
+        [650, 500],
+        [700, 560],
+        [700, 575],
+        [760, 460],
+        [820, 335],
+        [770, 350],
+        [650, 365],
+        [560, 330],
+        [515, 260],
+        [500, 215]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the 55-60 range, or without a way to safely no-fall-damage the ledge shortcut (Slow Fall, Levitate, a racial like Walk on Air).",
+    "how": "Skip the ledge jump near the hold's entrance. Instead head left along the winding corridor, take the Unbound Spirit side-passage, then continue to Elder Shaman Bloodmane's chamber before reaching Blackmaw Behemoth. This avoids fall damage into an unscouted room, lets the group clear interior trash packs (Blackmaw Shamans/Totemics, Legashi Plaguebringers, Bloated Grizzlies) one at a time instead of skipping past them, and picks up two extra bosses' worth of gear and quest progress along the way.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Don't pull Bonesnout until at least most of the four Legashi Ritualists in his thicket are dead \u2014 at full strength he's nearly unkillable.",
+      "Face Blackmaw Behemoth and Varrox Bleakhoof away from the group; Whirlwind/Thunder Roar and Crimson Wrest both punish melee standing in the wrong spot.",
+      "If your group is taking the ledge-jump shortcut to Behemoth, have a defensive ready before landing \u2014 there's no warning pull, and the room may already have aggro from above.",
+      "On Varrox, keep moving him away from his own Nightmare Detonation pools as they accumulate."
+    ],
+    "healer": [
+      "Keep fear-break or fear-ward cooldowns ready for Withermaw's Intimidating Roar \u2014 it hits the whole party at once.",
+      "Dispel Elder Shaman Bloodmane's Purge quickly; it strips a buff on top of the stun.",
+      "Top the party before Varrox's Shadow Bolt Volley and immediately after any Nightmare Detonation goes off.",
+      "This is a long dungeon even with the ledge-jump shortcut \u2014 ration mana between the outdoor and indoor halves."
+    ],
+    "dps": [
+      "On Clawbert and Blackmaw Behemoth, ignore the Behemoth entirely and burn Clawbert first \u2014 every uninterrupted Restore heals the boss to full.",
+      "AoE down Withermaw's Flesh Maggots as they spawn instead of letting them stack up.",
+      "Kill Impaan's imp adds the instant they appear; he sits at 99% damage reduction while any live.",
+      "If skipping to Behemoth via the ledge jump, don't pull anything on the way down \u2014 land clean and start the pull together."
+    ],
+    "kicks_cc": [
+      "Interrupt Impaan's shadowbolts and Elder Shaman Bloodmane's Chain Lightning on cooldown; neither one-shots but both add up fast left alone.",
+      "Bestial Roar/Thunder Roar on Blackmaw Behemoth must be kicked every cast \u2014 it's a party debuff or stun, not just damage.",
+      "Kick Varrox's Fear and Shadow Bolt Volley whenever you can.",
+      "On trash, prioritize Blackmaw Shamans/Totemics and Legashi Summoners/Plaguebringers \u2014 they're the casters mixed into the melee packs."
+    ]
+  },
+  "sources": [
+    "https://www.warcrafttavern.com/forever/guides/blackmaw-hold/",
+    "https://www.method.gg/wow-forever/dungeons/blackmaw-hold",
+    "https://warcraftmaps.com/dungeons/blackmaw-hold",
+    "https://news.blizzard.com/en-us/article/24301455/explore-the-new-dungeons-of-world-of-warcraft-forever",
+    "/tmp/dg-tools/loot.py 16554 (wowsims/forever item database \u2014 NPC ids, item ids, quality, slot)",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/tools/client-tables/AreaTable.csv (confirms Blackmaw Hold map id 1216 in Azshara)",
+    "https://wowcalc.net/en/forever/guides/dungeons/blackmaw-hold",
+    "https://www.wow-pro.com/blackmaw-hold-guide-wow-forever/",
+    "https://wowforever.be/guides/dungeons/blackmaw-hold/guide/",
+    "https://www.mobalytics.gg/wow-forever/dungeons/blackmaw-hold-guide",
+    "https://forg.gg/en/forever/dungeons/blackmaw-hold"
+  ],
+  "unverified": [
+    "Blackmaw Hold has no single fixed path (confirmed independently by Warcraft Tavern, Wowcalc and Wow-Pro, all of whom describe \"several routes\"/\"no set path\"); the outdoor order here (Impaan and Bonesnout in the groves near the entrance, then Withermaw) matches all three. For the indoor half, Wowcalc's explicit numbered route and Warcraft Tavern's narrated walkthrough (left from the hold's entrance, a side-passage to Unbound Spirit, back to the main corridor and on to Elder Shaman Bloodmane's chamber, then north to Blackmaw Behemoth, Varrox last) agree with each other and are followed here; Wow-Pro instead groups Blackmaw Behemoth before Unbound Spirit in its diagram, but doesn't narrate turn-by-turn directions the way Warcraft Tavern does, so its grouping order is treated as the less precise of the two.",
+    "Only the outdoor approach (Blackmaw Grove, Festering Grotto, Blackmaw Stillwater, Bonesnout's Thicket) is drawn on the available fan map; the winding indoor halls of Blackmaw Hold itself aren't, so Unbound Spirit, Elder Shaman Bloodmane, Clawbert/Blackmaw Behemoth and Varrox Bleakhoof have no floor/x/y here rather than a guessed pin \u2014 the site lists them without a map marker. The drawn route line stops at Withermaw's grotto, the last stop the fan map actually covers.",
+    "Whether Withermaw is actually the 'rotting bear reached by swimming a lake' described in Blizzard's own preview (with lava-pool-leaving mechanics) is ConquestCapped's inference, not independently confirmed against this specific NPC; its listed abilities here come from Method's and Wow-Pro's direct encounter writeups instead.",
+    "No source gave the Legashi Ritualist any confirmed combat ability beyond granting Bonesnout's damage shield; its abilities list is left empty rather than guessed.",
+    "Impaan's tank-targeted shadowbolts are cast under several different \"Imp-\" prefixed names per Method; only one example spell id (Impalpable Shadowbolt) was found and is used to represent all of them.",
+    "Blackmaw Magic and Get to the Roots of It have different quest IDs per faction (and the Horde/Alliance givers differ); this guide lists one combined note per quest without a single wowhead_id rather than picking one faction's ID.",
+    "The ledge-jump shortcut right at Blackmaw Hold's entrance is described by Warcraft Tavern as dropping a group straight to Blackmaw Behemoth, skipping both Unbound Spirit and Elder Shaman Bloodmane (and the corridors between them) rather than just one boss; both are marked optional here for that reason.",
+    "Impaan's exact spot is disputed: Wow-Pro and Wowcalc both place him in the open grove near the entrance (followed here), while Warcraft Tavern and Mobalytics instead describe a winding uphill path to a 'Defiled Peak'. No peak by that name is labeled on the available fan map, so this guide doesn't try to guess which hillside that would be."
+  ]
+}

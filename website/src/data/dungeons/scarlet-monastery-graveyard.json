@@ -1,0 +1,477 @@
+{
+  "slug": "scarlet-monastery-graveyard",
+  "dungeon": "scarlet-monastery",
+  "dungeon_name": "Scarlet Monastery",
+  "wing": "Graveyard",
+  "name": "Scarlet Monastery Graveyard",
+  "subzone": "Tirisfal Glades",
+  "levels": "30-38",
+  "players": 5,
+  "duration": "about 25 minutes",
+  "summary": "The Graveyard is the first and easiest of Scarlet Monastery's four wings: a torture chamber, an open-air cemetery, and a crypt underneath it. Groups run it for Interrogator Vishas and Bloodmage Thalnos, two Horde-only quests, and a chance at one of three rare elites that spawn in the cemetery. It's a single corridor with no branches, so every pull is on the way whether you're clearing it slowly or running it fast.",
+  "entrance": "The Scarlet Monastery sits in the far north-east of Tirisfal Glades. Horde ride east out of Undercity; Alliance fly to Southshore in the Hillsbrad Foothills and have the longer ride north. Inside the shared entry hall, four doors lead to the four wings; the Graveyard's door is the westernmost and, unlike the Armory or Cathedral, needs no key.",
+  "keys_and_quests": [
+    {
+      "name": "Vorrel's Revenge",
+      "note": "Horde only. Taken from Vorrel Sengutz, chained to a rack in the Chamber of Atonement next to Interrogator Vishas. Objective is outside the dungeon: kill the elite Nancy Vishas on the Alterac shore of Lordamere Lake for Vorrel's Wedding Ring, then turn in to Monika Sengutz in Tarren Mill for Vorrel's Boots and a choice of Mantle of Woe or Grimsteel Cape.",
+      "wowhead_id": 1051,
+      "kind": "quest"
+    },
+    {
+      "name": "Hearts of Zeal",
+      "note": "Horde only, from Master Apothecary Faranell in the Undercity (after the Razorfen Kraul lead-in quest Going, Going, Guano!). Needs 20 Heart of Zeal from Scarlet Crusade humans anywhere in Scarlet Monastery; this wing's humans (the first halls and the Chamber of Atonement) drop them, the undead past Vishas do not.",
+      "wowhead_id": 1113,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Graveyard",
+      "note": "The whole wing: the Chamber of Atonement near the entrance, the open Forlorn Cloister cemetery, and Honor's Tomb, the crypt underneath its west end."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Chamber of Atonement",
+      "npc_id": null,
+      "floor": 0,
+      "x": 770,
+      "y": 420,
+      "where": "Down the stairs from the entrance, through the first halls, into the torture chamber.",
+      "summary": "Scarlet Sentries and Scarlet Scryers line the first corridor, then several Scarlet Torturer packs ring the Chamber of Atonement where Vorrel Sengutz hangs on a rack. A fast, geared group only needs to clear the packs between the door and Vishas; a weaker group should clear the whole room first so nothing joins the boss pull.",
+      "abilities": [
+        {
+          "name": "Shadow Bolt / Sleep",
+          "spell_id": null,
+          "what": "Scarlet Scryers cast a damage bolt or put one player to sleep for up to 6 seconds; any hit wakes them.",
+          "answer": "kick"
+        },
+        {
+          "name": "Immolate",
+          "spell_id": null,
+          "what": "Scarlet Torturers hit for Fire damage at once, then more Fire over 15 seconds.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Pull packs back into the cleared corridor one at a time; mark the Scryer in each pack and stop runners before they reach the next one.",
+      "healer": "A Priest's Dispel Magic takes Immolate straight off the tank; keep extra healing ready for it since it ticks for a while.",
+      "dps": "Kill the Scryer first to stop Sleep, then whichever Torturer is mid-Immolate, before the rest of the pack.",
+      "kicks_cc": "Interrupt or crowd-control the Scryer's Shadow Bolt/Sleep cast.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Interrogator Vishas",
+      "npc_id": 3983,
+      "floor": 0,
+      "x": 720,
+      "y": 398,
+      "where": "The Chamber of Atonement, among the Torturer packs, with Vorrel Sengutz chained up in the same room.",
+      "summary": "An easy tank-and-spank once the room is clear; the only real risk is pulling him together with a live Torturer pack. Horde players take Vorrel's Revenge from Vorrel Sengutz here.",
+      "abilities": [
+        {
+          "name": "Immolate",
+          "spell_id": null,
+          "what": "Fire damage at once, then more Fire over 15 seconds.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Shadow Word: Pain",
+          "spell_id": null,
+          "what": "Shadow damage every 3 seconds for 15 seconds.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Hold him in place; there's nothing to reposition for.",
+      "healer": "Dispel Immolate and Shadow Word: Pain off the tank when they stack up; otherwise plain single-target healing.",
+      "dps": "Straight damage race, no adds once the room is clear.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Torturing Poker",
+          "item_id": 7682,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": "Rogues; each hit builds a stacking Fire-damage debuff on the target."
+        },
+        {
+          "name": "Bloody Brass Knuckles",
+          "item_id": 7683,
+          "quality": "rare",
+          "slot": "One-hand fist weapon",
+          "note": "Attack power, more against Humanoids."
+        },
+        {
+          "name": "Painwalker Buckler",
+          "item_id": 274290,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "New in Forever; Stamina plus healing/spell damage with a mana-on-hit proc, for a shield-healer."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 3,
+      "kind": "pull",
+      "name": "Forlorn Cloister",
+      "npc_id": null,
+      "floor": 0,
+      "x": 500,
+      "y": 375,
+      "where": "West out of the Chamber of Atonement, up a short stair into the open-air cemetery.",
+      "summary": "Unfettered Spirits patrol the stone path in small non-elite packs that die in a couple of hits; mixed in are elite Anguished Dead and Haunting Phantasms. One of three rares can spawn anywhere in this yard, at most one per run and often none. The fast route pushes straight down the center path and only fights what aggros; a careful group clears every pack and checks the corners for a rare before moving on.",
+      "abilities": [
+        {
+          "name": "Veil of Shadow",
+          "spell_id": null,
+          "what": "Anguished Dead halve healing taken on their target for 10 seconds.",
+          "answer": "healer"
+        },
+        {
+          "name": "Summon Illusionary Phantasm",
+          "spell_id": null,
+          "what": "Haunting Phantasms call an add to fight beside them.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Keep the group on the stone path; pull Anguished Dead and Haunting Phantasm packs back if two are close together.",
+      "healer": "Plan a bigger heal right after Veil of Shadow drops off the tank, since healing is halved while it's up.",
+      "dps": "Kill a Haunting Phantasm's summoned add immediately, then the Phantasm itself; Unfettered Spirits melt fast and can mostly be ignored on the run through.",
+      "kicks_cc": "Shackle Undead or Freezing Trap can lock down a pack if a rare's area is crowded.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Azshir the Sleepless",
+      "npc_id": 6490,
+      "floor": 0,
+      "x": 430,
+      "y": 335,
+      "where": "Anywhere in the Forlorn Cloister; this rare's exact spot changes every run.",
+      "summary": "One of three rares that can replace a plain Unfettered Spirit spawn point; at most one is up on any given run, often none. Terrify fears the whole group, which can run people into nearby packs if the area isn't already clear.",
+      "abilities": [
+        {
+          "name": "Terrify",
+          "spell_id": null,
+          "what": "Fears the party; feared players can run into other packs.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Soul Siphon",
+          "spell_id": null,
+          "what": "A channeled drain on one target.",
+          "answer": "kick"
+        },
+        {
+          "name": "Call of the Grave",
+          "spell_id": null,
+          "what": "A curse that deals damage when it expires.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Clear nearby trash before pulling him, and tank him away from the rest of the group.",
+      "healer": "Top off whoever has Call of the Grave before it runs out; it hits on expiry.",
+      "dps": "Interrupt Soul Siphon; spread out so Terrify doesn't chain-aggro other packs.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Blighted Leggings",
+          "item_id": 7709,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Shadow spell damage; Warlocks and Shadow Priests."
+        },
+        {
+          "name": "Necrotic Wand",
+          "item_id": 7708,
+          "quality": "rare",
+          "slot": "Wand",
+          "note": "Shadow damage wand; also useful for a healer."
+        },
+        {
+          "name": "Ghostshard Talisman",
+          "item_id": 7731,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Attack power, more against Undead; melee DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Fallen Champion",
+      "npc_id": 6488,
+      "floor": 0,
+      "x": 400,
+      "y": 390,
+      "where": "Anywhere in the Forlorn Cloister; spot changes every run.",
+      "summary": "A melee-only rare that can replace a plain Unfettered Spirit spawn. Simple tank-and-spank, dangerous mainly for Cleave on whoever stands beside the tank.",
+      "abilities": [
+        {
+          "name": "Cleave",
+          "spell_id": null,
+          "what": "A melee hit that also strikes the player beside his target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Execute",
+          "spell_id": null,
+          "what": "Hits hard against any target under roughly 20% health.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Face him away from the party so Cleave only ever hits you.",
+      "healer": "Plain single-target healing; nothing to dispel.",
+      "dps": "Stand behind him, out of Cleave, and watch your own health once he's close to killing something.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Embalmed Shroud",
+          "item_id": 7691,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": "Healing power and Spirit; healers."
+        },
+        {
+          "name": "Ebon Vise",
+          "item_id": 7690,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": "Strength/Agility/Stamina; rogues and feral druids."
+        },
+        {
+          "name": "Morbid Dawn",
+          "item_id": 7689,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": "Highest weapon damage in the wing; warrior or paladin melee."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Ironspine",
+      "npc_id": 6489,
+      "floor": 0,
+      "x": 430,
+      "y": 425,
+      "where": "Anywhere in the Forlorn Cloister; spot changes every run.",
+      "summary": "The third possible rare. Poison Cloud covers the ground around him and Curse of Weakness saps physical damage, so positioning and a curse-remover both matter.",
+      "abilities": [
+        {
+          "name": "Poison Cloud",
+          "spell_id": null,
+          "what": "A damaging cloud covering the ground near him.",
+          "answer": "dps"
+        },
+        {
+          "name": "Curse of Weakness",
+          "spell_id": null,
+          "what": "Lowers physical damage done.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Drag him clear of his own Poison Cloud and away from the rest of the group.",
+      "healer": "Nothing to dispel on yourself; help call out Curse of Weakness for removal.",
+      "dps": "Remove Curse of Weakness if you can, and stay out of the Poison Cloud.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Ironspine's Ribcage",
+          "item_id": 7688,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Most Stamina of any drop in the wing; tanks."
+        },
+        {
+          "name": "Ironspine's Fist",
+          "item_id": 7687,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": "Warrior or paladin melee."
+        },
+        {
+          "name": "Ironspine's Eye",
+          "item_id": 7686,
+          "quality": "rare",
+          "slot": "Ring",
+          "note": "Strength and Agility; rogues or hunters."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "pull",
+      "name": "Honor's Tomb",
+      "npc_id": null,
+      "floor": 0,
+      "x": 270,
+      "y": 375,
+      "where": "A stairway down at the west end of the cloister into the crypt beneath it.",
+      "summary": "The crypt's rooms are small and close together, so an unplanned pull drags the next room in behind it. Every group has to fight through here since there's no way around; the fast route just doesn't stop to rest between every room.",
+      "abilities": [],
+      "tank": "Pull back to the stairs instead of advancing into an unopened room; the tight space lets one pack trigger the next.",
+      "healer": "Expect sharper damage spikes than the open Cloister; there's less room to kite out of trouble.",
+      "dps": "Clear one room at a time and don't let adds trail behind before Thalnos.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Bloodmage Thalnos",
+      "npc_id": 4543,
+      "floor": 0,
+      "x": 230,
+      "y": 378,
+      "where": "The lowest room of Honor's Tomb, under the west end of the Forlorn Cloister.",
+      "summary": "The wing's final boss, fighting alone once the crypt is clear. Flame Spike leaves a burning patch to step out of, and Shadow Bolt can be interrupted.",
+      "abilities": [
+        {
+          "name": "Fire Nova",
+          "spell_id": null,
+          "what": "A burst of Fire damage on everyone near him.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Flame Spike",
+          "spell_id": null,
+          "what": "After a short cast, a burning pillar appears on the ground under a player.",
+          "answer": "dps"
+        },
+        {
+          "name": "Flame Shock",
+          "spell_id": null,
+          "what": "An instant Fire hit, then Fire damage every 3 seconds for 12 seconds.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Shadow Bolt",
+          "spell_id": null,
+          "what": "A Shadow bolt at one target.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Nothing special to position for; he's undead, so a Paladin's Exorcism lands full value.",
+      "healer": "Stand back with the ranged DPS, out of Fire Nova's range, and heal melee through it instead.",
+      "dps": "Step out of the Flame Spike pillar, then back in; interrupt Shadow Bolt whenever it's up.",
+      "kicks_cc": "Interrupt Shadow Bolt; dispel Flame Shock if a Priest is along.",
+      "loot": [
+        {
+          "name": "Bloodmage Mantle",
+          "item_id": 7684,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": "Spell damage and healing; casters and healers."
+        },
+        {
+          "name": "Orb of the Forgotten Seer",
+          "item_id": 7685,
+          "quality": "rare",
+          "slot": "Held in off-hand",
+          "note": "Pure spell damage; any caster."
+        },
+        {
+          "name": "Polished Skullcap",
+          "item_id": 274291,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": "New in Forever; Strength, Stamina and Shadow Resistance for a tank or melee."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [855, 553],
+        [848, 553],
+        [844, 530],
+        [765, 530],
+        [765, 440],
+        [770, 420],
+        [768, 440],
+        [700, 440],
+        [697, 400],
+        [720, 398],
+        [697, 400],
+        [690, 398],
+        [670, 392],
+        [658, 390],
+        [650, 375],
+        [560, 375],
+        [292, 378],
+        [230, 378]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared groups, or anyone near the bottom of the 30-38 level range",
+    "how": "Clear every pack in the Chamber of Atonement and the Forlorn Cloister fully instead of running past the weaker trash, so nothing is left alive to join a boss or rare pull. Pull Interrogator Vishas and Bloodmage Thalnos back to cleared ground rather than fighting them in the open room, and retreat to the stairs if a pull goes wrong in Honor's Tomb's tight rooms. If a rare has spawned, clear every Unfettered Spirit pack near it first so its fear or Cleave can't drag in more mobs.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Pull Chamber of Atonement packs back into the corridor one at a time; a Torturer joining Vishas is the only real danger in this wing.",
+      "Keep the group on the Forlorn Cloister's stone path and pull Anguished Dead/Haunting Phantasm packs back if two are close together.",
+      "Pull Honor's Tomb packs to the stairs; the crypt rooms are small enough that one bad pull drags in the next room.",
+      "Clear trash around a rare (Azshir, Fallen Champion, or Ironspine) before engaging it, and face Fallen Champion away from the party for Cleave."
+    ],
+    "healer": [
+      "Dispel Magic takes Immolate, Shadow Word: Pain, and Flame Shock off at a glance; save mana for it since the Chamber of Atonement throws a lot of it.",
+      "Plan a bigger heal right after Veil of Shadow drops; healing taken is halved while it's up.",
+      "Stand back from Bloodmage Thalnos's Fire Nova with the ranged DPS; heal melee through it instead.",
+      "Top off whoever has Azshir's Call of the Grave before it expires; it hits on the way out."
+    ],
+    "dps": [
+      "Kill the Scarlet Scryer in every Chamber of Atonement pack first to stop its Sleep.",
+      "Kill a Haunting Phantasm's summoned add immediately, then the Phantasm; Unfettered Spirits die fast and don't need focus.",
+      "Interrupt Azshir's Soul Siphon and Bloodmage Thalnos's Shadow Bolt whenever they're up.",
+      "Step out of Thalnos's Flame Spike pillar, then step back in once it's gone."
+    ],
+    "kicks_cc": [
+      "Interrupt or crowd-control the Scarlet Scryer's Shadow Bolt/Sleep cast in the first halls and Chamber of Atonement.",
+      "Remove Call of the Grave (Azshir) and Curse of Weakness (Ironspine) when a Mage or Druid is along.",
+      "Shackle Undead or Freezing Trap can hold an extra Cloister pack if a rare's spawn point is crowded.",
+      "Interrupt Bloodmage Thalnos's Shadow Bolt; Dispel Magic takes off his Flame Shock."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/scarlet-monastery-graveyard-29-35.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/scarlet-monastery-graveyard-29-35.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-scarlet-monastery-graveyard-quests.guide",
+    "https://www.warcrafttavern.com/forever/guides/scarlet-monastery-graveyard/",
+    "https://wowforever.be/guides/dungeons/scarlet-monastery-graveyard/guide/",
+    "https://hearthproof.com/dungeons/scarlet-monastery-graveyard/",
+    "https://warcraft.wiki.gg/wiki/Scarlet_Monastery_Graveyard",
+    "https://www.icy-veins.com/wow-classic/scarlet-monastery-graveyard-dungeon-guide",
+    "/Users/coffee/git/public/sidequest-guild/website/website/assets/dungeons/scarlet-monastery/floor-1.jpg",
+    "python3 /tmp/dg-tools/loot.py 796"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "No fully-dedicated Forever source confirms the exact pull-by-pull trash layout; the fast/safer split (which packs a geared group can run past vs. a weaker group should clear) is our tactical call built from the general Classic/Forever boss and trash descriptions, not a published route.",
+    "The level band differs slightly between sources: community sources give 30-38 (used here), while the in-game Group Finder lists one combined entry for all four Scarlet Monastery wings from level 30 and the dungeon itself allows entry from 20.",
+    "The exact spawn mechanic for the three Forlorn Cloister rares (Azshir the Sleepless, Fallen Champion, Ironspine) is Classic-era: killing trash increases the odds one replaces an Unfettered Spirit at one of six fixed spawn points, with roughly a 5% chance any is up on a given run. No Forever-specific change to this was found, so it is treated as carried over unchanged.",
+    "Vorrel's Revenge's in-game experience reward was not published anywhere found; only Hearts of Zeal's (7,850 XP) is confirmed for Forever.",
+    "Nancy Vishas, the elite required for Vorrel's Revenge, is outside this dungeon (Lordamere Lake shore in Alterac Mountains); her NPC ID was not found in the local loot data and is left out rather than guessed.",
+    "Item quality tags for the Forever-new drops (Painwalker Buckler, Polished Skullcap) are taken from a community stat-line writeup, not independently reconfirmed against a live Forever item database page.",
+    "The split between 'Honor's Tomb' upper and lower crypt rooms is described in sources but not drawn as a separate level on the in-game parchment map; this guide keeps it on the one Graveyard floor image."
+  ]
+}

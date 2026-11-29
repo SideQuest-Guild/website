@@ -1,0 +1,898 @@
+{
+  "slug": "uldaman",
+  "dungeon": "uldaman",
+  "dungeon_name": "Uldaman",
+  "wing": "",
+  "name": "Uldaman",
+  "subzone": "Badlands",
+  "levels": "35-47",
+  "players": 5,
+  "duration": "about 1 hour; 2 for a full clear",
+  "summary": "Uldaman is a titan vault the dwarves cracked open beneath the Badlands: a long run of pillared halls, dig sites and stone-giant chambers guarded by Stonevault troggs, Shadowforge dwarves and animated earthen, ending at the sleeping giant Archaedas. Groups run it for the Shattered Necklace and Platinum Discs quest chains, the Agmond's Fate and Solution to Doom turn-ins outside the portal, Tablet of Will for Advisor Belgrum, and solid plate/mail/leather drops off every boss.",
+  "entrance": "Fly to Thelsamar (Alliance) or Kargath (Badlands, Horde); Thorium Point in Searing Gorge works for both. The front portal sits in the dig-site tunnels at the northern edge of the Badlands, around 44,12 on the Badlands map, past the Shadowforge dwarves and Stonevault troggs working the excavation. A back door opens from a cave of elite troggs in Dustwind Gulch, south-east of the front door around 66,43, and drops straight into Echomok Cavern partway through the dungeon - useful if you only want the Obsidian Sentinel or want to skip the early halls.",
+  "keys_and_quests": [
+    {
+      "name": "Staff of Prehistoria",
+      "note": "Made from The Shaft of Tsol (Revelosh drop) and the Gni'kiv Medallion (Baelog's Chest, Dig Two). Used at the keystone in the Map Chamber to summon Ironaya. Skip it if your group isn't fighting her.",
+      "wowhead_id": 7733,
+      "kind": "item"
+    },
+    {
+      "name": "Agmond's Fate",
+      "note": "Alliance only. Collect 4 Carved Stone Urns from the dig-site tunnels outside the portal, turn in to Prospector Ironband in Loch Modan. Can be done without setting foot inside.",
+      "wowhead_id": 704,
+      "kind": "quest"
+    },
+    {
+      "name": "Solution to Doom",
+      "note": "Both factions. Grab the Tablet of Ryun'eh from the Ancient Chest outside the portal, turn in to Theldurin the Lost in the Badlands.",
+      "wowhead_id": 709,
+      "kind": "quest"
+    },
+    {
+      "name": "Power Stones",
+      "note": "Both factions. 8 Dentrium Power Stones and 8 An'Alleum Power Stones off the Shadowforge dwarves outside the portal, turn in to Rigglefuzz.",
+      "wowhead_id": 2418,
+      "kind": "quest"
+    },
+    {
+      "name": "Power in Uldaman",
+      "note": "Mage class quest. Needs the Obsidian Power Source off the Obsidian Sentinel - the one good reason to make the Echomok Cavern detour if nobody's farming its gear.",
+      "wowhead_id": 1956,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "The dig halls",
+      "note": "Most of the dungeon: Hall of the Keepers at the front portal, Dig Two, the Map Chamber, Echomok Cavern and the back door, Temple Hall, Dig Three, The Stone Vault, and the Hall of the Crafters where stairs climb to the upper floor."
+    },
+    {
+      "map": "floor-2.jpg",
+      "title": "Khaz'goroth's Seat",
+      "note": "The round chamber at the top of the dungeon where Archaedas sleeps, reached by ramps down from the Hall of the Crafters' upper floor. The Discs of Norgannon sit just past him."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Hall of the Keepers",
+      "npc_id": null,
+      "floor": 0,
+      "x": 630,
+      "y": 470,
+      "where": "Through the front portal into the pillared hall",
+      "summary": "Stonevault trogg packs - Ambushers, Brawlers, Geomancers and Oracles - line the entrance hall. They hit cloth wearers hard and the Oracles heal each other, so mark the Oracle first in every pack. All of them are humanoid: Polymorph, Sap and Seduction work.",
+      "abilities": [
+        {
+          "name": "Trogg Oracle heals",
+          "spell_id": null,
+          "what": "Oracles cast heals on their pack",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Keep every trogg on you; don't let the Oracle wander off to heal from range.",
+      "healer": "Cloth wearers take the worst of it if a trogg slips the tank - watch health bars closely on the pull.",
+      "dps": "Kill or crowd-control the Oracle first, then the rest.",
+      "kicks_cc": "Interrupt or kill the Oracle before it heals its pack.",
+      "loot": []
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Revelosh",
+      "npc_id": 6910,
+      "floor": 0,
+      "x": 522,
+      "y": 480,
+      "where": "A side room off the Hall of the Keepers, along the main corridor",
+      "summary": "A humanoid elemental guarded by two non-elite troggs. He's right on the way through, so there's no detour cost - kill him even on a fast run.",
+      "abilities": [
+        {
+          "name": "Chain Lightning",
+          "spell_id": null,
+          "what": "A Nature bolt that jumps to up to 3 players",
+          "answer": "kick"
+        },
+        {
+          "name": "Lightning Bolt",
+          "spell_id": null,
+          "what": "A Nature bolt at one target",
+          "answer": "kick"
+        },
+        {
+          "name": "His guards",
+          "spell_id": null,
+          "what": "Two non-elite troggs fight alongside him",
+          "answer": "cc"
+        }
+      ],
+      "tank": "Pick up Revelosh and face him away from the group.",
+      "healer": "Spread the group out so Chain Lightning jumps to fewer people.",
+      "dps": "Crowd-control or kill the two guard troggs first, then burn Revelosh.",
+      "kicks_cc": "Interrupt Chain Lightning first, then Lightning Bolt if it's still up.",
+      "loot": [
+        {
+          "name": "Revelosh's Boots",
+          "item_id": 9387,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": "Pure armor, no other stats; a tank pickup from 40."
+        },
+        {
+          "name": "Revelosh's Armguards",
+          "item_id": 9388,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": "Pure armor."
+        },
+        {
+          "name": "Revelosh's Spaulders",
+          "item_id": 9389,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": "Pure armor."
+        },
+        {
+          "name": "Revelosh's Gloves",
+          "item_id": 9390,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": "Pure armor."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "The Lost Dwarves (Eric \"The Swift\", Olaf, Baelog)",
+      "npc_id": 6907,
+      "floor": 0,
+      "x": 585,
+      "y": 615,
+      "where": "Dig Two, a dead-end room south of the Hall of the Keepers",
+      "summary": "Horde only - the three dwarves fight you together. Alliance find them friendly: Baelog takes The Lost Dwarves quest and hands back The Hidden Chamber, and his chest nearby holds the Gni'kiv Medallion. This is a full detour into a dead end, so the fast route skips it unless you're Horde farming the loot or need the medallion for the Ironaya staff.",
+      "abilities": [
+        {
+          "name": "Eric's Rushing Charge",
+          "spell_id": null,
+          "what": "Charges a player at range and stuns them, usually reaching the healer",
+          "answer": "dps"
+        },
+        {
+          "name": "Olaf's Shield Slam",
+          "spell_id": null,
+          "what": "Knocks his target down; he wears heavy armor and blocks",
+          "answer": "tank"
+        },
+        {
+          "name": "Baelog's Shoot and Strike",
+          "spell_id": null,
+          "what": "Shoots at range, strikes in melee",
+          "answer": "cc"
+        }
+      ],
+      "tank": "Hold Eric and Olaf; let crowd control handle Baelog if you have it.",
+      "healer": "Watch for Eric charging you specifically - he picks ranged/healer targets.",
+      "dps": "Kill Eric first since his charge is the most disruptive, then Olaf, then Baelog.",
+      "kicks_cc": "Crowd-control Baelog if you can spare it; nothing else to interrupt.",
+      "loot": [
+        {
+          "name": "Baelog's Shortbow",
+          "item_id": 9400,
+          "quality": "rare",
+          "slot": "Bow",
+          "note": "Horde only; Baelog drop."
+        },
+        {
+          "name": "Nordic Longshank",
+          "item_id": 9401,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": "Horde only; Baelog drop."
+        },
+        {
+          "name": "Horned Viking Helmet",
+          "item_id": 9394,
+          "quality": "rare",
+          "slot": "Plate head",
+          "note": "Horde only; Eric drop, has a charge-and-stun on-use effect."
+        },
+        {
+          "name": "Worn Running Boots",
+          "item_id": 9398,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": "Horde only; Eric drop."
+        },
+        {
+          "name": "Battered Viking Shield",
+          "item_id": 9403,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Horde only; Olaf drop, healer-leaning stats."
+        },
+        {
+          "name": "Olaf's All Purpose Shield",
+          "item_id": 9404,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Horde only; Olaf drop, tank-leaning stats."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "pull",
+      "name": "Map Chamber",
+      "npc_id": null,
+      "floor": 0,
+      "x": 372,
+      "y": 490,
+      "where": "West of the Hall of the Keepers, where the tunnels fork",
+      "summary": "A quieter room with the keystone that summons Ironaya, if your group made the Staff of Prehistoria. Walk straight through if you didn't.",
+      "abilities": [],
+      "tank": "Nothing to hold here unless you're using the keystone.",
+      "healer": "Light room; top the group off before the tunnel fork beyond it.",
+      "dps": "Nothing to kill unless you're fighting Ironaya.",
+      "kicks_cc": "",
+      "loot": []
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Ironaya",
+      "npc_id": 7228,
+      "floor": 0,
+      "x": 338,
+      "y": 455,
+      "where": "Ironaya's chamber off the Map Chamber",
+      "summary": "A giant that only appears if you use the Staff of Prehistoria at the keystone. Making the staff needs a Revelosh kill and a trip into Dig Two for Baelog's Chest, so the fast route skips her entirely - her loot is good but not worth the extra two stops unless someone in the group is already collecting pieces.",
+      "abilities": [
+        {
+          "name": "Arcing Smash",
+          "spell_id": null,
+          "what": "A cleave hitting everyone in front of her",
+          "answer": "tank"
+        },
+        {
+          "name": "Knock Away",
+          "spell_id": null,
+          "what": "Knocks the tank back and drops threat",
+          "answer": "tank"
+        },
+        {
+          "name": "War Stomp",
+          "spell_id": null,
+          "what": "Damage and a 4-second stun on everyone near her",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Face her away from the group; taunt immediately after every Knock Away.",
+      "healer": "Stand clear of melee range for War Stomp.",
+      "dps": "Stand behind her; ranged and healer stay out of War Stomp's radius.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Stoneweaver Leggings",
+          "item_id": 9407,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Healer leggings with spell/healing power."
+        },
+        {
+          "name": "Ironshod Bludgeon",
+          "item_id": 9408,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": "Strength/stamina staff."
+        },
+        {
+          "name": "Ironaya's Bracers",
+          "item_id": 9409,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": "Pure armor."
+        },
+        {
+          "name": "Axe of Inevitable Ruin",
+          "item_id": 274484,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": ""
+        },
+        {
+          "name": "Embossed Plate Boots",
+          "item_id": 9973,
+          "quality": "uncommon",
+          "slot": "Plate feet",
+          "note": ""
+        },
+        {
+          "name": "Twilight Orb",
+          "item_id": 7556,
+          "quality": "uncommon",
+          "slot": "Held in off-hand",
+          "note": ""
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Obsidian Sentinel",
+      "npc_id": 7023,
+      "floor": 0,
+      "x": 285,
+      "y": 400,
+      "where": "Echomok Cavern, a side trip from the tunnel fork toward the back door",
+      "summary": "A construct that splits into weaker shards as it takes damage - the fight gets easier, not harder, as it goes. It's a real detour off the main route, so the fast run skips it unless a Mage needs the Obsidian Power Source for Power in Uldaman, or your group wants its gear (new in Forever - it had none in Classic).",
+      "abilities": [
+        {
+          "name": "Summon Obsidian Shard",
+          "spell_id": null,
+          "what": "Spawns two Obsidian Shards at 66% health and again at 33%",
+          "answer": "dps"
+        },
+        {
+          "name": "Reflection",
+          "spell_id": null,
+          "what": "Sends some spells back at the caster",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Standard tanking; nothing special lands on you.",
+      "healer": "Straightforward fight; watch for casters eating reflected damage.",
+      "dps": "Kill each shard as it splits off, then back onto the main body. Physical damage carries the fight since some spells bounce back.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "White Obsidian Wand",
+          "item_id": 274425,
+          "quality": "rare",
+          "slot": "Wand",
+          "note": "Spell power with a mana-cost-reduction proc; new to Forever, had no loot table in Classic."
+        },
+        {
+          "name": "Dark Golem Breastplate",
+          "item_id": 274428,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Tank chest with Parry Rating."
+        },
+        {
+          "name": "Rock Sentinel Slicer",
+          "item_id": 274430,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": "Healer two-hander with spell power and a heal proc; new to Forever, had no loot table in Classic."
+        },
+        {
+          "name": "Axe of Lingering Dread",
+          "item_id": 274485,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": "Parry and Dodge Rating."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "pull",
+      "name": "The tunnel fork",
+      "npc_id": null,
+      "floor": 0,
+      "x": 439,
+      "y": 461,
+      "where": "The open cave just north of the Map Chamber, where the tunnels split three ways",
+      "summary": "A pit of eight Cleft Scorpids sits right where the fast route has to pass to reach Temple Hall or the north tunnels - it isn't skippable, and entering the room pulls the whole pit at once.",
+      "abilities": [
+        {
+          "name": "The scorpid pit",
+          "spell_id": null,
+          "what": "Eight non-elite Cleft Scorpids packed into one spot; entering the room draws all of them",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Walk in first and use an attack or taunt that hits several of them so they don't spread onto the healer.",
+      "healer": "Keep squishier party members back at the Map Chamber doorway until the pit is pulled.",
+      "dps": "Area damage clears the pit fast; it's non-elite trash, not a fight to be careful about.",
+      "kicks_cc": "",
+      "loot": []
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Ancient Stone Keeper",
+      "npc_id": 7206,
+      "floor": 0,
+      "x": 468,
+      "y": 293,
+      "where": "Temple Hall, down the stairs from the tunnel fork",
+      "summary": "Guarded by two groups of non-elite earthen and two patrolling Stone Stewards. This room sits on the only way deeper into the dungeon, so there's no skipping it - clear the adds, then the boss.",
+      "abilities": [
+        {
+          "name": "Sand Storms",
+          "spell_id": null,
+          "what": "Moving storms that slow and silence anyone caught in them",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pull the two Stone Stewards separately as they patrol clear of each other, then the boss alone.",
+      "healer": "Stand far back from the storms; heal the tank through them if they catch him.",
+      "dps": "Clear both earthen groups first with ranged pulls, then burn the boss.",
+      "kicks_cc": "Nothing to interrupt; just walk out of the sand storms.",
+      "loot": [
+        {
+          "name": "Cragfists",
+          "item_id": 9410,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": "Tank gloves with Defense Rating, usable from 41."
+        },
+        {
+          "name": "Rockshard Pauldrons",
+          "item_id": 9411,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": "Caster shoulders."
+        },
+        {
+          "name": "Sandstorm Staff",
+          "item_id": 274431,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "kind": "pull",
+      "name": "The north tunnels",
+      "npc_id": null,
+      "floor": 0,
+      "x": 320,
+      "y": 231,
+      "where": "The winding corridor between Temple Hall and Dig Three",
+      "summary": "A second, nastier scorpid pit - ten Deadly Cleft Scorpids that poison on hit - sits in a side room along this stretch, and Shadowforge Archaeologists with Darkcasters guard the approach to Galgann right after it. Both are on the only way to Dig Three, so the fast route has to fight through them, not past them.",
+      "abilities": [
+        {
+          "name": "Deadly Cleft Scorpids",
+          "spell_id": null,
+          "what": "Ten scorpids that poison on hit",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shadowforge Darkcaster spells",
+          "spell_id": null,
+          "what": "Shadow Bolt, Shadow Bolt Volley and a Spell Bomb debuff that detonates on the target's next cast",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Pull the scorpid pit together rather than wading in blind; then hold the Archaeologists and Darkcasters off the healer.",
+      "healer": "Watch the poison stacking through the scorpid fight, then stop anyone with Spell Bomb from casting.",
+      "dps": "Interrupt the Darkcasters before they chain Shadow Bolt Volley; clear this pack fully before resting for Galgann.",
+      "kicks_cc": "Interrupt the Darkcasters' Shadow Bolt Volley and kill casters first in the scorpid pit.",
+      "loot": []
+    },
+    {
+      "n": 10,
+      "kind": "boss",
+      "name": "Galgann Firehammer",
+      "npc_id": 7291,
+      "floor": 0,
+      "x": 258,
+      "y": 213,
+      "where": "Dig Three, a dead end off the north tunnels",
+      "summary": "A Dark Iron dwarf with two Shadowforge Geologist adds. The Tablet of Will for The Lost Tablets of Will sits beside him, and the Shadowforge Cache nearby holds the necklace Ruby. Worth the short detour for the quest items and loot even on a fast run.",
+      "abilities": [
+        {
+          "name": "Shadowforge Geologists",
+          "spell_id": null,
+          "what": "Two adds casting Flame Spike and Flame Lash",
+          "answer": "kick"
+        },
+        {
+          "name": "Fire Nova",
+          "spell_id": null,
+          "what": "A burst of fire around him",
+          "answer": "everyone"
+        },
+        {
+          "name": "Flame Lash",
+          "spell_id": null,
+          "what": "Fire damage that stacks a Fire-resistance debuff",
+          "answer": "healer"
+        },
+        {
+          "name": "Amplify Flames",
+          "spell_id": null,
+          "what": "A magic debuff making its target take more Fire damage",
+          "answer": "dispel"
+        },
+        {
+          "name": "Flame Shock",
+          "spell_id": null,
+          "what": "A direct Fire hit",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Pick up Galgann and a second player holds one Geologist while you tank the other.",
+      "healer": "Dispel Amplify Flames as soon as you see it, and heal through Flame Lash stacks.",
+      "dps": "Kill the Geologists first and interrupt their Flame Spike; ranged stay out of melee for Fire Nova.",
+      "kicks_cc": "Interrupt Flame Spike on the Geologists.",
+      "loot": [
+        {
+          "name": "Galgann's Firehammer",
+          "item_id": 9419,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": "Spell power with a Fire proc; strong on a healer or caster."
+        },
+        {
+          "name": "Galgann's Fireblaster",
+          "item_id": 9412,
+          "quality": "rare",
+          "slot": "Gun",
+          "note": "Ranged weapon with a Fire Blast on-hit proc."
+        },
+        {
+          "name": "Flameseer Mantle",
+          "item_id": 11310,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": "Fire spell damage; Fire Mage pick."
+        },
+        {
+          "name": "Emberscale Cape",
+          "item_id": 11311,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Fire Resistance cloak."
+        },
+        {
+          "name": "Imperial Leather Pants",
+          "item_id": 4062,
+          "quality": "uncommon",
+          "slot": "Leather legs",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "kind": "boss",
+      "name": "Grimlok",
+      "npc_id": 4854,
+      "floor": 0,
+      "x": 222,
+      "y": 160,
+      "where": "The Stone Vault, a dead end off the north tunnels",
+      "summary": "A trogg chieftain with a Jadespine Basilisk, a Stonevault Brawler and a Stonevault Geomancer. Drops the Shattered Necklace Sapphire. Worth the detour alongside Galgann since they're on the same stretch of tunnel.",
+      "abilities": [
+        {
+          "name": "His adds",
+          "spell_id": null,
+          "what": "A basilisk (stuns and reflects spells), a Brawler and a Geomancer",
+          "answer": "cc"
+        },
+        {
+          "name": "Chain Bolt",
+          "spell_id": null,
+          "what": "A bolt that jumps to up to 3 players",
+          "answer": "kick"
+        },
+        {
+          "name": "Lightning Bolt",
+          "spell_id": null,
+          "what": "A Nature bolt at one target",
+          "answer": "kick"
+        },
+        {
+          "name": "Bloodlust",
+          "spell_id": null,
+          "what": "Speeds up an ally's attacks",
+          "answer": "dispel"
+        },
+        {
+          "name": "Shrink",
+          "spell_id": null,
+          "what": "A curse lowering Strength and Stamina",
+          "answer": "dispel"
+        },
+        {
+          "name": "Tremor Totem",
+          "spell_id": null,
+          "what": "Breaks fear effects",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Hold Grimlok; expect Shrink on you first and have it removed quickly.",
+      "healer": "Dispel Shrink off the tank and Bloodlust off any buffed add; heal through Chain Bolt.",
+      "dps": "Crowd-control or kill the basilisk first - it stuns and reflects spells while active. Kill the Tremor Totem if your plan relies on fear.",
+      "kicks_cc": "Interrupt Chain Bolt and Lightning Bolt; sheep/sap/trap the adds if you have the control for all three.",
+      "loot": [
+        {
+          "name": "Grimlok's Charge",
+          "item_id": 9416,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": "Strength/agility/stamina polearm."
+        },
+        {
+          "name": "Grimlok's Tribal Vestments",
+          "item_id": 9415,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Caster chest."
+        },
+        {
+          "name": "Oilskin Leggings",
+          "item_id": 9414,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": "Agility/spirit leggings."
+        },
+        {
+          "name": "Chromite Pauldrons",
+          "item_id": 8144,
+          "quality": "uncommon",
+          "slot": "Plate shoulder",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "kind": "event",
+      "name": "The pedestal room",
+      "npc_id": 4857,
+      "floor": 0,
+      "x": 435,
+      "y": 95,
+      "where": "The upper floor over Khaz'goroth's Seat, up the stairs from the Hall of the Crafters",
+      "summary": "Earthen and golems guard the pedestal; clear casters first, then golems. Once it's clear, three players click the pedestal together and four Stone Keepers wake one at a time around it - each one has to die before the next wakes, and the last kill opens the ramps down to Archaedas. There's no skipping this: it's the only way down.",
+      "abilities": [
+        {
+          "name": "Stone Keepers waking in sequence",
+          "spell_id": null,
+          "what": "Four constructs wake one at a time as the previous one dies",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pick up each Stone Keeper as it wakes; don't let two be up at once if you can help it.",
+      "healer": "Standard add-tanking healing; nothing special to dispel on the keepers.",
+      "dps": "Kill caster earthen before golems in the room, then burn each Stone Keeper down fast so the next one doesn't stack on top.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Cabalist Spaulders",
+          "item_id": 7532,
+          "quality": "uncommon",
+          "slot": "Leather shoulder",
+          "note": "Trash drop off the Stone Keepers themselves."
+        },
+        {
+          "name": "Champion's Greaves",
+          "item_id": 7542,
+          "quality": "uncommon",
+          "slot": "Mail feet",
+          "note": "Trash drop off the Stone Keepers themselves."
+        }
+      ]
+    },
+    {
+      "n": 13,
+      "kind": "boss",
+      "name": "Archaedas",
+      "npc_id": 2748,
+      "floor": 1,
+      "x": 555,
+      "y": 330,
+      "where": "Khaz'goroth's Seat, down the ramps from the pedestal room",
+      "summary": "The final boss, and the one everyone in the dungeon leads to. Statues stand around the room - clear every one of them before anyone touches the altar, or they'll gang up mid-fight. Several players use the altar together to wake him.",
+      "abilities": [
+        {
+          "name": "The altar",
+          "spell_id": null,
+          "what": "He wakes when three players use the altar together",
+          "answer": "everyone"
+        },
+        {
+          "name": "Ground Tremor",
+          "spell_id": null,
+          "what": "Stuns everyone in melee range",
+          "answer": "tank"
+        },
+        {
+          "name": "Small earthen",
+          "spell_id": null,
+          "what": "He wakes one about every 10 seconds",
+          "answer": "dps"
+        },
+        {
+          "name": "Earthen Guardians, Vault Warders",
+          "spell_id": null,
+          "what": "Bigger adds waking at roughly two-thirds and one-third of his health",
+          "answer": "tank"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "He hits harder",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Hold Archaedas; have an off-tank or a kiting ranged player hold the bigger adds (Earthen Guardians, Vault Warders) when they wake - they die with him, so don't waste time killing them separately.",
+      "healer": "Expect Ground Tremor to stun melee periodically; stand out of melee range yourself. Save cooldowns for the Enrage phase.",
+      "dps": "Kill the small earthen as they wake roughly every 10 seconds; burn Archaedas hard once the big adds are up since they die when he does.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "The Rockpounder",
+          "item_id": 9413,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Strength and Critical Strike Rating two-hander."
+        },
+        {
+          "name": "Stoneslayer",
+          "item_id": 9418,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Archaedic Stone",
+          "item_id": 11118,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Unique ring, pure armor."
+        },
+        {
+          "name": "Stone Keeper Spire",
+          "item_id": 274432,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [665, 480],
+        [655, 470],
+        [655, 425],
+        [620, 425],
+        [620, 470],
+        [620, 425],
+        [534, 425],
+        [534, 480],
+        [522, 480],
+        [450, 486],
+        [372, 490],
+        [432, 491],
+        [439, 461],
+        [410, 445],
+        [394, 424],
+        [425, 393],
+        [435, 366],
+        [476, 367],
+        [500, 348],
+        [468, 293],
+        [476, 309],
+        [468, 324],
+        [437, 332],
+        [384, 326],
+        [357, 342],
+        [366, 365],
+        [362, 373],
+        [350, 374],
+        [329, 361],
+        [330, 335],
+        [308, 286],
+        [333, 262],
+        [333, 240],
+        [320, 231],
+        [297, 233],
+        [267, 206],
+        [258, 213],
+        [296, 232],
+        [325, 233],
+        [342, 263],
+        [365, 249],
+        [351, 234],
+        [356, 197],
+        [335, 182],
+        [318, 182],
+        [277, 147],
+        [245, 175],
+        [220, 184],
+        [213, 166],
+        [222, 160],
+        [212, 170],
+        [237, 178],
+        [280, 149],
+        [319, 182],
+        [365, 177],
+        [377, 190],
+        [375, 196],
+        [390, 205],
+        [408, 219],
+        [432, 219],
+        [452, 197],
+        [437, 145],
+        [445, 108],
+        [435, 95]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [555, 210],
+        [555, 270],
+        [555, 330]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared, below the low 40s, or missing a dedicated curse remover and dispeller",
+    "how": "Clear every trogg and dwarf pack fully instead of pulling past them - the fast route above already skips Dig Two, Ironaya and the Obsidian Sentinel, and an under-geared group should treat those as skipped too, not as a bonus to attempt. Pull the Temple Hall earthen and the two Stone Stewards one group at a time from range rather than letting them link up, and in the pedestal room let the tank step up to each Stone Keeper alone instead of standing in the middle of all four as they wake. In Khaz'goroth's Seat, clear every statue at the edges of the room before anyone goes near the altar, and only have three people click it - more clicks risk waking additional adds than the group can handle while still learning the fight.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Pull casters (Oracles, Darkcasters, Geomancers) back around a corner so they come to you instead of free-casting.",
+      "Face Revelosh and Ironaya away from the group; melee stands behind both.",
+      "In the pedestal room and at Archaedas, don't let more than one big add stack on you at once if you can help it - position to pick them up as they wake, not all together."
+    ],
+    "healer": [
+      "Bring a curse remover (Mage or Druid) for Grimlok's Shrink and a magic dispeller (Priest, or Paladin from 42) for Amplify Flames.",
+      "Spread out for Revelosh's and Grimlok's chain spells so they jump to fewer people.",
+      "Stand clear of Ironaya's War Stomp radius and Archaedas's Ground Tremor melee range."
+    ],
+    "dps": [
+      "The troggs and Shadowforge dwarves are humanoid - Polymorph, Sap and Seduction all work. The Stone Keepers, golems and Obsidian Sentinel are constructs and take none of them.",
+      "On Archaedas, burn him hard once the big adds (Earthen Guardians, Vault Warders) are up - they die the moment he does, so don't waste time on them separately.",
+      "At Grimlok, kill or crowd-control the Jadespine Basilisk first; it stuns on a delay and reflects spells while its shield is up."
+    ],
+    "kicks_cc": [
+      "Interrupt priority: Revelosh's and Grimlok's Chain Lightning/Chain Bolt, the Shadowforge Darkcasters' Mana Burn and Shadow Bolt Volley, and the Oracles' heals.",
+      "Two interrupters cover this dungeon comfortably; one is tight once Galgann's two Geologists are added to the rotation."
+    ]
+  },
+  "sources": [
+    "https://www.icy-veins.com/wow-classic/uldaman-dungeon-guide",
+    "https://warcraft.wiki.gg/wiki/Uldaman",
+    "https://warcraft.wiki.gg/wiki/Temple_Hall",
+    "https://hearthproof.com/dungeons/uldaman/",
+    "https://ptgmedia.pearsoncmg.com/imprint_downloads/brady/wow/uldaman/uldaman_lr.pdf",
+    "https://www.wowhead.com/forever/dungeon-journal/uldaman",
+    "https://www.wowhead.com/classic/zone=1337/uldaman",
+    "polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-uldaman-quests.guide",
+    "polestar-zygor-forever/guides/alliance/dungeon/uldaman-42-52.guide",
+    "polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-uldaman-quests.guide",
+    "polestar-rxp-forever/guides/alliance/dungeon-quests/14-uldaman.guide",
+    "polestar-rxp-forever/guides/alliance/dungeon/46-46-uldaman.guide",
+    "/tmp/dg-tools/loot.py 1337 (Forever item database)",
+    "website/website/assets/dungeons/uldaman/floor-1.jpg, floor-2.jpg (in-game maps)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Level range is disputed between sources: community Forever guides list 35-47 (used here), while the Classic-era band is 42-52 and the in-game Group Finder is said to list it from 35. Forever may have changed the tuned range from Classic; we couldn't confirm which figure the live client shows.",
+    "Archaedas's add-wave health breakpoints (roughly two-thirds and one-third) are confirmed by a Classic-era strategy guide, but its exact add names there (six Earthen Guardians at 66%, two Stone Keepers at 33%) may be a loose reuse of the pedestal room's name rather than a distinct Forever add; a logged Forever kill would settle the exact names.",
+    "The pedestal room's and Archaedas's three-player altar/pedestal click counts are repeated across several community guides but we couldn't trace them to an authored primary source; treat the exact headcount as likely, not certain.",
+    "Full run time (1.5-2 hours) is an estimate for a complete clear including every optional boss; our 'about 1 hour' figure is our own estimate for the fast route above and hasn't been timed.",
+    "Ancient Stone Keeper, Galgann Firehammer and Grimlok's exact spell IDs weren't available in the sources we checked, so ability spell_id fields are left null.",
+    "The Obsidian Sentinel's drops are new in Forever (it had no loot table in Classic); their drop chances haven't been published yet, unlike the Classic-carryover bosses."
+  ]
+}

@@ -1,0 +1,488 @@
+---
+// A dungeon guide, read as a bestiary: the whole route once, then one spread per stop in kill order (where it stands,
+// what it does, what each role does about it). The rail beside the spreads follows you down the page and narrows
+// every spread to your role.
+import Room from "../../layouts/Room.astro";
+import FloorMap from "../../components/dungeon/FloorMap.astro";
+import LinkedText from "../../components/dungeon/LinkedText.astro";
+import mapRoom from "../../../assets/rooms/map-room.webp";
+import { type Answer, GUIDES, type Guide, type Role, isMapped, spellLinker, stopId } from "../../data/dungeons";
+import "../../styles/room-dungeons.css";
+
+export function getStaticPaths() {
+  return GUIDES.map((guide) => ({ params: { wing: guide.slug }, props: { guide } }));
+}
+
+interface Props {
+  guide: Guide;
+}
+
+const { guide } = Astro.props;
+const siblings = GUIDES.filter((g) => g.dungeon === guide.dungeon);
+const hasMaps = guide.floors.length > 0;
+const bosses = guide.stops.filter((stop) => stop.kind === "boss").length;
+const linkSpells = spellLinker(guide);
+
+const ROLES: { role: Role; label: string }[] = [
+  { role: "tank", label: "Tank" },
+  { role: "healer", label: "Healer" },
+  { role: "dps", label: "DPS" },
+];
+const ANSWERS: Record<Answer, { label: string; icon: string }> = {
+  tank: { label: "Tank", icon: "i-tank" },
+  healer: { label: "Healer", icon: "i-healer" },
+  dps: { label: "DPS", icon: "i-dps" },
+  kick: { label: "Kick", icon: "i-kick" },
+  cc: { label: "CC", icon: "i-cc" },
+  dispel: { label: "Dispel", icon: "i-dispel" },
+  everyone: { label: "Everyone", icon: "i-everyone" },
+};
+const KIND: Record<Guide["stops"][number]["kind"], string> = { boss: "Boss", pull: "Pull", event: "Event" };
+const wowhead = (kind: "item" | "quest" | "npc" | "spell", id: number) =>
+  `https://www.wowhead.com/forever/${kind}=${id}`;
+---
+
+<Room
+  title={`${guide.name} guide · SideQuest`}
+  description={`The SideQuest guide to ${guide.name} (${guide.subzone}) in World of Warcraft: Forever: the route on the map, every boss in kill order, and what tanks, healers and DPS do at each one.`}
+  heading={guide.name.toUpperCase()}
+  lede={`${guide.subzone} · levels\u00a0${guide.levels.replace("-", "\u2060–\u2060")} · ${guide.players}\u00a0players · ${guide.duration}`}
+  art={mapRoom}
+  artPosition="50% 40%"
+  current="dungeons"
+>
+  {siblings.length > 1 && (
+    <nav class="tabs dungeon-wings" aria-label={`${guide.dungeon_name} wings`}>
+      {siblings.map((g) => (
+        <a href={`/dungeons/${g.slug}/`} aria-current={g.slug === guide.slug ? "page" : undefined}>
+          {g.wing}
+        </a>
+      ))}
+    </nav>
+  )}
+
+  <section class="chamber route-chamber" aria-labelledby="h-route" id="route">
+    <h2 class="chamber-title" id="h-route">
+      The route
+    </h2>
+    <p class="chamber-intro">{guide.summary}</p>
+    <div class:list={["route-grid", { "no-maps": !hasMaps }]}>
+      {hasMaps && (
+        <div class="route-maps" data-route-maps>
+          {guide.floors.length > 1 && (
+            <div class="tabs tabs-scroll floor-tabs" role="tablist" aria-label="Floors" data-floor-tabs>
+              {guide.floors.map((floor, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`floor-tab-${i}`}
+                  aria-controls={`floor-${i}`}
+                  aria-selected={i === 0 ? "true" : "false"}
+                  tabindex={i === 0 ? 0 : -1}
+                  data-floor={i}
+                >
+                  {floor.title}
+                </button>
+              ))}
+            </div>
+          )}
+          {guide.floors.map((floor, i) => (
+            <figure
+              class="floor"
+              id={`floor-${i}`}
+              role={guide.floors.length > 1 ? "tabpanel" : undefined}
+              aria-labelledby={guide.floors.length > 1 ? `floor-tab-${i}` : undefined}
+              data-floor-panel={i}
+            >
+              <FloorMap guide={guide} floor={i} eager={i === 0} />
+              <figcaption>
+                {floor.note}
+                {floor.credit && (
+                  <span class="map-credit">
+                    {" Map by "}
+                    <a href={floor.credit.url} rel="noopener" target="_blank">
+                      {floor.credit.name}
+                    </a>
+                    , used with credit; it's a fan map, not Blizzard's.
+                  </span>
+                )}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+      <div class="route-side">
+        <h3>Getting in</h3>
+        <p>{guide.entrance}</p>
+        {guide.keys_and_quests.length > 0 && (
+          <>
+            <h3>Keys and quests</h3>
+            <ul class="key-list">
+              {guide.keys_and_quests.map((entry) => (
+                <li>
+                  {entry.wowhead_id ? (
+                    <a href={wowhead(entry.kind, entry.wowhead_id)} class="key-name" rel="noopener" target="_blank">
+                      {entry.name}
+                    </a>
+                  ) : (
+                    <span class="key-name">{entry.name}</span>
+                  )}
+                  <span class="key-note">{entry.note}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {guide.safer_route && (
+          <>
+            <h3>The safer way</h3>
+            <p class="safer-when">{guide.safer_route.when}</p>
+            <p>{guide.safer_route.how}</p>
+          </>
+        )}
+        {hasMaps ? (
+          <p class="route-legend">
+            <span>
+              <span class="legend-line" aria-hidden="true"></span>the fastest way
+            </span>
+            {guide.safer_route && guide.safer_route.route_paths.length > 0 && (
+              <span>
+                <span class="legend-line is-safer" aria-hidden="true"></span>the safer way
+              </span>
+            )}
+            <span>
+              <span class="legend-mark is-boss" aria-hidden="true">
+                1
+              </span>
+              boss
+            </span>
+            <span>
+              <span class="legend-mark is-pull" aria-hidden="true">
+                2
+              </span>
+              pull
+            </span>
+            <span>
+              <span class="legend-mark is-event" aria-hidden="true">
+                3
+              </span>
+              event
+            </span>
+          </p>
+        ) : (
+          <p class="route-legend-note">
+            We don't have a map of this dungeon yet; the stops below are in the order we run it.
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <div class="bestiary" data-bestiary data-role="all">
+    <nav class="bestiary-rail" aria-label="Stops in kill order">
+      <div class="role-switch" role="group" aria-label="Show tips for">
+        <button type="button" aria-pressed="true" data-role-pick="all">
+          All
+        </button>
+        {ROLES.map(({ role, label }) => (
+          <button type="button" aria-pressed="false" data-role-pick={role}>
+            <svg class="ico" aria-hidden="true">
+              <use href={`#i-${role}`} />
+            </svg>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p class="rail-count">
+        <span class="count">{bosses}</span>
+        {` ${bosses === 1 ? "boss" : "bosses"}, `}
+        <span class="count">{guide.stops.length}</span>
+        {" stops"}
+      </p>
+      <ol class="rail-stops tabs-scroll">
+        {guide.stops.map((stop) => (
+          <li>
+            <a href={`#${stopId(stop)}`} class:list={["rail-stop", `is-${stop.kind}`]} data-rail-stop={stop.n}>
+              <span class="rail-n">{stop.n}</span>
+              <span class="rail-name">
+                {stop.name}
+                {stop.optional && <span class="rail-optional">optional</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="spreads">
+      {guide.stops.map((stop) => (
+        <article
+          class:list={["chamber", "spread", `is-${stop.kind}`]}
+          id={stopId(stop)}
+          aria-labelledby={`${stopId(stop)}-h`}
+          data-spread={stop.n}
+        >
+          <h2 class="chamber-title" id={`${stopId(stop)}-h`}>
+            <span class="spread-n">{stop.n}</span>
+            {stop.name}
+          </h2>
+          <div class:list={["spread-top", { "no-crop": !isMapped(stop) }]}>
+            {isMapped(stop) && (
+              <a
+                class="spread-crop"
+                href={`#floor-${stop.floor}`}
+                data-show-floor={stop.floor}
+                aria-label={`Show the whole ${guide.floors[stop.floor]!.title} map`}
+              >
+                <FloorMap guide={guide} floor={stop.floor} focus={stop} />
+                <span class="crop-floor">{guide.floors[stop.floor]!.title}</span>
+              </a>
+            )}
+            <div class="stat-block">
+              <p class="stat-kind">
+                {KIND[stop.kind]}
+                {stop.optional && " · optional"}
+                {stop.npc_id && (
+                  <>
+                    {" · "}
+                    <a href={wowhead("npc", stop.npc_id)} rel="noopener" target="_blank">
+                      Wowhead
+                    </a>
+                  </>
+                )}
+              </p>
+              <p class="stat-summary">
+                <LinkedText parts={linkSpells(stop.summary)} />
+              </p>
+              <p class="stat-where">{stop.where}</p>
+              {stop.abilities.length > 0 && (
+                <dl class="abilities">
+                  {stop.abilities.map((ability) => (
+                    <div class="ability" data-answer={ability.answer}>
+                      <dt>
+                        {ability.spell_id ? (
+                          <a href={wowhead("spell", ability.spell_id)} rel="noopener" target="_blank">
+                            {ability.name}
+                          </a>
+                        ) : (
+                          ability.name
+                        )}
+                        <span class={`answer answer-${ability.answer}`}>
+                          <svg class="ico" aria-hidden="true">
+                            <use href={`#${ANSWERS[ability.answer].icon}`} />
+                          </svg>
+                          {ANSWERS[ability.answer].label}
+                        </span>
+                      </dt>
+                      <dd>{ability.what}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          </div>
+          <div class="role-notes">
+            {ROLES.map(({ role, label }) =>
+              stop[role] ? (
+                <section class={`role-note note-${role}`} data-role-note={role} aria-label={label}>
+                  <h3>
+                    <svg class="ico" aria-hidden="true">
+                      <use href={`#i-${role}`} />
+                    </svg>
+                    {label}
+                  </h3>
+                  <p>
+                    <LinkedText parts={linkSpells(stop[role])} />
+                  </p>
+                </section>
+              ) : null,
+            )}
+          </div>
+          {stop.kicks_cc && (
+            <p class="kicks-line">
+              <span class="kicks-label">
+                <svg class="ico" aria-hidden="true">
+                  <use href="#i-kick" />
+                </svg>
+                Kicks and CC
+              </span>
+              <LinkedText parts={linkSpells(stop.kicks_cc)} />
+            </p>
+          )}
+          {stop.loot.length > 0 && (
+            <div class="loot">
+              <h3>Notable loot</h3>
+              <ul>
+                {stop.loot.map((item) => (
+                  <li>
+                    <a
+                      class={`q-${item.quality} loot-name`}
+                      href={`/items/detail/?id=${item.item_id}`}
+                      data-wowhead={`item=${item.item_id}&domain=forever`}
+                    >
+                      [{item.name}]
+                    </a>
+                    <span class="loot-slot">{item.slot}</span>
+                    <span class="loot-note">{item.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <section class="chamber" aria-labelledby="h-tips">
+    <h2 class="chamber-title" id="h-tips">
+      {guide.wing ? "The whole wing" : "The whole dungeon"}
+    </h2>
+    <div class="wing-tips">
+      {ROLES.map(({ role, label }) => (
+        <section class={`role-note note-${role}`} data-role-note={role} aria-label={label}>
+          <h3>
+            <svg class="ico" aria-hidden="true">
+              <use href={`#i-${role}`} />
+            </svg>
+            {label}
+          </h3>
+          <ul>
+            {guide.tips[role].map((tip) => (
+              <li>
+                <LinkedText parts={linkSpells(tip)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <section class="role-note note-kicks" aria-label="Kicks and CC">
+        <h3>
+          <svg class="ico" aria-hidden="true">
+            <use href="#i-kick" />
+          </svg>
+          Kicks and CC
+        </h3>
+        <ul>
+          {guide.tips.kicks_cc.map((tip) => (
+            <li>
+              <LinkedText parts={linkSpells(tip)} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+    {guide.unverified.length > 0 && (
+      <details class="guide-checks">
+        <summary>What we haven't confirmed in Forever yet</summary>
+        <ul>
+          {guide.unverified.map((note) => (
+            <li>{note}</li>
+          ))}
+        </ul>
+      </details>
+    )}
+    <p class="chamber-note aside">
+      Spotted something wrong after a run? Tell us in the {guide.name} post in #dungeons-and-raids on the Discord.
+    </p>
+  </section>
+</Room>
+
+<script>
+  import { loadWowheadTooltips, refreshWowheadLinks } from "../../scripts/items";
+  import { onPage } from "../../scripts/page";
+  import { setupTablist } from "../../scripts/tablist";
+
+  const ROLE_KEY = "sq-dungeon-role";
+  const ROLES = ["all", "tank", "healer", "dps"] as const;
+  type Pick = (typeof ROLES)[number];
+
+  onPage("[data-bestiary]", (signal) => {
+    // Loot, NPC and spell links show the item, boss or ability's Wowhead tooltip on hover (a third party; see
+    // privacy#who-else). The script scans the page when it first loads; later page swaps need a rescan.
+    void loadWowheadTooltips().then(refreshWowheadLinks);
+    const bestiary = document.querySelector<HTMLElement>("[data-bestiary]")!;
+    const picks = Array.from(bestiary.querySelectorAll<HTMLButtonElement>("[data-role-pick]"));
+
+    // Your role narrows every spread (and the wing-wide tips) to your notes, and sticks for the next guide.
+    const applyRole = (role: Pick): void => {
+      document.documentElement.dataset.dungeonRole = role;
+      bestiary.dataset.role = role;
+      for (const button of picks) {
+        button.setAttribute("aria-pressed", String(button.dataset.rolePick === role));
+      }
+    };
+    const saved = localStorage.getItem(ROLE_KEY);
+    applyRole(ROLES.includes(saved as Pick) ? (saved as Pick) : "all");
+    for (const button of picks) {
+      button.addEventListener(
+        "click",
+        () => {
+          const role = button.dataset.rolePick as Pick;
+          localStorage.setItem(ROLE_KEY, role);
+          applyRole(role);
+        },
+        { signal },
+      );
+    }
+
+    // Floors: one map at a time once the script runs (without it, every floor shows, one under another).
+    const tabs = document.querySelector<HTMLElement>("[data-floor-tabs]");
+    const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-floor-panel]"));
+    const showFloor = (floor: number): void => {
+      for (const panel of panels) {
+        panel.hidden = Number(panel.dataset.floorPanel) !== floor;
+      }
+    };
+    let selectFloor: ((tab: HTMLButtonElement, opts?: { focus?: boolean }) => void) | undefined;
+    if (tabs) {
+      ({ select: selectFloor } = setupTablist(tabs, (tab) => showFloor(Number(tab.dataset.floor))));
+      showFloor(0);
+    }
+    // A spread's map crop opens its floor in the route chamber above.
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-show-floor]")) {
+      link.addEventListener(
+        "click",
+        () => {
+          const tab = tabs?.querySelector<HTMLButtonElement>(`[data-floor="${link.dataset.showFloor}"]`);
+          if (tab && selectFloor) {
+            selectFloor(tab);
+          }
+        },
+        { signal },
+      );
+    }
+
+    // The rail marks the spread you're reading.
+    const railLinks = new Map(
+      Array.from(bestiary.querySelectorAll<HTMLAnchorElement>("[data-rail-stop]")).map((a) => [a.dataset.railStop, a]),
+    );
+    const rail = bestiary.querySelector<HTMLElement>(".rail-stops")!;
+    let current: HTMLAnchorElement | undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) {
+            continue;
+          }
+          const link = railLinks.get((entry.target as HTMLElement).dataset.spread);
+          if (!link || link === current) {
+            continue;
+          }
+          current?.removeAttribute("aria-current");
+          link.setAttribute("aria-current", "location");
+          current = link;
+          // On phones the rail is one sideways row: keep the current stop in view without moving the page.
+          if (rail.scrollWidth > rail.clientWidth) {
+            rail.scrollTo({ left: link.offsetLeft - (rail.clientWidth - link.offsetWidth) / 2, behavior: "smooth" });
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -60% 0px" },
+    );
+    for (const spread of bestiary.querySelectorAll<HTMLElement>("[data-spread]")) {
+      observer.observe(spread);
+    }
+    signal.addEventListener("abort", () => observer.disconnect());
+  });
+</script>

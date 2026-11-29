@@ -1,0 +1,646 @@
+{
+  "slug": "deadmines",
+  "dungeon": "deadmines",
+  "dungeon_name": "The Deadmines",
+  "wing": "",
+  "name": "The Deadmines",
+  "subzone": "Moonbrook, Westfall",
+  "levels": "17-23",
+  "players": 5,
+  "duration": "about 40 minutes",
+  "summary": "The Deadmines is Alliance's first proper dungeon: a long mine tunnel under the ruined town of Moonbrook that the Defias Brotherhood has turned into a shipyard for a pirate fleet. It's a straight line from start to finish, each boss's death opening the door to the next, ending with a fight against Edwin VanCleef himself aboard his half-built ship. Groups run it for the Defias Brotherhood questline, a pile of blue weapon and armor drops, and as the classic first stop for a new Alliance character's first 5-man.",
+  "entrance": "The entrance is in Moonbrook, in southwestern Westfall. Head for the Defias Hideout, the large building in the southwest corner of town (roughly 42, 72), and go inside and down the stairs. The tunnels beneath twist downward through a cave full of Defias guards; keep heading down and the instance portal is at the bottom, past the last few guards. No key is needed. Horde has no close access point and has to make the long trip through Stranglethorn Vale and Duskwood into Westfall, which is rarely worth it at this level.",
+  "keys_and_quests": [
+    {
+      "name": "The Defias Brotherhood",
+      "note": "The quest chain that sends you into the mines in the first place, picked up around Westfall and Stormwind before you ever reach Moonbrook. Not required to enter, but most of what you fight for here feeds back into it.",
+      "wowhead_id": 167,
+      "kind": "quest"
+    },
+    {
+      "name": "Red Mask",
+      "note": "Chain quest asking for a quest item that drops off Sneed's Shredder/Sneed, the second boss.",
+      "wowhead_id": 2040,
+      "kind": "quest"
+    },
+    {
+      "name": "Blow the Foundry",
+      "note": "A Forever-only objective inside the dungeon: pick this up before you go in, then use the charge it gives you in the middle of the circular Goblin Foundry room to complete it.",
+      "wowhead_id": 92753,
+      "kind": "quest"
+    },
+    {
+      "name": "VanCleef's badge",
+      "note": "Chain quest asking for a quest item that drops off Edwin VanCleef, the final boss.",
+      "wowhead_id": 166,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "Entrance to the Mast Room and Goblin Foundry",
+      "note": "The winding tunnel down from the Moonbrook entrance, through Rhahk'Zor's room, to the green-tinted Mast Room (Sneed) and the circular Goblin Foundry (Gilnid)."
+    },
+    {
+      "map": "floor-2.jpg",
+      "title": "Goblin Foundry to Ironclad Cove and the ship",
+      "note": "Past the Goblin Foundry the tunnel opens into Ironclad Cove; the walled keep in the middle holds Mr. Smite and Captain Greenskin, with Cookie and Edwin VanCleef's ship further out in the cove."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Rhahk'Zor",
+      "npc_id": 644,
+      "floor": 0,
+      "x": 365,
+      "y": 400,
+      "where": "The first open room at the bottom of the entrance tunnel.",
+      "summary": "An ogre foreman guarded by two Defias Watchmen armed with bows. He hits reasonably hard but has no mechanics to play around. His death opens the big door behind him.",
+      "abilities": [
+        {
+          "name": "Rhahk'Zor Slam",
+          "spell_id": null,
+          "what": "A hard melee hit on the tank; nothing to avoid, just heal through it.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull the two Watchmen off to the side first if you can do it without aggroing Rhahk'Zor; otherwise just tank all three together, it's not dangerous.",
+      "healer": "Watch the tank's health through Slam; otherwise an easy pull.",
+      "dps": "Kill the Watchmen first so they stop shooting, then burn Rhahk'Zor.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Rhahk'Zor's Hammer",
+          "item_id": 5187,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": ""
+        },
+        {
+          "name": "Rockslicer",
+          "item_id": 872,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": ""
+        },
+        {
+          "name": "Ogre Loincloth",
+          "item_id": 273289,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Miner Johnson",
+      "npc_id": 3586,
+      "floor": 0,
+      "x": 525,
+      "y": 315,
+      "where": "A dead-end alcove branching off the main tunnel just past Rhahk'Zor's room.",
+      "summary": "A rare dwarf who doesn't always spawn, surrounded by a handful of non-elite Defias Miners. Nothing special beyond thinning out his escort first.",
+      "abilities": [
+        {
+          "name": "Pierce Armor",
+          "spell_id": null,
+          "what": "A debuff that lowers the tank's armor; just heal through it.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pick off the surrounding miners before engaging Johnson himself if he's up.",
+      "healer": "Nothing notable.",
+      "dps": "Clear the miners first, they're easy but numerous.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Gold-plated Buckler",
+          "item_id": 5443,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": ""
+        },
+        {
+          "name": "Miner's Cape",
+          "item_id": 5444,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Sneed's Shredder / Sneed",
+      "npc_id": 642,
+      "floor": 0,
+      "x": 500,
+      "y": 575,
+      "where": "The Mast Room, where goblins are carving a mast for the Defias ship.",
+      "summary": "A two-phase fight. Sneed's Shredder is a mechanical boss that occasionally fears someone with Terrify; once it dies, Sneed himself hops out in goblin form and keeps fighting, disarming the tank briefly on the swap.",
+      "abilities": [
+        {
+          "name": "Terrify",
+          "spell_id": 7399,
+          "what": "Fears a random target. Clear the room fully before pulling so a feared player doesn't drag in extra trash.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Disarm",
+          "spell_id": null,
+          "what": "Sneed disarms the tank when he jumps out of the wrecked Shredder; give the tank a moment to regain aggro.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Hold aggro through the Shredder-to-Sneed transition; expect to lose your weapon briefly right as Sneed appears.",
+      "healer": "Keep everyone topped before the pull since Terrify can scatter the group into trash if the room isn't clear.",
+      "dps": "Full clear the room first. Keep attacking through the Shredder-into-Sneed swap, there's no real downtime.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Buzz Saw",
+          "item_id": 1937,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": "Drops from Sneed's Shredder."
+        },
+        {
+          "name": "Buzzer Blade",
+          "item_id": 2169,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": "Drops from Sneed's Shredder."
+        },
+        {
+          "name": "Dull Sawblade",
+          "item_id": 285292,
+          "quality": "rare",
+          "slot": "Idol",
+          "note": "Drops from Sneed's Shredder."
+        },
+        {
+          "name": "Taskmaster Axe",
+          "item_id": 5194,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": "Drops from Sneed."
+        },
+        {
+          "name": "Gold-flecked Gloves",
+          "item_id": 5195,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": "Drops from Sneed."
+        },
+        {
+          "name": "Bandsaw Wristbands",
+          "item_id": 273293,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": "Drops from Sneed."
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Gilnid",
+      "npc_id": 1763,
+      "floor": 0,
+      "x": 605,
+      "y": 390,
+      "where": "The circular Goblin Foundry room.",
+      "summary": "A goblin smelter guarded by a Goblin Engineer, who can summon a Remote Controlled Golem that's immune to most crowd control. Gilnid himself has no real mechanics.",
+      "abilities": [
+        {
+          "name": "Molten Metal",
+          "spell_id": null,
+          "what": "A fire attack from Gilnid; nothing to avoid, just a damage check.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pick up the Goblin Engineer and the Golem (if it gets summoned) along with Gilnid.",
+      "healer": "Watch for burst if the Golem joins the fight; it hits like a truck and can't be crowd controlled.",
+      "dps": "CC the Goblin Engineer if you can before he summons the Golem; if the Golem's already out, focus the engineer down since the Golem is largely immune to control.",
+      "kicks_cc": "CC the Goblin Engineer before he pulls the Remote Controlled Golem.",
+      "loot": [
+        {
+          "name": "Smelting Pants",
+          "item_id": 5199,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": ""
+        },
+        {
+          "name": "Lavishly Jeweled Ring",
+          "item_id": 1156,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Goblin Hammer",
+          "item_id": 273297,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Mr. Smite",
+      "npc_id": 646,
+      "floor": 1,
+      "x": 605,
+      "y": 240,
+      "where": "The docks inside the walled keep in Ironclad Cove. The path forks here: left over a narrow bridge to Cookie's island (optional), or right and deeper into the keep toward Captain Greenskin.",
+      "summary": "The first real mechanics check in the dungeon. Two Defias Blackguards sit at the bottom of a ramp and pull alongside Smite. Every 30% of his health he stuns the whole group and runs off to grab a new weapon, changing his attack pattern each time he comes back.",
+      "abilities": [
+        {
+          "name": "Smite Stomp",
+          "spell_id": null,
+          "what": "A stun on the whole group while Smite swaps weapons at 66% and 33% health; just wait it out and be ready to pick up aggro again.",
+          "answer": "tank"
+        },
+        {
+          "name": "Smite Slam / Thrash",
+          "spell_id": null,
+          "what": "His melee attacks change slightly with each weapon swap; nothing to interrupt, just keep healing the tank.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Fall back toward the bridge between the two platforms when you pull, so the stun wears off before Smite returns with his next weapon.",
+      "healer": "Expect a stun on the whole group at each weapon swap; top everyone off right before it happens if you can see it coming.",
+      "dps": "Kill the two Blackguards before damaging Smite, then just burn him through all three weapon phases.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Thief's Blade",
+          "item_id": 5192,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Smite's Reaver",
+          "item_id": 5196,
+          "quality": "rare",
+          "slot": "One-hand axe",
+          "note": ""
+        },
+        {
+          "name": "Smite's Mighty Hammer",
+          "item_id": 7230,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": ""
+        },
+        {
+          "name": "First Mate Band",
+          "item_id": 284715,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Cookie",
+      "npc_id": 645,
+      "floor": 1,
+      "x": 845,
+      "y": 290,
+      "where": "A short side trip left over the bridge from Mr. Smite's docks, before continuing on to Captain Greenskin; most groups skip him here or grab him on the way back out instead of detouring now.",
+      "summary": "A bonus boss, optional and off the main path to Captain Greenskin and VanCleef. He heals himself with Cookie's Cooking and will run off to pull more mobs if he gets low, so interrupt the heal and don't let him flee.",
+      "abilities": [
+        {
+          "name": "Cookie's Cooking",
+          "spell_id": null,
+          "what": "A self-heal; interrupt it or he heals back up.",
+          "answer": "kick"
+        },
+        {
+          "name": "Acid Splash",
+          "spell_id": null,
+          "what": "A damage-over-time effect; nothing special to do about it beyond healing through it.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Keep Cookie from fleeing once he's low; he'll try to run and pull more adds.",
+      "healer": "Heal through Acid Splash; nothing unusual.",
+      "dps": "Interrupt Cookie's Cooking whenever he casts it, and burn him down fast once he's low so he can't flee.",
+      "kicks_cc": "Interrupt Cookie's Cooking.",
+      "loot": [
+        {
+          "name": "Cookie's Tenderizer",
+          "item_id": 5197,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": ""
+        },
+        {
+          "name": "Cookie's Stirring Rod",
+          "item_id": 5198,
+          "quality": "rare",
+          "slot": "Libram",
+          "note": ""
+        },
+        {
+          "name": "Lookie's Spyglass",
+          "item_id": 273298,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": ""
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Captain Greenskin",
+      "npc_id": 647,
+      "floor": 1,
+      "x": 605,
+      "y": 295,
+      "where": "Further into the keep, on the ship's deck close to Edwin VanCleef's cabin.",
+      "summary": "A pirate captain fought alongside a Defias Squallshaper, a Defias Pirate, and a non-elite Defias Companion. He's easy to aggro by accident while crossing his deck, so approach with care and have someone watch for an early pull. Make sure he's dead before anyone pulls VanCleef.",
+      "abilities": [
+        {
+          "name": "Cleave",
+          "spell_id": null,
+          "what": "Hits everyone in front of him; the tank should keep him facing away from the group.",
+          "answer": "tank"
+        },
+        {
+          "name": "Poisoned Harpoon",
+          "spell_id": null,
+          "what": "A ranged attack he can use if someone kites out of melee; stay in close.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Frost Nova (Defias Squallshaper)",
+          "spell_id": null,
+          "what": "The Squallshaper adds roots the group in place if left alone; CC it before the pull so it doesn't scatter melee out of position.",
+          "answer": "cc"
+        }
+      ],
+      "tank": "Watch for an accidental pull while approaching; once engaged, hold Greenskin and the Defias Pirate and keep his cleave facing away from the party.",
+      "healer": "Nothing unusual beyond a standard multi-mob pull; be ready to heal through Poisoned Harpoon if someone gets caught out of melee.",
+      "dps": "Kill the non-elite Defias Companion first, then the Defias Pirate, then Greenskin, while keeping the Defias Squallshaper crowd-controlled the whole time.",
+      "kicks_cc": "CC the Defias Squallshaper before the pull so its Frost Nova doesn't scatter the group.",
+      "loot": [
+        {
+          "name": "Impaling Harpoon",
+          "item_id": 5200,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": ""
+        },
+        {
+          "name": "Emberstone Staff",
+          "item_id": 5201,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": ""
+        },
+        {
+          "name": "Blackened Defias Belt",
+          "item_id": 10403,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Edwin VanCleef",
+      "npc_id": 639,
+      "floor": 1,
+      "x": 870,
+      "y": 520,
+      "where": "Aboard his ship, at the back of the cove.",
+      "summary": "The leader of the Defias Brotherhood and the final boss. He opens the fight with two stealthed Defias Blackguards and summons two more adds at 50% health. He himself hits hard but has no special mechanics beyond the adds.",
+      "abilities": [
+        {
+          "name": "VanCleef's Allies",
+          "spell_id": null,
+          "what": "Summons two more Defias Blackguards at 50% health; handle them the same way as the opening two.",
+          "answer": "cc"
+        },
+        {
+          "name": "Thrash",
+          "spell_id": null,
+          "what": "A hard-hitting melee attack on the tank; keep them healed through it.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pick up VanCleef and hold him while the group clears the stealthed adds at the start and again at 50%.",
+      "healer": "VanCleef hits the tank fairly hard; keep cooldowns ready for the add waves since damage spikes while DPS is split.",
+      "dps": "CC or kill the two starting Blackguards first, then focus VanCleef. When he summons two more adds at 50%, repeat the process before finishing him off.",
+      "kicks_cc": "CC one or both of the opening Blackguards and the pair summoned at 50% health.",
+      "loot": [
+        {
+          "name": "Cruel Barb",
+          "item_id": 5191,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Cape of the Brotherhood",
+          "item_id": 5193,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "name": "Corsair's Overshirt",
+          "item_id": 5202,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Blackened Defias Armor",
+          "item_id": 10399,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [295, 88],
+        [260, 150],
+        [225, 165],
+        [260, 200],
+        [295, 230],
+        [330, 260],
+        [300, 300],
+        [330, 336],
+        [365, 400]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [365, 400],
+        [405, 398],
+        [417, 418],
+        [407, 435],
+        [427, 450],
+        [417, 468],
+        [437, 480],
+        [427, 500],
+        [445, 510],
+        [455, 535],
+        [480, 560],
+        [502, 572]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [405, 398],
+        [445, 345],
+        [485, 320],
+        [515, 310],
+        [525, 315]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [502, 572],
+        [540, 566],
+        [577, 575],
+        [615, 565],
+        [607, 460],
+        [605, 390]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [130, 497],
+        [153, 407],
+        [213, 380],
+        [260, 347],
+        [300, 305],
+        [345, 297],
+        [400, 280],
+        [420, 230],
+        [453, 147],
+        [487, 140],
+        [567, 173],
+        [603, 227]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [603, 227],
+        [603, 270],
+        [605, 295]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [603, 256],
+        [655, 261],
+        [715, 268],
+        [845, 290]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [605, 295],
+        [603, 260],
+        [655, 261],
+        [715, 268],
+        [790, 310],
+        [845, 380],
+        [870, 440],
+        [870, 520]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "A group under level 19, or missing a dedicated crowd-control class",
+    "how": "Fully clear the Mast Room before pulling Sneed's Shredder instead of body-pulling it straight away, since its Terrify fear can drag a panicked player into untouched trash. At Mr. Smite, pull further back from the ramp so the stun between weapon phases fully wears off before he returns. CC one of Edwin VanCleef's starting Blackguards instead of cleaving through both, and do the same for the pair he summons at 50%. None of this changes which tunnels the group walks, so there's no separate line to draw; it's about how carefully each pull is handled.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "Every boss kill up through Gilnid respawns a 2-3 elite patrol that heads down the tunnel behind the group; keep an eye behind you while looting, rolling, or drinking.",
+      "Rhahk'Zor and Gilnid have no real mechanics; the Blackguards on Mr. Smite and VanCleef, and the add on Gilnid, are the only things worth picking up deliberately.",
+      "Expect to momentarily lose aggro on Sneed right as he jumps out of the wrecked Shredder disarmed; re-engage him fast.",
+      "Fall back toward the bridge between Mr. Smite's two platforms after pulling, so his stuns wear off before he returns with a new weapon.",
+      "Approach Captain Greenskin's deck carefully; he's easy to aggro by accident, and the group should clear him before anyone pulls VanCleef.",
+      "Keep VanCleef facing away from the group and be ready for a damage spike when he summons two more adds at 50%."
+    ],
+    "healer": [
+      "Sneed's Shredder's Terrify can scatter the party into unexplored trash if the Mast Room isn't cleared first; keep everyone topped before that pull.",
+      "Mr. Smite stuns the whole group at 66% and 33% health while he swaps weapons; heal through the stun once it wears off rather than trying to prevent it.",
+      "VanCleef's Thrash is a steady tank check; save any healing cooldowns for right after his 50% add wave while the tank regains threat.",
+      "Nothing in this dungeon requires a dispel; Cookie's self-heal needs an interrupt, not a dispel."
+    ],
+    "dps": [
+      "Miner Johnson and Cookie are both optional; most groups skip them entirely since neither blocks the path onward to Captain Greenskin and VanCleef.",
+      "Interrupt Cookie's Cooking if you fight him, or he heals the damage right back.",
+      "CC the Goblin Engineer before Gilnid's pull if you can, since the Remote Controlled Golem he can summon resists most crowd control.",
+      "Kill the Defias Blackguards on both Mr. Smite's and VanCleef's pulls before focusing the boss; they hit harder than the trash elsewhere in the dungeon."
+    ],
+    "kicks_cc": [
+      "Interrupt Cookie's Cooking if your group fights him.",
+      "CC the Goblin Engineer before he can summon the Remote Controlled Golem at Gilnid.",
+      "CC VanCleef's two starting Blackguards and the two he summons at 50% health.",
+      "CC the Defias Squallshaper before pulling Captain Greenskin so its Frost Nova doesn't scatter the group; the rest of his pull is a straightforward tank-and-spank, as are Rhahk'Zor, Gilnid, and Mr. Smite."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/the-deadmines-17-26.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-the-deadmines-quests.guide",
+    "https://www.icy-veins.com/wow-classic/deadmines-dungeon-guide",
+    "https://warcraft.wiki.gg/wiki/Deadmines_(Classic)",
+    "https://warcraft.wiki.gg/wiki/Deadmines_walkthrough",
+    "https://warcraft.wiki.gg/wiki/Deadmines",
+    "https://www.wow-pro.com/15-21-james-the-deadmines-guide/",
+    "https://wowforever.be/guides/dungeons/the-deadmines/guide/",
+    "https://web.archive.org/web/20250116235420/https://www.wowhead.com/classic/guide/deadmines-dungeon-strategy-wow-classic",
+    "https://www.wowhead.com/classic/zone=1581/the-deadmines",
+    "python3 /tmp/dg-tools/loot.py 1581 (Forever item database)",
+    "/Users/coffee/git/public/sidequest-guild/website/website/assets/dungeons/deadmines/floor-1.jpg, floor-2.jpg (in-game maps)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "The Entrance to the Mast Room and Goblin Foundry map and the Goblin Foundry to Ironclad Cove and the ship map overlap at the Goblin Foundry room; we treat it as the same physical room and split the route across both maps there.",
+    "The fortress/keep area in Ironclad Cove shows only two skull marks close together plus one further out (Cookie's island) and a ship icon (VanCleef). The map doesn't label which named boss sits at which specific mark; we've placed Mr. Smite at the upper mark (first reached from the entrance corridor) and Captain Greenskin at the lower mark (deeper in, closer to VanCleef's ship), matching the walking order confirmed by warcraft.wiki.gg's walkthrough and the WoW Forever-specific wowforever.be guide (Smite, then an optional detour to Cookie, then Greenskin, then VanCleef), but the precise pixel-level wall layout inside the keep is still our best reading rather than a confirmed map label.",
+    "Past the pier, the route to Cookie's island and on to Edwin VanCleef's ship is drawn as a straight line because the map shows no further dock, shoreline, or walkway detail across that stretch of Ironclad Cove; sources agree the group walks this (docks/decks, never swims), but without more map detail we can't draw the actual planks, so the straight segments are our best approximation rather than a confirmed path.",
+    "Miner Johnson's exact position is approximate; community guides describe him as being in \"a small tunnel on the left\" just past Rhahk'Zor, but the map doesn't show a clearly separate side-branch there distinct from the main winding corridor.",
+    "The Forever-only quest \"Blow the Foundry\" (quest 92753, using item 254553 in the center of the Goblin Foundry room) was found in Forever-specific guide files but not independently confirmed in any official dungeon journal or community Forever guide; treat the quest name as our own description, not an official title.",
+    "Loot quality/slot/item IDs come from Forever's item database, which is authoritative for Forever; several items (Ogre Loincloth, Goblin Hammer, Dull Sawblade, Bandsaw Wristbands, Lookie's Spyglass, First Mate Band) don't appear on Classic sources at all and look like Forever-added loot, so their exact appearance/flavor wasn't individually cross-checked.",
+    "Recommended level range varies by source (17-26, 17-21, and 18-23 across different community guides); we used 17-23 as a middle estimate.",
+    "Spell IDs for most boss abilities (Rhahk'Zor Slam, Smite's stun/weapon-swap abilities, Cleave, Poisoned Harpoon, Thrash, VanCleef's Allies, Molten Metal, Cookie's Cooking/Acid Splash, Pierce Armor) were not found on the sources checked and are left null; only Terrify's spell ID was confirmed."
+  ]
+}

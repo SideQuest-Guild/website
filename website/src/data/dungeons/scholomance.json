@@ -1,0 +1,1138 @@
+{
+  "slug": "scholomance",
+  "dungeon": "scholomance",
+  "dungeon_name": "Scholomance",
+  "wing": "",
+  "name": "Scholomance",
+  "subzone": "Caer Darrow, Western Plaguelands",
+  "levels": "57-62",
+  "players": 5,
+  "duration": "about 45 minutes",
+  "summary": "Scholomance is Darkmaster Gandling's school for necromancers, built into the island of Caer Darrow. Fourteen named bosses are packed into four wings: an optional porch boss and a crypt detour near the entrance, Rattlegore guarding the key deeper in, an optional classroom encounter in the Viewing Room, Ras Frostwhisper (and the optional hidden summon Kormok) in the Laboratory, and finally six instructor guardians split across an Upper and a Lower Study that must all die before Gandling appears. Guilds run it for the Deathbone, Bloodmail, Necropile and Cadaverous dungeon set pieces that drop off most of those guardians, plus class quests for paladins, shaman and warlocks.",
+  "entrance": "Scholomance sits on the small island of Caer Darrow in the southeast of Western Plaguelands, roughly 69, 73 on the zone map. Both factions use the same gate, which is locked: bring a Skeleton Key, or a rogue who can pick the lock, to get the group inside. Someone already in a run can also let latecomers in from the other side.",
+  "keys_and_quests": [
+    {
+      "name": "Skeleton Key",
+      "note": "Opens the front gate on Caer Darrow. One per group is enough; a rogue with enough Lockpicking can substitute.",
+      "wowhead_id": 13704,
+      "kind": "item"
+    },
+    {
+      "name": "Viewing Room Key",
+      "note": "Drops off Rattlegore in the Great Ossuary. Opens the Viewing Room door deeper in; without it you can't reach Marduk Blackpool, Vectus, or the route onward to the Laboratory.",
+      "wowhead_id": 13873,
+      "kind": "item"
+    },
+    {
+      "name": "Dawn's Gambit",
+      "note": "Consumable from the Dawn's Gambit questline. Using it in the Viewing Room turns the neutral students hostile as weak skeletons and flags Marduk Blackpool and Vectus to fight; without it, walk past them untouched.",
+      "wowhead_id": 12368,
+      "kind": "item"
+    },
+    {
+      "name": "Blood of Innocents",
+      "note": "Drops from Blood Steward of Kirtonos, Doctor Theolen Krastinov and Jandice Barov. Used on the porch brazier to summon the optional boss Kirtonos the Herald; the whole group should be inside the porch first, since the gate closes once it's lit.",
+      "wowhead_id": 13523,
+      "kind": "item"
+    },
+    {
+      "name": "Brazier of Invocation",
+      "note": "Reagent used in the Laboratory to summon the optional hidden boss Kormok. He is not fought just by walking into the room.",
+      "wowhead_id": null,
+      "kind": "item"
+    },
+    {
+      "name": "The Key to Scholomance",
+      "note": "Quest chain (Alliance and Horde versions) that rewards the Skeleton Key and leads into the follow-on Scholomance quest chain picked up inside the dungeon.",
+      "wowhead_id": 5343,
+      "kind": "quest"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "The Reliquary",
+      "note": "Entrance hall. A long side corridor of coffins runs west; the main gate north leads to the Chamber of Summoning, and an unmarked porch to the east is where Kirtonos can be summoned."
+    },
+    {
+      "map": "floor-2.jpg",
+      "title": "Chamber of Summoning, Hall of Illusions & the Viewing Room",
+      "note": "Kirtonos' porch, Jandice Barov's Hall of Illusions, Rattlegore's Butcher's Sanctum, and the Viewing Room with Marduk Blackpool and Vectus."
+    },
+    {
+      "map": "floor-3.jpg",
+      "title": "The Laboratory & Upper Study",
+      "note": "Ras Frostwhisper's alchemy lab (with Kormok's optional summoning spot), and the three Upper Study classrooms: Instructor Malicia, Doctor Theolen Krastinov and Lorekeeper Polkelt."
+    },
+    {
+      "map": "floor-4.jpg",
+      "title": "The Lower Study & Headmaster's Study",
+      "note": "The three Lower Study chambers (The Ravenian, Lord Alexei Barov, Lady Illucia Barov) ringing the central Headmaster's Study, where Darkmaster Gandling appears once all six guardians are dead."
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Reliquary trash",
+      "npc_id": null,
+      "floor": 0,
+      "x": 220,
+      "y": 400,
+      "where": "The coffin-lined corridor and the main Reliquary hall just past the entrance.",
+      "summary": "Packs of Scholomance acolytes, necrolytes and neophytes with casters that can chain-pull the next group if you're not careful. Pull back toward the entrance rather than wading in.",
+      "abilities": [
+        {
+          "name": "Caster chain-pulls",
+          "spell_id": null,
+          "what": "Dark Summoners and similar casters can aggro a neighboring pack while you're fighting the first one.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pull individual packs back to a cleared spot instead of fighting them where they stand.",
+      "healer": "Nothing special yet; save mana, the real damage checks start at Rattlegore.",
+      "dps": "Kill casters first so they can't pull reinforcements.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Kirtonos the Herald",
+      "npc_id": 10506,
+      "floor": 1,
+      "x": 480,
+      "y": 170,
+      "where": "The porch off the Chamber of Summoning, reached from the Reliquary's east side.",
+      "summary": "An optional flying boss, summoned by using a Blood of Innocents on the porch brazier. He dismounts his gargoyle to fight on foot. A fast run skips him entirely unless someone needs the quest or a specific drop.",
+      "abilities": [
+        {
+          "name": "Wing Flap",
+          "spell_id": null,
+          "what": "Frontal cone knockback that can throw a player through one of the porch windows and out of the instance.",
+          "answer": "tank"
+        },
+        {
+          "name": "Swoop",
+          "spell_id": null,
+          "what": "Damages and stuns whoever is in front of him.",
+          "answer": "tank"
+        },
+        {
+          "name": "Curse of Tongues",
+          "spell_id": null,
+          "what": "Slows casting speed by 50% for 15 seconds.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Dominate Mind",
+          "spell_id": null,
+          "what": "Mind-controls a player briefly.",
+          "answer": "cc"
+        }
+      ],
+      "tank": "Face him into solid stone with his frontal cone away from the group; Wing Flap can knock you out a window.",
+      "healer": "Stand to the side, out of Swoop and Wing Flap, and call for Curse of Tongues removal.",
+      "dps": "Stay out of the frontal cone and control a dominated ally without killing them.",
+      "kicks_cc": "Remove Curse of Tongues where possible.",
+      "loot": [
+        {
+          "name": "Stoneform Shoulders",
+          "item_id": 13955,
+          "quality": "rare",
+          "slot": "Plate shoulder",
+          "note": "Tanks."
+        },
+        {
+          "name": "Heart of the Fiend",
+          "item_id": 13960,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Caster DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Jandice Barov",
+      "npc_id": 10503,
+      "floor": 1,
+      "x": 600,
+      "y": 120,
+      "where": "The Hall of Illusions, down a side stairway off the Chamber of Summoning.",
+      "summary": "An optional boss, and the usual first detour skipped on a fast run; she drops the Blood of Innocents needed for Kirtonos. She vanishes and spreads copies of herself around the room that need to be told apart from the original.",
+      "abilities": [
+        {
+          "name": "Summon Illusions",
+          "spell_id": null,
+          "what": "Splits into up to 15 attacking copies for 30 seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Curse of Blood",
+          "spell_id": null,
+          "what": "Increases physical damage taken.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Banish",
+          "spell_id": null,
+          "what": "Makes a player invulnerable but unable to act for up to 15 seconds.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pick up the attacking copies as she splits, then reacquire the real Jandice once the group finds her.",
+      "healer": "Spread healing across whoever the copies are hitting; a banished player takes no damage and needs none.",
+      "dps": "Look for the copy with already-depleted health after each split and refocus it instead of a fresh full-health copy.",
+      "kicks_cc": "Remove Curse of Blood where possible.",
+      "loot": [
+        {
+          "name": "Barovian Family Sword",
+          "item_id": 14541,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": "Warrior/paladin DPS."
+        },
+        {
+          "name": "Ghostloom Leggings",
+          "item_id": 14545,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": "Druid or rogue."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "pull",
+      "name": "Great Ossuary packs",
+      "npc_id": null,
+      "floor": 1,
+      "x": 350,
+      "y": 300,
+      "where": "Butcher's Sanctum, on the way down to Rattlegore.",
+      "summary": "Risen Constructs hit hard with a frontal Arcing Smash and surround Rattlegore's room. Clear them before pulling the boss; taking packs and the boss together is a common wipe for undergeared groups.",
+      "abilities": [
+        {
+          "name": "Arcing Smash",
+          "spell_id": null,
+          "what": "Hard-hitting frontal melee swing from the Risen Constructs.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull constructs out of the bone piles into cleared space, away from players still heading down the stairs.",
+      "healer": "Keep the tank topped through Arcing Smash hits.",
+      "dps": "Clear every pack in the room before the pull on Rattlegore.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Rattlegore",
+      "npc_id": 11622,
+      "floor": 1,
+      "x": 520,
+      "y": 320,
+      "where": "Down in Butcher's Sanctum, below the Great Ossuary.",
+      "summary": "A required kill: he drops the Viewing Room Key needed to reach the rest of the dungeon. Heavy single-target melee with a stun and a knockback make tank positioning the main check.",
+      "abilities": [
+        {
+          "name": "Strike",
+          "spell_id": null,
+          "what": "Increases his melee damage for the hit.",
+          "answer": "tank"
+        },
+        {
+          "name": "Knock Away",
+          "spell_id": null,
+          "what": "Extra damage plus a knockback.",
+          "answer": "tank"
+        },
+        {
+          "name": "War Stomp",
+          "spell_id": null,
+          "what": "Close-range stun that also silences healing if the healer stands too near.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Fight with a cleared wall behind you so Knock Away doesn't send you back into uncleared packs.",
+      "healer": "Heal from outside his melee range so War Stomp can't also stop you from acting.",
+      "dps": "Ranged attackers stay out of War Stomp range; melee reposition quickly after a Knock Away.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Bone Ring Helm",
+          "item_id": 14539,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": "Druid or rogue."
+        },
+        {
+          "name": "Rattlecage Buckler",
+          "item_id": 14528,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        },
+        {
+          "name": "Frightskull Shaft",
+          "item_id": 14531,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Warrior/paladin DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Marduk Blackpool",
+      "npc_id": 10433,
+      "floor": 1,
+      "x": 480,
+      "y": 440,
+      "where": "The Viewing Room, behind the door Rattlegore's key opens.",
+      "summary": "Optional. The students in this room start neutral; using a Dawn's Gambit turns them hostile and flags Marduk and Vectus to fight. A fast run just walks past everyone here.",
+      "abilities": [
+        {
+          "name": "Shadow Shield",
+          "spell_id": null,
+          "what": "Absorbs damage and retaliates against melee attackers.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Defiling Aura",
+          "spell_id": null,
+          "what": "Periodically reduces nearby players' Shadow resistance.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Cleave",
+          "spell_id": null,
+          "what": "Hits his melee target and anyone standing next to them.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Keep Cleave off the rest of the group and hold him away from ranged players so they avoid Defiling Aura.",
+      "healer": "Heal from range rather than sharing his aura, and watch melee for Shadow Shield retaliation.",
+      "dps": "Dispel Shadow Shield if you can; otherwise let ranged damage carry through it.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Ebon Hilt of Marduk",
+          "item_id": 14576,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": "Rogue or warrior DPS."
+        },
+        {
+          "name": "Death Knight Sabatons",
+          "item_id": 18692,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": "Tanks or plate DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Vectus",
+      "npc_id": 10432,
+      "floor": 1,
+      "x": 520,
+      "y": 520,
+      "where": "The far end of the Viewing Room, past Marduk Blackpool.",
+      "summary": "Optional, same Dawn's Gambit trigger as Marduk Blackpool. Straightforward fire damage fight once the room is flagged hostile.",
+      "abilities": [
+        {
+          "name": "Flamestrike",
+          "spell_id": null,
+          "what": "Burns a targeted area and keeps burning for 8 seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Blast Wave",
+          "spell_id": null,
+          "what": "Damages and slows nearby players.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Move him off Flamestrike patches without backing him into the healer.",
+      "healer": "Stay outside Blast Wave range and leave burning ground immediately.",
+      "dps": "Leave Flamestrike zones even if the Blast Wave slow makes it inconvenient.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Skullsmoke Pants",
+          "item_id": 14577,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Caster DPS or healers."
+        },
+        {
+          "name": "Dark Advisor's Pendant",
+          "item_id": 18691,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Casters."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Kormok",
+      "npc_id": 16118,
+      "floor": 2,
+      "x": 460,
+      "y": 480,
+      "where": "The Laboratory, summoned with a Brazier of Invocation near Ras Frostwhisper's room.",
+      "summary": "An optional hidden boss, not fought just by walking in. He shields himself and summons waves of bone minions and mages that need to be controlled before they reach the healer.",
+      "abilities": [
+        {
+          "name": "Bone Shield",
+          "spell_id": null,
+          "what": "Absorbs damage and hurts attackers who hit it.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Summon Bone Minions",
+          "spell_id": null,
+          "what": "Summoned melee adds.",
+          "answer": "tank"
+        },
+        {
+          "name": "Summon Bone Mages",
+          "spell_id": null,
+          "what": "Summoned casters that attack the healer if left alone.",
+          "answer": "kick"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "Increases his melee pressure late in the fight.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Keep him controlled while collecting summoned melee adds before they reach the healer; save a defensive for Enrage.",
+      "healer": "Expect summons and Shadow Bolt Volley to overlap; save healing for the Enrage phase.",
+      "dps": "Dispel Bone Shield when you can and prioritize the summoned casters over Kormok himself.",
+      "kicks_cc": "Interrupt or kill the summoned Bone Mages fast; they punish ignoring them.",
+      "loot": [
+        {
+          "name": "Hammer of Divine Might",
+          "item_id": 22333,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Warrior/paladin DPS."
+        },
+        {
+          "name": "Blade of Necromancy",
+          "item_id": 22332,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": "Rogue or warrior DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Ras Frostwhisper",
+      "npc_id": 10508,
+      "floor": 2,
+      "x": 545,
+      "y": 480,
+      "where": "The Laboratory, across from the alchemy station.",
+      "summary": "A Frost caster with a fear and a knockback nova; not required for progress but normally killed for the loot and because his room is hard to avoid on the way to the Upper Study.",
+      "abilities": [
+        {
+          "name": "Frostbolt Volley",
+          "spell_id": null,
+          "what": "Group Frost damage with a movement slow.",
+          "answer": "kick"
+        },
+        {
+          "name": "Freeze",
+          "spell_id": null,
+          "what": "Stuns a player while continuing to deal Frost damage.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Chill Nova",
+          "spell_id": null,
+          "what": "Close-range Frost blast that knocks back and slows.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Fear",
+          "spell_id": null,
+          "what": "Forces a player to flee for up to 8 seconds, possibly into another pack.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Fight against a cleared wall to limit Chill Nova's knockback, and keep him in interrupt range after a Fear or nova.",
+      "healer": "Remove Freeze or Fear from whoever's lost control is threatening the group; stay out of Chill Nova range.",
+      "dps": "Keep an interrupt ready for Frostbolt Volley and have a backup in case the assigned interrupter gets Frozen or Feared.",
+      "kicks_cc": "Interrupt Frostbolt Volley whenever possible.",
+      "loot": [
+        {
+          "name": "Alanna's Embrace",
+          "item_id": 13314,
+          "quality": "epic",
+          "slot": "Cloth chest",
+          "note": "Caster DPS or healers."
+        },
+        {
+          "name": "Intricately Runed Shield",
+          "item_id": 18696,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 10,
+      "kind": "boss",
+      "name": "Instructor Malicia",
+      "npc_id": 10505,
+      "floor": 2,
+      "x": 220,
+      "y": 210,
+      "where": "A classroom off the west side of the Upper Study.",
+      "summary": "One of the three required Upper Study guardians. A Holy caster whose healing has to be interrupted or dispelled or the fight drags on indefinitely.",
+      "abilities": [
+        {
+          "name": "Heal / Flash Heal",
+          "spell_id": null,
+          "what": "Recovers a large chunk of her health.",
+          "answer": "kick"
+        },
+        {
+          "name": "Renew",
+          "spell_id": null,
+          "what": "A heal-over-time she can refresh between interrupts.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Corruption",
+          "spell_id": null,
+          "what": "Shadow damage over time on nearby players.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Call of the Grave",
+          "spell_id": null,
+          "what": "Delayed Shadow damage hit.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Keep her in a stable spot so slowed melee can still reach her; back up the interrupt if the assigned caller is busy.",
+      "healer": "Top the group off before Call of the Grave lands, and remove Corruption from anyone it threatens.",
+      "dps": "Coordinate interrupts between Heal and Flash Heal; dispel Renew if you can instead of just outhealing it.",
+      "kicks_cc": "Interrupt Heal and Flash Heal; this is the whole fight.",
+      "loot": [
+        {
+          "name": "Deathbone Girdle",
+          "item_id": 14620,
+          "quality": "rare",
+          "slot": "Plate waist",
+          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
+        },
+        {
+          "name": "Necropile Robe",
+          "item_id": 14626,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": "Part of the Necropile Raiment set; caster DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 11,
+      "kind": "boss",
+      "name": "Doctor Theolen Krastinov",
+      "npc_id": 11261,
+      "floor": 2,
+      "x": 505,
+      "y": 225,
+      "where": "The Upper Study's central office, straight ahead from the stairs up from the Laboratory.",
+      "summary": "One of the three required Upper Study guardians. A bleed-and-stun melee fight that gets noticeably harder once he enrages.",
+      "abilities": [
+        {
+          "name": "Rend",
+          "spell_id": null,
+          "what": "Physical bleed that keeps ticking through other effects.",
+          "answer": "tank"
+        },
+        {
+          "name": "Backhand",
+          "spell_id": null,
+          "what": "A 2-second stun.",
+          "answer": "tank"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": null,
+          "what": "His melee attacks hit noticeably harder.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Keep a defensive cooldown ready for Enrage, and don't assume Rend has stopped just because you're stunned.",
+      "healer": "Keep the tank's health high enough to cover Rend through a Backhand stun, then ramp up healing once Enrage starts.",
+      "dps": "Save burst damage for the Enrage window to shorten it.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Deathbone Gauntlets",
+          "item_id": 14622,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
+        },
+        {
+          "name": "Bloodmail Hauberk",
+          "item_id": 14611,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Part of the Bloodmail Regalia set; hunters or shaman."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 12,
+      "kind": "boss",
+      "name": "Lorekeeper Polkelt",
+      "npc_id": 10901,
+      "floor": 2,
+      "x": 760,
+      "y": 210,
+      "where": "A classroom off the east side of the Upper Study.",
+      "summary": "The third required Upper Study guardian. His diseases spread damage to anyone standing near an infected player.",
+      "abilities": [
+        {
+          "name": "Volatile Infection",
+          "spell_id": null,
+          "what": "Disease that makes its carrier damage nearby teammates.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Noxious Catalyst",
+          "spell_id": null,
+          "what": "Reduces Nature resistance.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Corrosive Acid",
+          "spell_id": null,
+          "what": "Reduces armor; a magic effect, not a disease.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Hold him in one place so an infected player has room to step away from the group; ask for Corrosive Acid removal if the armor loss hurts.",
+      "healer": "Cure diseases where you can; Corrosive Acid needs a magic dispel instead.",
+      "dps": "Move away from the group the instant you're infected and stay apart until it's gone.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Deathbone Legguards",
+          "item_id": 14623,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
+        },
+        {
+          "name": "Cadaverous Armor",
+          "item_id": 14637,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": "Part of the Cadaverous Garb set; druid or rogue."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 13,
+      "kind": "boss",
+      "name": "The Ravenian",
+      "npc_id": 10507,
+      "floor": 3,
+      "x": 230,
+      "y": 210,
+      "where": "A chamber off the west side of the Lower Study.",
+      "summary": "One of the three required Lower Study guardians. A sustained-damage melee check: his cleave strips armor over time and his knockback can scatter a tank who isn't braced.",
+      "abilities": [
+        {
+          "name": "Sundering Cleave",
+          "spell_id": null,
+          "what": "Hits nearby enemies and stacks an armor reduction.",
+          "answer": "tank"
+        },
+        {
+          "name": "Knock Away",
+          "spell_id": null,
+          "what": "Damage plus a knockback.",
+          "answer": "tank"
+        },
+        {
+          "name": "Trample",
+          "spell_id": null,
+          "what": "Damages everyone near him.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Use a wall to contain Knock Away, and expect to need more healing as the armor penalty stacks up.",
+      "healer": "Stay out of Trample range; the tank's healing needs grow as the fight goes on.",
+      "dps": "Attack from a position that avoids Sundering Cleave and Trample both.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Deathbone Sabatons",
+          "item_id": 14621,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
+        },
+        {
+          "name": "Wildheart Belt",
+          "item_id": 16716,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": "Druid or rogue."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 14,
+      "kind": "boss",
+      "name": "Lord Alexei Barov",
+      "npc_id": 10504,
+      "floor": 3,
+      "x": 770,
+      "y": 210,
+      "where": "A chamber off the east side of the Lower Study.",
+      "summary": "One of the three required Lower Study guardians. Comes with linked guards that should be controlled before the pull, plus a healing-reduction curse that punishes big heals.",
+      "abilities": [
+        {
+          "name": "Unholy Aura",
+          "spell_id": null,
+          "what": "Repeated Shadow damage to anyone standing near him.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Veil of Shadow",
+          "spell_id": null,
+          "what": "Reduces healing received by 75%; a curse, not a magic effect.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Immolate",
+          "spell_id": null,
+          "what": "Burn effect with a damage-over-time tail.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Have crowd control ready for his linked guards before the pull, and call out the moment Veil of Shadow lands on you.",
+      "healer": "Heal from outside Unholy Aura, and hold off on big heals until Veil of Shadow is removed.",
+      "dps": "Control or focus his linked guards first; help remove Veil of Shadow if your class can.",
+      "kicks_cc": "Remove Veil of Shadow as a curse before it stacks with other damage.",
+      "loot": [
+        {
+          "name": "Deathbone Chestplate",
+          "item_id": 14624,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
+        },
+        {
+          "name": "Lightforge Bracers",
+          "item_id": 16722,
+          "quality": "rare",
+          "slot": "Plate wrist",
+          "note": "Tanks or plate DPS."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 15,
+      "kind": "boss",
+      "name": "Lady Illucia Barov",
+      "npc_id": 10502,
+      "floor": 3,
+      "x": 505,
+      "y": 420,
+      "where": "The Barov Family Vault, the corridor south of the Headmaster's Study.",
+      "summary": "The last of the three required Lower Study guardians. Clear the room around her first: a feared player can run straight into another pack, and her nearby Silence can shut down a healer standing too close.",
+      "abilities": [
+        {
+          "name": "Dominate Mind",
+          "spell_id": null,
+          "what": "Mind-controls a teammate briefly.",
+          "answer": "cc"
+        },
+        {
+          "name": "Fear",
+          "spell_id": null,
+          "what": "Makes a player flee for 4 seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Silence",
+          "spell_id": null,
+          "what": "Stops nearby players from casting for 10 seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Curse of Agony",
+          "spell_id": null,
+          "what": "Shadow damage over time.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Only pull once the room is clear, and keep the fight away from the healer's position.",
+      "healer": "Stand outside her Silence range and keep Curse of Agony victims topped before a Fear removes their control.",
+      "dps": "Control a dominated ally without killing them, and help remove Curse of Agony where you can.",
+      "kicks_cc": "Remove Curse of Agony when possible.",
+      "loot": [
+        {
+          "name": "Deathbone Girdle",
+          "item_id": 14620,
+          "quality": "rare",
+          "slot": "Plate waist",
+          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
+        },
+        {
+          "name": "Bloodmail Legguards",
+          "item_id": 14612,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": "Part of the Bloodmail Regalia set; hunters or shaman."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 16,
+      "kind": "boss",
+      "name": "Darkmaster Gandling",
+      "npc_id": 1853,
+      "floor": 3,
+      "x": 505,
+      "y": 230,
+      "where": "The Headmaster's Study, the central room all six Upper and Lower Study guardians ring.",
+      "summary": "Scholomance's final boss. He appears only once all six guardians (Malicia, Krastinov, Polkelt, The Ravenian, Alexei Barov and Illucia Barov) are dead. He teleports a random player to one of six side rooms; that player has to clear its weak undead guards and return before they can help again.",
+      "abilities": [
+        {
+          "name": "Shadow Portal",
+          "spell_id": null,
+          "what": "Teleports a player to one of six side rooms around the study.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Curse of the Darkmaster",
+          "spell_id": null,
+          "what": "Cuts Strength and Stamina for a minute.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Arcane Missiles",
+          "spell_id": null,
+          "what": "Ongoing Arcane damage.",
+          "answer": "kick"
+        },
+        {
+          "name": "Shadow Shield",
+          "spell_id": null,
+          "what": "Absorbs damage and retaliates against melee.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Keep him close to the center so a teleported player can rejoin quickly; if you're the one sent through, clear the guards there and run straight back.",
+      "healer": "Keep the tank's health buffered for the stretch where you might be the one teleported away.",
+      "dps": "If teleported, kill the room's guards and return immediately; otherwise interrupt Arcane Missiles and remove Shadow Shield and Curse of the Darkmaster where you can.",
+      "kicks_cc": "Interrupt Arcane Missiles.",
+      "loot": [
+        {
+          "name": "Headmaster's Charge",
+          "item_id": 13937,
+          "quality": "epic",
+          "slot": "Two-hand staff",
+          "note": "Caster DPS; the dungeon's signature drop."
+        },
+        {
+          "name": "Witchblade",
+          "item_id": 13964,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": "Rogue DPS."
+        },
+        {
+          "name": "Silent Fang",
+          "item_id": 13953,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": "Warrior/paladin DPS."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [170, 420],
+        [220, 400],
+        [330, 390],
+        [460, 390],
+        [490, 350],
+        [490, 290],
+        [560, 240],
+        [620, 208],
+        [680, 208],
+        [700, 220]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [480, 60],
+        [480, 130],
+        [480, 170]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [480, 170],
+        [460, 172],
+        [410, 172],
+        [375, 200],
+        [350, 260],
+        [350, 300],
+        [410, 315],
+        [455, 320],
+        [520, 320]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [520, 320],
+        [535, 360],
+        [541, 387],
+        [510, 415],
+        [480, 430],
+        [480, 440]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [480, 440],
+        [465, 480],
+        [465, 515],
+        [520, 520]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [520, 520],
+        [560, 560],
+        [585, 600]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [505, 600],
+        [505, 530],
+        [460, 480]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [460, 480],
+        [460, 400],
+        [545, 400],
+        [545, 480]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [545, 480],
+        [545, 400],
+        [505, 400],
+        [505, 280],
+        [505, 225]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [505, 225],
+        [400, 220],
+        [300, 215],
+        [220, 210]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [220, 210],
+        [350, 215],
+        [505, 225]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [505, 225],
+        [620, 215],
+        [760, 210]
+      ]
+    },
+    {
+      "floor": 3,
+      "points": [
+        [505, 150],
+        [505, 300],
+        [505, 345],
+        [460, 345],
+        [460, 430],
+        [505, 420]
+      ]
+    },
+    {
+      "floor": 3,
+      "points": [
+        [505, 420],
+        [460, 430],
+        [460, 345],
+        [505, 345],
+        [505, 300],
+        [505, 150]
+      ]
+    },
+    {
+      "floor": 3,
+      "points": [
+        [505, 150],
+        [505, 210],
+        [605, 214],
+        [650, 212],
+        [770, 210]
+      ]
+    },
+    {
+      "floor": 3,
+      "points": [
+        [770, 210],
+        [650, 212],
+        [605, 214],
+        [505, 210],
+        [505, 230]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared or at the bottom of the level range (57-58), or any group worried about pulling Darkmaster Gandling by accident",
+    "how": "From the Viewing Room, take the stairway down on the left wall straight to the Lower Study instead of continuing on to the Laboratory. Clear The Ravenian, Lord Alexei Barov and Lady Illucia Barov first, then climb back up through the Laboratory to fight Kormok (if summoning), Ras Frostwhisper and the three Upper Study instructors. Finishing the Lower Study before the Upper Study is the commonly recommended order, since it means nobody walks back into the Headmaster's Study not realizing it's the last guardian down and pulls Gandling before the group is ready.",
+    "route_paths": [
+      {
+        "floor": 1,
+        "points": [
+          [480, 440],
+          [460, 430],
+          [450, 450]
+        ]
+      },
+      {
+        "floor": 3,
+        "points": [
+          [450, 450],
+          [460, 430],
+          [460, 345],
+          [505, 345],
+          [505, 300],
+          [505, 150]
+        ]
+      }
+    ]
+  },
+  "tips": {
+    "tank": [
+      "Pull Great Ossuary trash in small chunks before Rattlegore; his room hits hard enough that an undergeared group can't absorb trash and boss together.",
+      "Always fight with your back to a cleared wall in Scholomance - Rattlegore, The Ravenian and Ras Frostwhisper all have knockbacks or knockback-adjacent abilities that can scatter the group if you're not braced.",
+      "If Darkmaster Gandling's Shadow Portal sends you away, clear that room's weak guards and run straight back instead of waiting at a closed gate.",
+      "Save a defensive cooldown for Doctor Theolen Krastinov and Kormok's Enrage phases."
+    ],
+    "healer": [
+      "Dispel on sight: Curse of Tongues (Kirtonos), Curse of Blood (Jandice), Veil of Shadow and Curse of Agony (the Barovs), and the various diseases from Lorekeeper Polkelt.",
+      "Stay out of close-range AoE: Marduk Blackpool's and Lord Alexei Barov's auras, Ras Frostwhisper's and The Ravenian's knockback effects, and Lady Illucia Barov's Silence.",
+      "Instructor Malicia's fight is entirely about keeping her heals interrupted; if your group loses the assigned interrupter, say so immediately.",
+      "Keep extra healing in reserve for whoever ends up without a healer during Darkmaster Gandling's Shadow Portal."
+    ],
+    "dps": [
+      "Skip Kirtonos, Jandice Barov, Marduk Blackpool, Vectus and Kormok on a fast run; none of them block progress or drop anything required.",
+      "On Jandice Barov, re-target the already-wounded copy after each split instead of starting fresh on a full-health one.",
+      "Interrupt Instructor Malicia's heals, Ras Frostwhisper's Frostbolt Volley, and Darkmaster Gandling's Arcane Missiles whenever you have the tool for it.",
+      "If a Shadow Portal takes you away from the group, clear the room's guards and come straight back rather than contributing nothing while isolated."
+    ],
+    "kicks_cc": [
+      "Hard CC isn't needed on most trash, but control Lord Alexei Barov's linked guards before his pull.",
+      "Dominate Mind (Kirtonos, Lady Illucia Barov) can't be dispelled - just control the affected player and release them when it ends.",
+      "Interrupts matter more than crowd control here: Malicia, Ras Frostwhisper and Gandling are all much easier with a steady interrupt rotation.",
+      "Dawn's Gambit is the trigger for Marduk Blackpool and Vectus - don't use one by accident if the group means to skip that room."
+    ]
+  },
+  "sources": [
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-scholomance-quests.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/scholomance-58-60.guide",
+    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-scholomance-quests.guide",
+    "https://azeroth.wiki/forever/dungeons/scholomance",
+    "https://www.icy-veins.com/wow-classic/scholomance-dungeon-guide",
+    "https://www.wowhead.com/classic/item=13704/skeleton-key",
+    "https://www.wowhead.com/classic/npc=11622/rattlegore",
+    "https://warcraft.wiki.gg/wiki/Scholomance_(Classic)",
+    "https://warcraft.wiki.gg/wiki/Great_Ossuary",
+    "https://warcraft.wiki.gg/wiki/Butcher%27s_Sanctum",
+    "https://warcraft.wiki.gg/wiki/Risen_Construct",
+    "https://warcraft.wiki.gg/wiki/Rattlegore_(Classic)",
+    "https://rabblesreadyraiders.com/forever/dungeons/scholomance",
+    "https://azeroth.wiki/forever/dungeons/scholomance/kirtonos",
+    "https://www.wowhead.com/forever/guide/scholomance-dungeon-overview-location-rewards",
+    "python3 /tmp/dg-tools/loot.py 2057 (Forever item database)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Whether Kormok can actually be summoned in the current Forever build, and what the Brazier of Invocation requires exactly, is unconfirmed; a community Forever dungeon guide (not individually reverified against a live client) is the only source found describing him as an active summon rather than a disabled/removed encounter.",
+    "Most boss ability names and mechanics come from community Forever sources, cross-checked against Classic sources where they overlap; exact numbers (damage, durations) were not independently reconfirmed against a live Forever client.",
+    "The assignment of which Upper Study classroom belongs to Malicia vs. Krastinov vs. Polkelt, and which Lower Study chamber belongs to The Ravenian vs. Lord Alexei Barov vs. Lady Illucia Barov, is inferred from the parchment maps' room layout (three boss-marked rooms on each level) rather than confirmed room-by-room against a labelled source.",
+    "The Brazier of Invocation's item id could not be confirmed and is left null.",
+    "The safer route's 'clear bottom three before top three' order is a widely repeated Classic-era recommendation (seen on Icy Veins) to avoid accidentally engaging Darkmaster Gandling early; it has not been separately confirmed for Forever's version of the instance.",
+    "Duration and overall difficulty assume a full run including the required six guardians plus Rattlegore, Ras Frostwhisper and Gandling; skipping all five optional bosses (Kirtonos, Jandice Barov, Marduk Blackpool, Vectus, Kormok) will run noticeably faster than the 45-minute estimate.",
+    "The floor map's west wall out of the Headmaster's Study hub shows no doorway or gate toward The Ravenian's chamber (unlike the clearly gated corridor to Lord Alexei Barov on the east side), so the fast and safer routes no longer draw a line between the hub and The Ravenian's stop; how parties actually walk between them isn't shown on this map and wasn't found in any source.",
+    "Likewise, the wall between the Chamber of Summoning and the Hall of Illusions shows no doorway, stairway or gate anywhere along its length, despite the stop text's 'side stairway off the Chamber of Summoning'; the fast route no longer draws a line to or from Jandice Barov's stop for the same reason."
+  ]
+}

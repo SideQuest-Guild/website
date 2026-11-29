@@ -1,0 +1,684 @@
+{
+  "slug": "shapers-terrace",
+  "dungeon": "shapers-terrace",
+  "dungeon_name": "The Shaper's Terrace",
+  "wing": "",
+  "name": "The Shaper's Terrace",
+  "subzone": "Un'Goro Crater",
+  "levels": "58-60",
+  "players": 5,
+  "duration": "about 30 minutes; up to an hour for every boss",
+  "summary": "A Forever-only dungeon built over the northern hills of Un'Goro Crater: a titan facility now overrun by supersized dinosaurs, fire elementals, and tar creatures. It's wide open and non-linear rather than a corridor crawl, built as a scaled-up version of the crater itself, and you can even ride mounts around inside it. Four Archival Panels summon extra bosses when fed Power Crystals, and clearing all four unlocks Nanaya, the real final boss, at the central Pillar of Assimilation. Groups run it for the level 58+ gear, the six dungeon quests, and (for Horde) the Achromatic Crystal quest chain.",
+  "entrance": "Head to Un'Goro Crater and ride up the hill on the northern rim overlooking Marshal's Refuge, around 48, 6. Both factions use the same door, and there's a summoning stone just outside it. From the entrance, drop down into the pond below to start the loop.",
+  "keys_and_quests": [
+    {
+      "name": "Mapping the Way Forward",
+      "note": "Alliance quest from Curator Thorius in Ironforge's Hall of Explorers. Use the Cartographer's Kit at several landmarks inside.",
+      "wowhead_id": 95925,
+      "kind": "quest"
+    },
+    {
+      "name": "Panic at the Digsite",
+      "note": "Alliance quest from Curator Thorius in Ironforge. Kill Venomridge, Ravasaur Matriarchs, and Ironhide Ravasaurs.",
+      "wowhead_id": 95924,
+      "kind": "quest"
+    },
+    {
+      "name": "Digestible Research",
+      "note": "Alliance-only quest that starts from a Partially Digested Journal just inside the entrance, near the pond. Collect 15 journal pages scattered through the dungeon.",
+      "wowhead_id": 95790,
+      "kind": "quest"
+    },
+    {
+      "name": "Crystalline Elements",
+      "note": "Horde quest from Mayena Earthseeker on the Sunwatcher Plateau in Mulgore. Needs a Moist, Charged, Noxious, and Fiery Crystal, looted from crystal formations inside.",
+      "wowhead_id": 95928,
+      "kind": "quest"
+    },
+    {
+      "name": "Essence of Seeping Slimes",
+      "note": "Horde quest from Chemist Fuely in Undercity's Apothecarium. Kill Seeping Slimes around the Achromatic Crystal for 8 essences.",
+      "wowhead_id": 97049,
+      "kind": "quest"
+    },
+    {
+      "name": "The Dark Crystal",
+      "note": "Horde quest from Master Apothecary Faranell in Undercity. Loot a Drained Crystal Fragment by the Achromatic Crystal in the tar pits.",
+      "wowhead_id": 95926,
+      "kind": "quest"
+    },
+    {
+      "name": "Red Power Crystal",
+      "note": "Feed 15 into the Red Archival Panel on the western mountain path to summon Cinder.",
+      "wowhead_id": 11186,
+      "kind": "item"
+    },
+    {
+      "name": "Blue Power Crystal",
+      "note": "Feed 15 into the Blue Archival Panel behind the north-west waterfall to summon Snowtalon.",
+      "wowhead_id": 11184,
+      "kind": "item"
+    },
+    {
+      "name": "Green Power Crystal",
+      "note": "Feed 15 into the Green Archival Panel near the raptor bosses to open the Vitrix fight (you don't have to win it).",
+      "wowhead_id": 11185,
+      "kind": "item"
+    },
+    {
+      "name": "Yellow Power Crystal",
+      "note": "Feed 15 into the Yellow Archival Panel south of the tar pits to summon Bolt.",
+      "wowhead_id": 11188,
+      "kind": "item"
+    }
+  ],
+  "floors": [
+    {
+      "map": "floor-1.jpg",
+      "title": "The Shaper's Terrace crater",
+      "note": "One overview map of the whole dungeon, drawn as a parchment version of the crater. Entrance and Tribunal of Ages sit at the north-west corner; Ruby Spring, Verdant Plains and the Tar Pits fill the west and center; Regrowth Vestibule and Walk of Communion run along the north; Isiz's Pillar, Prismatic Talus and Shaper's Plateau line the east and south; the lake-ringed Pillar of Assimilation sits center-east.",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
+      }
+    }
+  ],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Cinder",
+      "npc_id": 261974,
+      "floor": 0,
+      "x": 185,
+      "y": 440,
+      "where": "Ruby Spring, up the hill south of the waterfall at the Path of the Shaper, through a patch of fire elementals, at the Red Archival Panel.",
+      "summary": "Clear the fire elementals around the panel before feeding it 15 Red Power Crystals; they'll keep interrupting the fight otherwise. Once they're down, Cinder himself is a straightforward fight.",
+      "abilities": [
+        {
+          "name": "Fire damage kit",
+          "spell_id": null,
+          "what": "General fire-themed melee and spell damage on the tank and nearby players.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull him away from the panel so the group isn't standing in fire elemental patrol range.",
+      "healer": "Fire resistance gear or auras take the edge off; otherwise just steady single-target healing.",
+      "dps": "Clear every fire elemental around the panel first, or they'll keep adding during the fight.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Heartflame Gauntlets",
+          "item_id": 280028,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": "Paladins; community reports say Vitrix can also drop this."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Titanosaur",
+      "npc_id": 253201,
+      "floor": 0,
+      "x": 360,
+      "y": 390,
+      "where": "The Path of the Shaper, the waterfall path south-west of Loris' Tar Pits. Titanosaur spawns at the waterfall itself and patrols up and down the path.",
+      "summary": "A giant devilsaur that fears the party periodically; the danger is running into other packs while feared. Not required to finish the dungeon, so a fast group can just avoid his patrol route entirely.",
+      "abilities": [
+        {
+          "name": "Fear",
+          "spell_id": null,
+          "what": "AoE fear that can scatter the party into nearby trash.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Fight him away from any other patrols or packs so a fear doesn't chain-pull something else.",
+      "healer": "Keep everyone topped before the fear window in case someone runs into adds.",
+      "dps": "A Shaman's Tremor Totem removes the fear problem entirely and trivializes the fight.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Titanosaur Scale Pendant",
+          "item_id": 280009,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": "Good for any role."
+        },
+        {
+          "name": "Gargantuan Wristguards",
+          "item_id": 280010,
+          "quality": "rare",
+          "slot": "Plate wrist",
+          "note": "Plate melee."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Snowtalon",
+      "npc_id": 262297,
+      "floor": 0,
+      "x": 210,
+      "y": 420,
+      "where": "The cave behind the waterfall at the Path of the Shaper, south-west of Loris' Tar Pits.",
+      "summary": "Pull Snowtalon out of the small panel cave before fighting; it's cramped and easy to get cornered in there.",
+      "abilities": [
+        {
+          "name": "Frost Nova",
+          "spell_id": null,
+          "what": "Roots nearby players in place.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Cone of Cold",
+          "spell_id": null,
+          "what": "Frontal cone damage; brutal combined with Frost Nova if the group is bunched in front of the boss.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Face the boss away from the party before pulling it clear of the cave, so Cone of Cold never lines up on the group.",
+      "healer": "Watch for burst damage right after a Frost Nova lands if anyone's still in the cone.",
+      "dps": "Spread out a little so Frost Nova + Cone of Cold can't catch the whole raid at once.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Albinofur Grips",
+          "item_id": 280026,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": "Mail melee."
+        },
+        {
+          "name": "Crownroar Chestplate",
+          "item_id": 280027,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Plate healers."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Tor'Rel and Izha'Rel",
+      "npc_id": 261811,
+      "floor": 0,
+      "x": 470,
+      "y": 260,
+      "where": "Patrolling the approach to Regrowth Vestibule on the north side of the crater, near the Green Archival Panel.",
+      "summary": "A fire raptor (Tor'Rel) and an ice raptor (Izha'Rel) fought together. Izha'Rel carries Frost Armor, so hitting it first slows your melee down; kill Tor'Rel first. At low health both summon Ravasaur Stalker adds. Optional for completion, but a common stop on a full loot run.",
+      "abilities": [
+        {
+          "name": "Frost Armor (Izha'Rel)",
+          "spell_id": null,
+          "what": "Passive buff that slows melee attack speed against Izha'Rel.",
+          "answer": "dps"
+        },
+        {
+          "name": "Ravasaur Stalker adds",
+          "spell_id": null,
+          "what": "Summoned when either raptor drops low; the tank needs to grab them fast.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Be ready to pick up the Ravasaur Stalker adds the moment either raptor gets low.",
+      "healer": "Nothing unusual outside the add phase; keep cooldowns ready for when the stalkers join.",
+      "dps": "Kill Tor'Rel first; Izha'Rel's Frost Armor punishes melee if you swap to it early.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Talon of Tor'Rel",
+          "item_id": 280012,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": "Melee DPS."
+        },
+        {
+          "name": "Frostfang Mail Vest",
+          "item_id": 280013,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": "Mail healers."
+        },
+        {
+          "name": "Raptorscale Bulwark",
+          "item_id": 280014,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": "Tanks."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Vitrix",
+      "npc_id": 272561,
+      "floor": 0,
+      "x": 545,
+      "y": 160,
+      "where": "Regrowth Vestibule, the vine-choked cave on the north side of the crater.",
+      "summary": "Feeding the panel 15 Green Power Crystals is enough on its own to progress the dungeon; you do not have to kill Vitrix. Reports say it hits hard enough to one-shot an undergeared party, so most groups deposit the crystals and immediately back off instead of fighting it.",
+      "abilities": [
+        {
+          "name": "Poison Shock",
+          "spell_id": 1312870,
+          "what": "Nature damage to everyone near the target; hits hard enough to be dangerous for most groups at this level.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "There's rarely a reason to tank this fight; most groups skip the kill entirely.",
+      "healer": "If your group does attempt it, be ready for Poison Shock to spike damage across the raid fast.",
+      "dps": "Feed the crystals and leave unless your group is well above the recommended gear level.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Crownroar Chestplate",
+          "item_id": 280027,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Plate healers; same item Snowtalon drops."
+        },
+        {
+          "name": "Cinderedge Crescent",
+          "item_id": 280029,
+          "quality": "rare",
+          "slot": "One-hand axe",
+          "note": "Community reports say Cinder can also drop this."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Direhorn Matriarch",
+      "npc_id": 262127,
+      "floor": 0,
+      "x": 895,
+      "y": 340,
+      "where": "Isiz's Pillar, on the far eastern edge of the crater, past the side passage down to the Pillar of Assimilation.",
+      "summary": "Clear the adds around her first, same as the other overworld bosses. She hits everyone behind her with a tail attack and charges random players, so the group should clump up in front of her rather than spreading out.",
+      "abilities": [
+        {
+          "name": "Tail swipe",
+          "spell_id": null,
+          "what": "AoE attack hitting anyone standing behind her.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Charge",
+          "spell_id": null,
+          "what": "Targets a random player and charges them.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep her faced away from the group, but don't let melee drift behind her tail.",
+      "healer": "Watch for a sudden spike of damage on whoever gets charged.",
+      "dps": "Stay clumped near the front; it makes the charge easier to heal through and avoids the tail.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Tooth of the Matriarch",
+          "item_id": 280021,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": "Rogues and dagger specs."
+        },
+        {
+          "name": "Scaleguard Scimitar",
+          "item_id": 280022,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": "Sword tanks."
+        },
+        {
+          "name": "Regal Direhorn Drape",
+          "item_id": 280045,
+          "quality": "rare",
+          "slot": "Back",
+          "note": "Good for any role."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Thunderhoof",
+      "npc_id": 261812,
+      "floor": 0,
+      "x": 880,
+      "y": 560,
+      "where": "Prismatic Talus, the rocky south-east rim of the crater, past a narrow squeeze between the dungeon's edge and the lake.",
+      "summary": "A thunder lizard that spams lightning casts. Interrupting them is the whole fight; without interrupts, nature resistance takes the edge off.",
+      "abilities": [
+        {
+          "name": "Lightning casts",
+          "spell_id": null,
+          "what": "Repeated nature damage spells, interruptible.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Keep him turned away from the group so casts don't cleave into anyone standing in front.",
+      "healer": "Nature resistance gear helps if your group has no interrupts left.",
+      "dps": "Interrupt every cast you can; this is what makes the fight easy.",
+      "kicks_cc": "Interrupt Thunderhoof's lightning casts whenever they're up.",
+      "loot": [
+        {
+          "name": "Hammer of Thundering Hooves",
+          "item_id": 280018,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": "Two-hand melee."
+        },
+        {
+          "name": "Deep Jungle Rifle",
+          "item_id": 280020,
+          "quality": "rare",
+          "slot": "Gun",
+          "note": "Hunters."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Venomridge",
+      "npc_id": 261813,
+      "floor": 0,
+      "x": 430,
+      "y": 500,
+      "where": "Botanical Grounds, south of Loris' Tar Pits and the Achromatic Crystal, right before the Yellow Archival Panel.",
+      "summary": "Periodically poisons the whole party. A Shaman's Poison Cleansing Totem makes this trivial; otherwise dispel it or just heal through it. Needed for the Alliance quest Panic at the Digsite.",
+      "abilities": [
+        {
+          "name": "Party-wide poison",
+          "spell_id": null,
+          "what": "Poison damage applied to everyone periodically through the fight.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Standard tanking; nothing special targets the tank specifically.",
+      "healer": "Dispel the poison if you can, or plan for steady raid damage through the fight.",
+      "dps": "A Poison Cleansing Totem removes the main mechanic entirely if your group has one.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Spiderchitin Wrap",
+          "item_id": 280016,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": "Feral Druids."
+        },
+        {
+          "name": "Octoclaw Chain Boots",
+          "item_id": 280017,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Mail."
+        },
+        {
+          "name": "Venomvessel Ring",
+          "item_id": 280015,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": "Good for anyone short on hit; community-reported, not yet in the authoritative item database."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Bolt",
+      "npc_id": 262081,
+      "floor": 0,
+      "x": 470,
+      "y": 520,
+      "where": "The Yellow Archival Panel at Botanical Grounds, right behind the Venomridge fight south of the tar pits.",
+      "summary": "Feed the panel 15 Yellow Power Crystals to summon Bolt. The fight is mostly about spreading out so his lightning doesn't jump between clustered players.",
+      "abilities": [
+        {
+          "name": "Chain Lightning",
+          "spell_id": null,
+          "what": "Instant lightning bolt on a random target that jumps to anyone standing close to them.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Standard tanking; this fight is mostly a positioning check for everyone else.",
+      "healer": "Just heal through Chain Lightning hits; it can't be interrupted.",
+      "dps": "Ranged and healers should spread out so a lightning jump can't chain through the whole group.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Sparklance Wand",
+          "item_id": 280031,
+          "quality": "rare",
+          "slot": "Libram",
+          "note": "Caster off-hand item; slot classification is odd in the source data, flagged here as reported."
+        },
+        {
+          "name": "Bolt's Charged Eyeball",
+          "item_id": 280032,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Damage dealers."
+        }
+      ],
+      "optional": false
+    },
+    {
+      "n": 10,
+      "kind": "boss",
+      "name": "King Op",
+      "npc_id": 261993,
+      "floor": 0,
+      "x": 320,
+      "y": 285,
+      "where": "A rare gorilla reported somewhere in the tree cover near The Verdant Plains; its exact patrol spot isn't pinned down by any source used for this guide, and it may not be where this marker sits.",
+      "summary": "An elite rare spawn gorilla, not a guaranteed stop on the circuit. Skip hunting for it on a fast run; it's a bonus kill if your group happens to cross it.",
+      "abilities": [],
+      "tank": "Treat as a normal elite pull if you find it; no unique mechanics are documented yet.",
+      "healer": "Standard group healing.",
+      "dps": "Not worth detouring for on a timed run.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Albinofur Grips",
+          "item_id": 280026,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": "Mail melee; same item Snowtalon drops, per community reports."
+        },
+        {
+          "name": "Crownroar Chestplate",
+          "item_id": 280027,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": "Plate healers; same item Snowtalon and Vitrix drop, per community reports."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 11,
+      "kind": "boss",
+      "name": "Nanaya",
+      "npc_id": 261809,
+      "floor": 0,
+      "x": 735,
+      "y": 345,
+      "where": "The Pillar of Assimilation, the structure at the center of the lake you pass earlier near the Green Archival Panel.",
+      "summary": "Clear the Stone Guardians at the entrance, then activate the Titan Panel. This only works once all four Archival Panels have been fed their crystals (Vitrix's console counts even if you never killed it). Nanaya periodically draws power from the surrounding crystal formations, switching her damage type and abilities as she does, and occasionally stuns everyone nearby. None of it is especially dangerous; it's more a spectacle than a hard check.",
+      "abilities": [
+        {
+          "name": "Powerful Slam",
+          "spell_id": 1290463,
+          "what": "A slam whose shockwave stuns everyone standing close to her.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Elemental switching",
+          "spell_id": null,
+          "what": "Draws on the colored crystals to change her damage type and gain new spells (Blizzard from blue, Chain Lightning from yellow, and so on).",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep her away from the Stone Guardian spawn point until that trash is cleared.",
+      "healer": "Nothing unusually dangerous; keep up through the periodic stuns and element swaps.",
+      "dps": "Just keep attacking through her element changes; none of her kit punishes a particular role hard.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Legplates of Reinforced Crystal",
+          "item_id": 280024,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": "Plate melee."
+        },
+        {
+          "name": "Leggings of Curation",
+          "item_id": 280025,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": "Cloth casters."
+        },
+        {
+          "name": "Nanaya's Control Spire",
+          "item_id": 280023,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Casters; community-reported, not yet in the authoritative item database."
+        },
+        {
+          "name": "Maker's Spark",
+          "item_id": 273128,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": "Community-reported Forever-new drop; slot/quality not independently confirmed."
+        }
+      ],
+      "optional": false
+    }
+  ],
+  "route_paths": [
+    {
+      "floor": 0,
+      "points": [
+        [70, 90],
+        [100, 150],
+        [55, 230],
+        [15, 280],
+        [110, 330],
+        [180, 370],
+        [175, 400],
+        [185, 440],
+        [195, 400],
+        [210, 420],
+        [195, 400],
+        [250, 392],
+        [300, 392],
+        [360, 390],
+        [350, 340],
+        [400, 280],
+        [440, 265],
+        [470, 260],
+        [540, 250],
+        [548, 195],
+        [545, 160],
+        [610, 190],
+        [660, 225],
+        [690, 265],
+        [760, 290],
+        [845, 310],
+        [895, 340],
+        [885, 420],
+        [875, 500],
+        [880, 560],
+        [850, 540],
+        [790, 555],
+        [720, 565],
+        [650, 520],
+        [600, 505],
+        [560, 470],
+        [480, 460],
+        [430, 480],
+        [430, 500],
+        [460, 515],
+        [470, 520],
+        [500, 460],
+        [560, 390],
+        [600, 340],
+        [650, 315],
+        [700, 330],
+        [735, 345]
+      ]
+    }
+  ],
+  "safer_route": {
+    "when": "Under-geared groups or anyone at the bottom of the 58-60 range",
+    "how": "Clear every trash pack around each panel and boss instead of riding past it, since this dungeon has no real corridors to slip through unnoticed. Pull Tor'Rel and Izha'Rel away from each other's aggro range rather than letting both patrols overlap, and pull Titanosaur well clear of any nearby dinosaur packs before committing so a Fear doesn't chain into them. Still skip killing Vitrix; feed the console and back off immediately rather than testing the one-shot potential, no matter how careful the pull. A slower group can also split the loop into two shorter runs (west-side panels one day, east-side panels and Nanaya another) instead of trying the whole circuit in one sitting.",
+    "route_paths": []
+  },
+  "tips": {
+    "tank": [
+      "There's no fixed order; pick up whatever panel bosses and optional dinosaurs you want, but always clear the trash around a boss before committing to the pull.",
+      "Face Snowtalon away from the party before engaging so Frost Nova plus Cone of Cold can't hit everyone at once.",
+      "Keep Direhorn Matriarch's tail pointed away from the group, but don't let melee drift behind her chasing position.",
+      "Skip tanking Vitrix entirely on a normal-geared run; feeding its console is enough to progress."
+    ],
+    "healer": [
+      "Dispel or plan around Venomridge's party-wide poison; a Poison Cleansing Totem removes the problem outright.",
+      "Keep cooldowns ready for Tor'Rel and Izha'Rel's add phase when either raptor drops low.",
+      "Bolt's Chain Lightning can't be interrupted, so just heal through the jumps if the group isn't spread out enough.",
+      "If your group does attempt Vitrix, be ready for Poison Shock to spike damage across the whole party fast."
+    ],
+    "dps": [
+      "On a fast run, skip killing Titanosaur, Thunderhoof, Venomridge, Direhorn Matriarch, Tor'Rel and Izha'Rel, King Op, and Vitrix; only Cinder, Snowtalon, Bolt, and Nanaya are required to finish the dungeon.",
+      "On Tor'Rel and Izha'Rel, kill Tor'Rel first; Izha'Rel's Frost Armor slows your melee attack speed if you hit it before Tor'Rel dies.",
+      "A Shaman's Tremor Totem makes Titanosaur trivial if your group decides to kill it anyway.",
+      "Spread out before Bolt casts Chain Lightning so it can't jump through a clumped group."
+    ],
+    "kicks_cc": [
+      "Interrupt Thunderhoof's lightning casts whenever they're up; it's the main thing to manage on that fight.",
+      "No hard crowd control is required anywhere in this dungeon; focus on clearing trash packs fully instead.",
+      "Bolt's Chain Lightning is instant and can't be interrupted.",
+      "Nothing needs a kick on Cinder, Snowtalon, Vitrix, or Nanaya based on current reports."
+    ]
+  },
+  "sources": [
+    "https://www.warcrafttavern.com/forever/guides/shapers-terrace/",
+    "https://wow-forever.gg/dungeons/the-shaper-s-terrace/",
+    "https://wofwforever.com/en/dungeons/the-shaper-s-terrace/",
+    "https://foreverdb.net/guide/shapers-terrace",
+    "https://mmonerds.com/guides/the-shapers-terrace-guide-wow-forever/",
+    "https://db.icy-veins.com/wow-forever/npcs/261811",
+    "https://db.icy-veins.com/wow-forever/npcs/261993",
+    "https://db.icy-veins.com/wow-forever/items/280012",
+    "https://forever.rexas.tools/ingame/npc/253218/izha-rel",
+    "https://forever.rexas.tools/minimap/3001",
+    "https://www.wowhead.com/forever/zone=16667/the-shapers-terrace",
+    "https://news.blizzard.com/en-us/article/24301455/explore-the-new-dungeons-of-world-of-warcraft-forever",
+    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/tools/client-tables/AreaTable.csv",
+    "python3 /tmp/dg-tools/loot.py 16667 (wowsims/forever item database)"
+  ],
+  "unverified": [
+    "Stop positions and the route line are our reading of a fan-made map; the in-game layout may differ in places.",
+    "Entrance coordinates (48.1, 6.1) and the general route come from player reports (Warcraft Tavern, ForeverDB, MMONerds), not Blizzard's own data; sources even disagree on whether the entrance sits east or west of Marshal's Refuge, so the entrance marker on this map is our best-guess placement at the hill above the Hidden Wash pond.",
+    "Boss locations are reconciled from two conflicting accounts: Warcraft Tavern describes separate west-mountain (Cinder) and north-west waterfall-cave (Snowtalon) stops, while MMONerds and ForeverDB place Titanosaur, Cinder, and Snowtalon together at one waterfall on 'the Path of the Shaper' (Titanosaur patrolling it, Cinder on the hill south of it, Snowtalon in the cave behind it) and Vitrix specifically in the Regrowth Vestibule. This guide follows the MMONerds/ForeverDB account since it matches named locations on the Santiago Reyes map directly; Tor'Rel and Izha'Rel's position near the Green Archival Panel is placed near Regrowth Vestibule to match.",
+    "Vitrix's 'can one-shot the party, should be skipped' reputation comes from early WoW Forever reports; Blizzard's 9 November hotfix added loot to Vitrix, Snowtalon, and Cinder, and the 19 November hotfix lowered the damage of Vitrix's Poison Shock, so this may be easier than described by the time you run it.",
+    "King Op's exact spawn location isn't pinned down by any source used here; it's listed in the client's encounter data as a rare elite gorilla, but community guides disagree on whether it's a reliable stop at all.",
+    "Several loot items (Talon of Tor'Rel, Frostfang Mail Vest, Raptorscale Bulwark, Venomvessel Ring, Dinofrill Casque, Nanaya's Control Spire, Maker's Spark, and King Op's drops) are not yet in Forever's item database used to confirm quality and slot for the rest of this guide; their quality/slot values here are a community-reported best guess, flagged individually in their loot notes.",
+    "Whether Cinder, Snowtalon, Bolt, and Vitrix share an overlapping loot table (several community sources list the same items dropping from more than one of them) isn't confirmed by the authoritative item database, which only lists one source per item; this guide notes the overlap where sources claim it.",
+    "Sources differ on whether this is a '10-boss' or '11-boss' dungeon depending on whether Tor'Rel and Izha'Rel count as one encounter or two; this guide follows the common convention of listing them as a single stop since they're always fought together."
+  ]
+}

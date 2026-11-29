@@ -1,5 +1,5 @@
 ---
-// The site's one nav: brand, Events, a Raids group, a Guild group, a Library group (game data from Battle.net),
+// The site's one nav: brand, Events, a Dungeons & raids group, a Guild group, a Library group (game data from Battle.net),
 // Addons, the Discord link and the account chip. Homepage and every inner page render the same markup here (`hero`
 // only changes how it's painted over the art vs. sitting in a plain bar); `nav.ts` drives the group panel, the
 // account menu and the phone sheet.
@@ -11,6 +11,7 @@ interface Props {
   current?:
     | "events"
     | "raids"
+    | "dungeons"
     | "ledger"
     | "heroes"
     | "guild"
@@ -33,7 +34,7 @@ interface Props {
 }
 
 const { current, hero = false } = Astro.props;
-const raidsCurrent = current === "raids" || current === "ledger";
+const raidsCurrent = current === "raids" || current === "ledger" || current === "dungeons";
 const guildCurrent =
   current === "guild" || current === "heroes" || current === "rules" || current === "pvp" || current === "market";
 const libraryCurrent =
@@ -56,6 +57,12 @@ const raidEntries: NavEntry[] = [
     desc: "Signups, SQL loot, soft reserve, attendance and Renown.",
   },
   { href: "/ledger/", icon: "i-nav-ledger", name: "Loot ledger", desc: "SQL points, loot and boss kills." },
+  {
+    href: "/dungeons/",
+    icon: "i-nav-dungeons",
+    name: "Dungeon guides",
+    desc: "The route, every boss, and what each role does.",
+  },
   {
     href: "/events/?kind=raid",
     icon: "i-nav-calendar",
@@ -168,7 +175,7 @@ const groups: {
   entries: NavEntry[];
   current: boolean;
 }[] = [
-  { id: "raids", label: "Raids", width: 320, entries: raidEntries, current: raidsCurrent },
+  { id: "raids", label: "Dungeons & raids", width: 320, entries: raidEntries, current: raidsCurrent },
   { id: "guild", label: "Guild", width: 356, entries: guildEntries, current: guildCurrent },
   { id: "library", label: "Library", width: 356, entries: libraryEntries, current: libraryCurrent },
 ];

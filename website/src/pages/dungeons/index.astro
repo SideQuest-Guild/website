@@ -1,0 +1,60 @@
+---
+import Room from "../../layouts/Room.astro";
+import mapRoom from "../../../assets/rooms/map-room.webp";
+import { GUIDES, minLevel } from "../../data/dungeons";
+import "../../styles/room-dungeons.css";
+
+// Bands by the level a guide's range starts at, so a group finds the dungeons it can run in one list.
+const BANDS = [
+  { id: "early", title: "Levels 10 to 29", below: 30 },
+  { id: "middle", title: "Levels 30 to 49", below: 50 },
+  { id: "endgame", title: "Levels 50 to 60", below: Infinity },
+];
+const bands = BANDS.map((band, i) =>
+  Object.assign({}, band, {
+    guides: GUIDES.filter((guide) => minLevel(guide) < band.below && minLevel(guide) >= (BANDS[i - 1]?.below ?? 0)),
+  }),
+).filter((band) => band.guides.length > 0);
+---
+
+<Room
+  title="Dungeon guides · SideQuest"
+  description="SideQuest's dungeon guides for World of Warcraft: Forever: the fastest route on the map, a safer way for newer groups, every boss in kill order, and what tanks, healers and DPS do at each one."
+  heading="DUNGEON GUIDES"
+  lede="The fastest route on the map, a safer way where there is one, every boss in kill order, and what your role does at each."
+  art={mapRoom}
+  artPosition="50% 40%"
+  current="dungeons"
+>
+  {bands.map((band) => (
+    <section class="chamber" aria-labelledby={`h-${band.id}`}>
+      <h2 class="chamber-title" id={`h-${band.id}`}>
+        {band.title}
+      </h2>
+      <ul class="quest-log guide-list">
+        {band.guides.map((guide) => {
+          const bosses = guide.stops.filter((stop) => stop.kind === "boss").length;
+          return (
+            <li>
+              <a class="quest" href={`/dungeons/${guide.slug}/`}>
+                <svg class="ico ico-quest" aria-hidden="true">
+                  <use href="#i-quest" />
+                </svg>
+                <span>
+                  <span class="quest-name">{guide.name}</span>
+                  <span class="quest-meta">
+                    {guide.subzone} · {bosses} {bosses === 1 ? "boss" : "bosses"} · {guide.duration}
+                  </span>
+                </span>
+                <span class="quest-when">Levels {guide.levels.replace("-", "\u2060–\u2060")}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+  <p class="chamber-note aside">
+    Each dungeon also has a post in #dungeons-and-raids on the Discord, where Blizzard's hotfixes for it land.
+  </p>
+</Room>
