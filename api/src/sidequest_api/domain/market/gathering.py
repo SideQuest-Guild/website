@@ -1,10 +1,16 @@
 """A curated table of gatherable trade materials: herbs, ores, gems, leather, cloth, and fish.
 
-WoW: Forever is set in the original Azeroth, so most of this is the original game's zone and skill data, hand-checked
-against public wikis (``warcraft.wiki.gg``, Wowhead's Classic guides) as of late 2026. Forever's own additions (Mount
-Hyjal's herbs, veins and hides, and the Scarce bonus finds from ordinary gathering) are from ``warcraft.wiki.gg``'s
-Forever pages as of November 2026. Forever may move a node, retune a skill requirement, or add a material this table
-does not have; treat this as a best-effort reference, not a live game data feed.
+Herbs, ores, gems and cloth are checked against data, not memory (November 2026):
+
+- Which zones: node and humanoid spawns from QuestieDB's Forever data, open-world Alliance and contested zones only,
+  most nodes first. Rich Thorium Vein counts, Mount Hyjal included, are Wowhead Forever's.
+- Which node gives what, and the skill a node needs: ``warcraft.wiki.gg``'s *Forever mining techniques* and *Forever
+  herbalism techniques* pages, and Wowhead Forever's Heavy Thorium Vein loot.
+- Mount Hyjal leads the zones of anything a Rich or Heavy Thorium Vein gives: it has the most Rich Thorium Veins and
+  the only Heavy Thorium Veins.
+
+Skinning and fishing are by the level of beast or water, from the original game. Forever may move a node or add a
+material; treat this as a best-effort reference, not a live game data feed.
 """
 
 from __future__ import annotations
@@ -26,7 +32,7 @@ class Gathered:
     skill: int
     """The gathering skill needed, 1-300. 0 for cloth (it drops from humanoids, not gathered with a skill)."""
     zones: tuple[str, ...]
-    """Its best zones, Alliance-friendly first, up to 4."""
+    """Where it's gathered, most nodes first, up to 4."""
 
 
 GATHER_PROFESSIONS: tuple[str, ...] = ("Herbalism", "Mining", "Skinning", "Fishing", "Cloth")
@@ -67,103 +73,99 @@ ZONE_LEVELS: Mapping[str, tuple[int, int]] = MappingProxyType(
         "Winterspring": (55, 60),
         "Silithus": (55, 60),
         "Mount Hyjal": (55, 60),
-        "Blackrock Depths": (49, 56),
+        "Teldrassil": (1, 10),
     }
 )
-"""Every zone used in ``GATHERED``, with its classic level range. Dungeons use their monster level range."""
+"""Every zone used in ``GATHERED``, with its level range."""
 
 GATHERED: Mapping[int, Gathered] = MappingProxyType(
     {
         # Herbalism: every classic herb, Silverleaf through Black Lotus, plus the Season of Mastery add Wintersbite.
-        765: Gathered(profession="Herbalism", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
+        765: Gathered(
+            profession="Herbalism", skill=1, zones=("Loch Modan", "Elwynn Forest", "Darkshore", "Dun Morogh")
+        ),
         2447: Gathered(
-            profession="Herbalism", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")
+            profession="Herbalism", skill=1, zones=("Dun Morogh", "Elwynn Forest", "Teldrassil", "Loch Modan")
         ),
         2449: Gathered(
-            profession="Herbalism", skill=15, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Redridge Mountains")
+            profession="Herbalism", skill=15, zones=("Dun Morogh", "Elwynn Forest", "Redridge Mountains", "Westfall")
         ),
         785: Gathered(
-            profession="Herbalism", skill=50, zones=("Darkshore", "Loch Modan", "Redridge Mountains", "Westfall")
+            profession="Herbalism", skill=50, zones=("Ashenvale", "Darkshore", "Westfall", "Redridge Mountains")
         ),
-        2450: Gathered(
-            profession="Herbalism", skill=70, zones=("Darkshore", "Loch Modan", "Redridge Mountains", "Westfall")
-        ),
+        2450: Gathered(profession="Herbalism", skill=70, zones=("Duskwood", "Ashenvale", "Westfall", "Darkshore")),
         3820: Gathered(
-            profession="Herbalism", skill=85, zones=("Ashenvale", "Darkshore", "Hillsbrad Foothills", "Westfall")
+            profession="Herbalism", skill=85, zones=("Stranglethorn Vale", "Wetlands", "Ashenvale", "Darkshore")
         ),
         2453: Gathered(
-            profession="Herbalism", skill=100, zones=("Ashenvale", "Darkshore", "Loch Modan", "Redridge Mountains")
+            profession="Herbalism",
+            skill=100,
+            zones=("Stonetalon Mountains", "Hillsbrad Foothills", "Wetlands", "Ashenvale"),
         ),
         3355: Gathered(
-            profession="Herbalism", skill=115, zones=("Ashenvale", "Duskwood", "Stonetalon Mountains", "Wetlands")
+            profession="Herbalism",
+            skill=115,
+            zones=("Arathi Highlands", "Stonetalon Mountains", "Stranglethorn Vale", "Wetlands"),
         ),
         3369: Gathered(
-            profession="Herbalism", skill=120, zones=("Duskwood", "Wetlands", "Arathi Highlands", "Alterac Mountains")
+            profession="Herbalism", skill=120, zones=("Duskwood", "Desolace", "Wetlands", "Arathi Highlands")
         ),
         3356: Gathered(
             profession="Herbalism",
             skill=125,
-            zones=("Ashenvale", "Duskwood", "Hillsbrad Foothills", "Stonetalon Mountains"),
+            zones=("Stranglethorn Vale", "Ashenvale", "Wetlands", "Hillsbrad Foothills"),
         ),
         3357: Gathered(
             profession="Herbalism",
             skill=150,
-            zones=("Ashenvale", "Hillsbrad Foothills", "Dustwallow Marsh", "Stranglethorn Vale"),
+            zones=("Stranglethorn Vale", "Wetlands", "Arathi Highlands", "Alterac Mountains"),
         ),
         3818: Gathered(
             profession="Herbalism",
             skill=160,
-            zones=("Stranglethorn Vale", "Dustwallow Marsh", "Swamp of Sorrows", "Badlands"),
+            zones=("Arathi Highlands", "Swamp of Sorrows", "Alterac Mountains", "Stranglethorn Vale"),
         ),
         3821: Gathered(
             profession="Herbalism",
             skill=170,
-            zones=("Stranglethorn Vale", "Dustwallow Marsh", "Feralas", "Swamp of Sorrows"),
+            zones=("Stranglethorn Vale", "Arathi Highlands", "Swamp of Sorrows", "Alterac Mountains"),
         ),
         3358: Gathered(
             profession="Herbalism",
             skill=185,
-            zones=("Stranglethorn Vale", "Dustwallow Marsh", "Feralas", "Hillsbrad Foothills"),
+            zones=("Stranglethorn Vale", "Arathi Highlands", "Swamp of Sorrows", "Alterac Mountains"),
         ),
         3819: Gathered(profession="Herbalism", skill=195, zones=("Alterac Mountains",)),
         4625: Gathered(
-            profession="Herbalism", skill=205, zones=("Badlands", "Searing Gorge", "Tanaris", "Blasted Lands")
+            profession="Herbalism", skill=205, zones=("Tanaris", "Searing Gorge", "Blasted Lands", "Badlands")
         ),
-        8831: Gathered(
-            profession="Herbalism", skill=210, zones=("Stranglethorn Vale", "Feralas", "Tanaris", "Badlands")
-        ),
+        8831: Gathered(profession="Herbalism", skill=210, zones=("Azshara", "The Hinterlands", "Tanaris", "Feralas")),
         8836: Gathered(
             profession="Herbalism", skill=220, zones=("Western Plaguelands", "Eastern Plaguelands", "Felwood")
         ),
         8838: Gathered(
-            profession="Herbalism",
-            skill=230,
-            zones=("Feralas", "Western Plaguelands", "Eastern Plaguelands", "Un'Goro Crater"),
+            profession="Herbalism", skill=230, zones=("Azshara", "The Hinterlands", "Feralas", "Eastern Plaguelands")
         ),
         8839: Gathered(profession="Herbalism", skill=235, zones=("Swamp of Sorrows", "Un'Goro Crater")),
-        8845: Gathered(profession="Herbalism", skill=245, zones=("The Hinterlands",)),
-        8846: Gathered(profession="Herbalism", skill=250, zones=("Ashenvale", "Felwood", "Desolace", "Blasted Lands")),
+        8845: Gathered(profession="Herbalism", skill=245, zones=("The Hinterlands", "Desolace")),
+        8846: Gathered(profession="Herbalism", skill=250, zones=("Felwood", "Blasted Lands", "Desolace", "Ashenvale")),
         13464: Gathered(
-            profession="Herbalism", skill=260, zones=("Felwood", "Un'Goro Crater", "Eastern Plaguelands", "Feralas")
+            profession="Herbalism", skill=260, zones=("Un'Goro Crater", "Azshara", "Eastern Plaguelands", "Felwood")
         ),
         13463: Gathered(
-            profession="Herbalism",
-            skill=270,
-            zones=("Felwood", "Un'Goro Crater", "Western Plaguelands", "Eastern Plaguelands"),
+            profession="Herbalism", skill=270, zones=("Azshara", "Eastern Plaguelands", "Un'Goro Crater", "Felwood")
         ),
         13465: Gathered(
-            profession="Herbalism",
-            skill=280,
-            zones=("Winterspring", "Felwood", "Un'Goro Crater", "Western Plaguelands"),
+            profession="Herbalism", skill=280, zones=("Winterspring", "Un'Goro Crater", "Azshara", "Burning Steppes")
         ),
         13466: Gathered(
-            profession="Herbalism", skill=285, zones=("Eastern Plaguelands", "Western Plaguelands", "Felwood")
+            profession="Herbalism", skill=285, zones=("Eastern Plaguelands", "Felwood", "Western Plaguelands")
         ),
         13467: Gathered(profession="Herbalism", skill=290, zones=("Winterspring",)),
         13468: Gathered(
             profession="Herbalism",
             skill=300,
-            zones=("Winterspring", "Eastern Plaguelands", "Burning Steppes", "Silithus"),
+            zones=("Burning Steppes", "Winterspring", "Eastern Plaguelands", "Silithus"),
         ),
         # Forever: Mount Hyjal's own herbs (Death Lotus comes off any Hyjal herb with the Lotus Claw glove enchant),
         # and the Scarce bonus finds that come off ordinary herbs in a range of skill.
@@ -171,122 +173,135 @@ GATHERED: Mapping[int, Gathered] = MappingProxyType(
         248823: Gathered(profession="Herbalism", skill=300, zones=("Mount Hyjal",)),
         248822: Gathered(profession="Herbalism", skill=300, zones=("Mount Hyjal",)),
         249399: Gathered(
-            profession="Herbalism", skill=15, zones=("Loch Modan", "Redridge Mountains", "Wetlands", "Ashenvale")
+            profession="Herbalism", skill=15, zones=("Ashenvale", "Wetlands", "Stonetalon Mountains", "Duskwood")
         ),
         249424: Gathered(
-            profession="Herbalism", skill=150, zones=("Stranglethorn Vale", "Dustwallow Marsh", "Feralas", "Tanaris")
+            profession="Herbalism",
+            skill=150,
+            zones=("Stranglethorn Vale", "Arathi Highlands", "Alterac Mountains", "Swamp of Sorrows"),
         ),
         249274: Gathered(
-            profession="Herbalism", skill=230, zones=("Feralas", "Un'Goro Crater", "Felwood", "Mount Hyjal")
+            profession="Herbalism", skill=230, zones=("Mount Hyjal", "Eastern Plaguelands", "Azshara", "Un'Goro Crater")
         ),
         # Mining: ore veins Copper through Thorium (plus Dark Iron), and the stones mined alongside them.
-        2770: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
-        2835: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
+        2770: Gathered(profession="Mining", skill=1, zones=("Westfall", "Wetlands", "Loch Modan", "Duskwood")),
+        2835: Gathered(profession="Mining", skill=1, zones=("Westfall", "Wetlands", "Loch Modan", "Duskwood")),
         2771: Gathered(
-            profession="Mining",
-            skill=65,
-            zones=("Redridge Mountains", "Wetlands", "Hillsbrad Foothills", "Thousand Needles"),
+            profession="Mining", skill=65, zones=("Arathi Highlands", "Stranglethorn Vale", "Westfall", "Wetlands")
         ),
         2836: Gathered(
-            profession="Mining",
-            skill=65,
-            zones=("Redridge Mountains", "Wetlands", "Hillsbrad Foothills", "Thousand Needles"),
+            profession="Mining", skill=65, zones=("Arathi Highlands", "Stranglethorn Vale", "Westfall", "Wetlands")
         ),
         2775: Gathered(
             profession="Mining",
             skill=75,
-            zones=("Redridge Mountains", "Wetlands", "Hillsbrad Foothills", "Thousand Needles"),
+            zones=("Arathi Highlands", "Stranglethorn Vale", "Westfall", "Alterac Mountains"),
         ),
         2772: Gathered(
             profession="Mining",
             skill=125,
-            zones=("Arathi Highlands", "Badlands", "Swamp of Sorrows", "Thousand Needles"),
+            zones=("Arathi Highlands", "Stranglethorn Vale", "Alterac Mountains", "Badlands"),
         ),
         2838: Gathered(
             profession="Mining",
             skill=125,
-            zones=("Arathi Highlands", "Badlands", "Swamp of Sorrows", "Thousand Needles"),
+            zones=("Arathi Highlands", "Stranglethorn Vale", "Alterac Mountains", "Badlands"),
         ),
         2776: Gathered(
-            profession="Mining", skill=155, zones=("Arathi Highlands", "Badlands", "Searing Gorge", "Swamp of Sorrows")
+            profession="Mining",
+            skill=155,
+            zones=("Arathi Highlands", "Burning Steppes", "Stranglethorn Vale", "Alterac Mountains"),
         ),
         3858: Gathered(
-            profession="Mining", skill=175, zones=("Badlands", "Tanaris", "The Hinterlands", "Un'Goro Crater")
+            profession="Mining",
+            skill=175,
+            zones=("Arathi Highlands", "Burning Steppes", "Stranglethorn Vale", "Badlands"),
         ),
         7912: Gathered(
-            profession="Mining", skill=175, zones=("Badlands", "Tanaris", "The Hinterlands", "Un'Goro Crater")
+            profession="Mining",
+            skill=175,
+            zones=("Arathi Highlands", "Burning Steppes", "Stranglethorn Vale", "Badlands"),
         ),
-        11370: Gathered(profession="Mining", skill=230, zones=("Blackrock Depths",)),
+        11370: Gathered(profession="Mining", skill=230, zones=("Burning Steppes", "Searing Gorge")),
         7911: Gathered(
-            profession="Mining", skill=230, zones=("Badlands", "Tanaris", "The Hinterlands", "Un'Goro Crater")
+            profession="Mining", skill=230, zones=("Arathi Highlands", "Burning Steppes", "Badlands", "Blasted Lands")
         ),
         10620: Gathered(
-            profession="Mining", skill=245, zones=("Un'Goro Crater", "Winterspring", "Silithus", "Eastern Plaguelands")
+            profession="Mining",
+            skill=245,
+            zones=("Mount Hyjal", "Burning Steppes", "Eastern Plaguelands", "Blasted Lands"),
         ),
         12365: Gathered(
-            profession="Mining", skill=245, zones=("Un'Goro Crater", "Winterspring", "Silithus", "Eastern Plaguelands")
-        ),
-        # Gems: the chance finds in each vein, by the lowest vein that gives them. Arcane Crystal comes from Thorium.
-        774: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
-        818: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
-        1210: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
-        1206: Gathered(
             profession="Mining",
-            skill=65,
-            zones=("Redridge Mountains", "Wetlands", "Hillsbrad Foothills", "Thousand Needles"),
+            skill=245,
+            zones=("Mount Hyjal", "Burning Steppes", "Eastern Plaguelands", "Blasted Lands"),
+        ),
+        # Gems: the chance finds in each vein, skill from the lowest vein that gives them. Arcane Crystal and Huge
+        # Emerald come only from Rich Thorium Veins (and Huge Emerald from Heavy Thorium Veins).
+        774: Gathered(profession="Mining", skill=1, zones=("Westfall", "Wetlands", "Loch Modan", "Duskwood")),
+        818: Gathered(profession="Mining", skill=1, zones=("Westfall", "Wetlands", "Loch Modan", "Duskwood")),
+        1210: Gathered(profession="Mining", skill=1, zones=("Arathi Highlands", "Westfall", "Wetlands", "Loch Modan")),
+        1206: Gathered(
+            profession="Mining", skill=65, zones=("Arathi Highlands", "Stranglethorn Vale", "Westfall", "Wetlands")
         ),
         1705: Gathered(
             profession="Mining",
             skill=65,
-            zones=("Redridge Mountains", "Wetlands", "Hillsbrad Foothills", "Thousand Needles"),
+            zones=("Arathi Highlands", "Stranglethorn Vale", "Wetlands", "Alterac Mountains"),
         ),
         1529: Gathered(
-            profession="Mining",
-            skill=75,
-            zones=("Redridge Mountains", "Wetlands", "Hillsbrad Foothills", "Thousand Needles"),
+            profession="Mining", skill=65, zones=("Arathi Highlands", "Stranglethorn Vale", "Wetlands", "Duskwood")
         ),
         3864: Gathered(
             profession="Mining",
             skill=125,
-            zones=("Arathi Highlands", "Badlands", "Swamp of Sorrows", "Thousand Needles"),
+            zones=("Arathi Highlands", "Burning Steppes", "Badlands", "Stranglethorn Vale"),
         ),
         7909: Gathered(
-            profession="Mining", skill=155, zones=("Arathi Highlands", "Badlands", "Searing Gorge", "Swamp of Sorrows")
+            profession="Mining",
+            skill=125,
+            zones=("Arathi Highlands", "Burning Steppes", "Badlands", "Alterac Mountains"),
         ),
         7910: Gathered(
-            profession="Mining", skill=155, zones=("Arathi Highlands", "Badlands", "Searing Gorge", "Swamp of Sorrows")
+            profession="Mining",
+            skill=175,
+            zones=("Mount Hyjal", "Burning Steppes", "Arathi Highlands", "Blasted Lands"),
         ),
         12361: Gathered(
-            profession="Mining", skill=175, zones=("Badlands", "Tanaris", "The Hinterlands", "Un'Goro Crater")
-        ),
-        12799: Gathered(
-            profession="Mining", skill=175, zones=("Badlands", "Tanaris", "The Hinterlands", "Un'Goro Crater")
-        ),
-        12800: Gathered(
-            profession="Mining", skill=175, zones=("Badlands", "Tanaris", "The Hinterlands", "Un'Goro Crater")
-        ),
-        12364: Gathered(
-            profession="Mining", skill=245, zones=("Un'Goro Crater", "Winterspring", "Silithus", "Eastern Plaguelands")
-        ),
-        12363: Gathered(
             profession="Mining",
             skill=245,
-            zones=("Winterspring", "Eastern Plaguelands", "Burning Steppes", "Silithus"),
+            zones=("Mount Hyjal", "Burning Steppes", "Eastern Plaguelands", "Blasted Lands"),
+        ),
+        12799: Gathered(
+            profession="Mining",
+            skill=245,
+            zones=("Mount Hyjal", "Burning Steppes", "Eastern Plaguelands", "Blasted Lands"),
+        ),
+        12800: Gathered(
+            profession="Mining",
+            skill=245,
+            zones=("Mount Hyjal", "Burning Steppes", "Eastern Plaguelands", "Blasted Lands"),
+        ),
+        12364: Gathered(
+            profession="Mining", skill=275, zones=("Mount Hyjal", "Eastern Plaguelands", "Winterspring", "Azshara")
+        ),
+        12363: Gathered(
+            profession="Mining", skill=275, zones=("Mount Hyjal", "Eastern Plaguelands", "Winterspring", "Azshara")
         ),
         # Forever: Mount Hyjal's Heavy Thorium Veins (the ore, and Fel Crystal and Torbernite now and then), and the
-        # Scarce bonus finds that come off ordinary veins by tier.
+        # Scarce bonus finds that come off ordinary veins by tier. Pitchblende is only confirmed from Heavy Thorium.
         248815: Gathered(profession="Mining", skill=300, zones=("Mount Hyjal",)),
         248819: Gathered(profession="Mining", skill=300, zones=("Mount Hyjal",)),
         248820: Gathered(profession="Mining", skill=300, zones=("Mount Hyjal",)),
-        249391: Gathered(profession="Mining", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
+        249391: Gathered(
+            profession="Mining", skill=1, zones=("Arathi Highlands", "Westfall", "Wetlands", "Loch Modan")
+        ),
         249425: Gathered(
             profession="Mining",
             skill=125,
-            zones=("Arathi Highlands", "Badlands", "Swamp of Sorrows", "Thousand Needles"),
+            zones=("Arathi Highlands", "Stranglethorn Vale", "Badlands", "Alterac Mountains"),
         ),
-        249426: Gathered(
-            profession="Mining", skill=245, zones=("Un'Goro Crater", "Winterspring", "Silithus", "Eastern Plaguelands")
-        ),
+        249426: Gathered(profession="Mining", skill=300, zones=("Mount Hyjal",)),
         # Skinning: leather and hides by the level of beast they come from, low to high.
         2934: Gathered(profession="Skinning", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
         2318: Gathered(profession="Skinning", skill=1, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
@@ -364,21 +379,23 @@ GATHERED: Mapping[int, Gathered] = MappingProxyType(
         13889: Gathered(
             profession="Fishing", skill=275, zones=("Burning Steppes", "Eastern Plaguelands", "Feralas", "Winterspring")
         ),
-        # Cloth: dropped by humanoids, not gathered with a skill. Zones are where that level of humanoid is common.
-        2589: Gathered(profession="Cloth", skill=0, zones=("Elwynn Forest", "Dun Morogh", "Loch Modan", "Westfall")),
-        2592: Gathered(profession="Cloth", skill=0, zones=("Westfall", "Redridge Mountains", "Duskwood", "Loch Modan")),
-        4306: Gathered(
-            profession="Cloth",
-            skill=0,
-            zones=("Duskwood", "Hillsbrad Foothills", "Stranglethorn Vale", "Arathi Highlands"),
+        # Cloth: dropped by humanoids, not gathered with a skill. Zones have the most humanoids that drop it.
+        2589: Gathered(
+            profession="Cloth", skill=0, zones=("Westfall", "Elwynn Forest", "Redridge Mountains", "Darkshore")
         ),
-        4338: Gathered(profession="Cloth", skill=0, zones=("Arathi Highlands", "Badlands", "Desolace", "Tanaris")),
+        2592: Gathered(profession="Cloth", skill=0, zones=("Ashenvale", "Redridge Mountains", "Wetlands", "Duskwood")),
+        4306: Gathered(
+            profession="Cloth", skill=0, zones=("Stranglethorn Vale", "Ashenvale", "Desolace", "Arathi Highlands")
+        ),
+        4338: Gathered(
+            profession="Cloth", skill=0, zones=("Stranglethorn Vale", "Desolace", "Arathi Highlands", "The Hinterlands")
+        ),
         14047: Gathered(
             profession="Cloth",
             skill=0,
-            zones=("Western Plaguelands", "Eastern Plaguelands", "Burning Steppes", "Searing Gorge"),
+            zones=("Eastern Plaguelands", "Western Plaguelands", "Blasted Lands", "Silithus"),
         ),
-        14256: Gathered(profession="Cloth", skill=0, zones=("Felwood", "Azshara", "Blasted Lands", "Silithus")),
+        14256: Gathered(profession="Cloth", skill=0, zones=("Felwood", "Blasted Lands", "Azshara", "Winterspring")),
     }
 )
 """Every gatherable material this report knows, by item id."""
