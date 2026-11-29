@@ -58,6 +58,7 @@ import {
   EPGP_SYNC_TOKENS,
   EVENTS,
   GAME_CLASSES,
+  GM_CASES,
   GM_MEMBERS,
   GROUP_LEADERBOARD,
   GROUP_SESSIONS,
@@ -432,7 +433,7 @@ export const test = base.extend<{ site: Site }>({
         return json(route, { entries: [], next_before: null });
       }
       if (path === "/api/gm/cases") {
-        return json(route, []);
+        return json(route, GM_CASES);
       }
       if (path === "/api/attendance/events") {
         return json(route, ATTENDANCE_EVENTS);

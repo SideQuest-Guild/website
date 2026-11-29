@@ -287,6 +287,35 @@ async def test_member_detail_signups_newest_first_and_cases_newest_first_with_re
     assert body["cases"][0]["moderator_name"] == "target"
 
 
+async def test_list_gm_cases_handles_a_report_with_no_user_and_no_moderator(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    async with db_sessionmaker() as session:
+        session.add(
+            ModCase(
+                guild_id=GUILD_ID,
+                case_number=1,
+                action="report",
+                user_id=None,
+                moderator_id=None,
+                reporter_id=9191,
+                status="open",
+                reason="something happened in voice",
+            )
+        )
+        await session.commit()
+
+    await login_as(member_client, discord_state, discord_id=7310, username="gm", roles=[GM_ROLE_ID])
+    response = await member_client.get("/api/gm/cases")
+    assert response.status_code == 200
+    cases = response.json()
+    assert len(cases) == 1
+    assert cases[0]["user_id"] is None
+    assert cases[0]["moderator_id"] is None
+    assert cases[0]["reporter_id"] == "9191"
+    assert cases[0]["status"] == "open"
+
+
 # --- GET /api/gm/log -------------------------------------------------------------------------------------------------
 
 
@@ -385,6 +414,33 @@ async def test_log_merges_all_kinds_newest_first_filters_by_kind_before_is_stric
     short_body = short_page.json()
     assert len(short_body["entries"]) < 50
     assert short_body["next_before"] is None
+
+
+async def test_moderation_log_handles_a_report_with_no_user_and_no_moderator(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    async with db_sessionmaker() as session:
+        session.add(
+            ModCase(
+                guild_id=GUILD_ID,
+                case_number=1,
+                action="report",
+                user_id=None,
+                moderator_id=None,
+                reporter_id=8181,
+                status="open",
+                reason="spam in general chat",
+            )
+        )
+        await session.commit()
+
+    await login_as(member_client, discord_state, discord_id=7320, username="gm", roles=[GM_ROLE_ID])
+    response = await member_client.get("/api/gm/log", params=[("kind", "moderation")])
+    assert response.status_code == 200
+    entries = response.json()["entries"]
+    assert len(entries) == 1
+    assert "filed a report" in entries[0]["summary"]
+    assert entries[0]["member_id"] is None
 
 
 # --- PATCH /api/gm/cases/{n} -----------------------------------------------------------------------------------------

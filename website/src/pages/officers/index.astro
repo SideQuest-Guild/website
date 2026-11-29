@@ -893,6 +893,35 @@ import "../../styles/activity.css";
     }
     return "common";
   }
+  function caseReportBadge(c: GmCase): string {
+    if (c.action !== "report") {
+      return c.report_number !== null ? `<span class="case-meta">from report #${c.report_number}</span>` : "";
+    }
+    const statusLabel = c.status === "closed" ? "Closed" : "Open";
+    return `<span class="case-report-status" data-status="${c.status ?? "open"}">${escapeHtml(statusLabel)}</span>`;
+  }
+  function caseReportDetailHtml(c: GmCase): string {
+    if (c.action !== "report") {
+      return "";
+    }
+    const reporter = c.reporter_name ?? c.reporter_id ?? "someone";
+    const subject = c.user_name ?? c.user_id;
+    const handler = c.moderator_name ?? c.moderator_id;
+    const parts = [
+      `Reported by ${escapeHtml(reporter)}`,
+      subject === null ? "names no one" : `about ${escapeHtml(subject)}`,
+      handler === null ? "unclaimed" : `handled by ${escapeHtml(handler)}`,
+    ];
+    if (c.thread_url) {
+      parts.push(`<a href="${escapeHtml(c.thread_url)}" target="_blank" rel="noopener noreferrer">Open thread</a>`);
+    }
+    return `<p class="case-meta">${parts.join(" · ")}</p>`;
+  }
+  function caseResolutionHtml(c: GmCase): string {
+    return c.action === "report" && c.status === "closed" && c.resolution
+      ? `<p class="case-meta">Closing note: ${escapeHtml(c.resolution)}</p>`
+      : "";
+  }
   function durationText(seconds: number | null): string {
     if (seconds === null) {
       return "";
@@ -2431,17 +2460,23 @@ import "../../styles/activity.css";
     function memberCaseRow(c: GmCase): string {
       const quality = caseQuality(c.action);
       const duration = durationText(c.duration_seconds);
+      const isReport = c.action === "report";
       return `
       <li class="case-row">
         <div class="case-head">
           <span class="case-number">#${c.case_number}</span>
           <span class="case-action" data-quality="${quality}">${escapeHtml(capitalize(c.action))}</span>
           ${duration ? `<span class="case-meta">${escapeHtml(duration)}</span>` : ""}
+          ${caseReportBadge(c)}
         </div>
         <p class="case-meta">
-          ${escapeHtml(dateFormat.format(new Date(c.created_at)))} · by ${escapeHtml(c.moderator_name ?? c.moderator_id)}
+          ${escapeHtml(dateFormat.format(new Date(c.created_at)))}${
+            isReport ? "" : ` · by ${escapeHtml(c.moderator_name ?? c.moderator_id ?? "Unknown")}`
+          }
         </p>
+        ${caseReportDetailHtml(c)}
         <p class="case-reason${c.reason ? "" : " is-empty"}">${c.reason ? escapeHtml(c.reason) : "No reason given."}</p>
+        ${caseResolutionHtml(c)}
       </li>`;
     }
 
@@ -2611,17 +2646,24 @@ import "../../styles/activity.css";
       const quality = caseQuality(c.action);
       const duration = durationText(c.duration_seconds);
       const editing = editingCaseNumber === c.case_number;
+      const isReport = c.action === "report";
       return `
       <li class="case-row">
         <div class="case-head">
           <span class="case-number">#${c.case_number}</span>
           <span class="case-action" data-quality="${quality}">${escapeHtml(capitalize(c.action))}</span>
           ${duration ? `<span class="case-meta">${escapeHtml(duration)}</span>` : ""}
+          ${caseReportBadge(c)}
         </div>
         <p class="case-meta">
-          ${escapeHtml(c.user_name ?? c.user_id)} · ${escapeHtml(dateFormat.format(new Date(c.created_at)))} · by
-          ${escapeHtml(c.moderator_name ?? c.moderator_id)}
+          ${
+            isReport
+              ? escapeHtml(dateFormat.format(new Date(c.created_at)))
+              : `${escapeHtml(c.user_name ?? c.user_id ?? "No one named")} · ${escapeHtml(dateFormat.format(new Date(c.created_at)))} · by
+          ${escapeHtml(c.moderator_name ?? c.moderator_id ?? "Unknown")}`
+          }
         </p>
+        ${caseReportDetailHtml(c)}
         ${
           editing
             ? `
@@ -2635,6 +2677,7 @@ import "../../styles/activity.css";
         </div>`
             : `
         <p class="case-reason${c.reason ? "" : " is-empty"}">${c.reason ? escapeHtml(c.reason) : "No reason given."}</p>
+        ${caseResolutionHtml(c)}
         <div class="case-actions">
           <button type="button" class="btn-quiet btn-small" data-edit-case="${c.case_number}">Edit reason</button>
         </div>`

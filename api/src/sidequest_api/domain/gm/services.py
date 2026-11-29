@@ -25,7 +25,17 @@ from sidequest_common.models import (
     ModCase,
     OfficerAudit,
 )
-from sidequest_common.schemas import GmCase, GmMember, GmMemberDetail, GmSignup, LogActor, LogEntry, LogPage, RoleTag
+from sidequest_common.schemas import (
+    CaseAction,
+    GmCase,
+    GmMember,
+    GmMemberDetail,
+    GmSignup,
+    LogActor,
+    LogEntry,
+    LogPage,
+    RoleTag,
+)
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -127,7 +137,8 @@ class GmService:
             .where(ModCase.guild_id == self._web_settings.GUILD_ID, ModCase.user_id.in_(discord_ids))
             .group_by(ModCase.user_id)
         )
-        return dict((await self._session.execute(statement)).tuples().all())
+        rows = (await self._session.execute(statement)).tuples().all()
+        return {user_id: count for user_id, count in rows if user_id is not None}
 
     async def _members_by_discord(self, discord_ids: list[int]) -> dict[int, Member]:
         if not discord_ids:
@@ -256,20 +267,36 @@ class GmService:
         cases = list((await self._session.execute(statement)).scalars().all())
         return await self._to_gm_cases(cases)
 
+    def _thread_url(self, thread_id: int | None) -> str | None:
+        if thread_id is None:
+            return None
+        return f"https://discord.com/channels/{self._web_settings.GUILD_ID}/{thread_id}"
+
     async def _to_gm_cases(self, cases: list[ModCase]) -> list[GmCase]:
-        discord_ids = list({case.user_id for case in cases} | {case.moderator_id for case in cases})
-        members = await self._members_by_discord(discord_ids)
+        discord_ids = {
+            discord_id
+            for case in cases
+            for discord_id in (case.user_id, case.moderator_id, case.reporter_id)
+            if discord_id is not None
+        }
+        members = await self._members_by_discord(list(discord_ids))
         return [
             GmCase(
                 case_number=case.case_number,
                 action=case.action,
-                user_id=str(case.user_id),
+                user_id=str(case.user_id) if case.user_id is not None else None,
                 user_name=members[case.user_id].display_name if case.user_id in members else None,
-                moderator_id=str(case.moderator_id),
+                moderator_id=str(case.moderator_id) if case.moderator_id is not None else None,
                 moderator_name=members[case.moderator_id].display_name if case.moderator_id in members else None,
                 reason=case.reason,
                 duration_seconds=case.duration_seconds,
                 created_at=case.created_at,
+                reporter_id=str(case.reporter_id) if case.reporter_id is not None else None,
+                reporter_name=members[case.reporter_id].display_name if case.reporter_id in members else None,
+                status=case.status,
+                resolution=case.resolution,
+                report_number=case.report_number,
+                thread_url=self._thread_url(case.thread_id),
             )
             for case in cases
         ]
@@ -438,25 +465,45 @@ class GmService:
         if before is not None:
             statement = statement.where(ModCase.created_at < before)
         cases = (await self._session.execute(statement)).scalars().all()
-        discord_ids = list({case.user_id for case in cases} | {case.moderator_id for case in cases})
-        members = await self._members_by_discord(discord_ids)
+        discord_ids = {
+            discord_id
+            for case in cases
+            for discord_id in (case.user_id, case.moderator_id, case.reporter_id)
+            if discord_id is not None
+        }
+        members = await self._members_by_discord(list(discord_ids))
         entries = []
         for case in cases:
-            verb = _CASE_ACTION_VERBS.get(case.action, case.action)
-            moderator_label = (
-                members[case.moderator_id].display_name
-                if case.moderator_id in members
-                else (f"Moderator {case.moderator_id}")
-            )
-            user_label = members[case.user_id].display_name if case.user_id in members else f"user {case.user_id}"
-            user_member = members.get(case.user_id)
+            user_member = members.get(case.user_id) if case.user_id is not None else None
+            if case.action == CaseAction.REPORT:
+                reporter_label = (
+                    members[case.reporter_id].display_name
+                    if case.reporter_id in members
+                    else f"user {case.reporter_id}"
+                )
+                if case.user_id is None:
+                    summary = f"{reporter_label} filed a report"
+                else:
+                    user_label = (
+                        members[case.user_id].display_name if case.user_id in members else f"user {case.user_id}"
+                    )
+                    summary = f"{reporter_label} reported {user_label}"
+            else:
+                verb = _CASE_ACTION_VERBS.get(case.action, case.action)
+                moderator_label = (
+                    members[case.moderator_id].display_name
+                    if case.moderator_id in members
+                    else (f"Moderator {case.moderator_id}")
+                )
+                user_label = members[case.user_id].display_name if case.user_id in members else f"user {case.user_id}"
+                summary = f"{moderator_label} {verb} {user_label}"
             entries.append(
                 LogEntry(
                     id=f"moderation:{case.id}",
                     at=case.created_at,
                     kind="moderation",
                     actor=None,
-                    summary=f"{moderator_label} {verb} {user_label}",
+                    summary=summary,
                     detail=case.reason,
                     member_id=user_member.id if user_member is not None else None,
                     event_id=None,

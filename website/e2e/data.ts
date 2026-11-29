@@ -36,6 +36,7 @@ import type {
   EventDetail,
   EventSummary,
   GameClass,
+  GmCase,
   GmMember,
   GmMemberDetail,
   GroupLeaderboard,
@@ -409,6 +410,61 @@ export const GM_MEMBERS: GmMember[] = [MEMBER, OFFICER, GM].map((me) => ({
 export function gmMemberDetail(member: GmMember): GmMemberDetail {
   return { member, signups: [], cases: [], xp: 1200, message_count: 340 };
 }
+
+/** The case book: an open report, a warning taken from an earlier report, and that report closed. */
+export const GM_CASES: GmCase[] = [
+  {
+    case_number: 3,
+    action: "report",
+    user_id: "9001",
+    user_name: "Lantern",
+    moderator_id: null,
+    moderator_name: null,
+    reason: "Kept posting gold-selling links in guild chat after I asked them to stop.",
+    duration_seconds: null,
+    created_at: inDays(0, 9),
+    reporter_id: MEMBER.discord_id,
+    reporter_name: MEMBER.display_name,
+    status: "open",
+    resolution: null,
+    report_number: null,
+    thread_url: "https://discord.com/channels/1/3003",
+  },
+  {
+    case_number: 2,
+    action: "warn",
+    user_id: "9002",
+    user_name: "Norris",
+    moderator_id: GM.discord_id,
+    moderator_name: GM.display_name,
+    reason: "Keep raid chat civil.",
+    duration_seconds: null,
+    created_at: inDays(-1, 20),
+    reporter_id: null,
+    reporter_name: null,
+    status: null,
+    resolution: null,
+    report_number: 1,
+    thread_url: null,
+  },
+  {
+    case_number: 1,
+    action: "report",
+    user_id: "9002",
+    user_name: "Norris",
+    moderator_id: GM.discord_id,
+    moderator_name: GM.display_name,
+    reason: "Insulted a healer for the whole Molten Core run.",
+    duration_seconds: null,
+    created_at: inDays(-1, 19),
+    reporter_id: OFFICER.discord_id,
+    reporter_name: OFFICER.display_name,
+    status: "closed",
+    resolution: "We spoke to Norris and gave a warning. Thanks for telling us.",
+    report_number: null,
+    thread_url: "https://discord.com/channels/1/3001",
+  },
+];
 
 export const ATTENDANCE_EVENTS: AttendanceEventSummary[] = [
   {

@@ -21,6 +21,20 @@ async def _create_case(client: AsyncTestClient[Litestar], guild_id: int, **overr
     return ModCaseSchema.model_validate(response.json())
 
 
+def _report(reporter_id: int = 777, user_id: int | None = None, reason: str = "trouble in general chat") -> dict:
+    body: dict = {"action": CaseAction.REPORT.value, "reporter_id": reporter_id, "reason": reason}
+    if user_id is not None:
+        body["user_id"] = user_id
+    return body
+
+
+async def _create_report(client: AsyncTestClient[Litestar], guild_id: int, **overrides: object) -> ModCaseSchema:
+    payload = {**_report(), **overrides}
+    response = await client.post(f"/api/guilds/{guild_id}/cases", json=payload)
+    assert response.status_code == 201
+    return ModCaseSchema.model_validate(response.json())
+
+
 async def _list_cases(
     client: AsyncTestClient[Litestar], guild_id: int, *, user_id: int | None = None, limit: int = 25, offset: int = 0
 ) -> list[ModCaseSchema]:
@@ -98,3 +112,58 @@ async def test_update_missing_case_is_404(client: AsyncTestClient[Litestar]) -> 
     body = ModCaseUpdate(reason="nope").model_dump(mode="json", exclude_unset=True)
     response = await client.patch(f"/api/guilds/{GUILD_ID}/cases/1", json=body)
     assert response.status_code == 404
+
+
+async def test_report_gets_open_status_and_shares_numbering_with_action_cases(
+    client: AsyncTestClient[Litestar],
+) -> None:
+    warn = await _create_case(client, GUILD_ID)
+    report = await _create_report(client, GUILD_ID)
+    assert report.status == "open"
+    assert report.case_number == warn.case_number + 1
+
+
+async def test_create_report_without_reporter_id_is_rejected(client: AsyncTestClient[Litestar]) -> None:
+    payload = {"action": CaseAction.REPORT.value, "reason": "no reporter named"}
+    response = await client.post(f"/api/guilds/{GUILD_ID}/cases", json=payload)
+    assert response.status_code in (400, 422)
+
+
+async def test_create_non_report_without_user_and_moderator_is_rejected(client: AsyncTestClient[Litestar]) -> None:
+    payload = {"action": CaseAction.WARN.value, "reason": "missing who and by whom"}
+    response = await client.post(f"/api/guilds/{GUILD_ID}/cases", json=payload)
+    assert response.status_code in (400, 422)
+
+
+async def test_patch_claims_and_closes_a_report(client: AsyncTestClient[Litestar]) -> None:
+    report = await _create_report(client, GUILD_ID)
+
+    claim_body = ModCaseUpdate(moderator_id=42).model_dump(mode="json", exclude_unset=True)
+    claim_response = await client.patch(f"/api/guilds/{GUILD_ID}/cases/{report.case_number}", json=claim_body)
+    assert claim_response.status_code == 200
+    claimed = ModCaseSchema.model_validate(claim_response.json())
+    assert claimed.moderator_id == 42
+    assert claimed.status == "open"
+
+    close_body = ModCaseUpdate(status="closed", resolution="handled it").model_dump(mode="json", exclude_unset=True)
+    close_response = await client.patch(f"/api/guilds/{GUILD_ID}/cases/{report.case_number}", json=close_body)
+    assert close_response.status_code == 200
+    closed = ModCaseSchema.model_validate(close_response.json())
+    assert closed.status == "closed"
+    assert closed.resolution == "handled it"
+
+
+async def test_patch_status_on_a_non_report_case_is_400(client: AsyncTestClient[Litestar]) -> None:
+    case = await _create_case(client, GUILD_ID)
+    body = ModCaseUpdate(status="closed").model_dump(mode="json", exclude_unset=True)
+    response = await client.patch(f"/api/guilds/{GUILD_ID}/cases/{case.case_number}", json=body)
+    assert response.status_code == 400
+
+
+async def test_action_case_with_report_number_round_trips(client: AsyncTestClient[Litestar]) -> None:
+    report = await _create_report(client, GUILD_ID)
+    action = await _create_case(client, GUILD_ID, report_number=report.case_number)
+    assert action.report_number == report.case_number
+    fetched = await client.get(f"/api/guilds/{GUILD_ID}/cases/{action.case_number}")
+    assert fetched.status_code == 200
+    assert ModCaseSchema.model_validate(fetched.json()).report_number == report.case_number

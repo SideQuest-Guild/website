@@ -9,9 +9,12 @@ from litestar.exceptions import HTTPException, NotFoundException
 from sqlalchemy import func, select
 
 from sidequest_common.models import ModCase
+from sidequest_common.schemas import CaseAction
 
 if TYPE_CHECKING:
     from sidequest_common.schemas import ModCaseCreate, ModCaseUpdate
+
+REPORT_ONLY_FIELDS = frozenset({"status", "resolution", "thread_id"})
 
 MAX_CASE_NUMBER_RETRIES = 5
 
@@ -31,7 +34,10 @@ class CasesService(SQLAlchemyAsyncRepositoryService[ModCase]):
         """Record a new case. Retries the number assignment if a concurrent writer wins the race."""
         for _ in range(MAX_CASE_NUMBER_RETRIES):
             case_number = await self._next_case_number(guild_id)
-            case = ModCase(guild_id=guild_id, case_number=case_number, **data.model_dump())
+            case_data = data.model_dump()
+            if data.action == CaseAction.REPORT:
+                case_data["status"] = "open"
+            case = ModCase(guild_id=guild_id, case_number=case_number, **case_data)
             try:
                 return await self.create(case, auto_commit=True)
             except IntegrityError:
@@ -66,9 +72,16 @@ class CasesService(SQLAlchemyAsyncRepositoryService[ModCase]):
         return case
 
     async def update_case(self, guild_id: int, case_number: int, data: ModCaseUpdate) -> ModCase:
-        """Apply the fields present in ``data`` (currently just ``reason``)."""
+        """Apply the fields present in ``data``.
+
+        ``reason`` and ``moderator_id`` apply to any case; ``status``, ``resolution``, and ``thread_id`` only
+        apply to a report (400 otherwise).
+        """
         case = await self.get_case(guild_id, case_number)
         changes = data.model_dump(exclude_unset=True)
+        if REPORT_ONLY_FIELDS & changes.keys() and case.action != CaseAction.REPORT:
+            msg = "status, resolution, and thread_id can only be set on a report case"
+            raise HTTPException(status_code=400, detail=msg)
         for field, value in changes.items():
             setattr(case, field, value)
         return await self.update(case, auto_commit=True)

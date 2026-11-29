@@ -25,7 +25,8 @@ class CasesController(Controller):
         operation_id="CreateCase",
         status_code=201,
         summary="Create a moderation case",
-        description="Records a moderation action. The API assigns the case number.",
+        description="Records a moderation action. The API assigns the case number. A `report` needs "
+        "reporter_id and is opened automatically; every other action needs user_id and moderator_id.",
         response_description="The created case.",
         responses={409: ResponseSpec(None, description="Too many concurrent writers; could not assign a case number.")},
     )
@@ -77,9 +78,13 @@ class CasesController(Controller):
         "/{case_number:int}",
         operation_id="UpdateCase",
         summary="Update a moderation case",
-        description="Edits a case. Currently only its reason can change.",
+        description="Edits a case: reason or moderator_id on any case; status, resolution, and thread_id only on "
+        "a report (400 otherwise).",
         response_description="The updated case.",
-        responses={404: ResponseSpec(None, description="No case with that number exists in the guild.")},
+        responses={
+            400: ResponseSpec(None, description="status, resolution, or thread_id set on a non-report case."),
+            404: ResponseSpec(None, description="No case with that number exists in the guild."),
+        },
     )
     async def update_case(
         self,

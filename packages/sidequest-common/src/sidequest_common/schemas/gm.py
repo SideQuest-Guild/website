@@ -4,6 +4,7 @@ See ``local://gm-console-contract.md``.
 """
 
 from datetime import datetime  # pydantic needs it at runtime
+from typing import Literal
 from uuid import UUID  # pydantic needs it at runtime
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -61,13 +62,19 @@ class GmCase(BaseModel):
 
     case_number: int
     action: str
-    user_id: str
+    user_id: str | None
     user_name: str | None
-    moderator_id: str
+    moderator_id: str | None
     moderator_name: str | None
     reason: str | None
     duration_seconds: int | None
     created_at: datetime
+    reporter_id: str | None = None
+    reporter_name: str | None = None
+    status: Literal["open", "closed"] | None = None
+    resolution: str | None = None
+    report_number: int | None = None
+    thread_url: str | None = None
 
 
 class GmMemberDetail(BaseModel):

@@ -313,6 +313,19 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+.case-report-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--q-uncommon);
+}
+.case-report-status[data-status="closed"] {
+  color: var(--mist-2);
+}
 
 /* ——— Guild log timeline (Log tab) ——— */
 .log-day {

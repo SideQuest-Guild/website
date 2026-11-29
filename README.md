@@ -39,7 +39,7 @@ flowchart LR
 | `/quests/` | everyone | Browse every quest zone from Battle.net, search a quest by name, and see one quest's description, rewards, requirements and chain: the earlier quests leading up to it, which of them it requires or must not have been done, and what it leads to next. |
 | `/beasts/` | everyone | Browse every tameable beast in Forever, straight from Battle.net: its family and a look at its portrait, searchable by name and filterable by family. Each card links out to its Wowhead page. |
 | `/account/` | anyone signed in | Link Battle.net, get a calendar link, mark away dates, manage your auction price alerts, or delete your account. |
-| `/officers/` | officers | Events, addons, recruiting, attendance, group voice stats, and guild-wide activity stats and leaderboards. Game Masters also get members, the activity log and moderation. |
+| `/officers/` | officers | Events, addons, recruiting, attendance, group voice stats, and guild-wide activity stats and leaderboards. Game Masters also get members, the activity log and the moderation case book, including the reports members send the officers from Discord. |
 | `/officers/sync/` | officers | Move a raid night from the addon to the site, and points back to the addon. Vets recruits: link a recruit's Battle.net character by name and surname to see their level, gear, current guild (flagged if it isn't SideQuest) and last login. |
 | `/rules/`, `/privacy/`, `/terms/` | everyone | Guild rules, what the site keeps about you, and the terms. |
 | `/api-reference/` | everyone | The same API reference below, styled like the rest of the site. |

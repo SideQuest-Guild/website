@@ -361,13 +361,19 @@ export type GmSignup = {
 export type GmCase = {
   case_number: number;
   action: string;
-  user_id: string;
+  user_id: string | null;
   user_name: string | null;
-  moderator_id: string;
+  moderator_id: string | null;
   moderator_name: string | null;
   reason: string | null;
   duration_seconds: number | null;
   created_at: string;
+  reporter_id: string | null;
+  reporter_name: string | null;
+  status: "open" | "closed" | null;
+  resolution: string | null;
+  report_number: number | null;
+  thread_url: string | null;
 };
 
 /** `GET /api/gm/members/{id}` full profile. */
