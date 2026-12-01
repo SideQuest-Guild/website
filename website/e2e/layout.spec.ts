@@ -71,6 +71,9 @@ const PAGES = [
   { name: "not found", path: "/no-such-page/", nav: false },
 ];
 
+/** WebKit can't take a screenshot taller than this many pixels. */
+const MAX_SHOT = 32767;
+
 // Text and controls a visitor reads or taps; decorative layers may bleed past the edge on purpose. A page's tab row
 // (`.tabs-scroll`) must fit, but the tabs inside it scroll sideways on phones by design. A dungeon guide's map crop
 // (`.floor-crop`) must fit too, but the map inside it is larger than the crop and clipped by it on purpose.
@@ -148,13 +151,17 @@ for (const state of ["signed out", "signed in"] as const) {
         }
 
         // First screen as a visitor sees it, and the whole page (lazy pictures below the fold stay unloaded).
+        const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
         for (const [file, fullPage] of [
           ["screen.png", false],
           ["page.png", true],
         ] as const) {
           const shot = testInfo.outputPath(file);
-          // CSS-pixel scale: a long page on a 3x phone would otherwise pass WebKit's 32767px screenshot limit.
-          await page.screenshot({ path: shot, fullPage, scale: "css" });
+          // CSS-pixel scale: a long page on a 3x phone would otherwise pass WebKit's 32767px screenshot limit. A page
+          // taller than that even in CSS pixels (Blackrock Depths' guide on a phone) is shot down to the limit.
+          const clip =
+            fullPage && pageHeight > MAX_SHOT ? { x: 0, y: 0, width: layout.width, height: MAX_SHOT } : undefined;
+          await page.screenshot({ path: shot, fullPage, scale: "css", clip });
           await testInfo.attach(`${name} (${state}) ${fullPage ? "page" : "screen"}`, {
             path: shot,
             contentType: "image/png",
