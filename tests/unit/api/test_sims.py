@@ -289,6 +289,32 @@ def test_check_simmable_accepts_a_level_55_tank() -> None:
     engine.check_simmable("paladin", "protection", 55)
 
 
+_TALENT_TREE_INDEX = Path(__file__).parent / "fixtures" / "battlenet" / "static" / "talent-tree" / "index.json"
+
+
+def _battlenet_spec_trees() -> list[tuple[str, str]]:
+    """(class, tree name) for every spec tree in Battle.net's own talent-tree index (Forever, patch 1.60.1)."""
+    index = json.loads(_TALENT_TREE_INDEX.read_text())
+    class_by_tree_id = {
+        c["key"]["href"].split("/talent-tree/")[1].split("?")[0]: c["name"] for c in index["class_talent_trees"]
+    }
+    return [
+        (class_by_tree_id[tree["key"]["href"].split("/talent-tree/")[1].split("/")[0]].lower(), tree["name"])
+        for tree in index["spec_talent_trees"]
+    ]
+
+
+@pytest.mark.parametrize(("class_name", "tree"), _battlenet_spec_trees())
+def test_normalize_spec_knows_every_battlenet_talent_tree(class_name: str, tree: str) -> None:
+    # Forever names some trees as Classic did internally ("Shadow Magic", "Elemental Combat"); a name the map misses
+    # turns every sim for that spec into "couldn't tell this character's spec".
+    if (class_name, tree) == ("druid", "Feral Combat"):
+        with pytest.raises(engine.SimEngineError, match="feralcat or feralbear"):
+            engine.normalize_spec(class_name, tree, None)
+        return
+    assert (class_name, engine.normalize_spec(class_name, tree, None)) in engine.SPEC_LINE
+
+
 # ---------- result parsing from a canned wowsimcli JSON output ----------
 
 

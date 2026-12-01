@@ -244,13 +244,14 @@ def check_simmable(class_name: str, spec: str, level: int) -> None:
         raise SimEngineError(msg)
 
 
-# Battle.net's talent-tree display name (lowercased), per class -> our spec key. Classes whose three trees are all
-# dps (hunter, mage, rogue, warlock) aren't listed: any Battle.net spec maps to "dps" for them, below.
+# Battle.net's talent-tree display name (lowercased), per class -> our spec key. Forever's names are Classic's internal
+# ones, not the class-guide names: "Shadow Magic" (priest) and "Elemental Combat" (shaman). Classes whose three trees
+# are all dps (hunter, mage, rogue, warlock) aren't listed: any Battle.net spec maps to "dps" for them, below.
 _BATTLENET_SPEC_MAP: dict[str, dict[str, str]] = {
     "paladin": {"holy": "holy", "protection": "protection", "retribution": "retribution"},
     "warrior": {"arms": "dps", "fury": "dps", "protection": "protection"},
-    "shaman": {"elemental": "elemental", "enhancement": "enhancement", "restoration": "restoration"},
-    "priest": {"shadow": "dps", "discipline": "healer", "holy": "healer"},
+    "shaman": {"elemental combat": "elemental", "enhancement": "enhancement", "restoration": "restoration"},
+    "priest": {"shadow magic": "dps", "discipline": "healer", "holy": "healer"},
     "druid": {"balance": "balance", "restoration": "restoration"},  # feral is ambiguous: cat or bear, see below
 }
 _SINGLE_SPEC_CLASSES = frozenset({"hunter", "mage", "rogue", "warlock"})
