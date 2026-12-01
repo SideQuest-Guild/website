@@ -6,6 +6,14 @@ from sidequest_common.schemas.badges import CHATTERBOX_LEVEL, PERFECT_MONTH_MIN_
 from tests.conftest import GUILD_ID
 
 BADGES_PATH = f"/api/guilds/{GUILD_ID}/badges"
+GUILD_TZ = ZoneInfo("America/Chicago")
+"""The badges service counts calendar months in the guild's time, so tests must too: for several hours around
+midnight UTC on the 1st, UTC and Chicago are in different months."""
+
+
+def _guild_month_start(now: datetime) -> datetime:
+    """Midnight on the 1st of ``now``'s month in America/Chicago."""
+    return now.astimezone(GUILD_TZ).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
 
 def _event(**overrides: object) -> GuildEvent:
@@ -105,7 +113,7 @@ async def test_sync_awards_chatterbox_at_level(client, db_sessionmaker) -> None:
 
 async def test_top_helper_moves_to_new_winner(client, db_sessionmaker) -> None:
     now = datetime.now(UTC)
-    last_month = now.replace(day=1) - timedelta(days=5)
+    last_month = (_guild_month_start(now) - timedelta(days=5)).astimezone(UTC)
     async with db_sessionmaker() as session:
         alice = Member(discord_id=6301, username="alice", is_guild_member=True)
         bob = Member(discord_id=6302, username="bob", is_guild_member=True)
@@ -153,8 +161,11 @@ async def test_perfect_month_not_awarded_for_the_in_progress_current_month(clien
         session.add(member)
         await session.flush()
         now = datetime.now(UTC)
+        month_start = _guild_month_start(now)
         for i in range(PERFECT_MONTH_MIN_RAIDS):
-            raid = _event(starts_at=now - timedelta(hours=i + 1))
+            # Spread between the guild month's start and now, so every raid falls in the still-running month.
+            starts_at = month_start + (now - month_start) * (i + 1) / (PERFECT_MONTH_MIN_RAIDS + 1)
+            raid = _event(starts_at=starts_at.astimezone(UTC))
             session.add(raid)
             await session.flush()
             session.add(_signed(raid, member))
@@ -173,8 +184,7 @@ async def test_perfect_month_awarded_for_a_completed_month(client, db_sessionmak
         member = Member(discord_id=6302, username="dedicated", is_guild_member=True)
         session.add(member)
         await session.flush()
-        now_chicago = datetime.now(UTC).astimezone(ZoneInfo("America/Chicago"))
-        month_start = now_chicago.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        month_start = _guild_month_start(datetime.now(UTC))
         last_month_end = month_start - timedelta(seconds=1)
         for i in range(PERFECT_MONTH_MIN_RAIDS):
             raid = _event(starts_at=(last_month_end - timedelta(days=i)).astimezone(UTC))
