@@ -111,6 +111,11 @@
   outline: 1px solid var(--gold);
   outline-offset: 2px;
 }
+/* The stop a crop opened the full-screen map on. */
+.route-hit.is-focus {
+  outline: 3px solid var(--route);
+  outline-offset: 8px;
+}
 
 /* A spread's crop: the same map, zoomed onto its stop. */
 .floor-crop {
@@ -134,6 +139,115 @@
   width: var(--plate-w);
   left: var(--plate-x);
   top: var(--plate-y);
+}
+/* The corner button that opens a whole map full screen (a click anywhere on the map but a stop does too). */
+.map-expand {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--stone);
+  background: rgba(10, 15, 26, 0.82);
+  color: var(--mist);
+  cursor: pointer;
+  transition:
+    border-color 0.3s,
+    color 0.3s;
+}
+.map-expand[hidden] {
+  display: none;
+}
+.map-expand:hover,
+.map-expand:focus-visible {
+  border-color: var(--gold-2);
+  color: var(--gold);
+}
+.map-expand svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.floor-map.can-expand .floor-plate {
+  cursor: zoom-in;
+}
+.floor-map.can-expand .route-hit {
+  cursor: pointer;
+}
+
+/* ——— A map full screen: the dialog's copy of it, zoomable, scrolling when it's bigger than the screen ——— */
+.map-dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(6, 9, 16, 0.97);
+  color: var(--mist);
+}
+.map-dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+.map-dialog::backdrop {
+  background: rgba(4, 6, 12, 0.6);
+}
+html:has(.map-dialog[open]) {
+  overflow: hidden;
+}
+.map-dialog-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--stone);
+}
+.map-dialog-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--caps);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mist);
+}
+.map-dialog-tools {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.map-dialog .btn-quiet {
+  min-height: 40px;
+  padding: 0 16px;
+}
+.map-dialog .map-zoom {
+  width: 40px;
+  padding: 0;
+  font-size: 20px;
+  letter-spacing: 0;
+}
+.map-dialog-body {
+  display: grid;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+}
+/* Auto margins centre a map smaller than the screen, and fall to nothing on a bigger one so all of it scrolls. */
+.map-dialog-body > .floor-map {
+  margin: auto;
 }
 
 /* ——— The route chamber ——— */

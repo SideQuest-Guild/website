@@ -3,7 +3,8 @@
 // through, a dashed line marks where the safer way differs, numbered marks are the stops in order. With `focus`, it's
 // the same map zoomed and centred on that stop (a boss spread's crop), so every crop is a window onto the one route
 // rather than a separate picture. With `run`, it's a special run's map instead: only that run's line, and its steps
-// numbered in the run's own order.
+// numbered in the run's own order. Whole maps (not crops) carry a button the page's script uses to open them full
+// screen (scripts/map-expand.ts).
 import { getImage } from "astro:assets";
 import {
   type Guide,
@@ -115,7 +116,12 @@ const alt = focus
     : `${info.title} map with the route and numbered stops`;
 ---
 
-<div class:list={["floor-map", { "floor-crop": focus, "floor-view": view }]} style={frameStyle}>
+<div
+  class:list={["floor-map", { "floor-crop": focus, "floor-view": view }]}
+  style={frameStyle}
+  data-map-title={focus ? undefined : run ? `${run.name}: ${info.title}` : info.title}
+  data-aspect={focus ? undefined : (view ? view.width / view.height : MAP_WIDTH / MAP_HEIGHT).toFixed(4)}
+>
   <div class="floor-plate">
     <picture>
       <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
@@ -160,7 +166,7 @@ const alt = focus
         .map((mark) => (
           <g
             class:list={["route-stop", `is-${mark.kind}`]}
-            transform={`translate(${mark.x} ${mark.y}) scale(${ink.toFixed(4)})`}
+            style={`transform: translate(${mark.x}px, ${mark.y}px) scale(var(--ink, 1))`}
           >
             <circle r={mark.kind === "boss" ? 21 : 17} />
             <text dy="0.36em">{mark.n}</text>
@@ -177,4 +183,17 @@ const alt = focus
         />
       ))}
   </div>
+  {!focus && (
+    <button
+      class="map-expand"
+      type="button"
+      data-map-expand
+      hidden
+      aria-label={`Open the ${info.title} map full screen`}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+      </svg>
+    </button>
+  )}
 </div>

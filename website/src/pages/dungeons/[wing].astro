@@ -357,6 +357,7 @@ const wowhead = (kind: "item" | "quest" | "npc" | "spell", id: number) =>
                 class="spread-crop"
                 href={`#floor-${stop.floor}`}
                 data-show-floor={stop.floor}
+                data-focus-href={`#${stopId(stop)}`}
                 aria-label={`Show the whole ${guide.floors[stop.floor]!.title} map`}
               >
                 <FloorMap guide={guide} floor={stop.floor} focus={stop} />
@@ -511,10 +512,28 @@ const wowhead = (kind: "item" | "quest" | "npc" | "spell", id: number) =>
       Spotted something wrong after a run? Tell us in the {guide.name} post in #dungeons-and-raids on the Discord.
     </p>
   </section>
+  <dialog class="map-dialog" aria-labelledby="map-dialog-title" data-map-dialog>
+    <div class="map-dialog-bar">
+      <h2 class="map-dialog-title" id="map-dialog-title" data-map-title-slot></h2>
+      <div class="map-dialog-tools">
+        <button class="btn-quiet map-zoom" type="button" data-map-zoom-out aria-label="Zoom out">
+          −
+        </button>
+        <button class="btn-quiet map-zoom" type="button" data-map-zoom-in aria-label="Zoom in">
+          +
+        </button>
+        <button class="btn-quiet" type="button" data-map-close autofocus>
+          Close
+        </button>
+      </div>
+    </div>
+    <div class="map-dialog-body" data-map-body></div>
+  </dialog>
 </Room>
 
 <script>
   import { loadWowheadTooltips, refreshWowheadLinks } from "../../scripts/items";
+  import { setupMapExpand } from "../../scripts/map-expand";
   import { onPage } from "../../scripts/page";
   import { setupTablist } from "../../scripts/tablist";
 
@@ -559,19 +578,21 @@ const wowhead = (kind: "item" | "quest" | "npc" | "spell", id: number) =>
         panel.hidden = Number(panel.dataset.floorPanel) !== floor;
       }
     };
-    let selectFloor: ((tab: HTMLButtonElement, opts?: { focus?: boolean }) => void) | undefined;
     if (tabs) {
-      ({ select: selectFloor } = setupTablist(tabs, (tab) => showFloor(Number(tab.dataset.floor))));
+      setupTablist(tabs, (tab) => showFloor(Number(tab.dataset.floor)));
       showFloor(0);
     }
-    // A spread's map crop opens its floor in the route chamber above.
+    // Every whole map opens full screen; a spread's crop opens its whole floor there, zoomed onto its stop. (Without
+    // the script, the crop is a link to its floor in the route chamber.)
+    const { open: openMap } = setupMapExpand(document.querySelector<HTMLDialogElement>("[data-map-dialog]")!, signal);
     for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-show-floor]")) {
       link.addEventListener(
         "click",
-        () => {
-          const tab = tabs?.querySelector<HTMLButtonElement>(`[data-floor="${link.dataset.showFloor}"]`);
-          if (tab && selectFloor) {
-            selectFloor(tab);
+        (event) => {
+          const map = document.querySelector<HTMLElement>(`#floor-${link.dataset.showFloor} [data-map-title]`);
+          if (map) {
+            event.preventDefault();
+            openMap(map, link.dataset.focusHref);
           }
         },
         { signal },
