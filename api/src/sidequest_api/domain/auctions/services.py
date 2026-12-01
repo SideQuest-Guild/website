@@ -7,11 +7,12 @@ from typing import TYPE_CHECKING
 lazy from uuid import UUID
 
 from litestar.exceptions import HTTPException, NotFoundException
-from litestar.status_codes import HTTP_409_CONFLICT, HTTP_503_SERVICE_UNAVAILABLE
+from litestar.status_codes import HTTP_409_CONFLICT
 from sqlalchemy import delete, func, select
 from wow import WowError
 
 from sidequest_api.domain.characters.services import ROSTER_GUILD_SLUG
+from sidequest_api.lib.game_data import battlenet_error
 from sidequest_common.models import AuctionAlert as AuctionAlertModel
 from sidequest_common.models import AuctionDailyHistory, AuctionHousePriceRow, AuctionHouseState, Member
 from sidequest_common.models import AuctionWatch as AuctionWatchModel
@@ -41,7 +42,6 @@ if TYPE_CHECKING:
 
     from sidequest_api.domain.items.services import ItemsService
 
-BATTLENET_UNREACHABLE = "Battle.net did not answer; try again in a minute"
 FALLBACK_RULESET_ID = 2
 FALLBACK_FACTION_TYPE = "ALLIANCE"
 FALLBACK_FACTION_NAME = "Alliance"
@@ -141,7 +141,7 @@ class AuctionsService:
         try:
             index = await game_data.auctions.houses(ruleset_id)
         except WowError as exc:
-            raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+            raise battlenet_error(exc) from exc
         faction_houses = [house for house in index.auctions if house.name.startswith(faction_name)]
 
         item_prices: dict[int, _ItemAgg] = {}
@@ -167,7 +167,7 @@ class AuctionsService:
             house = await game_data.auctions.get(ruleset_id, house_ref.id)
             commodities = await game_data.auctions.commodities(ruleset_id, house_ref.id)
         except WowError as exc:
-            raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+            raise battlenet_error(exc) from exc
         per_item = _aggregate_house(house, commodities)
         # Battle.net names five houses "Alliance Auction House"; the id is the only thing that tells them apart.
         house_name = f"{house_ref.name} {house_ref.id}"

@@ -17,15 +17,15 @@ from litestar.exceptions import HTTPException, NotFoundException
 from litestar.openapi.datastructures import ResponseSpec
 from litestar.params import JSONBody, Parameter, PathParameter
 from litestar.response import Stream
-from litestar.status_codes import HTTP_502_BAD_GATEWAY, HTTP_503_SERVICE_UNAVAILABLE
+from litestar.status_codes import HTTP_502_BAD_GATEWAY
 from wow import AsyncClient, NotFoundError, WowError
 
 from sidequest_api.domain.characters.dependencies import provide_characters_service
 from sidequest_api.domain.characters.model_viewer import build_character_model
-from sidequest_api.domain.characters.services import BATTLENET_UNREACHABLE, CharactersService, to_page, to_summary
+from sidequest_api.domain.characters.services import CharactersService, to_page, to_summary
 from sidequest_api.domain.guilds.dependencies import provide_guild_config_service
 from sidequest_api.domain.guilds.services import GuildConfigService
-from sidequest_api.lib.game_data import provide_game_data
+from sidequest_api.lib.game_data import battlenet_error, provide_game_data
 from sidequest_api.lib.officer_audit import record_officer_audit
 from sidequest_api.lib.openapi import NOT_AN_OFFICER, NOT_SIGNED_IN, SECURITY_SESSION, GuildIdPath
 from sidequest_api.lib.website import EDGE_CACHE_HEADER, SKIP_SESSION
@@ -141,7 +141,8 @@ class CharactersController(Controller):
             "stats, talents, professions, reputations, recent achievements and collections). The first lookup stores "
             "the character, and it is fetched again from Battle.net when its copy is six hours old. Answers 404 if "
             "Battle.net has no such character; Battle.net publishes a character some time after it logs out. Answers "
-            "503 if Battle.net is not configured, or did not answer and the character was never stored."
+            "503 if Battle.net is not configured, or did not answer and the character was never stored, and 502 if it "
+            "answered with something the site can't read and the character was never stored."
         ),
         response_description="The character and its sheet.",
     )
@@ -169,11 +170,12 @@ class CharactersController(Controller):
         opt=SKIP_SESSION,
         summary="Get a character's 3D model",
         description=(
-            "Returns what Wowhead's model viewer needs to draw the character as Battle.net last published it: its "
-            "race and body model, barber choices, and worn items by display id. The character page's View in 3D "
-            "button draws it, with the model files from Get a 3D model file. Items Wowhead has no look for are left "
-            "out. Answers 404 if Battle.net has no such character, or none of a race the viewer covers, and 503 if "
-            "Battle.net is not configured or did not answer."
+            "Returns what Wowhead's model viewer needs to draw the character as Battle.net last published it: its race "
+            "and body model, barber choices, and worn items by display id. The character page's View in 3D button "
+            "draws it, with the model files from Get a 3D model file. Items Wowhead has no look for are left out. "
+            "Answers 404 if Battle.net has no such character, or none of a race the viewer covers, and 503 if "
+            "Battle.net is not configured or did not answer, and 502 if it answered with something the site can't "
+            "read."
         ),
         response_description="The model viewer's options for the character.",
     )
@@ -196,7 +198,7 @@ class CharactersController(Controller):
             msg = f"Battle.net has no appearance for {slug}"
             raise NotFoundException(msg) from exc
         except WowError as exc:
-            raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+            raise battlenet_error(exc) from exc
         model = await build_character_model(appearance, wowhead)
         if model is None:
             msg = f"The model viewer can't draw {slug}'s race"
@@ -270,7 +272,8 @@ class RosterSyncController(Controller):
             "Reads the guild roster from Battle.net: stores new members, marks members who left, updates ranks and "
             "levels, matches addon characters to their Battle.net characters by name, and refreshes up to eight "
             "character profiles older than six hours, roster first. Safe to call repeatedly. Returns 404 for any "
-            "guild_id other than the SideQuest server, and 503 if Battle.net is not configured or did not answer."
+            "guild_id other than the SideQuest server, and 503 if Battle.net is not configured or did not answer, and "
+            "502 if it answered with something the site can't read."
         ),
         response_description="What the sync changed.",
         responses={404: _NOT_SITE_GUILD},

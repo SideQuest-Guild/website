@@ -16,18 +16,17 @@ import asyncio
 import re
 from typing import TYPE_CHECKING
 
-from litestar.exceptions import HTTPException, NotFoundException
-from litestar.status_codes import HTTP_503_SERVICE_UNAVAILABLE
+from litestar.exceptions import NotFoundException
 from wow import NotFoundError, WowError
 from wow.search import MAX_PAGE_SIZE
 
+from sidequest_api.lib.game_data import battlenet_error
 from sidequest_common.schemas import BeastFamilySchema, BeastSchema
 
 if TYPE_CHECKING:
     from wow import AsyncClient
     from wow.models import Creature
 
-BATTLENET_UNREACHABLE = "Battle.net did not answer; try again in a minute"
 _PLACEHOLDER_NAME = re.compile(r"^\[|\b(?:DNT|test)\b", re.IGNORECASE)
 """Blizzard's own unused and test creatures still flagged tameable: "[UNUSED] Zulian Tigress", "TEST WOLF (ALPHA
 FIRST)", "Aidan's Test Creature DNT". No player can find them, so the catalog and lookup leave them out."""
@@ -64,7 +63,7 @@ async def _build_beasts(game_data: AsyncClient) -> tuple[BeastSchema, ...]:
     try:
         page = await game_data.creatures.search(filters={"is_tameable": True}, page_size=MAX_PAGE_SIZE)
     except WowError as exc:
-        raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+        raise battlenet_error(exc) from exc
     locale = game_data.locale
     hits = [
         hit
@@ -153,7 +152,7 @@ async def get_beast(game_data: AsyncClient, creature_id: int) -> BeastSchema:
         msg = f"No creature {creature_id}"
         raise NotFoundException(msg) from exc
     except WowError as exc:
-        raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+        raise battlenet_error(exc) from exc
     if not creature.is_tameable or _is_placeholder(creature.name):
         msg = f"Creature {creature_id} isn't a tameable beast"
         raise NotFoundException(msg)

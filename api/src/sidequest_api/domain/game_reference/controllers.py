@@ -47,8 +47,8 @@ class ProfessionsController(Controller):
         opt=SKIP_SESSION,
         summary="List professions",
         description=(
-            "Returns every profession: its type, icon, and skill tier id. Answers 503 if Battle.net is not "
-            "configured or did not answer."
+            "Returns every profession: its type, icon, and skill tier id. Answers 503 if Battle.net is not configured "
+            "or did not answer, and 502 if it answered with something the site can't read."
         ),
         response_description="Every profession.",
     )
@@ -62,8 +62,9 @@ class ProfessionsController(Controller):
         opt=SKIP_SESSION,
         summary="Get a profession's skill tier",
         description=(
-            "Returns one profession's skill tier: its recipe categories, each with the recipes it holds. Answers "
-            "404 if there's no such profession, 503 if Battle.net is not configured or did not answer."
+            "Returns one profession's skill tier: its recipe categories, each with the recipes it holds. Answers 404 "
+            "if there's no such profession, 503 if Battle.net is not configured or did not answer, and 502 if it "
+            "answered with something the site can't read."
         ),
         response_description="The profession's skill tier.",
     )
@@ -88,8 +89,9 @@ class RecipesController(Controller):
         summary="Get a recipe",
         description=(
             "Returns one recipe: what it makes, its reagents, and the guild characters who know it (matched from "
-            "the addon's crafter data by profession and recipe name). Answers 404 if there's no such recipe, 503 "
-            "if Battle.net is not configured or did not answer."
+            "the addon's crafter data by profession and recipe name). Answers 404 if there's no such recipe, 503 if "
+            "Battle.net is not configured or did not answer, and 502 if it answered with something the site can't "
+            "read."
         ),
         response_description="The recipe.",
     )
@@ -117,8 +119,9 @@ class GameClassesController(Controller):
         opt=SKIP_SESSION,
         summary="List classes and specializations",
         description=(
-            "Returns every playable class with its specializations and small icons, for the site's class/spec "
-            "art. Answers 503 if Battle.net is not configured or did not answer."
+            "Returns every playable class with its specializations and small icons, for the site's class/spec art. "
+            "Answers 503 if Battle.net is not configured or did not answer, and 502 if it answered with something the "
+            "site can't read."
         ),
         response_description="Every class.",
     )

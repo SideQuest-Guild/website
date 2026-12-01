@@ -57,7 +57,8 @@ class ItemsController(Controller):
         summary="Get an item",
         description=(
             "Returns one item by its game ID: quality, slot, levels, icon and the lines of its in-game tooltip. "
-            "Answers 503 if Battle.net is not configured, or did not answer and the item was never stored."
+            "Answers 503 if Battle.net is not configured, or did not answer and the item was never stored, and 502 if "
+            "it answered with something the site can't read and the item was never stored."
         ),
         response_description="The item.",
     )
@@ -76,8 +77,9 @@ class ItemsController(Controller):
         summary="Search items",
         description=(
             "Finds items with a whole word of `q` in their name, highest required level first, 50 to a page. "
-            "Battle.net matches English word stems, so `bless` finds Blessed, but `thund` finds nothing. It stops "
-            "at 1,000 results. Answers 503 if Battle.net is not configured or did not answer."
+            "Battle.net matches English word stems, so `bless` finds Blessed, but `thund` finds nothing. It stops at "
+            "1,000 results. Answers 503 if Battle.net is not configured or did not answer, and 502 if it answered with "
+            "something the site can't read."
         ),
         response_description="One page of matching items.",
     )

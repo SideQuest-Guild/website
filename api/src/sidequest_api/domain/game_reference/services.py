@@ -14,10 +14,10 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from litestar.exceptions import HTTPException, NotFoundException
-from litestar.status_codes import HTTP_503_SERVICE_UNAVAILABLE
 from sqlalchemy import func, select
 from wow import NotFoundError, WowError
 
+from sidequest_api.lib.game_data import battlenet_error
 from sidequest_common.models import CharacterProfession, CharacterRecipeLink, Member, ProfessionRecipe, WowCharacter
 from sidequest_common.schemas import (
     GameClassSchema,
@@ -40,8 +40,6 @@ if TYPE_CHECKING:
     from wow.models import Media, Recipe
 
     from sidequest_api.domain.items.services import ItemsService
-
-BATTLENET_UNREACHABLE = "Battle.net did not answer; try again in a minute"
 
 
 @dataclass(frozen=True, slots=True)
@@ -250,7 +248,7 @@ async def get_recipe(
         msg = f"No recipe {recipe_id}"
         raise NotFoundException(msg) from exc
     except WowError as exc:
-        raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+        raise battlenet_error(exc) from exc
     icon_url = await _media_icon(game_data.recipes.media(recipe_id))
 
     crafted_item = None

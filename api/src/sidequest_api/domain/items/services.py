@@ -13,10 +13,10 @@ from urllib.parse import parse_qs, urlsplit
 from advanced_alchemy.exceptions import IntegrityError
 from advanced_alchemy.repository import SQLAlchemyAsyncRepository
 from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
-from litestar.exceptions import HTTPException, NotFoundException
-from litestar.status_codes import HTTP_503_SERVICE_UNAVAILABLE
+from litestar.exceptions import NotFoundException
 from wow import NotFoundError, WowError
 
+from sidequest_api.lib.game_data import battlenet_error
 from sidequest_common.models import BattlenetItem
 from sidequest_common.schemas import ITEM_SEARCH_PAGE_SIZE, ItemSearchPage, ItemSearchResult
 
@@ -26,7 +26,6 @@ if TYPE_CHECKING:
 
 SEARCH_CACHE_SECONDS = 600
 SEARCH_CACHE_MAX = 500
-BATTLENET_UNREACHABLE = "Battle.net did not answer; try again in a minute"
 
 _data_version: str | None = None
 _search_cache: dict[tuple[str, int, tuple[str, ...], str | None], tuple[float, ItemSearchPage]] = {}
@@ -145,7 +144,7 @@ class ItemsService(SQLAlchemyAsyncRepositoryService[BattlenetItem]):
         except WowError as exc:
             if stored is not None:
                 return stored
-            raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+            raise battlenet_error(exc) from exc
         icon_url = await self._icon_url(item, game_data)
         values = self._values(item, icon_url)
         if stored is None:
@@ -213,7 +212,7 @@ async def search_items(
             page_size=ITEM_SEARCH_PAGE_SIZE,
         )
     except WowError as exc:
-        raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+        raise battlenet_error(exc) from exc
     locale = game_data.locale
     results = [
         ItemSearchResult(

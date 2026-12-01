@@ -324,8 +324,9 @@ class EpgpRecruitsController(Controller):
         description=(
             "Updates a recruit's status, note, checklist or Battle.net character (`slug`, `name-surname`). Only the "
             "fields present are changed. Setting `slug` looks the character up on Battle.net and stores it, so the "
-            "recruit list shows its guild, level, item level and last login: 404 if Battle.net has no such "
-            "character, 503 if Battle.net is not configured or did not answer."
+            "recruit list shows its guild, level, item level and last login: 404 if Battle.net has no such character, "
+            "503 if Battle.net is not configured or did not answer, and 502 if Battle.net answered with something the "
+            "site can't read."
         ),
         response_description="The recruit's updated record.",
         responses={

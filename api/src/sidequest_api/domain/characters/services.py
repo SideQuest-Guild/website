@@ -16,13 +16,13 @@ from typing import TYPE_CHECKING
 from advanced_alchemy.exceptions import IntegrityError
 from advanced_alchemy.repository import SQLAlchemyAsyncRepository
 from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
-from litestar.exceptions import HTTPException, NotFoundException
-from litestar.status_codes import HTTP_503_SERVICE_UNAVAILABLE
+from litestar.exceptions import NotFoundException
 from sqlalchemy import delete, func, or_, select
 from wow import NotFoundError, WowError
 
 from sidequest_api.domain.characters.battlenet_recipes import translate_recipe
 from sidequest_api.domain.recruitment.services import RecruitmentService
+from sidequest_api.lib.game_data import battlenet_error
 from sidequest_api.lib.roster import confirm_roster
 from sidequest_common.models import (
     BattlenetCharacter,
@@ -82,7 +82,6 @@ REFRESH_AFTER = timedelta(hours=6)
 SYNC_PROFILE_BATCH = 8
 MISSING_CACHE_SECONDS = 600
 RECENT_ACHIEVEMENTS = 10
-BATTLENET_UNREACHABLE = "Battle.net did not answer; try again in a minute"
 
 # Battle.net's playable class and race ids. The roster carries only ids; a profile carries names too.
 CLASS_BY_ID = {
@@ -464,7 +463,7 @@ class CharactersService(SQLAlchemyAsyncRepositoryService[BattlenetCharacter]):
         except WowError as exc:
             if stored is not None:
                 return stored
-            raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+            raise battlenet_error(exc) from exc
 
     @staticmethod
     def _missing_message(slug: str) -> str:
@@ -643,7 +642,7 @@ class CharactersService(SQLAlchemyAsyncRepositoryService[BattlenetCharacter]):
         try:
             roster = await game_data.guilds.roster(ROSTER_GUILD_SLUG)
         except WowError as exc:
-            raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+            raise battlenet_error(exc) from exc
         session = self.repository.session
         model = BattlenetCharacter
         now = datetime.now(UTC)

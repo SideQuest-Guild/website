@@ -11,9 +11,9 @@ import re
 from typing import TYPE_CHECKING
 
 from litestar.exceptions import HTTPException, NotFoundException
-from litestar.status_codes import HTTP_503_SERVICE_UNAVAILABLE
 from wow import NotFoundError, WowError
 
+from sidequest_api.lib.game_data import battlenet_error
 from sidequest_common.schemas import (
     AchievementCategorySchema,
     AchievementCategorySummary,
@@ -37,7 +37,6 @@ if TYPE_CHECKING:
     from wow import AsyncClient
     from wow.models import Achievement, AchievementCriteria, Quest, QuestCategory, QuestCondition
 
-BATTLENET_UNREACHABLE = "Battle.net did not answer; try again in a minute"
 HIDDEN_CATEGORY = "Do Not Display"
 """Blizzard's own bucket for internal achievements; the game never shows it."""
 # Quest text addresses the reader by placeholders the game fills in: {name}, {class}, {race}.
@@ -69,7 +68,7 @@ async def quest_areas(game_data: AsyncClient) -> list[QuestAreaSummary]:
         try:
             index = await game_data.quest_areas.index()
         except WowError as exc:
-            raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+            raise battlenet_error(exc) from exc
         _quest_area_index = tuple(
             sorted((QuestAreaSummary(id=area.id, name=area.name) for area in index.areas), key=lambda area: area.name)
         )
@@ -87,7 +86,7 @@ async def quest_area(game_data: AsyncClient, area_id: int) -> QuestAreaSchema:
         msg = f"No quest area {area_id}"
         raise NotFoundException(msg) from exc
     except WowError as exc:
-        raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+        raise battlenet_error(exc) from exc
     result = QuestAreaSchema(
         id=area.id, name=area.area, quests=[QuestSummary(id=link.id, title=link.name) for link in area.quests]
     )
@@ -110,7 +109,7 @@ async def _raw_quest(game_data: AsyncClient, quest_id: int) -> Quest:
         msg = f"No quest {quest_id}"
         raise NotFoundException(msg) from exc
     except WowError as exc:
-        raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+        raise battlenet_error(exc) from exc
     _raw_quests[quest_id] = found
     return found
 
@@ -314,7 +313,7 @@ async def _category_quests(game_data: AsyncClient, semaphore: asyncio.Semaphore)
     except NotFoundError:
         return []
     except WowError as exc:
-        raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+        raise battlenet_error(exc) from exc
     return [
         QuestSearchResult(id=link.id, title=link.name, area=category.category)
         for category in categories
@@ -387,7 +386,7 @@ async def achievement_categories(game_data: AsyncClient) -> list[AchievementCate
                 *(game_data.achievement_categories.get(ref.id) for ref in index.root_categories)
             )
         except WowError as exc:
-            raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+            raise battlenet_error(exc) from exc
         _achievement_category_tree = tuple(
             AchievementCategoryTree(
                 id=root.id,
@@ -450,11 +449,11 @@ async def achievement_category(game_data: AsyncClient, category_id: int) -> Achi
         msg = f"No achievement category {category_id}"
         raise NotFoundException(msg) from exc
     except WowError as exc:
-        raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+        raise battlenet_error(exc) from exc
     try:
         achievements = await asyncio.gather(*(_cached_achievement(game_data, ref.id) for ref in category.achievements))
     except WowError as exc:
-        raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+        raise battlenet_error(exc) from exc
     result = AchievementCategorySchema(id=category.id, name=category.name, achievements=list(achievements))
     _achievement_categories[category_id] = result
     return result
@@ -481,7 +480,7 @@ async def achievement(game_data: AsyncClient, achievement_id: int) -> Achievemen
             msg = f"No achievement {achievement_id}"
             raise NotFoundException(msg) from exc
         except WowError as exc:
-            raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+            raise battlenet_error(exc) from exc
         cached = _achievement_schema(found, icon_url=None)
     icon_url = await _achievement_icon(game_data, achievement_id)
     result = cached.model_copy(update={"icon_url": icon_url})

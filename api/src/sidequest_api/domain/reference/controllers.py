@@ -61,8 +61,8 @@ class QuestsController(Controller):
         opt=SKIP_SESSION,
         summary="List quest areas",
         description=(
-            "Returns every quest zone Battle.net knows, for browsing to its quests. Answers 503 if Battle.net is "
-            "not configured or did not answer."
+            "Returns every quest zone Battle.net knows, for browsing to its quests. Answers 503 if Battle.net is not "
+            "configured or did not answer, and 502 if it answered with something the site can't read."
         ),
         response_description="Every quest zone.",
     )
@@ -76,8 +76,9 @@ class QuestsController(Controller):
         opt=SKIP_SESSION,
         summary="Get a quest area",
         description=(
-            "Returns one quest zone and the quests that take place there. Answers 404 if Battle.net has no such "
-            "zone, 503 if Battle.net is not configured or did not answer."
+            "Returns one quest zone and the quests that take place there. Answers 404 if Battle.net has no such zone, "
+            "503 if Battle.net is not configured or did not answer, and 502 if it answered with something the site "
+            "can't read."
         ),
         response_description="The quest zone and its quests.",
     )
@@ -91,9 +92,9 @@ class QuestsController(Controller):
         summary="Search quests",
         description=(
             "Finds quests with `q` in their title, case-insensitive, best matches first (an exact or prefix match "
-            "before any other substring match). Battle.net has no quest name search, so this is built from every "
-            "quest zone's quest list and kept in memory for the process. Answers 503 if Battle.net is not "
-            "configured or did not answer."
+            "before any other substring match). Battle.net has no quest name search, so this is built from every quest "
+            "zone's quest list and kept in memory for the process. Answers 503 if Battle.net is not configured or did "
+            "not answer, and 502 if it answered with something the site can't read."
         ),
         response_description="Matching quests, best match first.",
     )
@@ -115,10 +116,11 @@ class QuestsController(Controller):
         opt=SKIP_SESSION,
         summary="Get a quest",
         description=(
-            "Returns one quest by its game ID: its description, zone, category, type, level requirements and "
-            "rewards, plus the other quests it requires, excludes, leads to and the chain leading up to it. "
-            "Description placeholders like `{class}` appear as Battle.net sends them. Answers 404 if Battle.net "
-            "has no such quest, 503 if Battle.net is not configured or did not answer."
+            "Returns one quest by its game ID: its description, zone, category, type, level requirements and rewards, "
+            "plus the other quests it requires, excludes, leads to and the chain leading up to it. Description "
+            "placeholders like `{class}` appear as Battle.net sends them. Answers 404 if Battle.net has no such quest, "
+            "503 if Battle.net is not configured or did not answer, and 502 if it answered with something the site "
+            "can't read."
         ),
         response_description="The quest.",
     )
@@ -140,8 +142,9 @@ class AchievementsController(Controller):
         opt=SKIP_SESSION,
         summary="List achievement categories",
         description=(
-            "Returns every root achievement category with its subcategories, for browsing to its achievements. "
-            "Answers 503 if Battle.net is not configured or did not answer."
+            "Returns every root achievement category with its subcategories, for browsing to its achievements. Answers "
+            "503 if Battle.net is not configured or did not answer, and 502 if it answered with something the site "
+            "can't read."
         ),
         response_description="Every root achievement category and its children.",
     )
@@ -156,7 +159,8 @@ class AchievementsController(Controller):
         summary="Get an achievement category",
         description=(
             "Returns one achievement category and the achievements in it, each with its points. Answers 404 if "
-            "Battle.net has no such category, 503 if Battle.net is not configured or did not answer."
+            "Battle.net has no such category, 503 if Battle.net is not configured or did not answer, and 502 if it "
+            "answered with something the site can't read."
         ),
         response_description="The achievement category and its achievements.",
     )
@@ -172,9 +176,9 @@ class AchievementsController(Controller):
         opt=SKIP_SESSION,
         summary="Get an achievement",
         description=(
-            "Returns one achievement by its game ID: its description, points, icon, category, reward text and "
-            "its criteria tree. Answers 404 if Battle.net has no such achievement, 503 if Battle.net is not "
-            "configured or did not answer."
+            "Returns one achievement by its game ID: its description, points, icon, category, reward text and its "
+            "criteria tree. Answers 404 if Battle.net has no such achievement, 503 if Battle.net is not configured or "
+            "did not answer, and 502 if it answered with something the site can't read."
         ),
         response_description="The achievement.",
     )

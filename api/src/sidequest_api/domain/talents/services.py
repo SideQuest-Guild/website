@@ -20,10 +20,11 @@ from urllib.parse import urlsplit
 from advanced_alchemy.repository import SQLAlchemyAsyncRepository
 from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
 from litestar.exceptions import HTTPException, NotFoundException
-from litestar.status_codes import HTTP_400_BAD_REQUEST, HTTP_409_CONFLICT, HTTP_503_SERVICE_UNAVAILABLE
+from litestar.status_codes import HTTP_400_BAD_REQUEST, HTTP_409_CONFLICT
 from sqlalchemy import func, select
 from wow import WowError
 
+from sidequest_api.lib.game_data import battlenet_error
 from sidequest_common.models import Member, TalentBuild
 from sidequest_common.schemas import (
     MAX_TALENT_BUILDS,
@@ -45,7 +46,6 @@ if TYPE_CHECKING:
     from wow import AsyncClient
     from wow.models import TalentTree, TalentTreeNode
 
-BATTLENET_UNREACHABLE = "Battle.net did not answer; try again in a minute"
 _TREE_HREF = re.compile(r"/talent-tree/(\d+)$")
 _SPEC_HREF = re.compile(r"/talent-tree/(\d+)/playable-specialization/(\d+)$")
 
@@ -138,7 +138,7 @@ async def get_class_talents(wow_class: WowClass, game_data: AsyncClient) -> Clas
     try:
         index = await game_data.talent_trees.index()
     except WowError as exc:
-        raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+        raise battlenet_error(exc) from exc
     class_name = wow_class.value.capitalize()
     # Links carry a ``?namespace=...`` query, so match on the URL path only.
     tree_id = next(
@@ -167,7 +167,7 @@ async def get_class_talents(wow_class: WowClass, game_data: AsyncClient) -> Clas
                 for spec_id in spec_ids
             ]
     except* WowError as exc:
-        raise HTTPException(status_code=HTTP_503_SERVICE_UNAVAILABLE, detail=BATTLENET_UNREACHABLE) from exc
+        raise battlenet_error(exc) from exc
     raw_trees = [tree.result() for tree, _ in tasks]
     spell_ids = list(
         {

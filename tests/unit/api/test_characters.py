@@ -381,6 +381,22 @@ async def test_a_stale_character_is_fetched_again_and_served_as_stored_while_bat
     assert (fresh.status_code, fresh.json()["level"]) == (200, 14)
 
 
+async def test_a_new_character_battlenet_cannot_be_read_is_502_not_the_did_not_answer_503(
+    characters_client: AsyncTestClient, battlenet: dict
+) -> None:
+    """Battle.net answering with a profile the client can't read is a site fix, not a retry, so it says so."""
+    battlenet["profiles"].add("slacker-hz")
+    battlenet["down"] = True
+    down = await characters_client.get("/api/characters/slacker-hz")
+    battlenet["down"] = False
+    battlenet["profile_overrides"]["slacker-hz"] = {"": {"id": 1, "name": "Slacker"}}
+    unreadable = await characters_client.get("/api/characters/slacker-hz")
+
+    assert (down.status_code, down.json()["detail"]) == (503, "Battle.net did not answer; try again in a minute")
+    assert unreadable.status_code == 502
+    assert "can't read" in unreadable.json()["detail"]
+
+
 async def test_search_finds_stored_characters_by_name_or_surname(characters_client: AsyncTestClient) -> None:
     await characters_client.post(SYNC, headers=BOT)
 

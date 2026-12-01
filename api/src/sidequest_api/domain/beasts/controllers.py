@@ -40,10 +40,10 @@ class BeastsController(Controller):
         opt=SKIP_SESSION,
         summary="List tameable beasts",
         description=(
-            "Returns every tameable beast: its family and display render, sorted by name. `q` keeps a "
-            "case-insensitive substring of the name (a prefix match sorts first); `family_id` keeps one family; "
-            "`limit` caps the result to its first entries, up to 1000. Answers 503 if Battle.net is not configured "
-            "or did not answer."
+            "Returns every tameable beast: its family and display render, sorted by name. `q` keeps a case-insensitive "
+            "substring of the name (a prefix match sorts first); `family_id` keeps one family; `limit` caps the result "
+            "to its first entries, up to 1000. Answers 503 if Battle.net is not configured or did not answer, and 502 "
+            "if it answered with something the site can't read."
         ),
         response_description="Tameable beasts, sorted by name.",
     )
@@ -65,8 +65,9 @@ class BeastsController(Controller):
         opt=SKIP_SESSION,
         summary="List beast families",
         description=(
-            "Returns every beast family among tameable beasts, with how many tameable beasts belong to it, sorted "
-            "by name. Answers 503 if Battle.net is not configured or did not answer."
+            "Returns every beast family among tameable beasts, with how many tameable beasts belong to it, sorted by "
+            "name. Answers 503 if Battle.net is not configured or did not answer, and 502 if it answered with "
+            "something the site can't read."
         ),
         response_description="Beast families, sorted by name.",
     )
@@ -80,9 +81,9 @@ class BeastsController(Controller):
         opt=SKIP_SESSION,
         summary="Get a tameable beast",
         description=(
-            "Returns one tameable beast by its Battle.net creature id, from the same tameable-beast catalog "
-            "`GET /api/beasts` lists. Answers 404 if that catalog has no such beast, 503 if Battle.net is not "
-            "configured or did not answer."
+            "Returns one tameable beast by its Battle.net creature id, from the same tameable-beast catalog `GET "
+            "/api/beasts` lists. Answers 404 if that catalog has no such beast, 503 if Battle.net is not configured or "
+            "did not answer, and 502 if it answered with something the site can't read."
         ),
         response_description="The tameable beast.",
     )
