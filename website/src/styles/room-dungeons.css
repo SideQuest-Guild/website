@@ -75,6 +75,12 @@
   stroke: var(--flavor);
   stroke-dasharray: 5 3;
 }
+/* A special run's move (a jump, a swim, a lever): the route's own teal, so it reads as part of the line. */
+.route-stop.is-move circle {
+  stroke: var(--route);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 3;
+}
 .route-stop text {
   fill: #f6f3ee;
   font-family: var(--serif);
@@ -226,6 +232,91 @@ a.key-name:focus-visible {
   border-style: dashed;
   border-color: var(--flavor);
   color: #f6f3ee;
+}
+
+/* ——— Special runs: one panel per run, its own maps beside its steps ——— */
+.run-tabs {
+  justify-content: flex-start;
+  margin-bottom: clamp(20px, 2vw, 28px);
+}
+.run[hidden] {
+  display: none;
+}
+.run + .run {
+  margin-top: clamp(36px, 4vw, 56px);
+}
+.run-maps {
+  display: grid;
+  gap: 24px;
+}
+.run-aka {
+  font-style: italic;
+}
+.run-steps {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.run-steps li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  scroll-margin-top: 24px;
+}
+.run-n {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--night-2);
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  color: var(--gold);
+}
+.run-n.is-pull {
+  border-color: var(--mist);
+  color: #f6f3ee;
+}
+.run-n.is-event {
+  border-style: dashed;
+  border-color: var(--flavor);
+  color: #f6f3ee;
+}
+.run-n.is-move {
+  border-style: dashed;
+  border-color: var(--route);
+  color: #f6f3ee;
+}
+.route-side .run-step p {
+  margin: 0;
+}
+.route-side .run-step .run-step-name {
+  margin-bottom: 2px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.run-step-name a {
+  color: inherit;
+}
+.run-step-name a:hover,
+.run-step-name a:focus-visible {
+  color: var(--gold);
+}
+.run-step-ref,
+.run-optional {
+  margin-left: 0.5em;
+  font-size: 14px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--mist-2);
+}
+.run .guide-checks {
+  margin-top: 0;
 }
 
 /* ——— The bestiary: rail + spreads ——— */

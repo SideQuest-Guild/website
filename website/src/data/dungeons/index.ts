@@ -89,6 +89,48 @@ export interface SaferRoute {
   route_paths: RoutePath[];
 }
 
+/** A step of a special run: one of the guide's stops, met again on this run, or a move the main route never makes. */
+export type RunStep = { stop: number; note: string; optional?: boolean } | RunMove;
+
+/** A jump, a swim, a lever: placed like a stop, all three null where the map doesn't draw it. */
+export interface RunMove {
+  name: string;
+  floor: number | null;
+  x: number | null;
+  y: number | null;
+  note: string;
+  optional?: boolean;
+}
+
+export function isMove(step: RunStep): step is RunMove {
+  return !("stop" in step);
+}
+
+/** A move placed on one of its guide's maps. */
+export type MappedMove = RunMove & { floor: number; x: number; y: number };
+
+export function isMappedMove(step: RunStep): step is MappedMove {
+  return isMove(step) && step.floor !== null && step.x !== null && step.y !== null;
+}
+
+/** A named shortcut run groups advertise (a lava run, a princess run): its own steps and line over the maps. */
+export interface SpecialRun {
+  /** Its anchor on the guide page, `#run-<slug>`. */
+  slug: string;
+  name: string;
+  /** What groups call it in LFG. */
+  aka: string[];
+  /** Why a group runs it, and what it skips. */
+  goal: string;
+  /** Keys, levels and kit it needs. */
+  needs: string;
+  steps: RunStep[];
+  /** The run's line; it breaks where the map doesn't draw the way (a swim through undrawn lava). */
+  route_paths: RoutePath[];
+  /** What we couldn't confirm for this run in Forever yet. */
+  unverified: string[];
+}
+
 export interface Guide {
   /** The page's URL segment. */
   slug: string;
@@ -111,6 +153,8 @@ export interface Guide {
   route_paths: RoutePath[];
   /** Null when there's no meaningfully safer way. */
   safer_route: SaferRoute | null;
+  /** Shortcut runs that skip most of the dungeon for one goal; absent when the guide describes none yet. */
+  special_runs?: SpecialRun[];
   tips: Record<Role | "kicks_cc", string[]>;
   sources: string[];
   /** What we couldn't confirm for Forever yet, said plainly on the page. */
@@ -203,6 +247,31 @@ for (const guide of GUIDES) {
   for (const route of [...guide.route_paths, ...(guide.safer_route?.route_paths ?? [])]) {
     if (!guide.floors[route.floor]) {
       throw new Error(`Guide ${guide.slug}: a route line is on floor ${route.floor}, which the guide doesn't have`);
+    }
+  }
+  for (const run of guide.special_runs ?? []) {
+    const where = `Guide ${guide.slug}: special run ${run.slug}`;
+    for (const step of run.steps) {
+      if (!isMove(step)) {
+        if (!guide.stops.some((stop) => stop.n === step.stop)) {
+          throw new Error(`${where} names stop ${step.stop}, which the guide doesn't have`);
+        }
+        continue;
+      }
+      if (step.floor === null && step.x === null && step.y === null) {
+        continue;
+      }
+      if (!isMappedMove(step) || !guide.floors[step.floor]) {
+        throw new Error(`${where}: move "${step.name}" isn't on one of the guide's floors`);
+      }
+      if (step.x < 0 || step.x > MAP_WIDTH || step.y < 0 || step.y > MAP_HEIGHT) {
+        throw new Error(`${where}: move "${step.name}" sits outside its map`);
+      }
+    }
+    for (const route of run.route_paths) {
+      if (!guide.floors[route.floor]) {
+        throw new Error(`${where}: a line is on floor ${route.floor}, which the guide doesn't have`);
+      }
     }
   }
 }

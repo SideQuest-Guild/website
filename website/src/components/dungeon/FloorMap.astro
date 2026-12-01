@@ -2,20 +2,34 @@
 // One of a dungeon's parchment floor maps with the guild's route drawn over it: the solid teal line is the fastest way
 // through, a dashed line marks where the safer way differs, numbered marks are the stops in order. With `focus`, it's
 // the same map zoomed and centred on that stop (a boss spread's crop), so every crop is a window onto the one route
-// rather than a separate picture.
+// rather than a separate picture. With `run`, it's a special run's map instead: only that run's line, and its steps
+// numbered in the run's own order.
 import { getImage } from "astro:assets";
-import { type Guide, MAP_HEIGHT, MAP_WIDTH, type MappedStop, floorImage, isMapped, stopId } from "../../data/dungeons";
+import {
+  type Guide,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  type MappedStop,
+  type SpecialRun,
+  floorImage,
+  isMapped,
+  isMappedMove,
+  isMove,
+  stopId,
+} from "../../data/dungeons";
 
 interface Props {
   guide: Guide;
   floor: number;
   /** Zoom onto this stop instead of showing the whole floor. */
   focus?: MappedStop;
+  /** Draw this special run instead of the guide's route. */
+  run?: SpecialRun;
   /** Larger maps load first; crops further down the page wait until they're near. */
   eager?: boolean;
 }
 
-const { guide, floor, focus, eager = false } = Astro.props;
+const { guide, floor, focus, run, eager = false } = Astro.props;
 const info = guide.floors[floor]!;
 const image = floorImage(guide, info);
 const widths = focus ? [480, 760, 1100] : [640, 1009];
@@ -24,11 +38,43 @@ const [avif, webp] = await Promise.all([
   getImage({ src: image, widths, format: "webp", quality: 72 }),
 ]);
 
-const stops = guide.stops.filter(isMapped).filter((stop) => stop.floor === floor);
-const routes = guide.route_paths.filter((route) => route.floor === floor);
-const saferRoutes = (guide.safer_route?.route_paths ?? []).filter((route) => route.floor === floor);
+/** A numbered mark on the map, linking to what it stands for. */
+interface Mark {
+  n: number;
+  kind: "boss" | "pull" | "event" | "move";
+  x: number;
+  y: number;
+  label: string;
+  href: string;
+}
+const marks: Mark[] = run
+  ? run.steps.flatMap((step, i): Mark[] => {
+      const n = i + 1;
+      if (isMove(step)) {
+        return isMappedMove(step) && step.floor === floor
+          ? [{ n, kind: "move", x: step.x, y: step.y, label: step.name, href: `#run-${run.slug}-${n}` }]
+          : [];
+      }
+      const stop = guide.stops.find((s) => s.n === step.stop)!;
+      return isMapped(stop) && stop.floor === floor
+        ? [{ n, kind: stop.kind, x: stop.x, y: stop.y, label: stop.name, href: `#run-${run.slug}-${n}` }]
+        : [];
+    })
+  : guide.stops
+      .filter(isMapped)
+      .filter((stop) => stop.floor === floor)
+      .map((stop) => ({
+        n: stop.n,
+        kind: stop.kind,
+        x: stop.x,
+        y: stop.y,
+        label: stop.name,
+        href: `#${stopId(stop)}`,
+      }));
+const routes = (run ? run.route_paths : guide.route_paths).filter((route) => route.floor === floor);
+const saferRoutes = run ? [] : (guide.safer_route?.route_paths ?? []).filter((route) => route.floor === floor);
 const pathData = (points: [number, number][]) => `M${points.map(([x, y]) => `${x} ${y}`).join(" L")}`;
-const markerId = `arrow-${guide.slug}-${floor}${focus ? `-${focus.n}` : ""}`;
+const markerId = `arrow-${guide.slug}-${floor}${focus ? `-${focus.n}` : ""}${run ? `-${run.slug}` : ""}`;
 
 // A crop is a 4:3 window; the map inside it is ZOOM times the window's width, shifted so the stop sits in the middle
 // unless that would show past the map's edge.
@@ -45,7 +91,9 @@ const cropStyle = focus
   : undefined;
 const alt = focus
   ? `${info.title} map, zoomed in on stop ${focus.n}, ${focus.name}`
-  : `${info.title} map with the route and numbered stops`;
+  : run
+    ? `${info.title} map with the ${run.name} line and its numbered steps`
+    : `${info.title} map with the route and numbered stops`;
 ---
 
 <div class:list={["floor-map", { "floor-crop": focus }]} style={cropStyle}>
@@ -90,24 +138,24 @@ const alt = focus
           />
         </>
       ))}
-      {stops.map((stop) => (
+      {marks.map((mark) => (
         <g
-          class:list={["route-stop", `is-${stop.kind}`, { "is-focus": focus?.n === stop.n }]}
-          transform={`translate(${stop.x} ${stop.y})`}
+          class:list={["route-stop", `is-${mark.kind}`, { "is-focus": focus?.n === mark.n }]}
+          transform={`translate(${mark.x} ${mark.y})`}
         >
-          {focus?.n === stop.n && <circle class="route-halo" r="40" />}
-          <circle r={stop.kind === "boss" ? 21 : 17} />
-          <text dy="0.36em">{stop.n}</text>
+          {focus?.n === mark.n && <circle class="route-halo" r="40" />}
+          <circle r={mark.kind === "boss" ? 21 : 17} />
+          <text dy="0.36em">{mark.n}</text>
         </g>
       ))}
     </svg>
     {!focus &&
-      stops.map((stop) => (
+      marks.map((mark) => (
         <a
           class="route-hit"
-          href={`#${stopId(stop)}`}
-          style={`left: ${((stop.x / MAP_WIDTH) * 100).toFixed(2)}%; top: ${((stop.y / MAP_HEIGHT) * 100).toFixed(2)}%`}
-          aria-label={`Stop ${stop.n}: ${stop.name}`}
+          href={mark.href}
+          style={`left: ${((mark.x / MAP_WIDTH) * 100).toFixed(2)}%; top: ${((mark.y / MAP_HEIGHT) * 100).toFixed(2)}%`}
+          aria-label={`${run ? "Step" : "Stop"} ${mark.n}: ${mark.label}`}
         />
       ))}
   </div>

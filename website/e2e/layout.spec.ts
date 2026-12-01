@@ -31,6 +31,7 @@ const PAGES = [
   { name: "dungeons", path: "/dungeons/" },
   { name: "dungeon guide", path: "/dungeons/dire-maul-west/" },
   { name: "dungeon guide with stops past its map", path: "/dungeons/blackmaw-hold/" },
+  { name: "dungeon guide with special runs", path: "/dungeons/blackrock-depths/" },
   { name: "guild", path: "/guild/" },
   { name: "guild market", path: "/guild/#market" },
   { name: "guild professions", path: "/guild/#professions" },

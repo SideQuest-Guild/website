@@ -1125,14 +1125,13 @@
         [364, 480],
         [364, 450],
         [363, 432],
-        [364, 450],
-        [364, 480],
-        [365, 552]
-      ]
-    },
-    {
-      "floor": 1,
-      "points": [
+        [363, 455],
+        [372, 468],
+        [402, 465],
+        [415, 453],
+        [446, 447],
+        [468, 437],
+        [482, 430],
         [497, 423],
         [521, 422],
         [533, 412],
@@ -1161,6 +1160,314 @@
     "how": "Without the Shadowforge Key or high Lockpicking, you cannot bypass the Ring of the Law, so run the event through its front entrance instead of sneaking around it, and use the wait between trash waves to let the healer top everyone off. Pre-clear the hound packs around Houndmaster Grebmar and the golems throughout the Manufactory completely before either pull rather than trying to pick a fast line through them, since both bosses punish a sloppy clear far harder than a slow one. Consider splitting the run in two: stop after the Ring of the Law and Fineous Darkvire for the key chain, then come back later geared for the Grim Guzzler and Imperial Seat half.",
     "route_paths": []
   },
+  "special_runs": [
+    {
+      "slug": "lava",
+      "name": "Lava run",
+      "aka": ["the lava path", "Emperor lava run"],
+      "goal": "The fastest way to the Emperor. Take the Dark Iron Highway to Lord Incendius at the Black Anvil, jump into the lava under Shadowforge City, and swim along it to the Molten Bridge outside the Lyceum. It skips the Detention Block, the Ring of the Law, the Manufactory, the Grim Guzzler and the Seven. Groups run it to farm the Emperor and Princess Moira, and to fetch the Core Fragment for Attunement to the Core.",
+      "needs": "The Shadowforge Key, twice: for the gate onto the Dark Iron Highway, and for the Lyceum door at the other end. A healer who can keep the group up through lava damage, or fire-absorbing consumables such as Fire Protection Potions. Most groups that run it are close to 60; the Emperor is level 59.",
+      "steps": [
+        {
+          "name": "Through the gate onto the Dark Iron Highway",
+          "floor": null,
+          "x": null,
+          "y": null,
+          "note": "The highway runs north from the entrance behind a gate the Shadowforge Key opens; follow it east to the Black Anvil. Dwarves, dogs and the odd fire elemental patrol it. Don't release the Shadowforge Lock in the East Garrison before a lava run: it shuts the highway's gates."
+        },
+        {
+          "stop": 7,
+          "optional": true,
+          "note": "He patrols the platform you jump from. Skippable, but most lava groups kill him on the way."
+        },
+        {
+          "name": "Jump into the lava",
+          "floor": null,
+          "x": null,
+          "y": null,
+          "note": "Jump off the left side of the Black Anvil's platform into the lava below. One older route drops from the lower bridge onto a large molten rock first, to heal up before the swim."
+        },
+        {
+          "name": "Hug the left-hand wall",
+          "floor": null,
+          "x": null,
+          "y": null,
+          "note": "Keep to the left side of the cavern, on the thin strip of rock at the lava's edge. Keep jumping: timed well, the hops take almost no damage. The path winds round to a ledge under the Chamber of Enchantment. Don't pull the first three fire elementals on the left."
+        },
+        {
+          "name": "Cross to the island",
+          "floor": null,
+          "x": null,
+          "y": null,
+          "note": "Next comes a long stretch of open lava with a fire elemental patrolling it: pull it and kill it before anyone swims. The island in the middle holds four more fire elementals; you can slip past them or take them one or two at a time. Heal up and drink first, then go as one group."
+        },
+        {
+          "name": "Climb out under the Molten Bridge",
+          "floor": 1,
+          "x": 612,
+          "y": 177,
+          "note": "From the island it's a short swim to the bridge. Come up underneath it: a ramp on its east side leads out of the lava, by the Black Forge."
+        },
+        {
+          "name": "Core Fragment",
+          "floor": 1,
+          "x": 660,
+          "y": 228,
+          "optional": true,
+          "note": "Only for Attunement to the Core. The fragment sits beside the Molten Core portal at the far end of the bridge, past two groups of fire elementals. Don't step into the portal: you'd come out next to the quest giver outside the dungeon and have to run all the way back in."
+        },
+        {
+          "stop": 20,
+          "note": "Open the Lyceum door with the Shadowforge Key; you can't go back into the Seven's room from this side. Loot torches from the Shadowforge Flame Keepers and light both braziers to open the Iron Hall."
+        },
+        {
+          "stop": 21,
+          "note": "Kill him, and Princess Moira too if the group wants her loot. Only players who have finished the princess quest can loot her. To do the quest itself, keep her alive: see the princess run."
+        }
+      ],
+      "route_paths": [
+        {
+          "floor": 0,
+          "points": [
+            [330, 525],
+            [342, 522],
+            [353, 510],
+            [358, 492],
+            [358, 420],
+            [460, 320],
+            [565, 206]
+          ]
+        },
+        {
+          "floor": 1,
+          "points": [
+            [612, 177],
+            [588, 155],
+            [588, 145],
+            [649, 83],
+            [757, 83],
+            [802, 76],
+            [916, 77]
+          ]
+        },
+        {
+          "floor": 1,
+          "points": [
+            [612, 177],
+            [636, 201],
+            [660, 228]
+          ]
+        }
+      ],
+      "unverified": [
+        "We haven't done a lava run in Forever ourselves. Wowhead's Forever guide to the dungeon still recommends it, but its text matches its Classic guide word for word.",
+        "The swim isn't drawn on either map: the lava under Shadowforge City lies below both floors. The line stops at the Black Anvil and starts again at the Molten Bridge, and where along the bridge you climb out is our estimate.",
+        "Sources disagree on the swim's compass direction (one says north-east, another south-west). The left-hand-wall advice is the part they agree on.",
+        "An older Wowhead comment says you must fight the four elementals on the island; Warcraft Wiki says you can avoid them."
+      ]
+    },
+    {
+      "slug": "princess",
+      "name": "Emperor and princess run",
+      "aka": ["Emp run", "Princess run"],
+      "goal": "The back half of the dungeon with the Shadowforge Key: Angerforge, the Golem Lord, the Grim Guzzler, Flamelash, the Seven, Magmus and the Emperor, skipping the Detention Block and the Ring of the Law. In LFG, a princess run usually means the quest: kill only the Emperor and keep Princess Moira alive. An Emperor run kills both, for both loot tables.",
+      "needs": "The Shadowforge Key for the gates by the entrance. Most of the run suits a group of about 55; the Emperor, at 59, sets the level. Only players who finished the princess quest on an earlier run can loot Moira.",
+      "steps": [
+        {
+          "name": "Through the Shadowforge Key gates",
+          "floor": null,
+          "x": null,
+          "y": null,
+          "note": "From the entrance, open the key gates on your left and the East Garrison door past them."
+        },
+        {
+          "name": "Release the Shadowforge Lock",
+          "floor": 1,
+          "x": 441,
+          "y": 590,
+          "note": "The lock in the East Garrison swings a bridge across to the Manufactory, the only way into the back of the dungeon. Release it, go up the ramp, back through the garrison, and take the left-hand hallway to the West Garrison. Releasing it also shuts the gates on the Dark Iron Highway."
+        },
+        {
+          "stop": 9,
+          "note": "Down the left ramp. Kill every mob in the barracks before you pull him."
+        },
+        {
+          "stop": 10,
+          "note": "Back up the ramp, in the next room. Clear his golems first."
+        },
+        {
+          "stop": 14,
+          "note": "Buy Dark Iron Ale Mugs from Plugger Spazzring and hand them to Private Rocknot until he smashes the back door open."
+        },
+        {
+          "stop": 16,
+          "note": "He comes through the broken door; he's an easy kill, and the way on."
+        },
+        {
+          "stop": 17,
+          "note": "Take the first left after the Guzzler."
+        },
+        {
+          "stop": 19,
+          "note": "Through the Mold Foundry. Beating the Seven opens the doors to the Lyceum and the Molten Bridge."
+        },
+        {
+          "stop": 20,
+          "note": "Loot torches from the Shadowforge Flame Keepers and light both braziers to open the Iron Hall."
+        },
+        {
+          "stop": 21,
+          "note": "Before the pull, ask who is on The Fate of the Kingdom (Alliance) or The Royal Rescue (Horde). For the quest, kill only the Emperor and keep Moira alive, then talk to her once she turns friendly. On an Emperor run, kill both."
+        }
+      ],
+      "route_paths": [
+        {
+          "floor": 1,
+          "points": [
+            [441, 586],
+            [447, 580],
+            [459, 580],
+            [464, 575],
+            [475, 542],
+            [425, 491],
+            [413, 493],
+            [387, 509],
+            [386, 520],
+            [360, 542],
+            [365, 552],
+            [364, 520],
+            [364, 480],
+            [364, 450],
+            [363, 432],
+            [363, 455],
+            [372, 468],
+            [402, 465],
+            [415, 453],
+            [446, 447],
+            [468, 437],
+            [482, 430],
+            [497, 423],
+            [521, 422],
+            [533, 412],
+            [539, 378],
+            [527, 366],
+            [526, 359],
+            [540, 348],
+            [539, 323],
+            [492, 274],
+            [492, 255],
+            [480, 243],
+            [480, 235],
+            [479, 221],
+            [490, 205],
+            [535, 163],
+            [576, 157],
+            [649, 83],
+            [757, 83],
+            [802, 76],
+            [916, 77]
+          ]
+        }
+      ],
+      "unverified": [
+        "Which gates by the entrance the Shadowforge Key opens comes from Wowhead's written guide. Our map of the entrance floor doesn't draw the way to the East Garrison, so the line starts at the lock.",
+        "Whether Forever still lets only players who finished the princess quest loot Moira isn't confirmed."
+      ]
+    },
+    {
+      "slug": "arena",
+      "name": "Arena and Angerforge run",
+      "aka": ["Arena/prison", "Arena/Anger", "Anger/Golem"],
+      "goal": "A short run that groups repeat many times. Win the Ring of the Law for its random boss's loot, kill General Angerforge for Hand of Justice (often Golem Lord Argelmach too), then reset. A prison run swaps Angerforge for High Interrogator Gerstahn and Lord Roccor.",
+      "needs": "No key. The prison and the arena suit groups in their low 50s; Angerforge and the Golem Lord hit harder. The arena's boss is picked at random, so a group farming one item may need many runs.",
+      "steps": [
+        {
+          "stop": 1,
+          "optional": true,
+          "note": "Prison runs only."
+        },
+        {
+          "stop": 2,
+          "optional": true,
+          "note": "He patrols the hall to the Ring of the Law; kill him if he's in your way."
+        },
+        {
+          "stop": 4,
+          "note": "Win the event. The Ring's own gate reopens, and a second gate opens toward the garrisons."
+        },
+        {
+          "name": "Release the Shadowforge Lock",
+          "floor": 1,
+          "x": 441,
+          "y": 590,
+          "note": "Take the Ring's west gate into the East Garrison. The lock in the East Garrison swings a bridge across to the Manufactory, the only way into the back of the dungeon. Release it, go up the ramp, back through the garrison, and take the left-hand hallway to the West Garrison. Releasing it also shuts the gates on the Dark Iron Highway."
+        },
+        {
+          "stop": 9,
+          "note": "The run's main target. Kill every mob in the barracks before you pull him."
+        },
+        {
+          "stop": 10,
+          "optional": true,
+          "note": "Many groups add him: back up the ramp, in the next room."
+        }
+      ],
+      "route_paths": [
+        {
+          "floor": 0,
+          "points": [
+            [330, 525],
+            [338, 519],
+            [360, 518],
+            [373, 508],
+            [384, 508],
+            [401, 502],
+            [433, 502],
+            [451, 520],
+            [452, 535],
+            [475, 615],
+            [452, 535],
+            [451, 512],
+            [478, 486],
+            [511, 478],
+            [516, 474],
+            [538, 474],
+            [551, 460],
+            [553, 449],
+            [557, 445],
+            [560, 446]
+          ]
+        },
+        {
+          "floor": 1,
+          "points": [
+            [503, 600],
+            [447, 601],
+            [441, 595],
+            [441, 586],
+            [447, 580],
+            [459, 580],
+            [464, 575],
+            [475, 542],
+            [425, 491],
+            [413, 493],
+            [387, 509],
+            [386, 520],
+            [360, 542],
+            [365, 552],
+            [364, 520],
+            [364, 480],
+            [364, 450],
+            [363, 432]
+          ]
+        }
+      ],
+      "unverified": [
+        "Our maps don't draw the way down from the Detention Block to the Ring of the Law, so the line breaks between the two floors.",
+        "How many instances Forever lets you enter per hour, which caps how fast you can repeat this run, isn't confirmed."
+      ]
+    }
+  ],
   "tips": {
     "tank": [
       "Face Lord Incendius and Bael'Gar away from the group; both have group-facing knockback or splash damage.",
@@ -1214,7 +1521,15 @@
     "https://www.wowhead.com/ptr/item=11140/prison-cell-key",
     "https://www.wowhead.com/classic/quest=3802/dark-iron-legacy",
     "python3 /tmp/dg-tools/loot.py 1584 (Forever item database loot per boss)",
-    "website/website/assets/dungeons/blackrock-depths/floor-1.jpg, floor-2.jpg (in-game parchment maps)"
+    "website/website/assets/dungeons/blackrock-depths/floor-1.jpg, floor-2.jpg (in-game parchment maps)",
+    "https://www.wowhead.com/classic/guide/blackrock-depths-shadowforge-city-dungeon-strategy-wow-classic",
+    "https://www.wowhead.com/classic/zone=1584/blackrock-depths#comments",
+    "https://www.wowhead.com/quest=4362/the-fate-of-the-kingdom#comments",
+    "https://www.warcrafttavern.com/wow-classic/guides/molten-core-attunement/",
+    "https://www.warcrafttavern.com/forever/guides/blackrock-depths/",
+    "https://www.reddit.com/r/classicwow/comments/dg21yl/can_someone_explain_brd_run_types/",
+    "https://www.reddit.com/r/classicwow/comments/dbhxbz/brd_confused_regarding_different_types_of_runs/",
+    "https://us.forums.blizzard.com/en/wow/t/lfg-terms-explained/408615?page=3"
   ],
   "unverified": [
     "Boss stop positions follow Blizzard's own skull marks on our parchment maps wherever a boss has one (confirmed by template-matching our floor-1.jpg/floor-2.jpg against the game's dungeon journal skulls): High Interrogator Gerstahn, Lord Roccor, Lord Incendius, Fineous Darkvire, Bael'Gar, Warder Stilgiss, General Angerforge, Golem Lord Argelmach, Ambassador Flamelash, The Seven, Magmus and Emperor Dagran Thaurissan all sit on their skull. A prior pass had Gerstahn and Roccor swapped with each other's rooms, General Angerforge and Golem Lord Argelmach swapped (Angerforge is confirmed to West Garrison itself by warcraft.wiki.gg, Argelmach to a private room of the Manufactory further up the same stairs), Phalanx placed on the Grim Guzzler's own skull (which belongs to Ribbly Screwspigot and Plugger Spazzring at the bar, neither a stop here), and Magmus placed far off in a decorative 'Molten Core' lava spot instead of the Iron Hall skull north-east of the Lyceum next to the Emperor. All are corrected here.",
@@ -1223,7 +1538,7 @@
     "The dungeon is split across two maps: the western Detention Block, Dark Iron Highway and Hall of Crafting, and the eastern Shadowforge City, the Ring of the Law and the Imperial Seat, with Shadowforge City as the shared hub between them.",
     "Boss abilities are documented for Classic-era Blackrock Depths and carried over to Forever; no Forever-specific changelog was found for BRD combat values, so treat ability names/mechanics as Classic-confirmed, Forever-assumed.",
     "The Ring of the Law's Shadowforge Key bypass via the West Garrison side door is confirmed on warcraft.wiki.gg, but the exact walking path to it shown in route_paths is our reading of the maps, not a video or screenshot.",
-    "The map only draws one door out of the West Garrison/Manufactory building (the corridor the group entered through from the Ring of the Law), so the drawn route backtracks through it after Golem Lord Argelmach rather than exiting elsewhere; no source or map confirms a second exit close enough to draw.",
+    "After Golem Lord Argelmach the line leaves the Manufactory by the corridor drawn off its east side and follows it to the Grim Guzzler, the way Wowhead's Shadowforge City guide goes next ('After defeating Golem Lord Argelmach, you can progress towards The Grim Guzzler'). An earlier version of this guide backtracked through the West Garrison instead.",
     "The Chest of the Seven's seven named spirits (Anger'rel, Doom'rel, Dope'rel, Gloom'rel, Hate'rel, Seeth'rel, Vile'rel) release one at a time on a timer with no documented fixed order; we list them together rather than as individually ordered stops.",
     "Theldren & Company requires the quest The Challenge for its Banner of Provocation; no numeric quest ID was found in any source checked, so wowhead_id is left null.",
     "The Black Vault's Watchman Doomgrip fight requires opening all twelve Relic Coffers scattered through the dungeon's trash with Relic Coffer Keys; this is rarely done on a normal run and is treated here as fully optional.",

@@ -6,7 +6,18 @@ import Room from "../../layouts/Room.astro";
 import FloorMap from "../../components/dungeon/FloorMap.astro";
 import LinkedText from "../../components/dungeon/LinkedText.astro";
 import mapRoom from "../../../assets/rooms/map-room.webp";
-import { type Answer, GUIDES, type Guide, type Role, isMapped, spellLinker, stopId } from "../../data/dungeons";
+import {
+  type Answer,
+  GUIDES,
+  type Guide,
+  type Role,
+  type SpecialRun,
+  isMapped,
+  isMappedMove,
+  isMove,
+  spellLinker,
+  stopId,
+} from "../../data/dungeons";
 import "../../styles/room-dungeons.css";
 
 export function getStaticPaths() {
@@ -22,6 +33,23 @@ const siblings = GUIDES.filter((g) => g.dungeon === guide.dungeon);
 const hasMaps = guide.floors.length > 0;
 const bosses = guide.stops.filter((stop) => stop.kind === "boss").length;
 const linkSpells = spellLinker(guide);
+const runs = guide.special_runs ?? [];
+/** The floors a run draws on (its line or a placed step), in floor order. */
+const runFloors = (run: SpecialRun): number[] => {
+  const floors = new Set(run.route_paths.map((route) => route.floor));
+  for (const step of run.steps) {
+    if (isMappedMove(step)) {
+      floors.add(step.floor);
+    } else if (!isMove(step)) {
+      const stop = guide.stops.find((s) => s.n === step.stop)!;
+      if (isMapped(stop)) {
+        floors.add(stop.floor);
+      }
+    }
+  }
+  return [...floors].toSorted((a, b) => a - b);
+};
+const stopNamed = (n: number) => guide.stops.find((stop) => stop.n === n)!;
 
 const ROLES: { role: Role; label: string }[] = [
   { role: "tank", label: "Tank" },
@@ -177,6 +205,103 @@ const wowhead = (kind: "item" | "quest" | "npc" | "spell", id: number) =>
       </div>
     </div>
   </section>
+
+  {runs.length > 0 && (
+    <section class="chamber runs-chamber" aria-labelledby="h-runs" id="runs">
+      <h2 class="chamber-title" id="h-runs">
+        Special runs
+      </h2>
+      <p class="chamber-intro">
+        The shortcut runs groups advertise for one goal. Each skips most of the dungeon; the route above is the full
+        clear.
+      </p>
+      {runs.length > 1 && (
+        <div class="tabs tabs-scroll run-tabs" role="tablist" aria-label="Special runs" data-run-tabs>
+          {runs.map((run, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`run-tab-${run.slug}`}
+              aria-controls={`run-${run.slug}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              data-run={i}
+            >
+              {run.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {runs.map((run, i) => (
+        <article
+          class="run"
+          id={`run-${run.slug}`}
+          role={runs.length > 1 ? "tabpanel" : undefined}
+          aria-labelledby={runs.length > 1 ? `run-tab-${run.slug}` : `run-${run.slug}-h`}
+          data-run-panel={i}
+        >
+          <div class:list={["route-grid", { "no-maps": !hasMaps }]}>
+            {hasMaps && (
+              <div class="run-maps">
+                {runFloors(run).map((floor) => (
+                  <figure class="floor">
+                    <FloorMap guide={guide} floor={floor} run={run} />
+                    <figcaption>{guide.floors[floor]!.title}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+            <div class="route-side">
+              <h3 id={`run-${run.slug}-h`}>{run.name}</h3>
+              {run.aka.length > 0 && <p class="run-aka">Also called {run.aka.join(", ")}</p>}
+              <p>{run.goal}</p>
+              <h3>You need</h3>
+              <p>{run.needs}</p>
+              <h3>Step by step</h3>
+              <ol class="run-steps">
+                {run.steps.map((step, s) => {
+                  const stop = isMove(step) ? undefined : stopNamed(step.stop);
+                  return (
+                    <li id={`run-${run.slug}-${s + 1}`}>
+                      <span class:list={["run-n", `is-${stop ? stop.kind : "move"}`]} aria-hidden="true">
+                        {s + 1}
+                      </span>
+                      <div class="run-step">
+                        <p class="run-step-name">
+                          {isMove(step)
+                            ? step.name
+                            : stop && (
+                                <a href={`#${stopId(stop)}`}>
+                                  {stop.name}
+                                  <span class="run-step-ref">{` stop ${stop.n}`}</span>
+                                </a>
+                              )}
+                          {step.optional && <span class="run-optional">optional</span>}
+                        </p>
+                        <p>
+                          <LinkedText parts={linkSpells(step.note)} />
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+              {run.unverified.length > 0 && (
+                <details class="guide-checks">
+                  <summary>What we haven't confirmed in Forever yet</summary>
+                  <ul>
+                    {run.unverified.map((note) => (
+                      <li>{note}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+  )}
 
   <div class="bestiary" data-bestiary data-role="all">
     <nav class="bestiary-rail" aria-label="Stops in kill order">
@@ -451,6 +576,33 @@ const wowhead = (kind: "item" | "quest" | "npc" | "spell", id: number) =>
         },
         { signal },
       );
+    }
+
+    // Special runs: one at a time once the script runs, like the floors. A link to a run (or one of its steps) opens it.
+    const runTabs = document.querySelector<HTMLElement>("[data-run-tabs]");
+    const runPanels = Array.from(document.querySelectorAll<HTMLElement>("[data-run-panel]"));
+    if (runTabs) {
+      const showRun = (run: number): void => {
+        for (const panel of runPanels) {
+          panel.hidden = Number(panel.dataset.runPanel) !== run;
+        }
+      };
+      const { select: selectRun } = setupTablist(runTabs, (tab) => showRun(Number(tab.dataset.run)));
+      const openFromHash = (): void => {
+        const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+        const panel = target?.closest<HTMLElement>("[data-run-panel]");
+        if (!target || !panel) {
+          return;
+        }
+        const tab = runTabs.querySelector<HTMLButtonElement>(`[data-run="${panel.dataset.runPanel}"]`);
+        if (tab) {
+          selectRun(tab);
+          target.scrollIntoView();
+        }
+      };
+      showRun(0);
+      openFromHash();
+      window.addEventListener("hashchange", openFromHash, { signal });
     }
 
     // The rail marks the spread you're reading.
