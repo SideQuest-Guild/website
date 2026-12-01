@@ -64,6 +64,11 @@ export interface Floor {
   note: string;
   /** Who drew the map, when it isn't the game's own; shown under it. */
   credit?: { name: string; url: string };
+  /**
+   * The part of the map the whole-floor view shows, in map pixels, for a dungeon drawn small in one corner of its
+   * sheet. Absent: the whole sheet.
+   */
+  view?: { x: number; y: number; width: number; height: number };
 }
 
 export interface KeyOrQuest {
@@ -226,6 +231,23 @@ export function spellLinker(guide: Guide): (text: string) => TextPart[] {
 for (const guide of GUIDES) {
   if (Number.isNaN(minLevel(guide))) {
     throw new Error(`Guide ${guide.slug}: levels "${guide.levels}" doesn't start with a number`);
+  }
+  for (const [i, { view }] of guide.floors.entries()) {
+    if (!view) {
+      continue;
+    }
+    if (view.x < 0 || view.y < 0 || view.x + view.width > MAP_WIDTH || view.y + view.height > MAP_HEIGHT) {
+      throw new Error(`Guide ${guide.slug}: floor ${i}'s view reaches past its map`);
+    }
+    const hidden = guide.stops.find(
+      (stop) =>
+        isMapped(stop) &&
+        stop.floor === i &&
+        (stop.x < view.x || stop.x > view.x + view.width || stop.y < view.y || stop.y > view.y + view.height),
+    );
+    if (hidden) {
+      throw new Error(`Guide ${guide.slug}: stop ${hidden.n} sits outside floor ${i}'s view`);
+    }
   }
   for (const stop of guide.stops) {
     if (guide.floors.length === 0) {

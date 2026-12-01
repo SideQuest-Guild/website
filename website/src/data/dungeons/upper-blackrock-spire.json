@@ -34,7 +34,13 @@
     {
       "map": "floor-7.jpg",
       "title": "Upper Blackrock Spire",
-      "note": "The whole Upper wing in one view: Hall of Blackhand at the entrance (trash-filled alcoves gate the way in, with the unlabeled altar chamber just south of it for Pyroguard Emberseer), the Rookery corridor leading east for the Father Flame/Solakar event, a rubble ramp back up into Hall of Blackhand's upper level (Goraluk Anvilcrack and Jed Runewatcher) just west of Blackrock Stadium at the top, The Furnace to the east, and Spire Throne at the bottom across a short bridge from The Furnace, reached by the long corridor looping around from the Stadium/Furnace side."
+      "note": "The whole Upper wing in one view: Hall of Blackhand at the entrance (trash-filled alcoves gate the way in, with the unlabeled altar chamber just south of it for Pyroguard Emberseer), the Rookery corridor leading east for the Father Flame/Solakar event, a rubble ramp back up into Hall of Blackhand's upper level (Goraluk Anvilcrack and Jed Runewatcher) just west of Blackrock Stadium at the top, The Furnace to the east, and Spire Throne at the bottom across a short bridge from The Furnace, reached by the long corridor looping around from the Stadium/Furnace side.",
+      "view": {
+        "x": 240,
+        "y": 50,
+        "width": 480,
+        "height": 320
+      }
     }
   ],
   "stops": [

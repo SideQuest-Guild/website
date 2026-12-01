@@ -82,13 +82,32 @@ const ZOOM = 2.2;
 const CROP_ASPECT = 4 / 3;
 const plateHeight = (ZOOM * 100 * CROP_ASPECT * MAP_HEIGHT) / MAP_WIDTH;
 const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
-const cropStyle = focus
-  ? [
-      `--plate-w: ${ZOOM * 100}%`,
-      `--plate-x: ${clamp(50 - (focus.x / MAP_WIDTH) * ZOOM * 100, 100 - ZOOM * 100, 0).toFixed(2)}%`,
-      `--plate-y: ${clamp(50 - (focus.y / MAP_HEIGHT) * plateHeight, 100 - plateHeight, 0).toFixed(2)}%`,
-    ].join("; ")
-  : undefined;
+// A whole floor with a view shows only that part of the sheet, enlarged to fill the frame.
+const view = focus ? undefined : info.view;
+const magnify = focus ? ZOOM : view ? MAP_WIDTH / view.width : 1;
+// Lines and marks are drawn in map pixels, so magnifying the map would fatten them and pile the marks onto each
+// other. A view scales them back to their whole-sheet size; a crop, read up close beside its stop's notes, only
+// part of the way, so its marks stay legible in a narrow column.
+const ink = focus ? 1 / Math.sqrt(ZOOM) : 1 / magnify;
+const frameStyle = [
+  ...(focus
+    ? [
+        `--plate-w: ${ZOOM * 100}%`,
+        `--plate-x: ${clamp(50 - (focus.x / MAP_WIDTH) * ZOOM * 100, 100 - ZOOM * 100, 0).toFixed(2)}%`,
+        `--plate-y: ${clamp(50 - (focus.y / MAP_HEIGHT) * plateHeight, 100 - plateHeight, 0).toFixed(2)}%`,
+      ]
+    : []),
+  ...(view
+    ? [
+        `aspect-ratio: ${view.width} / ${view.height}`,
+        `--plate-w: ${(magnify * 100).toFixed(2)}%`,
+        `--plate-x: ${((-view.x / view.width) * 100).toFixed(2)}%`,
+        `--plate-y: ${((-view.y / view.height) * 100).toFixed(2)}%`,
+      ]
+    : []),
+  `--ink: ${ink.toFixed(4)}`,
+].join("; ");
+const sizes = `(max-width: 900px) ${Math.round(100 * magnify)}vw, ${Math.round(focus ? 1100 : MAP_WIDTH * magnify)}px`;
 const alt = focus
   ? `${info.title} map, zoomed in on stop ${focus.n}, ${focus.name}`
   : run
@@ -96,18 +115,14 @@ const alt = focus
     : `${info.title} map with the route and numbered stops`;
 ---
 
-<div class:list={["floor-map", { "floor-crop": focus }]} style={cropStyle}>
+<div class:list={["floor-map", { "floor-crop": focus, "floor-view": view }]} style={frameStyle}>
   <div class="floor-plate">
     <picture>
-      <source
-        type="image/avif"
-        srcset={avif.srcSet.attribute}
-        sizes={focus ? "(max-width: 900px) 220vw, 1100px" : "(max-width: 900px) 100vw, 1009px"}
-      />
+      <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
       <img
         src={webp.src}
         srcset={webp.srcSet.attribute}
-        sizes={focus ? "(max-width: 900px) 220vw, 1100px" : "(max-width: 900px) 100vw, 1009px"}
+        sizes={sizes}
         width={MAP_WIDTH}
         height={MAP_HEIGHT}
         alt={alt}
@@ -138,16 +153,19 @@ const alt = focus
           />
         </>
       ))}
-      {marks.map((mark) => (
-        <g
-          class:list={["route-stop", `is-${mark.kind}`, { "is-focus": focus?.n === mark.n }]}
-          transform={`translate(${mark.x} ${mark.y})`}
-        >
-          {focus?.n === mark.n && <circle class="route-halo" r="40" />}
-          <circle r={mark.kind === "boss" ? 21 : 17} />
-          <text dy="0.36em">{mark.n}</text>
-        </g>
-      ))}
+      {/* The crop's halo sits under every mark, so a close neighbour's number still shows through it. */}
+      {focus && <circle class="route-halo" cx={focus.x} cy={focus.y} r={(40 * ink).toFixed(1)} />}
+      {marks
+        .toSorted((a, b) => Number(focus?.n === a.n) - Number(focus?.n === b.n))
+        .map((mark) => (
+          <g
+            class:list={["route-stop", `is-${mark.kind}`]}
+            transform={`translate(${mark.x} ${mark.y}) scale(${ink.toFixed(4)})`}
+          >
+            <circle r={mark.kind === "boss" ? 21 : 17} />
+            <text dy="0.36em">{mark.n}</text>
+          </g>
+        ))}
     </svg>
     {!focus &&
       marks.map((mark) => (
