@@ -40,32 +40,32 @@
     {
       "map": "floor-2.jpg",
       "title": "Hordemar City and the upper tunnels",
-      "note": "The bridged city room past the entrance, and the troll and spider rooms it opens into: Shadow Hunter Vosh'gajin's chamber and the top of Mother Smolderweb's web."
+      "note": "The bridged city room past the entrance, and the troll and spider rooms it opens into: Shadow Hunter Vosh'gajin's chamber and the top of Mother Smolderweb's web. Only Hordemar City itself is drawn in detail on this map - the entrance bridges and upper tunnels leading to it aren't, so the route picks back up once you're inside the building."
     },
     {
       "map": "floor-3.jpg",
       "title": "Mok'Doom",
-      "note": "The Spirestone ogre hall west of Hordemar City where Highlord Omokk holds court."
+      "note": "The Spirestone ogre hall west of Hordemar City where Highlord Omokk holds court. Only Mok'Doom itself is drawn in detail here; the ogre-camp corridor between it and Hordemar City (where the Spirestone rare pack roams) isn't, so the route picks up at Mok'Doom's doorway."
     },
     {
       "map": "floor-1.jpg",
       "title": "Tazz'Alor",
-      "note": "The Smolderthorn trolls' lower hall, reached by ramp from Vosh'gajin's level, where War Master Voone waits."
+      "note": "The Smolderthorn trolls' lower hall, reached by ramp from Vosh'gajin's level, where War Master Voone waits. Only Tazz'Alor itself is drawn in detail here; the route picks up at its doorway."
     },
     {
       "map": "floor-4.jpg",
       "title": "The ogre camp beyond the tunnels",
-      "note": "The room on the far side of the Skitterweb Tunnels where Urok Doomhowl's Tribute Pile sits."
+      "note": "The room on the far side of the Skitterweb Tunnels where Urok Doomhowl's Tribute Pile sits. Only this room is drawn in detail here; the route picks up at its doorway."
     },
     {
       "map": "floor-5.jpg",
       "title": "The Storehouse and Halycon's Lair",
-      "note": "Two rooms off the same junction: Quartermaster Zigris in the Storehouse, and Halycon with Gizrul the Slavener in the worg lair."
+      "note": "Two rooms off the same junction: Quartermaster Zigris in the Storehouse, and Halycon with Gizrul the Slavener in the worg lair. Only Halycon's Lair itself is drawn in detail here; the long corridor down from the ogre camp isn't, so the route picks up at the lair's doorway. The Storehouse is reached by the same unshown junction, not by a drawn path from Halycon's Lair."
     },
     {
       "map": "floor-6.jpg",
       "title": "Chamber of Battle",
-      "note": "The final hall where Overlord Wyrmthalak holds the bridge to Upper Blackrock Spire."
+      "note": "The final hall where Overlord Wyrmthalak holds the bridge to Upper Blackrock Spire. Only the chamber and its bridge approach are drawn in detail here; the corridor back to Halycon's Lair isn't, so the route picks up partway down the bridge."
     }
   ],
   "stops": [
@@ -77,7 +77,7 @@
       "floor": 0,
       "x": 490,
       "y": 230,
-      "where": "On the bridges crossing into Hordemar City, right after the entrance.",
+      "where": "On the bridges crossing into Hordemar City, right after the entrance - this stretch isn't drawn in detail on the map, so there's no route line to it; keep heading down toward Hordemar City.",
       "summary": "Scarshield Warlocks here summon Imps through portals; occasionally a rare Burning Felguard comes through instead. Not a required pull, just a chance encounter while clearing the bridge trash.",
       "abilities": [
         {
@@ -121,8 +121,8 @@
       "name": "Highlord Omokk",
       "npc_id": 9196,
       "floor": 1,
-      "x": 385,
-      "y": 387,
+      "x": 354,
+      "y": 372,
       "where": "In Mok'Doom, the ogre hall west of Hordemar City.",
       "summary": "The first boss, a level 59 ogre elite who fights alongside two ogre adds. One of three rare Spirestone ogres can replace a trash mob in the pack right before his room.",
       "abilities": [
@@ -195,9 +195,9 @@
       "name": "Spirestone rare (Butcher / Battle Lord / Lord Magus)",
       "npc_id": null,
       "floor": 1,
-      "x": 350,
-      "y": 370,
-      "where": "In the pack right before Highlord Omokk's room.",
+      "x": 475,
+      "y": 385,
+      "where": "In the pack right before Highlord Omokk's room - this stretch of the ogre camp isn't drawn in detail on the map, so there's no route line to it; keep heading toward Mok'Doom.",
       "summary": "One of three rare Spirestone ogres can spawn in place of a regular trash mob here: the Butcher and Battle Lord are plain tank-and-spank elites, while the Lord Magus can Polymorph party members and needs dispelling.",
       "abilities": [
         {
@@ -270,8 +270,8 @@
       "name": "Shadow Hunter Vosh'gajin",
       "npc_id": 9236,
       "floor": 0,
-      "x": 550,
-      "y": 457,
+      "x": 561,
+      "y": 484,
       "where": "Back through Hordemar City, in a troll chamber past the gong - she's standing with her back to the entrance.",
       "summary": "A level 59 forest troll shadow hunter with two Smolderthorn Shadow Priest adds.",
       "abilities": [
@@ -344,8 +344,8 @@
       "name": "War Master Voone",
       "npc_id": 9237,
       "floor": 2,
-      "x": 520,
-      "y": 360,
+      "x": 534,
+      "y": 366,
       "where": "Down the big ramp from Vosh'gajin, at the end of the long troll-filled hall in Tazz'Alor.",
       "summary": "A level 59 troll elite with no adds, but he hits very hard.",
       "abilities": [
@@ -405,8 +405,8 @@
       "name": "Mor Grayhoof",
       "npc_id": 16080,
       "floor": 2,
-      "x": 505,
-      "y": 375,
+      "x": 530,
+      "y": 365,
       "where": "Summoned in War Master Voone's room using the Brazier of Beckoning.",
       "summary": "A Tier 0.5 class-quest summon for druids; only appears if someone in the group has the quest item to use the brazier. Shifts between a Faerie Dragon and Cat form.",
       "abilities": [
@@ -518,8 +518,8 @@
       "name": "Mother Smolderweb",
       "npc_id": 10596,
       "floor": 0,
-      "x": 615,
-      "y": 490,
+      "x": 656,
+      "y": 501,
       "where": "At the top of the webbed Skitterweb Tunnels, surrounded by Spire Spiders and Spiderlings.",
       "summary": "A level 59 elite spider. Both of her abilities stun, and her poison debuff is needed for a Burning Steppes quest - don't dispel it if anyone in the group is on that quest.",
       "abilities": [
@@ -672,8 +672,8 @@
       "name": "Quartermaster Zigris",
       "npc_id": 9736,
       "floor": 4,
-      "x": 535,
-      "y": 560,
+      "x": 553,
+      "y": 563,
       "where": "In the Storehouse, up a side fork off the junction past the ogre camp.",
       "summary": "A short, easy tank-and-spank fight in the Storehouse, up a side fork that isn't on the direct path to Halycon's Lair. Fast groups skip the detour entirely; it's worth the short side trip if the group wants the extra loot or a low-risk practice pull.",
       "abilities": [
@@ -712,8 +712,8 @@
       "name": "Halycon",
       "npc_id": 10220,
       "floor": 4,
-      "x": 377,
-      "y": 555,
+      "x": 397,
+      "y": 567,
       "where": "In Halycon's Lair, back at the main junction past the ogre camp.",
       "summary": "A giant worg boss accompanied by several Bloodaxe Worg Pups. Gizrul the Slavener comes in to fight almost immediately after she dies, so be ready.",
       "abilities": [],
@@ -859,8 +859,8 @@
       "name": "Overlord Wyrmthalak",
       "npc_id": 9568,
       "floor": 5,
-      "x": 572,
-      "y": 402,
+      "x": 565,
+      "y": 372,
       "where": "In the Chamber of Battle, across the bridge at the back of the instance.",
       "summary": "The final boss of Lower Blackrock Spire, guarding the way into Upper Blackrock Spire. He summons adds at 50% health.",
       "abilities": [
@@ -943,102 +943,80 @@
   ],
   "route_paths": [
     {
-      "floor": 0,
-      "points": [
-        [520, 150],
-        [505, 200],
-        [490, 230],
-        [460, 280],
-        [430, 320]
-      ]
-    },
-    {
       "floor": 1,
       "points": [
-        [490, 345],
-        [460, 348],
-        [411, 357],
+        [460, 383],
+        [440, 378],
         [400, 375],
         [385, 387],
-        [360, 375],
-        [350, 370]
+        [370, 380],
+        [354, 372]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [430, 320],
-        [470, 300],
-        [500, 320],
-        [522, 333],
-        [522, 363],
-        [535, 415],
-        [548, 440],
-        [550, 457]
+        [527, 330],
+        [530, 345],
+        [525, 362],
+        [520, 378],
+        [519, 392],
+        [540, 425],
+        [546, 445],
+        [561, 484]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [560, 300],
-        [540, 330],
-        [520, 360],
-        [510, 370],
-        [505, 375]
+        [522, 330],
+        [528, 348],
+        [534, 366]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [550, 457],
-        [560, 440],
-        [570, 440],
+        [561, 484],
+        [575, 460],
         [590, 440],
-        [610, 460],
-        [620, 490],
+        [605, 455],
+        [625, 480],
+        [656, 501],
         [632, 497]
       ]
     },
     {
       "floor": 3,
       "points": [
-        [600, 460],
-        [500, 460],
-        [471, 378],
+        [465, 378],
         [447, 360]
       ]
     },
     {
       "floor": 4,
       "points": [
-        [447, 360],
-        [430, 373],
-        [430, 437],
-        [420, 485],
-        [403, 518],
         [390, 530],
         [382, 543],
-        [377, 555]
+        [397, 567]
       ]
     },
     {
       "floor": 4,
       "points": [
-        [377, 555],
-        [385, 548],
+        [397, 567],
+        [393, 553],
         [390, 540]
       ]
     },
     {
       "floor": 5,
       "points": [
-        [390, 540],
-        [408, 460],
-        [408, 420],
         [440, 408],
         [480, 400],
         [530, 400],
-        [572, 402]
+        [545, 400],
+        [565, 372]
       ]
     }
   ],
@@ -1049,22 +1027,19 @@
       {
         "floor": 1,
         "points": [
-          [385, 387],
+          [354, 372],
+          [370, 380],
           [400, 375],
-          [411, 357],
-          [430, 355]
+          [440, 378],
+          [460, 383]
         ]
       },
       {
         "floor": 4,
         "points": [
-          [377, 555],
+          [397, 567],
           [382, 543],
-          [390, 530],
-          [403, 518],
-          [420, 485],
-          [430, 437],
-          [430, 373]
+          [390, 530]
         ]
       }
     ]
@@ -1096,10 +1071,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/lower-blackrock-spire-55-60.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/lower-blackrock-spire-55-60.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-lower-blackrock-spire-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-lower-blackrock-spire-quests.guide",
     "https://www.warcrafttavern.com/wow-classic/guides/lower-blackrock-spire/",
     "https://wowforever.be/guides/dungeons/lower-blackrock-spire/guide/",
     "https://foreverlevels.com/dungeons/lower-blackrock-spire",
@@ -1111,13 +1082,15 @@
     "https://warcraft.wiki.gg/wiki/Lower_Blackrock_Spire_walkthrough",
     "https://www.wowhead.com/classic/guide/lower-blackrock-spire-lbrs-dungeon-strategy-wow-classic",
     "python3 /tmp/dg-tools/loot.py 1583 (Forever item DB, authoritative for item ids/slots/quality)",
-    "/Users/coffee/git/public/sidequest-guild/website/website/assets/dungeons/blackrock-spire/floor-1.jpg..floor-6.jpg (parchment maps)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 229)"
   ],
   "unverified": [
-    "Stop positions were cross-checked against the skull markers drawn on the game's own parchment maps (all within about a half-icon-width of our plotted spot: Omokk, Vosh'gajin, Voone, Mother Smolderweb, Urok's Tribute Pile, Halycon, Zigris and Wyrmthalak all match) and against the room-by-room path in the Warcraft Wiki walkthrough (fork after the entrance platforms to Omokk vs. the troll area, the backtrack-and-drop shortcut from Voone's room to the spider tunnels, the optional Zigris side-fork). Every fast and safer route leg was additionally pixel-sampled against the raw map outlines (wallcheck.py) and redrawn where it crossed a drawn wall - through the Hordemar City building's actual north door and the stairway down to Vosh'gajin's alcove, around the walled room south of Skitterweb Tunnels to the tribute pile's own east doorway, down the correct branch of the split corridor to Halycon's Lair, and up through the connector to Ghok Bashguud/Wyrmthalak - so the lines now follow drawn floor and doorway gaps rather than our first freehand reading of the parchment outline.",
-    "Some community maps label Vosh'gajin and Smolderweb together as Hordemar City/Skitterweb Tunnels, and group Urok Doomhowl's room with a separate 'Hordemar City' map even though our map shows it under Skitterweb Tunnels. The boss-to-room assignment follows the community's Forever-specific grouping; only the exact spot within each room is our own read of the skull icon.",
-    "Whether the Mor Grayhoof Tier 0.5 class-quest summon still exists in Forever is unconfirmed by community sources as of this writing; included here as optional/Classic-sourced since his loot does appear in Forever's item database.",
-    "Burning Felguard's random-replacement spawn mechanic (filling in for a summoned Imp) is Classic-sourced and not individually reconfirmed for Forever, though his loot does appear in the Forever item database for this zone.",
+    "Stop positions come from Classic-era server spawn coordinates (AzerothCore creature table, map 229) projected onto each floor's parchment map, not from the retail Adventure Guide's skull markers, which mark different NPCs for several of these fights. Highlord Omokk, the Spirestone rare pack, Shadow Hunter Vosh'gajin, War Master Voone, Mother Smolderweb, Quartermaster Zigris, Halycon and Overlord Wyrmthalak all snapped within a few pixels of their server spawn once projected; the Spirestone rare pack moved noticeably east, into the corridor between Mok'Doom and the Hordemar City fork, matching Spirestone Lord Magus's own wiki-listed location of Mok'Doom.",
+    "Burning Felguard, Bannok Grimaxe, Crystal Fang and Ghok Bashguud are each one of several names that can replace a regular trash pack, and each has only one spawn row recorded - for Ghok Bashguud it's explicitly documented as a pooled point shared with a regular Bloodaxe Raider pack. All four of those rows land far from the room independent community sources (Warcraft Wiki, legacyofwarcraft, mmonster) give for the named rare: Burning Felguard and Bannok Grimaxe both read as deep in the Mok'Doom approach instead of Hordemar City, Crystal Fang reads nowhere near Mother Smolderweb's web instead of Skitterweb Tunnels, and Ghok Bashguud reads near Mok'Doom instead of the room before Wyrmthalak's bridge. Rather than move these four onto a pooled trash-pack point, their stops keep the community-sourced room and position; only the four boss/event rooms and the un-pooled rares above were repositioned from spawn data.",
+    "Mor Grayhoof has no spawn row of his own (he's a Tier 0.5 class-quest summon, conjured on the Brazier of Beckoning); his position instead uses the 'Mor Grayhoof Trigger' NPC's spawn, which sits almost exactly on War Master Voone's own spot, confirming the existing text that he's summoned in Voone's room. Whether the summon still exists in Forever is unconfirmed by community sources as of this writing; included as optional/Classic-sourced since his loot does appear in Forever's item database.",
+    "Urok Doomhowl and Gizrul the Slavener have no spawn rows at all - both are purely event-summoned (the Tribute Pile waves and Urok himself; Gizrul running in moments after Halycon dies) with no static placement in the creature table, so their positions are kept at the existing, text-consistent spot (the Tribute Pile room, and right at Halycon's position) rather than snapped to any spawn.",
+    "Every fast and safer route leg was redrawn to follow the corridor centres and trash spawn chains between the corrected stop positions, and pixel-sampled against the raw map outlines (wallcheck.py); remaining flags are noted individually where they're acceptable doorway crossings.",
+    "Each floor image draws only its own named room (plus a short stretch of its own approach) in full colour/relief; every other room and all of the connecting corridors between rooms are rendered as flat dark background reference art on every floor, confirmed by comparing brightness at the same pixel across all six floor images. Route lines were trimmed to stay on each floor's own lit room/approach and end in a gap - with the crossing described in the relevant stop's text - everywhere a leg would otherwise have to run through that shared dark background: the entrance bridges into Hordemar City (floor 1), the ogre-camp approach into Mok'Doom (floor 2) and into Tazz'Alor (floor 3), the corridor from Skitterweb Tunnels into the Hall of Blackhand (floor 4), the long corridor down into Halycon's Lair (floor 5), and the corridor into the Chamber of Battle (floor 6). Burning Felguard and the Spirestone rare pack sit in those unshown corridors themselves, so their stops have no connecting route line at all.",
     "Whether the fast route's Storehouse/Zigris skip and the Urok Doomhowl event are actually commonly skipped by live Forever groups (as opposed to Classic-era convention) is inferred from the dungeon's unchanged room layout and loot value, not confirmed against current Forever player behavior.",
     "Item quality tags come directly from Forever's item database and are not additionally cross-checked against a live in-game tooltip."
   ]

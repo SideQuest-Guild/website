@@ -34,12 +34,12 @@
     {
       "map": "floor-1.jpg",
       "title": "The Hall of Gears",
-      "note": "Entrance level. The corridor down from the elevator drops into the Hall of Gears; a flooded side-tunnel to the east is Grubbis's cave, and the Clean Zone/Dormitory quest rooms branch off to the south."
+      "note": "Entrance level. The corridor down from the elevator drops into the Hall of Gears; heading east along that corridor you pass Viscous Fallout before reaching Grubbis's flooded side-cave, and the Clean Zone/Dormitory quest rooms branch off to the south."
     },
     {
       "map": "floor-2.jpg",
       "title": "Lower Hall of Gears and the Launch Bay",
-      "note": "A level below the entrance. Viscous Fallout sits in the lower Hall of Gears, reached by jumping down from the room above; the Launch Bay's circular walkway holds Electrocutioner 6000 on its central platform, with the lower Dormitory alongside."
+      "note": "A level below the entrance, reached by dropping down from the Hall of Gears above. The Launch Bay's circular walkway holds Electrocutioner 6000 on its central platform with Mechanized Sentries patrolling the ring, and the lower Dormitory sits alongside."
     },
     {
       "map": "floor-3.jpg",
@@ -59,9 +59,9 @@
       "name": "Grubbis",
       "npc_id": 7361,
       "floor": 0,
-      "x": 789,
-      "y": 446,
-      "where": "A flooded side-cave east of the Hall of Gears.",
+      "x": 826,
+      "y": 438,
+      "where": "A flooded side-cave east of the Hall of Gears. Grubbis has no spawn of his own in the server data (AzerothCore scripts him as a summon off Blastmaster Emi Shortfuse's cave-in event), so this pin is Emi's own spawn point inside the cave, where the fight actually happens.",
       "summary": "Grubbis and his pet basilisk Chomper only spawn after Blastmaster Emi Shortfuse's cave-in event is triggered near the entrance. A fast group that never talks to her skips this fight entirely; a full clear gets an easy tank-and-spank with a pet to manage.",
       "abilities": [
         {
@@ -111,10 +111,10 @@
       "kind": "boss",
       "name": "Viscous Fallout",
       "npc_id": 7079,
-      "floor": 1,
-      "x": 770,
-      "y": 313,
-      "where": "The lower level of the Hall of Gears, reached by jumping down from the upper room on floor 1.",
+      "floor": 0,
+      "x": 581,
+      "y": 381,
+      "where": "The passage leading east out of the Hall of Gears, on the way toward Grubbis's flooded cave.",
       "summary": "A mass of radioactive ooze formed from the city's contamination. Clear the room's trash before pulling; the fight itself is a straightforward tank-and-spank.",
       "abilities": [
         {
@@ -165,8 +165,8 @@
       "name": "Launch Bay ring",
       "npc_id": 6233,
       "floor": 1,
-      "x": 400,
-      "y": 435,
+      "x": 421,
+      "y": 443,
       "where": "The circular walkway ringing the Launch Bay, before the central platform.",
       "summary": "Mechanized Sentries patrol the ring in small packs; a fast group only needs to clear a lane straight to the platform, but the sentries occasionally drop a notable cloth item.",
       "abilities": [
@@ -198,8 +198,8 @@
       "name": "Electrocutioner 6000",
       "npc_id": 6235,
       "floor": 1,
-      "x": 241,
-      "y": 455,
+      "x": 248,
+      "y": 461,
       "where": "Center platform of the Launch Bay.",
       "summary": "A gnomish spider-tank mech piloted by a lieutenant. Megavolt and Chain Bolt can't be interrupted, so the fight is about positioning rather than kicks.",
       "abilities": [
@@ -257,8 +257,8 @@
       "name": "Crowd Pummeler 9-60",
       "npc_id": 6229,
       "floor": 2,
-      "x": 436,
-      "y": 590,
+      "x": 442,
+      "y": 582,
       "where": "The room at the bottom of the ring-shaped Engineering Labs.",
       "summary": "A gnomish mech that hits everyone close to it. Keep the group spread and backed into a corner so its cone and pummel can't catch the whole party at once.",
       "abilities": [
@@ -347,9 +347,9 @@
       "name": "Dark Iron Ambassador",
       "npc_id": 6228,
       "floor": 3,
-      "x": 270,
-      "y": 325,
-      "where": "Patrolling the final stretch of tunnel just south of Tinkers' Court, right by Thermaplugg's door.",
+      "x": 438,
+      "y": 419,
+      "where": "Patrolling the Dark Iron Agent tunnel itself, close to stop 6's packs near the Engineering Labs end of the approach, not in an alcove by Thermaplugg's door.",
       "summary": "A rare spawn that is not always up. Skip him if he isn't there; if he is, he summons a Burning Servant add and throws fire.",
       "abilities": [
         {
@@ -406,8 +406,8 @@
       "name": "Mekgineer Thermaplugg",
       "npc_id": 7800,
       "floor": 3,
-      "x": 311,
-      "y": 195,
+      "x": 316,
+      "y": 202,
       "where": "His round throne room, Tinkers' Court, six bomb dispensers built into the walls around it.",
       "summary": "The final boss and the architect of Gnomeregan's fall. He periodically activates the dispensers to release Walking Bombs that must be killed or defused before they reach the party, and this happens faster as his health drops.",
       "abilities": [
@@ -725,10 +725,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/gnomeregan-29-38.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-gnomeregan-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-gnomeregan-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever (thousand-needles-33-34.guide dungeon steps)",
     "https://www.warcrafttavern.com/wow-classic/guides/gnomeregan/",
     "https://warcraft.wiki.gg/wiki/Electrocutioner_6000",
     "https://warcraft.wiki.gg/wiki/Viscous_Fallout",
@@ -737,28 +733,25 @@
     "https://warcraftmaps.com/dungeons/gnomeregan",
     "https://warcraft.wiki.gg/wiki/Gnomeregan_(instance)",
     "https://www.wowhead.com/mop-classic/npc=6228/dark-iron-ambassador",
-    "https://warcraftmaps.com/dungeons/gnomeregan (Dark Iron Ambassador: 'in the tunnel just south of Tinkers' Court, on the final approach to Thermaplugg')",
-    "https://www.wowhead.com/classic/npc=6228/dark-iron-ambassador (comments: 'the first time i did the gnome, this guy was on the far right ledge going up (its a dead end) at the door for the final boss'; 'when u get off the ramp near Thermaplugs door u go up the one on the opposite side')",
-    "https://www.wowhead.com/classic/guide/gnomeregan-dungeon-strategy-wow-classic (Electrocutioner 6000 'suspended above the circular walkway at the center of the room'; Dark Iron Ambassador 'located near the end of the instance leading up to the Tinkers' Court')",
+    "https://www.wowhead.com/classic/guide/gnomeregan-dungeon-strategy-wow-classic (Electrocutioner 6000 'suspended above the circular walkway at the center of the room')",
     "https://warcraft.wiki.gg/wiki/Launch_Bay",
     "https://warcraft.wiki.gg/wiki/Mechanized_Sentry",
     "https://warcraft.wiki.gg/wiki/Dark_Iron_Agent ('found in the Gnomeregan instance, in the hallway up to The Final Chamber, Tinker's Court')",
     "https://www.wowhead.com/tbc/quest=2929/the-grand-betrayal (comments: 'A major chokepoint for many Gnomeregan groups is the tunnel with all the Dark Iron Agents'; 'by his door walks an RARE ELITE monster named Dark Iron Ambassador...you have to go through a couple of mine setting dwarfs to get him')",
     "https://www.icy-veins.com/wow-classic/gnomeregan-dungeon-guide",
     "https://warcraft.wiki.gg/wiki/Hall_of_Gears",
-    "python3 /tmp/dg-tools/loot.py 721 (Forever item DB per-NPC drops)",
-    "assets/dungeons/gnomeregan/floor-1.jpg, floor-2.jpg, floor-3.jpg, floor-4.jpg (in-game maps)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 90)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Stop positions come from the creature spawn coordinates in a Classic-era server database (AzerothCore), projected onto the game's maps; the skull icons on this map belong to the later Cataclysm-revamped dungeon's bosses, so they don't mark these five mechanical bosses, Grubbis, or the Dark Iron Ambassador. Forever could in principle move a spawn; nothing suggests it has.",
     "Level range of 29-38 (minimum entry 19) is taken from a community Forever leveling guide; we could not cross-check it against a second independent Forever-specific source.",
     "No confirmed Dungeon Journal spell IDs exist for this Classic-era instance in Forever's client, so most spell_ids are null; ability text and numbers (Megavolt, Chain Bolt, Crowd Pummel, Knock Away, Walking Bombs) come from Classic-era sources and should be treated as Classic-confirmed, Forever-assumed. The Dark Iron Agent's Dark Iron Land Mine keeps its Classic spell_id (11802) since Warcraft Wiki cites it directly.",
-    "Grubbis and Viscous Fallout have thin ability lists in every source available (described as plain tank-and-spank fights); we could not confirm whether Forever gave either boss any new scripted abilities.",
-    "The rare Dark Iron Ambassador is repositioned to the final tunnel stretch just south of Tinkers' Court, right by Thermaplugg's door (warcraftmaps.com: 'in the tunnel just south of Tinkers' Court, on the final approach to Thermaplugg'; Wowhead Classic NPC comments: 'on the far right ledge going up (its a dead end) at the door for the final boss', 'when u get off the ramp near Thermaplugs door u go up the one on the opposite side'), replacing an earlier placement roughly 200px back down the tunnel toward the Engineering Labs side that didn't match any of these sources. The drawn parchment map shows no distinct alcove there, only a plain corridor, so we placed him on the main tunnel line at that spot rather than inventing an unmapped side ledge; the exact raised ledge geometry mentioned in the comments isn't resolvable from this map style.",
+    "Grubbis and Viscous Fallout have thin ability lists in every source available (described as plain tank-and-spank fights); we could not confirm whether Forever gave either boss any new scripted abilities. Grubbis has no static spawn row at all (AzerothCore scripts him as a summon off Blastmaster Emi Shortfuse's cave-in event), so his stop is pinned to Emi's spawn in the same cave rather than a direct NPC match. Viscous Fallout's real spawn sits on the Hall of Gears corridor on floor-1.jpg (our floor index 0), not in a separate 'lower' room reached by a jump as the guide previously claimed; moved from floor 1 and the floor notes rewritten to match.",
     "A back door into the Engineering Labs reached from outside (unlocked by the Workshop Key) is mentioned in some community write-ups but couldn't be confirmed elsewhere; this guide only describes the main front entrance.",
     "Older claims of a Horde-only teleport quest chain (Rig Wars -> Chief Engineer Scooty -> Gnomer-gooooone!) directly to the entrance are Classic-era and not confirmed to still work in Forever.",
     "The 'A Fine Mess' escort quest (Kernobee) and the Matrix Punchograph 'Data Rescue' chain are summarized from Forever's own guide files, but a numeric ID for Data Rescue itself couldn't be confirmed.",
     "The optional Grubbis event (Blastmaster Emi Shortfuse) and the Dark Iron Ambassador rare are both treated as skippable for a fast clear per community convention; we found no explicit Forever source stating a speedrun route.",
-    "The Launch Bay ring pull's room and layout are confirmed (Wowhead's Classic strategy guide: Electrocutioner 'suspended above the circular walkway at the center of the room'; Warcraft Wiki's Launch Bay page: platform 'accessible via a ramp from the west side'), and Mechanized Sentry kill-location telemetry (third-party NPC trackers, not an authored guide) places that NPC in the Launch Bay as well as the Dormitory and Tinkers' Court; we found no source pinning sentry packs specifically to the ring's near side versus elsewhere in the room, so the exact (400,435) spot on the ring is our read of the drawn walkway rather than a directly cited pull location."
+    "The rare Dark Iron Ambassador's single AzerothCore spawn point sits among the Dark Iron Agent packs in the tunnel, close to the Engineering Labs end of the approach (21px from stop 6's pull), not near Thermaplugg's door as earlier community posts (warcraftmaps.com, assorted Wowhead Classic NPC comments) suggested; those position claims were dropped from sources. A Wowhead quest comment describing him as found 'through a couple of mine setting dwarfs' (i.e. among the Dark Iron Agents) is consistent with the corrected spot and was kept.",
+    "The Launch Bay ring pull sits on the Mechanized Sentry spawn cluster right at the tunnel's entrance into the ring (closest AzerothCore spawn match, <1px); we still found no source pinning sentry packs specifically to that near side of the ring over the rest of it, so which exact sentries a group meets first remains our read of the drawn walkway."
   ]
 }

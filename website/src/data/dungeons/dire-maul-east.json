@@ -58,12 +58,12 @@
     {
       "map": "floor-5.jpg",
       "title": "The Hidden Reach",
-      "note": "Entrance hall, Pusillin's chase route, Lethtendris's upper platform in the middle structure, and Hydrospawn's pool in the Hidden Reach hall to the east."
+      "note": "Entrance hall, Pusillin's chase route, and Lethtendris's upper platform in the middle structure; the chase ends on a platform at the east end of the Hidden Reach."
     },
     {
       "map": "floor-6.jpg",
       "title": "Conservatory and Shrine",
-      "note": "Deeper into the wing: Zevrim Thornhoof's altar and Old Ironbark's cage south of the Conservatory, and Alzzin the Wildshaper's grove in the round Shrine of Eldretharr at the north end."
+      "note": "Deeper into the wing: Zevrim Thornhoof's altar south of the Conservatory, Old Ironbark's cage in the Conservatory itself, and Alzzin the Wildshaper's grove in the round Shrine of Eldretharr at the north end."
     }
   ],
   "stops": [
@@ -116,8 +116,8 @@
       "name": "Lethtendris",
       "npc_id": 14327,
       "floor": 0,
-      "x": 437,
-      "y": 322,
+      "x": 430,
+      "y": 324,
       "where": "On the upper platform in the middle structure between the entrance hall and the Hidden Reach, reached by the ramp going up from the room to the south.",
       "summary": "Blood elf mage boss accompanied by her fire imp, Pimgib. Kill the imp first, then burn Lethtendris down.",
       "abilities": [
@@ -165,10 +165,10 @@
       "name": "Zevrim Thornhoof",
       "npc_id": 11490,
       "floor": 1,
-      "x": 576,
-      "y": 493,
+      "x": 580,
+      "y": 502,
       "where": "A satyr's ritual altar in a small room south of the Conservatory, reached via a branch off the main corridor; he holds Old Ironbark captive nearby. Required: Old Ironbark will not break down the sealed door blocking the way to Alzzin's Shrine until Zevrim is dead.",
-      "summary": "Periodically teleports a random party member to his altar for a heavy channel, and throws out an AoE Shadow DoT. Killing him is mandatory progression, not just a loot stop \u2014 it's the only way to free Old Ironbark, who then smashes the door to Alzzin.",
+      "summary": "Periodically teleports a random party member to his altar for a heavy channel, and throws out an AoE Shadow DoT. Killing him is mandatory progression, not just a loot stop — it's the only way to free Old Ironbark, who then smashes the door to Alzzin.",
       "abilities": [
         {
           "name": "Sacrifice",
@@ -225,9 +225,9 @@
       "name": "Hydrospawn",
       "npc_id": 13280,
       "floor": 1,
-      "x": 536,
-      "y": 475,
-      "where": "In a side pocket off Zevrim's room, in the same small complex south of the Conservatory. Unlike Zevrim, his pool doesn't block the door to Alzzin, so a fast run can skip him.",
+      "x": 570,
+      "y": 461,
+      "where": "In the same room as Zevrim Thornhoof, in the pool covering its northern half -- not the empty narrow nook to its west that the map decorates with its own altar mark. Unlike Zevrim, his pool doesn't block the door to Alzzin, so a fast run can skip him.",
       "summary": "A water elemental that can summon Hydroling adds. Either burn the boss down while ignoring the adds, or AoE the adds first and then finish the boss.",
       "abilities": [
         {
@@ -281,11 +281,11 @@
       "kind": "event",
       "name": "Free Old Ironbark",
       "npc_id": 11491,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "Captive in the Conservatory, cursed by Zevrim Thornhoof (per Warcraft Wiki's Old Ironbark and Conservatory pages); killing Zevrim breaks the curse and he becomes Ironbark the Redeemed on the spot, ready to smash the barred door. No source gives his exact in-room spot or a screenshot to pin it, so no position is plotted.",
-      "summary": "Once Zevrim is dead, talk to Old Ironbark to free him. He becomes Ironbark the Redeemed, offers to smash the barred door blocking the way to Alzzin's Shrine, and does so on command (\"Ironbark bashes the door in... the way is clear\" \u2014 Warcraft Wiki), then returns to the Emerald Dream. Required progression step, not optional.",
+      "floor": 1,
+      "x": 410,
+      "y": 541,
+      "where": "Captive partway across the stream running through the Conservatory, south of Zevrim Thornhoof's room (AzerothCore spawn data places him there; Warcraft Wiki's Old Ironbark and Conservatory pages confirm only that he's held captive in the Conservatory, cursed by Zevrim). Killing Zevrim breaks the curse and he becomes Ironbark the Redeemed on the spot, ready to smash the barred door.",
+      "summary": "Once Zevrim is dead, talk to Old Ironbark to free him. He becomes Ironbark the Redeemed, offers to smash the barred door blocking the way to Alzzin's Shrine, and does so on command (\"Ironbark bashes the door in... the way is clear\" — Warcraft Wiki), then returns to the Emerald Dream. Required progression step, not optional.",
       "abilities": [],
       "tank": "",
       "healer": "",
@@ -300,14 +300,14 @@
       "name": "Warpwood Crushers on the ramp to the Shrine",
       "npc_id": 13021,
       "floor": 1,
-      "x": 455,
-      "y": 197,
+      "x": 485,
+      "y": 241,
       "where": "On the ramp curving up out of the Conservatory into the round Shrine of Eldretharr, right after Old Ironbark smashes the sealed door open.",
       "summary": "Several Warpwood Crushers patrol this ramp, with lasher packs waiting in the room at the bottom near Alzzin's grove. Any left alive will join the Alzzin fight once he reaches 35% health and the wall behind him crumbles, so clear the whole ramp and the room before pulling him.",
       "abilities": [],
       "tank": "Pull the Crushers one at a time on the way up; they hit hard and have a long aggro range, so clear every one before the group bunches up near the shrine entrance.",
       "healer": "Nothing unusual here, just keep the tank topped through the Crushers' heavy melee hits.",
-      "dps": "Clear every Crusher on the ramp and the lasher pack down in the shrine room itself \u2014 anything left alive joins Alzzin's fight once he hits 35% health and the wall behind him crumbles.",
+      "dps": "Clear every Crusher on the ramp and the lasher pack down in the shrine room itself — anything left alive joins Alzzin's fight once he hits 35% health and the wall behind him crumbles.",
       "kicks_cc": "",
       "loot": [],
       "optional": false
@@ -318,8 +318,8 @@
       "name": "Alzzin the Wildshaper",
       "npc_id": 11492,
       "floor": 1,
-      "x": 560,
-      "y": 192,
+      "x": 559,
+      "y": 181,
       "where": "In the Shrine of Eldretharr, the round grove room at the north end of the wing.",
       "summary": "The last boss. Shapeshifts between Satyr, Tree and Dire Wolf forms (dropping aggro each time) and calls in a wave of imp adds partway through the fight.",
       "abilities": [
@@ -497,9 +497,9 @@
         [406, 189],
         [455, 174],
         [447, 194],
-        [416, 201],
-        [406, 216],
-        [407, 323],
+        [404, 205],
+        [400, 260],
+        [400, 322],
         [464, 380],
         [500, 378],
         [525, 382],
@@ -513,11 +513,8 @@
     {
       "floor": 1,
       "points": [
-        [576, 493],
         [576, 460],
-        [568, 440],
-        [540, 440],
-        [536, 475]
+        [570, 461]
       ]
     },
     {
@@ -528,12 +525,20 @@
         [500, 380],
         [470, 398],
         [425, 330],
-        [421, 308],
-        [425, 270],
-        [425, 240],
+        [400, 305],
+        [400, 260],
+        [400, 225],
         [440, 200],
         [480, 190],
         [545, 192]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [464, 380],
+        [437, 460],
+        [410, 541]
       ]
     }
   ],
@@ -582,10 +587,6 @@
     "https://www.wowhead.com/classic/quest=5526/shards-of-the-felvine (via search cache)",
     "https://www.wowhead.com/classic/quest=7488/lethtendriss-web (via search cache)",
     "https://www.wowhead.com/classic/quest=7441/pusillin-and-the-elder-azjtordin (via search cache)",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dire-maul-east-58-60.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-dire-maul-east-quests.guide",
-    "/tmp/dmmaps/r-2557-5.jpg",
-    "/tmp/dmmaps/r-2557-6.jpg",
     "https://wowforever.be/guides/dungeons/dire-maul-east/guide/",
     "https://www.icy-veins.com/wow-classic/dire-maul-east-dungeon-guide",
     "https://games.gg/world-of-warcraft/guides/wow-forever-dire-maul-east-guide/",
@@ -593,14 +594,14 @@
     "https://warcraft.wiki.gg/wiki/Conservatory",
     "https://warcraft.wiki.gg/wiki/Zevrim_Thornhoof",
     "https://www.wow-pro.com/55-60-dusis-guide-to-dire-maul-east/",
-    "https://www.wowhead.com/forever/guide/dire-maul-warpwood-quarter-east-dungeon-overview-location-rewards"
+    "https://www.wowhead.com/forever/guide/dire-maul-warpwood-quarter-east-dungeon-overview-location-rewards",
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 429)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Stop positions for Lethtendris, Zevrim Thornhoof, Hydrospawn, the Warpwood Crusher pull, Old Ironbark and Alzzin the Wildshaper come from Classic-era AzerothCore server spawn coordinates projected onto the map, not the map's own skull icons -- those mark the retail Adventure Guide's bosses, which sit in different spots for several revamped dungeons. Pusillin and Isalien have no server spawn at their pinned stop (see below), so those two stay approximate reads of the map art.",
     "Spell tooltip values (damage/duration numbers) are pulled from Classic WoW spell data; the Forever dungeon journal reuses the same spell IDs and only flagged two minor wording/number tweaks (Void Bolt, Hydrojet), so core mechanics should carry over, but exact Forever numbers were not independently confirmed.",
     "Equipment loot for Zevrim Thornhoof, Hydrospawn and Alzzin the Wildshaper (Helm of Awareness, Clever Hat, Gloves of Shadowy Mist, Satyr's Bow, Tempest Talisman, Gloves of Restoration, Whipvine Cord) is sourced from Classic WoW loot tables; the Forever dungeon journal currently shows empty loot arrays for these three bosses, so Forever-specific drop availability/rates are unconfirmed.",
-    "Pusillin's final chase location (the 'small upper platform') is placed near the spiral stairs at the east edge of the Hidden Reach on this map crop; the true platform may be slightly further east, off this cropped image.",
-    "Isalien is plotted at the same coordinates as Alzzin since both occupy the Shrine of Eldretharr chamber; her precise stance within that room is approximate.",
-    "Old Ironbark's cage has no plotted position: sources (Warcraft Wiki's Old Ironbark and Conservatory pages) only place him captive in the Conservatory near Zevrim, with no screenshot or map pin for the exact spot, so floor/x/y are null and he's listed without a pin."
+    "Pusillin has exactly one server spawn point, at the entrance where his chase begins (matching 'he starts just inside the entrance'); his final stand ('a small platform at the far east end of the Hidden Reach') has no spawn data of its own, since he's scripted to flee there rather than stand there from the start. The pin is our read of the map art, at the pillared alcove partway down the Hidden Reach hall, and may be off by a stall or two.",
+    "Isalien is plotted near Alzzin the Wildshaper since both occupy the Shrine of Eldretharr chamber; she has no server spawn of her own (she's only ever summoned via the quest reliquary item), so her precise stance within that room is approximate."
   ]
 }

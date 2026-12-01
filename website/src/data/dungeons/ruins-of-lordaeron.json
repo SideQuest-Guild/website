@@ -78,7 +78,7 @@
       "name": "Witherfang",
       "npc_id": 250483,
       "floor": 0,
-      "x": 745,
+      "x": 700,
       "y": 280,
       "where": "King's Alley, just south-east of the entrance.",
       "summary": "A giant spider patrolling with two smaller spiderlings. She currently doesn't call her patrol in on a ranged pull, so you can often fight her alone. Fast route: from the entrance, ignore the large web-covered gate and jump through the window to its right to skip the first spider packs entirely, then clear only what stands directly in Witherfang's path.",
@@ -95,9 +95,27 @@
       "dps": "Focus the two spiderlings down first if they're up; otherwise it's a clean single-target fight.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Atrophic Girdle", "item_id": 271201, "quality": "rare", "slot": "Mail waist", "note": "" },
-        { "name": "Witherbite Bracers", "item_id": 271202, "quality": "rare", "slot": "Leather wrist", "note": "" },
-        { "name": "Segmented Spider Leg", "item_id": 271203, "quality": "rare", "slot": "Two-hand staff", "note": "" }
+        {
+          "name": "Atrophic Girdle",
+          "item_id": 271201,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": ""
+        },
+        {
+          "name": "Witherbite Bracers",
+          "item_id": 271202,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": ""
+        },
+        {
+          "name": "Segmented Spider Leg",
+          "item_id": 271203,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": ""
+        }
       ],
       "optional": false
     },
@@ -155,9 +173,27 @@
       "dps": "Stay spread out and out of his frontal cone; stun him when you can.",
       "kicks_cc": "Stun The Baron when you can to deny a Knockout.",
       "loot": [
-        { "name": "Meathook Slicer", "item_id": 271204, "quality": "rare", "slot": "One-hand dagger", "note": "" },
-        { "name": "Abomination Bones", "item_id": 271205, "quality": "rare", "slot": "Mail chest", "note": "" },
-        { "name": "Leftover Abomination Skin", "item_id": 271206, "quality": "rare", "slot": "Cloth chest", "note": "" }
+        {
+          "name": "Meathook Slicer",
+          "item_id": 271204,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": ""
+        },
+        {
+          "name": "Abomination Bones",
+          "item_id": 271205,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": ""
+        },
+        {
+          "name": "Leftover Abomination Skin",
+          "item_id": 271206,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
+        }
       ],
       "optional": false
     },
@@ -184,9 +220,27 @@
       "dps": "Clear each wave quickly, the next starts almost immediately. Viktor himself is a plain tank-and-spank once he's out.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Vileblood Scimitar", "item_id": 271218, "quality": "rare", "slot": "One-hand sword", "note": "" },
-        { "name": "Bloodied Chestwraps", "item_id": 271212, "quality": "rare", "slot": "Leather chest", "note": "" },
-        { "name": "Vilewalkers", "item_id": 271211, "quality": "rare", "slot": "Mail feet", "note": "" }
+        {
+          "name": "Vileblood Scimitar",
+          "item_id": 271218,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Bloodied Chestwraps",
+          "item_id": 271212,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": ""
+        },
+        {
+          "name": "Vilewalkers",
+          "item_id": 271211,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
+        }
       ],
       "optional": true
     },
@@ -232,8 +286,20 @@
           "slot": "Main-hand mace",
           "note": ""
         },
-        { "name": "Grip of Fear", "item_id": 271208, "quality": "rare", "slot": "Mail hands", "note": "" },
-        { "name": "Rotmender's Leggings", "item_id": 271207, "quality": "rare", "slot": "Cloth legs", "note": "" }
+        {
+          "name": "Grip of Fear",
+          "item_id": 271208,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": ""
+        },
+        {
+          "name": "Rotmender's Leggings",
+          "item_id": 271207,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": ""
+        }
       ],
       "optional": true
     },
@@ -260,9 +326,27 @@
       "dps": "Swap to physical damage while Anti-Magic Shield is up; use magic on Stone Watchers once they go stone-form.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Corpse Chopper", "item_id": 271217, "quality": "rare", "slot": "Two-hand axe", "note": "" },
-        { "name": "Bonerust Leggings", "item_id": 271209, "quality": "rare", "slot": "Mail legs", "note": "" },
-        { "name": "Tuskwrap Belt", "item_id": 271210, "quality": "rare", "slot": "Cloth waist", "note": "" }
+        {
+          "name": "Corpse Chopper",
+          "item_id": 271217,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": ""
+        },
+        {
+          "name": "Bonerust Leggings",
+          "item_id": 271209,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": ""
+        },
+        {
+          "name": "Tuskwrap Belt",
+          "item_id": 271210,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": ""
+        }
       ],
       "optional": false
     },
@@ -277,7 +361,12 @@
       "where": "A rare patrol somewhere on the west side of the dungeon; no source gives a fixed spawn point, and he's reported up after the other bosses are already down.",
       "summary": "A rare mob with a small chance to be up. He's hostile to Horde but cannot be attacked or killed by Alliance characters at all. A plain tank-and-spank for the Horde when he does spawn; worth a quick kill if you stumble on him, not worth waiting around for.",
       "abilities": [
-        { "name": "Basic melee", "spell_id": null, "what": "No special mechanics reported.", "answer": "tank" }
+        {
+          "name": "Basic melee",
+          "spell_id": null,
+          "what": "No special mechanics reported.",
+          "answer": "tank"
+        }
       ],
       "tank": "Simple tank and spank; watch for nearby trash joining the pull.",
       "healer": "Standard healing, nothing special.",
@@ -309,9 +398,27 @@
       "dps": "Interrupt or stun Flamestrike if you can; otherwise just step out of the patch.",
       "kicks_cc": "Interrupt or stun to prevent a Flamestrike cast outright.",
       "loot": [
-        { "name": "Mirror of Rath'mael", "item_id": 271213, "quality": "rare", "slot": "Shield", "note": "" },
-        { "name": "Coldspire Staff", "item_id": 271215, "quality": "rare", "slot": "Two-hand staff", "note": "" },
-        { "name": "Rotmender's Treads", "item_id": 271214, "quality": "rare", "slot": "Cloth feet", "note": "" }
+        {
+          "name": "Mirror of Rath'mael",
+          "item_id": 271213,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": ""
+        },
+        {
+          "name": "Coldspire Staff",
+          "item_id": 271215,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": ""
+        },
+        {
+          "name": "Rotmender's Treads",
+          "item_id": 271214,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
+        }
       ],
       "optional": false
     }
@@ -321,30 +428,30 @@
       "floor": 0,
       "points": [
         [700, 130],
-        [730, 160],
-        [745, 200],
-        [745, 280],
-        [745, 390],
+        [705, 165],
+        [702, 210],
+        [700, 280],
+        [698, 350],
+        [693, 395],
         [710, 420],
         [670, 460],
         [650, 500],
         [590, 545],
-        [515, 596],
-        [445, 593],
-        [383, 523],
-        [336, 470],
-        [348, 432],
-        [318, 404],
-        [314, 348],
-        [310, 314],
-        [375, 318],
+        [520, 552],
+        [460, 558],
+        [400, 548],
+        [380, 505],
+        [370, 460],
+        [360, 415],
+        [350, 370],
+        [345, 320],
+        [375, 312],
         [380, 300],
-        [375, 318],
-        [310, 314],
-        [314, 348],
-        [318, 404],
-        [348, 432],
-        [336, 470],
+        [375, 312],
+        [345, 320],
+        [350, 370],
+        [360, 415],
+        [370, 460],
         [385, 490]
       ]
     }
@@ -402,10 +509,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/ruins-of-lordaeron-15-20.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-ruins-of-lordaeron-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon/17-18-ruins-of-lordaeron.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon/18-19-ruins-of-lordaeron.guide",
     "https://www.method.gg/wow-forever/dungeons/ruins-of-lordaeron",
     "https://warcraft.wiki.gg/wiki/Ruins_of_Lordaeron_(instance)",
     "https://www.gamespot.com/articles/wow-forever-ruins-of-lordaeron-dungeon-guide-quests-bosses-and-loot/",
@@ -414,8 +517,6 @@
     "https://wowforever.be/news/a-window-and-a-pillar-shorten-the-ruins-of-lordaeron/",
     "https://wowforever.be/news/six-bosses-in-any-order-in-the-ruins-of-lordaeron/",
     "https://wowforever.be/guides/dungeons/ruins-of-lordaeron/guide/",
-    "python3 /tmp/dg-tools/loot.py 16611",
-    "/tmp/dg-tools/check.py grid and guide renders against website/website/assets/dungeons/ruins-of-lordaeron/floor-1.jpg",
     "https://hearthproof.com/dungeons/ruins-of-lordaeron/",
     "https://www.wowhead.com/forever/npc=255699/lordaeron-captain",
     "https://www.mspaintwow.com/wow-forever/ruins-of-lordaeron/lordaeron-captain"

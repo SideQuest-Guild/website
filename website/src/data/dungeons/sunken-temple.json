@@ -40,7 +40,7 @@
     {
       "map": "floor-1.jpg",
       "title": "The Temple of Atal'Hakkar",
-      "note": "The whole dungeon on one level: the entrance ramp drops into the central Pit of Sacrifice, which radiates out to the Sanctum of the Fallen God (west), the Lair of the Chosen (east), and a south corridor leading to the Chamber of the Dreamer."
+      "note": "The map draws one flat image, but the dungeon is really two stacked structures sharing the same footprint. A basement (the entrance corridor and the sunken pit's rim, with a hole down to Atal'alarion at the very bottom) sits below a main floor one level up: a ring of six balcony platforms carrying the Atal'ai Defenders, and below that a walkway that circles the same pit and fans out to the Lair of the Chosen, the Sanctum of the Fallen God, the Chamber of the Dreamer, and the south corridor. The two structures connect back near the entrance by a staircase this map doesn't draw distinctly — see `unverified`."
     }
   ],
   "stops": [
@@ -50,9 +50,9 @@
       "name": "Spawn of Hakkar",
       "npc_id": 5708,
       "floor": 0,
-      "x": 560,
-      "y": 255,
-      "where": "A roaming wind serpent that patrols the ring around the Pit of Sacrifice, near the entrance.",
+      "x": 519,
+      "y": 167,
+      "where": "A roaming wind serpent on the basement level, just off the entrance corridor before it opens onto the sunken pit's rim. It has a second known spawn point further around the rim, to the southeast.",
       "summary": "A rare beast prized by hunters as a tame. It isn't guaranteed to be up; kill it in passing if your group crosses its patrol.",
       "abilities": [
         {
@@ -90,9 +90,9 @@
       "name": "Atal'alarion",
       "npc_id": 8580,
       "floor": 0,
-      "x": 500,
-      "y": 303,
-      "where": "In the sunken pit at the center of the Pit of Sacrifice, just past the entrance ramp.",
+      "x": 503,
+      "y": 327,
+      "where": "At the bottom of the sunken pit, reached by dropping through the hole in the middle of its rim — well below the basement rim you walk in on, and completely separate from the main floor above.",
       "summary": "Summoned by clicking the six serpent statues ringing the pit in order: South, North, Southwest, Southeast, Northwest, Northeast. Get the order wrong and the puzzle resets. He isn't required for anything further in the dungeon, so a fast group skips him and the statue clicking entirely and just passes through the pit.",
       "abilities": [
         {
@@ -143,9 +143,9 @@
       "name": "Six Atal'ai Defenders",
       "npc_id": null,
       "floor": 0,
-      "x": 640,
-      "y": 220,
-      "where": "On balconies ringing the upper level above the Pit of Sacrifice, on the way toward the Lair of the Chosen.",
+      "x": 452,
+      "y": 219,
+      "where": "Up a staircase from the entrance landing — a different passage than the one down to the basement — onto a ring of six balcony platforms one level above the sunken pit: Mijan and Hukku hold the north platforms, Zul'lor (west, nearest the Sanctum of the Fallen God) and Loro (east, nearest the Lair of the Chosen) the side platforms, Zolo and Gasher the south ones.",
       "summary": "Loro, Gasher, Mijan, Zolo, Zul'lor, and Hukku each hold their own platform. All six must die before the force field blocking the Lair of the Chosen drops — this part can't be skipped. None of them are individually tough; it's just six back-to-back tank-and-spanks.",
       "abilities": [
         {
@@ -229,8 +229,8 @@
       "name": "Jammal'an the Prophet",
       "npc_id": 5710,
       "floor": 0,
-      "x": 755,
-      "y": 300,
+      "x": 768,
+      "y": 248,
       "where": "In the Lair of the Chosen, the east wing, alongside Ogom the Wretched.",
       "summary": "The force field drops once the six defenders are dead, opening the Lair of the Chosen. Clear the Atal'ai trash inside before pulling; Jammal'an and Ogom fight together, and Ogom dies much faster so he's worth burning down first.",
       "abilities": [
@@ -315,8 +315,8 @@
       "name": "Weaver & Dreamscythe",
       "npc_id": 5721,
       "floor": 0,
-      "x": 460,
-      "y": 340,
+      "x": 450,
+      "y": 292,
       "where": "Patrolling the Pit of Sacrifice, spawning once Jammal'an is dead.",
       "summary": "Two green drakes that patrol the same loop; only pull one at a time or they'll both come. A fast group can often slip past them instead of fighting, since the loot is minor, but anyone left alive can run to help the Shade of Eranikus later if you're not careful about pulling them away from his room first.",
       "abilities": [
@@ -389,8 +389,8 @@
       "name": "Hazzas & Morphaz",
       "npc_id": 5722,
       "floor": 0,
-      "x": 500,
-      "y": 580,
+      "x": 509,
+      "y": 599,
       "where": "In the corridor south of the Pit of Sacrifice, on the way to the Chamber of the Dreamer. They spawn once Weaver and Dreamscythe are dead.",
       "summary": "The second drake pair; same fight as Weaver and Dreamscythe, and they can't be split up — expect to fight both together. If you're planning to skip them, clear this corridor carefully so neither one is left patrolling into the Shade of Eranikus's room.",
       "abilities": [
@@ -420,8 +420,8 @@
       "name": "Shade of Eranikus",
       "npc_id": 5709,
       "floor": 0,
-      "x": 680,
-      "y": 580,
+      "x": 695,
+      "y": 586,
       "where": "In the Chamber of the Dreamer, southeast of the Pit of Sacrifice.",
       "summary": "A long, healing-intensive fight and the real test of the dungeon. Make sure every dragonkin elsewhere in the instance is dead first — any left alive will run in and join the fight, which can wipe a group.",
       "abilities": [
@@ -595,7 +595,24 @@
       "points": [
         [505, 60],
         [505, 150],
-        [505, 300],
+        [519, 167],
+        [505, 190],
+        [505, 230],
+        [505, 260]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [505, 260],
+        [503, 327]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [452, 219],
+        [555, 218],
         [600, 230],
         [597, 271],
         [597, 335],
@@ -603,7 +620,7 @@
         [664, 377],
         [720, 409],
         [740, 400],
-        [755, 300],
+        [768, 248],
         [740, 400],
         [720, 409],
         [664, 377],
@@ -611,12 +628,20 @@
         [597, 335],
         [597, 271],
         [600, 230],
-        [505, 300],
-        [505, 400],
-        [505, 500],
-        [505, 580],
-        [600, 580],
-        [680, 580]
+        [555, 218],
+        [607, 307],
+        [548, 385],
+        [454, 397],
+        [402, 308],
+        [450, 292],
+        [460, 330],
+        [490, 370],
+        [505, 410],
+        [505, 450],
+        [505, 530],
+        [509, 599],
+        [600, 590],
+        [695, 586]
       ]
     }
   ],
@@ -660,18 +685,17 @@
     "https://www.wowhead.com/tbc/npc=5708/spawn-of-hakkar",
     "https://wythic.com/en/forever/dungeons/1417",
     "https://www.wowhead.com/classic/guide/temple-of-atalhakkar-sunken-temple-dungeon-strategy-wow-classic",
-    "https://warcraft.wiki.gg/wiki/Sunken_Temple_%28Classic%29",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/the-temple-of-atalhakkar-50-60.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-temple-of-atalhakkar-quests.guide",
-    "python3 /tmp/dg-tools/loot.py 1477",
-    "assets/dungeons/sunken-temple/floor-1.jpg"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 109)",
+    "https://warcraft.wiki.gg/wiki/Temple_of_Atal%27Hakkar_(Classic)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
-    "This map prints the entrance hub as \"The Pit of Sacrifice,\" while most third-party guides call the same statue-puzzle room \"the Pit of Refuse.\" We used the map's own label.",
-    "Exact Forever NPC IDs for the six individual Atal'ai Defenders (Loro, Gasher, Mijan, Zolo, Zul'lor, Hukku) aren't confirmed separately; Forever's item database reports them as one grouped entry, so the group stop uses npc_id: null.",
+    "Stop positions come from Classic-era server spawn coordinates (AzerothCore) projected onto this map, not from the skull icons printed on it; those skulls mark the later revamped dungeon's bosses. Positions for Spawn of Hakkar, Atal'alarion, Jammal'an, Weaver & Dreamscythe, Hazzas & Morphaz, and Shade of Eranikus are each within a few pixels of a server spawn row.",
+    "Spawn heights split the dungeon into at least four bands sharing this one floor image: the pit floor (z-190, Atal'alarion), the basement rim around it (z-131 to -176, the entrance corridor and Spawn of Hakkar), the main walkway (z-88 to -91, Jammal'an/Ogom, Weaver & Dreamscythe, Hazzas & Morphaz, Eranikus, and the Sanctum of the Fallen God's trash), and the balcony ring above all of it (z-67, the six Atal'ai Defenders). The route is drawn separately on each band and never crosses the pit's drawn centre except the explicit drop to Atal'alarion; the six Atal'ai Defenders are represented by a single marker on Mijan's platform.",
+    "The stairway from the entrance/basement level up to the six Atal'ai Defenders' balcony isn't visually distinguishable from the rest of the entrance corridor art on this map, so no line is drawn for it. Wowhead's Classic walkthrough describes it as a side passage off the entrance landing, \"the passageway second from the left,\" climbing a staircase to a balcony landing; Warcraft Wiki describes the dungeon as \"split up into two main sections, separated by staircases.\" We trust that description over guessing a pixel path.",
+    "Exact Forever NPC IDs for the six individual Atal'ai Defenders (Loro, Gasher, Mijan, Zolo, Zul'lor, Hukku) aren't confirmed separately; Forever's item database reports them as one grouped entry, so the group stop uses npc_id: null. Their ring layout (hexagonal, ~103px radius, z-67) comes from AzerothCore's classic-era spawn coordinates for the same six names.",
+    "Avatar of Hakkar (npc 8443) has no static spawn row in the creature table — he's summoned, not pre-placed — so his marker can't be checked against spawn data; it's left at the Sanctum of the Fallen God, where the quest items say he's summoned. The Sanctum's own trash spawns at the same z-91 walkway level as Jammal'an and Eranikus, but no route line is drawn into it since most groups skip the detour, matching the original guide.",
     "Ability spell IDs for the six Troll Mini-Bosses and the four drake bosses (Weaver, Dreamscythe, Hazzas, Morphaz) aren't confirmed for Forever specifically; we used Classic-era ability names as a base and left spell_id null where unconfirmed.",
-    "Spawn of Hakkar's exact spawn odds and patrol path on Forever aren't confirmed; included as a known Classic-era rare.",
+    "Spawn of Hakkar has two known spawn points on AzerothCore; we used the one nearer the entrance, matching the existing \"near the entrance\" text, but Forever's actual patrol/spawn behavior for it isn't confirmed.",
     "A recent Forever hotfix (\"The Avatar of Hakkar should no longer fail to spawn\") is noted on that stop; we couldn't verify the underlying bug mechanics beyond the hotfix note itself.",
     "We dropped the safer_route's drawn detour line: pixel-level wall checking against the raw floor map shows the alcove it hugged west of the main corridor (around 450-470,400-540) is walled off from both the north and south ends on this map, so there's no separate walkable path to draw there. The safer_route tactic itself (open at range, pull one drake at a time, tank against a wall) still applies in the same corridor as the fast route; only the drawn polyline was removed."
   ]

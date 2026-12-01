@@ -45,7 +45,7 @@
     {
       "map": "floor-2.jpg",
       "title": "Earth Song Falls and Zaetar's Grave",
-      "note": "The inner dungeon. Celebras the Cursed guards the entrance from Poison Falls; the Earth Song Falls lake and its side caves hold Landslide and Rotgrip; Zaetar's Grave at the south end is Princess Theradras' chamber."
+      "note": "The inner dungeon. Celebras the Cursed guards the entrance from Poison Falls; the Earth Song Falls lake and its side caves hold Landslide and Rotgrip, with Tinkerer Gizlock holed up in a spiral side-chamber off the winding passage north of Rotgrip's pool; Zaetar's Grave at the south end is Princess Theradras' chamber."
     }
   ],
   "stops": [
@@ -55,8 +55,8 @@
       "name": "Noxxion",
       "npc_id": 13282,
       "floor": 0,
-      "x": 358,
-      "y": 66,
+      "x": 351,
+      "y": 72,
       "where": "In The Noxious Hollow, the room at the north end of Foulspore Cavern, reached first from the entrance (the Zygor Foulspore Cavern guide kills Noxxion before Razorlash in its step order, and Icy Veins' orange-wing guide places Noxxion \"midway through the dungeon\" with Razorlash \"at the end of this wing's area\"). Backtrack from here to Razorlash, further into the cavern.",
       "summary": "A slime elemental and the first boss of the orange wing; periodically splits into several weaker copies of itself and vanishes until they're all dead.",
       "abilities": [
@@ -107,8 +107,8 @@
       "name": "Razorlash",
       "npc_id": 12258,
       "floor": 0,
-      "x": 162,
-      "y": 226,
+      "x": 163,
+      "y": 229,
       "where": "In his own orange-tinted lake in Foulspore Cavern, near the end of this wing's path (Icy Veins: found \"at the end of this wing's area... inside a small cave\", just before the shared part with Celebras). Past him the floor opens south into Poison Falls, where the route continues to Meshlok's patrol and on toward Celebras the Cursed.",
       "summary": "A plant elemental and the second boss of the orange wing. Mostly a tank-and-spank with a nasty cleave.",
       "abilities": [
@@ -159,9 +159,9 @@
       "name": "Meshlok the Harvester",
       "npc_id": 12237,
       "floor": 0,
-      "x": 245,
-      "y": 370,
-      "where": "Patrolling the top of Poison Falls, the green lake between the two outer wings.",
+      "x": 230,
+      "y": 446,
+      "where": "Patrolling the brown shoreline on the south side of Poison Falls' green lake, roughly midway along the path between Razorlash and Vyletongue Seat (server spawn coordinate; the earlier text's \"top of Poison Falls, near the entrance\" placement was off by about 80px). Not guaranteed to be up.",
       "summary": "A rare spawn that looks like surrounding trash and is easy to walk past without noticing. Not guaranteed to be up.",
       "abilities": [
         {
@@ -198,10 +198,10 @@
       "kind": "boss",
       "name": "Tinkerer Gizlock",
       "npc_id": 13601,
-      "floor": 0,
-      "x": 504,
-      "y": 348,
-      "where": "In a small lake chamber north of Vyletongue Seat, reached by a short ramp and channel branching off the approach path to Vyletongue Seat (confirmed on the parchment map: the ramp and channel are drawn as one continuous walkway up from the open ground south of his lake, with no rock crossed). Warcraft Wiki and Legacy of Warcraft both place him in the Wicked Grotto, matching this chamber's position and its Blizzard journal skull mark. A Wowhead zone comment (Sandbylur) also describes reaching him from the Earth Song Falls side, by the inner dungeon's Rotgrip pool, but no source or map art confirms how that route links to this chamber, so treat it as a separate, unconfirmed approach. This is an optional detour off the way to Lord Vyletongue; backtrack down the same channel afterward to continue to his room.",
+      "floor": 1,
+      "x": 488,
+      "y": 461,
+      "where": "In a spiral side-chamber off the winding passage that climbs north from Rotgrip's hydra-guarded pool, in Earth Song Falls — not in the outer Wicked Grotto lake chamber near Vyletongue Seat. That floor-1 chamber is where his Blizzard journal skull and the wowforever.be pin place him, but both are keyed to the retail revamp's boss positions, not this NPC's; his server spawn coordinate instead lands on floor-2.jpg, matching the alternate approach a Wowhead zone comment (Sandbylur) described reaching from the Earth Song Falls side by Rotgrip's pool. This is an optional detour off the inner dungeon's main path; backtrack from here to continue past Rotgrip toward Theradras's chamber.",
       "summary": "A goblin engineer holed up in a lake chamber in the Wicked Grotto. Good loot but an optional detour; fast groups skip him.",
       "abilities": [
         {
@@ -251,8 +251,8 @@
       "name": "Lord Vyletongue",
       "npc_id": 12236,
       "floor": 0,
-      "x": 374,
-      "y": 474,
+      "x": 380,
+      "y": 467,
       "where": "Vyletongue Seat, the throne room at the end of the purple wing's main path, reached from Foulspore Cavern/Noxious Hollow by way of the shared Poison Falls lake area to the south (exact turn-by-turn connection not confirmed by any source; follow signage/terrain in game).",
       "summary": "A satyr demon with two permanent stealthed adds and a nasty ranged kit if the group lets him get distance.",
       "abilities": [
@@ -309,8 +309,8 @@
       "name": "Celebras the Cursed",
       "npc_id": 12225,
       "floor": 1,
-      "x": 243,
-      "y": 86,
+      "x": 247,
+      "y": 97,
       "where": "At the top of Earth Song Falls, right where Poison Falls opens into the inner dungeon. Past him the Earth Song Falls lake opens up toward Landslide's ramp and Rotgrip; no source gives an exact turn-by-turn path down into/around the lake from here, so follow the shoreline/terrain in game rather than a straight map line.",
       "summary": "A corrupted keeper of the grove who keeps summoning treant adds. Killing him spawns Celebras the Redeemed, who starts the Scepter of Celebras quest.",
       "abilities": [
@@ -367,8 +367,8 @@
       "name": "Landslide",
       "npc_id": 12203,
       "floor": 1,
-      "x": 413,
-      "y": 318,
+      "x": 409,
+      "y": 325,
       "where": "Up a spiral ramp off Earth Song Falls, a right-hand branch off the main path down to Zaetar's Grave (the left/straight branch continues on toward Theradras). The branch point itself is partway down the lakeshore from Celebras; exact footing through that stretch isn't confirmed by any source, so follow the shoreline/terrain in game.",
       "summary": "A giant earth elemental off the direct path to Theradras. Optional: good plate/mail loot but no quest tie-in, so fast groups skip him.",
       "abilities": [
@@ -420,9 +420,9 @@
       "name": "Rotgrip",
       "npc_id": 13596,
       "floor": 1,
-      "x": 419,
-      "y": 547,
-      "where": "In the water just before Zaetar's Grave, guarded by a pack of hydras.",
+      "x": 336,
+      "y": 519,
+      "where": "In a shallow lake partway between Celebras' side of Earth Song Falls and Theradras's grave — closer to Theradras than to Landslide's spiral ramp — guarded by a pack of hydras (server spawn coordinate; the earlier text's position, further east toward the Gizlock loop, was off by about 90px).",
       "summary": "An albino crocolisk boss. Another optional side fight, heavy on healing if fought in the water.",
       "abilities": [
         {
@@ -466,8 +466,8 @@
       "name": "Princess Theradras",
       "npc_id": 12201,
       "floor": 1,
-      "x": 260,
-      "y": 520,
+      "x": 244,
+      "y": 527,
       "where": "On her platform at the back of Zaetar's Grave, the final chamber of the dungeon.",
       "summary": "The final boss and the whole reason most groups do this full run: a fear, a knockback field, and solid plate/leather/rare loot, including a pre-raid best-in-slot ring.",
       "abilities": [
@@ -534,51 +534,46 @@
         [290, 185],
         [310, 150],
         [330, 110],
-        [358, 66]
+        [351, 72]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [358, 66],
+        [351, 72],
         [345, 100],
         [335, 140],
         [310, 180],
         [270, 210],
         [220, 222],
-        [162, 226]
+        [163, 229]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [162, 226],
-        [155, 248],
-        [152, 265],
-        [158, 290],
-        [165, 315],
-        [172, 335],
-        [195, 344],
-        [222, 352],
-        [245, 370]
-      ]
-    },
-    {
-      "floor": 0,
-      "points": [
-        [420, 400],
-        [432, 393],
-        [450, 397],
-        [460, 415],
-        [465, 440],
-        [465, 458],
-        [480, 462],
-        [494, 461],
-        [505, 450],
-        [504, 431],
-        [511, 400],
-        [514, 391],
-        [506, 349]
+        [163, 229],
+        [193, 226],
+        [207, 240],
+        [214, 251],
+        [216, 261],
+        [215, 292],
+        [230, 303],
+        [253, 303],
+        [268, 296],
+        [296, 296],
+        [303, 300],
+        [333, 300],
+        [343, 296],
+        [351, 304],
+        [351, 312],
+        [359, 320],
+        [359, 332],
+        [368, 341],
+        [368, 379],
+        [319, 428],
+        [246, 430],
+        [230, 446]
       ]
     },
     {
@@ -586,13 +581,13 @@
       "points": [
         [420, 400],
         [374, 440],
-        [374, 474]
+        [380, 467]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [374, 474],
+        [380, 467],
         [340, 450],
         [310, 430],
         [280, 415],
@@ -606,7 +601,7 @@
     {
       "floor": 1,
       "points": [
-        [243, 86],
+        [247, 97],
         [243, 140],
         [235, 170]
       ]
@@ -616,36 +611,57 @@
       "points": [
         [370, 310],
         [400, 315],
-        [413, 318]
+        [409, 325]
       ]
     },
     {
       "floor": 1,
       "points": [
         [255, 470],
-        [260, 500],
-        [290, 520],
-        [340, 530],
-        [380, 540],
-        [419, 547]
+        [286, 470],
+        [336, 519]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [419, 547],
-        [460, 540],
-        [490, 520],
-        [510, 519]
+        [336, 519],
+        [388, 518],
+        [392, 514],
+        [418, 514],
+        [449, 486],
+        [457, 454],
+        [454, 451],
+        [433, 451],
+        [409, 427],
+        [409, 403],
+        [432, 375],
+        [466, 343],
+        [511, 341],
+        [532, 364],
+        [533, 376],
+        [527, 381],
+        [512, 381],
+        [499, 394],
+        [495, 404],
+        [495, 408],
+        [503, 416],
+        [523, 418],
+        [523, 434],
+        [517, 440],
+        [508, 440],
+        [497, 450],
+        [493, 450],
+        [488, 455],
+        [488, 461]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [419, 547],
-        [380, 535],
-        [330, 528],
-        [260, 520]
+        [336, 519],
+        [330, 525],
+        [244, 527]
       ]
     }
   ],
@@ -690,12 +706,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/maraudon-foulspore-cavern-orange-45-53.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/maraudon-wicked-grotto-purple-45-53.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/maraudon-earth-song-falls-inner-48-57.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/maraudon-poison-falls-inner-48-57.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-maraudon-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon/49-50-maraudon.guide",
     "https://www.icy-veins.com/wow-classic/maraudon-orange-wing-dungeon-guide",
     "https://www.icy-veins.com/wow-classic/maraudon-purple-wing-dungeon-guide",
     "https://www.warcrafttavern.com/wow-classic/guides/maraudon/",
@@ -710,16 +720,17 @@
     "https://www.wowhead.com/zone=2100/maraudon (comments by Sandbylur, TheLazyRangers, Thottbot describing the route to Tinkerer Gizlock and Elder Splitrock)",
     "https://warcraft.wiki.gg/wiki/Tinkerer_Gizlock",
     "https://legacyofwarcraft.com/db/classic/npc/13601.html",
-    "wowforever.be Maraudon dungeon boss map pins (cross-checked against Blizzard's own skull marks for boss positions)"
+    "wowforever.be Maraudon dungeon boss map pins",
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 349)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Stop positions and the route line come from Classic-era server spawn coordinates (AzerothCore creature table, map 349) projected onto the map images, not from the maps' own skull marks, which mark the retail Adventure Guide's bosses and sat up to ~90px off for Meshlok and Rotgrip, and on the wrong floor image entirely for Tinkerer Gizlock.",
     "Community sources state bosses keep their Classic levels and abilities in Forever and only loot stats were reworked, but exact Forever spell values (damage, cast times) for any ability listed here were not individually confirmed.",
     "Precise wowhead_id numbers for the Scepter of Celebras item and for the Corruption of Earth and Seed quest were not found; Twisted Evils (7028) and the Legends of Maraudon chain (7067) use shared quest IDs seen across multiple community guides, but some steps in that chain differ by faction and weren't individually verified.",
-    "Tinkerer Gizlock's position (floor 0, a lake chamber north of Vyletongue Seat) is confirmed by a Blizzard skull mark on the floor-1 map and a wowforever.be pin snapped to that same skull; this places him in the outer Wicked Grotto rather than past Rotgrip's pool in Earth Song Falls as his stop text's cited Wowhead comment (Sandbylur) implies. The branch route up to his chamber follows the parchment map's own ramp and channel off the Vyletongue Seat approach path. No source or map art confirms exactly how (or whether) his chamber also connects down to the inner dungeon near Rotgrip's pool, so that alternate approach is left unconfirmed rather than drawn.",
-    "Meshlok the Harvester's exact patrol point is approximate since rare spawns aren't marked with a fixed skull icon on the parchment map.",
-    "The exact entrance-to-Noxxion approach and the short Noxxion-Razorlash connector are approximate: no source pins the literal entrance doorway on this map, and the connector clips a couple of dark pixels on the parchment art per a brightness-dip check; follow terrain/signage in game rather than the drawn line exactly. Razorlash's room-to-Poison-Falls leg and the Vyletongue/Gizlock loop off Poison Falls, by contrast, were pixel-traced clean against the raw map (no dark crossings).",
-    "The map doesn't show how Celebras the Cursed's platform connects to the Landslide/Rotgrip side of the Earth Song Falls lake clearly enough to draw it, and no source gives turn-by-turn directions down into the lake area. The route line stops at Celebras' own confirmed exit and resumes only once Landslide's and Rotgrip's spurs reach visibly open shoreline; follow the sourced directions in Celebras', Landslide's, and Rotgrip's stop text for this leg.",
+    "Tinkerer Gizlock's spawn coordinate projects onto floor-2.jpg (the inner dungeon), in a spiral alcove off the winding passage that climbs north from Rotgrip's pool — matching the alternate approach a Wowhead zone comment (Sandbylur) described, not the floor-1 lake chamber near Vyletongue Seat that his Blizzard journal skull and a wowforever.be pin suggest (both of those are keyed to the retail revamp's boss, not this NPC). No source gives turn-by-turn directions for the stretch between Rotgrip's pool and the mouth of that winding passage, so the drawn line is a server-spawn-data pathfind over the raw map art (clean of dark-pixel crossings) rather than a cited walkthrough route; follow terrain in game.",
+    "Meshlok the Harvester's position now matches his single recorded server spawn coordinate, but rares aren't guaranteed to be exactly there or even up; treat it as his usual area, not a guaranteed exact spot.",
+    "The exact entrance-to-Noxxion approach and the short Noxxion-Razorlash connector are approximate: no source pins the literal entrance doorway on this map, and the connector clips a couple of dark pixels on the parchment art per a brightness-dip check; follow terrain/signage in game rather than the drawn line exactly. Razorlash's room-to-Poison-Falls leg and the Vyletongue loop off Poison Falls, by contrast, were pixel-traced clean against the raw map (no dark crossings).",
+    "The map doesn't show how Celebras the Cursed's platform connects to the Landslide/Rotgrip side of the Earth Song Falls lake clearly enough to draw it, and no source gives turn-by-turn directions down into the lake area. The route line stops at Celebras' own confirmed exit and resumes only once Landslide's spur and the shore leg to Rotgrip reach visibly open shoreline; follow the sourced directions in Celebras' and Landslide's stop text for this leg. From Rotgrip onward (to Gizlock's chamber and to Theradras), the route is a clean spawn-data pathfind rather than a cited walkthrough.",
     "Landslide's spur branch point itself sits partway along the above unconfirmed lakeshore stretch, so the route line to him is drawn only from a confirmed point further down the shore, not from the Celebras/fork side; follow Landslide's stop text for how to find the branch in game."
   ]
 }

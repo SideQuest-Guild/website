@@ -55,8 +55,8 @@
       "name": "High Interrogator Gerstahn",
       "npc_id": 9018,
       "floor": 0,
-      "x": 475,
-      "y": 615,
+      "x": 479,
+      "y": 629,
       "where": "The round interrogation room at the center of the Detention Block, just past the entrance portal.",
       "summary": "A priest-type dwarf interrogator. Always drops the Prison Cell Key, so most groups kill her on the way in even on a fast run.",
       "abilities": [
@@ -114,8 +114,8 @@
       "name": "Lord Roccor",
       "npc_id": 9025,
       "floor": 0,
-      "x": 560,
-      "y": 446,
+      "x": 566,
+      "y": 410,
       "where": "Patrolling the Halls of the Law, the corridor linking the Detention Block ring to the Ring of the Law, rather than a fixed room.",
       "summary": "A lava elemental, not an ogre; a straightforward fight beyond his shock damage.",
       "abilities": [
@@ -167,9 +167,9 @@
       "name": "Houndmaster Grebmar",
       "npc_id": 9319,
       "floor": 0,
-      "x": 540,
-      "y": 386,
-      "where": "Down a passage off the Halls of the Law loop, beneath the Ring of the Law arena. warcraft.wiki.gg: \"He resides under the arena with his pack of pet dogs.\" No Blizzard skull marks a kennel room on our map; this position follows wowforever.be's placement, the closest available source, not an independently confirmed room.",
+      "x": 500,
+      "y": 415,
+      "where": "Inside the Ring of the Law loop itself, southwest of Lord Roccor's patrol, beneath the arena. No Blizzard skull marks a separate kennel room on our map; this position follows the Dark Iron spawn point.",
       "summary": "Pull and clear the two wandering hound packs before engaging Grebmar himself, or they add mid-fight.",
       "abilities": [
         {
@@ -220,8 +220,8 @@
       "name": "The Ring of the Law",
       "npc_id": null,
       "floor": 1,
-      "x": 503,
-      "y": 600,
+      "x": 504,
+      "y": 609,
       "where": "The circular gladiator arena south of Shadowforge City, reached from the Detention Block's outer hallway.",
       "summary": "Stepping onto the mesh circle at the arena's center starts the event: High Justice Grimstone appears above and sends in three waves of non-elite trash, then one randomly chosen elite miniboss. Winning reopens the arena gate, opens a second gate to the upper levels, and turns the normally-hostile gallery spectators neutral. A group holding the Shadowforge Key (or with enough Lockpicking) can skip the whole event through the West Garrison's side door instead.",
       "abilities": [
@@ -297,8 +297,8 @@
       "name": "Theldren & Company",
       "npc_id": 16059,
       "floor": 1,
-      "x": 503,
-      "y": 600,
+      "x": 504,
+      "y": 609,
       "where": "The same Ring of the Law arena, as an alternate event.",
       "summary": "If someone in the group has a Banner of Provocation from the quest The Challenge, using it during High Justice Grimstone's sentencing calls out Theldren and a group of arena gladiators instead of the usual random miniboss. They fight like a scripted PvP team and drop the Arena Spoils chest. Entirely optional and usually skipped unless someone is after the quest or the chest.",
       "abilities": [
@@ -322,8 +322,8 @@
       "name": "Fineous Darkvire",
       "npc_id": 9056,
       "floor": 0,
-      "x": 634,
-      "y": 138,
+      "x": 621,
+      "y": 160,
       "where": "Patrolling up and down the Hall of Crafting, northeast of Shadowforge City.",
       "summary": "Clear the stationary constructs and dwarf workers along his patrol route first, then pull him once he walks into the cleared space. He hits hard and drops Ironfel, needed for the Shadowforge Key quest.",
       "abilities": [
@@ -375,8 +375,8 @@
       "name": "Lord Incendius",
       "npc_id": 9017,
       "floor": 0,
-      "x": 565,
-      "y": 206,
+      "x": 566,
+      "y": 210,
       "where": "A lava-ringed platform on the bridge between Shadowforge City and the Dark Iron Highway.",
       "summary": "The main danger here is being knocked off the narrow platform into the lava below.",
       "abilities": [
@@ -422,8 +422,8 @@
       "name": "Bael'Gar",
       "npc_id": 9016,
       "floor": 0,
-      "x": 255,
-      "y": 352,
+      "x": 242,
+      "y": 347,
       "where": "At the far dead end of the Dark Iron Highway, west of Lord Incendius.",
       "summary": "A detour with no through-path on the other side, so the fast route skips him entirely. He spawns fire elemental adds that need to die quickly.",
       "abilities": [
@@ -475,8 +475,8 @@
       "name": "General Angerforge",
       "npc_id": 9033,
       "floor": 1,
-      "x": 365,
-      "y": 552,
+      "x": 369,
+      "y": 568,
       "where": "The West Garrison barracks itself, reached up the stairs from the Ring of the Law's gate. warcraft.wiki.gg: he is \"located in the West Garrison\" and fought \"before going into the gnomish workshop/golem factory\" — Golem Lord Argelmach lies further up the same stairs.",
       "summary": "Clear the Anvilrage Soldiers and their Medics in the barracks before pulling him back to the cleared landing; a surviving Medic's Prayer of Healing undoes the group's work. He also summons waves of Dark Iron adds through the fight.",
       "abilities": [
@@ -522,8 +522,8 @@
       "name": "Golem Lord Argelmach",
       "npc_id": 8983,
       "floor": 1,
-      "x": 363,
-      "y": 432,
+      "x": 372,
+      "y": 438,
       "where": "A private chamber in the Manufactory's golem workshop, up the stairs past Angerforge's West Garrison landing. warcraft.wiki.gg: \"Argelmach stands in a private room of the Manufactory, guarded by two elite golems.\"",
       "summary": "Clear the Manufactory's golem trash fully before pulling him; the moment the fight starts he runs through the room looking for any surviving golems to help him, which turns an easy fight into a brutal one.",
       "abilities": [
@@ -569,8 +569,8 @@
       "name": "Warder Stilgiss and Verek",
       "npc_id": 9041,
       "floor": 1,
-      "x": 595,
-      "y": 438,
+      "x": 612,
+      "y": 453,
       "where": "Guarding the door to the Black Vault, between the Domicile and the Hall of Crafting.",
       "summary": "A frost mage and his pet darkhound, guarding the entrance to the Black Vault's twelve locked coffers. Most groups skip this pair entirely since opening the vault behind them is a long grind for Relic Coffer Keys.",
       "abilities": [
@@ -622,9 +622,9 @@
       "name": "Watchman Doomgrip",
       "npc_id": 9476,
       "floor": 1,
-      "x": 615,
-      "y": 415,
-      "where": "Inside the Black Vault, past Stilgiss and Verek.",
+      "x": 632,
+      "y": 430,
+      "where": "Inside the Black Vault, past Stilgiss and Verek's corrected spot. No Watchman Doomgrip spawn exists in the AzerothCore data at all (the fight is gated behind all twelve Relic Coffers, which the server may never script as a static spawn); this position is an estimate past the vault door, not spawn-verified.",
       "summary": "Opening all twelve Relic Coffers with Relic Coffer Keys (a slow trash grind throughout the dungeon) brings Doomgrip and four golems to life and reveals the Dark Coffer treasure. Almost never worth it on a normal run; skipped on both the fast and safer routes below.",
       "abilities": [
         {
@@ -669,9 +669,9 @@
       "name": "Pyromancer Loregrain",
       "npc_id": 9024,
       "floor": 1,
-      "x": 600,
-      "y": 595,
-      "where": "Kneeling before Franclorn Forgewright's monument at the Shrine of Thaurissan. warcraft.wiki.gg: he is found \"kneeling directly in front of the Monument of Franclorn Forgewright,\" reached by following the arena's upper walkway around the pit and turning right at the T-junction.",
+      "x": 547,
+      "y": 650,
+      "where": "Kneeling before Franclorn Forgewright's monument in the Shrine of Thaurissan alcove, just east of the Ring of the Law's outer wall. warcraft.wiki.gg: he is found \"kneeling directly in front of the Monument of Franclorn Forgewright.\" The earlier skull-based pin for him sat 76px away, north along the arena's upper walkway; the spawn point puts him closer to the arena wall itself.",
       "summary": "An optional guard along the Shadowforge Key quest's path. Destroy any totems he drops as soon as they appear.",
       "abilities": [
         {
@@ -734,8 +734,8 @@
       "name": "Guzzler (Hurley Blackbreath)",
       "npc_id": 9537,
       "floor": 1,
-      "x": 475,
-      "y": 390,
+      "x": 486,
+      "y": 417,
       "where": "The storage room to the left just inside the Grim Guzzler's entrance. warcraft.wiki.gg: \"When you first enter the bar through the steps, take a left and you'll find an empty room with some kegs you can destroy.\"",
       "summary": "Optional rare spawned by destroying all three Thunderbrew Lager Kegs. Not required to open the tavern's back door.",
       "abilities": [],
@@ -774,8 +774,8 @@
       "name": "Phalanx",
       "npc_id": 9502,
       "floor": 1,
-      "x": 521,
-      "y": 422,
+      "x": 534,
+      "y": 423,
       "where": "Waits at the rear door on the Grim Guzzler's upper level until Rocknot's rampage smashes it open. warcraft.wiki.gg: \"At the rear of the upper level of the bar there is a door that leads to other parts of Blackrock Depths\"; Phalanx guards it. No Blizzard skull marks this spot on our map (the skull here belongs to Ribbly Screwspigot and Plugger Spazzring at the bar); position is approximate, along the only drawn corridor from the Guzzler toward the Chamber of Enchantment.",
       "summary": "A golem that charges out already enraged from Rocknot's rampage. Heavy AoE damage, so spread out.",
       "abilities": [
@@ -821,8 +821,8 @@
       "name": "Ambassador Flamelash",
       "npc_id": 9156,
       "floor": 1,
-      "x": 539,
-      "y": 323,
+      "x": 543,
+      "y": 328,
       "where": "The Chamber of Enchantment, reached through the Grim Guzzler's back door.",
       "summary": "Fire elemental adds spawn through the fight and must die before they reach Flamelash. Clear the Fireguard Destroyer pack on the approach before pulling him; their Fireball Volley competes with the healing his own adds demand. Make sure the whole group is through the doorway before pulling, or anyone left outside turns the adds into fully elite fire elementals instead of weak ones.",
       "abilities": [
@@ -868,8 +868,8 @@
       "name": "Panzor the Invincible",
       "npc_id": 8923,
       "floor": 1,
-      "x": 480,
-      "y": 235,
+      "x": 492,
+      "y": 244,
       "where": "An elite rare golem found wandering the Mold Foundry, a small room on the way to the Summoners' Tomb.",
       "summary": "A rare spawn that may not be up on any given run. Casters should watch for his spell-reflecting shield.",
       "abilities": [
@@ -915,8 +915,8 @@
       "name": "Chest of the Seven",
       "npc_id": 9034,
       "floor": 1,
-      "x": 535,
-      "y": 163,
+      "x": 544,
+      "y": 166,
       "where": "The Summoners' Tomb, a quiet room north of the Mold Foundry.",
       "summary": "The room is non-hostile until someone speaks to Doom'rel. Miners should first ask Gloom'rel about smelting Dark Iron ore if they want that quest. Speaking to Doom'rel starts a timed event: one of the seven Dark Iron spirits (Anger'rel, Doom'rel, Dope'rel, Gloom'rel, Hate'rel, Seeth'rel, Vile'rel) releases and attacks every so many seconds, whether or not the current one is dead. Defeating all seven spawns the Chest of the Seven and opens the way north to the Lyceum.",
       "abilities": [
@@ -968,8 +968,8 @@
       "name": "Magmus",
       "npc_id": 9938,
       "floor": 1,
-      "x": 802,
-      "y": 76,
+      "x": 825,
+      "y": 80,
       "where": "The Iron Hall, behind twin doors northeast of the Lyceum. warcraft.wiki.gg: \"To get to the Iron Hall where Magmus lives you need to light 2 braziers in... The Lyceum... After that, two large doors to the northeast will open to his room.\"",
       "summary": "Kill the Shadowforge Flame Keepers patrolling the Lyceum to collect two Shadowforge Torches, then use them to light the braziers that unlock the twin doors northeast to the Iron Hall. The tank must position him carefully, or the whole group eats heavy damage from the room's flame vents.",
       "abilities": [
@@ -1015,8 +1015,8 @@
       "name": "Emperor Dagran Thaurissan",
       "npc_id": 9019,
       "floor": 1,
-      "x": 916,
-      "y": 77,
+      "x": 940,
+      "y": 80,
       "where": "The Imperial Seat, the throne room at the very back of the dungeon.",
       "summary": "The final boss, found alongside his wife Princess Moira Bronzebeard. Clear the Anvilrage Captains and Doomforge Dragoons guarding the throne room before engaging; any that survive the approach join the fight against Moira and the Emperor. Decide before the pull whether your group wants to save Moira for her Alliance rescue quest: if so, crowd control her immediately and keep her clear of AoE; if not, kill her first. Either way, kill his summoned adds quickly, then focus the Emperor himself.",
       "abilities": [
@@ -1076,7 +1076,7 @@
         [433, 502],
         [451, 520],
         [452, 535],
-        [475, 615],
+        [479, 629],
         [452, 535],
         [451, 512],
         [478, 486],
@@ -1086,11 +1086,13 @@
         [551, 460],
         [553, 449],
         [557, 445],
-        [560, 446],
+        [566, 410],
         [567, 438],
         [568, 432],
         [564, 410],
         [561, 403],
+        [540, 386],
+        [500, 415],
         [540, 386],
         [540, 372],
         [523, 355],
@@ -1100,14 +1102,14 @@
         [532, 253],
         [532, 242],
         [545, 231],
-        [565, 206],
-        [634, 138]
+        [566, 210],
+        [621, 160]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [503, 600],
+        [504, 609],
         [447, 601],
         [441, 595],
         [441, 586],
@@ -1120,11 +1122,11 @@
         [387, 509],
         [386, 520],
         [360, 542],
-        [365, 552],
+        [369, 568],
         [364, 520],
         [364, 480],
         [364, 450],
-        [363, 432],
+        [372, 438],
         [363, 455],
         [372, 468],
         [402, 465],
@@ -1133,25 +1135,25 @@
         [468, 437],
         [482, 430],
         [497, 423],
-        [521, 422],
+        [534, 423],
         [533, 412],
         [539, 378],
         [527, 366],
         [526, 359],
         [540, 348],
-        [539, 323],
+        [543, 328],
         [492, 274],
         [492, 255],
         [480, 243],
-        [480, 235],
+        [492, 244],
         [479, 221],
         [490, 205],
-        [535, 163],
+        [544, 166],
         [576, 157],
         [649, 83],
         [757, 83],
-        [802, 76],
-        [916, 77]
+        [825, 80],
+        [940, 80]
       ]
     }
   ],
@@ -1235,7 +1237,7 @@
             [358, 492],
             [358, 420],
             [460, 320],
-            [565, 206]
+            [566, 210]
           ]
         },
         {
@@ -1246,8 +1248,8 @@
             [588, 145],
             [649, 83],
             [757, 83],
-            [802, 76],
-            [916, 77]
+            [825, 80],
+            [940, 80]
           ]
         },
         {
@@ -1334,11 +1336,11 @@
             [387, 509],
             [386, 520],
             [360, 542],
-            [365, 552],
+            [369, 568],
             [364, 520],
             [364, 480],
             [364, 450],
-            [363, 432],
+            [372, 438],
             [363, 455],
             [372, 468],
             [402, 465],
@@ -1347,25 +1349,25 @@
             [468, 437],
             [482, 430],
             [497, 423],
-            [521, 422],
+            [534, 423],
             [533, 412],
             [539, 378],
             [527, 366],
             [526, 359],
             [540, 348],
-            [539, 323],
+            [543, 328],
             [492, 274],
             [492, 255],
             [480, 243],
-            [480, 235],
+            [492, 244],
             [479, 221],
             [490, 205],
-            [535, 163],
+            [544, 166],
             [576, 157],
             [649, 83],
             [757, 83],
-            [802, 76],
-            [916, 77]
+            [825, 80],
+            [940, 80]
           ]
         }
       ],
@@ -1425,7 +1427,7 @@
             [433, 502],
             [451, 520],
             [452, 535],
-            [475, 615],
+            [479, 629],
             [452, 535],
             [451, 512],
             [478, 486],
@@ -1435,13 +1437,13 @@
             [551, 460],
             [553, 449],
             [557, 445],
-            [560, 446]
+            [566, 410]
           ]
         },
         {
           "floor": 1,
           "points": [
-            [503, 600],
+            [504, 609],
             [447, 601],
             [441, 595],
             [441, 586],
@@ -1454,11 +1456,11 @@
             [387, 509],
             [386, 520],
             [360, 542],
-            [365, 552],
+            [369, 568],
             [364, 520],
             [364, 480],
             [364, 450],
-            [363, 432]
+            [372, 438]
           ]
         }
       ],
@@ -1495,8 +1497,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/blackrock-depths-52-60.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-blackrock-depths-quests.guide",
     "https://warcraft.wiki.gg/wiki/Blackrock_Depths_regions",
     "https://warcraft.wiki.gg/wiki/Blackrock_Depths",
     "https://warcraft.wiki.gg/wiki/The_Seven",
@@ -1521,7 +1521,6 @@
     "https://www.wowhead.com/ptr/item=11140/prison-cell-key",
     "https://www.wowhead.com/classic/quest=3802/dark-iron-legacy",
     "python3 /tmp/dg-tools/loot.py 1584 (Forever item database loot per boss)",
-    "website/website/assets/dungeons/blackrock-depths/floor-1.jpg, floor-2.jpg (in-game parchment maps)",
     "https://www.wowhead.com/classic/guide/blackrock-depths-shadowforge-city-dungeon-strategy-wow-classic",
     "https://www.wowhead.com/classic/zone=1584/blackrock-depths#comments",
     "https://www.wowhead.com/quest=4362/the-fate-of-the-kingdom#comments",
@@ -1529,19 +1528,18 @@
     "https://www.warcrafttavern.com/forever/guides/blackrock-depths/",
     "https://www.reddit.com/r/classicwow/comments/dg21yl/can_someone_explain_brd_run_types/",
     "https://www.reddit.com/r/classicwow/comments/dbhxbz/brd_confused_regarding_different_types_of_runs/",
-    "https://us.forums.blizzard.com/en/wow/t/lfg-terms-explained/408615?page=3"
+    "https://us.forums.blizzard.com/en/wow/t/lfg-terms-explained/408615?page=3",
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 230)"
   ],
   "unverified": [
-    "Boss stop positions follow Blizzard's own skull marks on our parchment maps wherever a boss has one (confirmed by template-matching our floor-1.jpg/floor-2.jpg against the game's dungeon journal skulls): High Interrogator Gerstahn, Lord Roccor, Lord Incendius, Fineous Darkvire, Bael'Gar, Warder Stilgiss, General Angerforge, Golem Lord Argelmach, Ambassador Flamelash, The Seven, Magmus and Emperor Dagran Thaurissan all sit on their skull. A prior pass had Gerstahn and Roccor swapped with each other's rooms, General Angerforge and Golem Lord Argelmach swapped (Angerforge is confirmed to West Garrison itself by warcraft.wiki.gg, Argelmach to a private room of the Manufactory further up the same stairs), Phalanx placed on the Grim Guzzler's own skull (which belongs to Ribbly Screwspigot and Plugger Spazzring at the bar, neither a stop here), and Magmus placed far off in a decorative 'Molten Core' lava spot instead of the Iron Hall skull north-east of the Lyceum next to the Emperor. All are corrected here.",
-    "Houndmaster Grebmar has no Blizzard skull on either map. warcraft.wiki.gg places his kennel \"under the arena,\" which isn't drawn as a separate room on our floor-1.jpg; his position follows wowforever.be's own (unverified-identity, but only available) pin on the same map.",
-    "Guzzler (Hurley Blackbreath) and Phalanx also have no Blizzard skull (the only skull in the Grim Guzzler belongs to Ribbly Screwspigot/Plugger Spazzring at the bar). Their positions follow warcraft.wiki.gg's room descriptions (kegs room to the left just inside the entrance; Phalanx at the rear door on the upper level) rather than an independent pin, since no second room is drawn separately on our map.",
-    "The dungeon is split across two maps: the western Detention Block, Dark Iron Highway and Hall of Crafting, and the eastern Shadowforge City, the Ring of the Law and the Imperial Seat, with Shadowforge City as the shared hub between them.",
+    "Stop positions come from Classic-era server spawn coordinates (AzerothCore), projected onto the game's map, not from the skull icons printed on it. Most skulls here are close to their real spawns (within a dozen pixels) since this dungeon wasn't revamped like Ragefire or Deadmines, but several were 20-76px off: Houndmaster Grebmar (50px, inside the Ring of the Law loop rather than on its rim), Pyromancer Loregrain (76px, closer to the arena wall than the walkway), Warder Stilgiss and Verek (23px), Guzzler/Hurley Blackbreath (29px), Magmus and Emperor Dagran Thaurissan (23-24px, both further east along the Imperial Seat hall), and smaller corrections to Gerstahn, Roccor, Fineous Darkvire and Bael'Gar.",
+    "The dungeon is split across two maps: the western Detention Block, Dark Iron Highway and Hall of Crafting, and the eastern Shadowforge City, the Ring of the Law and the Imperial Seat, with Shadowforge City as the shared hub between them. Both UiMaps cover the same world footprint at different in-game elevations, so every spawn in the instance projects onto both floor images; spawn height (z) and which floor's rooms are actually drawn there were used to tell the two levels apart, and they matched each stop's existing floor assignment.",
     "Boss abilities are documented for Classic-era Blackrock Depths and carried over to Forever; no Forever-specific changelog was found for BRD combat values, so treat ability names/mechanics as Classic-confirmed, Forever-assumed.",
     "The Ring of the Law's Shadowforge Key bypass via the West Garrison side door is confirmed on warcraft.wiki.gg, but the exact walking path to it shown in route_paths is our reading of the maps, not a video or screenshot.",
     "After Golem Lord Argelmach the line leaves the Manufactory by the corridor drawn off its east side and follows it to the Grim Guzzler, the way Wowhead's Shadowforge City guide goes next ('After defeating Golem Lord Argelmach, you can progress towards The Grim Guzzler'). An earlier version of this guide backtracked through the West Garrison instead.",
-    "The Chest of the Seven's seven named spirits (Anger'rel, Doom'rel, Dope'rel, Gloom'rel, Hate'rel, Seeth'rel, Vile'rel) release one at a time on a timer with no documented fixed order; we list them together rather than as individually ordered stops.",
-    "Theldren & Company requires the quest The Challenge for its Banner of Provocation; no numeric quest ID was found in any source checked, so wowhead_id is left null.",
-    "The Black Vault's Watchman Doomgrip fight requires opening all twelve Relic Coffers scattered through the dungeon's trash with Relic Coffer Keys; this is rarely done on a normal run and is treated here as fully optional.",
+    "The Chest of the Seven's seven named spirits (Anger'rel, Doom'rel, Dope'rel, Gloom'rel, Hate'rel, Seeth'rel, Vile'rel) release one at a time on a timer with no documented fixed order; we list them together rather than as individually ordered stops. The event's position is the centroid of their seven spawns.",
+    "Theldren & Company requires the quest The Challenge for its Banner of Provocation; no numeric quest ID was found in any source checked, so wowhead_id is left null. His position follows the spawn of the trigger NPC that summons him, which sits in the Ring of the Law arena itself, matching stop 4.",
+    "The Black Vault's Watchman Doomgrip fight requires opening all twelve Relic Coffers scattered through the dungeon's trash with Relic Coffer Keys; this is rarely done on a normal run and is treated here as fully optional. Unlike every other stop in this guide, no spawn row for him exists anywhere in the AzerothCore data for this map, so his position is an estimate past the corrected Stilgiss/Verek spot, not spawn-verified.",
     "Princess Moira Bronzebeard's exact ability names at the Emperor fight (beyond healing him if uncontrolled) were not independently confirmed; her mechanic is described in general terms from the Forever dungeon guide.",
     "Anvilrage Medic packs are also reported in the Detention Block/Halls of the Law near Gerstahn, Roccor and Grebmar, but no source pinpointed them to a specific room on the short entrance-to-Gerstahn corridor; groups should expect possible extra patrols beyond the three detailed stops there."
   ]

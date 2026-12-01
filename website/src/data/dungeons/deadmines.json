@@ -45,7 +45,7 @@
     {
       "map": "floor-2.jpg",
       "title": "Goblin Foundry to Ironclad Cove and the ship",
-      "note": "The Goblin Foundry (Gilnid) sits right at the start of this map, at the tunnel mouth from the Mast Room; past it the tunnel opens into Ironclad Cove, where the walled keep in the middle holds Mr. Smite and Captain Greenskin, with Cookie and Edwin VanCleef's ship further out in the cove."
+      "note": "The Goblin Foundry (Gilnid) sits right at the start of this map, at the tunnel mouth from the Mast Room; past it the tunnel opens into Ironclad Cove, where the oval walled structure in the middle is Edwin VanCleef's ship drawn top-down, not a separate keep: Mr. Smite guards its boarding ramp, Captain Greenskin holds the deck, Cookie is a short detour east along the causeway, and VanCleef himself waits in the stern cabin at the back."
     }
   ],
   "stops": [
@@ -55,8 +55,8 @@
       "name": "Rhahk'Zor",
       "npc_id": 644,
       "floor": 0,
-      "x": 363,
-      "y": 409,
+      "x": 380,
+      "y": 412,
       "where": "The first open room at the bottom of the entrance tunnel.",
       "summary": "An ogre foreman guarded by two Defias Watchmen armed with bows. He hits reasonably hard but has no mechanics to play around. His death opens the big door behind him.",
       "abilities": [
@@ -101,9 +101,9 @@
       "name": "Miner Johnson",
       "npc_id": 3586,
       "floor": 0,
-      "x": 525,
-      "y": 315,
-      "where": "A dead-end alcove branching off the main tunnel just past Rhahk'Zor's room.",
+      "x": 522,
+      "y": 339,
+      "where": "A dead-end alcove branching off the main tunnel just past Rhahk'Zor's room, a little further down the side branch than the mouth of it.",
       "summary": "A rare dwarf who doesn't always spawn, surrounded by a handful of non-elite Defias Miners. Nothing special beyond thinning out his escort first.",
       "abilities": [
         {
@@ -141,8 +141,8 @@
       "name": "Sneed's Shredder / Sneed",
       "npc_id": 642,
       "floor": 0,
-      "x": 503,
-      "y": 577,
+      "x": 497,
+      "y": 586,
       "where": "The Mast Room, where goblins are carving a mast for the Defias ship.",
       "summary": "A two-phase fight. Sneed's Shredder is a mechanical boss that occasionally fears someone with Terrify; once it dies, Sneed himself hops out in goblin form and keeps fighting, disarming the tank briefly on the swap.",
       "abilities": [
@@ -214,8 +214,8 @@
       "name": "Gilnid",
       "npc_id": 1763,
       "floor": 1,
-      "x": 122,
-      "y": 505,
+      "x": 115,
+      "y": 491,
       "where": "The circular Goblin Foundry room, right at the start of the Ironclad Cove map (floor-2.jpg), just past where the tunnel from the Mast Room comes in. The same room is drawn at the tail end of the entrance-tunnel map (floor-1.jpg) too, but the Blizzard skull mark pinning Gilnid's spot is on this map, not that one.",
       "summary": "A goblin smelter guarded by a Goblin Engineer, who can summon a Remote Controlled Golem that's immune to most crowd control. Gilnid himself has no real mechanics.",
       "abilities": [
@@ -260,9 +260,9 @@
       "name": "Mr. Smite",
       "npc_id": 646,
       "floor": 1,
-      "x": 605,
-      "y": 249,
-      "where": "The docks inside the walled keep in Ironclad Cove. The path forks here: left over a narrow bridge to Cookie's island (optional), or right and deeper into the keep toward Captain Greenskin.",
+      "x": 566,
+      "y": 178,
+      "where": "At the top of the boarding ramp onto Edwin VanCleef's ship: the oval walled structure drawn in the middle of Ironclad Cove is the ship itself seen from above (the pointed bow at its north end, hull walls ringing the deck, and a pink-tinted stern cabin at the south end), not a separate keep. Smite stands right where the ramp from the cove's west shore meets the bow.",
       "summary": "The first real mechanics check in the dungeon. Two Defias Blackguards sit at the bottom of a ramp and pull alongside Smite. Every 30% of his health he stuns the whole group and runs off to grab a new weapon, changing his attack pattern each time he comes back.",
       "abilities": [
         {
@@ -278,7 +278,7 @@
           "answer": "healer"
         }
       ],
-      "tank": "Fall back toward the bridge between the two platforms when you pull, so the stun wears off before Smite returns with his next weapon.",
+      "tank": "Fall back along the ramp when you pull, so the stun wears off before Smite returns with his next weapon.",
       "healer": "Expect a stun on the whole group at each weapon swap; top everyone off right before it happens if you can see it coming.",
       "dps": "Kill the two Blackguards before damaging Smite, then just burn him through all three weapon phases.",
       "kicks_cc": "",
@@ -319,9 +319,9 @@
       "name": "Cookie",
       "npc_id": 645,
       "floor": 1,
-      "x": 845,
-      "y": 290,
-      "where": "A short side trip left over the bridge from Mr. Smite's docks, before continuing on to Captain Greenskin; most groups skip him here or grab him on the way back out instead of detouring now.",
+      "x": 680,
+      "y": 269,
+      "where": "Out along the side causeway running east off the ship's deck, a short detour past where Captain Greenskin stands; most groups skip him here or grab him on the way back out instead of detouring now.",
       "summary": "A bonus boss, optional and off the main path to Captain Greenskin and VanCleef. He heals himself with Cookie's Cooking and will run off to pull more mobs if he gets low, so interrupt the heal and don't let him flee.",
       "abilities": [
         {
@@ -372,9 +372,9 @@
       "name": "Captain Greenskin",
       "npc_id": 647,
       "floor": 1,
-      "x": 605,
-      "y": 299,
-      "where": "Further into the keep, on the ship's deck close to Edwin VanCleef's cabin.",
+      "x": 612,
+      "y": 253,
+      "where": "On the open deck just past the boarding ramp, where the causeway to Cookie forks off to the east.",
       "summary": "A pirate captain fought alongside a Defias Squallshaper, a Defias Pirate, and a non-elite Defias Companion. He's easy to aggro by accident while crossing his deck, so approach with care and have someone watch for an early pull. Make sure he's dead before anyone pulls VanCleef.",
       "abilities": [
         {
@@ -430,9 +430,9 @@
       "name": "Edwin VanCleef",
       "npc_id": 639,
       "floor": 1,
-      "x": 870,
-      "y": 520,
-      "where": "Aboard his ship, at the back of the cove.",
+      "x": 611,
+      "y": 309,
+      "where": "In the pink-tinted stern cabin at the south end of the ship, past Captain Greenskin.",
       "summary": "The leader of the Defias Brotherhood and the final boss. He opens the fight with two stealthed Defias Blackguards and summons two more adds at 50% health. He himself hits hard but has no special mechanics beyond the adds.",
       "abilities": [
         {
@@ -496,13 +496,13 @@
         [295, 358],
         [329, 386],
         [340, 386],
-        [363, 409]
+        [380, 412]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [363, 409],
+        [380, 412],
         [402, 409],
         [413, 405],
         [460, 405],
@@ -516,13 +516,13 @@
         [471, 566],
         [481, 570],
         [494, 570],
-        [503, 577]
+        [497, 586]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [363, 409],
+        [380, 412],
         [402, 409],
         [415, 405],
         [426, 391],
@@ -532,14 +532,13 @@
         [484, 330],
         [496, 321],
         [510, 319],
-        [523, 313],
-        [525, 315]
+        [522, 339]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [503, 577],
+        [497, 586],
         [540, 582],
         [605, 582],
         [619, 587],
@@ -556,7 +555,7 @@
     {
       "floor": 1,
       "points": [
-        [122, 505],
+        [115, 491],
         [129, 503],
         [127, 418],
         [143, 402],
@@ -582,71 +581,38 @@
         [539, 237],
         [551, 226],
         [557, 217],
+        [566, 178]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [566, 178],
         [570, 216],
         [595, 240],
         [605, 240],
         [607, 238],
-        [606, 229],
-        [603, 227]
+        [612, 253]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [603, 227],
-        [609, 242],
-        [605, 249]
-      ]
-    },
-    {
-      "floor": 1,
-      "points": [
-        [605, 249],
+        [612, 253],
         [606, 253],
         [602, 256],
         [603, 291],
         [599, 296],
-        [605, 299]
+        [611, 309]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [605, 249],
+        [612, 253],
         [626, 252],
         [644, 270],
-        [701, 269],
-        [705, 277],
-        [800, 284],
-        [816, 293],
-        [835, 290],
-        [841, 295],
-        [845, 290]
-      ]
-    },
-    {
-      "floor": 1,
-      "points": [
-        [605, 299],
-        [609, 293],
-        [609, 284],
-        [614, 279],
-        [629, 279],
-        [644, 264],
-        [652, 263],
-        [653, 269],
-        [656, 272],
-        [690, 272],
-        [695, 269],
-        [722, 268],
-        [730, 264],
-        [747, 266],
-        [753, 261],
-        [754, 254],
-        [801, 254],
-        [839, 292],
-        [841, 293],
-        [845, 290]
+        [680, 269]
       ]
     }
   ],
@@ -684,8 +650,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/the-deadmines-17-26.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-the-deadmines-quests.guide",
     "https://www.icy-veins.com/wow-classic/deadmines-dungeon-guide",
     "https://warcraft.wiki.gg/wiki/Deadmines_(Classic)",
     "https://warcraft.wiki.gg/wiki/Deadmines_walkthrough",
@@ -695,14 +659,14 @@
     "https://web.archive.org/web/20250116235420/https://www.wowhead.com/classic/guide/deadmines-dungeon-strategy-wow-classic",
     "https://www.wowhead.com/classic/zone=1581/the-deadmines",
     "python3 /tmp/dg-tools/loot.py 1581 (Forever item database)",
-    "/Users/coffee/git/public/sidequest-guild/website/website/assets/dungeons/deadmines/floor-1.jpg, floor-2.jpg (in-game maps)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 36)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
-    "The Blizzard skull template match found a skull in the walled keep at (605,249) matched to Mr. Smite and one at (605,299) matched to Captain Greenskin, and a third skull at (845,~287) near Cookie's island that the automated matcher missed (it's a lighter, bone-colored icon rather than the gold ones elsewhere) but is clearly visible on manual zoom, confirming Cookie's spot. The identity-to-mark assignment (Smite upper/first-reached, Greenskin lower/deeper) still relies on walking order from warcraft.wiki.gg's walkthrough and wowforever.be, since the map draws no name labels on the skulls themselves, but all three marked boss spots are now pixel-confirmed. Edwin VanCleef has no skull anywhere on this map; his position is marked only by the hand-drawn ship deeper in the cove, which is where we place him.",
-    "The Goblin Foundry room is drawn on both the entrance-tunnel map (where the tunnel visually leads into it) and the Ironclad Cove map (where it sits at the tunnel mouth, right where our floor-1 route path begins). A Blizzard skull mark sits on the Ironclad Cove map's depiction at (122,505), not on the entrance-tunnel map's depiction, so Gilnid's boss stop is placed on floor 1 there; the entrance-tunnel map (floor 0) still draws the walkway leading up to the same room before the map changes.",
-    "The route from Captain Greenskin out through the keep, over the drawn plank bridge, and past Cookie's island now follows that bridge and the shaded ground beside it (confirmed by tracing the map's own light/dark floor pixels), so that stretch is no longer a guess. Past Cookie's island, though, the map shows nothing at all between there and Edwin VanCleef's ship — no dock, shoreline, or walkway, just blank parchment wash — so we stop the drawn route line at the edge of the known ground (845,290) and leave a gap rather than invent a path across it; VanCleef's stop still sits on his ship marker, just unconnected by a line. Sources agree the group walks this stretch (docks/decks, never swims) but none describe the specific route.",
-    "Miner Johnson's position is approximate but sourced: icy-veins and warcraft.wiki.gg both describe him as being in a small side tunnel on the left just past Rhahk'Zor's room, before the main corridor continues to Sneed's Shredder, and a Wowhead player comment on his NPC page describes finding him \"in a corner mining two large rocks.\" Our map shows exactly one such side-branch near Rhahk'Zor's room (the alcove our route forks into), so we've placed him there; the map gives no finer pin (no skull, no labeled room) than that one branch.",
+    "Stop positions and the route line come from Classic-era server spawn coordinates (AzerothCore creature table) projected onto the map, not from the map's own skull marks, which belong to the retail Adventure Guide's revamped encounters and don't line up with these spawns.",
+    "The oval walled structure in the middle of Ironclad Cove, previously read as a separate 'keep' holding Smite and Greenskin while a hand-drawn sketch further east was called 'VanCleef's ship', is a single structure: spawn coordinates for Smite, Greenskin, Cookie, and VanCleef all land inside or right beside that same oval (the bow spike at its north tip, hull ring, and pink stern cabin), while the hand-drawn mast/crow's-nest sketch further out sits on blank parchment with no nearby spawn at all. We now read the oval as the ship itself, seen top-down, and the sketch as decorative art outside the explorable area.",
+    "The Goblin Foundry room is drawn on both the entrance-tunnel map (where the tunnel visually leads into it) and the Ironclad Cove map (where it sits at the tunnel mouth, right where our floor-1 route path begins). Gilnid's spawn lands on the Ironclad Cove map's depiction, so his boss stop is placed on floor 1 there; the entrance-tunnel map (floor 0) still draws the walkway leading up to the same room before the map changes.",
+    "The causeway east from the ship toward Cookie continues past his spawn to a small further patch of drawn ground before fading into blank parchment; we stop the route at Cookie's own spawn rather than draw it out to that unconfirmed stretch, since no source describes anything else out there.",
+    "Miner Johnson's position is approximate but sourced: icy-veins and warcraft.wiki.gg both describe him as being in a small side tunnel on the left just past Rhahk'Zor's room, before the main corridor continues to Sneed's Shredder, and a Wowhead player comment on his NPC page describes finding him \"in a corner mining two large rocks.\" His spawn coordinate lands in exactly that side branch, a little further down it than the alcove's mouth, which matches.",
     "The Forever-only quest \"Blow the Foundry\" (quest 92753, using item 254553 in the center of the Goblin Foundry room) was found in Forever-specific guide files but not independently confirmed in any official dungeon journal or community Forever guide; treat the quest name as our own description, not an official title.",
     "Loot quality/slot/item IDs come from Forever's item database, which is authoritative for Forever; several items (Ogre Loincloth, Goblin Hammer, Dull Sawblade, Bandsaw Wristbands, Lookie's Spyglass, First Mate Band) don't appear on Classic sources at all and look like Forever-added loot, so their exact appearance/flavor wasn't individually cross-checked.",
     "Recommended level range varies by source (17-26, 17-21, and 18-23 across different community guides); we used 17-23 as a middle estimate.",

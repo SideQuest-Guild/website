@@ -51,7 +51,7 @@
     {
       "map": "floor-2.jpg",
       "title": "Khaz'goroth's Seat",
-      "note": "The round chamber at the top of the dungeon where Archaedas sleeps, reached by ramps down from the Hall of the Crafters' upper floor. The Discs of Norgannon sit just past him."
+      "note": "The round chamber at the top of the dungeon where Archaedas sleeps, reached by ramps down from the Hall of the Crafters' upper floor. The Discs of Norgannon sit just past him. The map doesn't draw how the ramps connect to this room, so no route line crosses onto this floor - follow the ramps down from the pedestal room."
     }
   ],
   "stops": [
@@ -85,8 +85,8 @@
       "name": "Revelosh",
       "npc_id": 6910,
       "floor": 0,
-      "x": 522,
-      "y": 480,
+      "x": 546,
+      "y": 486,
       "where": "A side room off the Hall of the Keepers, along the main corridor",
       "summary": "A humanoid elemental guarded by two non-elite troggs. He's right on the way through, so there's no detour cost - kill him even on a fast run.",
       "abilities": [
@@ -150,8 +150,8 @@
       "name": "The Lost Dwarves (Eric \"The Swift\", Olaf, Baelog)",
       "npc_id": 6907,
       "floor": 0,
-      "x": 585,
-      "y": 615,
+      "x": 594,
+      "y": 636,
       "where": "Dig Two, a dead-end room south of the Hall of the Keepers",
       "summary": "Horde only - the three dwarves fight you together. Alliance find them friendly: Baelog takes The Lost Dwarves quest and hands back The Hidden Chamber, and his chest nearby holds the Gni'kiv Medallion. This is a full detour into a dead end, so the fast route skips it unless you're Horde farming the loot or need the medallion for the Ironaya staff.",
       "abilities": [
@@ -247,8 +247,8 @@
       "name": "Ironaya",
       "npc_id": 7228,
       "floor": 0,
-      "x": 369,
-      "y": 492,
+      "x": 379,
+      "y": 497,
       "where": "The Map Chamber itself - she's sealed behind a door in the chamber wall that opens when the keystone is used",
       "summary": "A giant that only appears if you use the Staff of Prehistoria at the keystone. Making the staff needs a Revelosh kill and a trip into Dig Two for Baelog's Chest, so the fast route skips her entirely - her loot is good but not worth the extra two stops unless someone in the group is already collecting pieces.",
       "abilities": [
@@ -327,8 +327,8 @@
       "name": "Obsidian Sentinel",
       "npc_id": 7023,
       "floor": 0,
-      "x": 285,
-      "y": 400,
+      "x": 290,
+      "y": 416,
       "where": "Echomok Cavern, a side trip from the tunnel fork toward the back door",
       "summary": "A construct that splits into weaker shards as it takes damage - the fight gets easier, not harder, as it goes. It's a real detour off the main route, so the fast run skips it unless a Mage needs the Obsidian Power Source for Power in Uldaman, or your group wants its gear (new in Forever - it had none in Classic).",
       "abilities": [
@@ -411,8 +411,8 @@
       "name": "Ancient Stone Keeper",
       "npc_id": 7206,
       "floor": 0,
-      "x": 468,
-      "y": 293,
+      "x": 479,
+      "y": 274,
       "where": "Temple Hall, down the stairs from the tunnel fork",
       "summary": "Guarded by two groups of non-elite earthen and two patrolling Stone Stewards. This room sits on the only way deeper into the dungeon, so there's no skipping it - clear the adds, then the boss.",
       "abilities": [
@@ -487,8 +487,8 @@
       "name": "Galgann Firehammer",
       "npc_id": 7291,
       "floor": 0,
-      "x": 258,
-      "y": 213,
+      "x": 260,
+      "y": 243,
       "where": "Dig Three, a dead end off the north tunnels",
       "summary": "A Dark Iron dwarf with two Shadowforge Geologist adds. The Tablet of Will for The Lost Tablets of Will sits beside him, and the Shadowforge Cache nearby holds the necklace Ruby. Worth the short detour for the quest items and loot even on a fast run.",
       "abilities": [
@@ -571,8 +571,8 @@
       "name": "Grimlok",
       "npc_id": 4854,
       "floor": 0,
-      "x": 222,
-      "y": 160,
+      "x": 214,
+      "y": 167,
       "where": "The Stone Vault, a dead end off the north tunnels",
       "summary": "A trogg chieftain with a Jadespine Basilisk, a Stonevault Brawler and a Stonevault Geomancer. Drops the Shattered Necklace Sapphire. Worth the detour alongside Galgann since they're on the same stretch of tunnel.",
       "abilities": [
@@ -693,9 +693,9 @@
       "name": "Archaedas",
       "npc_id": 2748,
       "floor": 1,
-      "x": 555,
-      "y": 330,
-      "where": "Khaz'goroth's Seat, down the ramps from the pedestal room",
+      "x": 559,
+      "y": 341,
+      "where": "Khaz'goroth's Seat, the round chamber reached by the ramps down from the pedestal room - the map doesn't draw a corridor between the two floors, so follow the ramps down rather than a marked line.",
       "summary": "The final boss, and the one everyone in the dungeon leads to. Statues stand around the room - clear every one of them before anyone touches the altar, or they'll gang up mid-fight. Several players use the altar together to wake him.",
       "abilities": [
         {
@@ -834,14 +834,6 @@
         [445, 108],
         [435, 95]
       ]
-    },
-    {
-      "floor": 1,
-      "points": [
-        [555, 210],
-        [555, 270],
-        [555, 330]
-      ]
     }
   ],
   "safer_route": {
@@ -884,11 +876,10 @@
     "polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-uldaman-quests.guide",
     "polestar-rxp-forever/guides/alliance/dungeon-quests/14-uldaman.guide",
     "polestar-rxp-forever/guides/alliance/dungeon/46-46-uldaman.guide",
-    "/tmp/dg-tools/loot.py 1337 (Forever item database)",
-    "website/website/assets/dungeons/uldaman/floor-1.jpg, floor-2.jpg (in-game maps)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 70)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Stop positions come from Classic-era server spawn coordinates (AzerothCore) projected onto the in-game maps, not the maps' own skull marks - floor 0 fits the drawn halls closely. Floor 1's only route leg (pedestal room down to Khaz'goroth's Seat) was dropped: the map doesn't draw a corridor there, only blank parchment and the round room's closed wall outline, so follow the ramps down rather than a marked line.",
     "Level range is disputed between sources: community Forever guides list 35-47 (used here), while the Classic-era band is 42-52 and the in-game Group Finder is said to list it from 35. Forever may have changed the tuned range from Classic; we couldn't confirm which figure the live client shows.",
     "Archaedas's add-wave health breakpoints (roughly two-thirds and one-third) are confirmed by a Classic-era strategy guide, but its exact add names there (six Earthen Guardians at 66%, two Stone Keepers at 33%) may be a loose reuse of the pedestal room's name rather than a distinct Forever add; a logged Forever kill would settle the exact names.",
     "The pedestal room's and Archaedas's altar/pedestal click count is disputed between sources: the Brady Games Classic-era strategy guide (uldaman_lr.pdf) says 'at least four party members must activate the altar', while hearthproof.com and other Forever-era community guides say three (used here). We couldn't confirm which figure the current Forever client requires - Cataclysm-onward changes to the encounter may have altered it from the Classic count.",

@@ -68,9 +68,9 @@
       "name": "Houndmaster Loksey",
       "npc_id": 3974,
       "floor": 0,
-      "x": 290,
-      "y": 565,
-      "where": "A small dead-end room south of Huntsman's Cloister, down the spur off the main courtyard.",
+      "x": 311,
+      "y": 591,
+      "where": "A small dead-end room south of Huntsman's Cloister, down the spur off the main courtyard; his spawn sits toward the back-right of the room.",
       "summary": "Loksey fights alongside 3 elite Scarlet Tracking Hounds. He's a side detour, not on the path to Doan, so speed-running groups often skip him entirely. Worth doing for the quest kill and his loot if anyone's questing or still gearing up.",
       "abilities": [
         {
@@ -228,10 +228,14 @@
     {
       "floor": 0,
       "points": [
-        [125, 185],
-        [125, 345],
+        [122, 165],
+        [150, 148],
+        [195, 135],
+        [205, 160],
+        [205, 345],
         [180, 332],
         [260, 332],
+        [300, 400],
         [395, 360],
         [415, 355],
         [435, 290],
@@ -245,6 +249,15 @@
         [845, 310],
         [845, 420],
         [845, 500]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [300, 400],
+        [305, 450],
+        [311, 520],
+        [311, 591]
       ]
     }
   ],
@@ -276,9 +289,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/scarlet-monastery-library-31-37.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-scarlet-monastery-library-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-scarlet-monastery-library-quests.guide",
     "https://www.wowhead.com/classic/npc=3974/houndmaster-loksey",
     "https://www.wowhead.com/classic/npc=6487/arcanist-doan",
     "https://www.wowhead.com/classic/npc=4304/scarlet-tracking-hound",
@@ -292,10 +302,11 @@
     "https://warcraft.wiki.gg/wiki/Scarlet_Monastery_Library",
     "https://hearthproof.com/dungeons/scarlet-monastery-library/",
     "https://wowforever.be/guides/dungeons/scarlet-monastery-library/guide/",
-    "/Users/coffee/git/public/sidequest-guild/website/website/assets/dungeons/scarlet-monastery/floor-2.jpg (floor map)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 189)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Stop positions come from the creature spawn coordinates in a Classic-era server database (AzerothCore), projected onto the game's map; the skull icons printed on this map belong to the later revamped dungeon's bosses, so they don't mark Loksey or Doan. The projection fits the drawn floor closely throughout the wing.",
+    "The route was corrected to run inside the entrance hallway (the old line ran down blank ground just west of it) and to actually pass through Huntsman's Cloister and down to Houndmaster Loksey's room, which the old line skipped entirely; Loksey's room is drawn as a one-way spur off the courtyard since he's an optional side detour, not on the path to Doan.",
     "All boss abilities and loot here come from Classic-era sources; nothing confirms the Library wing's exact spell values or tuning in WoW Forever specifically, so treat mechanics as Classic-confirmed, Forever-assumed.",
     "Quest 96800 (Lost Magic of the Runemasters) is a Forever-specific quest picked up in Dalaran City; it was not cross-checked against any Forever quest database beyond a community guide.",
     "The Houndmaster Loksey/Cloister-kennel pull being safely skippable on the fast route is our own judgment based on his room being a dead-end spur off the main path, not something confirmed by a published Forever speedrun source.",

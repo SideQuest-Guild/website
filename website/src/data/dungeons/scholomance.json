@@ -102,8 +102,8 @@
       "name": "Blood Steward of Kirtonos",
       "npc_id": 14861,
       "floor": 0,
-      "x": 652,
-      "y": 401,
+      "x": 796,
+      "y": 482,
       "where": "A side chamber of the Reliquary's main hall, east of the entrance corridor.",
       "summary": "An optional succubus who guards a side chamber of the Reliquary; one of three sources of the Blood of Innocents needed to summon Kirtonos, so a fast run can skip her if the group already has one from Jandice Barov or Doctor Theolen Krastinov. Her curses are easy to remove, but her Paralyzing Poison stun can't be dispelled.",
       "abilities": [
@@ -197,8 +197,8 @@
       "name": "Jandice Barov",
       "npc_id": 10503,
       "floor": 1,
-      "x": 600,
-      "y": 120,
+      "x": 545,
+      "y": 159,
       "where": "The Hall of Illusions, down a side stairway off the Chamber of Summoning.",
       "summary": "An optional boss, and the usual first detour skipped on a fast run; she drops the Blood of Innocents needed for Kirtonos. She vanishes and spreads copies of herself around the room that need to be told apart from the original.",
       "abilities": [
@@ -274,9 +274,9 @@
       "name": "Rattlegore",
       "npc_id": 11622,
       "floor": 1,
-      "x": 520,
-      "y": 320,
-      "where": "Down in Butcher's Sanctum, below the Great Ossuary.",
+      "x": 320,
+      "y": 460,
+      "where": "Down a south stub of Butcher's Sanctum, past the Great Ossuary packs.",
       "summary": "A required kill: he drops the Viewing Room Key needed to reach the rest of the dungeon. Heavy single-target melee with a stun and a knockback make tank positioning the main check.",
       "abilities": [
         {
@@ -333,8 +333,8 @@
       "name": "Marduk Blackpool",
       "npc_id": 10433,
       "floor": 1,
-      "x": 480,
-      "y": 440,
+      "x": 448,
+      "y": 430,
       "where": "The Viewing Room, behind the door Rattlegore's key opens.",
       "summary": "Optional. The students in this room start neutral; using a Dawn's Gambit turns them hostile and flags Marduk and Vectus to fight. A fast run just walks past everyone here.",
       "abilities": [
@@ -385,9 +385,9 @@
       "name": "Vectus",
       "npc_id": 10432,
       "floor": 1,
-      "x": 520,
-      "y": 520,
-      "where": "The far end of the Viewing Room, past Marduk Blackpool.",
+      "x": 487,
+      "y": 446,
+      "where": "Beside Marduk Blackpool, just past the Viewing Room's entrance stairs.",
       "summary": "Optional, same Dawn's Gambit trigger as Marduk Blackpool. Straightforward fire damage fight once the room is flagged hostile.",
       "abilities": [
         {
@@ -761,9 +761,9 @@
       "name": "Lord Alexei Barov",
       "npc_id": 10504,
       "floor": 3,
-      "x": 770,
-      "y": 210,
-      "where": "The Barov Family Vault, the chamber east of the Headmaster's Study.",
+      "x": 851,
+      "y": 207,
+      "where": "A small vault at the end of the passage east of the Headmaster's Study, past an antechamber.",
       "summary": "One of the three required Lower Study guardians. Comes with linked guards that should be controlled before the pull, plus a healing-reduction curse that punishes big heals.",
       "abilities": [
         {
@@ -871,9 +871,9 @@
       "name": "Darkmaster Gandling",
       "npc_id": 1853,
       "floor": 3,
-      "x": 505,
-      "y": 230,
-      "where": "The Headmaster's Study, the central room all six Upper and Lower Study guardians ring.",
+      "x": 688,
+      "y": 203,
+      "where": "Pacing the antechamber east of the Headmaster's Study, between it and Lord Alexei Barov's vault.",
       "summary": "Scholomance's final boss. He appears only once all six guardians (Malicia, Krastinov, Polkelt, The Ravenian, Alexei Barov and Illucia Barov) are dead. He teleports a random player to one of six side rooms; that player has to clear its weak undead guards and return before they can help again.",
       "abilities": [
         {
@@ -944,7 +944,14 @@
         [560, 240],
         [620, 208],
         [680, 208],
-        [700, 220]
+        [700, 220],
+        [680, 230],
+        [660, 280],
+        [630, 320],
+        [650, 390],
+        [700, 410],
+        [760, 440],
+        [796, 482]
       ]
     },
     {
@@ -964,35 +971,41 @@
         [375, 200],
         [350, 260],
         [350, 300],
-        [410, 315],
-        [455, 320],
-        [520, 320]
+        [350, 380],
+        [320, 410],
+        [320, 460]
       ]
     },
     {
       "floor": 1,
       "points": [
+        [320, 460],
+        [320, 410],
+        [350, 380],
+        [350, 300],
+        [400, 300],
+        [445, 320],
         [520, 320],
         [535, 360],
         [541, 387],
         [510, 415],
         [480, 430],
-        [480, 440]
+        [448, 430]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [480, 440],
-        [465, 480],
-        [465, 515],
-        [520, 520]
+        [448, 430],
+        [470, 438],
+        [487, 446]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [520, 520],
+        [487, 446],
+        [520, 480],
         [560, 560],
         [585, 600]
       ]
@@ -1072,13 +1085,21 @@
         [505, 210],
         [605, 214],
         [650, 212],
-        [770, 210]
+        [688, 203],
+        [700, 215],
+        [750, 215],
+        [800, 212],
+        [851, 207]
       ]
     },
     {
       "floor": 3,
       "points": [
-        [770, 210],
+        [851, 207],
+        [800, 212],
+        [750, 215],
+        [700, 215],
+        [688, 203],
         [650, 212],
         [605, 214],
         [505, 210],
@@ -1104,7 +1125,9 @@
         [350, 190],
         [400, 215],
         [505, 210],
-        [505, 230]
+        [605, 214],
+        [650, 212],
+        [688, 203]
       ]
     }
   ],
@@ -1115,7 +1138,7 @@
       {
         "floor": 1,
         "points": [
-          [480, 440],
+          [448, 430],
           [460, 430],
           [450, 450]
         ]
@@ -1160,9 +1183,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-scholomance-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/scholomance-58-60.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-scholomance-quests.guide",
     "https://www.icy-veins.com/wow-classic/scholomance-dungeon-guide",
     "https://www.wowhead.com/classic/item=13704/skeleton-key",
     "https://www.wowhead.com/classic/npc=11622/rattlegore",
@@ -1182,10 +1202,11 @@
     "https://warcraft.wiki.gg/wiki/Vault_of_the_Ravenian",
     "https://warcraft.wiki.gg/wiki/Shadow_Vault_(Scholomance)",
     "https://warcraft.wiki.gg/wiki/Hall_of_the_Damned",
-    "https://warcraft.wiki.gg/wiki/Hall_of_Secrets_(Scholomance)"
+    "https://warcraft.wiki.gg/wiki/Hall_of_Secrets_(Scholomance)",
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 289)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks where skulls exist. Ras Frostwhisper and Kormok share the Laboratory room (south of the Upper Study hub); it has no Blizzard skull mark and no source gives an exact spot within it, so their x/y are a central read of the room rather than a pinned location.",
+    "Scholomance's map pages don't line up cleanly with the server's spawn coordinates (AzerothCore): projected onto them, much of the trash lands outside the drawn rooms. Seven bosses (Blood Steward, Jandice Barov, Rattlegore, Marduk Blackpool, Vectus, Lord Alexei Barov, Darkmaster Gandling) are placed on their projected spawn because it falls inside the room their sources describe; treat those as good but not certain. The skull icons printed on these pages belong to the later retail revamp and don't mark these bosses. Kirtonos the Herald and Kormok are summon-only encounters with no static row in the creature table, so their positions are a visual read of their described summoning spot rather than a spawn point. Six more named bosses (Instructor Malicia, Doctor Theolen Krastinov, Lorekeeper Polkelt, Ras Frostwhisper, The Ravenian and Lady Illucia Barov) have a real spawn row, but it projects off every floor image's drawn rooms under the identity transform: Malicia's spawn lands in the blank chandelier sketch southeast of the Upper Study; Krastinov's lands about 65px past the Upper Study's east wall; Polkelt's lands north of that same classroom, above the title banner; Ras Frostwhisper's lands off the bottom of the floor-3 image on his assigned floor and well south of the Laboratory on floor-4; Illucia's lands on the floor-4 title banner; and Ravenian's lands in the gap between the Headmaster's Study and its eastern antechamber rather than in the drawn Vault of the Ravenian. None of the six move from their previous Warcraft-Wiki-sourced room positions as a result; the mismatch is logged here rather than forcing them onto undrawn parchment.",
     "Whether Kormok can actually be summoned in the current Forever build, and what the Brazier of Invocation requires exactly, is unconfirmed; a community Forever dungeon guide (not individually reverified against a live client) is the only source found describing him as an active summon rather than a disabled/removed encounter.",
     "Most boss ability names and mechanics come from community Forever sources, cross-checked against Classic sources where they overlap; exact numbers (damage, durations) were not independently reconfirmed against a live Forever client.",
     "Instructor Malicia and Lorekeeper Polkelt's classrooms, and The Ravenian and Lady Illucia Barov's chambers, were previously swapped; fixed per Warcraft Wiki's Headmaster's Study page (upper level: Malicia=The Coven/south, Krastinov=Hall of the Damned/east, Polkelt=Hall of Secrets/north; lower level: Ravenian=Vault of the Ravenian/south, Alexei=Barov Family Vault/east, Illucia=Shadow Vault/north) and Rabble's Ready Raiders' route text ('Instructor Malicia has the first crypt on the right... Lorekeeper Polkelt has the last crypt' on the upper floor; 'The Ravenian has the first crypt on the right' on the lower floor). The wiki's compass labels don't map simply onto left/right on our drawn pages (our map's 'north' chamber sits on the west side on both floors rather than appearing as a separate direction), so Illucia's and Polkelt's west-wing spots are placed by elimination once the directly-confirmed rooms (Krastinov's central office, and the drawn south and east doorways for Ravenian and Alexei) are fixed, not independently pinned room-by-room.",

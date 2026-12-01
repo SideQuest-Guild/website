@@ -60,8 +60,8 @@
       "name": "First Pylon",
       "npc_id": 11480,
       "floor": 0,
-      "x": 713,
-      "y": 349,
+      "x": 716,
+      "y": 359,
       "where": "In the middle of the Capital Gardens' lawn, straight ahead of the entrance.",
       "summary": "A glowing arcane crystal ringed by eight Arcane Aberrations and Mana Remnants. All five pylons must lose their guardians before Immol'thar can be fought. Ironbark Protectors patrol the paving around the lawn, alone or in pairs; they're linked to Tendris Warpwood and join him if they're still alive, so kill them here first.",
       "abilities": [
@@ -91,8 +91,8 @@
       "name": "Second Pylon",
       "npc_id": 11480,
       "floor": 0,
-      "x": 434,
-      "y": 162,
+      "x": 425,
+      "y": 151,
       "where": "On the upper balcony at the north end of the Court of the Highborne. Go west through the north underpass of the bridge on the far side of the gardens, into the room on your right, up its ramp, and turn back east.",
       "summary": "The north balcony pylon, guarded like the first. The room with the ramp is full of ghosts with a wide aggro radius, and visible and invisible Highborne spirits walk the balcony: clear the ghosts by the ramp before you climb. The Shen'dralar Ancient on this balcony gives The Madness Within.",
       "abilities": [
@@ -122,8 +122,8 @@
       "name": "Third Pylon",
       "npc_id": 11480,
       "floor": 0,
-      "x": 431,
-      "y": 553,
+      "x": 399,
+      "y": 562,
       "where": "On the upper balcony at the south end of the court, across the bridge from the second pylon.",
       "summary": "The south balcony pylon. Illyanna Ravenoak and her bear Ferra patrol this end of the balcony, so watch for them while you pull the guardians.",
       "abilities": [
@@ -153,8 +153,8 @@
       "name": "Illyanna Ravenoak",
       "npc_id": 11488,
       "floor": 0,
-      "x": 208,
-      "y": 522,
+      "x": 204,
+      "y": 547,
       "where": "The southwest corner of the upper balcony, past the third pylon, with her bear Ferra (npc 14308).",
       "summary": "An undead hunter fighting alongside her bear. Her ranged kit is heavily healing-intensive at range; fighting her in melee range avoids most of it. Optional on a speed run — skip her entirely if you don't want the loot.",
       "abilities": [
@@ -297,8 +297,8 @@
       "name": "Tsu'zee",
       "npc_id": 11467,
       "floor": 1,
-      "x": 330,
-      "y": 108,
+      "x": 325,
+      "y": 96,
       "where": "At the top of the stairs on the upper gallery, where a trash pack stands when she hasn't spawned.",
       "summary": "A rare rogue-type spawn. Only shows up sometimes in place of a trash pack; worth a quick kill if she's up.",
       "abilities": [
@@ -362,8 +362,8 @@
       "name": "Magister Kalendris",
       "npc_id": 11487,
       "floor": 1,
-      "x": 338,
-      "y": 300,
+      "x": 296,
+      "y": 294,
       "where": "The Court of the Highborne's halls on the level of the gardens. Leave Tendris's courtyard by its north doorway, keep to the northeast corner and climb the ramp. He isn't needed for Immol'thar.",
       "summary": "An undead shadow priest. He can mind control a party member and dispels their own buffs; dispel his DoT and interrupt his casts.",
       "abilities": [
@@ -448,7 +448,7 @@
       "name": "Fourth Pylon",
       "npc_id": 11480,
       "floor": 2,
-      "x": 449,
+      "x": 454,
       "y": 231,
       "where": "In the Prison of Immol'thar, north of the doorway you come in by, between the outer wall and the ring of pillars. The way in is the door on the west wall of Tendris's courtyard and the hallway behind it.",
       "summary": "One of the two pylons flanking the prison's doorway. The hallway to the prison is walked by visible and invisible undead Highborne with a wide aggro radius, so clear it fully. Residual Monstrosities and Arcane Torrents patrol the outer ring: clear the patrols before you pull the guardians so they don't join.",
@@ -479,8 +479,8 @@
       "name": "Fifth Pylon",
       "npc_id": 11480,
       "floor": 2,
-      "x": 452,
-      "y": 543,
+      "x": 458,
+      "y": 545,
       "where": "In the Prison of Immol'thar, south of the doorway, between the outer wall and the ring of pillars.",
       "summary": "The last pylon. When its guardians are dead the Highborne Summoners yell that the demon is loose, and the magic wall around Immol'thar falls.",
       "abilities": [
@@ -510,8 +510,8 @@
       "name": "Immol'thar",
       "npc_id": 11496,
       "floor": 2,
-      "x": 348,
-      "y": 382,
+      "x": 353,
+      "y": 388,
       "where": "Center of the ringed Prison of Immol'thar chamber.",
       "summary": "The imprisoned demon behind the dungeon's gate. He enrages early at 50% health and spawns eye adds that must be killed fast.",
       "abilities": [
@@ -630,8 +630,8 @@
       "name": "Prince Tortheldrin",
       "npc_id": 11486,
       "floor": 2,
-      "x": 622,
-      "y": 160,
+      "x": 604,
+      "y": 158,
       "where": "The Athenaeum, up the short passage from the northeast side of the prison. He only appears once Immol'thar is dead.",
       "summary": "The Highborne prince who held Immol'thar prisoner. His Arcane Blast knocks the tank back and wipes the threat table, so the group has to pause and let the tank reset aggro.",
       "abilities": [
@@ -750,8 +750,8 @@
       "name": "Lord Hel'nurath",
       "npc_id": null,
       "floor": 2,
-      "x": 385,
-      "y": 420,
+      "x": 390,
+      "y": 426,
       "where": "Summoned on the spot where Immol'thar died, after the chamber is otherwise clear.",
       "summary": "Final step of the warlock Dreadsteed of Xoroth questline. A warlock uses quest items to summon a demon horse while the group clears waves of imp adds; when the horse reaches 50% health, Lord Hel'nurath spawns.",
       "abilities": [
@@ -836,13 +836,13 @@
         [940, 410],
         [872, 410],
         [812, 382],
-        [713, 349]
+        [716, 359]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [713, 349],
+        [716, 359],
         [640, 328],
         [585, 300],
         [585, 168],
@@ -857,16 +857,16 @@
       "floor": 0,
       "points": [
         [226, 150],
-        [434, 156],
+        [425, 151],
         [487, 190],
         [487, 520],
-        [431, 553]
+        [399, 562]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [431, 553],
+        [399, 562],
         [487, 520],
         [487, 352],
         [450, 352],
@@ -888,25 +888,25 @@
         [590, 370],
         [545, 300],
         [500, 252],
-        [449, 231]
+        [454, 231]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [449, 231],
+        [454, 231],
         [520, 262],
         [555, 320],
         [562, 385],
         [545, 455],
         [500, 515],
-        [452, 543]
+        [458, 545]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [452, 543],
+        [458, 545],
         [412, 495],
         [375, 430],
         [348, 390]
@@ -915,7 +915,7 @@
     {
       "floor": 2,
       "points": [
-        [348, 382],
+        [353, 388],
         [400, 330],
         [443, 305],
         [500, 262],
@@ -923,7 +923,7 @@
         [585, 222],
         [598, 200],
         [612, 175],
-        [622, 162]
+        [604, 158]
       ]
     }
   ],
@@ -959,8 +959,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dire-maul-west-58-60.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-dire-maul-west-quests.guide",
     "https://www.wowhead.com/classic/npc=11489/tendris-warpwood",
     "https://www.wowhead.com/classic/npc=11487/magister-kalendris",
     "https://www.wowhead.com/npc=11488/illyanna-ravenoak",
@@ -984,17 +982,17 @@
     "https://maxdps.com/forever/dungeons/dire-maul",
     "https://thewowdb.com/classic/npc/tendris-warpwood-11489/",
     "https://wowdex.info/npc/11467",
-    "/tmp/dmmaps/r-2557-2.jpg, r-2557-3.jpg, r-2557-4.jpg (floor maps)",
-    "https://www.wowhead.com/npc=11496/immolthar"
+    "https://www.wowhead.com/npc=11496/immolthar",
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 429)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Stop positions come from the creature spawn coordinates in a Classic-era server database (AzerothCore), projected onto the game's maps. The skull icons printed on these maps belong to the later revamped dungeon's retail Adventure Guide bosses and don't mark these NPCs. Forever could in principle move a spawn; nothing suggests it has.",
     "No source confirms Dire Maul West has actually been played live in WoW Forever; community guides note the West wing's guide reuses Classic tactics because the wing was not accessible during the Forever beta. All boss abilities listed here should be treated as Classic-confirmed, Forever-assumed.",
     "Community sources flag that only two abilities have changed spell values in Forever: Illyanna Ravenoak's Aimed Shot and Prince Tortheldrin's Arcane Blast. The exact new numbers were not published anywhere found.",
     "Two Forever-only quest-type drops were datamined but could not be confirmed with item quality/slot info and are left out of the loot lists: Blood of Immol'thar (item 285949) from Immol'thar, and Ancient Memento (item 272021) from Prince Tortheldrin.",
     "Item quality tags (rare/uncommon) are inferred from standard Classic-era dungeon itemization conventions for Dire Maul (named 5-man boss drops at this item level are consistently blue/rare, recipes green/uncommon), not individually reconfirmed against a live Forever item database page per item.",
     "Whether the Treasure of the Shen'dralar quest rewards (Bonecrusher, Backwood Helm, Sedge Boots) still exist under those names in Forever isn't confirmed; they're listed as the Classic rewards.",
-    "Pylon positions come from a Wowhead player comment's map pins (percent coordinates on Blizzard's Dire Maul map); the first pylon's pin lands exactly on the centre of the gardens' lawn and the prison pair lands at 1 and 5 o'clock on the ring, where Warcraft Wiki puts them. Boss positions are the maps' own skull marks.",
+    "Each pylon's guardians (npc 11480, Arcane Aberration, shared across pylons) come in five spawn clusters of eight each (three Arcane Aberrations plus five Mana Remnants, matching the guide's \"eight guardians\" per pylon); the pylon stop sits on that cluster's centroid. The crystal itself is a game object, not a creature, so it has no server spawn row of its own.",
     "The Court of the Highborne stacks three levels on one map, so the line from the ramp up to the second pylon and the drop from the bridge onto Tendris's ramp are drawn over each other; follow the stop text for which level you're on. Tsu'zee is a rare spawn near the bottom of the ramps and has no map mark.",
     "The door from Tendris's courtyard to the prison is the marked door on the courtyard's west wall; the two maps don't share a frame, so the line ends there and picks up at the hallway's east end on the prison map."
   ]

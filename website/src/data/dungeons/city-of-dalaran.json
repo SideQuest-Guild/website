@@ -554,16 +554,20 @@
         [511, 603],
         [514, 534],
         [564, 508],
+        [520, 500],
+        [483, 468],
+        [478, 420],
         [515, 380],
         [555, 355],
+        [600, 370],
+        [650, 358],
         [666, 298],
         [672, 299],
         [652, 241],
         [618, 226],
         [573, 220],
         [517, 230],
-        [512, 230],
-        [520, 110]
+        [512, 230]
       ]
     }
   ],
@@ -618,6 +622,7 @@
     "A locked door just inside the entrance reportedly leads directly to the Violet Citadel, skipping almost the whole dungeon, but how to open it is not publicly known, so it isn't used as the fast route here.",
     "Some ability names (e.g. Atrexis's Unholy Frenzy) appear under slightly different spell IDs across different community sources; the ID listed is the best-supported one found, not confirmed against the live tooltip.",
     "Recommended level range is reported inconsistently across sources (26-35); 28-35 was used as the middle ground.",
-    "Lyn the Ignored's exact loot-table-to-boss mapping relies on matching kill logs to the Forever item database by NPC ID rather than an official loot table listing."
+    "Lyn the Ignored's exact loot-table-to-boss mapping relies on matching kill logs to the Forever item database by NPC ID rather than an official loot table listing.",
+    "The route line for Shade of the Archmage (stop 9) stops at the Violet Citadel's steps instead of continuing to the stop's marker: the Violet Chamber is reached by talking to Archmage Modera there and being teleported up, not by walking further into the domed spires drawn on the street map."
   ]
 }

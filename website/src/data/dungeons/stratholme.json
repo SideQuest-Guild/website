@@ -108,9 +108,9 @@
       "name": "Skul",
       "npc_id": 10393,
       "floor": 0,
-      "x": 613,
-      "y": 350,
-      "where": "King's Square — Warcraft Wiki's infobox lists his location as King's Square, patrolling near the Stratholme Courier and Fras Siabi, with a second possible spawn across in Festival Lane; his exact spot inside the square isn't pinned by any source.",
+      "x": 581,
+      "y": 469,
+      "where": "A side yard off the west edge of King's Square, past the building between the entrance and the Crusaders' Square/Market Row fork — his AzerothCore spawn row, not the fork itself where an earlier version of this guide placed him. Warcraft Wiki's infobox also allows a second possible spawn in Festival Lane; we show the King's Square point since that's the one with server data behind it.",
       "summary": "A rare rogue-type spawn. Only worth the detour if he happens to be up; otherwise walk past.",
       "abilities": [
         {
@@ -152,58 +152,105 @@
     {
       "n": 3,
       "kind": "boss",
-      "name": "Timmy the Cruel",
-      "npc_id": 10808,
+      "name": "The Unforgiven",
+      "npc_id": 10516,
       "floor": 0,
-      "x": 735,
-      "y": 134,
-      "where": "Festival Lane, the street east of King's Square, once its Scarlet packs are cleared — WoW Forever's own Stratholme Main Gate guide says the group 'clears Festival Lane for Timmy the Cruel,' who 'spawns in Festival Lane after the area is cleared.'",
-      "summary": "A straightforward melee boss who heals himself while clawing at the tank.",
+      "x": 716,
+      "y": 147,
+      "where": "The archway where Market Row opens into Festival Lane, past the Crusaders' Square fork — she rises suddenly as the group walks through, per Warcraft Wiki ('appears suddenly when a group walks past an archway') and her AzerothCore spawn row.",
+      "summary": "An undead spirit that rises with a handful of non-elite ghost adds as soon as you pass through. Not skippable; make sure the group is topped off before walking through the gate.",
       "abilities": [
         {
-          "name": "Ravenous Claw",
+          "name": "Spirit adds",
           "spell_id": null,
-          "what": "Heals Timmy for a chunk of the damage he deals.",
+          "what": "Several weak non-elite adds spawn alongside him.",
           "answer": "dps"
-        },
-        {
-          "name": "Enrage",
-          "spell_id": 12795,
-          "what": "Boosts his damage output for a time.",
-          "answer": "tank"
         }
       ],
-      "tank": "Keep cooldowns ready for the Enrage window.",
-      "healer": "Top the tank off through Enrage; otherwise straightforward.",
-      "dps": "Push damage hard since he heals himself back up through Ravenous Claw.",
+      "tank": "Hold the boss while the adds get cleared first.",
+      "healer": "Heal through the extra add damage; nothing else unusual.",
+      "dps": "Kill the non-elite adds first, then switch fully onto The Unforgiven.",
       "kicks_cc": "",
       "loot": [
         {
-          "name": "Vambraces of the Sadist",
-          "item_id": 13400,
+          "name": "Mask of the Unforgiven",
+          "item_id": 13404,
           "quality": "rare",
-          "slot": "Plate wrist",
+          "slot": "Leather head",
+          "note": "Rogues/druids."
+        },
+        {
+          "name": "Wailing Nightbane Pauldrons",
+          "item_id": 13405,
+          "quality": "rare",
+          "slot": "Plate shoulder",
           "note": "Tanks/plate DPS."
         },
         {
-          "name": "The Cruel Hand of Timmy",
-          "item_id": 13401,
+          "name": "Soul Breaker",
+          "item_id": 13408,
           "quality": "rare",
-          "slot": "One-hand mace",
-          "note": "Tanks or melee DPS."
-        },
-        {
-          "name": "Timmy's Galoshes",
-          "item_id": 13402,
-          "quality": "rare",
-          "slot": "Mail feet",
-          "note": "Hunters/shaman."
+          "slot": "Main-hand axe",
+          "note": "Melee DPS."
         }
       ],
       "optional": false
     },
     {
       "n": 4,
+      "kind": "boss",
+      "name": "Hearthsinger Forresten",
+      "npc_id": 10558,
+      "floor": 0,
+      "x": 855,
+      "y": 306,
+      "where": "Inside Festival Lane proper, past where the Unforgiven rises — his AzerothCore spawn row lands here, matching WoWCensus's 'rare spawn in one of the houses on Festival Lane' over the crossroads location an earlier version of this guide used.",
+      "summary": "A rare bard-type gunman. Only worth killing if he's up; he's not required to proceed.",
+      "abilities": [
+        {
+          "name": "Enchanting Lullaby",
+          "spell_id": 16798,
+          "what": "Puts a random player to sleep for 8 seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Multi-Shot",
+          "spell_id": 14443,
+          "what": "Hits several targets at once.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Re-establish threat quickly if Enchanting Lullaby puts you to sleep.",
+      "healer": "Keep the group topped through Multi-Shot's spread damage.",
+      "dps": "Spread out so Multi-Shot can't line up too many of you.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "Songbird Blouse",
+          "item_id": 13378,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": "Rogues/druids."
+        },
+        {
+          "name": "Woollies of the Prancing Minstrel",
+          "item_id": 13383,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": "Hunters/shaman."
+        },
+        {
+          "name": "Rainbow Girdle",
+          "item_id": 13384,
+          "quality": "rare",
+          "slot": "Plate waist",
+          "note": "Tanks/plate DPS."
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
       "kind": "event",
       "name": "Postmaster Malown",
       "npc_id": 11143,
@@ -256,104 +303,57 @@
       "optional": true
     },
     {
-      "n": 5,
+      "n": 6,
       "kind": "boss",
-      "name": "The Unforgiven",
-      "npc_id": 10516,
+      "name": "Timmy the Cruel",
+      "npc_id": 10808,
       "floor": 0,
-      "x": 613,
-      "y": 221,
-      "where": "Spawns as the group walks through the gate between King's Square and Market Row/Crusaders' Square.",
-      "summary": "An undead spirit that rises with a handful of non-elite ghost adds as soon as you pass through. Not skippable; make sure the group is topped off before walking through the gate.",
+      "x": 398,
+      "y": 226,
+      "where": "The street just south of Crusaders' Square, on the way down to the Scarlet Bastion entrance — his AzerothCore spawn row lands here, not Festival Lane. Warcraft Tavern's Forever guide: he 'will run out from the left hand side of the courtyard once you have defeated all of the mobs who are posted outside of the Scarlet domain,' and a Wowhead comment on his NPC page agrees he comes from clearing Crusaders' Square, not a Festival Lane pull.",
+      "summary": "A straightforward melee boss who heals himself while clawing at the tank.",
       "abilities": [
         {
-          "name": "Spirit adds",
+          "name": "Ravenous Claw",
           "spell_id": null,
-          "what": "Several weak non-elite adds spawn alongside him.",
+          "what": "Heals Timmy for a chunk of the damage he deals.",
           "answer": "dps"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": 12795,
+          "what": "Boosts his damage output for a time.",
+          "answer": "tank"
         }
       ],
-      "tank": "Hold the boss while the adds get cleared first.",
-      "healer": "Heal through the extra add damage; nothing else unusual.",
-      "dps": "Kill the non-elite adds first, then switch fully onto The Unforgiven.",
+      "tank": "Keep cooldowns ready for the Enrage window.",
+      "healer": "Top the tank off through Enrage; otherwise straightforward.",
+      "dps": "Push damage hard since he heals himself back up through Ravenous Claw.",
       "kicks_cc": "",
       "loot": [
         {
-          "name": "Mask of the Unforgiven",
-          "item_id": 13404,
+          "name": "Vambraces of the Sadist",
+          "item_id": 13400,
           "quality": "rare",
-          "slot": "Leather head",
-          "note": "Rogues/druids."
-        },
-        {
-          "name": "Wailing Nightbane Pauldrons",
-          "item_id": 13405,
-          "quality": "rare",
-          "slot": "Plate shoulder",
+          "slot": "Plate wrist",
           "note": "Tanks/plate DPS."
         },
         {
-          "name": "Soul Breaker",
-          "item_id": 13408,
+          "name": "The Cruel Hand of Timmy",
+          "item_id": 13401,
           "quality": "rare",
-          "slot": "Main-hand axe",
-          "note": "Melee DPS."
+          "slot": "One-hand mace",
+          "note": "Tanks or melee DPS."
+        },
+        {
+          "name": "Timmy's Galoshes",
+          "item_id": 13402,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": "Hunters/shaman."
         }
       ],
       "optional": false
-    },
-    {
-      "n": 6,
-      "kind": "boss",
-      "name": "Hearthsinger Forresten",
-      "npc_id": 10558,
-      "floor": 0,
-      "x": 497,
-      "y": 118,
-      "where": "A rare that can show up at the crossroads between Crusaders' Square and Market Row, past the gate where Skul also roams.",
-      "summary": "A rare bard-type gunman. Only worth killing if he's up; he's not required to proceed.",
-      "abilities": [
-        {
-          "name": "Enchanting Lullaby",
-          "spell_id": 16798,
-          "what": "Puts a random player to sleep for 8 seconds.",
-          "answer": "everyone"
-        },
-        {
-          "name": "Multi-Shot",
-          "spell_id": 14443,
-          "what": "Hits several targets at once.",
-          "answer": "dps"
-        }
-      ],
-      "tank": "Re-establish threat quickly if Enchanting Lullaby puts you to sleep.",
-      "healer": "Keep the group topped through Multi-Shot's spread damage.",
-      "dps": "Spread out so Multi-Shot can't line up too many of you.",
-      "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Songbird Blouse",
-          "item_id": 13378,
-          "quality": "rare",
-          "slot": "Leather chest",
-          "note": "Rogues/druids."
-        },
-        {
-          "name": "Woollies of the Prancing Minstrel",
-          "item_id": 13383,
-          "quality": "rare",
-          "slot": "Mail legs",
-          "note": "Hunters/shaman."
-        },
-        {
-          "name": "Rainbow Girdle",
-          "item_id": 13384,
-          "quality": "rare",
-          "slot": "Plate waist",
-          "note": "Tanks/plate DPS."
-        }
-      ],
-      "optional": true
     },
     {
       "n": 7,
@@ -361,8 +361,8 @@
       "name": "Malor the Zealous",
       "npc_id": 11032,
       "floor": 0,
-      "x": 298,
-      "y": 268,
+      "x": 307,
+      "y": 269,
       "where": "A side room on the left of the Scarlet Bastion's first corridor, just past the door from Crusaders' Square.",
       "summary": "A Scarlet commander who heals himself significantly mid-fight. The chest behind him holds the Medallion of Faith for paladins doing that quest.",
       "abilities": [
@@ -448,8 +448,8 @@
       "name": "Cannon Master Willey",
       "npc_id": 10997,
       "floor": 0,
-      "x": 38,
-      "y": 342,
+      "x": 36,
+      "y": 337,
       "where": "The Hoard, a dead-end wing behind a locked door on the Bastion's third corridor, flanked by two cannons.",
       "summary": "Summons waves of Crimson Riflemen adds. The room has usable cannons that can fire on the adds for big damage if someone wants to man one.",
       "abilities": [
@@ -495,8 +495,8 @@
       "name": "Archivist Galford",
       "npc_id": 10811,
       "floor": 0,
-      "x": 273,
-      "y": 497,
+      "x": 274,
+      "y": 506,
       "where": "A side room in the Scarlet Bastion's final hall, across from the Crimson Throne.",
       "summary": "A Scarlet archivist whose Burning Winds DoT can land on anyone in the group, not just the tank, and can force a threat reset when it does.",
       "abilities": [
@@ -540,10 +540,10 @@
       "n": 11,
       "kind": "boss",
       "name": "Grand Crusader Dathrohan / Balnazzar",
-      "npc_id": 10813,
+      "npc_id": 10812,
       "floor": 0,
-      "x": 203,
-      "y": 541,
+      "x": 190,
+      "y": 563,
       "where": "The Crimson Throne, the final room at the southwest end of the Living side.",
       "summary": "The Living side's final boss. Dathrohan fights as a normal Scarlet commander at first, then transforms mid-encounter into the demon Balnazzar.",
       "abilities": [
@@ -602,8 +602,8 @@
       "name": "Nerub'enkan",
       "npc_id": 10437,
       "floor": 1,
-      "x": 573,
-      "y": 307,
+      "x": 569,
+      "y": 316,
       "where": "The first ziggurat, in the green-lit round room on the southwest side of the Gauntlet's ring road.",
       "summary": "A giant spider-like guardian holding the first of the Gauntlet's three ziggurats. All three ziggurat guardians have to die, and their Thuzadin Acolytes cleared, before the way into Slaughter Square opens.",
       "abilities": [
@@ -655,8 +655,8 @@
       "name": "Baroness Anastari",
       "npc_id": 10436,
       "floor": 1,
-      "x": 747,
-      "y": 307,
+      "x": 756,
+      "y": 315,
       "where": "The second ziggurat, in the round room on the east side of the Gauntlet's ring road.",
       "summary": "A banshee who can mind-control a party member. The group has to damage the possessed ally down to about half health to break it, then heal them back up.",
       "abilities": [
@@ -714,8 +714,8 @@
       "name": "Black Guard Swordsmith",
       "npc_id": 11121,
       "floor": 1,
-      "x": 725,
-      "y": 295,
+      "x": 735,
+      "y": 302,
       "where": "Beside the stairs of Baroness Anastari's ziggurat; the blacksmithing plans that summon him sit on the ground right next to her.",
       "summary": "A blacksmithing-quest boss, the Undead side's counterpart to Crimson Hammersmith. Skip unless your group needs his Armorsmith plans drop.",
       "abilities": [
@@ -749,7 +749,7 @@
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Somewhere along the Gauntlet's ring road: Stonespine is one of three mobs (with Rockwing Gargoyle and Rockwing Screecher) sharing a pool of seven patrol spawn points there, so no single spot can be pinned to a source.",
+      "where": "Somewhere along the Gauntlet's ring road: AzerothCore carries one spawn row for his own npc_id in the open plaza between Maleki the Pallid's ziggurat and the passage north to Slaughter Square, but Stonespine is one of three mobs (with Rockwing Gargoyle and Rockwing Screecher) sharing a pool of seven patrol spawn points there, so no single spot can be pinned to a source.",
       "summary": "A rare gargoyle. Only worth the detour if he's up; his bleed hits hard so save a cooldown.",
       "abilities": [
         {
@@ -787,8 +787,8 @@
       "name": "Maleki the Pallid",
       "npc_id": 10438,
       "floor": 1,
-      "x": 682,
-      "y": 140,
+      "x": 688,
+      "y": 134,
       "where": "The third and final ziggurat, in the round room on the northeast side of the Gauntlet's ring road.",
       "summary": "The last ziggurat guardian. Hits hard in melee and can freeze the tank solid, dropping to the next-highest threat target in the meantime.",
       "abilities": [
@@ -846,9 +846,9 @@
       "name": "Magistrate Barthilas",
       "npc_id": 10435,
       "floor": 1,
-      "x": 568,
-      "y": 102,
-      "where": "The passage on the north side of the Gauntlet, where it opens into Slaughter Square. He flees here from Elders' Square the moment you engage him at the entrance, and can only be run down and killed once all three ziggurats are cleared.",
+      "x": 659,
+      "y": 508,
+      "where": "Elders' Square itself, right on the path in from the Service Gate — his AzerothCore spawn row lands here, not the passage up near Slaughter Square. He flees the moment you engage him and can only be run down and killed once all three ziggurats are cleared, so the kill itself happens somewhere along the Gauntlet, not necessarily at this exact point; this is where you'll first meet him.",
       "summary": "He drops the Key to the City, so he's worth tracking down the first time through, even though speed groups who already hold a key skip chasing him entirely.",
       "abilities": [
         {
@@ -946,8 +946,8 @@
       "name": "Baron Rivendare",
       "npc_id": 10440,
       "floor": 1,
-      "x": 388,
-      "y": 135,
+      "x": 376,
+      "y": 134,
       "where": "The Slaughterhouse, the dark spiked building inside Slaughter Square; the door seals once the group enters.",
       "summary": "The final boss and the reason most groups come back again and again: his loot table includes the Deathcharger's Reins epic mount and Tier 0 leg pieces. Skeleton adds spawn periodically throughout the fight.",
       "abilities": [
@@ -1021,73 +1021,90 @@
       "floor": 0,
       "points": [
         [668, 430],
-        [667, 412],
-        [631, 376],
-        [624, 361],
-        [613, 350]
+        [667, 415],
+        [652, 400],
+        [638, 397],
+        [621, 389],
+        [606, 389],
+        [599, 396],
+        [585, 424],
+        [585, 454],
+        [581, 469]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [613, 350],
-        [611, 312],
-        [603, 300],
-        [603, 239],
-        [611, 224],
-        [611, 220],
+        [581, 469],
+        [581, 392],
+        [585, 385],
+        [585, 378],
+        [602, 345],
+        [602, 229],
         [631, 200],
         [643, 199],
         [653, 189],
         [680, 176],
         [688, 175],
-        [718, 145],
-        [727, 142],
-        [735, 134]
+        [716, 147]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [735, 134],
-        [728, 135],
-        [717, 141],
-        [685, 173],
-        [632, 199],
-        [613, 221]
+        [716, 147],
+        [724, 142],
+        [737, 142],
+        [747, 135],
+        [783, 135],
+        [799, 143],
+        [807, 151],
+        [819, 175],
+        [819, 266],
+        [844, 293],
+        [855, 306]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [613, 221],
-        [601, 220],
-        [563, 182],
-        [532, 167],
-        [501, 136],
-        [501, 122],
-        [497, 118]
+        [855, 306],
+        [844, 293],
+        [842, 291],
+        [824, 291],
+        [793, 322],
+        [769, 334],
+        [735, 364],
+        [728, 364],
+        [714, 372],
+        [649, 372],
+        [612, 334],
+        [611, 312],
+        [603, 300],
+        [602, 238],
+        [553, 189],
+        [496, 188],
+        [484, 177],
+        [447, 177],
+        [398, 226]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [497, 118],
-        [496, 130],
-        [457, 168],
-        [442, 175],
-        [369, 248],
-        [361, 248],
-        [357, 244],
-        [348, 235],
+        [398, 226],
+        [377, 225],
+        [363, 211],
+        [349, 211],
+        [344, 216],
         [330, 232],
-        [298, 268]
+        [307, 269]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [298, 268],
+        [307, 269],
         [280, 282],
         [260, 296],
         [252, 308],
@@ -1112,13 +1129,13 @@
       "points": [
         [60, 362],
         [48, 350],
-        [38, 342]
+        [36, 337]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [38, 342],
+        [36, 337],
         [48, 350],
         [60, 362],
         [64, 370],
@@ -1143,15 +1160,15 @@
         [260, 445],
         [270, 462],
         [278, 478],
-        [273, 497]
+        [274, 506]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [273, 497],
+        [274, 506],
         [230, 520],
-        [203, 541]
+        [190, 563]
       ]
     },
     {
@@ -1175,34 +1192,34 @@
         [605, 307],
         [603, 305],
         [575, 305],
-        [573, 307]
+        [569, 316]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [573, 307],
+        [569, 316],
         [582, 305],
         [625, 307],
         [648, 320],
         [655, 320],
         [666, 326],
         [728, 326],
-        [747, 307]
+        [756, 315]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [747, 307],
+        [756, 315],
         [736, 306],
-        [725, 295]
+        [735, 302]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [725, 295],
+        [735, 302],
         [724, 280],
         [710, 265],
         [708, 257],
@@ -1211,13 +1228,13 @@
         [679, 204],
         [669, 185],
         [669, 152],
-        [681, 140]
+        [688, 134]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [681, 140],
+        [688, 134],
         [667, 141],
         [645, 161],
         [629, 165],
@@ -1243,7 +1260,7 @@
       "points": [
         [452, 133],
         [420, 134],
-        [388, 135]
+        [376, 134]
       ]
     }
   ],
@@ -1279,10 +1296,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/stratholme-live-58-60.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/stratholme-undead-58-60.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-stratholme-live-side-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-stratholme-undead-side-quests.guide",
     "https://www.warcrafttavern.com/forever/guides/stratholme-living/",
     "https://www.warcrafttavern.com/forever/guides/stratholme-undead/",
     "https://www.warcrafttavern.com/forever/guides/stratholme/",
@@ -1300,18 +1313,21 @@
     "https://warcraft.wiki.gg/wiki/Scarlet_Bastion",
     "https://warcraft.wiki.gg/wiki/Cannon_Master_Willey",
     "https://wowpedia.fandom.com/wiki/Black_Guard_Swordsmith",
-    "https://www.wowhead.com/classic/npc=11121/black-guard-swordsmith"
+    "https://www.wowhead.com/classic/npc=11121/black-guard-swordsmith",
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 329)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Stop positions and the route line come from Classic-era server spawn coordinates (AzerothCore's creature table) projected onto these maps, not from any skull icon printed on them — this dungeon wasn't revamped for retail, but several Living-side bosses were still pinned to the wrong room in an earlier version of this guide.",
     "Stratholme wasn't open during the Forever beta, so the boss abilities here are Classic's; we found no Forever changes to them.",
     "Forever added its own drops to Ezra Grimm, Malor the Zealous, Crimson Hammersmith and the Black Guard Swordsmith; their drop rates aren't published.",
     "Skul's and Crimson Hammersmith's/Black Guard Swordsmith's precise abilities aren't named in any source found; they're left generic (interrupt casts / tank-and-spank) rather than guessed at.",
     "Dead Man's Plea's quest id (8945) and the Key to the City / Scarlet Key item ids (12382, 7146) are Classic-era ids pulled from Wowhead/community wikis, not independently confirmed against a Forever-specific item or quest database.",
     "Postmaster Malown has no fixed spot: he's summoned at whichever of six scattered postboxes (King's Square, Ezra Grimm's shop, Market Row, Festival Lane, Crusaders' Square, Elders' Square) happens to be the third one a group opens, so his position is left unpinned (null) rather than guessed at any one box; speed groups skip the whole mailbox detour per community Baron-run guides.",
+    "Ezra Grimm, Crimson Hammersmith, the Black Guard Swordsmith, and Ramstein the Gorger have no spawn row at all in the AzerothCore creature table for map 329: all four are summon-triggered (a tobacco box, blacksmithing plans, or clearing the ziggurats/Slaughter Square trash) rather than static spawns, so their positions stay our reading of the maps rather than a confirmed coordinate.",
+    "Timmy the Cruel, The Unforgiven, Hearthsinger Forresten, and Postmaster Malown were reordered (Skul, Unforgiven, Hearthsinger, Malown, Timmy) to match both Warcraft Tavern's Forever boss list and the corrected spawn positions: Timmy's real spawn sits south of Crusaders' Square, on the way to Malor, which the old order (killing him right after Skul, before ever reaching Crusaders' Square) made impossible.",
     "The safer route's drawn stretches on the Undead-side map are our best reading of where a fuller clear of the Gauntlet's side packs would route; we didn't find a published map tracing this specific path.",
-    "The three ziggurats on the Undead side are the green-lit round rooms on the Gauntlet's ring road (southwest, east, and northeast); which specific named guardian (Nerub'enkan, Baroness Anastari, Maleki the Pallid) holds which of the three physical ziggurats isn't confirmed by any source found, so the assignment here (southwest/east/northeast) is our own reading of a sensible clearing order from the Elders' Square entrance, not a sourced fact.",
-    "Stonespine shares a pool of seven patrol spawn points along the Gauntlet's ring road with Rockwing Gargoyle and Rockwing Screecher (Wowhead/Emberveil spawn data); no source pins a single spot for him, so his position is left unpinned (null) rather than guessed at a point on the ring road.",
-    "Skul is a rare with two known spawn points — patrolling King's Square near the Stratholme Courier and Fras Siabi, or in Festival Lane — per Warcraft Wiki; we show him at the King's Square spawn since that's the location his own wiki infobox lists, but no source pins an exact point inside the room."
+    "The three ziggurats on the Undead side are the green-lit round rooms on the Gauntlet's ring road (southwest, east, and northeast); server spawn data confirms Nerub'enkan holds the southwest ziggurat, Baroness Anastari the east one, and Maleki the Pallid the northeast one, matching this guide's clearing order from the Elders' Square entrance.",
+    "Stonespine's own AzerothCore spawn row pins him to the open plaza in the middle of the Gauntlet's ring road, but Wowhead/Emberveil still describe him sharing a wider seven-point patrol pool with Rockwing Gargoyle and Rockwing Screecher, so treat this as his most common spot rather than the only one.",
+    "Skul is a rare with two known spawn points per Warcraft Wiki — a side yard off King's Square, or Festival Lane; his AzerothCore spawn row lands at the King's Square point, which is what this guide now shows."
   ]
 }

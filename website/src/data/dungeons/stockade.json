@@ -62,10 +62,10 @@
       "name": "Targorr the Dread",
       "npc_id": 1696,
       "floor": 0,
-      "x": 504,
-      "y": 143,
-      "where": "In the dedicated dead-end alcove straight ahead at the top of the central corridor, past the first junction — the spot marked with a skull on the dungeon map.",
-      "summary": "A Blackrock orc with a couple of Defias prisoners for company. Classic-era guides describe him as randomized among several cells along the entrance corridor, but Forever's map marks this one alcove with a dungeon-journal skull, so this guide follows the map rather than the older randomization note (see unverified). Mostly a tank-and-spank, but his hits come in fast bursts.",
+      "x": 503,
+      "y": 163,
+      "where": "In the dedicated dead-end alcove straight ahead at the top of the central corridor, past the first junction — confirmed by his server spawn point, which also happens to sit under the map's skull mark here.",
+      "summary": "A Blackrock orc with a couple of Defias prisoners for company. Classic-era guides describe him as randomized among several cells along the entrance corridor, but his server spawn point sits in this one dead-end alcove, matching the dungeon-journal skull here (see unverified). Mostly a tank-and-spank, but his hits come in fast bursts.",
       "abilities": [
         {
           "name": "Thrash",
@@ -115,9 +115,9 @@
       "name": "Kam Deepfury",
       "npc_id": 1666,
       "floor": 0,
-      "x": 702,
-      "y": 195,
-      "where": "The second (last) cell on the upper side of the east wing, just before it curves down toward Bazil Thredd's round chamber. No skull marks this cell — it's sourced from guide text and long-running player reports, not the map's own marks.",
+      "x": 698,
+      "y": 208,
+      "where": "The cell at the top of the short branch off the east wing, just before the main corridor curves down into Bazil Thredd and Hamhock's round chamber — confirmed by his server spawn point.",
       "summary": "A Dark Iron dwarf fighting like a defensive warrior, with a couple of Defias at his side. His block uptime makes him a slow, steady fight rather than a dangerous one.",
       "abilities": [
         {
@@ -168,10 +168,10 @@
       "name": "Hamhock",
       "npc_id": 1717,
       "floor": 0,
-      "x": 670,
-      "y": 300,
-      "where": "The last cell on the lower side of the east wing, right where the corridor opens into Bazil Thredd's round chamber. No skull marks this cell; positioned from guide text, not the map's own marks.",
-      "summary": "An ogre magi with two Defias flanking him. His Chain Lightning punishes a stacked group, so spread out before the pull.",
+      "x": 789,
+      "y": 307,
+      "where": "In the round chamber at the very end of the east wing, not a side cell — his server spawn sits dead centre in that chamber, under the skull the map actually draws on Bazil Thredd's name. Older Classic guides call him the fixed gatekeeper of the east wing's final room instead; spawn data puts him one room further in.",
+      "summary": "An ogre magi with two Defias flanking him, spawning in the round chamber at the end of the east wing rather than the gatekeeper cell older guides describe. His Chain Lightning punishes a stacked group, so spread out before the pull.",
       "abilities": [
         {
           "name": "Chain Lightning",
@@ -221,10 +221,10 @@
       "name": "Bazil Thredd",
       "npc_id": 1716,
       "floor": 0,
-      "x": 795,
-      "y": 305,
-      "where": "The round chamber at the very end of the east wing, on its own skull mark. Some guides describe him as randomized among the chamber's three side rooms rather than one fixed tile, but the map draws a single skull here, so this guide follows that.",
-      "summary": "Leader of the Defias riot and the dungeon's toughest single fight. He dual-wields and hits hard, with Defias inmates to clear first.",
+      "x": 872,
+      "y": 350,
+      "where": "The south-east side room off the round chamber at the end of the east wing — his server spawn sits in that one side cell, not the chamber's centre (where Hamhock actually spawns) and not the skull the map prints on the chamber itself.",
+      "summary": "Leader of the Defias riot and the dungeon's toughest single fight, spawning in a side room off the east chamber rather than its centre. He dual-wields and hits hard, with Defias inmates to clear first.",
       "abilities": [
         {
           "name": "Smoke Bomb",
@@ -281,11 +281,11 @@
       "kind": "boss",
       "name": "Bruegal Ironknuckle",
       "npc_id": 1720,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "No fixed spot: he's a true rare who can appear in a cell on either wing, east or west, in place of a normal trash group. No source pins one room, so he isn't drawn on the map.",
-      "summary": "A rare spawn that doesn't always appear. No real abilities of his own; the Defias cellmates around him are the only danger.",
+      "floor": 0,
+      "x": 385,
+      "y": 162,
+      "where": "An alcove cell on the north side of the main corridor, between the central crossing and the west wing's split — his one server spawn point. Older guides (Icy Veins, wow-pro, the local Zygor guide, multi-year Wowhead comments) describe him roaming either wing in place of a trash pack instead; spawn data shows a single fixed cell, so this guide follows that but flags the conflict (see unverified).",
+      "summary": "A rare spawn that doesn't always appear, in a fixed corridor-side cell per his server spawn point rather than roaming the wings. No real abilities of his own; the Defias cellmates around him are the only danger.",
       "abilities": [
         {
           "name": "Basic melee",
@@ -329,10 +329,10 @@
       "name": "Dextren Ward",
       "npc_id": 1663,
       "floor": 0,
-      "x": 212,
-      "y": 176,
-      "where": "The round chamber at the very end of the west wing, on its own skull mark; the dungeon's last stop. Some guides describe him as randomized among the chamber's three side rooms rather than one fixed tile, but the map draws a single skull here, so this guide follows that.",
-      "summary": "A human fighter, easy once the cells around his room are cleared, but his fear can drag stray prisoners into the fight if you skip them.",
+      "x": 147,
+      "y": 144,
+      "where": "The north-west side room off the round chamber at the end of the west wing — his server spawn sits in that one side cell, not the chamber's centre and not the skull the map prints on the chamber itself. It's the dungeon's last stop.",
+      "summary": "A human fighter spawning in a side room off the west chamber rather than its centre, easy once the cells around his room are cleared, but his fear can drag stray prisoners into the fight if you skip them.",
       "abilities": [
         {
           "name": "Intimidating Shout",
@@ -386,13 +386,13 @@
       "points": [
         [505, 260],
         [505, 200],
-        [505, 150]
+        [503, 163]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [505, 150],
+        [503, 163],
         [505, 200],
         [505, 228]
       ]
@@ -411,30 +411,14 @@
       "points": [
         [650, 252],
         [698, 243],
-        [702, 195]
+        [698, 208]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [702, 195],
+        [698, 208],
         [698, 243],
-        [650, 252]
-      ]
-    },
-    {
-      "floor": 0,
-      "points": [
-        [650, 252],
-        [667, 267],
-        [670, 300]
-      ]
-    },
-    {
-      "floor": 0,
-      "points": [
-        [670, 300],
-        [667, 267],
         [650, 252]
       ]
     },
@@ -444,13 +428,45 @@
         [650, 252],
         [700, 263],
         [757, 278],
-        [795, 305]
+        [789, 307]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [795, 305],
+        [789, 307],
+        [820, 330],
+        [872, 350]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [872, 350],
+        [820, 330],
+        [789, 307]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [410, 249],
+        [420, 205],
+        [385, 162]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [385, 162],
+        [420, 205],
+        [410, 249]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [789, 307],
         [757, 278],
         [700, 263],
         [650, 252],
@@ -470,7 +486,15 @@
         [330, 223],
         [280, 210],
         [250, 198],
-        [215, 170]
+        [212, 176]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [212, 176],
+        [195, 155],
+        [147, 144]
       ]
     }
   ],
@@ -510,16 +534,16 @@
     "https://www.wowhead.com/classic/npc=1666/kam-deepfury (comments)",
     "https://www.wowhead.com/classic/npc=1720/bruegal-ironknuckle (comments)",
     "https://warcraft.wiki.gg/wiki/Stormwind_Stockade_(Classic)",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/the-stockade-22-30.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-the-stockade-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon-quests/06-the-stockade.guide",
-    "website/website/assets/dungeons/stockade/floor-1.jpg"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 34)"
   ],
   "unverified": [
-    "Targorr the Dread, Bazil Thredd and Dextren Ward each sit on their own skull mark on the dungeon map (the dead-end alcove, and the two round end chambers); this guide follows those three marks even though older Classic guides (Icy Veins, wow-pro) describe Targorr as randomized among several cells in the entrance corridor, and describe Bazil Thredd and Dextren Ward as randomized among three side rooms within their own end chamber rather than one fixed tile.",
-    "Kam Deepfury and Hamhock have no skull on the map. Kam Deepfury's cell is sourced from wow-pro's guide text ('should be in the second room to the left') and three independent Wowhead player comments spanning 2005-2023 that all place him in the same room (one calling it 'the top room'); Icy Veins' own text just calls him randomized among 'multiple jail cells' without naming a side, which is the weaker, vaguer source here. Hamhock's cell is sourced from Icy Veins ('guarding the final room of the eastern corridor') and wow-pro ('right behind the doorway at the end of this hall'), both independently describing him as the fixed gatekeeper just before Bazil Thredd's chamber. Neither position is as certain as a skull-anchored one.",
-    "Bruegal Ironknuckle has floor/x/y left null: he is a true rare who every source checked (Icy Veins, wow-pro, multi-year Wowhead comments on his NPC page, the local Zygor guide) describes as appearing in a cell on either wing, east or west, replacing a normal trash group. No source pins one room, so this guide doesn't draw him on the map; fight him if he's up, wherever that turns out to be.",
-    "Community sources disagree on Forever's boss-kill order (one numbered list calls both Bazil Thredd and Dextren Ward the 'last boss'; the local Zygor guide's internal step order also lists Bruegal Ironknuckle after Dextren Ward rather than before him). This guide follows the order confirmed across multiple community route guides instead (Targorr in the entrance corridor, then Kam Deepfury, Hamhock and Bazil Thredd on the east wing, Dextren Ward last on the west wing, Bruegal Ironknuckle a rare that can turn up on either wing).",
+    "Positions here come from Classic-era server spawn coordinates (AzerothCore's creature table, map 34) projected onto the map image, not from the dungeon map's own skull marks, which belong to retail's revamped Stockade and land in different spots. Targorr's alcove, and the two round end chambers, happen to carry a skull apiece too, but the chambers' skulls mark their centre tiles — occupied by Hamhock (east) and nobody named (west) per spawn data, not by Bazil Thredd and Dextren Ward, who actually spawn in side rooms off those chambers.",
+    "Hamhock's server spawn sits dead centre in the east wing's round chamber, not the gatekeeper cell just outside it that Icy Veins ('guarding the final room of the eastern corridor') and wow-pro ('right behind the doorway at the end of this hall') both describe. Those sources may be describing an older or randomized position; this guide follows the spawn point.",
+    "Bazil Thredd's server spawn sits in the chamber's south-east side room, matching the general shape of guides that call him 'randomized among the chamber's side rooms' rather than one fixed centre tile, but spawn data shows only the one room, not a rotation among three.",
+    "Dextren Ward's server spawn sits in the chamber's north-west side room, same pattern as Bazil Thredd: guides describing randomization among several side rooms are only half right by spawn data — there's one fixed cell.",
+    "Kam Deepfury's cell is confirmed by his server spawn as well as wow-pro's guide text ('should be in the second room to the left') and three independent Wowhead player comments spanning 2005-2023 that all place him in the same room (one calling it 'the top room'); Icy Veins' own text just calls him randomized among 'multiple jail cells' without naming a side, the weaker source here.",
+    "Bruegal Ironknuckle has exactly one creature spawn in server data, in a corridor-side alcove between the central crossing and the west wing's split — not roaming either wing in place of a trash pack, as Icy Veins, wow-pro, multi-year Wowhead comments on his NPC page and the local Zygor guide all describe. This guide follows the spawn point since it's the only hard data available, but the conflict with every text source is unresolved; he may truly be able to replace other trash packs in play even though his DB record only lists this one spot.",
+    "Community sources disagree on Forever's boss-kill order (one numbered list calls both Bazil Thredd and Dextren Ward the 'last boss'; the local Zygor guide's internal step order also lists Bruegal Ironknuckle after Dextren Ward rather than before him). This guide follows the order confirmed across multiple community route guides instead (Targorr in the entrance corridor, then Kam Deepfury, Hamhock and Bazil Thredd on the east wing, Dextren Ward last on the west wing, Bruegal Ironknuckle a rare that can turn up along the way). Spawn data doesn't contradict this order: nothing about Hamhock and Bazil Thredd sharing one chamber, or Bruegal's fixed cell sitting before the east/west split, requires killing them in a different sequence.",
     "No spell IDs were confirmed for any ability listed; all are left null.",
     "The Forever quest IDs behind each quest in keys_and_quests (303, 377, 378, 386, 387, 388, 391) come from community guides, not a public quest database, and could not be independently cross-checked.",
     "Exact numbers some sites give (Targorr's enrage health trigger, a Smoke Bomb threat swap) aren't confirmed, so the guide doesn't state them.",

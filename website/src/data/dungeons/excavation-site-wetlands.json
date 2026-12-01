@@ -183,7 +183,7 @@
       "x": 350,
       "y": 300,
       "where": "Roaming the trail through Stalker's Thicket with two Thicket Hunters at its side.",
-      "summary": "A level 29 elite raptor that patrols with its two Thicket Hunter escorts and is the toughest fight in the dungeon. Stay on the worn trail: walking into the tall grass on either side can spawn extra raptors and turn this into a wipe. Pull it back to the cleared crocolisk cove at the edge of the Lost Marsh crossing rather than fighting it out in the open grass \u2014 but don't drag it all the way back into the marsh itself, or the fight resets.",
+      "summary": "A level 29 elite raptor that patrols with its two Thicket Hunter escorts and is the toughest fight in the dungeon. Stay on the worn trail: walking into the tall grass on either side can spawn extra raptors and turn this into a wipe. Pull it back to the cleared crocolisk cove at the edge of the Lost Marsh crossing rather than fighting it out in the open grass — but don't drag it all the way back into the marsh itself, or the fight resets.",
       "abilities": [
         {
           "name": "Enrage",
@@ -497,8 +497,6 @@
     "https://warcraft.wiki.gg/wiki/Highland_Horror",
     "https://warcraft.wiki.gg/wiki/Whelgar%27s_Excavation_Site",
     "https://www.wowhead.com/forever/guide/excavation-site-wetlands-dungeon-overview-location-rewards",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon-quests/07-excavation-site-wetlands.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon/27-29-wetlands-excavation-site.guide",
     "python3 /tmp/dg-tools/loot.py 16732 (wowsims/forever item database)",
     "https://www.gamespot.com/articles/wow-forever-excavation-site-wetlands-dungeon-guide-quests-bosses-and-loot/",
     "https://www.warcrafttavern.com/forever/guides/excavation-site-wetlands/",
@@ -514,6 +512,6 @@
     "No Forever-specific quest IDs were found for any of the listed quest chains; they're named from Warcraft Wiki's quest chain listings only.",
     "The fast route's trash-skipping advice for Thicket Lurkers (fighting only the ones that ambush) is still our own inference from mob placement and the 'call for help' warning in wowforever.be/Warcraft Tavern; no source spells out a formal skip route for them. The Dragonmaw Camp and Highland Lurkers & Spiders pull stops are sourced to named-area text only (wowforever.be: 'The Lost Dig Site. Orcs of the Dragonmaw clan...' and 'The Site of the Guardian. South of the dig site, past Highland Lurkers and Highland Spiders'; Warcraft Tavern's matching route prose) rather than to an exact drawn engagement point, since the fan map draws no camp/trash icons there; their x/y mark where the route crosses each named area rather than a precise pull spot.",
     "Directly re-fetched wowforever.be's own walkthrough text (not just the earlier review's quotes of it) confirms Shadetooth's 'crocolisk cove on the left' pull tactic and the 20% enrage threshold, but it gives Rend as spell 772 where ForG gives 13445 (kept, since it was already here and is the more specific/consistent figure); the same re-check also turned up two more id disagreements not previously caught: Entangling Roots on Highland Horror (wowforever.be links spell 339; ForG and this guide use 1316480) and War Stomp on Relic Guardian (wowforever.be links spell 20549; ForG and this guide use 11876). None of the three conflicts could be resolved from the sources available, so the existing ids are kept rather than guessed at.",
-    "The 'crocolisk cove' Shadetooth is pulled back to (wowforever.be: 'Clear the crocolisk cove on the left first and fight there'; ForG: 'pull him to the cleared crocodile shore on the left') looks like the small bay where the Stalker's Thicket road meets the Lost Marsh shoreline, east of where this guide pins Shadetooth's patrol \u2014 we left the pin on the thicket trail itself (where he patrols, per Warcraft Tavern/ForG) rather than guessing the exact shoreline notch, since no source gives it a precise mark."
+    "The 'crocolisk cove' Shadetooth is pulled back to (wowforever.be: 'Clear the crocolisk cove on the left first and fight there'; ForG: 'pull him to the cleared crocodile shore on the left') looks like the small bay where the Stalker's Thicket road meets the Lost Marsh shoreline, east of where this guide pins Shadetooth's patrol — we left the pin on the thicket trail itself (where he patrols, per Warcraft Tavern/ForG) rather than guessing the exact shoreline notch, since no source gives it a precise mark."
   ]
 }

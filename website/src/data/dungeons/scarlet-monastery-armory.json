@@ -38,10 +38,35 @@
       "name": "Training Grounds trash",
       "npc_id": null,
       "floor": 0,
-      "x": 700,
-      "y": 600,
+      "x": 672,
+      "y": 546,
       "where": "The fenced yard just inside the Armory door.",
-      "summary": "Scarlet Guardsmen and Myrmidons drilling in the entrance yard. There's only the one corridor north from here, so there's nothing to skip.",
+      "summary": "Scarlet Soldiers drill in ranks across the entrance yard, backed by a lone Conjuror and Evoker. There's only the one corridor north from here, so there's nothing to skip.",
+      "abilities": [
+        {
+          "name": "Conjuror / Evoker Fireball",
+          "spell_id": null,
+          "what": "Ranged fire bolts from the yard's two casters; interrupt or focus them down first.",
+          "answer": "kick"
+        }
+      ],
+      "tank": "Soldiers are plain melee adds; keep them stacked together while the casters are dealt with.",
+      "healer": "Routine group healing, nothing unusual here.",
+      "dps": "Burn down the Conjuror and Evoker fast, the Soldiers themselves aren't individually dangerous.",
+      "kicks_cc": "Interrupt the Conjuror's and Evoker's Fireball casts when you can. Almost every Scarlet mob in this wing flees at low health; stun, slow or finish off runners fast so they don't pull into the next pack.",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "pull",
+      "name": "Footman's & Crusader's Armory trash",
+      "npc_id": null,
+      "floor": 0,
+      "x": 739,
+      "y": 255,
+      "where": "The two stacked armory rooms in the corridor between the entrance yard and the Hall of Champions.",
+      "summary": "Scarlet Myrmidons, Guardsmen, Protectors and Defenders hold these rooms in tight packs, with a few Evokers mixed in. It's the only way through to Herod, so pull carefully rather than trying to rush past. Trash can respawn behind you here, so don't dawdle once a room is clear.",
       "abilities": [
         {
           "name": "Guardsman Disarm",
@@ -54,31 +79,6 @@
           "spell_id": null,
           "what": "Hits much harder as it drops low; kill Myrmidons promptly instead of letting them linger.",
           "answer": "dps"
-        }
-      ],
-      "tank": "Pick up the Guardsmen first and keep a weapon ready in case you get disarmed.",
-      "healer": "Routine group healing, nothing unusual here.",
-      "dps": "Kill the Myrmidons before they get low and start hitting harder.",
-      "kicks_cc": "Almost every Scarlet mob in this wing flees at low health; stun, slow or finish off fleeing Guardsmen and Myrmidons fast so they don't run into the next pack.",
-      "loot": [],
-      "optional": false
-    },
-    {
-      "n": 2,
-      "kind": "pull",
-      "name": "Footman's & Crusader's Armory trash",
-      "npc_id": null,
-      "floor": 0,
-      "x": 735,
-      "y": 210,
-      "where": "The two stacked armory rooms in the corridor between the entrance yard and the Hall of Champions.",
-      "summary": "Scarlet Conjurors, Evokers, Protectors and Defenders hold these rooms in tight packs. It's the only way through to Herod, so pull carefully rather than trying to rush past. Trash can respawn behind you here, so don't dawdle once a room is clear.",
-      "abilities": [
-        {
-          "name": "Conjuror / Evoker Fireball",
-          "spell_id": null,
-          "what": "Ranged fire bolts from the casters; focus them down first.",
-          "answer": "kick"
         },
         {
           "name": "Protector heal",
@@ -91,12 +91,18 @@
           "spell_id": null,
           "what": "Stuns or silences whoever it hits, often a healer if they're too close.",
           "answer": "dps"
+        },
+        {
+          "name": "Evoker Fireball",
+          "spell_id": null,
+          "what": "Ranged fire bolts from the casters mixed into these packs; interrupt or focus them down.",
+          "answer": "kick"
         }
       ],
-      "tank": "Body-block in the doorways so casters can't kite around the pillars.",
-      "healer": "Watch for Fireball volleys stacking on whoever is closest to the casters.",
-      "dps": "Kill casters and Protectors before the melee adds, and drop Defenders fast so Shield Bash doesn't lock down the healer.",
-      "kicks_cc": "Interrupt Conjuror, Evoker and Protector casts whenever you can; no hard CC is needed otherwise. These mobs flee at low health too; kill or snare runners before they reach another pack.",
+      "tank": "Body-block in the doorways so Evokers and Guardsmen can't kite around the pillars, and keep a weapon ready in case you get disarmed.",
+      "healer": "Watch for Fireball volleys stacking on whoever is closest to the Evokers.",
+      "dps": "Kill Evokers and Protectors before the melee adds, and drop Defenders fast so Shield Bash doesn't lock down the healer.",
+      "kicks_cc": "Interrupt Evoker and Protector casts whenever you can; no hard CC is needed otherwise. These mobs flee at low health too; kill or snare runners before they reach another pack.",
       "loot": [],
       "optional": false
     },
@@ -106,8 +112,8 @@
       "name": "Herod",
       "npc_id": 3975,
       "floor": 0,
-      "x": 805,
-      "y": 75,
+      "x": 794,
+      "y": 73,
       "where": "The circular Hall of Champions at the top of the Armory, the last room in the wing.",
       "summary": "A level 40 human Scarlet Crusade warrior and the only boss of the wing. He hits hard in melee and periodically channels a Whirlwind that damages everyone close to him while he's immune to magic.",
       "abilities": [
@@ -207,7 +213,7 @@
         [727, 125],
         [795, 125],
         [796, 84],
-        [805, 75]
+        [794, 73]
       ]
     }
   ],
@@ -235,8 +241,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/scarlet-monastery-armory-35-40.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-scarlet-monastery-armory-quests.guide",
     "https://www.wowhead.com/classic/npc=3975/herod",
     "https://www.icy-veins.com/wow-classic/scarlet-monastery-armory-dungeon-guide",
     "https://www.warcrafttavern.com/wow-classic/guides/scarlet-monastery-armory/",
@@ -249,13 +253,13 @@
     "https://warcraft.wiki.gg/wiki/Scarlet_Monastery_Armory",
     "https://warcraft.wiki.gg/wiki/Herod",
     "https://wowdex.info/npc/3975",
-    "assets/dungeons/scarlet-monastery/floor-3.jpg"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 189)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Stop positions come from Classic-era server spawn coordinates (AzerothCore), projected onto the game's map; the skull icon printed on this map belongs to the later revamped dungeon's boss, not Herod. The Training Grounds and armory-room trash descriptions were rewritten to match which mob types actually spawn in each room's cluster (Scarlet Soldier/Conjuror/Evoker in the yard; Myrmidon/Guardsman/Protector/Defender/Evoker in the two armory rooms), not the map's own labeling.",
     "No fast/safe route split is given: the Armory is a single narrow corridor from the door to Herod with no alternate path, shortcut, or skip documented anywhere we found, so fast and safer routes would be identical; safer_route is left null rather than invented.",
     "Herod's exact spell IDs (Cleave, Whirlwind, Enrage, Rushing Charge) weren't confirmed on a Forever-specific source, so they're left null instead of guessed from generic Classic ability pages.",
-    "Trash names and abilities (Conjuror, Evoker, Protector, Defender, Myrmidon, Guardsman) come from Classic-era strategy guides, not individually confirmed against Forever's live NPC data; treated as Classic-confirmed, Forever-assumed, same as the rest of this dungeon's trash.",
+    "Trash names and abilities (Conjuror, Evoker, Protector, Defender, Myrmidon, Guardsman, Soldier) come from Classic-era strategy guides and server spawn data, not individually confirmed against Forever's live NPC data; treated as Classic-confirmed, Forever-assumed, same as the rest of this dungeon's trash.",
     "Quest 1053 (In the Name of the Light) requires bosses across all four Scarlet Monastery wings, not just Armory; it's listed here because Herod is one of its kill targets."
   ]
 }

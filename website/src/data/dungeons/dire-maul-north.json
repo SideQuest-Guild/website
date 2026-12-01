@@ -98,8 +98,8 @@
       "name": "Guard Mol'dar",
       "npc_id": 14326,
       "floor": 0,
-      "x": 694,
-      "y": 504,
+      "x": 705,
+      "y": 506,
       "where": "Patrolling the first courtyard you land in after the entrance.",
       "summary": "A hard-hitting ogre guard; the first named target on a full clear. On a Tribute run, hug the north wall and sneak past instead of fighting him.",
       "abilities": [
@@ -156,9 +156,9 @@
       "name": "Stomper Kreeg",
       "npc_id": 14322,
       "floor": 0,
-      "x": 609,
-      "y": 455,
-      "where": "The same first courtyard, near the keg-lined pool area.",
+      "x": 625,
+      "y": 442,
+      "where": "Patrolling the recessed landing at the top of the first courtyard, by the doorway through to Mol'dar's courtyard.",
       "summary": "A drunk ogre brewer. His Booze Spit is the signature annoyance here: it tanks your whole group's hit chance for a while. On a Tribute run he also must be left alive: skirt around his pool area rather than engaging.",
       "abilities": [
         {
@@ -207,8 +207,8 @@
       "name": "Guard Fengus",
       "npc_id": 14321,
       "floor": 0,
-      "x": 495,
-      "y": 520,
+      "x": 498,
+      "y": 549,
       "where": "Patrolling the second courtyard (west of the first), near the golden dais.",
       "summary": "Another Gordok guard with the same kit as Mol'dar. On a Tribute run, hug the right side of the room and use the north ramp to sneak past him to his chest.",
       "abilities": [
@@ -294,8 +294,8 @@
       "name": "Knot Thimblejack",
       "npc_id": 14338,
       "floor": 0,
-      "x": 250,
-      "y": 422,
+      "x": 288,
+      "y": 371,
       "where": "Chained up inside the small Halls of Destruction room.",
       "summary": "Imprisoned goblin quest giver. Sells the Gordok Ogre Suit (for an Ogre Tannin plus cloth/leather/thread) and explains the Broken Trap. Essential stop for a Tribute run.",
       "abilities": [],
@@ -312,9 +312,9 @@
       "name": "Guard Slip'kik",
       "npc_id": 14323,
       "floor": 0,
-      "x": 263,
-      "y": 381,
-      "where": "Patrolling inside the Halls of Destruction room, past Knot Thimblejack's chained spot.",
+      "x": 280,
+      "y": 396,
+      "where": "Patrolling inside the Halls of Destruction room, close to Knot Thimblejack's chained spot (a few yards south of it, not necessarily past it).",
       "summary": "Third of the generic Gordok guards. On a Tribute run he is never fought: repair the nearby Broken Trap and let his patrol walk into it to freeze him in place.",
       "abilities": [
         {
@@ -363,8 +363,8 @@
       "name": "Captain Kromcrush",
       "npc_id": 14325,
       "floor": 0,
-      "x": 318,
-      "y": 332,
+      "x": 321,
+      "y": 334,
       "where": "Guarding the upper corridor of the Halls of Destruction, on the approach to Gordok's Seat.",
       "summary": "The hardest-hitting guard before the throne room; he calls in adds partway through the fight. On a Tribute run, equip the Gordok Ogre Suit in front of him and use the disguise dialogue to make him leave without a fight.",
       "abilities": [
@@ -434,8 +434,8 @@
       "name": "Cho'Rush the Observer",
       "npc_id": 14324,
       "floor": 0,
-      "x": 300,
-      "y": 165,
+      "x": 315,
+      "y": 171,
       "where": "Inside Gordok's Seat, alongside King Gordok's throne.",
       "summary": "Ogre mage who backs up King Gordok. On a full clear he must be kept alive and never looted on a Tribute run; instead he is off-tanked and kept busy while King Gordok dies.",
       "abilities": [
@@ -485,7 +485,7 @@
       "name": "King Gordok",
       "npc_id": 11501,
       "floor": 0,
-      "x": 317,
+      "x": 322,
       "y": 176,
       "where": "On his throne in Gordok's Seat, the round room at the top of the wing.",
       "summary": "Final boss of the wing on both a full clear and a Tribute run. Hits hard and needs his own Heal interrupted; killing him ends the instance objective either way.",
@@ -591,34 +591,35 @@
         [720, 612],
         [700, 588],
         [695, 572],
-        [694, 520],
-        [694, 504]
+        [700, 515],
+        [705, 506]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [694, 504],
-        [693, 478],
-        [650, 463],
-        [609, 455]
+        [705, 506],
+        [700, 478],
+        [660, 460],
+        [625, 442]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [609, 455],
-        [605, 472],
-        [545, 475],
-        [500, 465],
-        [495, 495],
-        [495, 520]
+        [625, 442],
+        [610, 465],
+        [545, 478],
+        [500, 468],
+        [498, 500],
+        [498, 528],
+        [498, 549]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [495, 520],
+        [498, 549],
         [500, 528]
       ]
     },
@@ -643,55 +644,55 @@
         [265, 490],
         [262, 467],
         [258, 445],
-        [250, 422]
+        [255, 425],
+        [270, 400],
+        [288, 371]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [250, 422],
-        [255, 405],
-        [260, 390],
-        [263, 381]
+        [288, 371],
+        [282, 385],
+        [280, 396]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [263, 381],
-        [262, 400],
-        [260, 420],
+        [280, 396],
+        [270, 415],
         [295, 432],
         [318, 430],
         [318, 410],
         [318, 352],
-        [318, 332]
+        [321, 334]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [318, 332],
+        [321, 334],
         [318, 290],
-        [318, 240],
-        [310, 200],
-        [300, 165]
+        [316, 240],
+        [315, 200],
+        [315, 171]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [300, 165],
-        [310, 170],
-        [317, 176]
+        [315, 171],
+        [318, 173],
+        [322, 176]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [317, 176],
-        [330, 185],
-        [342, 198],
+        [322, 176],
+        [332, 188],
+        [342, 200],
         [349, 212]
       ]
     }
@@ -724,10 +725,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dire-maul-north-58-60.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dire-maul-north-tribute-58-60.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-dire-maul-north-quests.guide",
-    "/tmp/dmmaps/r-2557-1.jpg",
     "https://www.wowhead.com/classic/guide/dire-maul-north-dungeon-strategy-wow-classic",
     "https://www.wowhead.com/guide/its-good-to-be-the-king-the-dire-maul-tribute-run-4043",
     "https://www.wowhead.com/classic/news/dire-maul-classic-wow-dungeon-loot-tables-295568",
@@ -765,11 +762,13 @@
     "https://mobalytics.gg/wow-forever/dungeons/dire-maul-north-guide",
     "https://www.wowhead.com/classic/npc=14323/guard-slipkik",
     "https://www.wowhead.com/classic/npc=14325/captain-kromcrush",
-    "https://www.wowhead.com/wotlk/npc=14338/knot-thimblejack"
+    "https://www.wowhead.com/wotlk/npc=14338/knot-thimblejack",
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 429)"
   ],
   "unverified": [
-    "Boss stop positions follow Blizzard's own gold skull marks on floor-1.jpg (template-matched, within a few pixels): Guard Mol'dar (694,504), Stomper Kreeg (609,455), Guard Fengus (495,520), Guard Slip'kik (263,381), Captain Kromcrush (318,332), and King Gordok (317,176). An earlier draft had Mol'dar and Kreeg's coordinates swapped (each sitting on the other's skull), Fengus 29px off his skull, and Slip'kik placed in the wrong room entirely (430,560), on the far side of Fengus's courtyard instead of inside the Halls of Destruction; all four are corrected here to the skull coordinates, cross-checked against wowforever.be's numbered pins (which independently snap onto the same six skulls under the same six boss names).",
-    "Cho'Rush the Observer has no skull of his own; wowforever.be's pin for him snaps onto the same skull as King Gordok (317,176), and both the Halls of Destruction and Mizzle the Crafty wiki pages confirm he stands at the throne beside the king rather than elsewhere. His position (300,165) is set immediately beside Gordok's inside the round throne room on that basis; the exact in-room offset between the two is not independently pinned.",
+    "Boss stop positions come from Classic-era server spawn coordinates (AzerothCore creature table, map 429) projected onto floor-1.jpg, not the gold skull marks printed on the map image: those skulls are the retail Adventure Guide's boss markers and sit up to 29px off these NPCs' actual Classic spawns (Guard Mol'dar 694,504->705,506 d=11; Stomper Kreeg 609,455->625,442 d=21, moved into the alcove/doorway at the top of the first courtyard rather than the room's open floor; Guard Fengus 495,520->498,549, moved south of the golden dais rather than on it; Guard Slip'kik 263,381->280,396 d=22; Captain Kromcrush 318,332->321,334 d=4; Cho'Rush the Observer 300,165->315,171 d=16; King Gordok 317,176->322,176 d=5).",
+    "Knot Thimblejack (npc 14338, a chained quest NPC, not a boss stop) has a server spawn too: 250,422->288,371, d=63 from the old skull-derived guess. His real spawn sits a little further north in the Halls of Destruction room than Guard Slip'kik's spawn (280,396), i.e. closer to the corridor up to Captain Kromcrush rather than further from it; the two spawns are only about 25px apart in a small room, so Slip'kik's text no longer claims a specific 'past Thimblejack' direction, just that his patrol is close by.",
+    "Fengus's Chest, the Broken Trap, the Gordok Commons entrance, and the Gordok Tribute event have no NPC spawn (a lootable chest, a quest object, a door, and a scripted appearance), so their positions are unchanged from the prior draft: the chest sits on the room's golden dais (which does carry its own skull/landmark on the map art), the trap in the connecting corridor near Slip'kik's room, the entrance at the sealed door, and the tribute spot where King Gordok stood.",
     "Guard Fengus and Guard Slip'kik's ability lists are assumed identical to Guard Mol'dar's generic 'Guard' kit (Enrage/Knock Away/Shield Bash/Shield Charge) based on shared NPC template conventions; not independently confirmed per-NPC on Forever.",
     "Could not find a Forever-specific ability or encounter-mechanics page for Dire Maul North bosses; ability names/effects are sourced from WoW Classic and assumed unchanged except where a Forever-specific item tooltip difference was directly confirmed (Brightly Glowing Stone).",
     "Gordok Tribute chest's full loot table and how strongly it scales with the number of guards kept alive on Forever specifically was not confirmed beyond the two rare weapons and the epic axe listed.",
@@ -777,8 +776,7 @@
     "Spell IDs for all listed abilities were not available from the sources checked and are left null.",
     "Ogre Tannin, A Broken Trap quest, and The Gordok Ogre Suit quest item wowhead_ids for the quest entries themselves (as opposed to the items) were not looked up.",
     "Stomper Kreeg's inclusion among the guards who must survive for a full Gordok Tribute is per a community tribute-run guide (written for the Cataclysm-era version of the dungeon, which points Classic players elsewhere for mechanics); his Classic/Forever-specific tribute status was not independently re-confirmed on a Classic-labeled source.",
-    "Stop order now follows Guard Slip'kik's corrected skull position inside the Halls of Destruction room itself (past Knot Thimblejack, not before him): warcraft.wiki.gg's Halls of Destruction page places Knot Thimblejack inside that room ('Beyond lie the Halls of Destruction... and Knot Thimblejack'), a Wowhead comment on Knot Thimblejack's NPC page says he is 'chained up in the area where Guard Slip'kik patrols' (i.e. the same area), and mobalytics.gg's Broken Trap quest page gives its location as 'Near Guard Slip'kik'. None of these pin exact in-room pixels for the trap or Thimblejack relative to Slip'kik's skull, so their order within that stretch (Broken Trap in the connecting corridor, then Thimblejack's chained nook, then Slip'kik's patrol spot deeper in the room) follows the floor map's own walls/doorways rather than a source giving pixel-level sequencing.",
-    "Boss encounter order (Mol'dar, Kreeg, Fengus, Slip'kik, Kromcrush, then Cho'Rush/Gordok) is independently confirmed by the Zygor Dire Maul North guide's kill order (npc 14326, 14322, 14321, 14323, 14325, then 14324/11501) and by Wowhead's own NPC page descriptions, which label Slip'kik 'the fourth boss' and Kromcrush 'the fifth boss' encountered in the wing; this matches the skull-position order independently.",
-    "The fast route from the entrance to Guard Fengus (passing directly by Mol'dar's skull before reaching Kreeg's near the room's north doorway, then into Fengus's courtyard) is drawn from the floor map's own doors/walls, cross-checked against Zygor's tribute note that both guards are avoided by hugging the room's left/ledge side and that Fengus's Chest is reached via 'the ramp up North'; no source gives an exact in-room path for a full-clear run, so the line is our best reading of the map geometry rather than a walkthrough citation."
+    "Boss encounter order (Mol'dar, Kreeg, Fengus, Slip'kik, Kromcrush, then Cho'Rush/Gordok) is independently confirmed by the Zygor Dire Maul North guide's kill order (npc 14326, 14322, 14321, 14323, 14325, then 14324/11501) and by Wowhead's own NPC page descriptions, which label Slip'kik 'the fourth boss' and Kromcrush 'the fifth boss' encountered in the wing; spawn data does not contradict this order, so it is kept unchanged.",
+    "The route from the entrance through Mol'dar's and Kreeg's courtyard into Fengus's courtyard follows the map's own doors/corridors and the two guards' corrected spawns; no source gives an exact in-room path for a full-clear run, so the line is our best reading of the map geometry plus spawn data rather than a walkthrough citation."
   ]
 }

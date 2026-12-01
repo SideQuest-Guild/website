@@ -60,7 +60,7 @@
       "name": "Ghamoo-ra",
       "npc_id": 4887,
       "floor": 0,
-      "x": 330,
+      "x": 332,
       "y": 405,
       "where": "In the open water at the center of the Pool of Ask'ar, the first chamber past the entrance tunnel.",
       "summary": "A giant tortoise with naturally heavy armor. Straightforward tank-and-spank once you're past his damage reduction; the only real mechanic is his trample hitting everyone clustered nearby.",
@@ -107,8 +107,8 @@
       "name": "Lady Sarevess",
       "npc_id": 4831,
       "floor": 0,
-      "x": 105,
-      "y": 255,
+      "x": 102,
+      "y": 242,
       "where": "A hidden cave to the northwest of Ghamoo-ra's room in the Pool of Ask'ar - the murky green side-pool reached by swimming through the connecting underwater channel.",
       "summary": "A naga spellcaster who patrols with two naga bodyguards. Her Forked Lightning is a chaining frontal cone, and interrupting it carelessly can trigger an automatic root on the group.",
       "abilities": [
@@ -172,9 +172,9 @@
       "name": "Gelihast",
       "npc_id": 6243,
       "floor": 0,
-      "x": 548,
-      "y": 382,
-      "where": "An optional side trip, not on the route lines: a small round pool full of murlocs east of Ghamoo-ra's room. From the main path bend near the base of his corridor (about (588,485) on this map), follow the narrow tail passage north into the pool; it's also reachable from above via the passage through the Drowned Sacellum. This guide's own Blizzard skull icon marks the pool at this exact spot.",
+      "x": 527,
+      "y": 371,
+      "where": "An optional side trip, not on the route lines: a small round pool full of murlocs east of Ghamoo-ra's room. From the main path bend near the base of his corridor (about (588,485) on this map), follow the narrow tail passage north into the pool; it's also reachable from above via the passage through the Drowned Sacellum.",
       "summary": "An optional murloc boss. His Net roots a random player and drops their threat, so the tank has to re-engage fast. An altar just behind him grants the Blessing of Blackfathom buff after he dies.",
       "abilities": [
         {
@@ -218,10 +218,10 @@
       "kind": "boss",
       "name": "Lorgus Jett",
       "npc_id": 12902,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "A courtyard room inside the Moonshrine Ruins, full of Twilight's Hammer followers. He's a patroller, not fixed to one spot: the Zygor Horde quest guide places him 'in one of the small nooks on the western side of the map' or, failing that, 'further down the path to the south' - no single source pins an exact position.",
+      "floor": 1,
+      "x": 357,
+      "y": 325,
+      "where": "A small nook off the main corridor right where it opens into the Moonshrine Ruins courtyard, on the western side of the ruin - his AzerothCore server spawn point, matching the Zygor Horde quest guide's description of him patrolling 'one of the small nooks on the western side of the map.' He's a patroller, so he may not always be found exactly here.",
       "summary": "An optional Twilight's Hammer shaman and the target of a Horde quest chain. He wraps himself in a shield that strikes back at anyone hitting him in melee.",
       "abilities": [
         {
@@ -274,7 +274,7 @@
       "floor": 1,
       "x": 470,
       "y": 495,
-      "where": "He doesn't exist until summoned: a Horde player loots the Fathom Core from the underwater Fathom Stone beneath the walkway in the Moonshrine Ruins, just before the Sanctum.",
+      "where": "He doesn't exist until summoned: a Horde player loots the Fathom Core from the underwater Fathom Stone beneath the walkway in the Moonshrine Ruins, just before the Sanctum. He has no AzerothCore server spawn to check this against - he's created on the fly, not a static world spawn - so this position is an approximate read of that description, not server data.",
       "summary": "Optional, Horde-quest-only encounter. Frost Nova roots everyone near him, so ranged and healers should keep their distance.",
       "abilities": [
         {
@@ -303,8 +303,8 @@
       "name": "Old Serra'kis",
       "npc_id": 4830,
       "floor": 2,
-      "x": 595,
-      "y": 205,
+      "x": 612,
+      "y": 210,
       "where": "The Forgotten Pool, a separate flooded cave reached by an underwater swim from the Pool of Ask'ar.",
       "summary": "An optional rare murloc in a fully submerged room. He has no real special abilities; the fight is really a race against your own breath meter.",
       "abilities": [
@@ -350,8 +350,8 @@
       "name": "Twilight Lord Kelris",
       "npc_id": 4832,
       "floor": 1,
-      "x": 535,
-      "y": 555,
+      "x": 523,
+      "y": 549,
       "where": "The Moonshrine Sanctum, the cult's inner chamber just before Aku'mai's Lair.",
       "summary": "The Twilight's Hammer cult leader. His Sleep effect cannot be interrupted and needs a dispel to wake sleeping players before they get chain-hit, and threat passes off if the tank gets slept.",
       "abilities": [
@@ -435,8 +435,8 @@
       "name": "Aku'mai",
       "npc_id": 4829,
       "floor": 1,
-      "x": 871,
-      "y": 580,
+      "x": 864,
+      "y": 583,
       "where": "Aku'mai's Lair, the flooded final chamber beyond the Moonshrine Sanctum.",
       "summary": "A hydra favored by the Old Gods and the dungeon's final boss. His Frenzied Rage spikes his attack speed hard on the tank, and his Poison Cloud ticks nature damage on the group but can be interrupted.",
       "abilities": [
@@ -503,31 +503,31 @@
         [380, 280],
         [353, 307],
         [330, 330],
-        [330, 405]
+        [332, 405]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [330, 405],
+        [332, 405],
         [280, 355],
         [230, 310],
         [180, 295],
         [140, 290],
         [115, 275],
-        [105, 255],
+        [102, 242],
         [115, 275],
         [140, 290],
         [180, 295],
         [230, 310],
         [280, 355],
-        [330, 405]
+        [332, 405]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [330, 405],
+        [332, 405],
         [320, 460],
         [300, 510],
         [311, 560],
@@ -568,7 +568,7 @@
         [470, 528],
         [490, 528],
         [535, 530],
-        [535, 555]
+        [523, 549]
       ]
     },
     {
@@ -583,7 +583,7 @@
         [750, 568],
         [800, 573],
         [850, 578],
-        [871, 580]
+        [864, 583]
       ]
     }
   ],
@@ -640,21 +640,17 @@
     "https://www.icy-veins.com/wow-classic/blackfathom-deeps-quests-guide",
     "https://www.wowhead.com/classic/npc=4831/lady-sarevess",
     "https://www.wowhead.com/classic/npc=4787/argent-guard-thaelrid",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-blackfathom-deeps-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon/28-29-blackfathom-deeps.guide",
-    "python3 /tmp/dg-tools/loot.py 719",
     "https://www.wowhead.com/classic/guide/blackfathom-deeps-dungeon-strategy-wow-classic",
     "https://www.wow-pro.com/20-27-blackfathom-deeps-guide/",
-    "https://wowforever.be (pin overlay, skull-snapped pins only)",
-    "/tmp/dg-tools/skulls.py --sheet blackfathom-deeps",
-    "assets/dungeons/blackfathom-deeps/floor-1.jpg, floor-2.jpg, floor-3.jpg"
+    "assets/dungeons/blackfathom-deeps/floor-1.jpg, floor-2.jpg, floor-3.jpg",
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 48)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
-    "Lady Sarevess's hidden cave is now placed at the skull-marked side-pool northwest of Ghamoo-ra's room, per Icy Veins ('to the northwest, there is a cavern that contains Lady Sarevess') and its quests guide, which independently places Argent Guard Thaelrid's cave to the southwest of the same room - both agree the northwest cave is Sarevess's, not Gelihast's.",
-    "Gelihast is now pinned at (548,382) on floor 0: this is the trusted Blizzard skull on floor-1.jpg's small round pool east of Ghamoo-ra (this guide's floor 0 map) - the same icon this guide's earlier draft left unidentified as a 'third skull-style icon' near the Drowned Sacellum label. wowforever.be's pin 3 independently lands on the same skull and is labeled Gelihast, confirming the identity. He's deliberately left unconnected to any route_paths or safer_route line, same as this guide's other optional off-route stops (Old Serra'kis) - his position is pinned but reaching him is a side trip, described with directions in his own `where` text rather than drawn on the map.",
-    "Aku'mai's position was corrected from (900,575) to (871,580) to sit on his trusted Blizzard skull in Aku'mai's Lair; the route leg into the lair was adjusted to end on the same point.",
-    "Lorgus Jett's position is left unpinned (floor/x/y null): he has no Blizzard skull (he's a patrolling miniboss, not a fixed journal boss), and the only source that gives his spot - the local Zygor Horde quest guide - describes him patrolling between 'one of the small nooks on the western side of the map' or, failing that, 'further down the path to the south', not a fixed point. wowforever.be's pin 4 for him is marked [pin] (not snapped to any skull) and sits 52 px from this guide's old position, so it isn't trusted either. The Fathom Stone / Baron Aquanis spawn point is left approximate for the same reason: sources describe it as somewhere under the walkway in the Moonshrine Ruins courtyard but don't pin an exact spot.",
+    "Stop positions come from the creature spawn coordinates in a Classic-era server database (AzerothCore), projected onto the game's map; the skull icons printed on this map belong to the later revamped dungeon's bosses, so they don't mark these NPCs.",
+    "Lady Sarevess's hidden cave is pinned at her AzerothCore spawn (102,242), a few px from the guide's prior read, in the cave to the northwest of Ghamoo-ra's room, per Icy Veins ('to the northwest, there is a cavern that contains Lady Sarevess') and its quests guide, which independently places Argent Guard Thaelrid's cave to the southwest of the same room - both agree the northwest cave is Sarevess's, not Gelihast's.",
+    "Gelihast moved from (548,382) to his AzerothCore spawn (527,371) in the same small round pool east of Ghamoo-ra; the old position sat on the retail revamp's skull for this spot, 24px off the Classic-era spawn. He's deliberately left unconnected to any route_paths or safer_route line, same as this guide's other optional off-route stops (Old Serra'kis) - his position is pinned but reaching him is a side trip, described with directions in his own `where` text rather than drawn on the map.",
+    "Aku'mai's position was corrected from (900,575), then (871,580), to his AzerothCore spawn (864,583) in Aku'mai's Lair; the route leg into the lair was adjusted to end on the same point.",
+    "Lorgus Jett now has a pinned position: AzerothCore's creature table has exactly one, stationary spawn for him (npc 12902) at (357,325) on floor 1, in a nook right where the entrance corridor opens into the Moonshrine Ruins courtyard. That matches the local Zygor Horde quest guide's description of him patrolling 'one of the small nooks on the western side of the map' (or, failing that, 'further down the path to the south'); the main route corridor already threads within about 15px of his spawn on its way down to the courtyard, so no separate route leg was added for him. Baron Aquanis, by contrast, has no AzerothCore spawn at all - he's summoned via the Fathom Stone rather than being a static world spawn - so his position stays an approximate read of the guide text ('somewhere under the walkway in the Moonshrine Ruins courtyard') rather than server data.",
     "The Fire of Aku'mai braziers stop is sourced to Wowhead's Classic strategy guide and WoW-Pro, both of which place the four braziers at the corners of the Azshara statue's pedestal in the Moonshrine Sanctum, right where Kelris is found - matching this guide's existing position.",
     "Exact spell IDs for boss abilities aren't confirmed, so spell_id is left null throughout this guide.",
     "Whether Gelihast is officially 'optional' is disputed between sources (Warcraft Tavern calls him skippable, other sites don't flag him either way); treated as skippable here since nothing on the route forces the group into his room.",

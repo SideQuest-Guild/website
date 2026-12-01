@@ -52,19 +52,19 @@
     {
       "map": "floor-1.jpg",
       "title": "Ragefire Chasm",
-      "note": "The entire dungeon is one level. A winding trogg-infested tunnel drops down from the entrance to a lava-bridged pit in the middle of the chasm, with the final two bosses in rooms past it."
+      "note": "The whole dungeon is one level on the map, but it's stacked: the first ramp drops from the entrance to a trogg cave, two side passages and a second ramp climb back north beside it, and the lava cavern and the last two rooms lie west of all that."
     }
   ],
   "stops": [
     {
       "n": 1,
       "kind": "pull",
-      "name": "Entry tunnel troggs",
+      "name": "Trogg packs at the foot of the ramp",
       "npc_id": 11318,
       "floor": 0,
-      "x": 620,
-      "y": 155,
-      "where": "The winding tunnel just inside the entrance, before the cave opens up.",
+      "x": 672,
+      "y": 425,
+      "where": "The wide cave at the bottom of the first ramp down from the entrance, packed with Ragefire Troggs and Shamans. Two trogg-filled side passages run back north from here, either side of the ramp.",
       "summary": "Earthborers and Molten Elementals guard the cave mouth first, then Ragefire Troggs and Ragefire Shamans stand in small packs down the entry tunnel and the canyon below it. Nothing dangerous, but there's enough trogg/shaman trash to fill the 8-and-8 kill quest without detouring.",
       "abilities": [
         {
@@ -87,9 +87,9 @@
       "name": "Oggleflint",
       "npc_id": 11517,
       "floor": 0,
-      "x": 540,
-      "y": 195,
-      "where": "A side cave reached by a short branch west off the main tunnel, before the lava pit room. Maur Grimtotem's corpse (the Lost Satchel quest) sits in the same cave.",
+      "x": 566,
+      "y": 256,
+      "where": "A small round chamber at the end of the western side passage: from the trogg cave, take the passage that runs back north beside the ramp you came down, fighting more troggs, and it ends at his chamber. Maur Grimtotem's corpse (the Lost Satchel quest) lies at its door. Groups that skip him take the other ramp.",
       "summary": "An elite Trogg guarded by two more Troggs. Easy fight, and skippable if you've already got his loot or no quest need: worth the short detour if you're still on Searching for the Lost Satchel (his cave holds the corpse) or need more Ragefire Trogg/Shaman kills for Testing an Enemy's Strength.",
       "abilities": [
         {
@@ -134,9 +134,9 @@
       "name": "Taragaman the Hungerer",
       "npc_id": 11520,
       "floor": 0,
-      "x": 405,
-      "y": 390,
-      "where": "The middle of the lava cavern: a pit split into four lava-filled corners with stone bridges crossing between them.",
+      "x": 413,
+      "y": 389,
+      "where": "The crossing at the middle of the lava cavern, a pit split into lava-filled corners with stone bridges between them. You reach the cavern up the second ramp from the trogg cave, through the green chamber of Earthborers and Molten Elementals.",
       "summary": "A fire elemental standing where the bridges cross. Clear the trash packs in the four corners and watch for a patrol before pulling; his knockback can send people into the lava if you fight too close to the edge.",
       "abilities": [
         {
@@ -187,9 +187,9 @@
       "name": "Jergosh the Invoker",
       "npc_id": 11518,
       "floor": 0,
-      "x": 350,
-      "y": 545,
-      "where": "The floor of the final room, past the lava cavern.",
+      "x": 333,
+      "y": 568,
+      "where": "The blue-floored room at the bottom of the chasm, down the passage from the lava cavern's south-west corner.",
       "summary": "An orc warlock with two Searing Blade guards. His curse and burn are an annoyance more than a threat, but they do make the fight a bit of a healing and threat check for a new tank.",
       "abilities": [
         {
@@ -240,9 +240,9 @@
       "name": "Bazzalan",
       "npc_id": 11519,
       "floor": 0,
-      "x": 690,
-      "y": 420,
-      "where": "A raised walkway on the upper level directly behind Jergosh's chamber, not a separate tunnel back near the entrance: hop onto the low wall right behind where Jergosh stood and follow it up.",
+      "x": 419,
+      "y": 580,
+      "where": "On the walkway that runs along the back of Jergosh's room, a level above it: hop onto the low wall behind where Jergosh stood and follow the walkway east. The long way round is the path out of the bottom of the lava cavern.",
       "summary": "A satyr with two Searing Blade Cultist guards, reached by a short climb behind Jergosh rather than any backtrack. Required alongside Jergosh for Hidden Enemies, and the Searing Blade orcs guarding the walkway up can finish The Power to Destroy... if you still need those drops; the long way back through the lava cavern's lower path also reaches him if your group would rather clear more trash, but the climb behind Jergosh is faster.",
       "abilities": [
         {
@@ -292,27 +292,94 @@
     {
       "floor": 0,
       "points": [
-        [615, 50],
-        [621, 74],
-        [625, 103],
-        [617, 132],
-        [608, 154],
-        [606, 175],
-        [608, 197],
-        [614, 219],
-        [617, 237],
-        [608, 240],
-        [584, 264],
-        [542, 306],
-        [464, 330],
-        [410, 384],
-        [395, 405],
-        [381, 427],
-        [363, 448],
-        [348, 474],
-        [341, 500],
-        [339, 521],
-        [350, 545]
+        [612, 50],
+        [640, 56],
+        [672, 70],
+        [688, 86],
+        [670, 108],
+        [660, 150],
+        [668, 198],
+        [664, 232],
+        [662, 280],
+        [662, 330],
+        [662, 380],
+        [672, 425]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [672, 425],
+        [645, 430],
+        [630, 410],
+        [627, 380],
+        [623, 350],
+        [617, 310],
+        [622, 272],
+        [627, 250],
+        [613, 262],
+        [590, 258],
+        [566, 256]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [672, 425],
+        [660, 445],
+        [655, 468],
+        [630, 472],
+        [610, 462],
+        [607, 425],
+        [608, 400],
+        [606, 350],
+        [603, 300],
+        [603, 262],
+        [603, 230],
+        [598, 210],
+        [585, 203],
+        [560, 200],
+        [540, 212],
+        [531, 224],
+        [515, 240],
+        [511, 262],
+        [516, 295],
+        [505, 318],
+        [480, 320],
+        [450, 316],
+        [420, 314],
+        [404, 318],
+        [404, 350],
+        [410, 380],
+        [413, 389]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [413, 389],
+        [411, 420],
+        [410, 442],
+        [408, 458],
+        [380, 458],
+        [350, 455],
+        [330, 466],
+        [314, 480],
+        [313, 500],
+        [314, 515],
+        [326, 530],
+        [333, 568]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [333, 568],
+        [328, 590],
+        [345, 604],
+        [375, 607],
+        [405, 592],
+        [419, 580]
       ]
     }
   ],
@@ -347,25 +414,20 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/ragefire-chasm-13-18.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-ragefire-chasm-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon-quests/101-ragefire-chasm.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon/16-17-ragefire-chasm.guide",
     "https://www.icy-veins.com/wow-classic/ragefire-chasm-dungeon-guide",
     "https://www.wowhead.com/classic/quest=5722/searching-for-the-lost-satchel",
     "https://www.wowhead.com/classic/quest=5761/slaying-the-beast",
     "https://keldurn.com/en/classic/db/quest/5728-hidden-enemies",
     "https://www.wowhead.com/quest=5728/hidden-enemies",
-    "/tmp/dg-tools/loot.py 2437 (Forever item DB loot table)",
-    "website/website/assets/dungeons/ragefire-chasm/floor-1.jpg (in-game map)",
     "https://warcraft.wiki.gg/wiki/Ragefire_Chasm_(Classic)",
     "https://www.warcrafttavern.com/forever/guides/ragefire-chasm/",
     "https://warcraftmaps.com/worldmap/dungeon/ragefire-chasm",
-    "https://warcraftmaps.com/dungeons/ragefire-chasm"
+    "https://warcraftmaps.com/dungeons/ragefire-chasm",
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 389)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
-    "The parchment map (floor-1.jpg) leaves the stretch between Jergosh's chamber and Bazzalan's walkway blank: that area was apparently never explored when the screenshot was taken, so no corridor is drawn there, and no route line is shown for that leg. Jergosh and Bazzalan are adjacent per Warcraft Tavern's described shortcut (hop onto the low wall behind Jergosh and follow it up to reach him), but the exact walkable path isn't visible on this map image.",
+    "Stop positions come from the creature spawn coordinates in a Classic-era server database (AzerothCore), projected onto the game's map; the skull icons printed on this map belong to the later revamped dungeon's bosses, so they don't mark these four. Forever could in principle move a spawn; nothing suggests it has.",
+    "The route follows the spawn chain of each passage and the order Warcraft Tavern's Forever guide gives (ramp down, troggs, the side passage to Oggleflint, the second ramp up, the lava cavern, Jergosh, the low wall to Bazzalan). The map draws the first ramp and the side passages side by side, so where exactly a lane passes under another isn't visible.",
     "All boss abilities and trash behavior are Classic-era knowledge carried over from community guides; nothing found suggests Forever changed Ragefire Chasm's bosses, and it isn't on the list of dungeons Forever redesigned, but no Forever-specific patch note confirming the abilities are unchanged was found.",
     "Spell IDs for Cleave, Uppercut, Fire Nova, Immolate, Curse of Weakness, Sinister Strike, and Deadly Poison are Classic Era spell IDs (via Icy Veins); not individually reconfirmed against the Forever client's current spell data.",
     "Exact quest names for some of the chain (the Hidden Enemies pre-quest steps and some turn-in NPCs) were cross-referenced with Classic-era quest databases, not a Forever-specific quest text source; wording may differ slightly in Forever.",

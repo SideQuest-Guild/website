@@ -40,7 +40,7 @@
     {
       "map": "floor-1.jpg",
       "title": "The Sandfury city",
-      "note": "The Sacred Pool (Hydromancer Velratha, Gahz'rilla) sits in an alcove just off the entrance canyon's west side. Further up the same west walkway, the Altar of Zul's stairs climb past the troll cages to Nekrum Gutchewer, Shadowpriest Sezz'ziz, and Sergeant Bly in the northwest. Back down at the canyon and up its east walkway, a hub holds Theka the Martyr's mound, Antu'sul's cave through a cracked wall past Theka, and Witch Doctor Zum'rah's graveyard the other way past Theka; Chief Ukorz Sandscalp's chamber, behind the door Weegli Blastfuse blasts open, sits off the same hub guarded by Ruuzlu."
+      "note": "The Sacred Pool (Hydromancer Velratha, Gahz'rilla) sits in an alcove just off the entrance canyon's west side. The same west walkway climbs a staircase to a walled camp in the northwest corner, where the Sandfury Executioner guards the troll cages, Sergeant Bly's crew waits once freed, and Nekrum Gutchewer and Shadowpriest Sezz'ziz arrive with the stairs event's final wave. Back down at the canyon and up its east walkway, a hub holds Theka the Martyr's mound, Antu'sul's cave through a cracked wall past Theka, and Witch Doctor Zum'rah's graveyard the other way past Theka; Chief Ukorz Sandscalp's chamber, behind the door Weegli Blastfuse blasts open, sits off the same hub guarded by Ruuzlu."
     }
   ],
   "stops": [
@@ -75,8 +75,8 @@
       "name": "Hydromancer Velratha",
       "npc_id": 7795,
       "floor": 0,
-      "x": 312,
-      "y": 273,
+      "x": 302,
+      "y": 258,
       "where": "The Sacred Pool, in an alcove just off the entrance canyon's west side.",
       "summary": "Tucked around the corner from the canyon entrance, close enough that groups stumble into her earlier than expected. Easy to accidentally pull alongside nearby trash, so clear the area around the pool first.",
       "abilities": [
@@ -134,8 +134,8 @@
       "name": "Gahz'rilla",
       "npc_id": 7273,
       "floor": 0,
-      "x": 295,
-      "y": 260,
+      "x": 296,
+      "y": 248,
       "where": "Summoned at the Gong of Zul'Farrak, in the same Sacred Pool room as Hydromancer Velratha.",
       "summary": "Only fightable if someone in the group has the Mallet of Zul'Farrak to strike the gong; skip this stop entirely if nobody has it. Her knockback can throw players into uncleared trash or off ledges, so fight her near a wall or in the water.",
       "abilities": [
@@ -193,9 +193,9 @@
       "name": "Troll cages and the Sandfury Executioner",
       "npc_id": 7274,
       "floor": 0,
-      "x": 370,
-      "y": 290,
-      "where": "The camp at the base of the Altar of Zul's stairs, up the canyon's west walkway past the Sacred Pool.",
+      "x": 244,
+      "y": 121,
+      "where": "The walled camp in the dungeon's northwest corner, up the Altar of Zul's stairs that climb from the Sacred Pool along the canyon's west walkway.",
       "summary": "The Sandfury Executioner guards the cages holding Sergeant Bly and his crew. Kill him for the Executioner's Key, then free the prisoners to start the stairs event. Rest to full health and mana first; there's no break once the event begins.",
       "abilities": [
         {
@@ -226,10 +226,10 @@
       "name": "Stairs of the Altar of Zul (Nekrum Gutchewer)",
       "npc_id": 7796,
       "floor": 0,
-      "x": 343,
-      "y": 193,
-      "where": "The stairway climbing northwest from the troll cages, after freeing Sergeant Bly's crew.",
-      "summary": "Waves of sand trolls climb the stairs to attack the freed prisoners and your group. Hold the top of the stairs as a chokepoint so waves funnel in one at a time instead of surrounding you. Nekrum Gutchewer and Shadowpriest Sezz'ziz arrive together as the final wave; most groups kill the weaker Nekrum first while someone interrupts Sezz'ziz's heals on him.",
+      "x": 262,
+      "y": 133,
+      "where": "The same walled camp, once the cages are opened.",
+      "summary": "Freeing Sergeant Bly's crew sends waves of sand trolls climbing back up the stairs from the canyon to retake the camp. Hold the top of the stairs as a chokepoint so waves funnel in one at a time instead of surrounding you. Nekrum Gutchewer and Shadowpriest Sezz'ziz arrive together as the final wave; most groups kill the weaker Nekrum first while someone interrupts Sezz'ziz's heals on him.",
       "abilities": [
         {
           "name": "Fevered Plague",
@@ -273,8 +273,8 @@
       "name": "Shadowpriest Sezz'ziz",
       "npc_id": 7275,
       "floor": 0,
-      "x": 293,
-      "y": 112,
+      "x": 222,
+      "y": 103,
       "where": "The landing at the top of the stairs, in the dungeon's northwest corner.",
       "summary": "Co-leads the pyramid assault with Nekrum and keeps him topped up with heals. Interrupt her as much as possible, and keep the group spread so her fear doesn't send anyone tumbling back down the stairs into trash.",
       "abilities": [
@@ -332,9 +332,9 @@
       "name": "Sergeant Bly",
       "npc_id": 7604,
       "floor": 0,
-      "x": 320,
-      "y": 130,
-      "where": "With his rescued crew, just below the stairs landing where Nekrum and Sezz'ziz fell.",
+      "x": 238,
+      "y": 123,
+      "where": "With his rescued crew, in the same walled camp, a few steps from where the cages stood.",
       "summary": "Bly and his crew (a healer, a caster, and a melee fighter) only turn hostile if you talk to him and ask to duel for the Divino-matic Rod. Skip the conversation entirely if nobody needs it; talk to Weegli Blastfuse in the group first either way, since he's the one who blasts open the door to Chief Ukorz Sandscalp.",
       "abilities": [
         {
@@ -385,8 +385,8 @@
       "name": "Theka the Martyr",
       "npc_id": 7272,
       "floor": 0,
-      "x": 527,
-      "y": 175,
+      "x": 558,
+      "y": 200,
       "where": "His mound, in the hub reached by climbing the canyon's east walkway.",
       "summary": "An undead sand troll who patrols a room full of neutral scarabs. The scarabs won't aggro unless you hit them with AoE, so pull Theka away from the mound before using any area effects.",
       "abilities": [
@@ -438,8 +438,8 @@
       "name": "Antu'sul",
       "npc_id": 8127,
       "floor": 0,
-      "x": 643,
-      "y": 183,
+      "x": 696,
+      "y": 172,
       "where": "A cave through the cracked wall to the right as you enter Theka's room.",
       "summary": "A spirit troll shaman who aggroes very easily, sometimes before you're even in his melee range, and immediately starts healing himself and his adds. Clear any patrols near the cave mouth before engaging so you aren't fighting extra mobs on top of him.",
       "abilities": [
@@ -503,8 +503,8 @@
       "name": "Witch Doctor Zum'rah",
       "npc_id": 7271,
       "floor": 0,
-      "x": 441,
-      "y": 116,
+      "x": 444,
+      "y": 102,
       "where": "The graveyard, the next room past Theka's mound, back down and up the canyon's east walkway.",
       "summary": "Zum'rah stays neutral until you approach, and can raise zombies from the surrounding graves throughout the fight. Clear the graveyard (or at least the nearby camps) before pulling him and this is an easy fight; skip the pre-clear and zombie waves can make it much harder.",
       "abilities": [
@@ -562,9 +562,9 @@
       "name": "Ruuzlu",
       "npc_id": 7797,
       "floor": 0,
-      "x": 405,
+      "x": 445,
       "y": 235,
-      "where": "Guarding the blasted-open door, off the same hub, that leads to Chief Ukorz Sandscalp's chamber.",
+      "where": "Guarding the blasted-open door, off the same hub, that leads to Chief Ukorz Sandscalp's chamber. The map doesn't draw a path onto the platform itself - Weegli Blastfuse blows the wall open from the edge of the main courtyard.",
       "summary": "Chief Ukorz Sandscalp's second-in-command stands watch outside his chamber. Kill him separately so the Chief fight doesn't have an extra elite in it.",
       "abilities": [
         {
@@ -608,8 +608,8 @@
       "name": "Chief Ukorz Sandscalp",
       "npc_id": 7267,
       "floor": 0,
-      "x": 422,
-      "y": 223,
+      "x": 443,
+      "y": 237,
       "where": "His audience chamber, behind the door Weegli Blastfuse blasts open off the Theka/Zum'rah hub.",
       "summary": "Leader of the Sandfury tribe and the final boss. A straightforward warrior fight once Ruuzlu is dead, but he hits noticeably harder once he enrages partway through.",
       "abilities": [
@@ -681,106 +681,97 @@
         [478, 302],
         [461, 295],
         [384, 306],
-        [312, 273]
+        [320, 275],
+        [302, 258]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [312, 273],
-        [295, 260]
+        [302, 258],
+        [296, 248]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [295, 260],
-        [312, 273],
-        [384, 306],
-        [370, 290]
+        [296, 248],
+        [312, 265],
+        [333, 238],
+        [322, 195],
+        [300, 160],
+        [270, 138],
+        [244, 121]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [370, 290],
-        [353, 253],
-        [343, 193]
+        [244, 121],
+        [262, 133]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [343, 193],
-        [315, 158],
-        [293, 112]
+        [262, 133],
+        [222, 103]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [293, 112],
-        [320, 130]
+        [222, 103],
+        [238, 123]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [320, 130],
-        [315, 158],
-        [343, 193],
-        [353, 253],
-        [370, 290],
+        [238, 123],
+        [244, 121],
+        [270, 138],
+        [300, 160],
+        [322, 195],
+        [333, 238],
+        [312, 265],
+        [340, 290],
         [384, 306],
         [461, 295],
-        [485, 285],
-        [510, 263],
-        [553, 243],
-        [572, 227],
-        [505, 170],
-        [527, 175]
+        [478, 302],
+        [507, 267],
+        [554, 230],
+        [558, 200]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [643, 183],
-        [615, 178],
-        [580, 182],
-        [570, 174],
-        [527, 175],
-        [500, 160],
-        [470, 140],
-        [441, 116]
+        [558, 200],
+        [586, 170]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [527, 175],
-        [570, 174],
-        [580, 182],
-        [615, 178],
-        [643, 183]
+        [586, 170],
+        [558, 200],
+        [522, 168],
+        [500, 154],
+        [463, 131],
+        [444, 102]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [441, 116],
-        [442, 130],
-        [450, 150],
-        [460, 185],
-        [422, 223],
-        [410, 235],
-        [405, 235]
-      ]
-    },
-    {
-      "floor": 0,
-      "points": [
-        [405, 235],
-        [422, 223]
+        [444, 102],
+        [463, 131],
+        [500, 154],
+        [522, 168],
+        [558, 200],
+        [554, 230],
+        [507, 267]
       ]
     }
   ],
@@ -791,21 +782,21 @@
       {
         "floor": 0,
         "points": [
-          [643, 183],
-          [660, 165],
-          [670, 190],
-          [655, 200],
-          [643, 183]
+          [696, 172],
+          [706, 162],
+          [714, 174],
+          [704, 184],
+          [696, 172]
         ]
       },
       {
         "floor": 0,
         "points": [
-          [370, 290],
-          [388, 259],
-          [395, 270],
-          [380, 300],
-          [370, 290]
+          [244, 121],
+          [228, 108],
+          [232, 130],
+          [252, 138],
+          [244, 121]
         ]
       }
     ]
@@ -837,8 +828,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon-quests/15-zulfarrak.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/zulfarrak-44-49.guide",
     "https://www.icy-veins.com/wow-classic/zul-farrak-dungeon-guide",
     "https://www.warcrafttavern.com/wow-classic/guides/zulfarrak",
     "https://www.warcrafttavern.com/forever/guides/zulfarrak/",
@@ -849,25 +838,27 @@
     "https://warcraft.wiki.gg/wiki/Chief_Ukorz_Sandscalp",
     "https://warcraft.wiki.gg/wiki/Shadowpriest_Sezz%27ziz",
     "https://warcraft.wiki.gg/wiki/Nekrum_Gutchewer",
-    "https://thewowdb.com/dungeon/zul-farrak-241/ (Blizzard Adventure Guide map pins, percent coordinates converted to our 1009x673 map)",
     "https://wowcalc.net/en/classic/guides/dungeons/zul-farrak",
     "https://hearthproof.com/dungeons/zul-farrak/",
     "https://www.wow-pro.com/42-46-zulfarrak-guide/",
     "https://www.wowhead.com/classic/guide/zulfarrak-dungeon-strategy-wow-classic",
     "https://mmonster.co/wow-forever/guides/dungeons/zulfarrak",
-    "/tmp/dg-tools/loot.py 1176 (Forever item database)",
-    "website/website/assets/dungeons/zul-farrak/floor-1.jpg (in-game map)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 209)"
   ],
   "unverified": [
-    "MAJOR CORRECTION (two passes): Blizzard's Adventure Guide map pins (thewowdb.com/dungeon/zul-farrak-241/) show 6 of 7 skulled encounters were in the wrong room in the original guide (only Witch Doctor Zum'rah's room was already correct). After the first correction pass moved each boss onto its true skull but left the troll cages/stairs event/Sergeant Bly next to Chief Ukorz Sandscalp's room, a second pass worked out that this was wrong too: Blizzard pins Nekrum & Sezz'ziz in the northwest corner (293,112), and the drawn map art shows a continuous staircase icon running from that same northwest room down through the rock to the canyon's west walkway (traced at 300-400% zoom) - this is 'the stairs of the Altar of Zul', not the central room next to Ukorz. The troll cages, the stairs event, and Sergeant Bly were moved onto this stairway and into the northwest room with Sezz'ziz. Chief Ukorz Sandscalp's own room (422,223, matching his own skull and Adventure Guide pin) sits instead off the Theka/Zum'rah hub on the canyon's east walkway, reached through the door Weegli Blastfuse blasts open; Warcraft Tavern's WoW Forever-specific guide supports this ('Chief Ukorz Sandscalp is... located behind the door that Weegli Blastfuse... blasts open').",
-    "The canyon has two walkways branching off its main trunk: a west one (Sacred Pool, then further up to the troll cages and the Altar of Zul stairs) and an east one, reached via the main courtyard's own paved border (traced at 300% zoom), up into the Theka/Antu'sul/Zum'rah hub, with Ukorz's chamber and Ruuzlu off the same hub. Every stop is now connected by one continuous route retracing the map's own paved ground, bordered courtyard, and drawn stair icons; wallcheck.py reports 0 flags on the full route, including the backtrack from Sergeant Bly down the west walkway, across the canyon trunk, and up the east walkway's courtyard border to Theka the Martyr.",
+    "MAJOR CORRECTION: an earlier pass moved every boss onto the colored room-highlight skulls printed on this floor image, reading them as the classic encounter rooms. Those highlights are the retail Adventure Guide's pins (thewowdb.com/dungeon/zul-farrak-241/); like Ragefire Chasm and the other revamped classic dungeons, they don't mark where these NPCs actually spawn on a Classic-era server. Every boss and named pull now sits on its own creature spawn from AzerothCore's database (a Classic-era server), projected onto this map at 1:1 scale (the projection lands cleanly on the drawn courtyards and rooms everywhere except Antu'sul's cave, see below). Hydromancer Velratha (18px off the old pin) and Witch Doctor Zum'rah (14px off) needed only small nudges; Theka the Martyr (40px), Ruuzlu (40px), Chief Ukorz Sandscalp (25px), and Antu'sul (54px) moved within or just past their old rooms. The Sandfury Executioner and Sergeant Bly moved the most (211px and 83px): their spawns sit at a walled camp drawn in the dungeon's far northwest corner, not at 'the base of the stairs' partway up the west walkway as the old text and skull pin both claimed.",
+    "Nekrum Gutchewer, Shadowpriest Sezz'ziz, and Gahz'rilla have no row in the spawn table at all - they're summoned (Gahz'rilla at the gong) or only exist for the stairs event's final wave, not as standing spawns. Their stop positions are placed in/near the rooms their fixed-spawn companions occupy (Gahz'rilla by Velratha's pool; Nekrum and Sezz'ziz in the walled camp with the Sandfury Executioner and Sergeant Bly, who do have spawns there) rather than measured against a spawn of their own.",
+    "Ruuzlu's spawn (445,235) and Chief Ukorz Sandscalp's spawn (443,237) are only 3px apart - both markers sit almost on top of each other at the room's southeast corner, not spread across the walled chamber as the old pins suggested. That's the server data, not a rendering error.",
+    "Antu'sul's cave is drawn as plain hatched mountainside with no cave-mouth icon, like the room the retail skull highlighted beside it; his spawn (696,172) sits about 50px further east than either. The route is drawn solid to the wall corner just past Theka's courtyard and left as a gap from there to his pin, since the map doesn't show a path or opening through that last stretch of mountain - follow the crack in the wall east past Theka to find him.",
+    "Chief Ukorz Sandscalp's platform (and Ruuzlu guarding it) has no drawn bridge to the rest of the hub at all, on any side checked at 300-500% zoom - just hatched mountain between its own corner posts and the nearest walkway. That matches the floor note's own claim that Weegli Blastfuse blasts the wall open rather than the group walking a normal path there, so the route is left as a second gap from the main courtyard's edge (507,267) to the platform, with that direction folded into Ruuzlu's stop text.",
+    "Everywhere else on this floor (the canyon, the Sacred Pool, the Altar of Zul's stairs, the Zum'rah-to-Theka corridor, and the courtyard-to-Theka walkway) the identity projection lands on drawn, walled roads and rooms, confirmed by eye on 250-500% zoomed crops of every leg, not just by wallcheck.py's dark-pixel count - mountain hatching is mid-tone, not dark, so a 0-flag wallcheck result alone doesn't prove a leg stays off it (an earlier draft of this route crossed open hatching between Theka's courtyard and both Zum'rah's and Ukorz's rooms while still reading 0 flags; it was rebuilt after visual review found the real walled corridor to Zum'rah and found no corridor to Ukorz at all).",
+    "The route follows each walled area's own drawn paths and the staircase icon's zigzag (traced at 300-500% zoom): up the canyon to the Sacred Pool, up the stairs to the Sandfury camp and back down, across the main courtyard and its walkway up to Theka, out to the wall corner past Theka toward Antu'sul (gap), back and up the walled corridor to Zum'rah, and back down to the courtyard's edge nearest Ukorz's platform (gap).",
     "Boss ability names, cast behavior, and numbers (Fevered Plague's damage, Theka's transform threshold, Antu'sul's add timing, Chief Ukorz Sandscalp's enrage threshold, etc.) are Classic Era values carried over from community sources. Forever has not published its own tooltip values for this dungeon's bosses, so exact numbers may differ even if the mechanics themselves are unchanged.",
     "The 'optional' flag on Sergeant Bly and Gahz'rilla reflects standard community practice (both require an extra choice or item to pull), not an official Forever flag.",
     "The level range (44-49) is taken from community Forever-specific leveling guides; other third-party sites suggested ranges anywhere from 42 to 54, which likely reflects Classic's wider level-47-54 group-finder range rather than Forever's actual recommendation.",
     "Group size is listed as 5 based on standard Classic-era dungeon sizing; Zul'Farrak's old 10-player raid-group allowance from very early Classic patches is not expected to still apply but wasn't separately reconfirmed for Forever.",
     "Kill priority between Nekrum Gutchewer and Shadowpriest Sezz'ziz during the stairs event is debated even across Classic-era sources; this guide follows the more common 'kill the weaker Nekrum first while interrupting Sezz'ziz's heals' approach.",
-    "Loot lists use Forever's own item database for ids/quality/slot, but item notes on intended class/spec are general inference, not individually reconfirmed against current Forever itemization. The Warcraft Tavern Forever loot table confirms each item's boss attribution matches what this guide already had (unaffected by the room remap).",
-    "Sergeant Bly (n7) and Ruuzlu (n11) have no Blizzard skull mark, matching that neither is a Dungeon Journal boss (Bly is optional; Ruuzlu is trash guarding Ukorz's door); their positions are inferred from 'Bly's party remains after Sezz'ziz is defeated' and 'Ruuzlu stands watch outside Ukorz's chamber' (Warcraft Tavern Forever) rather than an exact pin.",
+    "Loot lists use Forever's own item database for ids/quality/slot, but item notes on intended class/spec are general inference, not individually reconfirmed against current Forever itemization.",
     "The 'Patrols guarding the high ground' pull stop was removed in an earlier pass: no source placed its exact spot, and its previously folded-in reference to the Sacred Pool no longer made geographic sense once the room mapping was corrected, so it was dropped rather than carried forward wrong."
   ]
 }

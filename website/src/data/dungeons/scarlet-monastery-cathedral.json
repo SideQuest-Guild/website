@@ -143,8 +143,8 @@
       "name": "High Inquisitor Fairbanks",
       "npc_id": 4542,
       "floor": 0,
-      "x": 562,
-      "y": 167,
+      "x": 559,
+      "y": 176,
       "where": "A hidden alcove off the right side of the main hall, opened by interacting with a torch/lever on the wall.",
       "summary": "An entirely optional undead priest. He is not guarded by any adds, but the room is only reachable after the main hall's guards are cleared. A lot easier than the two-boss fight ahead; speed-focused groups skip opening his wall and go straight to Mograine.",
       "abilities": [
@@ -208,8 +208,8 @@
       "name": "Scarlet Commander Mograine",
       "npc_id": 3976,
       "floor": 0,
-      "x": 495,
-      "y": 185,
+      "x": 496,
+      "y": 183,
       "where": "The main hall of the Crusader's Chapel, standing in front of the altar at the back.",
       "summary": "The first half of the Cathedral's double-boss finale. Clear every guard in this room before pulling him, or he pulls them all onto you. He hits like a paladin, including a stun and a self-immunity, and when he finally dies High Inquisitor Whitemane joins the fight to raise him back up.",
       "abilities": [
@@ -269,7 +269,7 @@
       "npc_id": 3977,
       "floor": 0,
       "x": 495,
-      "y": 110,
+      "y": 114,
       "where": "The round altar chamber directly behind Mograine, where she joins the fight once he falls.",
       "summary": "Whitemane appears the instant Mograine dies and attacks with Holy Smite. Around 30% health she casts Deep Sleep on the whole party, then fully heals and resurrects Mograine, and both fight you together for the rest of the encounter. Focus Whitemane first in the second phase; she's squishier and gains no new abilities.",
       "abilities": [
@@ -392,10 +392,6 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/scarlet-monastery-cathedral-36-42.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/scarlet-monastery-cathedral-36-42.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/dungeon-quests-scarlet-monastery-cathedral-quests.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-scarlet-monastery-cathedral-quests.guide",
     "https://www.warcrafttavern.com/forever/guides/scarlet-monastery-cathedral/",
     "https://www.icy-veins.com/wow-forever/scarlet-monastery-cathedral-guide",
     "https://wowcensus.io/forever/npc/high-inquisitor-fairbanks/",
@@ -407,11 +403,10 @@
     "https://warcraft.wiki.gg/wiki/High_Inquisitor_Whitemane_(Classic)",
     "https://warcraft.wiki.gg/wiki/Scarlet_Monastery_Cathedral",
     "https://almarsguides.com/wow/instances/classic/SMCathedral/",
-    "/tmp/dg-tools/loot.py 796 (Forever item database)",
-    "website/website/assets/dungeons/scarlet-monastery/floor-4.jpg (map)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 189)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Stop positions for the three named bosses (Fairbanks, Mograine, Whitemane) come from Classic-era server spawn coordinates (AzerothCore), projected onto floor-4.jpg; they land within a few pixels of where the old by-eye reading already had them. The map's skull icons belong to the later revamped dungeon's bosses, not these three, and are not used for positioning. The three unnamed trash stops (courtyard and nave pulls) have no single NPC spawn to pin on, so they stay on the trash cluster/chokepoint the route text describes.",
     "Exact spell ids for every ability (Hammer of Justice, Divine Shield, Holy Smite, Deep Sleep, Fairbanks's kit) were not found on a Forever-specific database; mechanics are confirmed by name from Forever guide text (Warcraft Tavern, Icy Veins) but left as null ids.",
     "Courtyard and nave trash composition is now sourced to Hearthproof's pull-by-pull route and trash table (Scarlet Champion, Wizard, Sorcerer, Centurion, Abbot) and Wowhead Forever's and wowcalc.net's trash notes; no Forever-specific database gives spell ids for these, so ids stay null.",
     "Hearthproof confirms the Forever Chapel Gardens as two separate courts, each with its own fountain, and its own route instructs clearing one half of each court and staying off the fountain/middle; our fast route follows that but our specific choice of the west side over the east in each court is our call, since sources say \"whichever side you enter on\" rather than naming one.",

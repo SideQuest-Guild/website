@@ -138,10 +138,34 @@
       "dps": "Save cooldowns for the 30% mark so he doesn't out-heal your damage.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Linken's Boots of Iron", "item_id": 271718, "quality": "rare", "slot": "Mail feet", "note": "" },
-        { "name": "Bloodslash Axe", "item_id": 274598, "quality": "rare", "slot": "One-hand axe", "note": "" },
-        { "name": "Oathbound Bracers", "item_id": 274599, "quality": "rare", "slot": "Leather wrist", "note": "" },
-        { "name": "Berserker Shackles", "item_id": 274600, "quality": "rare", "slot": "Mail wrist", "note": "" }
+        {
+          "name": "Linken's Boots of Iron",
+          "item_id": 271718,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
+        },
+        {
+          "name": "Bloodslash Axe",
+          "item_id": 274598,
+          "quality": "rare",
+          "slot": "One-hand axe",
+          "note": ""
+        },
+        {
+          "name": "Oathbound Bracers",
+          "item_id": 274599,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": ""
+        },
+        {
+          "name": "Berserker Shackles",
+          "item_id": 274600,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": ""
+        }
       ],
       "optional": false
     },
@@ -168,8 +192,20 @@
       "dps": "Kill Umbra quickly, then clean up the murlocs.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Deep-Dweller's Grips", "item_id": 286662, "quality": "rare", "slot": "Cloth hands", "note": "" },
-        { "name": "Umbral Scaled Belt", "item_id": 286658, "quality": "rare", "slot": "Mail waist", "note": "" }
+        {
+          "name": "Deep-Dweller's Grips",
+          "item_id": 286662,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": ""
+        },
+        {
+          "name": "Umbral Scaled Belt",
+          "item_id": 286658,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": ""
+        }
       ],
       "optional": true
     },
@@ -208,10 +244,34 @@
       "dps": "Kill the Brinescale Priestesses first, or lock one down with Polymorph/Sap while the group burns the other; killing Var'Taka first just leaves healed-up adds to clean up after.",
       "kicks_cc": "Interrupt the Priestesses' Frostbolt and heals, or CC one while the group burns the other.",
       "loot": [
-        { "name": "Linken's Boots of Iron", "item_id": 271718, "quality": "rare", "slot": "Mail feet", "note": "" },
-        { "name": "Harpoon of Command", "item_id": 274601, "quality": "rare", "slot": "Two-hand polearm", "note": "" },
-        { "name": "Brinebelly Leggings", "item_id": 274602, "quality": "rare", "slot": "Leather legs", "note": "" },
-        { "name": "Priestess Cloak", "item_id": 274613, "quality": "rare", "slot": "Back", "note": "" }
+        {
+          "name": "Linken's Boots of Iron",
+          "item_id": 271718,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
+        },
+        {
+          "name": "Harpoon of Command",
+          "item_id": 274601,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": ""
+        },
+        {
+          "name": "Brinebelly Leggings",
+          "item_id": 274602,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": ""
+        },
+        {
+          "name": "Priestess Cloak",
+          "item_id": 274613,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        }
       ],
       "optional": false
     },
@@ -238,8 +298,20 @@
       "dps": "Spread out so the dynamite AoE doesn't hit the whole group.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Gill's Gills", "item_id": 286646, "quality": "rare", "slot": "Trinket", "note": "" },
-        { "name": "Tidebound Dagger", "item_id": 286649, "quality": "rare", "slot": "Main-hand dagger", "note": "" }
+        {
+          "name": "Gill's Gills",
+          "item_id": 286646,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "name": "Tidebound Dagger",
+          "item_id": 286649,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": ""
+        }
       ],
       "optional": true
     },
@@ -272,10 +344,34 @@
       "dps": "Interrupt Freeze Water and Waterbolt whenever you can; otherwise just burn him down.",
       "kicks_cc": "Interrupt Freeze Water and Waterbolt.",
       "loot": [
-        { "name": "Linken's Boots of Iron", "item_id": 271718, "quality": "rare", "slot": "Mail feet", "note": "" },
-        { "name": "Heart of the Primeval", "item_id": 274615, "quality": "rare", "slot": "Trinket", "note": "" },
-        { "name": "Robe of the Drowned", "item_id": 274611, "quality": "rare", "slot": "Cloth chest", "note": "" },
-        { "name": "Waterlogged Burial Shroud", "item_id": 274612, "quality": "rare", "slot": "Back", "note": "" }
+        {
+          "name": "Linken's Boots of Iron",
+          "item_id": 271718,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
+        },
+        {
+          "name": "Heart of the Primeval",
+          "item_id": 274615,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "name": "Robe of the Drowned",
+          "item_id": 274611,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Waterlogged Burial Shroud",
+          "item_id": 274612,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        }
       ],
       "optional": false
     },
@@ -285,8 +381,8 @@
       "name": "Captain Dreadrise",
       "npc_id": 260042,
       "floor": 0,
-      "x": 555,
-      "y": 335,
+      "x": 605,
+      "y": 306,
       "where": "Patrolling the north side of the central courtyard's pool, near the wrecked ship (method.gg). Fourth boss in the normal run order.",
       "summary": "A level 38 elite orc who leads the Saltseer Pirates. The second Glowing Pearl that weakens the barrier guarding Deathless Marrow's altar is near him; click it after the kill. Clear the area first so no patrol joins the fight.",
       "abilities": [
@@ -308,10 +404,34 @@
       "dps": "Switch to whoever's trapped in the Abyssal Bubble immediately to free them.",
       "kicks_cc": "Interrupt Waterbolt Volley every time it's up.",
       "loot": [
-        { "name": "Linken's Boots of Iron", "item_id": 271718, "quality": "rare", "slot": "Mail feet", "note": "" },
-        { "name": "Dreadfrost Saber", "item_id": 274603, "quality": "rare", "slot": "Main-hand sword", "note": "" },
-        { "name": "Frosty Blunderbuss", "item_id": 274604, "quality": "rare", "slot": "Gun", "note": "" },
-        { "name": "Briny Sash", "item_id": 274605, "quality": "rare", "slot": "Cloth waist", "note": "" }
+        {
+          "name": "Linken's Boots of Iron",
+          "item_id": 271718,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
+        },
+        {
+          "name": "Dreadfrost Saber",
+          "item_id": 274603,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Frosty Blunderbuss",
+          "item_id": 274604,
+          "quality": "rare",
+          "slot": "Gun",
+          "note": ""
+        },
+        {
+          "name": "Briny Sash",
+          "item_id": 274605,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": ""
+        }
       ],
       "optional": false
     },
@@ -338,8 +458,20 @@
       "dps": "Spread out so the dynamite AoE doesn't hit the whole group.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Flamestarter's Signet", "item_id": 286651, "quality": "rare", "slot": "Finger", "note": "" },
-        { "name": "Pyromancer's Baton", "item_id": 286650, "quality": "rare", "slot": "One-hand mace", "note": "" }
+        {
+          "name": "Flamestarter's Signet",
+          "item_id": 286651,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Pyromancer's Baton",
+          "item_id": 286650,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": ""
+        }
       ],
       "optional": true
     },
@@ -378,9 +510,27 @@
       "dps": "Clear add waves fast to stack the damage buff, prioritizing Deathless Guardians, then switch fully to the boss once you have enough stacks to kill it before the next wave arrives.",
       "kicks_cc": "The naga adds can be crowd controlled if your group is struggling with the waves.",
       "loot": [
-        { "name": "Bloodspine Staff", "item_id": 274606, "quality": "rare", "slot": "Two-hand staff", "note": "" },
-        { "name": "Knucklebone Ring", "item_id": 274614, "quality": "rare", "slot": "Finger", "note": "" },
-        { "name": "Viscera Spaulders", "item_id": 274607, "quality": "rare", "slot": "Mail shoulder", "note": "" }
+        {
+          "name": "Bloodspine Staff",
+          "item_id": 274606,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": ""
+        },
+        {
+          "name": "Knucklebone Ring",
+          "item_id": 274614,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Viscera Spaulders",
+          "item_id": 274607,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": ""
+        }
       ],
       "optional": false
     },
@@ -425,10 +575,34 @@
       "dps": "Burn through the troll phase quickly; once he drops to 0% and transforms, keep attacking through the poison. The fight ends when the serpent form drops to 0%.",
       "kicks_cc": "Cleanse the serpent phase's poison as fast as you can.",
       "loot": [
-        { "name": "Linken's Boots of Iron", "item_id": 271718, "quality": "rare", "slot": "Mail feet", "note": "" },
-        { "name": "Maw of Min'loth", "item_id": 274608, "quality": "rare", "slot": "Shield", "note": "" },
-        { "name": "Serpentbane Crown", "item_id": 274609, "quality": "rare", "slot": "Mail head", "note": "" },
-        { "name": "Ritual-Binder's Gloves", "item_id": 274610, "quality": "rare", "slot": "Leather hands", "note": "" }
+        {
+          "name": "Linken's Boots of Iron",
+          "item_id": 271718,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
+        },
+        {
+          "name": "Maw of Min'loth",
+          "item_id": 274608,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": ""
+        },
+        {
+          "name": "Serpentbane Crown",
+          "item_id": 274609,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": ""
+        },
+        {
+          "name": "Ritual-Binder's Gloves",
+          "item_id": 274610,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": ""
+        }
       ],
       "optional": false
     }
@@ -452,7 +626,10 @@
         [655, 330],
         [610, 315],
         [560, 300],
-        [480, 330],
+        [500, 300],
+        [465, 292],
+        [430, 295],
+        [420, 320],
         [430, 345],
         [395, 328],
         [360, 325],
@@ -472,9 +649,8 @@
       "floor": 0,
       "points": [
         [560, 300],
-        [580, 312],
-        [565, 325],
-        [555, 335]
+        [580, 298],
+        [605, 306]
       ]
     },
     {
@@ -528,16 +704,11 @@
     "https://www.wowhead.com/forever/guide/the-drowned-city-dungeon-overview-location-rewards",
     "https://www.wowhead.com/forever/zone=16550/the-drowned-city",
     "https://wowforever.be/guides/dungeons/the-drowned-city/guide/",
-    "https://www.method.gg/wow-forever/dungeons/the-drowned-city",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/alliance/dungeon-quests/11-the-drowned-city.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-rxp-forever/guides/horde/dungeon-quests/111-the-drowned-city.guide",
-    "python3 /tmp/dg-tools/loot.py 16550",
-    "/Users/coffee/.cache/wowsims-forever/assets/database/db.json (npcs and items for zone 16550)",
-    "website/website/assets/dungeons/drowned-city/floor-1.jpg (Santiago Reyes, Atlas de Azeroth: Forever)"
+    "https://www.method.gg/wow-forever/dungeons/the-drowned-city"
   ],
   "unverified": [
     "Stop positions and the route line are our reading of a fan-made map combined with wowforever.be's prose walkthrough (the only source found that states the full boss order: Zul'Alai, Var'Taka, Primeval Elemental, Captain Dreadrise, Deathless Marrow, Min'loth the Serpent); the in-game layout may differ in places from this reconstruction.",
-    "Warcraft Tavern says Deathless Marrow 'spawns at the altar in the western area of the dungeon,' which we read as the altar drawn on Abyssal Dais, the only altar structure west of Eternal Amphitheater. Warcraft Wiki's infobox instead tags Deathless Marrow's location as 'Eternal Amphitheater' and Var'Taka's as 'Deep Archives' \u2014 the reverse of every narrative source (wowforever.be, Warcraft Tavern, method.gg, and the RXP quest guides) and of the room each is actually fought in by every descriptive account we found; we treat that as a wiki data-entry swap and keep Var'Taka in Eternal Amphitheater and Deathless Marrow at the Abyssal Dais altar.",
+    "Warcraft Tavern says Deathless Marrow 'spawns at the altar in the western area of the dungeon,' which we read as the altar drawn on Abyssal Dais, the only altar structure west of Eternal Amphitheater. Warcraft Wiki's infobox instead tags Deathless Marrow's location as 'Eternal Amphitheater' and Var'Taka's as 'Deep Archives' — the reverse of every narrative source (wowforever.be, Warcraft Tavern, method.gg, and the RXP quest guides) and of the room each is actually fought in by every descriptive account we found; we treat that as a wiki data-entry swap and keep Var'Taka in Eternal Amphitheater and Deathless Marrow at the Abyssal Dais altar.",
     "Warcraft Wiki's infobox also tags \"Pyromancer\" Braxton's location as 'Altar of the Serpent', but Warcraft Tavern, wowforever.be and the RXP quest guide's tablet step all place him in the pirate area near Captain Dreadrise; given the Var'Taka/Deathless Marrow mix-up above, we distrust this field too and keep him near Dreadrise.",
     "Deathless Marrow's NPC id (260202) comes from Warcraft Wiki's Wowhead and WoWDB links on his page; Gill's (264177) comes from wowforever.be. Umbra's and \"Pyromancer\" Braxton's NPC ids could not be confirmed anywhere, so those stay null.",
     "Most boss ability names and spell ids come from wowforever.be, which links Wowhead spell pages for several; a few (Embrine, Harpoon, Rotted Strike, Fear, and the rares' Throw Dynamite) have no published spell id anywhere found, so those spell_id fields stay null.",

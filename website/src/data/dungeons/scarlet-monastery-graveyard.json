@@ -155,7 +155,7 @@
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Anywhere in the Forlorn Cloister; this rare's exact spot changes every run.",
+      "where": "Somewhere in the Forlorn Cloister; one of three rares that share a pool of spawn points scattered through the courtyard, so this guide doesn't pin one spot.",
       "summary": "One of three rares that can replace a plain Unfettered Spirit spawn point; at most one is up on any given run, often none. Terrify fears the whole group, which can run people into nearby packs if the area isn't already clear.",
       "abilities": [
         {
@@ -214,7 +214,7 @@
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Anywhere in the Forlorn Cloister; spot changes every run.",
+      "where": "Somewhere in the Forlorn Cloister; one of three rares that share a pool of spawn points scattered through the courtyard, so this guide doesn't pin one spot.",
       "summary": "A melee-only rare that can replace a plain Unfettered Spirit spawn. Simple tank-and-spank, dangerous mainly for Cleave on whoever stands beside the tank.",
       "abilities": [
         {
@@ -267,7 +267,7 @@
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Anywhere in the Forlorn Cloister; spot changes every run.",
+      "where": "Somewhere in the Forlorn Cloister; one of three rares that share a pool of spawn points scattered through the courtyard, so this guide doesn't pin one spot.",
       "summary": "The third possible rare. Poison Cloud covers the ground around him and Curse of Weakness saps physical damage, so positioning and a curse-remover both matter.",
       "abilities": [
         {
@@ -336,9 +336,9 @@
       "name": "Bloodmage Thalnos",
       "npc_id": 4543,
       "floor": 0,
-      "x": 230,
-      "y": 378,
-      "where": "The lowest room of Honor's Tomb, under the west end of the Forlorn Cloister.",
+      "x": 246,
+      "y": 342,
+      "where": "Within Honor's Tomb, near the top of the stairway down under the west end of the Forlorn Cloister.",
       "summary": "The wing's final boss, fighting alone once the crypt is clear. Flame Spike leaves a burning patch to step out of, and Shadow Bolt can be interrupted.",
       "abilities": [
         {
@@ -453,27 +453,24 @@
     ]
   },
   "sources": [
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/scarlet-monastery-graveyard-29-35.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/alliance/dungeon/scarlet-monastery-graveyard-29-35.guide",
-    "/Users/coffee/git/public/sidequest-guild/polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-scarlet-monastery-graveyard-quests.guide",
     "https://www.warcrafttavern.com/forever/guides/scarlet-monastery-graveyard/",
     "https://wowforever.be/guides/dungeons/scarlet-monastery-graveyard/guide/",
     "https://hearthproof.com/dungeons/scarlet-monastery-graveyard/",
     "https://warcraft.wiki.gg/wiki/Scarlet_Monastery_Graveyard",
     "https://www.icy-veins.com/wow-classic/scarlet-monastery-graveyard-dungeon-guide",
-    "/Users/coffee/git/public/sidequest-guild/website/website/assets/dungeons/scarlet-monastery/floor-1.jpg",
     "https://www.wowhead.com/classic/npc=6488/fallen-champion",
     "https://www.wowhead.com/classic/npc=6489/ironspine",
     "https://www.wowhead.com/forever/guide/scarlet-monastery-graveyard-dungeon-overview-location-rewards",
     "https://mmonster.co/wow-forever/guides/dungeons/scarlet-monastery-graveyard",
     "https://www.destructoid.com/whats-new-in-wow-forevers-scarlet-monastery-quests-and-order-guide/",
-    "python3 /tmp/dg-tools/loot.py 796"
+    "python3 /tmp/dg-tools/loot.py 796",
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 189)"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of the in-game maps; boss rooms follow the maps' own skull marks.",
+    "Stop positions come from this server's creature spawn coordinates (Classic-era data, AzerothCore) projected onto the map, not the maps' own skull marks, which on revamped wings like this one mark different, retail-only NPCs.",
     "No fully-dedicated Forever source confirms the exact pull-by-pull trash layout; the fast/safer split (which packs a geared group can run past vs. a weaker group should clear) is our tactical call built from the general Classic/Forever boss and trash descriptions, not a published route.",
     "The level band differs slightly between sources: community sources give 30-38 (used here), while the in-game Group Finder lists one combined entry for all four Scarlet Monastery wings from level 30 and the dungeon itself allows entry from 20.",
-    "Azshir the Sleepless, Fallen Champion, and Ironspine have no Blizzard journal skull (they're not fixed journal bosses) and no source pins a single location: Zygor's converted guide, Wowhead's Forever overview, and a Wowhead comment on Fallen Champion/Ironspine all describe six (Zygor/Wowhead) or multiple spawn points scattered through the whole Forlorn Cloister courtyard, with only one active per run and the exact spot varying. Their floor/x/y are left null rather than pinned to one of the possible spots; the spawn mechanic itself (killing trash raises the odds one replaces a plain Unfettered Spirit) is Classic-era, with no Forever-specific change found, so it is treated as carried over unchanged.",
+    "Azshir the Sleepless, Fallen Champion, and Ironspine have no Blizzard journal skull (they're not fixed journal bosses); Zygor's converted guide, Wowhead's Forever overview, and a Wowhead comment on Fallen Champion/Ironspine describe six (Zygor/Wowhead) or multiple possible spawn points scattered through the Forlorn Cloister, shared by all three rares, with only one of the three up on a given run. AzerothCore's creature table lists one spawn row per rare, but that's one point from the shared pool, not a dedicated fixed spot for that rare, so floor/x/y are left null rather than pinned to one of the possible spots. The spawn mechanic itself (killing trash raises the odds one replaces a plain Unfettered Spirit) is Classic-era, with no Forever-specific change found, so it is treated as carried over unchanged.",
     "Vorrel's Revenge's in-game experience reward was not published anywhere found; only Hearts of Zeal's (7,850 XP) is confirmed for Forever.",
     "Nancy Vishas, the elite required for Vorrel's Revenge, is outside this dungeon (Lordamere Lake shore in Alterac Mountains); her NPC ID was not found in the local loot data and is left out rather than guessed.",
     "Item quality tags for the Forever-new drops (Painwalker Buckler, Polished Skullcap) are taken from a community stat-line writeup, not independently reconfirmed against a live Forever item database page.",
