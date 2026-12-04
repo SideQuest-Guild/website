@@ -661,12 +661,22 @@
       "floor": 0,
       "points": [
         [469, 376],
-        [474, 317],
-        [441, 284],
-        [428, 280],
-        [404, 279],
-        [388, 263],
-        [388, 250],
+        [446, 355],
+        [439, 353],
+        [431, 345],
+        [430, 339],
+        [424, 338],
+        [417, 331],
+        [417, 311],
+        [423, 309],
+        [426, 303],
+        [447, 300],
+        [447, 290],
+        [442, 285],
+        [424, 280],
+        [406, 280],
+        [388, 262],
+        [388, 255],
         [382, 244],
         [381, 232],
         [381, 153],
@@ -735,7 +745,6 @@
     "The exact spawn point of the rare Deviate Faerie Dragon and whether it's reachable on a given run is inherently random, on top of its spawn being off this map entirely (see above).",
     "Community sources disagree on whether Snake Eye Kaleidoscope is confirmed to drop from Lady Anacondra specifically; this guide follows Forever's item database, which assigns it to her.",
     "The Crag of the Everliving trio's order (Verdan, then Serpentis, then Skum) previously cited the map's skull marks over prose guides that reverse it; the skull marks aren't this dungeon's real bosses, so that reasoning is dropped. The AzerothCore spawns instead show Verdan, Serpentis, the Faerie Dragon and Skum sitting at successively greater distances from the stream crossing (Skum deepest), which matches the order kept here.",
-    "The Disciple of Naralex's AzerothCore spawn is a ritual circle south of the main crossing, not at the entrance as prose guides (which don't give a precise spot) imply; the stop now uses that spawn position.",
-    "Every route leg was rebuilt with a local Dijkstra search over the raw map's brightness (the same approach wallcheck.py uses to flag crossings, run in reverse to find a path that avoids them), then checked by eye on 1.8x-3x crops; no leg was left drawn across a dark wall outline or blank parchment."
+    "The Disciple of Naralex's AzerothCore spawn is a ritual circle south of the main crossing, not at the entrance as prose guides (which don't give a precise spot) imply; the stop now uses that spawn position."
   ]
 }

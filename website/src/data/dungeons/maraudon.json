@@ -530,10 +530,19 @@
     {
       "floor": 0,
       "points": [
-        [280, 200],
-        [290, 185],
-        [310, 150],
-        [330, 110],
+        [622, 187],
+        [615, 160],
+        [590, 150],
+        [565, 148],
+        [545, 155],
+        [515, 162],
+        [490, 158],
+        [470, 151],
+        [450, 140],
+        [420, 125],
+        [390, 112],
+        [370, 98],
+        [355, 78],
         [351, 72]
       ]
     },
@@ -541,11 +550,17 @@
       "floor": 0,
       "points": [
         [351, 72],
-        [345, 100],
-        [335, 140],
-        [310, 180],
-        [270, 210],
-        [220, 222],
+        [356, 82],
+        [358, 95],
+        [357, 120],
+        [362, 165],
+        [358, 195],
+        [348, 215],
+        [338, 230],
+        [290, 237],
+        [255, 240],
+        [225, 236],
+        [195, 229],
         [163, 229]
       ]
     },
@@ -579,23 +594,17 @@
     {
       "floor": 0,
       "points": [
-        [420, 400],
-        [374, 440],
+        [319, 428],
+        [290, 450],
+        [268, 490],
+        [260, 540],
+        [275, 590],
+        [300, 605],
+        [318, 580],
+        [330, 520],
+        [365, 510],
+        [380, 500],
         [380, 467]
-      ]
-    },
-    {
-      "floor": 0,
-      "points": [
-        [380, 467],
-        [340, 450],
-        [310, 430],
-        [280, 415],
-        [250, 405],
-        [230, 420],
-        [230, 480],
-        [227, 550],
-        [243, 610]
       ]
     },
     {
@@ -672,9 +681,9 @@
       {
         "floor": 0,
         "points": [
-          [430, 440],
-          [380, 450],
-          [330, 445]
+          [380, 467],
+          [380, 500],
+          [360, 512]
         ]
       }
     ]
@@ -729,7 +738,7 @@
     "Precise wowhead_id numbers for the Scepter of Celebras item and for the Corruption of Earth and Seed quest were not found; Twisted Evils (7028) and the Legends of Maraudon chain (7067) use shared quest IDs seen across multiple community guides, but some steps in that chain differ by faction and weren't individually verified.",
     "Tinkerer Gizlock's spawn coordinate projects onto floor-2.jpg (the inner dungeon), in a spiral alcove off the winding passage that climbs north from Rotgrip's pool — matching the alternate approach a Wowhead zone comment (Sandbylur) described, not the floor-1 lake chamber near Vyletongue Seat that his Blizzard journal skull and a wowforever.be pin suggest (both of those are keyed to the retail revamp's boss, not this NPC). No source gives turn-by-turn directions for the stretch between Rotgrip's pool and the mouth of that winding passage, so the drawn line is a server-spawn-data pathfind over the raw map art (clean of dark-pixel crossings) rather than a cited walkthrough route; follow terrain in game.",
     "Meshlok the Harvester's position now matches his single recorded server spawn coordinate, but rares aren't guaranteed to be exactly there or even up; treat it as his usual area, not a guaranteed exact spot.",
-    "The exact entrance-to-Noxxion approach and the short Noxxion-Razorlash connector are approximate: no source pins the literal entrance doorway on this map, and the connector clips a couple of dark pixels on the parchment art per a brightness-dip check; follow terrain/signage in game rather than the drawn line exactly. Razorlash's room-to-Poison-Falls leg and the Vyletongue loop off Poison Falls, by contrast, were pixel-traced clean against the raw map (no dark crossings).",
+    "The orange-wing line starts at the orange portal on the east side of this map, climbs the short stairs and runs west through the Noxious Hollow to Noxxion's room, then leaves by the narrow passage that runs south from under his room, past the edge of Foulspore Cavern, and follows the band west to Razorlash. Lord Vyletongue's seat is walled off from Poison Falls on its north side; the line reaches him by following the shore south along the green lake's east edge into the dock room below the seat and up its short stair. The map doesn't draw the way from Poison Falls into Earth Song Falls, so the floor-0 line has no leg toward Celebras.",
     "The map doesn't show how Celebras the Cursed's platform connects to the Landslide/Rotgrip side of the Earth Song Falls lake clearly enough to draw it, and no source gives turn-by-turn directions down into the lake area. The route line stops at Celebras' own confirmed exit and resumes only once Landslide's spur and the shore leg to Rotgrip reach visibly open shoreline; follow the sourced directions in Celebras' and Landslide's stop text for this leg. From Rotgrip onward (to Gizlock's chamber and to Theradras), the route is a clean spawn-data pathfind rather than a cited walkthrough.",
     "Landslide's spur branch point itself sits partway along the above unconfirmed lakeshore stretch, so the route line to him is drawn only from a confirmed point further down the shore, not from the Celebras/fork side; follow Landslide's stop text for how to find the branch in game."
   ]

@@ -1087,9 +1087,6 @@
         [553, 449],
         [557, 445],
         [566, 410],
-        [567, 438],
-        [568, 432],
-        [564, 410],
         [561, 403],
         [540, 386],
         [500, 415],
@@ -1235,9 +1232,7 @@
             [342, 522],
             [353, 510],
             [358, 492],
-            [358, 420],
-            [460, 320],
-            [566, 210]
+            [358, 420]
           ]
         },
         {
@@ -1263,7 +1258,7 @@
       ],
       "unverified": [
         "We haven't done a lava run in Forever ourselves. Wowhead's Forever guide to the dungeon still recommends it, but its text matches its Classic guide word for word.",
-        "The swim isn't drawn on either map: the lava under Shadowforge City lies below both floors. The line stops at the Black Anvil and starts again at the Molten Bridge, and where along the bridge you climb out is our estimate.",
+        "The swim isn't drawn on either map: the lava under Shadowforge City lies below both floors. The line stops at the Black Anvil and starts again at the Molten Bridge, and where along the bridge you climb out is our estimate. Our map's own Dark Iron Highway corridor also dead-ends short of the Black Anvil with no drawn connection onward, so the floor-0 line breaks there too, picking up again at Lord Incendius's platform.",
         "Sources disagree on the swim's compass direction (one says north-east, another south-west). The left-hand-wall advice is the part they agree on.",
         "An older Wowhead comment says you must fight the four elementals on the island; Warcraft Wiki says you can avoid them."
       ]

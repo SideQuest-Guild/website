@@ -629,8 +629,8 @@
         [500, 528],
         [460, 522],
         [445, 520],
-        [423, 511],
-        [400, 513],
+        [428, 522],
+        [395, 522],
         [350, 520],
         [300, 522]
       ]
@@ -641,9 +641,9 @@
         [300, 522],
         [282, 508],
         [275, 495],
-        [265, 490],
-        [262, 467],
-        [258, 445],
+        [270, 490],
+        [270, 467],
+        [270, 445],
         [255, 425],
         [270, 400],
         [288, 371]
@@ -662,8 +662,9 @@
       "points": [
         [280, 396],
         [270, 415],
-        [295, 432],
-        [318, 430],
+        [275, 436],
+        [300, 436],
+        [318, 436],
         [318, 410],
         [318, 352],
         [321, 334]
@@ -777,6 +778,6 @@
     "Ogre Tannin, A Broken Trap quest, and The Gordok Ogre Suit quest item wowhead_ids for the quest entries themselves (as opposed to the items) were not looked up.",
     "Stomper Kreeg's inclusion among the guards who must survive for a full Gordok Tribute is per a community tribute-run guide (written for the Cataclysm-era version of the dungeon, which points Classic players elsewhere for mechanics); his Classic/Forever-specific tribute status was not independently re-confirmed on a Classic-labeled source.",
     "Boss encounter order (Mol'dar, Kreeg, Fengus, Slip'kik, Kromcrush, then Cho'Rush/Gordok) is independently confirmed by the Zygor Dire Maul North guide's kill order (npc 14326, 14322, 14321, 14323, 14325, then 14324/11501) and by Wowhead's own NPC page descriptions, which label Slip'kik 'the fourth boss' and Kromcrush 'the fifth boss' encountered in the wing; spawn data does not contradict this order, so it is kept unchanged.",
-    "The route from the entrance through Mol'dar's and Kreeg's courtyard into Fengus's courtyard follows the map's own doors/corridors and the two guards' corrected spawns; no source gives an exact in-room path for a full-clear run, so the line is our best reading of the map geometry plus spawn data rather than a walkthrough citation."
+    "The route from the entrance through Mol'dar's and Kreeg's courtyard into Fengus's courtyard, and on through the Halls of Destruction to Captain Kromcrush, follows the map's own doors/corridors and the guards' corrected spawns; no source gives an exact in-room path for a full-clear run, so the line is our best reading of the map geometry plus spawn data rather than a walkthrough citation."
   ]
 }

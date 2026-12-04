@@ -616,7 +616,8 @@
         [820, 310],
         [770, 275],
         [700, 285],
-        [655, 275],
+        [682, 304],
+        [672, 318],
         [655, 330]
       ]
     },
@@ -624,7 +625,8 @@
       "floor": 0,
       "points": [
         [655, 330],
-        [610, 315],
+        [620, 333],
+        [590, 320],
         [560, 300],
         [500, 300],
         [465, 292],
@@ -664,6 +666,14 @@
         [490, 430],
         [515, 460],
         [515, 495]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [290, 345],
+        [220, 355],
+        [150, 370]
       ]
     }
   ],
@@ -715,7 +725,7 @@
     "Levels 35-42 and the final boss being level 40 both come from Warcraft Wiki; wowforever.be and several other sites give a narrower 35-40 range, which may just reflect those sites rounding to the boss levels rather than a real discrepancy.",
     "Whether Captain Dreadrise must be killed for the Alliance quest chain (versus just reaching the nearby tablet) wasn't confirmed; the Horde quest explicitly requires his kill, so this guide treats him as a mandatory stop for both factions.",
     "Zin'aka, an elite shark mentioned by wowforever.be as a non-boss hazard that nearly always wipes groups and drops nothing, is left out of the stop list entirely; groups should simply swim around it if encountered underwater.",
-    "The route line leaves a gap between Umbra/the courtyard and the Deep Archives bosses, and between Var'Taka's temple and Deathless Marrow's altar: on the map, both connections would have to pass through the small walled structure just east of Var'Taka's temple, and no drawn opening into it could be confirmed on either side. Groups should still be able to walk it in-game; the exact doorway just isn't verifiable from this fan map.",
+    "The route line from Umbra/the courtyard down to the Deep Archives bosses runs continuously through the connecting doorway south of Umbra. Var'Taka's temple and Deathless Marrow's altar are now also connected directly: the ground between Eternal Amphitheater and Abyssal Dais is open outdoor terrain with no walls between them, so the line runs straight across it rather than detouring through the small walled structure east of the temple.",
     "method.gg says Gill 'will appear on the right side of the center area... as players approach the Deep Archives'; our drawn path to him is the west corridor off Var'Taka's wing, and we couldn't tell which way 'right side' meant (facing which direction) well enough to justify moving him off that corridor.",
     "We dropped two unsourced trash-only stops from an earlier draft (an 'Archives approach' pull and an 'Abyssal Dais approach' pull) because no source placed that specific trash at that specific spot; their warnings are folded into Gill's and Deathless Marrow's stop text instead. We also removed the earlier hedge that Primeval Elemental's underwater Undying Offering room was a maybe: both Warcraft Tavern and method.gg independently and explicitly describe it, so it's confirmed.",
     "No route line is drawn from the courtyard up to Min'loth's Altar of the Serpent: the open ground between them is split by a drawn water channel, and every line we tried either crossed that water or the rock band beside it. The dungeon is known to be one-way past the Glowing Pearl barrier (Var'Taka's and Captain Dreadrise's pearls must both be used), so the path exists in-game, but we left it undrawn rather than guess through the water or the rock."

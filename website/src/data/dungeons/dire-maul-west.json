@@ -867,6 +867,13 @@
       "floor": 0,
       "points": [
         [399, 562],
+        [204, 547]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [399, 562],
         [487, 520],
         [487, 352],
         [450, 352],
@@ -874,6 +881,18 @@
         [340, 352],
         [305, 300],
         [299, 287]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [300, 580],
+        [296, 450],
+        [296, 350],
+        [296, 294],
+        [310, 200],
+        [325, 150],
+        [325, 96]
       ]
     },
     {
@@ -993,7 +1012,7 @@
     "Item quality tags (rare/uncommon) are inferred from standard Classic-era dungeon itemization conventions for Dire Maul (named 5-man boss drops at this item level are consistently blue/rare, recipes green/uncommon), not individually reconfirmed against a live Forever item database page per item.",
     "Whether the Treasure of the Shen'dralar quest rewards (Bonecrusher, Backwood Helm, Sedge Boots) still exist under those names in Forever isn't confirmed; they're listed as the Classic rewards.",
     "Each pylon's guardians (npc 11480, Arcane Aberration, shared across pylons) come in five spawn clusters of eight each (three Arcane Aberrations plus five Mana Remnants, matching the guide's \"eight guardians\" per pylon); the pylon stop sits on that cluster's centroid. The crystal itself is a game object, not a creature, so it has no server spawn row of its own.",
-    "The Court of the Highborne stacks three levels on one map, so the line from the ramp up to the second pylon and the drop from the bridge onto Tendris's ramp are drawn over each other; follow the stop text for which level you're on. Tsu'zee is a rare spawn near the bottom of the ramps and has no map mark.",
+    "The Court of the Highborne stacks three levels on one map, so the line from the ramp up to the second pylon and the drop from the bridge onto Tendris's ramp are drawn over each other; follow the stop text for which level you're on. Tsu'zee is a rare spawn with no map mark of her own, so her spot near the top of the gardens-level hall's stairs is an approximate read of 'top of the stairs' rather than a confirmed location.",
     "The door from Tendris's courtyard to the prison is the marked door on the courtyard's west wall; the two maps don't share a frame, so the line ends there and picks up at the hallway's east end on the prison map."
   ]
 }

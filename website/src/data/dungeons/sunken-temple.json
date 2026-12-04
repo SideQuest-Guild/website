@@ -595,7 +595,6 @@
       "points": [
         [505, 60],
         [505, 150],
-        [519, 167],
         [505, 190],
         [505, 230],
         [505, 260]
@@ -626,10 +625,6 @@
         [664, 377],
         [609, 344],
         [597, 335],
-        [597, 271],
-        [600, 230],
-        [555, 218],
-        [607, 307],
         [548, 385],
         [454, 397],
         [402, 308],
@@ -697,6 +692,6 @@
     "Ability spell IDs for the six Troll Mini-Bosses and the four drake bosses (Weaver, Dreamscythe, Hazzas, Morphaz) aren't confirmed for Forever specifically; we used Classic-era ability names as a base and left spell_id null where unconfirmed.",
     "Spawn of Hakkar has two known spawn points on AzerothCore; we used the one nearer the entrance, matching the existing \"near the entrance\" text, but Forever's actual patrol/spawn behavior for it isn't confirmed.",
     "A recent Forever hotfix (\"The Avatar of Hakkar should no longer fail to spawn\") is noted on that stop; we couldn't verify the underlying bug mechanics beyond the hotfix note itself.",
-    "We dropped the safer_route's drawn detour line: pixel-level wall checking against the raw floor map shows the alcove it hugged west of the main corridor (around 450-470,400-540) is walled off from both the north and south ends on this map, so there's no separate walkable path to draw there. The safer_route tactic itself (open at range, pull one drake at a time, tank against a wall) still applies in the same corridor as the fast route; only the drawn polyline was removed."
+    "The safer route has no drawn line of its own: the alcove west of the main corridor that an earlier line hugged is walled off at both ends on this map, so there's no separate walkable path to draw. The safer tactic itself (open at range, pull one drake at a time, tank against a wall) applies in the same corridor as the fast route."
   ]
 }

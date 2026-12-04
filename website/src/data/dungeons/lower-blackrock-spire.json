@@ -961,8 +961,8 @@
         [525, 362],
         [520, 378],
         [519, 392],
-        [540, 425],
-        [546, 445],
+        [552, 415],
+        [557, 448],
         [561, 484]
       ]
     },
@@ -981,7 +981,13 @@
         [575, 460],
         [590, 440],
         [605, 455],
-        [625, 480],
+        [648, 479],
+        [656, 501]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
         [656, 501],
         [632, 497]
       ]
@@ -1086,10 +1092,10 @@
   ],
   "unverified": [
     "Stop positions come from Classic-era server spawn coordinates (AzerothCore creature table, map 229) projected onto each floor's parchment map, not from the retail Adventure Guide's skull markers, which mark different NPCs for several of these fights. Highlord Omokk, the Spirestone rare pack, Shadow Hunter Vosh'gajin, War Master Voone, Mother Smolderweb, Quartermaster Zigris, Halycon and Overlord Wyrmthalak all snapped within a few pixels of their server spawn once projected; the Spirestone rare pack moved noticeably east, into the corridor between Mok'Doom and the Hordemar City fork, matching Spirestone Lord Magus's own wiki-listed location of Mok'Doom.",
-    "Burning Felguard, Bannok Grimaxe, Crystal Fang and Ghok Bashguud are each one of several names that can replace a regular trash pack, and each has only one spawn row recorded - for Ghok Bashguud it's explicitly documented as a pooled point shared with a regular Bloodaxe Raider pack. All four of those rows land far from the room independent community sources (Warcraft Wiki, legacyofwarcraft, mmonster) give for the named rare: Burning Felguard and Bannok Grimaxe both read as deep in the Mok'Doom approach instead of Hordemar City, Crystal Fang reads nowhere near Mother Smolderweb's web instead of Skitterweb Tunnels, and Ghok Bashguud reads near Mok'Doom instead of the room before Wyrmthalak's bridge. Rather than move these four onto a pooled trash-pack point, their stops keep the community-sourced room and position; only the four boss/event rooms and the un-pooled rares above were repositioned from spawn data.",
+    "Burning Felguard, Bannok Grimaxe, Crystal Fang and Ghok Bashguud are each one of several names that can replace a regular trash pack, and each has only one spawn row recorded - for Ghok Bashguud it's explicitly documented as a pooled point shared with a regular Bloodaxe Raider pack. All four of those rows land far from the room independent community sources (Warcraft Wiki, legacyofwarcraft, mmonster) give for the named rare: Burning Felguard and Bannok Grimaxe both read as deep in the Mok'Doom approach instead of Hordemar City, Crystal Fang reads nowhere near Mother Smolderweb's web instead of Skitterweb Tunnels, and Ghok Bashguud reads near Mok'Doom instead of the room before Wyrmthalak's bridge. Rather than move these four onto a pooled trash-pack point, their stops keep the community-sourced room and position; only the four boss/event rooms and the un-pooled rares above were repositioned from spawn data. Crystal Fang's community-sourced spot sits back toward the web's entrance rather than further along it, so the route to it is now drawn as its own short spur off Mother Smolderweb's position instead of a single leg that would have doubled back on itself.",
     "Mor Grayhoof has no spawn row of his own (he's a Tier 0.5 class-quest summon, conjured on the Brazier of Beckoning); his position instead uses the 'Mor Grayhoof Trigger' NPC's spawn, which sits almost exactly on War Master Voone's own spot, confirming the existing text that he's summoned in Voone's room. Whether the summon still exists in Forever is unconfirmed by community sources as of this writing; included as optional/Classic-sourced since his loot does appear in Forever's item database.",
     "Urok Doomhowl and Gizrul the Slavener have no spawn rows at all - both are purely event-summoned (the Tribute Pile waves and Urok himself; Gizrul running in moments after Halycon dies) with no static placement in the creature table, so their positions are kept at the existing, text-consistent spot (the Tribute Pile room, and right at Halycon's position) rather than snapped to any spawn.",
-    "Every fast and safer route leg was redrawn to follow the corridor centres and trash spawn chains between the corrected stop positions, and pixel-sampled against the raw map outlines (wallcheck.py); remaining flags are noted individually where they're acceptable doorway crossings.",
+    "Every fast and safer route leg follows the corridor centres and trash spawn chains between the corrected stop positions; where a leg passes from one room into the next it goes through the opening the map draws, so the exact in-room line is our reading of the map art rather than a walkthrough citation.",
     "Each floor image draws only its own named room (plus a short stretch of its own approach) in full colour/relief; every other room and all of the connecting corridors between rooms are rendered as flat dark background reference art on every floor, confirmed by comparing brightness at the same pixel across all six floor images. Route lines were trimmed to stay on each floor's own lit room/approach and end in a gap - with the crossing described in the relevant stop's text - everywhere a leg would otherwise have to run through that shared dark background: the entrance bridges into Hordemar City (floor 1), the ogre-camp approach into Mok'Doom (floor 2) and into Tazz'Alor (floor 3), the corridor from Skitterweb Tunnels into the Hall of Blackhand (floor 4), the long corridor down into Halycon's Lair (floor 5), and the corridor into the Chamber of Battle (floor 6). Burning Felguard and the Spirestone rare pack sit in those unshown corridors themselves, so their stops have no connecting route line at all.",
     "Whether the fast route's Storehouse/Zigris skip and the Urok Doomhowl event are actually commonly skipped by live Forever groups (as opposed to Classic-era convention) is inferred from the dungeon's unchanged room layout and loot value, not confirmed against current Forever player behavior.",
     "Item quality tags come directly from Forever's item database and are not additionally cross-checked against a live in-game tooltip."

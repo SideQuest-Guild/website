@@ -564,7 +564,7 @@
         [460, 200],
         [425, 335],
         [300, 410],
-        [290, 460],
+        [300, 455],
         [298, 541]
       ]
     },
@@ -581,15 +581,15 @@
         [470, 140],
         [462, 180],
         [460, 225],
-        [440, 260],
-        [428, 282],
-        [445, 305],
+        [480, 245],
+        [495, 270],
+        [500, 295],
         [600, 355],
         [700, 400],
         [735, 425],
-        [715, 470],
-        [690, 490],
-        [630, 525],
+        [712, 440],
+        [660, 480],
+        [600, 510],
         [556, 519]
       ]
     },
@@ -650,7 +650,6 @@
     "Fenrus the Devourer's spawn (562,434) was already close (d=15px) and is now snapped exactly onto it. Wolf Master Nandos's old skull-based mark, in the same room, was 165px off his real spawn - which doesn't actually land in that room at all. His spawn (world z=156, 27 units above Fenrus's z=129) instead projects onto the ringed stone stairway drawn around Arugal's circular tower chamber, matching Arugal's own height exactly and the description 'guards the stairs up to Arugal's tower' far better than a shared room with Fenrus. He's moved to the tower floor accordingly, and no connecting route line is drawn between the Observatory floor and the tower floor, since no source or map shows exactly how that stairway links the two crops.",
     "Archmage Arugal's own position was checked against all seven of map 33's UiMaps, not just the tower floor already in use. floor-5.jpg ('Upper Observatory') shares the exact same world-space region as floor-4.jpg ('Lower Observatory' - the tower image used here), so it projects him to the identical off-frame spot and was not added as a separate floor; it would only duplicate the same room with different shading, not move him. His only in-frame identity projection, on floor-6.jpg (645,135), lands on bare undecorated floor next to that map's own retail skull mark (Lord Godfrey's, not a classic boss) - almost certainly incidental overlap from these UiMaps' generous, overlapping bounds rather than his real room, since nothing there resembles a circular platform chamber. floor-1, floor-2 and floor-7 all project him off-frame too. As a further check, a locally calibrated (non-identity) scale/offset fit for floor-4.jpg - scoring well above identity overall - still lands him outside the drawn room, directly on the 'SHADOWFANG KEEP' title banner text at the top of the image, confirmed on a zoomed crop; it was not adopted as a real position for that reason, and because it would silently put Arugal on a different coordinate system than every other stop on this floor (Nandos's identity-projected doorway spot is already an exact match and wasn't touched). No image gives a position that lands inside a drawn room, so he's left unplaced rather than guessed; the circular tower chamber on floor-4.jpg remains the room he's described fighting in, and the route still walks into it.",
     "The Wall Walk (Odo's floor) and the room past it (Fenrus's floor) are reached in sequence per wowforever.be's text, but no source or map shows exactly how the walkway ends and that room begins; the route has no connecting line between these two floors.",
-    "wallcheck flags four line segments as crossing dark pixels: two notches entering Rethilgore's room on floor 0 (673,412) and (668,470), the entrance into Baron Silverlaine's room on floor 1 (291,468), and the entrance into Odo's room on floor 3 (620,524). All four checked by eye against the source map: each is the room's own doorway notch in the wall outline, not a wall or rock band, so the crossing is the entrance threshold, not a routing error.",
     "The Stable (Fel Steed) pull has no AzerothCore spawn row at all and no source precise enough to pin an exact point, so it's listed with floor/x/y set to null, placed only generally ('a side room off the entrance hall') by Zygor's guide and wowforever.be's prose ('three elite horses stand in the stables').",
     "Boss order (Rethilgore, Razorclaw, Baron Silverlaine, Commander Springvale, Deathsworn Captain, Odo the Blindwatcher, Fenrus the Devourer, Wolf Master Nandos, Archmage Arugal) follows wowforever.be's own 'The route' walkthrough text floor-by-floor, corroborated by the Zygor kill-quest order; spawn data doesn't contradict it (Nandos's and Arugal's shared height keeps them adjacent at the end, as that order already has them). Baron Silverlaine's optional flag is sourced from the same page ('he is optional').",
     "Ability names for Rethilgore's Soul Drain, Razorclaw's mana drain, Odo/his bats' attacks, and Nandos's worg summons come from Classic-era community guides; exact Forever tuning and spell IDs were not independently confirmed, so most of those entries have a null spell_id. (wowforever.be's own ability writeups differ in some details - e.g. Springvale's Hammer of Justice/Divine Shield, Odo's Howling Rage - but reconciling full ability tuning was out of scope for this position/route pass.)",
