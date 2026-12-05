@@ -35,6 +35,7 @@ import {
   marketReport,
 } from "./data";
 import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 import { DISCORD_INVITE } from "../src/config";
 
 const raid = EVENTS[0];
@@ -573,6 +574,85 @@ test.describe("officers", () => {
     await expect(page.locator("#tab-statistics")).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("#stats-kpi-grid")).toContainText("Messages");
     await expect(page.locator("#stats-top-chatters")).toContainText(GM.display_name);
+  });
+});
+
+function caseRow(page: Page, caseNumber: number) {
+  return page
+    .locator("#officer-case-list .case-row")
+    .filter({ has: page.locator(".case-number", { hasText: `#${caseNumber}` }) });
+}
+
+test.describe("moderation", () => {
+  test("the case book shows status badges, a response thread's own detail line, linkified reasons and closing notes", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(GM);
+    await page.goto("/officers/#moderation");
+    await expect(page.locator("#tab-moderation")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#officer-case-list .case-row")).toHaveCount(4);
+
+    const openReport = caseRow(page, 3);
+    await expect(openReport.locator(".case-report-status")).toHaveText("Open");
+    await expect(openReport.locator(".case-reason a")).toHaveAttribute(
+      "href",
+      "https://example.com/evidence?ref=1&name=screenshot",
+    );
+    await expect(openReport.locator(".case-reason br")).toHaveCount(1);
+
+    const response = caseRow(page, 4);
+    await expect(response.locator(".case-report-status")).toHaveText("Open");
+    await expect(response).toContainText(`Their side: ${MEMBER.display_name}`);
+    await expect(response).toContainText(`asked by ${GM.display_name}`);
+    await expect(response).toContainText("from report #3");
+
+    const closedReport = caseRow(page, 1);
+    await expect(closedReport.locator(".case-report-status")).toHaveText("Closed");
+    await expect(closedReport).toContainText("Closing note: We spoke to Norris");
+  });
+
+  test("expanding a saved transcript shows a deleted message, an edited message's earlier versions, and every attachment state", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(GM);
+    await page.goto("/officers/#moderation");
+    const closedReport = caseRow(page, 1);
+    await closedReport.locator("[data-toggle-transcript]").click();
+    const messages = closedReport.locator(".transcript-message");
+    await expect(messages).toHaveCount(3);
+
+    const plain = messages.nth(0);
+    await expect(plain.locator(".transcript-attachment-image img")).toBeVisible();
+    await expect(plain.locator(".transcript-attachment-image img")).toHaveAttribute("loading", "lazy");
+    await expect(plain.locator("a.transcript-attachment")).toContainText("combat-log.txt (50.0 KB)");
+    await expect(plain.locator(".transcript-attachment.is-expired")).toContainText(
+      "old-screenshot.png · Discord link, may have expired",
+    );
+
+    const edited = messages.nth(1);
+    await expect(edited).toContainText("(edited");
+    const details = edited.locator(".transcript-edits");
+    await expect(details.locator("summary")).toContainText("Earlier versions (1)");
+    await expect(details.locator("li")).toBeHidden();
+    await details.locator("summary").click();
+    await expect(details.locator("li")).toContainText("Thanks for the report, we'll follow up.");
+
+    const deleted = messages.nth(2);
+    await expect(deleted).toHaveClass(/is-deleted/);
+    await expect(deleted.locator(".transcript-deleted")).toContainText("Deleted");
+  });
+
+  test("a member's case list has the same saved-transcript toggle as the case book", async ({ page, site }) => {
+    site.signIn(GM);
+    await page.goto(`/officers/#members?member=${MEMBER.id}`);
+    const response = page
+      .locator("#member-detail-body .case-row")
+      .filter({ has: page.locator(".case-number", { hasText: "#4" }) });
+    await expect(response).toContainText("Their side:");
+    await response.locator("[data-toggle-transcript]").click();
+    await expect(response.locator(".transcript-message")).toHaveCount(3);
   });
 });
 

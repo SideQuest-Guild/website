@@ -6,12 +6,15 @@ levels, guild roles) rather than owning one. See ``local://gm-console-contract.m
 
 from __future__ import annotations
 
+from collections import defaultdict
 from typing import TYPE_CHECKING
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from litestar.exceptions import NotFoundException
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: TC002
+from sqlalchemy.orm import undefer
 
 from sidequest_api.domain.cases.services import incident_numbers
 from sidequest_api.domain.incidents.services import IncidentsService
@@ -25,13 +28,13 @@ from sidequest_common.models import (
     Member,
     MemberLevel,
     ModCase,
+    ModCaseAttachment,
     ModCaseMessage,
     ModIncident,
     OfficerAudit,
 )
 from sidequest_common.schemas import (
     CaseAction,
-    CaseTranscriptMessage,
     GmCase,
     GmIncidentCreate,
     GmIncidentDetail,
@@ -40,6 +43,9 @@ from sidequest_common.schemas import (
     GmMember,
     GmMemberDetail,
     GmSignup,
+    GmTranscriptAttachment,
+    GmTranscriptEdit,
+    GmTranscriptMessage,
     IncidentCreate,
     IncidentUpdate,
     LogActor,
@@ -74,6 +80,21 @@ _CASE_ACTION_VERBS = {
 
 def _role_tag(role: GuildRole) -> RoleTag:
     return RoleTag(id=str(role.role_id), name=role.name, color=f"#{role.color:06x}" if role.color else None)
+
+
+def _resolved_name(discord_id: int | None, snapshot: str | None, members: dict[int, Member]) -> str | None:
+    """A case name: the site member's display name when known, else the case's stored snapshot, else ``None``."""
+    if discord_id is None:
+        return None
+    if discord_id in members:
+        return members[discord_id].display_name
+    return snapshot
+
+
+def _legacy_attachment_filename(url: str) -> str:
+    """The last path segment of a legacy Discord attachment URL, query string stripped."""
+    path = urlsplit(url).path
+    return path.rsplit("/", 1)[-1] or url
 
 
 def _officer_subject_refs(audit: OfficerAudit) -> tuple[int | None, UUID | None, int | None]:
@@ -307,14 +328,14 @@ class GmService:
                 case_number=case.case_number,
                 action=case.action,
                 user_id=str(case.user_id) if case.user_id is not None else None,
-                user_name=members[case.user_id].display_name if case.user_id in members else None,
+                user_name=_resolved_name(case.user_id, case.user_name, members),
                 moderator_id=str(case.moderator_id) if case.moderator_id is not None else None,
-                moderator_name=members[case.moderator_id].display_name if case.moderator_id in members else None,
+                moderator_name=_resolved_name(case.moderator_id, case.moderator_name, members),
                 reason=case.reason,
                 duration_seconds=case.duration_seconds,
                 created_at=case.created_at,
                 reporter_id=str(case.reporter_id) if case.reporter_id is not None else None,
-                reporter_name=members[case.reporter_id].display_name if case.reporter_id in members else None,
+                reporter_name=_resolved_name(case.reporter_id, case.reporter_name, members),
                 status=case.status,
                 resolution=case.resolution,
                 report_number=case.report_number,
@@ -341,14 +362,81 @@ class GmService:
         case.reason = reason
         return (await self._to_gm_cases([case]))[0]
 
-    async def get_transcript(self, case_number: int) -> list[CaseTranscriptMessage]:
+    async def _attachments_by_message_row(
+        self, message_row_ids: list[UUID]
+    ) -> dict[UUID, list[GmTranscriptAttachment]]:
+        """New-table attachments for each message, grouped by ``message_row_id``. Never loads attachment bytes."""
+        if not message_row_ids:
+            return {}
+        statement = select(
+            ModCaseAttachment.id,
+            ModCaseAttachment.message_row_id,
+            ModCaseAttachment.filename,
+            ModCaseAttachment.content_type,
+            ModCaseAttachment.size,
+            ModCaseAttachment.source_url,
+            ModCaseAttachment.data.is_not(None).label("kept"),
+        ).where(ModCaseAttachment.message_row_id.in_(message_row_ids))
+        rows = (await self._session.execute(statement)).all()
+        grouped: dict[UUID, list[GmTranscriptAttachment]] = defaultdict(list)
+        for attachment_id, message_row_id, filename, content_type, size, source_url, kept in rows:
+            grouped[message_row_id].append(
+                GmTranscriptAttachment(
+                    filename=filename,
+                    content_type=content_type,
+                    size=size,
+                    url=f"/api/gm/case-attachments/{attachment_id}" if kept else source_url,
+                    kept=kept,
+                )
+            )
+        return grouped
+
+    async def get_transcript(self, case_number: int) -> list[GmTranscriptMessage]:
         """A case's saved thread transcript, oldest first. 404 if ``case_number`` doesn't exist for the site guild."""
         case = await self._get_case_or_404(case_number)
         statement = (
             select(ModCaseMessage).where(ModCaseMessage.case_id == case.id).order_by(ModCaseMessage.posted_at.asc())
         )
         messages = (await self._session.execute(statement)).scalars().all()
-        return [CaseTranscriptMessage.model_validate(message) for message in messages]
+        attachments_by_row = await self._attachments_by_message_row([message.id for message in messages])
+        result = []
+        for message in messages:
+            attachments = [*attachments_by_row.get(message.id, [])]
+            attachments.extend(
+                GmTranscriptAttachment(
+                    filename=_legacy_attachment_filename(url), content_type=None, size=None, url=url, kept=False
+                )
+                for url in message.attachments
+            )
+            result.append(
+                GmTranscriptMessage(
+                    message_id=str(message.message_id),
+                    author_id=str(message.author_id),
+                    author_name=message.author_name,
+                    content=message.content,
+                    posted_at=message.posted_at,
+                    edited_at=message.edited_at,
+                    deleted_at=message.deleted_at,
+                    edits=[GmTranscriptEdit(content=edit["content"], at=edit["at"]) for edit in message.edits],
+                    attachments=attachments,
+                )
+            )
+        return result
+
+    async def get_attachment(self, attachment_id: UUID) -> ModCaseAttachment:
+        """A stored attachment's bytes row. 404 if unknown, never uploaded, or its case isn't in the site guild."""
+        statement = (
+            select(ModCaseAttachment)
+            .join(ModCaseMessage, ModCaseAttachment.message_row_id == ModCaseMessage.id)
+            .join(ModCase, ModCaseMessage.case_id == ModCase.id)
+            .where(ModCaseAttachment.id == attachment_id, ModCase.guild_id == self._web_settings.GUILD_ID)
+            .options(undefer(ModCaseAttachment.data))
+        )
+        attachment = (await self._session.execute(statement)).scalar_one_or_none()
+        if attachment is None or attachment.data is None:
+            msg = f"No attachment {attachment_id}"
+            raise NotFoundException(msg)
+        return attachment
 
     # --- Incidents -------------------------------------------------------------------------------------------------
 
@@ -607,25 +695,19 @@ class GmService:
         for case in cases:
             user_member = members.get(case.user_id) if case.user_id is not None else None
             if case.action == CaseAction.REPORT:
-                reporter_label = (
-                    members[case.reporter_id].display_name
-                    if case.reporter_id in members
-                    else f"user {case.reporter_id}"
+                reporter_label = _resolved_name(case.reporter_id, case.reporter_name, members) or (
+                    f"user {case.reporter_id}"
                 )
                 if case.user_id is None:
                     summary = f"{reporter_label} filed a report"
                 else:
-                    user_label = (
-                        members[case.user_id].display_name if case.user_id in members else f"user {case.user_id}"
-                    )
+                    user_label = _resolved_name(case.user_id, case.user_name, members) or f"user {case.user_id}"
                     summary = f"{reporter_label} reported {user_label}"
             else:
-                moderator_label = (
-                    members[case.moderator_id].display_name
-                    if case.moderator_id in members
-                    else (f"Moderator {case.moderator_id}")
+                moderator_label = _resolved_name(case.moderator_id, case.moderator_name, members) or (
+                    f"Moderator {case.moderator_id}"
                 )
-                user_label = members[case.user_id].display_name if case.user_id in members else f"user {case.user_id}"
+                user_label = _resolved_name(case.user_id, case.user_name, members) or f"user {case.user_id}"
                 if case.action == CaseAction.RESPONSE:
                     summary = f"{moderator_label} asked {user_label} for their side"
                 else:

@@ -11,6 +11,11 @@ INCIDENT_NOTES_MAX_LENGTH = 4000
 TRANSCRIPT_MAX_MESSAGES = 2000
 TRANSCRIPT_CONTENT_MAX_LENGTH = 4000
 TRANSCRIPT_MAX_ATTACHMENTS = 10
+ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024
+"""The largest attachment the site keeps a copy of (Discord's own upload limit without Nitro); bigger ones keep only
+their name, size and Discord link."""
+NAME_MAX_LENGTH = 100
+"""Discord display names as the bot saw them, stored with a case so it reads right for people with no site account."""
 
 
 class CaseAction(StrEnum):
@@ -44,6 +49,9 @@ class ModCaseCreate(BaseModel):
     user_id: int | None = None
     moderator_id: int | None = None
     reporter_id: int | None = None
+    user_name: str | None = Field(default=None, max_length=NAME_MAX_LENGTH)
+    moderator_name: str | None = Field(default=None, max_length=NAME_MAX_LENGTH)
+    reporter_name: str | None = Field(default=None, max_length=NAME_MAX_LENGTH)
     thread_id: int | None = None
     report_number: int | None = Field(default=None, ge=1)
     reason: str | None = Field(default=None, max_length=1000)
@@ -73,6 +81,7 @@ class ModCaseUpdate(BaseModel):
 
     reason: str | None = Field(default=None, max_length=1000)
     moderator_id: int | None = None
+    moderator_name: str | None = Field(default=None, max_length=NAME_MAX_LENGTH)
     status: Literal["open", "closed"] | None = None
     resolution: str | None = Field(default=None, max_length=1000)
     thread_id: int | None = None
@@ -92,6 +101,9 @@ class ModCaseSchema(BaseModel):
     duration_seconds: int | None
     created_at: datetime
     reporter_id: int | None = None
+    user_name: str | None = None
+    moderator_name: str | None = None
+    reporter_name: str | None = None
     status: Literal["open", "closed"] | None = None
     thread_id: int | None = None
     resolution: str | None = None
@@ -146,20 +158,50 @@ class IncidentPostAck(BaseModel):
     message_id: int
 
 
-class CaseTranscriptMessage(BaseModel):
-    """One message from a report or response thread."""
+class CaseAttachmentIn(BaseModel):
+    """One attachment on a thread message, as the bot read it from Discord."""
 
-    model_config = ConfigDict(from_attributes=True)
+    attachment_id: int
+    filename: str = Field(max_length=255)
+    content_type: str | None = Field(default=None, max_length=100)
+    size: int = Field(ge=0)
+    url: str = Field(max_length=2000)
+    """Discord's link at the time; it expires, so the site keeps its own copy (``PUT .../attachments/{id}``)."""
+
+
+class CaseMessageIn(BaseModel):
+    """One message from a report or response thread, sent by the bot as it's posted, edited, or read at close."""
 
     message_id: int
     author_id: int
-    author_name: str = Field(max_length=100)
+    author_name: str = Field(max_length=NAME_MAX_LENGTH)
     content: str = Field(default="", max_length=TRANSCRIPT_CONTENT_MAX_LENGTH)
-    attachments: list[str] = Field(default_factory=list, max_length=TRANSCRIPT_MAX_ATTACHMENTS)
+    attachments: list[CaseAttachmentIn] = Field(default_factory=list, max_length=TRANSCRIPT_MAX_ATTACHMENTS)
     posted_at: datetime
+    edited_at: datetime | None = None
 
 
 class CaseTranscript(BaseModel):
-    """Body for ``PUT /cases/{case_number}/transcript``: the whole thread, oldest first; replaces what was saved."""
+    """Body for ``PUT /cases/{case_number}/transcript``: the whole thread as the bot reads it at close, oldest first.
 
-    messages: list[CaseTranscriptMessage] = Field(max_length=TRANSCRIPT_MAX_MESSAGES)
+    Merged into what was recorded while the thread was open, never replacing it: a new message is added, a changed
+    one keeps its earlier text as an edit, and a recorded message missing from the thread is marked deleted.
+    """
+
+    messages: list[CaseMessageIn] = Field(max_length=TRANSCRIPT_MAX_MESSAGES)
+
+
+class CaseAttachmentRef(BaseModel):
+    """One attachment the site has no copy of yet."""
+
+    message_id: int
+    attachment_id: int
+
+
+class CaseAttachmentsWanted(BaseModel):
+    """Answer to a message or transcript save: attachments to upload with ``PUT .../attachments/{attachment_id}``.
+
+    Lists only attachments at most ``ATTACHMENT_MAX_BYTES`` big; a bigger one is kept as its name, size and link.
+    """
+
+    wanted: list[CaseAttachmentRef] = Field(default_factory=list)

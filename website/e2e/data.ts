@@ -36,7 +36,7 @@ import type {
   EventDetail,
   EventSummary,
   GameClass,
-  CaseTranscriptMessage,
+  GmTranscriptMessage,
   GmCase,
   GmIncidentDetail,
   GmIncidentSummary,
@@ -412,11 +412,18 @@ export const GM_MEMBERS: GmMember[] = [MEMBER, OFFICER, GM].map((me) => ({
 }));
 
 export function gmMemberDetail(member: GmMember): GmMemberDetail {
-  return { member, signups: [], cases: [], xp: 1200, message_count: 340 };
+  return {
+    member,
+    signups: [],
+    cases: GM_CASES.filter((c) => c.user_id === member.discord_id || c.reporter_id === member.discord_id),
+    xp: 1200,
+    message_count: 340,
+  };
 }
 
-/** The case book: an open report, a warning taken from an earlier report, and that report closed, grouped into
- * one closed incident. */
+/** The case book: an open report (with a reason spanning two lines and a link), a response thread asking the
+ * reported member's side, a warning taken from an earlier report, and that report closed, grouped into one closed
+ * incident. */
 export const GM_CASES: GmCase[] = [
   {
     case_number: 3,
@@ -425,7 +432,8 @@ export const GM_CASES: GmCase[] = [
     user_name: "Lantern",
     moderator_id: null,
     moderator_name: null,
-    reason: "Kept posting gold-selling links in guild chat after I asked them to stop.",
+    reason:
+      "Kept posting gold-selling links in guild chat after I asked them to stop.\nSee https://example.com/evidence?ref=1&name=screenshot for proof.",
     duration_seconds: null,
     created_at: inDays(0, 9),
     reporter_id: MEMBER.discord_id,
@@ -436,6 +444,25 @@ export const GM_CASES: GmCase[] = [
     thread_url: "https://discord.com/channels/1/3003",
     incident_number: null,
     has_transcript: false,
+  },
+  {
+    case_number: 4,
+    action: "response",
+    user_id: MEMBER.discord_id,
+    user_name: MEMBER.display_name,
+    moderator_id: GM.discord_id,
+    moderator_name: GM.display_name,
+    reason: null,
+    duration_seconds: null,
+    created_at: inDays(0, 10),
+    reporter_id: null,
+    reporter_name: null,
+    status: "open",
+    resolution: null,
+    report_number: 3,
+    thread_url: "https://discord.com/channels/1/3004",
+    incident_number: null,
+    has_transcript: true,
   },
   {
     case_number: 2,
@@ -506,23 +533,64 @@ export function gmIncidentDetail(incident: GmIncidentSummary): GmIncidentDetail 
   };
 }
 
-/** The saved transcript for case #1 (the closed Norris report). */
-export const CASE_TRANSCRIPT: CaseTranscriptMessage[] = [
+/** The saved transcript used for any case with `has_transcript: true`: a plain message with a kept image, a kept
+ * non-image file and a not-kept (legacy) attachment; an edited message with one earlier version; and a deleted
+ * message. */
+export const CASE_TRANSCRIPT: GmTranscriptMessage[] = [
   {
-    message_id: 1,
-    author_id: Number(OFFICER.discord_id),
+    message_id: "1",
+    author_id: OFFICER.discord_id,
     author_name: OFFICER.display_name,
     content: "Norris kept insulting the healer the whole Molten Core run.",
-    attachments: [],
     posted_at: inDays(-1, 19),
+    edited_at: null,
+    deleted_at: null,
+    edits: [],
+    attachments: [
+      {
+        filename: "screenshot.png",
+        content_type: "image/png",
+        size: 204_800,
+        url: "/api/gm/case-attachments/11111111-1111-4111-8111-111111111111",
+        kept: true,
+      },
+      {
+        filename: "combat-log.txt",
+        content_type: "text/plain",
+        size: 51_200,
+        url: "/api/gm/case-attachments/22222222-2222-4222-8222-222222222222",
+        kept: true,
+      },
+      {
+        filename: "old-screenshot.png",
+        content_type: null,
+        size: null,
+        url: "https://cdn.discordapp.com/attachments/1/2/old-screenshot.png",
+        kept: false,
+      },
+    ],
   },
   {
-    message_id: 2,
-    author_id: Number(GM.discord_id),
+    message_id: "2",
+    author_id: GM.discord_id,
     author_name: GM.display_name,
-    content: "Thanks for the report, we'll follow up.",
-    attachments: [],
+    content: "Thanks for the report, we'll look into it right away.",
     posted_at: inDays(-1, 19),
+    edited_at: inDays(-1, 20),
+    deleted_at: null,
+    edits: [{ content: "Thanks for the report, we'll follow up.", at: inDays(-1, 19) }],
+    attachments: [],
+  },
+  {
+    message_id: "3",
+    author_id: "9002",
+    author_name: "Norris",
+    content: "[removed]",
+    posted_at: inDays(-1, 20),
+    edited_at: null,
+    deleted_at: inDays(-1, 21),
+    edits: [],
+    attachments: [],
   },
 ];
 

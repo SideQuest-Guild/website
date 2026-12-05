@@ -346,6 +346,49 @@
   padding-top: 10px;
   border-top: 1px solid var(--stone-2);
 }
+.transcript-message.is-deleted {
+  opacity: 0.55;
+}
+.transcript-deleted {
+  font-style: italic;
+}
+.transcript-edits {
+  margin: 6px 0 0;
+}
+.transcript-edits summary {
+  cursor: pointer;
+  color: var(--mist-2);
+  font-size: 13px;
+}
+.transcript-edits ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.transcript-edits li {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.transcript-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.transcript-attachment,
+.transcript-attachment.is-expired {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.transcript-attachment.is-expired {
+  color: var(--mist-2);
+}
+.transcript-attachment-image img {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: 1px solid var(--stone-2);
+}
 
 /* ——— Guild log timeline (Log tab) ——— */
 .log-day {

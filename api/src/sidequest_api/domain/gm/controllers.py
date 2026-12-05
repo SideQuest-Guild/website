@@ -5,9 +5,11 @@ resolves it, raising 401/403 before the handler body runs. See ``local://gm-cons
 """
 
 from datetime import datetime
+from email.message import Message
 from typing import Annotated
+from uuid import UUID
 
-from litestar import Controller, delete, get, patch, post
+from litestar import Controller, Response, delete, get, patch, post
 from litestar.di import NamedDependency, Provide
 from litestar.params import JSONBody, Parameter, QueryParameter
 
@@ -17,7 +19,6 @@ from sidequest_api.lib.officer_audit import record_officer_audit
 from sidequest_api.lib.openapi import NOT_A_GM, NOT_SIGNED_IN, SECURITY_SESSION, ResponseSpec
 from sidequest_common.models import Member
 from sidequest_common.schemas import (
-    CaseTranscriptMessage,
     GmCase,
     GmCaseReasonUpdate,
     GmIncidentCaseLink,
@@ -27,8 +28,19 @@ from sidequest_common.schemas import (
     GmIncidentUpdate,
     GmMember,
     GmMemberDetail,
+    GmTranscriptMessage,
     LogPage,
 )
+
+INLINE_CONTENT_TYPES = frozenset({"image/png", "image/jpeg", "image/gif", "image/webp", "video/mp4", "video/webm"})
+
+
+def _content_disposition_attachment(filename: str) -> str:
+    """A safely-encoded ``Content-Disposition: attachment`` header value for ``filename``."""
+    message = Message()
+    message.add_header("Content-Disposition", "attachment", filename=filename)
+    return message["Content-Disposition"]
+
 
 DEFAULT_LOG_LIMIT = 50
 MAX_LOG_LIMIT = 100
@@ -152,7 +164,9 @@ class GmController(Controller):
         "/cases/{case_number:int}/transcript",
         operation_id="GetGmCaseTranscript",
         summary="Get a case's saved transcript",
-        description="Returns the messages the bot saved from a report or response case's thread, oldest first.",
+        description="Returns the messages recorded for a report or response case's thread, oldest first, as a "
+        "live-captured and close-time merge: each message's current text, every earlier version if it was "
+        "edited, and whether it was deleted. Never loads attachment bytes.",
         response_description="The saved messages, oldest first.",
         responses={401: NOT_SIGNED_IN, 403: NOT_A_GM, 404: ResponseSpec(None, description="Unknown case.")},
     )
@@ -161,9 +175,42 @@ class GmController(Controller):
         case_number: Annotated[int, Parameter(description="The case's number.")],
         current_gm: NamedDependency[Member],
         gm_service: NamedDependency[GmService],
-    ) -> list[CaseTranscriptMessage]:
+    ) -> list[GmTranscriptMessage]:
         del current_gm
         return await gm_service.get_transcript(case_number)
+
+    @get(
+        "/case-attachments/{attachment_id:uuid}",
+        operation_id="GetGmCaseAttachment",
+        summary="Get a transcript attachment's bytes",
+        description="Returns the site's own copy of one transcript message attachment. Images and short-form "
+        "video are served inline with their stored Content-Type; everything else (SVG, HTML, PDF, unknown...) "
+        "is served as `application/octet-stream` for download, never rendered.",
+        response_description="The attachment's raw bytes.",
+        responses={
+            401: NOT_SIGNED_IN,
+            403: NOT_A_GM,
+            404: ResponseSpec(None, description="Unknown attachment, not yet uploaded, or not in the site guild."),
+        },
+    )
+    async def get_case_attachment(
+        self,
+        attachment_id: Annotated[UUID, Parameter(description="The attachment's ID.")],
+        current_gm: NamedDependency[Member],
+        gm_service: NamedDependency[GmService],
+    ) -> Response[bytes]:
+        del current_gm
+        attachment = await gm_service.get_attachment(attachment_id)
+        assert attachment.data is not None  # noqa: S101 - get_attachment guarantees stored bytes or raises 404
+        headers = {"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600"}
+        content_type = attachment.content_type
+        if content_type in INLINE_CONTENT_TYPES:
+            headers["Content-Disposition"] = "inline"
+            media_type = content_type
+        else:
+            media_type = "application/octet-stream"
+            headers["Content-Disposition"] = _content_disposition_attachment(attachment.filename)
+        return Response(content=attachment.data, media_type=media_type, headers=headers)
 
     @get(
         "/incidents",

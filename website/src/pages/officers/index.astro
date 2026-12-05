@@ -807,7 +807,8 @@ import "../../styles/activity.css";
     type GroupStats,
     type EventSeriesSummary,
     type EventSummary,
-    type CaseTranscriptMessage,
+    type GmTranscriptMessage,
+    type GmTranscriptAttachment,
     type GmCase,
     type GmIncidentDetail,
     type GmIncidentSummary,
@@ -947,32 +948,48 @@ import "../../styles/activity.css";
     }
     return "common";
   }
-  function caseReportBadge(c: GmCase): string {
-    if (c.action !== "report") {
-      return c.report_number !== null ? `<span class="case-meta">from report #${c.report_number}</span>` : "";
-    }
-    const statusLabel = c.status === "closed" ? "Closed" : "Open";
-    return `<span class="case-report-status" data-status="${c.status ?? "open"}">${escapeHtml(statusLabel)}</span>`;
-  }
-  function caseReportDetailHtml(c: GmCase): string {
-    if (c.action !== "report") {
+  function caseStatusBadgeHtml(c: GmCase): string {
+    if (c.status === null) {
       return "";
     }
-    const reporter = c.reporter_name ?? c.reporter_id ?? "someone";
-    const subject = c.user_name ?? c.user_id;
-    const handler = c.moderator_name ?? c.moderator_id;
-    const parts = [
-      `Reported by ${escapeHtml(reporter)}`,
-      subject === null ? "names no one" : `about ${escapeHtml(subject)}`,
-      handler === null ? "unclaimed" : `handled by ${escapeHtml(handler)}`,
-    ];
-    if (c.thread_url) {
-      parts.push(`<a href="${escapeHtml(c.thread_url)}" target="_blank" rel="noopener noreferrer">Open thread</a>`);
+    const statusLabel = c.status === "closed" ? "Closed" : "Open";
+    return `<span class="case-report-status" data-status="${c.status}">${escapeHtml(statusLabel)}</span>`;
+  }
+  function caseReportBadge(c: GmCase): string {
+    const fromReport =
+      c.action !== "report" && c.report_number !== null
+        ? `<span class="case-meta">from report #${c.report_number}</span>`
+        : "";
+    return `${caseStatusBadgeHtml(c)}${fromReport}`;
+  }
+  function caseReportDetailHtml(c: GmCase): string {
+    if (c.action === "report") {
+      const reporter = c.reporter_name ?? c.reporter_id ?? "someone";
+      const subject = c.user_name ?? c.user_id;
+      const handler = c.moderator_name ?? c.moderator_id;
+      const parts = [
+        `Reported by ${escapeHtml(reporter)}`,
+        subject === null ? "names no one" : `about ${escapeHtml(subject)}`,
+        handler === null ? "unclaimed" : `handled by ${escapeHtml(handler)}`,
+      ];
+      if (c.thread_url) {
+        parts.push(`<a href="${escapeHtml(c.thread_url)}" target="_blank" rel="noopener noreferrer">Open thread</a>`);
+      }
+      return `<p class="case-meta">${parts.join(" · ")}</p>`;
     }
-    return `<p class="case-meta">${parts.join(" · ")}</p>`;
+    if (c.action === "response") {
+      const subject = c.user_name ?? c.user_id ?? "someone";
+      const handler = c.moderator_name ?? c.moderator_id ?? "someone";
+      const parts = [`Their side: ${escapeHtml(subject)}`, `asked by ${escapeHtml(handler)}`];
+      if (c.thread_url) {
+        parts.push(`<a href="${escapeHtml(c.thread_url)}" target="_blank" rel="noopener noreferrer">Open thread</a>`);
+      }
+      return `<p class="case-meta">${parts.join(" · ")}</p>`;
+    }
+    return "";
   }
   function caseResolutionHtml(c: GmCase): string {
-    return c.action === "report" && c.status === "closed" && c.resolution
+    return c.status === "closed" && c.resolution
       ? `<p class="case-meta">Closing note: ${escapeHtml(c.resolution)}</p>`
       : "";
   }
@@ -981,21 +998,83 @@ import "../../styles/activity.css";
       ? `<a class="case-meta" href="#incidents?incident=${c.incident_number}" data-jump-incident="${c.incident_number}">Incident #${c.incident_number}</a>`
       : "";
   }
-  function transcriptMessageRow(m: CaseTranscriptMessage): string {
+  /** Escapes a case reason, keeps its line breaks, and turns http(s) URLs into safe links. Shared by caseRow,
+   * memberCaseRow and incidentCaseRow. Runs on the raw text first so an `&` inside a URL is escaped to `&amp;`
+   * before it lands in the `href` attribute, where the browser reads it back as a literal `&`. */
+  function linkifyReason(text: string): string {
+    const urlPattern = /https?:\/\/[^\s<>"]+/g;
+    let out = "";
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = urlPattern.exec(text)) !== null) {
+      out += escapeHtml(text.slice(lastIndex, match.index)).replace(/\n/g, "<br />");
+      const escapedUrl = escapeHtml(match[0]);
+      out += `<a href="${escapedUrl}" target="_blank" rel="noopener noreferrer">${escapedUrl}</a>`;
+      lastIndex = match.index + match[0].length;
+    }
+    out += escapeHtml(text.slice(lastIndex)).replace(/\n/g, "<br />");
+    return out;
+  }
+  function caseReasonHtml(reason: string | null): string {
+    return `<p class="case-reason${reason ? "" : " is-empty"}">${reason ? linkifyReason(reason) : "No reason given."}</p>`;
+  }
+  function formatAttachmentBytes(bytes: number): string {
+    if (bytes < 1024) {
+      return `${bytes} B`;
+    }
+    if (bytes < 1024 * 1024) {
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+  function transcriptAttachmentHtml(a: GmTranscriptAttachment): string {
+    const name = escapeHtml(a.filename);
+    const url = escapeHtml(a.url);
+    if (!a.kept) {
+      return `<span class="transcript-attachment is-expired">${name} · <a href="${url}" target="_blank" rel="noopener noreferrer">Discord link, may have expired</a></span>`;
+    }
+    if (a.content_type?.startsWith("image/")) {
+      return `<a class="transcript-attachment-image" href="${url}" target="_blank" rel="noopener noreferrer">
+        <img src="${url}" alt="${name}" loading="lazy" />
+      </a>`;
+    }
+    const sizeText = a.size !== null ? ` (${formatAttachmentBytes(a.size)})` : "";
+    return `<a class="transcript-attachment" href="${url}" target="_blank" rel="noopener noreferrer">${name}${sizeText}</a>`;
+  }
+  function transcriptMessageRow(m: GmTranscriptMessage): string {
+    const editedLine = m.edited_at
+      ? `<p class="case-meta">(edited ${escapeHtml(new Date(m.edited_at).toLocaleString())})</p>`
+      : "";
+    const earlierVersions =
+      m.edits.length > 0
+        ? `<details class="transcript-edits">
+        <summary>Earlier versions (${m.edits.length})</summary>
+        <ul>${m.edits
+          .map(
+            (e) =>
+              `<li><span class="case-meta">${escapeHtml(new Date(e.at).toLocaleString())}</span> ${e.content ? escapeHtml(e.content) : "<em>No text</em>"}</li>`,
+          )
+          .join("")}</ul>
+      </details>`
+        : "";
+    const deletedLine = m.deleted_at
+      ? `<p class="case-meta transcript-deleted">Deleted ${escapeHtml(new Date(m.deleted_at).toLocaleString())}</p>`
+      : "";
     const attachments =
       m.attachments.length > 0
-        ? `<p class="case-meta">${m.attachments
-            .map((url) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Attachment</a>`)
-            .join(" ")}</p>`
+        ? `<div class="transcript-attachments">${m.attachments.map(transcriptAttachmentHtml).join("")}</div>`
         : "";
     return `
-      <li class="transcript-message">
+      <li class="transcript-message${m.deleted_at ? " is-deleted" : ""}">
         <p class="case-meta">${escapeHtml(m.author_name)} · ${escapeHtml(new Date(m.posted_at).toLocaleString())}</p>
         <p>${m.content ? escapeHtml(m.content) : "<em>No text</em>"}</p>
+        ${editedLine}
+        ${earlierVersions}
+        ${deletedLine}
         ${attachments}
       </li>`;
   }
-  function transcriptToggleHtml(c: GmCase, expanded: boolean, messages: CaseTranscriptMessage[] | undefined): string {
+  function transcriptToggleHtml(c: GmCase, expanded: boolean, messages: GmTranscriptMessage[] | undefined): string {
     if (!c.has_transcript) {
       return "";
     }
@@ -2568,8 +2647,9 @@ import "../../styles/activity.css";
           }
         </p>
         ${caseReportDetailHtml(c)}
-        <p class="case-reason${c.reason ? "" : " is-empty"}">${c.reason ? escapeHtml(c.reason) : "No reason given."}</p>
+        ${caseReasonHtml(c.reason)}
         ${caseResolutionHtml(c)}
+        ${transcriptToggleHtml(c, expandedTranscripts.has(c.case_number), transcriptCache.get(c.case_number))}
       </li>`;
     }
 
@@ -2600,6 +2680,11 @@ import "../../styles/activity.css";
       <ul class="case-list" aria-label="Moderation cases">
         ${detail.cases.length > 0 ? detail.cases.map(memberCaseRow).join("") : `<li class="quest-empty">No cases.</li>`}
       </ul>`;
+      memberDetailBody.querySelectorAll<HTMLButtonElement>("[data-toggle-transcript]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          void onToggleTranscript(Number(btn.dataset.toggleTranscript), () => renderMemberDetail(detail));
+        });
+      });
     }
 
     async function loadMemberDetail(id: number): Promise<void> {
@@ -2749,7 +2834,7 @@ import "../../styles/activity.css";
     let editingCaseNumber: number | null = null;
     let casesLoaded = false;
     const selectedCaseNumbers = new Set<number>();
-    const transcriptCache = new Map<number, CaseTranscriptMessage[]>();
+    const transcriptCache = new Map<number, GmTranscriptMessage[]>();
     const expandedTranscripts = new Set<number>();
 
     function updateCaseSelectionUi(): void {
@@ -2767,7 +2852,7 @@ import "../../styles/activity.css";
       rerender();
       if (!transcriptCache.has(caseNumber)) {
         try {
-          const messages = await apiFetch<CaseTranscriptMessage[]>(`/api/gm/cases/${caseNumber}/transcript`);
+          const messages = await apiFetch<GmTranscriptMessage[]>(`/api/gm/cases/${caseNumber}/transcript`);
           transcriptCache.set(caseNumber, messages);
         } catch {
           transcriptCache.set(caseNumber, []);
@@ -2806,7 +2891,7 @@ import "../../styles/activity.css";
           editing
             ? `
         <div class="case-edit">
-          <textarea class="case-reason-input" maxlength="500" data-case-reason-input>${escapeHtml(c.reason ?? "")}</textarea>
+          <textarea class="case-reason-input" maxlength="1000" data-case-reason-input>${escapeHtml(c.reason ?? "")}</textarea>
           <p class="status" data-tone="error" data-case-status="${c.case_number}"></p>
           <div class="case-actions">
             <button type="button" class="btn-quiet btn-small" data-save-case="${c.case_number}">Save</button>
@@ -2814,7 +2899,7 @@ import "../../styles/activity.css";
           </div>
         </div>`
             : `
-        <p class="case-reason${c.reason ? "" : " is-empty"}">${c.reason ? escapeHtml(c.reason) : "No reason given."}</p>
+        ${caseReasonHtml(c.reason)}
         ${caseResolutionHtml(c)}
         <div class="case-actions">
           <button type="button" class="btn-quiet btn-small" data-edit-case="${c.case_number}">Edit reason</button>
@@ -2866,9 +2951,9 @@ import "../../styles/activity.css";
       const textarea = row?.querySelector<HTMLTextAreaElement>("[data-case-reason-input]");
       const rowStatus = row?.querySelector<HTMLElement>(`[data-case-status="${num}"]`);
       const reason = textarea?.value.trim() ?? "";
-      if (reason.length === 0 || reason.length > 500) {
+      if (reason.length === 0 || reason.length > 1000) {
         if (rowStatus) {
-          rowStatus.textContent = "Reason must be 1–500 characters.";
+          rowStatus.textContent = "Reason must be 1–1000 characters.";
         }
         return;
       }
@@ -3015,7 +3100,7 @@ import "../../styles/activity.css";
           }
         </p>
         ${caseReportDetailHtml(c)}
-        <p class="case-reason${c.reason ? "" : " is-empty"}">${c.reason ? escapeHtml(c.reason) : "No reason given."}</p>
+        ${caseReasonHtml(c.reason)}
         ${caseResolutionHtml(c)}
         ${transcriptToggleHtml(c, expandedTranscripts.has(c.case_number), transcriptCache.get(c.case_number))}
         <div class="case-actions">

@@ -63,7 +63,7 @@ from sidequest_common.models.levels import LevelRole, MemberLevel, XPGrant
 from sidequest_common.models.market import MarketFeedState, MarketItem, MarketRecipe
 from sidequest_common.models.mcp import McpToken
 from sidequest_common.models.members import Member
-from sidequest_common.models.moderation import ModCase, ModCaseMessage, ModIncident
+from sidequest_common.models.moderation import ModCase, ModCaseAttachment, ModCaseMessage, ModIncident
 from sidequest_common.models.pvp import BattlegroundMatch, BattlegroundScore
 from sidequest_common.models.recruiting import RecruitingNeeds
 from sidequest_common.models.recruitment import GuildLogEntry, RecruitmentRecruit
@@ -134,6 +134,7 @@ __all__ = (
     "MemberNote",
     "MemberRoleReset",
     "ModCase",
+    "ModCaseAttachment",
     "ModCaseMessage",
     "ModIncident",
     "OfficerAudit",

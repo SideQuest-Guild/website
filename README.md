@@ -148,9 +148,12 @@ ticked already. Every number about who came (Hall of Heroes, badges, Renown, the
 private thread with just that member and the handlers, recorded as a `response` case alongside `report` cases. A
 report, its responses, and any actions taken can be grouped into a named incident with its own notes and open/closed
 status, so officers see the whole story together; one post in `#moderator-only` lists every case in the incident and
-stays current. When a report or response thread closes, the bot saves every message in it so officers can reread it
-later. All of this lives under `/officers/#moderation` and `/officers/#incidents`, Game Masters only; the API side is
-`api/src/sidequest_api/domain/cases/` and `api/src/sidequest_api/domain/incidents/`.
+stays current. The bot records a report or response thread's messages as they're posted, not just at close, so
+officers can reread it later exactly as it happened: an edited message keeps its earlier text, a deleted one stays
+readable but marked deleted, and attachments get their own copy on the site (not just Discord's expiring link) up to
+10 MiB. A case also keeps the Discord display names the bot saw for the people on it, so it still reads right for
+someone with no site account. All of this lives under `/officers/#moderation` and `/officers/#incidents`, Game
+Masters only; the API side is `api/src/sidequest_api/domain/cases/` and `api/src/sidequest_api/domain/incidents/`.
 
 **Hall of Heroes and badges.** Seasons are listed in `SEASONS` in `schemas/heroes.py`. Season One starts on November
 4, 2026. Each badge is also a Discord role, which the bot grants and announces.

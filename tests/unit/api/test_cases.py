@@ -1,11 +1,17 @@
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
-from sidequest_common.schemas import CaseAction, ModCaseSchema, ModCaseUpdate
+from sqlalchemy import select
+from sqlalchemy.orm import undefer
+
+from sidequest_common.models import ModCase, ModCaseAttachment, ModCaseMessage
+from sidequest_common.schemas import ATTACHMENT_MAX_BYTES, CaseAction, ModCaseSchema, ModCaseUpdate
 from tests.conftest import GUILD_ID
 
 if TYPE_CHECKING:
     from litestar import Litestar
     from litestar.testing import AsyncTestClient
+    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 OTHER_GUILD_ID = GUILD_ID + 1
 
@@ -167,3 +173,226 @@ async def test_action_case_with_report_number_round_trips(client: AsyncTestClien
     fetched = await client.get(f"/api/guilds/{GUILD_ID}/cases/{action.case_number}")
     assert fetched.status_code == 200
     assert ModCaseSchema.model_validate(fetched.json()).report_number == report.case_number
+
+
+# --- Thread messages -------------------------------------------------------------------------------------------
+
+
+def _message(
+    message_id: int = 1,
+    *,
+    author_id: int = 1,
+    author_name: str = "Bob",
+    content: str = "hello",
+    attachments: list[dict] | None = None,
+    posted_at: datetime | None = None,
+    edited_at: datetime | None = None,
+) -> dict:
+    body: dict = {
+        "message_id": message_id,
+        "author_id": author_id,
+        "author_name": author_name,
+        "content": content,
+        "attachments": attachments or [],
+        "posted_at": (posted_at or datetime.now(UTC)).isoformat(),
+    }
+    if edited_at is not None:
+        body["edited_at"] = edited_at.isoformat()
+    return body
+
+
+def _attachment(attachment_id: int = 1, *, size: int = 100, filename: str = "cat.png") -> dict:
+    return {
+        "attachment_id": attachment_id,
+        "filename": filename,
+        "content_type": "image/png",
+        "size": size,
+        "url": f"https://cdn.discordapp.com/attachments/1/{attachment_id}/{filename}",
+    }
+
+
+async def test_upsert_message_inserts_and_reports_wanted_attachments(client: AsyncTestClient[Litestar]) -> None:
+    report = await _create_report(client, GUILD_ID)
+    response = await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1",
+        json=_message(1, attachments=[_attachment(5, size=100)]),
+    )
+    assert response.status_code == 200
+    assert response.json() == {"wanted": [{"message_id": 1, "attachment_id": 5}]}
+
+
+async def test_upsert_message_body_path_mismatch_is_400(client: AsyncTestClient[Litestar]) -> None:
+    report = await _create_report(client, GUILD_ID)
+    response = await client.put(f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1", json=_message(2))
+    assert response.status_code == 400
+
+
+async def test_upsert_message_on_non_thread_case_is_400(client: AsyncTestClient[Litestar]) -> None:
+    case = await _create_case(client, GUILD_ID)
+    response = await client.put(f"/api/guilds/{GUILD_ID}/cases/{case.case_number}/messages/1", json=_message(1))
+    assert response.status_code == 400
+
+
+async def test_upsert_message_unknown_case_is_404(client: AsyncTestClient[Litestar]) -> None:
+    response = await client.put(f"/api/guilds/{GUILD_ID}/cases/999999/messages/1", json=_message(1))
+    assert response.status_code == 404
+
+
+async def test_upsert_message_content_change_keeps_earlier_text_as_an_edit(
+    client: AsyncTestClient[Litestar], db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    report = await _create_report(client, GUILD_ID)
+    posted_at = datetime.now(UTC)
+    first = await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1",
+        json=_message(1, content="original", posted_at=posted_at),
+    )
+    assert first.status_code == 200
+    edited_at = posted_at + timedelta(minutes=5)
+    second = await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1",
+        json=_message(1, content="changed", posted_at=posted_at, edited_at=edited_at),
+    )
+    assert second.status_code == 200
+    async with db_sessionmaker() as session:
+        row = (await session.execute(select(ModCaseMessage).where(ModCaseMessage.message_id == 1))).scalar_one()
+        assert row.content == "changed"
+        assert row.edited_at is not None
+        assert row.edited_at.replace(tzinfo=UTC) == edited_at
+        assert len(row.edits) == 1
+        assert row.edits[0]["content"] == "original"
+        assert datetime.fromisoformat(row.edits[0]["at"]).replace(tzinfo=UTC) == posted_at
+
+
+async def test_upsert_message_same_content_does_not_record_an_edit(
+    client: AsyncTestClient[Litestar], db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    report = await _create_report(client, GUILD_ID)
+    await client.put(f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1", json=_message(1, content="same"))
+    response = await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1", json=_message(1, content="same")
+    )
+    assert response.status_code == 200
+    async with db_sessionmaker() as session:
+        row = (await session.execute(select(ModCaseMessage).where(ModCaseMessage.message_id == 1))).scalar_one()
+        assert row.edits == []
+
+
+async def test_delete_message_marks_deleted_and_keeps_content(
+    client: AsyncTestClient[Litestar], db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    report = await _create_report(client, GUILD_ID)
+    await client.put(f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1", json=_message(1, content="bye"))
+    response = await client.delete(f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1")
+    assert response.status_code == 204
+    async with db_sessionmaker() as session:
+        row = (await session.execute(select(ModCaseMessage).where(ModCaseMessage.message_id == 1))).scalar_one()
+        assert row.deleted_at is not None
+        assert row.content == "bye"
+
+
+async def test_delete_unknown_message_is_404(client: AsyncTestClient[Litestar]) -> None:
+    report = await _create_report(client, GUILD_ID)
+    response = await client.delete(f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/999")
+    assert response.status_code == 404
+
+
+async def test_upload_attachment_stores_bytes_and_size(
+    client: AsyncTestClient[Litestar], db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    report = await _create_report(client, GUILD_ID)
+    await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1",
+        json=_message(1, attachments=[_attachment(5, size=3)]),
+    )
+    response = await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1/attachments/5", content=b"abc"
+    )
+    assert response.status_code == 204
+    async with db_sessionmaker() as session:
+        statement = (
+            select(ModCaseAttachment)
+            .where(ModCaseAttachment.attachment_id == 5)
+            .options(undefer(ModCaseAttachment.data))
+        )
+        row = (await session.execute(statement)).scalar_one()
+        assert row.data == b"abc"
+        assert row.size == 3
+
+
+async def test_upload_unknown_attachment_is_404(client: AsyncTestClient[Litestar]) -> None:
+    report = await _create_report(client, GUILD_ID)
+    await client.put(f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1", json=_message(1))
+    response = await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1/attachments/999", content=b"abc"
+    )
+    assert response.status_code == 404
+
+
+async def test_upload_attachment_over_cap_is_413(client: AsyncTestClient[Litestar]) -> None:
+    report = await _create_report(client, GUILD_ID)
+    await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1",
+        json=_message(1, attachments=[_attachment(5, size=ATTACHMENT_MAX_BYTES + 1)]),
+    )
+    response = await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1/attachments/5",
+        content=b"x" * (ATTACHMENT_MAX_BYTES + 1),
+    )
+    assert response.status_code == 413
+
+
+async def test_merge_transcript_marks_missing_messages_deleted_without_duplicating(
+    client: AsyncTestClient[Litestar], db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    report = await _create_report(client, GUILD_ID)
+    await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/1", json=_message(1, content="kept live")
+    )
+    await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/messages/2", json=_message(2, content="deleted live")
+    )
+    response = await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/transcript",
+        json={"messages": [_message(1, content="kept live")]},
+    )
+    assert response.status_code == 200
+    async with db_sessionmaker() as session:
+        rows = (
+            (
+                await session.execute(
+                    select(ModCaseMessage)
+                    .join(ModCase, ModCaseMessage.case_id == ModCase.id)
+                    .where(ModCase.guild_id == GUILD_ID, ModCase.case_number == report.case_number)
+                )
+            )
+            .scalars()
+            .all()
+        )
+        by_message_id = {row.message_id: row for row in rows}
+        assert len(rows) == 2
+        assert by_message_id[1].deleted_at is None
+        assert by_message_id[2].deleted_at is not None
+
+
+async def test_merge_transcript_returns_wanted_attachments_within_the_size_cap_only(
+    client: AsyncTestClient[Litestar],
+) -> None:
+    report = await _create_report(client, GUILD_ID)
+    response = await client.put(
+        f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/transcript",
+        json={
+            "messages": [
+                _message(
+                    1,
+                    content="has attachments",
+                    attachments=[
+                        _attachment(5, size=100),
+                        _attachment(6, size=ATTACHMENT_MAX_BYTES + 1),
+                    ],
+                )
+            ]
+        },
+    )
+    assert response.status_code == 200
+    assert response.json() == {"wanted": [{"message_id": 1, "attachment_id": 5}]}

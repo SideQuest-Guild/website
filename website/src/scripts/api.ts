@@ -378,14 +378,31 @@ export type GmCase = {
   has_transcript: boolean;
 };
 
-/** One message of a report/response thread's saved transcript, `GET /api/gm/cases/{n}/transcript`. */
-export type CaseTranscriptMessage = {
-  message_id: number;
-  author_id: number;
+/** One attachment on a transcript message, `GET /api/gm/cases/{n}/transcript`. `kept` is whether the site has its own
+ * copy; when false, `url` is Discord's own link, which expires after about 24 hours. */
+export type GmTranscriptAttachment = {
+  filename: string;
+  content_type: string | null;
+  size: number | null;
+  url: string;
+  kept: boolean;
+};
+
+/** An earlier version of an edited transcript message, oldest first. */
+export type GmTranscriptEdit = { content: string; at: string };
+
+/** One message of a report/response thread's saved transcript, `GET /api/gm/cases/{n}/transcript`, oldest first.
+ * `content` is the latest text (the text when it was deleted, for a deleted message). */
+export type GmTranscriptMessage = {
+  message_id: string;
+  author_id: string;
   author_name: string;
   content: string;
-  attachments: string[];
   posted_at: string;
+  edited_at: string | null;
+  deleted_at: string | null;
+  edits: GmTranscriptEdit[];
+  attachments: GmTranscriptAttachment[];
 };
 
 /** One row of `GET /api/gm/incidents`. */

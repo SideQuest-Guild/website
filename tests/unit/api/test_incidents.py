@@ -163,14 +163,22 @@ def _transcript_body() -> dict:
                 "author_id": 43,
                 "author_name": "Officer",
                 "content": "got it",
-                "attachments": ["https://example.com/a.png"],
+                "attachments": [
+                    {
+                        "attachment_id": 9,
+                        "filename": "a.png",
+                        "content_type": "image/png",
+                        "size": 100,
+                        "url": "https://example.com/a.png",
+                    }
+                ],
                 "posted_at": "2026-11-28T00:01:00Z",
             },
         ]
     }
 
 
-async def test_transcript_replace_round_trips_and_marks_incident_stale(client: AsyncTestClient[Litestar]) -> None:
+async def test_transcript_merge_round_trips_and_marks_incident_stale(client: AsyncTestClient[Litestar]) -> None:
     report = await _create_report(client)
     incident = (await _create_incident(client, case_numbers=[report.case_number])).json()
     assert incident["cases"][0]["incident_number"] == incident["incident_number"]
@@ -188,7 +196,8 @@ async def test_transcript_replace_round_trips_and_marks_incident_stale(client: A
     response = await client.put(
         f"/api/guilds/{GUILD_ID}/cases/{report.case_number}/transcript", json=_transcript_body()
     )
-    assert response.status_code == 204
+    assert response.status_code == 200
+    assert response.json() == {"wanted": [{"message_id": 2, "attachment_id": 9}]}
 
     stale_after = await client.get(f"/api/guilds/{GUILD_ID}/incidents/stale-posts")
     assert [i["incident_number"] for i in stale_after.json()] == [incident["incident_number"]]

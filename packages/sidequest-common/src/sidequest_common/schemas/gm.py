@@ -83,6 +83,43 @@ class GmCase(BaseModel):
     """Whether the case's report/response thread has a saved transcript."""
 
 
+class GmTranscriptAttachment(BaseModel):
+    """One attachment on a transcript message."""
+
+    filename: str
+    content_type: str | None
+    size: int | None
+    """Bytes, when known (attachments saved before the site kept copies don't have it)."""
+    url: str
+    """The site's own copy (``/api/gm/case-attachments/{id}``) when ``kept``; otherwise Discord's link, which
+    expires."""
+    kept: bool
+
+
+class GmTranscriptEdit(BaseModel):
+    """An earlier version of an edited message."""
+
+    content: str
+    at: datetime
+    """When this version was posted or last edited."""
+
+
+class GmTranscriptMessage(BaseModel):
+    """One message from a report or response thread, with every earlier version and whether it was deleted."""
+
+    message_id: str
+    author_id: str
+    author_name: str
+    content: str
+    """The latest text (the text when it was deleted, for a deleted message)."""
+    posted_at: datetime
+    edited_at: datetime | None
+    deleted_at: datetime | None
+    edits: list[GmTranscriptEdit]
+    """Earlier versions, oldest first."""
+    attachments: list[GmTranscriptAttachment]
+
+
 class GmIncidentSummary(BaseModel):
     """One incident as listed on the GM console's incidents panel."""
 
@@ -172,4 +209,4 @@ class LogPage(BaseModel):
 class GmCaseReasonUpdate(BaseModel):
     """Body for ``PATCH /api/gm/cases/{case_number}``."""
 
-    reason: str = Field(min_length=1, max_length=500)
+    reason: str = Field(min_length=1, max_length=1000)

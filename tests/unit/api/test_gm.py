@@ -5,6 +5,7 @@ See ``local://gm-console-contract.md``.
 
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
+from uuid import UUID
 
 import httpx
 from sqlalchemy import select
@@ -16,6 +17,8 @@ from sidequest_common.models import (
     Member,
     MemberLevel,
     ModCase,
+    ModCaseAttachment,
+    ModCaseMessage,
     OfficerAudit,
 )
 from tests.conftest import GUILD_ID
@@ -452,7 +455,7 @@ async def test_update_case_reason_validates_updates_and_audits(
     await _seed_case(db_sessionmaker, user_id=5555, moderator_id=6666, case_number=42)
     await login_as(member_client, discord_state, discord_id=7200, username="gm", roles=[GM_ROLE_ID])
 
-    too_long = await member_client.patch("/api/gm/cases/42", json={"reason": "x" * 501})
+    too_long = await member_client.patch("/api/gm/cases/42", json={"reason": "x" * 1001})
     assert too_long.status_code == 400
 
     empty = await member_client.patch("/api/gm/cases/42", json={"reason": ""})
@@ -550,6 +553,272 @@ async def test_gm_case_transcript_round_trip(
 
     missing = await member_client.get("/api/gm/cases/999999/transcript")
     assert missing.status_code == 404
+
+
+async def _seed_case_message(
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    *,
+    guild_id: int = GUILD_ID,
+    case_number: int,
+    message_id: int = 1,
+    content: str = "hello",
+    edits: list[dict] | None = None,
+    deleted: bool = False,
+) -> UUID:
+    async with db_sessionmaker() as session:
+        case = (
+            await session.execute(
+                select(ModCase).where(ModCase.guild_id == guild_id, ModCase.case_number == case_number)
+            )
+        ).scalar_one()
+        message = ModCaseMessage(
+            case_id=case.id,
+            message_id=message_id,
+            author_id=111,
+            author_name="Alice",
+            content=content,
+            posted_at=datetime.now(UTC),
+            edited_at=datetime.now(UTC) if edits else None,
+            deleted_at=datetime.now(UTC) if deleted else None,
+            edits=edits or [],
+        )
+        session.add(message)
+        await session.commit()
+        await session.refresh(message)
+        return message.id
+
+
+async def test_gm_transcript_shape_with_edits_deletion_and_mixed_attachments(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await _seed_case(db_sessionmaker, user_id=5006, moderator_id=6006, case_number=71)
+    edited_row_id = await _seed_case_message(
+        db_sessionmaker,
+        case_number=71,
+        message_id=1,
+        content="final text",
+        edits=[{"content": "first draft", "at": datetime.now(UTC).isoformat()}],
+    )
+    await _seed_case_message(db_sessionmaker, case_number=71, message_id=2, content="gone", deleted=True)
+    async with db_sessionmaker() as session:
+        session.add(
+            ModCaseAttachment(
+                message_row_id=edited_row_id,
+                attachment_id=1,
+                filename="kept.png",
+                content_type="image/png",
+                size=10,
+                source_url="https://cdn.discordapp.com/attachments/1/1/kept.png",
+                data=b"bytes",
+            )
+        )
+        session.add(
+            ModCaseAttachment(
+                message_row_id=edited_row_id,
+                attachment_id=2,
+                filename="pending.png",
+                content_type="image/png",
+                size=10,
+                source_url="https://cdn.discordapp.com/attachments/1/2/pending.png",
+                data=None,
+            )
+        )
+        message = await session.get(ModCaseMessage, edited_row_id)
+        assert message is not None
+        message.attachments = ["https://cdn.discordapp.com/attachments/1/3/legacy.png?ex=abc"]
+        await session.commit()
+
+    await login_as(member_client, discord_state, discord_id=7503, username="gm4", roles=[GM_ROLE_ID])
+    response = await member_client.get("/api/gm/cases/71/transcript")
+    assert response.status_code == 200
+    body = response.json()
+    assert [message["message_id"] for message in body] == ["1", "2"]
+
+    edited = body[0]
+    assert edited["content"] == "final text"
+    assert edited["deleted_at"] is None
+    assert len(edited["edits"]) == 1
+    assert edited["edits"][0]["content"] == "first draft"
+    attachments_by_filename = {attachment["filename"]: attachment for attachment in edited["attachments"]}
+    assert attachments_by_filename["kept.png"]["kept"] is True
+    assert attachments_by_filename["kept.png"]["url"].startswith("/api/gm/case-attachments/")
+    assert attachments_by_filename["pending.png"]["kept"] is False
+    assert attachments_by_filename["pending.png"]["url"] == "https://cdn.discordapp.com/attachments/1/2/pending.png"
+    assert attachments_by_filename["legacy.png"]["kept"] is False
+    assert attachments_by_filename["legacy.png"]["content_type"] is None
+    assert attachments_by_filename["legacy.png"]["size"] is None
+
+    deleted = body[1]
+    assert deleted["content"] == "gone"
+    assert deleted["deleted_at"] is not None
+
+
+# --- GET /api/gm/case-attachments/{id} --------------------------------------------------------------------------------
+
+
+async def _seed_attachment(
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    *,
+    guild_id: int = GUILD_ID,
+    case_number: int,
+    content_type: str | None,
+    data: bytes = b"stored-bytes",
+    filename: str = "file.bin",
+) -> UUID:
+    async with db_sessionmaker() as session:
+        case = (
+            await session.execute(
+                select(ModCase).where(ModCase.guild_id == guild_id, ModCase.case_number == case_number)
+            )
+        ).scalar_one()
+        message = ModCaseMessage(
+            case_id=case.id, message_id=1, author_id=1, author_name="Alice", content="hi", posted_at=datetime.now(UTC)
+        )
+        session.add(message)
+        await session.flush()
+        attachment = ModCaseAttachment(
+            message_row_id=message.id,
+            attachment_id=1,
+            filename=filename,
+            content_type=content_type,
+            size=len(data),
+            source_url="https://cdn.discordapp.com/attachments/1/1/" + filename,
+            data=data,
+        )
+        session.add(attachment)
+        await session.commit()
+        await session.refresh(attachment)
+        return attachment.id
+
+
+async def test_gm_case_attachment_serves_image_inline(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await _seed_case(db_sessionmaker, user_id=5007, moderator_id=6007, case_number=72)
+    attachment_id = await _seed_attachment(
+        db_sessionmaker, case_number=72, content_type="image/png", data=b"\x89PNG", filename="cat.png"
+    )
+    await login_as(member_client, discord_state, discord_id=7504, username="gm5", roles=[GM_ROLE_ID])
+    response = await member_client.get(f"/api/gm/case-attachments/{attachment_id}")
+    assert response.status_code == 200
+    assert response.content == b"\x89PNG"
+    assert response.headers["content-type"] == "image/png"
+    assert response.headers["content-disposition"] == "inline"
+    assert response.headers["x-content-type-options"] == "nosniff"
+
+
+async def test_gm_case_attachment_serves_svg_as_octet_stream_download(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await _seed_case(db_sessionmaker, user_id=5008, moderator_id=6008, case_number=73)
+    attachment_id = await _seed_attachment(
+        db_sessionmaker, case_number=73, content_type="image/svg+xml", data=b"<svg></svg>", filename="evil.svg"
+    )
+    await login_as(member_client, discord_state, discord_id=7505, username="gm6", roles=[GM_ROLE_ID])
+    response = await member_client.get(f"/api/gm/case-attachments/{attachment_id}")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/octet-stream"
+    assert "attachment" in response.headers["content-disposition"]
+    assert "evil.svg" in response.headers["content-disposition"]
+
+
+async def test_gm_case_attachment_404_for_other_guild_case(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    async with db_sessionmaker() as session:
+        other_guild_case = ModCase(
+            guild_id=GUILD_ID + 1, case_number=1, action="warn", user_id=1, moderator_id=2, created_at=datetime.now(UTC)
+        )
+        session.add(other_guild_case)
+        await session.flush()
+        message = ModCaseMessage(
+            case_id=other_guild_case.id,
+            message_id=1,
+            author_id=1,
+            author_name="Alice",
+            content="hi",
+            posted_at=datetime.now(UTC),
+        )
+        session.add(message)
+        await session.flush()
+        attachment = ModCaseAttachment(
+            message_row_id=message.id,
+            attachment_id=1,
+            filename="f.png",
+            content_type="image/png",
+            size=3,
+            source_url="https://example.com/f.png",
+            data=b"abc",
+        )
+        session.add(attachment)
+        await session.commit()
+        attachment_id = attachment.id
+    await login_as(member_client, discord_state, discord_id=7506, username="gm7", roles=[GM_ROLE_ID])
+    response = await member_client.get(f"/api/gm/case-attachments/{attachment_id}")
+    assert response.status_code == 404
+
+
+async def test_gm_case_attachment_requires_a_signed_in_gm(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await _seed_case(db_sessionmaker, user_id=5009, moderator_id=6009, case_number=74)
+    attachment_id = await _seed_attachment(db_sessionmaker, case_number=74, content_type="image/png")
+
+    anonymous = await member_client.get(f"/api/gm/case-attachments/{attachment_id}")
+    assert anonymous.status_code == 401
+
+    await login_as(member_client, discord_state, discord_id=7507, username="not-a-gm", roles=[])
+    not_gm = await member_client.get(f"/api/gm/case-attachments/{attachment_id}")
+    assert not_gm.status_code == 403
+
+
+# --- Case name fallback ------------------------------------------------------------------------------------------
+
+
+async def test_gm_case_names_fall_back_to_the_stored_snapshot_then_none(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    async with db_sessionmaker() as session:
+        session.add(
+            ModCase(
+                guild_id=GUILD_ID,
+                case_number=75,
+                action="warn",
+                user_id=90001,
+                moderator_id=90002,
+                user_name="Snapshot User",
+                moderator_name="Snapshot Mod",
+                reason="test",
+                created_at=datetime.now(UTC),
+            )
+        )
+        session.add(
+            ModCase(
+                guild_id=GUILD_ID,
+                case_number=76,
+                action="warn",
+                user_id=90003,
+                moderator_id=90004,
+                user_name=None,
+                moderator_name=None,
+                reason="test",
+                created_at=datetime.now(UTC),
+            )
+        )
+        await session.commit()
+    await login_as(member_client, discord_state, discord_id=7508, username="gm8", roles=[GM_ROLE_ID])
+
+    response = await member_client.get("/api/gm/cases", params={"user_id": 90001})
+    assert response.status_code == 200
+    case = response.json()[0]
+    assert case["user_name"] == "Snapshot User"
+    assert case["moderator_name"] == "Snapshot Mod"
+
+    response = await member_client.get("/api/gm/cases", params={"user_id": 90003})
+    assert response.status_code == 200
+    case = response.json()[0]
+    assert case["user_name"] is None
+    assert case["moderator_name"] is None
 
 
 # --- Officer audit trail ----------------------------------------------------------------------------------------------
