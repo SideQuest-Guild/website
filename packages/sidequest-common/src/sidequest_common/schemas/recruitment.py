@@ -9,6 +9,7 @@ the in-game guild log (``ExportGuildLogEntry``), not the addon.
 
 from datetime import datetime, timedelta  # pydantic needs datetime at runtime
 from enum import StrEnum
+from typing import Literal
 from uuid import UUID  # pydantic needs it at runtime
 
 from pydantic import BaseModel, Field
@@ -28,6 +29,14 @@ MAX_GUILD_LOG_ENTRIES = 500
 MAX_RECRUIT_PAYOUTS_PAID = 200
 MAX_RECRUITMENT_LEADERS = 15
 """Cap on ``RecruitmentTally.leaders``, the most relevant inviters for the forum starter post."""
+MAX_GAME_IMPORT_RECRUITING_DRIVES = 12
+"""Cap on ``GameImportRecruiting.drives``, newest first."""
+MAX_GAME_IMPORT_RECRUITING_LEADERS = 15
+"""Cap on ``GameImportRecruitingDrive.leaders``, same order as ``build_leaders``."""
+MAX_GAME_IMPORT_RECRUITERS = 25
+"""Cap on ``GameImportRecruiting.recruiters``, the all-time recruiter leaderboard."""
+MAX_GAME_IMPORT_RECRUITING_DAYS = 31
+"""Cap on ``GameImportRecruitingDrive.daily_invites``/``daily_joins``."""
 GUILD_LOG_DEDUPE_WINDOW = timedelta(hours=2)
 """A re-uploaded guild log row with the same kind/actor/target within this window of a stored row is the same entry."""
 RECRUIT_NAME_MAX_LENGTH = 64
@@ -60,6 +69,7 @@ class DriveRecruitReason(StrEnum):
     LEFT = "left"
     LOW_LEVEL = "low_level"
     NEVER_JOINED = "never_joined"
+    OFFICER = "officer"
 
 
 class PaidVia(StrEnum):
@@ -156,6 +166,83 @@ class GameImportDrive(BaseModel):
 
     leaders: list[GameImportDriveLeader] = Field(default_factory=list, max_length=MAX_RECRUITMENT_LEADERS)
     recruits: list[GameImportDriveRecruit] = Field(default_factory=list, max_length=MAX_IMPORT_DRIVE_RECRUITS)
+
+
+# --- Site -> addon: SQI1 import addition "recruiting" (additive; the Recruiting tab's stats) ----------------------
+
+
+class GameImportRecruitingTotals(BaseModel):
+    """Headcounts for one drive in ``GameImportRecruiting.drives``. ``officer`` is also counted in ``disqualified``."""
+
+    invited: int
+    joined: int
+    counting: int
+    qualified: int
+    disqualified: int
+    officer: int = Field(description="Recruits disqualified because their inviter is an officer.")
+
+
+class GameImportRecruitingLeader(BaseModel):
+    """One inviter's standing in one drive's leaderboard, in ``GameImportRecruiting.drives``. Officers left out."""
+
+    inviter: str
+    member_name: str | None
+    invited: int
+    joined: int
+    counting: int
+    qualified: int
+    disqualified: int
+
+
+class GameImportRecruitingDrive(BaseModel):
+    """One drive in ``GameImportRecruiting.drives``, newest first."""
+
+    event_id: UUID
+    title: str
+    starts_at: int
+    ends_at: int
+    settles_at: int
+    prize_copper: int
+    state: Literal["live", "settling", "settled"]
+    totals: GameImportRecruitingTotals
+    leaders: list[GameImportRecruitingLeader] = Field(
+        default_factory=list, max_length=MAX_GAME_IMPORT_RECRUITING_LEADERS
+    )
+    winners: list[str] = Field(
+        default_factory=list, description="Inviters tied for most qualified; empty if none. Set for every state."
+    )
+    paid: list[str] = Field(default_factory=list, description="Winning inviters whose prize is paid.")
+    daily_invites: list[int] = Field(
+        default_factory=list,
+        max_length=MAX_GAME_IMPORT_RECRUITING_DAYS,
+        description="Invites per UTC day, from the drive's start day to its end day.",
+    )
+    daily_joins: list[int] = Field(
+        default_factory=list,
+        max_length=MAX_GAME_IMPORT_RECRUITING_DAYS,
+        description="Joins of those recruits per day, same indexing as ``daily_invites``.",
+    )
+
+
+class GameImportRecruiter(BaseModel):
+    """One all-time recruiter in ``GameImportRecruiting.recruiters``, officers left out."""
+
+    name: str = Field(description="The member's display name, else the inviter character's name.")
+    characters: list[str] = Field(description="Inviter characters grouped under this recruiter.")
+    drives: int
+    invited: int
+    joined: int
+    qualified: int
+    wins: int = Field(description="Settled drives won (ties each count).")
+    won_copper: int
+
+
+class GameImportRecruiting(BaseModel):
+    """``GameImportPayload.recruiting``: the addon's Recruiting tab (drives, all-time recruiters, officer footnote)."""
+
+    drives: list[GameImportRecruitingDrive] = Field(default_factory=list, max_length=MAX_GAME_IMPORT_RECRUITING_DRIVES)
+    recruiters: list[GameImportRecruiter] = Field(default_factory=list, max_length=MAX_GAME_IMPORT_RECRUITERS)
+    officer_recruits: int = Field(description="All-time recruits invited by officers (shown as a footnote).")
 
 
 # --- Site HTTP API (tag "Recruitment drives") -------------------------------------------------------------------

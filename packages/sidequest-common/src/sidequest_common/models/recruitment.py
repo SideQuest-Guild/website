@@ -14,7 +14,7 @@ from sqlalchemy import ForeignKey, Index, Integer, String, Text, UniqueConstrain
 from sqlalchemy.orm import Mapped, mapped_column
 
 DRIVE_RECRUIT_STATUSES = ("invited", "counting", "qualified", "disqualified")
-DRIVE_RECRUIT_REASONS = ("returning", "own_alt", "left", "low_level", "never_joined")
+DRIVE_RECRUIT_REASONS = ("returning", "own_alt", "left", "low_level", "never_joined", "officer")
 GUILD_LOG_KINDS = ("invite", "join", "quit", "remove")
 PAID_VIA_VALUES = ("site", "addon")
 

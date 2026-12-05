@@ -12,17 +12,21 @@ from sqlalchemy import func, select
 
 from sidequest_api.domain.epgp.services import decayed_amount, resets_since
 from sidequest_common.models import (
+    BattlenetCharacter,
     EpgpDeviceAuthorization,
     EpgpImportAudit,
     EpgpLedgerEntry,
     EpgpSyncToken,
     EventSignup,
     GuildEvent,
+    GuildLogEntry,
+    GuildRosterSnapshot,
     LootAward,
     Member,
     RaidSession,
     WowCharacter,
 )
+from sidequest_common.schemas import character_key
 from tests.conftest import GUILD_ID
 from tests.unit.api.conftest import OFFICER_ROLE_ID, login_as
 
@@ -1115,6 +1119,107 @@ async def test_game_import_lists_recent_past_events_newest_first(
     decoded = json.loads(base64.b64decode(response.json()["payload"][len("SQI1:") :]))
     assert [e["title"] for e in decoded["past_events"]] == ["Yesterday", "Last week"]
     assert [e["title"] for e in decoded["events"]] == ["Tonight"]
+
+
+async def test_game_import_recruiting_section_shape(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """The ``recruiting`` section: officers left out of leaders/winners/recruiters, daily arrays, all-time stats."""
+    await _login_officer(member_client, discord_state, discord_id=6616)
+    now = datetime.now(UTC)
+    starts_at = now - timedelta(days=20)
+    ends_at = now - timedelta(days=10)
+    good_invited_at = starts_at + timedelta(days=1)
+    officer_invited_at = starts_at + timedelta(days=2)
+    async with db_sessionmaker() as session:
+        event = GuildEvent(kind="recruitment", title="Autumn Drive", location="", starts_at=starts_at, ends_at=ends_at)
+        officer_char = WowCharacter(
+            name="OfficerInv", surname="Whitemane", realm="Whitemane", key=character_key("OfficerInv-Whitemane")
+        )
+        session.add_all(
+            [
+                event,
+                officer_char,
+                GuildLogEntry(
+                    kind="invite",
+                    actor="GoodInv-Whitemane",
+                    target="GoodRecruit-Whitemane",
+                    at=good_invited_at,
+                    recorder="Officername-Whitemane",
+                ),
+                GuildLogEntry(
+                    kind="join", actor="GoodRecruit-Whitemane", at=good_invited_at, recorder="Officername-Whitemane"
+                ),
+                GuildLogEntry(
+                    kind="invite",
+                    actor="OfficerInv-Whitemane",
+                    target="OfficerRecruit-Whitemane",
+                    at=officer_invited_at,
+                    recorder="Officername-Whitemane",
+                ),
+                GuildLogEntry(
+                    kind="join",
+                    actor="OfficerRecruit-Whitemane",
+                    at=officer_invited_at,
+                    recorder="Officername-Whitemane",
+                ),
+                BattlenetCharacter(
+                    slug=character_key("GoodRecruit-Whitemane"),
+                    blizzard_id=1,
+                    name="GoodRecruit",
+                    surname="Whitemane",
+                    level=20,
+                    in_roster=True,
+                ),
+                BattlenetCharacter(
+                    slug=character_key("OfficerRecruit-Whitemane"),
+                    blizzard_id=2,
+                    name="OfficerRecruit",
+                    surname="Whitemane",
+                    level=20,
+                    in_roster=True,
+                ),
+            ]
+        )
+        await session.flush()
+        session.add(GuildRosterSnapshot(character_id=officer_char.id, rank_index=0, last_seen_at=now))
+        await session.commit()
+        event_id = str(event.id)
+
+    response = await member_client.get("/api/epgp/game-import")
+    assert response.status_code == 200
+    decoded = json.loads(base64.b64decode(response.json()["payload"][len("SQI1:") :]))
+    recruiting = decoded["recruiting"]
+    assert recruiting is not None
+    assert recruiting["officer_recruits"] >= 1
+
+    drive = next(d for d in recruiting["drives"] if d["event_id"] == event_id)
+    assert drive["state"] == "settled"
+    assert drive["prize_copper"] == 100_000
+    assert drive["totals"] == {
+        "invited": 2,
+        "joined": 1,
+        "counting": 0,
+        "qualified": 1,
+        "disqualified": 1,
+        "officer": 1,
+    }
+    leader_inviters = {leader["inviter"] for leader in drive["leaders"]}
+    assert leader_inviters == {"GoodInv-Whitemane"}
+    assert drive["winners"] == ["GoodInv-Whitemane"]
+    assert drive["paid"] == []
+    assert sum(drive["daily_invites"]) == 1
+    assert sum(drive["daily_joins"]) == 1
+
+    recruiter_names = {recruiter["name"] for recruiter in recruiting["recruiters"]}
+    assert "OfficerInv-Whitemane" not in recruiter_names
+    good_recruiter = next(r for r in recruiting["recruiters"] if r["name"] == "GoodInv-Whitemane")
+    assert good_recruiter["characters"] == ["GoodInv-Whitemane"]
+    assert good_recruiter["invited"] == 1
+    assert good_recruiter["joined"] == 1
+    assert good_recruiter["qualified"] == 1
+    assert good_recruiter["wins"] == 1
+    assert good_recruiter["won_copper"] == 100_000
 
 
 async def test_sync_token_authorizes_game_import(

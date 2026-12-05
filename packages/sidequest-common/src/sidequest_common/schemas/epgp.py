@@ -53,6 +53,7 @@ from sidequest_common.schemas.recruitment import (
     ExportGuildLogEntry,
     ExportRecruitPayoutPaid,
     GameImportDrive,
+    GameImportRecruiting,
     GuildLogImportCounts,
     RecruitPayoutImportCounts,
 )
@@ -432,6 +433,8 @@ class GameImportPayload(BaseModel):
     crafters: list[GameImportCrafter] = Field(default_factory=list)
     recipe_names: dict[str, str] = Field(default_factory=dict)
     prices: list[GameImportPrice] = Field(default_factory=list)
+    recruiting: GameImportRecruiting | None = None
+    """The Recruiting tab's drives and all-time recruiter stats; additive, wrapped so a build failure omits it."""
     officer: GameImportOfficerPart
 
 

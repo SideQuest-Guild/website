@@ -18,6 +18,7 @@ from sqlalchemy import func, or_, select
 
 from sidequest_api.domain.characters.services import character_display_name, to_summary
 from sidequest_api.domain.game_reference.services import recipe_id_for
+from sidequest_api.lib.officers import officer_rank_indices
 from sidequest_common.models import (
     AuctionHousePriceRow,
     BattlenetCharacter,
@@ -31,7 +32,6 @@ from sidequest_common.models import (
     GuildAnnouncement,
     GuildBankLogEntry,
     GuildNewsEvent,
-    GuildRank,
     GuildRecruit,
     GuildRosterSnapshot,
     ItemName,
@@ -223,11 +223,9 @@ class GuildHubService:
     async def get_officers(self) -> GuildOfficers:
         """Current officers (current roster rows on an officer rank), sorted by rank then name.
 
-        An officer rank is one whose stored :class:`GuildRank` ``is_officer`` is true; until an addon with officer
-        access has ever imported rank flags, only rank 0 (Guild Master) counts.
+        See ``officer_rank_indices`` for what counts as an officer rank.
         """
-        rank_rows = (await self._session.execute(select(GuildRank))).scalars().all()
-        officer_indices = {rank.rank_index for rank in rank_rows if rank.is_officer} if rank_rows else {0}
+        officer_indices = await officer_rank_indices(self._session)
         if not officer_indices:
             return GuildOfficers(officers=[])
         snapshot_rows = (

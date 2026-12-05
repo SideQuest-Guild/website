@@ -28,6 +28,7 @@ from sidequest_api.domain.characters.services import character_display_name, ups
 from sidequest_api.domain.recruitment.services import RecruitmentService, build_leaders, winning_groups
 from sidequest_api.lib.discord import avatar_url
 from sidequest_api.lib.member_auth import is_officer
+from sidequest_api.lib.officers import is_officer_character
 from sidequest_common.models import (
     AuctionHousePriceRow,
     BattlegroundMatch,
@@ -73,6 +74,8 @@ from sidequest_common.schemas import (
     CHASE_MULTIPLIER,
     DECAY_PERCENT,
     DEFAULT_REALM,
+    DRIVE_PRIZE_COPPER,
+    DRIVE_SETTLE_DAYS,
     EP_VALUES,
     EPGP_RULES,
     GP_BY_INVTYPE,
@@ -82,6 +85,10 @@ from sidequest_common.schemas import (
     LEGENDARY_GP,
     LEVEL_MILESTONE_STEP,
     MAX_DEVICE_NAME_LENGTH,
+    MAX_GAME_IMPORT_RECRUITERS,
+    MAX_GAME_IMPORT_RECRUITING_DAYS,
+    MAX_GAME_IMPORT_RECRUITING_DRIVES,
+    MAX_GAME_IMPORT_RECRUITING_LEADERS,
     MAX_IMPORT_BYTES,
     MAX_IMPORT_DRIVE_RECRUITS,
     MAX_RECRUITMENT_LEADERS,
@@ -167,6 +174,11 @@ from sidequest_common.schemas import (
     GameImportPayload,
     GameImportPrice,
     GameImportProfession,
+    GameImportRecruiter,
+    GameImportRecruiting,
+    GameImportRecruitingDrive,
+    GameImportRecruitingLeader,
+    GameImportRecruitingTotals,
     GameImportRecruitPayout,
     GameImportReputation,
     GameImportSheet,
@@ -279,6 +291,49 @@ def _order_game_import_drive_recruits(rows: Sequence[RecruitmentRecruit]) -> lis
         )
         for row in ordered
     ]
+
+
+def _recruiting_identity(
+    row: RecruitmentRecruit,
+    characters_by_id: dict[UUID, WowCharacter],
+    members_by_id: dict[int, Member],
+    officer_character_ids: set[UUID],
+) -> tuple[str, str] | None:
+    """``(key, display name)`` for the recruiter owning ``row``'s invite, or ``None`` if that recruiter is an officer.
+
+    Grouped per member (if the inviter character is linked), else per character, else per bare inviter name.
+    """
+    character = characters_by_id.get(row.inviter_character_id) if row.inviter_character_id else None
+    if character is None:
+        return f"name:{row.inviter_name}", row.inviter_name
+    if character.id in officer_character_ids:
+        return None
+    if character.member_id is not None:
+        member = members_by_id.get(character.member_id)
+        name = member.display_name if member is not None else row.inviter_name
+        return f"member:{character.member_id}", name
+    return f"character:{character.id}", row.inviter_name
+
+
+def _recruiting_daily_counts(
+    drive: GuildEvent, ends_at: datetime, group: Sequence[RecruitmentRecruit]
+) -> tuple[list[int], list[int]]:
+    """``(daily_invites, daily_joins)`` per UTC day from the drive's start day to its end day. Officers left out."""
+    start_day = drive.starts_at.date()
+    day_count = min((ends_at.date() - start_day).days + 1, MAX_GAME_IMPORT_RECRUITING_DAYS)
+    daily_invites = [0] * day_count
+    daily_joins = [0] * day_count
+    for row in group:
+        if row.reason == "officer":
+            continue
+        invite_offset = (row.invited_at.date() - start_day).days
+        if 0 <= invite_offset < day_count:
+            daily_invites[invite_offset] += 1
+        if row.joined_at is not None:
+            join_offset = (row.joined_at.date() - start_day).days
+            if 0 <= join_offset < day_count:
+                daily_joins[join_offset] += 1
+    return daily_invites, daily_joins
 
 
 def resets_since(at: datetime, now: datetime) -> int:
@@ -2101,6 +2156,7 @@ class EpgpService:
         )
         officer = await self._build_officer_game_import(reference)
         prices = await self._build_prices()
+        recruiting = await self._build_recruiting_game_import(reference)
         payload = GameImportPayload(
             v=2,
             generated_at=int(reference.timestamp()),
@@ -2115,6 +2171,7 @@ class EpgpService:
             crafters=crafters,
             recipe_names=recipe_names,
             prices=prices,
+            recruiting=recruiting,
             officer=officer,
         )
         encoded = base64.b64encode(json.dumps(payload.model_dump(mode="json", by_alias=True)).encode()).decode()
@@ -2164,6 +2221,239 @@ class EpgpService:
             logger.exception("Recruitment drive evaluation failed during game-import build; recruitment omitted")
             return {}
         return result
+
+    async def _build_recruiting_game_import(self, reference: datetime) -> GameImportRecruiting | None:
+        """``GameImportPayload.recruiting``: the Recruiting tab's per-drive stats and all-time recruiters.
+
+        Wrapped so a failure can't break the whole game-import build; a failure just omits ``recruiting`` (same
+        try/except style as ``_game_import_drives``). Officers are left out everywhere per the drive
+        disqualification rule; ``officer_recruits`` is the only place their count surfaces.
+        """
+        try:
+            await RecruitmentService(self._session).evaluate(reference)
+            drive_events = (
+                (
+                    await self._session.execute(
+                        select(GuildEvent).where(
+                            GuildEvent.kind == EventKind.RECRUITMENT.value,
+                            GuildEvent.status != "cancelled",
+                            GuildEvent.starts_at <= reference,
+                            GuildEvent.ends_at.is_not(None),
+                        )
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            if not drive_events:
+                return GameImportRecruiting(drives=[], recruiters=[], officer_recruits=0)
+            events_by_id = {event.id: event for event in drive_events}
+            all_rows = list(
+                (
+                    await self._session.execute(
+                        select(RecruitmentRecruit).where(RecruitmentRecruit.event_id.in_(events_by_id.keys()))
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            officer_recruits = sum(1 for row in all_rows if row.reason == "officer")
+            by_event: dict[UUID, list[RecruitmentRecruit]] = {}
+            for row in all_rows:
+                by_event.setdefault(row.event_id, []).append(row)
+
+            characters_by_id, members_by_id, officer_character_ids = await self._recruiting_recruiter_lookup(all_rows)
+            recruiters = self._build_recruiters(
+                all_rows,
+                by_event,
+                events_by_id=events_by_id,
+                reference=reference,
+                characters_by_id=characters_by_id,
+                members_by_id=members_by_id,
+                officer_character_ids=officer_character_ids,
+            )
+
+            latest_drives = sorted(drive_events, key=lambda event: event.starts_at, reverse=True)[
+                :MAX_GAME_IMPORT_RECRUITING_DRIVES
+            ]
+            drives: list[GameImportRecruitingDrive] = []
+            for drive in latest_drives:
+                built = await self._build_recruiting_drive(drive, by_event.get(drive.id, []), reference)
+                if built is not None:
+                    drives.append(built)
+        except Exception:
+            logger.exception("Recruiting game-import build failed; recruiting omitted")
+            return None
+        return GameImportRecruiting(drives=drives, recruiters=recruiters, officer_recruits=officer_recruits)
+
+    async def _recruiting_recruiter_lookup(
+        self, all_rows: Sequence[RecruitmentRecruit]
+    ) -> tuple[dict[UUID, WowCharacter], dict[int, Member], set[UUID]]:
+        """Characters/members referenced by ``all_rows``' inviters, and which of those characters are officers."""
+        character_ids = {row.inviter_character_id for row in all_rows if row.inviter_character_id is not None}
+        characters_by_id = (
+            {
+                character.id: character
+                for character in (
+                    await self._session.execute(select(WowCharacter).where(WowCharacter.id.in_(character_ids)))
+                )
+                .scalars()
+                .all()
+            }
+            if character_ids
+            else {}
+        )
+        member_ids = {character.member_id for character in characters_by_id.values() if character.member_id is not None}
+        members_by_id = (
+            {
+                member.id: member
+                for member in (await self._session.execute(select(Member).where(Member.id.in_(member_ids))))
+                .scalars()
+                .all()
+            }
+            if member_ids
+            else {}
+        )
+        officer_character_ids = {
+            character_id for character_id in characters_by_id if await is_officer_character(self._session, character_id)
+        }
+        return characters_by_id, members_by_id, officer_character_ids
+
+    def _build_recruiters(
+        self,
+        all_rows: Sequence[RecruitmentRecruit],
+        by_event: dict[UUID, list[RecruitmentRecruit]],
+        *,
+        events_by_id: dict[UUID, GuildEvent],
+        reference: datetime,
+        characters_by_id: dict[UUID, WowCharacter],
+        members_by_id: dict[int, Member],
+        officer_character_ids: set[UUID],
+    ) -> list[GameImportRecruiter]:
+        """All-time recruiters: grouped per member (else per character, else bare name), officers left out."""
+        recruiter_rows: dict[str, dict[str, Any]] = {}
+        for row in all_rows:
+            if row.reason == "officer":
+                continue
+            identity = _recruiting_identity(row, characters_by_id, members_by_id, officer_character_ids)
+            if identity is None:
+                continue
+            key, name = identity
+            bucket = recruiter_rows.setdefault(
+                key,
+                {
+                    "name": name,
+                    "characters": set(),
+                    "drives": set(),
+                    "invited": 0,
+                    "joined": 0,
+                    "qualified": 0,
+                    "wins": 0,
+                    "won_copper": 0,
+                },
+            )
+            bucket["characters"].add(row.inviter_name)
+            bucket["drives"].add(row.event_id)
+            bucket["invited"] += 1
+            if row.joined_at is not None:
+                bucket["joined"] += 1
+            if row.status == "qualified":
+                bucket["qualified"] += 1
+
+        for event_id, group in by_event.items():
+            event_ends_at = events_by_id[event_id].ends_at
+            if event_ends_at is None or event_ends_at + timedelta(days=DRIVE_SETTLE_DAYS) > reference:
+                continue  # not settled yet
+            qualified_rows = [row for row in group if row.status == "qualified"]
+            for winning_rows in winning_groups(qualified_rows).values():
+                identity = _recruiting_identity(winning_rows[0], characters_by_id, members_by_id, officer_character_ids)
+                bucket = recruiter_rows.get(identity[0]) if identity is not None else None
+                if bucket is None:
+                    continue
+                bucket["wins"] += 1
+                bucket["won_copper"] += DRIVE_PRIZE_COPPER
+
+        recruiters = [
+            GameImportRecruiter(
+                name=data["name"],
+                characters=sorted(data["characters"]),
+                drives=len(data["drives"]),
+                invited=data["invited"],
+                joined=data["joined"],
+                qualified=data["qualified"],
+                wins=data["wins"],
+                won_copper=data["won_copper"],
+            )
+            for data in recruiter_rows.values()
+        ]
+        recruiters.sort(key=lambda r: (-r.qualified, -r.wins, -r.joined, -r.invited, r.name.casefold()))
+        return recruiters[:MAX_GAME_IMPORT_RECRUITERS]
+
+    async def _build_recruiting_drive(
+        self, drive: GuildEvent, group: list[RecruitmentRecruit], reference: datetime
+    ) -> GameImportRecruitingDrive | None:
+        """One drive's ``GameImportRecruitingDrive``, or ``None`` if it has no ``ends_at`` (shouldn't happen)."""
+        ends_at = drive.ends_at
+        if ends_at is None:
+            return None
+        settles_at = ends_at + timedelta(days=DRIVE_SETTLE_DAYS)
+        if reference < ends_at:
+            state = "live"
+        elif reference < settles_at:
+            state = "settling"
+        else:
+            state = "settled"
+        totals = GameImportRecruitingTotals(
+            invited=len(group),
+            joined=sum(1 for row in group if row.joined_at is not None),
+            counting=sum(1 for row in group if row.status == "counting"),
+            qualified=sum(1 for row in group if row.status == "qualified"),
+            disqualified=sum(1 for row in group if row.status == "disqualified"),
+            officer=sum(1 for row in group if row.reason == "officer"),
+        )
+        leaders = await self._build_recruiting_leaders(group)
+        qualified_rows = [row for row in group if row.status == "qualified"]
+        drive_winning_groups = winning_groups(qualified_rows)
+        winners = sorted(drive_winning_groups.keys())
+        paid = sorted(
+            inviter for inviter, rows_ in drive_winning_groups.items() if any(row.paid_at is not None for row in rows_)
+        )
+        daily_invites, daily_joins = _recruiting_daily_counts(drive, ends_at, group)
+        return GameImportRecruitingDrive(
+            event_id=drive.id,
+            title=drive.title,
+            starts_at=int(drive.starts_at.timestamp()),
+            ends_at=int(ends_at.timestamp()),
+            settles_at=int(settles_at.timestamp()),
+            prize_copper=DRIVE_PRIZE_COPPER,
+            state=state,
+            totals=totals,
+            leaders=leaders,
+            winners=winners,
+            paid=paid,
+            daily_invites=daily_invites,
+            daily_joins=daily_joins,
+        )
+
+    async def _build_recruiting_leaders(self, group: list[RecruitmentRecruit]) -> list[GameImportRecruitingLeader]:
+        """``build_leaders`` order plus each leader's disqualified count, officers left out."""
+        leaders_raw = (await build_leaders(self._session, group))[:MAX_GAME_IMPORT_RECRUITING_LEADERS]
+        disqualified_by_inviter: dict[str, int] = {}
+        for row in group:
+            if row.reason != "officer" and row.status == "disqualified":
+                disqualified_by_inviter[row.inviter_name] = disqualified_by_inviter.get(row.inviter_name, 0) + 1
+        return [
+            GameImportRecruitingLeader(
+                inviter=leader.inviter,
+                member_name=leader.member_name,
+                invited=leader.invited,
+                joined=leader.joined,
+                counting=leader.counting,
+                qualified=leader.qualified,
+                disqualified=disqualified_by_inviter.get(leader.inviter, 0),
+            )
+            for leader in leaders_raw
+        ]
 
     async def _game_import_events(
         self, events: Sequence[GuildEvent], drives_by_id: dict[UUID, GameImportDrive] | None = None

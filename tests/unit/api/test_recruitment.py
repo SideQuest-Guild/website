@@ -410,6 +410,129 @@ async def test_own_alt_rechecked_after_qualifying_until_paid(db_sessionmaker: as
     assert row.reason == "own_alt"
 
 
+# --- officer: an officer (or a GM's linked alt) can't win; frozen once paid ---------------------------------------
+
+
+async def test_officer_inviter_disqualifies_recruit_never_leads_never_paid(
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    starts_at, ends_at = NOW - timedelta(days=30), NOW - timedelta(days=16)
+    event_id = await _make_event(db_sessionmaker, starts_at=starts_at, ends_at=ends_at)
+    officer_char = _wow_character("OfficerInv", "Whitemane")
+    officer_invited_at = starts_at + timedelta(days=1)
+    good_invited_at = starts_at + timedelta(days=2)
+    async with db_sessionmaker() as session:
+        session.add(officer_char)
+        await session.flush()
+        session.add(GuildRosterSnapshot(character_id=officer_char.id, rank_index=0, last_seen_at=NOW))
+        await session.commit()
+    await _add_rows(
+        db_sessionmaker,
+        _bnet_character("OfficerRecruit", "Whitemane", level=20, in_roster=True),
+        _bnet_character("GoodRecruit", "Whitemane", level=20, in_roster=True),
+        _log("invite", "OfficerInv-Whitemane", officer_invited_at, target="OfficerRecruit-Whitemane"),
+        _log("join", "OfficerRecruit-Whitemane", officer_invited_at),
+        _log("invite", "GoodInv-Whitemane", good_invited_at, target="GoodRecruit-Whitemane"),
+        _log("join", "GoodRecruit-Whitemane", good_invited_at),
+    )
+    await _evaluate(db_sessionmaker, NOW)
+
+    async with db_sessionmaker() as session:
+        rows = (
+            (await session.execute(select(RecruitmentRecruit).where(RecruitmentRecruit.event_id == event_id)))
+            .scalars()
+            .all()
+        )
+    by_recruit = {row.recruit_name: row for row in rows}
+    assert by_recruit["OfficerRecruit-Whitemane"].status == "disqualified"
+    assert by_recruit["OfficerRecruit-Whitemane"].reason == "officer"
+    assert by_recruit["GoodRecruit-Whitemane"].status == "qualified"
+
+    async with db_sessionmaker() as session:
+        drive = await RecruitmentService(session).get_drive(event_id)
+    leader_names = {leader.inviter for leader in drive.leaders}
+    assert leader_names == {"GoodInv-Whitemane"}
+
+    async with db_sessionmaker() as session:
+        payouts = await RecruitmentService(session).list_payouts(now=NOW)
+    matching = [payout for payout in payouts if payout.event_id == event_id]
+    assert [payout.inviter for payout in matching] == ["GoodInv-Whitemane"]
+
+
+async def test_gm_linked_alt_inviter_is_treated_as_officer(db_sessionmaker: async_sessionmaker[AsyncSession]) -> None:
+    """A GM's (or any officer's) alt can't win either: linking it to the same member still counts as officer."""
+    starts_at, ends_at = NOW - timedelta(days=5), NOW + timedelta(days=9)
+    event_id = await _make_event(db_sessionmaker, starts_at=starts_at, ends_at=ends_at)
+    gm_member_id = await _make_member(db_sessionmaker, discord_id=3)
+    gm_main = _wow_character("GmMain", "Whitemane", member_id=gm_member_id)
+    gm_alt = _wow_character("GmAlt", "Whitemane", member_id=gm_member_id)
+    async with db_sessionmaker() as session:
+        session.add(gm_main)
+        await session.flush()
+        session.add(GuildRosterSnapshot(character_id=gm_main.id, rank_index=0, last_seen_at=NOW))
+        await session.commit()
+    await _add_rows(
+        db_sessionmaker,
+        gm_alt,
+        _log("invite", "GmAlt-Whitemane", NOW - timedelta(days=1), target=RECRUIT),
+    )
+    await _evaluate(db_sessionmaker, NOW)
+    row = await _row(db_sessionmaker, event_id)
+    assert row.status == "disqualified"
+    assert row.reason == "officer"
+
+
+async def test_already_qualified_row_flips_to_officer_when_inviter_becomes_officer(
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    starts_at, ends_at = NOW - timedelta(days=20), NOW - timedelta(days=5)
+    invited_at = NOW - timedelta(days=15)
+    event_id = await _make_event(db_sessionmaker, starts_at=starts_at, ends_at=ends_at)
+    inviter_char = _wow_character("Inviter", "Whitemane")
+    await _add_rows(
+        db_sessionmaker,
+        inviter_char,
+        _bnet_character("Recruit", "Whitemane", level=20, in_roster=True),
+        _log("invite", INVITER, invited_at, target=RECRUIT),
+        _log("join", RECRUIT, invited_at),
+    )
+    await _evaluate(db_sessionmaker, NOW)
+    row = await _row(db_sessionmaker, event_id)
+    assert row.status == "qualified"
+
+    await _add_rows(db_sessionmaker, GuildRosterSnapshot(character_id=inviter_char.id, rank_index=0, last_seen_at=NOW))
+    await _evaluate(db_sessionmaker, NOW)
+    row = await _row(db_sessionmaker, event_id)
+    assert row.status == "disqualified"
+    assert row.reason == "officer"
+
+
+async def test_paid_row_stays_frozen_even_if_inviter_becomes_officer(
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    starts_at, ends_at = NOW - timedelta(days=20), NOW - timedelta(days=10)
+    invited_at = NOW - timedelta(days=19)
+    event_id = await _make_event(db_sessionmaker, starts_at=starts_at, ends_at=ends_at)
+    inviter_char = _wow_character("Inviter", "Whitemane")
+    await _add_rows(
+        db_sessionmaker,
+        inviter_char,
+        _bnet_character("Recruit", "Whitemane", level=20, in_roster=True),
+        _log("invite", INVITER, invited_at, target=RECRUIT),
+        _log("join", RECRUIT, invited_at),
+    )
+    await _evaluate(db_sessionmaker, NOW)
+    async with db_sessionmaker() as session:
+        await RecruitmentService(session).mark_paid(event_id, INVITER, "PayingOfficer", now=NOW)
+
+    await _add_rows(db_sessionmaker, GuildRosterSnapshot(character_id=inviter_char.id, rank_index=0, last_seen_at=NOW))
+    await _evaluate(db_sessionmaker, NOW)
+    row = await _row(db_sessionmaker, event_id)
+    assert row.status == "qualified"
+    assert row.reason is None
+    assert row.paid_at is not None
+
+
 # --- left: quit/removed in the 7 days, or gone by Battle.net's roster --------------------------------------------
 
 

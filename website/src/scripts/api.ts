@@ -206,7 +206,7 @@ export const DRIVE_DEFAULT_DAYS = 14;
 export type DriveRecruitStatus = "invited" | "counting" | "qualified" | "disqualified";
 
 /** Only set when `status` is `"disqualified"`. */
-export type DriveRecruitReason = "returning" | "own_alt" | "left" | "low_level" | "never_joined";
+export type DriveRecruitReason = "returning" | "own_alt" | "left" | "low_level" | "never_joined" | "officer";
 
 /** One inviter's standing on a drive's leaderboard, highest `qualified` first. */
 export type RecruitLeader = {

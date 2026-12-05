@@ -14,6 +14,7 @@ from uuid import UUID  # noqa: TC003 - pydantic/SQLAlchemy need it at runtime
 from litestar.exceptions import NotFoundException
 from sqlalchemy import and_, func, or_, select
 
+from sidequest_api.lib.officers import is_officer_character
 from sidequest_common.models import (
     BattlenetCharacter,
     GuildEvent,
@@ -78,13 +79,15 @@ def _name_variants(name: str) -> set[str]:
 
 
 async def build_leaders(session: AsyncSession, rows: Sequence[RecruitmentRecruit]) -> list[RecruitLeader]:
-    """``RecruitLeader`` rows for one drive's recruits.
+    """``RecruitLeader`` rows for one drive's recruits, officer-disqualified rows left out.
 
     Sorted qualified desc, counting desc, joined desc, invited desc, inviter asc. Shared by
     ``RecruitmentService.get_drive`` and the event-sync forum-thread tally so both leaderboards agree.
     """
     by_inviter: dict[str, list[RecruitmentRecruit]] = {}
     for row in rows:
+        if row.reason == "officer":
+            continue
         by_inviter.setdefault(row.inviter_name, []).append(row)
     leaders = []
     for inviter, group in by_inviter.items():
@@ -206,9 +209,10 @@ class RecruitmentService:
             row.recruit_character_id = await self._match_character(row.recruit_name)
             row.inviter_character_id = await self._match_character(row.inviter_name)
             if already_qualified:
-                # Everything else about a qualified row is settled; only a member linking an alt after the fact
-                # (own_alt) can still change its outcome, and only until it's paid.
-                await self._recheck_own_alt(row)
+                # Everything else about a qualified row is settled; only its inviter turning out to be an officer,
+                # or a member linking an alt after the fact (own_alt), can still change its outcome, and only
+                # until it's paid.
+                await self._recheck_qualified(row)
             else:
                 await self._evaluate_recruit(drive, row, now)
         await self._session.flush()
@@ -259,16 +263,34 @@ class RecruitmentService:
         ).scalar_one_or_none()
         return recruit_member is not None and recruit_member == inviter_member
 
-    async def _recheck_own_alt(self, row: RecruitmentRecruit) -> None:
-        if await self._is_own_alt(row):
+    async def _is_officer_inviter(self, row: RecruitmentRecruit) -> bool:
+        return await is_officer_character(self._session, row.inviter_character_id)
+
+    async def _recheck_qualified(self, row: RecruitmentRecruit) -> None:
+        """Re-check a row that already qualified.
+
+        Only the inviter turning out to be an officer, or a member linking an alt after the fact (``own_alt``),
+        can still change its outcome, and only until it's paid.
+        """
+        if await self._is_officer_inviter(row):
+            row.status, row.reason = "disqualified", "officer"
+        elif await self._is_own_alt(row):
             row.status, row.reason = "disqualified", "own_alt"
 
-    async def _evaluate_recruit(self, drive: GuildEvent, row: RecruitmentRecruit, now: datetime) -> None:
+    async def _pre_join_disqualification(self, drive: GuildEvent, row: RecruitmentRecruit) -> str | None:
+        """Reasons checked before the join clock: an officer inviter, returning, or the inviter's own alt."""
+        if await self._is_officer_inviter(row):
+            return "officer"
         if await self._was_returning(row.recruit_name, drive.starts_at):
-            row.status, row.reason = "disqualified", "returning"
-            return
+            return "returning"
         if await self._is_own_alt(row):
-            row.status, row.reason = "disqualified", "own_alt"
+            return "own_alt"
+        return None
+
+    async def _evaluate_recruit(self, drive: GuildEvent, row: RecruitmentRecruit, now: datetime) -> None:
+        pre_join_reason = await self._pre_join_disqualification(drive, row)
+        if pre_join_reason is not None:
+            row.status, row.reason = "disqualified", pre_join_reason
             return
         if row.joined_at is None:
             join = await self._find_join(row.recruit_name, row.invited_at)
