@@ -3,7 +3,15 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from sidequest_api.domain.heroes.services import HeroesService
-from sidequest_common.models import EventSignup, GuildEvent, Member, MemberBadge, MemberLevel
+from sidequest_common.models import (
+    BattlenetCharacter,
+    EventSignup,
+    GuildEvent,
+    Member,
+    MemberBadge,
+    MemberLevel,
+    WowCharacter,
+)
 from sidequest_common.settings import WebSettings
 from tests.conftest import GUILD_ID
 from tests.unit.api.conftest import login_as
@@ -147,6 +155,69 @@ async def test_profile_includes_stats_class_badges_and_rank(client, db_sessionma
     assert len(body["recent_events"]) == 1
     assert body["recent_events"][0]["title"] == "Blackwing Lair"
     assert [b["id"] for b in body["badges"]] == ["first_raid"]
+
+
+def _linked(member: Member, name: str, *, level: int | None, wow_class: str, is_main: bool = False) -> list[object]:
+    """A character linked to ``member``, plus its Battle.net row when ``level`` is known."""
+    slug = f"{name.lower()}-stormwind"
+    rows: list[object] = [
+        WowCharacter(
+            name=name,
+            realm="Forever",
+            key=f"{name.lower()}-forever",
+            member_id=member.id,
+            is_main=is_main,
+            wow_class=wow_class,
+            surname="Stormwind" if level is not None else None,
+            slug=slug if level is not None else None,
+        )
+    ]
+    if level is not None:
+        blizzard_id = sum(map(ord, name))
+        rows.append(
+            BattlenetCharacter(
+                slug=slug, blizzard_id=blizzard_id, name=name, surname="Stormwind", level=level, wow_class=wow_class
+            )
+        )
+    return rows
+
+
+async def test_characters_list_the_marked_main_first_then_by_level(client, db_sessionmaker) -> None:
+    async with db_sessionmaker() as session:
+        marked = Member(discord_id=5401, username="marked", is_guild_member=True, roster_confirmed_at=datetime.now(UTC))
+        unmarked = Member(
+            discord_id=5402, username="unmarked", is_guild_member=True, roster_confirmed_at=datetime.now(UTC)
+        )
+        session.add_all([marked, unmarked])
+        await session.flush()
+        raid = _event()
+        session.add(raid)
+        await session.flush()
+        session.add(_signed(raid, marked, character="Signup", wow_class="rogue"))
+        session.add_all(
+            [
+                *_linked(marked, "Altie", level=60, wow_class="mage"),
+                *_linked(marked, "Mainly", level=42, wow_class="paladin", is_main=True),
+                *_linked(marked, "Unseen", level=None, wow_class="warlock"),
+                *_linked(unmarked, "Lowbie", level=12, wow_class="hunter"),
+                *_linked(unmarked, "Biggest", level=58, wow_class="druid"),
+            ]
+        )
+        await session.commit()
+        marked_id, unmarked_id = marked.id, unmarked.id
+
+    profile = (await client.get(f"/api/heroes/{marked_id}")).json()
+    assert [(c["name"], c["level"], c["is_main"]) for c in profile["characters"]] == [
+        ("Mainly Stormwind", 42, True),
+        ("Altie Stormwind", 60, False),
+        ("Unseen", None, False),
+    ]
+    assert profile["wow_class"] == "paladin"
+
+    rows = {row["member_id"]: row for row in (await client.get("/api/heroes", params={"season": "all"})).json()["rows"]}
+    assert rows[marked_id]["main"]["name"] == "Mainly Stormwind"
+    assert rows[unmarked_id]["main"]["name"] == "Biggest Stormwind"
+    assert rows[unmarked_id]["wow_class"] == "druid"
 
 
 async def test_profile_404_for_unknown_member(client) -> None:

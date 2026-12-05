@@ -563,6 +563,28 @@ export const SEASONS: Season[] = [
 /** One member's stats for one season (or all time), on a leaderboard row or a profile. */
 export type HeroSeasonStats = { ep: number; raids_attended: number; events_attended: number; attendance_rate: number };
 
+/** One character linked to a hero; mirrors `sidequest_common.schemas.heroes.HeroCharacter`. */
+export type HeroCharacter = {
+  /** `First Surname`, or just the first name until Battle.net has matched it. */
+  name: string;
+  /** Battle.net address for `/characters/detail/?slug=`; `null` until matched. */
+  slug: string | null;
+  wow_class: CharClass | null;
+  race: string | null;
+  spec: string | null;
+  level: number | null;
+  item_level: number | null;
+  is_main: boolean;
+};
+
+/** `60 Night Elf Druid`, dropping whatever Battle.net hasn't told us yet. */
+export function heroCharacterSummary(character: HeroCharacter): string {
+  const cls = character.wow_class ? capitalize(character.wow_class) : null;
+  return [character.level !== null ? String(character.level) : null, character.race, cls]
+    .filter((part): part is string => Boolean(part))
+    .join(" ");
+}
+
 /** One `GET /api/heroes` leaderboard row. */
 export type HeroRow = {
   /** Position by EP this season; `null` for members listed with no EP yet. */
@@ -577,6 +599,8 @@ export type HeroRow = {
   raids_attended: number;
   events_attended: number;
   badge_ids: string[];
+  /** The member's main character; `null` when none is linked. */
+  main: HeroCharacter | null;
 };
 
 /** `GET /api/heroes?season=<id|all|month>`. Members only: 401 signed out. */
@@ -605,6 +629,8 @@ export type HeroProfile = {
   first_event_date: string | null;
   recent_events: HeroRecentEvent[];
   badges: EarnedBadge[];
+  /** Every linked character, main first, then highest level. */
+  characters: HeroCharacter[];
 };
 
 /** Badge id -> name, for the leaderboard's badge tooltips; mirrors `sidequest_common.schemas.badges.BADGES`

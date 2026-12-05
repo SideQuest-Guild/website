@@ -103,6 +103,7 @@ import "../../styles/room-heroes.css";
     requireElement,
     statusMessage,
     capitalize,
+    heroCharacterSummary,
     ApiError,
     SEASONS,
     BADGE_INFO,
@@ -158,8 +159,22 @@ import "../../styles/room-heroes.css";
     return `<span class="hero-avatar hero-avatar-empty" aria-hidden="true">${initial}</span>`;
   }
 
+  /** The member's main as `icon Name · 60 Human Paladin` in their class color, or just their class without one. */
+  function heroMainLine(row: HeroRow): string {
+    const main = row.main;
+    if (!main) {
+      return `<span class="hero-class">${escapeHtml(row.wow_class ? capitalize(row.wow_class) : "No class yet")}</span>`;
+    }
+    const summary = heroCharacterSummary(main);
+    return `
+      <span class="hero-main">
+        ${classIconHtml(gameClasses, main.wow_class, 16)}
+        <span class="hero-main-name${main.wow_class ? ` cls-${main.wow_class}` : ""}">${escapeHtml(main.name)}</span>
+        ${summary ? `<span class="hero-main-meta">${escapeHtml(summary)}</span>` : ""}
+      </span>`;
+  }
+
   function heroRow(row: HeroRow, rank: number | null): string {
-    const className = row.wow_class ? capitalize(row.wow_class) : "No class yet";
     const nameClass = `hero-display-name${row.wow_class ? ` cls-${row.wow_class}` : ""}`;
     return `
     <a class="hero-row" href="/heroes/member/?id=${row.member_id}">
@@ -167,7 +182,7 @@ import "../../styles/room-heroes.css";
       ${avatarMarkup(row)}
       <span class="hero-name">
         <span class="${nameClass}">${escapeHtml(row.display_name)}</span>
-        <span class="hero-class">${escapeHtml(className)}</span>
+        ${heroMainLine(row)}
       </span>
       <span class="hero-stats-group">
         <span class="hero-stat hero-stat-ep">${row.ep}<small>Renown</small></span>
@@ -276,7 +291,12 @@ import "../../styles/room-heroes.css";
     async function loadLeaderboard(): Promise<void> {
       statusEl.textContent = "Loading…";
       try {
-        const board = await apiFetch<HeroLeaderboard>(`/api/heroes?season=${season}`, { signal });
+        // Class icons for each main; a failed art load just leaves the icons off.
+        const [board, classes] = await Promise.all([
+          apiFetch<HeroLeaderboard>(`/api/heroes?season=${season}`, { signal }),
+          loadGameArt().catch(() => gameClasses),
+        ]);
+        gameClasses = classes;
         statusEl.textContent = "";
         seasonNote.hidden = !(season === "all" && !seasonOneStarted);
         rows = board.rows;

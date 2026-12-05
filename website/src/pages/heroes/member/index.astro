@@ -60,6 +60,13 @@ import "../../../styles/room-heroes.css";
       <div class="hero-stat-tiles" id="hero-all-time-tiles"></div>
     </section>
 
+    <section class="chamber" aria-labelledby="h-hero-characters">
+      <h2 class="chamber-title" id="h-hero-characters">
+        Characters
+      </h2>
+      <ul class="hero-chars" id="hero-characters"></ul>
+    </section>
+
     <AdventurersLog />
 
     <section class="chamber" aria-labelledby="h-hero-badges">
@@ -94,6 +101,9 @@ import "../../../styles/room-heroes.css";
     EVENT_KIND_LABELS,
     SEASONS,
     badgeIconId,
+    heroCharacterSummary,
+    type GameClass,
+    type HeroCharacter,
     type HeroProfile,
     type HeroSeasonStats,
     type HeroActivity,
@@ -102,6 +112,29 @@ import "../../../styles/room-heroes.css";
   } from "../../../scripts/api";
   import { onPage } from "../../../scripts/page";
   import { renderAdventurersLog, requireLogElement } from "../../../scripts/adventurers-log";
+  import { classIconHtml, loadGameArt } from "../../../scripts/art";
+
+  /** One character plaque; links to its page once Battle.net has matched it. */
+  function characterCard(character: HeroCharacter, classes: GameClass[]): string {
+    const nameClass = `hero-char-name${character.wow_class ? ` cls-${character.wow_class}` : ""}`;
+    const tag = character.is_main ? `<span class="hero-char-tag">Main</span>` : "";
+    const summary = heroCharacterSummary(character);
+    const extras = [character.spec, character.item_level !== null ? `ilvl\u00a0${character.item_level}` : null]
+      .filter((part): part is string => Boolean(part))
+      .join(" · ");
+    const meta = character.slug ? [summary, extras].filter(Boolean).join(" · ") : "Not on Battle.net yet";
+    const body = `
+      ${classIconHtml(classes, character.wow_class, 32)}
+      <span class="hero-char-text">
+        ${tag}
+        <span class="${nameClass}">${escapeHtml(character.name)}</span>
+        ${meta ? `<span class="hero-char-meta">${escapeHtml(meta)}</span>` : ""}
+      </span>`;
+    const cls = `hero-char${character.is_main ? " is-main" : ""}`;
+    return character.slug
+      ? `<li><a class="${cls}" href="/characters/detail/?slug=${encodeURIComponent(character.slug)}">${body}</a></li>`
+      : `<li><span class="${cls}">${body}</span></li>`;
+  }
 
   function statTile(label: string, value: string): string {
     return `<div class="hero-stat-tile"><span class="hero-stat-tile-label">${escapeHtml(label)}</span><span class="hero-stat-tile-value">${escapeHtml(value)}</span></div>`;
@@ -143,6 +176,7 @@ import "../../../styles/room-heroes.css";
     const allTimeTiles = requireElement("hero-all-time-tiles");
     const badgeCase = requireElement("hero-badge-case");
     const recentList = requireElement("hero-recent-events");
+    const charactersList = requireElement("hero-characters");
 
     const logRoot = requireLogElement(document, "data-adventurers-log");
     const logStatusEl = requireLogElement(logRoot, "data-log-status");
@@ -227,6 +261,13 @@ import "../../../styles/room-heroes.css";
         ? statTiles(currentSeasonStats)
         : `<p class="aside">No stats for this season yet.</p>`;
       allTimeTiles.innerHTML = statTiles(profile.all_time);
+
+      // Class icons are decoration: a failed art load just renders the cards without them.
+      const classes = await loadGameArt().catch((): GameClass[] => []);
+      charactersList.innerHTML =
+        profile.characters.length > 0
+          ? profile.characters.map((c) => characterCard(c, classes)).join("")
+          : `<li class="aside">No characters linked yet.</li>`;
 
       badgeCase.innerHTML =
         profile.badges.length > 0

@@ -50,6 +50,19 @@ class HeroSeasonStats(BaseModel):
     )
 
 
+class HeroCharacter(BaseModel):
+    """One in-game character linked to a member, with what Battle.net last told us about it."""
+
+    name: str = Field(description="``First Surname``, or just the first name until Battle.net has matched it.")
+    slug: str | None = Field(description="Battle.net address for ``/characters/detail/``; None until matched.")
+    wow_class: WowClass | None
+    race: str | None = None
+    spec: str | None = None
+    level: int | None = Field(default=None, description="From Battle.net; None until its profile is fetched.")
+    item_level: int | None = None
+    is_main: bool = Field(description="The member's main: the one they marked, else their highest-level character.")
+
+
 class HeroRow(BaseModel):
     """One leaderboard row."""
 
@@ -64,6 +77,7 @@ class HeroRow(BaseModel):
     raids_attended: int
     events_attended: int
     badge_ids: list[str]
+    main: HeroCharacter | None = Field(default=None, description="The member's main character, if any is linked.")
 
 
 class HeroLeaderboard(BaseModel):
@@ -106,6 +120,9 @@ class HeroProfile(BaseModel):
     first_event_date: date | None
     recent_events: list[HeroRecentEvent]
     badges: list[EarnedBadge]
+    characters: list[HeroCharacter] = Field(
+        default_factory=list, description="Every linked character, main first, then highest level."
+    )
 
 
 class HeroXPSources(BaseModel):

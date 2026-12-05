@@ -15,10 +15,12 @@ from litestar.exceptions import NotFoundException
 from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: TC002
 
+from sidequest_api.domain.characters.services import character_display_name
 from sidequest_api.lib.attendance import attended_condition
 from sidequest_api.lib.discord import avatar_url
 from sidequest_common.leveling import level_progress
 from sidequest_common.models import (
+    BattlenetCharacter,
     EventSignup,
     GroupSession,
     GroupSessionMember,
@@ -29,6 +31,7 @@ from sidequest_common.models import (
     MemberActivityHour,
     MemberBadge,
     MemberLevel,
+    WowCharacter,
     XPGrant,
 )
 from sidequest_common.schemas import (
@@ -38,6 +41,7 @@ from sidequest_common.schemas import (
     SEASONS,
     EarnedBadge,
     HeroActivity,
+    HeroCharacter,
     HeroDay,
     HeroLeaderboard,
     HeroLevelReward,
@@ -68,6 +72,14 @@ _WOW_CLASSES = tuple(cls.value for cls in WowClass)
 
 _EP_CASE = case(*[(GuildEvent.kind == kind.value, value) for kind, value in EVENT_KIND_EP.items()], else_=0)
 _EP_EXPR = func.coalesce(GuildEvent.ep_override, _EP_CASE)
+
+
+def _wow_class(value: str | None) -> WowClass | None:
+    """``value`` as a :class:`WowClass`, or ``None`` if it's missing or not a playable class."""
+    try:
+        return WowClass(value) if value else None
+    except ValueError:
+        return None
 
 
 def _season_window(season: str, now: datetime) -> tuple[datetime | None, datetime | None, str, str]:
@@ -226,6 +238,51 @@ class HeroesService:
         role_classes = await self._discord_role_classes(missing) if missing else {}
         return {member.id: signup_classes.get(member.id) or role_classes.get(member.id) for member in members}
 
+    # --- Characters ----------------------------------------------------------------------------------------
+
+    async def _characters_by_member(self, member_ids: list[int]) -> dict[int, list[HeroCharacter]]:
+        """Each member's linked characters, main first, then highest level, then name.
+
+        The main is the one the member marked; if none is marked, their highest-level character stands in.
+        """
+        if not member_ids:
+            return {}
+        statement = (
+            select(WowCharacter, BattlenetCharacter)
+            .outerjoin(BattlenetCharacter, BattlenetCharacter.slug == WowCharacter.slug)
+            .where(WowCharacter.member_id.in_(member_ids))
+        )
+        grouped: dict[int, list[tuple[WowCharacter, BattlenetCharacter | None]]] = {}
+        for character, battlenet in (await self._session.execute(statement)).tuples().all():
+            if character.member_id is not None:
+                grouped.setdefault(character.member_id, []).append((character, battlenet))
+        result: dict[int, list[HeroCharacter]] = {}
+        for member_id, pairs in grouped.items():
+            by_level = sorted(
+                pairs,
+                key=lambda pair: (
+                    -(pair[1].level if pair[1] is not None else 0),
+                    character_display_name(pair[0]).casefold(),
+                ),
+            )
+            main = next((pair for pair in by_level if pair[0].is_main), by_level[0])
+            ordered = [main, *(pair for pair in by_level if pair is not main)]
+            result[member_id] = [
+                HeroCharacter(
+                    name=character_display_name(character),
+                    slug=character.slug,
+                    wow_class=_wow_class(battlenet.wow_class if battlenet is not None else None)
+                    or _wow_class(character.wow_class),
+                    race=battlenet.race if battlenet is not None else None,
+                    spec=battlenet.spec if battlenet is not None else None,
+                    level=battlenet.level if battlenet is not None else None,
+                    item_level=battlenet.item_level if battlenet is not None else None,
+                    is_main=index == 0,
+                )
+                for index, (character, battlenet) in enumerate(ordered)
+            ]
+        return result
+
     # --- Badges -------------------------------------------------------------------------------------------
 
     async def _badges_for(self, member_id: int) -> list[EarnedBadge]:
@@ -294,6 +351,7 @@ class HeroesService:
         classes = await self._classes_for(members)
         levels = await self._levels_by_member(members)
         badge_ids = await self._badge_ids_by_member(member_ids)
+        characters = await self._characters_by_member(member_ids)
         zero_stats = HeroSeasonStats(ep=0, raids_attended=0, events_attended=0, attendance_rate=0.0)
         ordered = sorted(
             member_ids,
@@ -309,6 +367,7 @@ class HeroesService:
             member = members_by_id[member_id]
             stat = stats.get(member_id, zero_stats)
             level = levels.get(member_id)
+            main = next(iter(characters.get(member_id, [])), None)
             rows.append(
                 HeroRow(
                     rank=position if stat.ep > 0 else None,
@@ -316,12 +375,13 @@ class HeroesService:
                     discord_id=str(member.discord_id),
                     display_name=member.display_name,
                     avatar_url=avatar_url(member.discord_id, member.avatar_hash),
-                    wow_class=classes.get(member_id),
+                    wow_class=main.wow_class if main is not None and main.wow_class else classes.get(member_id),
                     chat_level=level.level if level else 0,
                     ep=stat.ep,
                     raids_attended=stat.raids_attended,
                     events_attended=stat.events_attended,
                     badge_ids=sorted(badge_ids.get(member_id, [])),
+                    main=main,
                 )
             )
         return HeroLeaderboard(season_id=season_id, season_name=season_name, rows=rows)
@@ -352,6 +412,8 @@ class HeroesService:
         all_time = all_time_stats.get(member_id, zero_stats)
 
         classes = await self._classes_for([member])
+        member_characters = (await self._characters_by_member([member_id])).get(member_id, [])
+        main_class = member_characters[0].wow_class if member_characters else None
         levels = await self._levels_by_member([member])
         level = levels.get(member_id)
         progress = level_progress(level.xp) if level else level_progress(0)
@@ -396,7 +458,7 @@ class HeroesService:
             discord_id=str(member.discord_id),
             display_name=member.display_name,
             avatar_url=avatar_url(member.discord_id, member.avatar_hash),
-            wow_class=classes.get(member_id),
+            wow_class=main_class or classes.get(member_id),
             rank=rank,
             chat_level=level.level if level else 0,
             chat_xp=level.xp if level else 0,
@@ -407,6 +469,7 @@ class HeroesService:
             first_event_date=first_event_date,
             recent_events=recent_events,
             badges=badges,
+            characters=member_characters,
         )
 
     async def get_activity(  # noqa: PLR0915 - one cohesive stats assembly, splitting hides the shared row/reference state

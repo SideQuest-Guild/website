@@ -59,6 +59,7 @@ import type {
   GuildStats,
   HeroActivity,
   HeroBoards,
+  HeroCharacter,
   HeroDay,
   HeroLeaderboard,
   HeroProfile,
@@ -585,6 +586,23 @@ export const ATTENDANCE_TRENDS: AttendanceTrends = {
   points: [{ week_start: new Date().toISOString().slice(0, 10), attendees: 3, signed_up: 4, show_rate: 0.75 }],
 };
 
+const heroChar = (
+  name: string,
+  wowClass: HeroCharacter["wow_class"],
+  level: number | null,
+  extra: Partial<HeroCharacter> = {},
+): HeroCharacter => ({
+  name,
+  slug: level !== null ? name.toLowerCase().replace(/\s+/g, "-") : null,
+  wow_class: wowClass,
+  race: level !== null ? "Human" : null,
+  spec: null,
+  level,
+  item_level: null,
+  is_main: false,
+  ...extra,
+});
+
 export const HEROES: HeroRow[] = [
   {
     rank: 1,
@@ -598,6 +616,11 @@ export const HEROES: HeroRow[] = [
     raids_attended: 18,
     events_attended: 22,
     badge_ids: ["first_steps", "first_raid", "raid_veteran", "founding_member"],
+    main: heroChar("Aldrevanthius Brightwardenshield", "paladin", 60, {
+      is_main: true,
+      spec: "Protection",
+      item_level: 71,
+    }),
   },
   {
     rank: 2,
@@ -611,6 +634,7 @@ export const HEROES: HeroRow[] = [
     raids_attended: 12,
     events_attended: 15,
     badge_ids: ["first_steps", "first_raid", "raid_regular"],
+    main: heroChar("Mirelle Dawnsong", "priest", 58, { is_main: true, race: "Dwarf" }),
   },
   {
     rank: 3,
@@ -624,6 +648,7 @@ export const HEROES: HeroRow[] = [
     raids_attended: 4,
     events_attended: 6,
     badge_ids: ["first_steps"],
+    main: null,
   },
 ];
 
@@ -669,6 +694,9 @@ export function heroProfile(row: HeroRow): HeroProfile {
       { id: EVENTS[1]!.id, kind: EVENTS[1]!.kind, title: EVENTS[1]!.title, starts_at: EVENTS[1]!.starts_at, ep: 5 },
     ],
     badges: [badge("first_steps", "First Steps", "Attended their first guild event.", "👣", 60)],
+    characters: row.main
+      ? [row.main, heroChar("Thornwick Ashby", "mage", 42, { race: "Gnome" }), heroChar("Bankalt", "warlock", null)]
+      : [],
   };
 }
 

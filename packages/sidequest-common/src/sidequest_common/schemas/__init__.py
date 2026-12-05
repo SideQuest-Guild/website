@@ -405,6 +405,7 @@ from sidequest_common.schemas.guild_roles import GuildRoleIn, GuildRolesReplace
 from sidequest_common.schemas.heroes import (
     SEASONS,
     HeroActivity,
+    HeroCharacter,
     HeroDay,
     HeroLeaderboard,
     HeroLevelReward,
@@ -1081,6 +1082,7 @@ __all__ = (
     "HeroActivity",
     "HeroBoardEntry",
     "HeroBoards",
+    "HeroCharacter",
     "HeroDay",
     "HeroLeaderboard",
     "HeroLevelReward",
