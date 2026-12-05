@@ -13,6 +13,8 @@ from litestar.exceptions import NotFoundException
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: TC002
 
+from sidequest_api.domain.cases.services import incident_numbers
+from sidequest_api.domain.incidents.services import IncidentsService
 from sidequest_api.lib.discord import avatar_url
 from sidequest_api.lib.member_auth import is_gm, is_officer
 from sidequest_common.models import (
@@ -23,14 +25,23 @@ from sidequest_common.models import (
     Member,
     MemberLevel,
     ModCase,
+    ModCaseMessage,
+    ModIncident,
     OfficerAudit,
 )
 from sidequest_common.schemas import (
     CaseAction,
+    CaseTranscriptMessage,
     GmCase,
+    GmIncidentCreate,
+    GmIncidentDetail,
+    GmIncidentSummary,
+    GmIncidentUpdate,
     GmMember,
     GmMemberDetail,
     GmSignup,
+    IncidentCreate,
+    IncidentUpdate,
     LogActor,
     LogEntry,
     LogPage,
@@ -87,6 +98,7 @@ class GmService:
     def __init__(self, session: AsyncSession, web_settings: WebSettings) -> None:
         self._session = session
         self._web_settings = web_settings
+        self._incidents_service = IncidentsService(session)
 
     @property
     def session(self) -> AsyncSession:
@@ -272,6 +284,12 @@ class GmService:
             return None
         return f"https://discord.com/channels/{self._web_settings.GUILD_ID}/{thread_id}"
 
+    async def _cases_with_transcripts(self, case_ids: list[UUID]) -> set[UUID]:
+        if not case_ids:
+            return set()
+        statement = select(ModCaseMessage.case_id).where(ModCaseMessage.case_id.in_(case_ids)).distinct()
+        return set((await self._session.execute(statement)).scalars().all())
+
     async def _to_gm_cases(self, cases: list[ModCase]) -> list[GmCase]:
         discord_ids = {
             discord_id
@@ -280,6 +298,10 @@ class GmService:
             if discord_id is not None
         }
         members = await self._members_by_discord(list(discord_ids))
+        case_incidents = await incident_numbers(
+            self._session, {case.incident_id for case in cases if case.incident_id is not None}
+        )
+        transcript_case_ids = await self._cases_with_transcripts([case.id for case in cases])
         return [
             GmCase(
                 case_number=case.case_number,
@@ -297,6 +319,8 @@ class GmService:
                 resolution=case.resolution,
                 report_number=case.report_number,
                 thread_url=self._thread_url(case.thread_id),
+                incident_number=case_incidents.get(case.incident_id) if case.incident_id is not None else None,
+                has_transcript=case.id in transcript_case_ids,
             )
             for case in cases
         ]
@@ -316,6 +340,113 @@ class GmService:
         case = await self._get_case_or_404(case_number)
         case.reason = reason
         return (await self._to_gm_cases([case]))[0]
+
+    async def get_transcript(self, case_number: int) -> list[CaseTranscriptMessage]:
+        """A case's saved thread transcript, oldest first. 404 if ``case_number`` doesn't exist for the site guild."""
+        case = await self._get_case_or_404(case_number)
+        statement = (
+            select(ModCaseMessage).where(ModCaseMessage.case_id == case.id).order_by(ModCaseMessage.posted_at.asc())
+        )
+        messages = (await self._session.execute(statement)).scalars().all()
+        return [CaseTranscriptMessage.model_validate(message) for message in messages]
+
+    # --- Incidents -------------------------------------------------------------------------------------------------
+
+    async def _get_incident_or_404(self, incident_number: int) -> ModIncident:
+        statement = select(ModIncident).where(
+            ModIncident.guild_id == self._web_settings.GUILD_ID, ModIncident.incident_number == incident_number
+        )
+        incident = (await self._session.execute(statement)).scalar_one_or_none()
+        if incident is None:
+            msg = f"No incident {incident_number}"
+            raise NotFoundException(msg)
+        return incident
+
+    async def _cases_for_incident(self, incident_id: UUID) -> list[ModCase]:
+        statement = select(ModCase).where(ModCase.incident_id == incident_id).order_by(ModCase.case_number.asc())
+        return list((await self._session.execute(statement)).scalars().all())
+
+    async def _incident_people(self, cases: list[ModCase]) -> list[str]:
+        """Display names of everyone involved, in case order, first appearance only."""
+        discord_ids = {
+            discord_id
+            for case in cases
+            for discord_id in (case.user_id, case.moderator_id, case.reporter_id)
+            if discord_id is not None
+        }
+        members = await self._members_by_discord(list(discord_ids))
+        names: list[str] = []
+        seen: set[int] = set()
+        for case in cases:
+            for discord_id in (case.user_id, case.moderator_id, case.reporter_id):
+                if discord_id is not None and discord_id not in seen:
+                    seen.add(discord_id)
+                    names.append(members[discord_id].display_name if discord_id in members else f"user {discord_id}")
+        return names
+
+    async def _to_incident_summary(self, incident: ModIncident) -> GmIncidentSummary:
+        cases = await self._cases_for_incident(incident.id)
+        people = await self._incident_people(cases)
+        return GmIncidentSummary(
+            incident_number=incident.incident_number,
+            title=incident.title,
+            status=incident.status,
+            notes=incident.notes,
+            created_at=incident.created_at,
+            updated_at=incident.updated_at,
+            case_count=len(cases),
+            people=people,
+        )
+
+    async def list_incidents(self) -> list[GmIncidentSummary]:
+        """Site-guild incidents, newest first."""
+        statement = (
+            select(ModIncident)
+            .where(ModIncident.guild_id == self._web_settings.GUILD_ID)
+            .order_by(ModIncident.incident_number.desc())
+        )
+        incidents = (await self._session.execute(statement)).scalars().all()
+        return [await self._to_incident_summary(incident) for incident in incidents]
+
+    async def get_incident_detail(self, incident_number: int) -> GmIncidentDetail:
+        """One incident with every case in it, oldest first. 404 unknown incident."""
+        incident = await self._get_incident_or_404(incident_number)
+        cases = await self._cases_for_incident(incident.id)
+        return GmIncidentDetail(
+            incident_number=incident.incident_number,
+            title=incident.title,
+            status=incident.status,
+            notes=incident.notes,
+            created_by=incident.created_by,
+            created_at=incident.created_at,
+            updated_at=incident.updated_at,
+            cases=await self._to_gm_cases(cases),
+        )
+
+    async def create_incident(self, data: GmIncidentCreate, *, created_by: int | None) -> GmIncidentDetail:
+        """Groups ``data.case_numbers`` and their linked cases under a new incident. 404/409 as the bot route."""
+        incident = await self._incidents_service.create_incident(
+            self._web_settings.GUILD_ID,
+            IncidentCreate(title=data.title, case_numbers=data.case_numbers, created_by=created_by),
+        )
+        return await self.get_incident_detail(incident.incident_number)
+
+    async def update_incident(self, incident_number: int, data: GmIncidentUpdate) -> GmIncidentDetail:
+        """Edits an incident's title, status, or notes. 404 unknown incident."""
+        await self._incidents_service.update_incident(
+            self._web_settings.GUILD_ID, incident_number, IncidentUpdate(**data.model_dump(exclude_unset=True))
+        )
+        return await self.get_incident_detail(incident_number)
+
+    async def add_incident_case(self, incident_number: int, case_number: int) -> GmIncidentDetail:
+        """Adds a case (and its linked cases) to the incident. 404/409 as the bot route."""
+        await self._incidents_service.add_case(self._web_settings.GUILD_ID, incident_number, case_number)
+        return await self.get_incident_detail(incident_number)
+
+    async def remove_incident_case(self, incident_number: int, case_number: int) -> GmIncidentDetail:
+        """Removes just that case from the incident. 404 if it isn't in it."""
+        await self._incidents_service.remove_case(self._web_settings.GUILD_ID, incident_number, case_number)
+        return await self.get_incident_detail(incident_number)
 
     # --- Log -----------------------------------------------------------------------------------------------------
 
@@ -489,14 +620,17 @@ class GmService:
                     )
                     summary = f"{reporter_label} reported {user_label}"
             else:
-                verb = _CASE_ACTION_VERBS.get(case.action, case.action)
                 moderator_label = (
                     members[case.moderator_id].display_name
                     if case.moderator_id in members
                     else (f"Moderator {case.moderator_id}")
                 )
                 user_label = members[case.user_id].display_name if case.user_id in members else f"user {case.user_id}"
-                summary = f"{moderator_label} {verb} {user_label}"
+                if case.action == CaseAction.RESPONSE:
+                    summary = f"{moderator_label} asked {user_label} for their side"
+                else:
+                    verb = _CASE_ACTION_VERBS.get(case.action, case.action)
+                    summary = f"{moderator_label} {verb} {user_label}"
             entries.append(
                 LogEntry(
                     id=f"moderation:{case.id}",

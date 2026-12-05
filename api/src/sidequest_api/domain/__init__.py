@@ -49,6 +49,7 @@ from sidequest_api.domain.guild_hub.controllers import (
 from sidequest_api.domain.guild_roles.controllers import GuildRolesController
 from sidequest_api.domain.guilds.controllers import GuildConfigController
 from sidequest_api.domain.heroes.controllers import HeroesController
+from sidequest_api.domain.incidents.controllers import IncidentsController
 from sidequest_api.domain.items.controllers import ItemsController, ItemWishersController, MyWishlistController
 from sidequest_api.domain.levels.controllers import LevelsController
 from sidequest_api.domain.market.controllers import (
@@ -80,6 +81,7 @@ guild_controllers = [
     GuildConfigController,
     LevelsController,
     CasesController,
+    IncidentsController,
     RoleMenusController,
     EventSyncController,
     DiscordLiveController,

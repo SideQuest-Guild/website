@@ -36,7 +36,10 @@ import type {
   EventDetail,
   EventSummary,
   GameClass,
+  CaseTranscriptMessage,
   GmCase,
+  GmIncidentDetail,
+  GmIncidentSummary,
   GmMember,
   GmMemberDetail,
   GroupLeaderboard,
@@ -411,7 +414,8 @@ export function gmMemberDetail(member: GmMember): GmMemberDetail {
   return { member, signups: [], cases: [], xp: 1200, message_count: 340 };
 }
 
-/** The case book: an open report, a warning taken from an earlier report, and that report closed. */
+/** The case book: an open report, a warning taken from an earlier report, and that report closed, grouped into
+ * one closed incident. */
 export const GM_CASES: GmCase[] = [
   {
     case_number: 3,
@@ -429,6 +433,8 @@ export const GM_CASES: GmCase[] = [
     resolution: null,
     report_number: null,
     thread_url: "https://discord.com/channels/1/3003",
+    incident_number: null,
+    has_transcript: false,
   },
   {
     case_number: 2,
@@ -446,6 +452,8 @@ export const GM_CASES: GmCase[] = [
     resolution: null,
     report_number: 1,
     thread_url: null,
+    incident_number: 1,
+    has_transcript: false,
   },
   {
     case_number: 1,
@@ -463,6 +471,57 @@ export const GM_CASES: GmCase[] = [
     resolution: "We spoke to Norris and gave a warning. Thanks for telling us.",
     report_number: null,
     thread_url: "https://discord.com/channels/1/3001",
+    incident_number: 1,
+    has_transcript: true,
+  },
+];
+
+/** One closed incident grouping the Norris report and the warning it led to. */
+export const GM_INCIDENTS: GmIncidentSummary[] = [
+  {
+    incident_number: 1,
+    title: "Norris reported for Molten Core chat",
+    status: "closed",
+    notes: "Warned and the thread was civil after.",
+    created_at: inDays(-1, 19),
+    updated_at: inDays(-1, 20),
+    case_count: 2,
+    people: [OFFICER.display_name, "Norris", GM.display_name],
+  },
+];
+
+export function gmIncidentDetail(incident: GmIncidentSummary): GmIncidentDetail {
+  return {
+    incident_number: incident.incident_number,
+    title: incident.title,
+    status: incident.status,
+    notes: incident.notes,
+    created_by: Number(GM.discord_id),
+    created_at: incident.created_at,
+    updated_at: incident.updated_at,
+    cases: GM_CASES.filter((c) => c.incident_number === incident.incident_number).toSorted(
+      (a, b) => a.case_number - b.case_number,
+    ),
+  };
+}
+
+/** The saved transcript for case #1 (the closed Norris report). */
+export const CASE_TRANSCRIPT: CaseTranscriptMessage[] = [
+  {
+    message_id: 1,
+    author_id: Number(OFFICER.discord_id),
+    author_name: OFFICER.display_name,
+    content: "Norris kept insulting the healer the whole Molten Core run.",
+    attachments: [],
+    posted_at: inDays(-1, 19),
+  },
+  {
+    message_id: 2,
+    author_id: Number(GM.discord_id),
+    author_name: GM.display_name,
+    content: "Thanks for the report, we'll follow up.",
+    attachments: [],
+    posted_at: inDays(-1, 19),
   },
 ];
 

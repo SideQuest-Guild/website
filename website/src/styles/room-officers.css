@@ -326,6 +326,26 @@
 .case-report-status[data-status="closed"] {
   color: var(--mist-2);
 }
+.case-select {
+  display: inline-flex;
+  align-items: center;
+}
+.case-transcript {
+  margin-top: 10px;
+}
+.transcript-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--stone-2);
+  max-height: 320px;
+  overflow-y: auto;
+}
+.transcript-message + .transcript-message {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--stone-2);
+}
 
 /* ——— Guild log timeline (Log tab) ——— */
 .log-day {

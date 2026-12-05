@@ -222,6 +222,10 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
         "Guild settings": "The guild's configuration. Called by the bot with its shared key.",
         "Leveling": "XP, rank, leaderboard, and level roles. Called by the bot with its shared key.",
         "Moderation cases": "Moderation case records. Called by the bot with its shared key.",
+        "Incidents": (
+            "Groups of related moderation cases (a report, the reported member's side, and any actions taken), "
+            "with one post kept current in #moderator-only. Called by the bot with its shared key."
+        ),
         "Role menus": "Self-assign role menus and their options. Called by the bot with its shared key.",
         "Event sync": "Keeps Discord scheduled events and the site's events in step. Called by the bot.",
         "Discord live": "Reports the guild's live voice and member counts. Called by the bot with its shared key.",

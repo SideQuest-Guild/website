@@ -41,6 +41,7 @@ import {
   AUCTION_WATCHES,
   BEASTS,
   BEAST_FAMILIES,
+  CASE_TRANSCRIPT,
   CHARACTER_MILESTONES,
   CHARACTER_MODEL,
   CHARACTER_PAGES,
@@ -59,6 +60,7 @@ import {
   EVENTS,
   GAME_CLASSES,
   GM_CASES,
+  GM_INCIDENTS,
   GM_MEMBERS,
   GROUP_LEADERBOARD,
   GROUP_SESSIONS,
@@ -100,6 +102,7 @@ import {
   auctionPriceSummary,
   epgpImportResult,
   eventDetail,
+  gmIncidentDetail,
   gmMemberDetail,
   groupSessionDetail,
   heroActivity,
@@ -253,6 +256,10 @@ export const test = base.extend<{ site: Site }>({
     let nextCharacterId = 100;
     let talentBuilds: TalentBuild[] = TALENT_BUILDS.map((b) => Object.assign({}, b));
     let nextTalentBuildId = 100;
+    // Per-test copies: the Incidents panel's create/edit/add-case/remove-case handlers mutate these.
+    const gmCases = GM_CASES.map((c) => Object.assign({}, c));
+    let gmIncidents = GM_INCIDENTS.map((i) => Object.assign({}, i));
+    let nextIncidentNumber = gmIncidents.length + 1;
     const unmocked: string[] = [];
     const errors: string[] = [];
 
@@ -433,7 +440,90 @@ export const test = base.extend<{ site: Site }>({
         return json(route, { entries: [], next_before: null });
       }
       if (path === "/api/gm/cases") {
-        return json(route, GM_CASES);
+        return json(route, gmCases);
+      }
+      const caseMatch = /^\/api\/gm\/cases\/(\d+)$/.exec(path);
+      if (caseMatch && method === "PATCH") {
+        const target = gmCases.find((c) => c.case_number === Number(caseMatch[1]));
+        if (!target) {
+          return json(route, { detail: "No such case" }, 404);
+        }
+        Object.assign(target, JSON.parse(request.postData() ?? "{}"));
+        return json(route, target);
+      }
+      const transcriptMatch = /^\/api\/gm\/cases\/(\d+)\/transcript$/.exec(path);
+      if (transcriptMatch) {
+        const target = gmCases.find((c) => c.case_number === Number(transcriptMatch[1]));
+        if (!target) {
+          return json(route, { detail: "No such case" }, 404);
+        }
+        return json(route, target.has_transcript ? CASE_TRANSCRIPT : []);
+      }
+      if (path === "/api/gm/incidents" && method === "GET") {
+        return json(route, gmIncidents);
+      }
+      if (path === "/api/gm/incidents" && method === "POST") {
+        const body = JSON.parse(request.postData() ?? "{}") as { title: string; case_numbers: number[] };
+        const incidentNumber = nextIncidentNumber++;
+        for (const caseNumber of body.case_numbers) {
+          const target = gmCases.find((c) => c.case_number === caseNumber);
+          if (!target) {
+            return json(route, { detail: `No case #${caseNumber}` }, 404);
+          }
+          target.incident_number = incidentNumber;
+        }
+        const now = new Date().toISOString();
+        const incident = {
+          incident_number: incidentNumber,
+          title: body.title,
+          status: "open" as const,
+          notes: null,
+          created_at: now,
+          updated_at: now,
+          case_count: body.case_numbers.length,
+          people: [],
+        };
+        gmIncidents = [incident, ...gmIncidents];
+        return json(route, gmIncidentDetail(incident), 201);
+      }
+      const incidentMatch = /^\/api\/gm\/incidents\/(\d+)$/.exec(path);
+      if (incidentMatch && method === "GET") {
+        const incident = gmIncidents.find((i) => i.incident_number === Number(incidentMatch[1]));
+        return incident ? json(route, gmIncidentDetail(incident)) : json(route, { detail: "No such incident" }, 404);
+      }
+      if (incidentMatch && method === "PATCH") {
+        const incident = gmIncidents.find((i) => i.incident_number === Number(incidentMatch[1]));
+        if (!incident) {
+          return json(route, { detail: "No such incident" }, 404);
+        }
+        Object.assign(incident, JSON.parse(request.postData() ?? "{}"));
+        return json(route, gmIncidentDetail(incident));
+      }
+      const incidentCasesMatch = /^\/api\/gm\/incidents\/(\d+)\/cases$/.exec(path);
+      if (incidentCasesMatch && method === "POST") {
+        const incident = gmIncidents.find((i) => i.incident_number === Number(incidentCasesMatch[1]));
+        if (!incident) {
+          return json(route, { detail: "No such incident" }, 404);
+        }
+        const body = JSON.parse(request.postData() ?? "{}") as { case_number: number };
+        const target = gmCases.find((c) => c.case_number === body.case_number);
+        if (!target) {
+          return json(route, { detail: `No case #${body.case_number}` }, 404);
+        }
+        target.incident_number = incident.incident_number;
+        return json(route, gmIncidentDetail(incident), 201);
+      }
+      const incidentCaseMatch = /^\/api\/gm\/incidents\/(\d+)\/cases\/(\d+)$/.exec(path);
+      if (incidentCaseMatch && method === "DELETE") {
+        const incident = gmIncidents.find((i) => i.incident_number === Number(incidentCaseMatch[1]));
+        if (!incident) {
+          return json(route, { detail: "No such incident" }, 404);
+        }
+        const target = gmCases.find((c) => c.case_number === Number(incidentCaseMatch[2]));
+        if (target) {
+          target.incident_number = null;
+        }
+        return json(route, gmIncidentDetail(incident));
       }
       if (path === "/api/attendance/events") {
         return json(route, ATTENDANCE_EVENTS);

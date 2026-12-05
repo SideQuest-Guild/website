@@ -9,6 +9,8 @@ from uuid import UUID  # pydantic needs it at runtime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from sidequest_common.schemas.moderation import INCIDENT_NOTES_MAX_LENGTH, INCIDENT_TITLE_MAX_LENGTH
+
 
 class RoleTag(BaseModel):
     """A Discord role, as last reported by the bot's ``PUT /api/guilds/{guild_id}/roles``."""
@@ -75,6 +77,58 @@ class GmCase(BaseModel):
     resolution: str | None = None
     report_number: int | None = None
     thread_url: str | None = None
+    incident_number: int | None = None
+    """The incident this case belongs to, if any."""
+    has_transcript: bool = False
+    """Whether the case's report/response thread has a saved transcript."""
+
+
+class GmIncidentSummary(BaseModel):
+    """One incident as listed on the GM console's incidents panel."""
+
+    incident_number: int
+    title: str
+    status: Literal["open", "closed"]
+    notes: str | None
+    created_at: datetime
+    updated_at: datetime
+    case_count: int
+    people: list[str]
+    """Display names of everyone involved, in the order their case appears, deduplicated."""
+
+
+class GmIncidentDetail(BaseModel):
+    """One incident with every case in it, oldest first."""
+
+    incident_number: int
+    title: str
+    status: Literal["open", "closed"]
+    notes: str | None
+    created_by: int | None
+    created_at: datetime
+    updated_at: datetime
+    cases: list[GmCase]
+
+
+class GmIncidentCreate(BaseModel):
+    """Body for ``POST /api/gm/incidents``: a new incident holding ``case_numbers`` and their linked cases."""
+
+    title: str = Field(min_length=1, max_length=INCIDENT_TITLE_MAX_LENGTH)
+    case_numbers: list[int] = Field(min_length=1, max_length=50)
+
+
+class GmIncidentUpdate(BaseModel):
+    """Body for ``PATCH /api/gm/incidents/{incident_number}``; only the fields sent change."""
+
+    title: str | None = Field(default=None, min_length=1, max_length=INCIDENT_TITLE_MAX_LENGTH)
+    status: Literal["open", "closed"] | None = None
+    notes: str | None = Field(default=None, max_length=INCIDENT_NOTES_MAX_LENGTH)
+
+
+class GmIncidentCaseLink(BaseModel):
+    """Body for ``POST /api/gm/incidents/{incident_number}/cases``: add a case and its linked cases."""
+
+    case_number: int = Field(ge=1)
 
 
 class GmMemberDetail(BaseModel):

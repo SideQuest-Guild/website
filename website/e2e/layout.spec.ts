@@ -189,6 +189,7 @@ test.describe("wide desktop officers console", () => {
     { tab: "members", empty: false },
     { tab: "log", empty: false },
     { tab: "moderation", empty: false },
+    { tab: "incidents", empty: false },
   ];
   for (const { tab, empty } of tabs) {
     test(`${tab}${empty ? " (empty crate)" : ""} fits`, async ({ page, site }, testInfo) => {

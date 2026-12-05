@@ -7,7 +7,7 @@ resolves it, raising 401/403 before the handler body runs. See ``local://gm-cons
 from datetime import datetime
 from typing import Annotated
 
-from litestar import Controller, get, patch
+from litestar import Controller, delete, get, patch, post
 from litestar.di import NamedDependency, Provide
 from litestar.params import JSONBody, Parameter, QueryParameter
 
@@ -16,7 +16,19 @@ from sidequest_api.domain.gm.services import GmService
 from sidequest_api.lib.officer_audit import record_officer_audit
 from sidequest_api.lib.openapi import NOT_A_GM, NOT_SIGNED_IN, SECURITY_SESSION, ResponseSpec
 from sidequest_common.models import Member
-from sidequest_common.schemas import GmCase, GmCaseReasonUpdate, GmMember, GmMemberDetail, LogPage
+from sidequest_common.schemas import (
+    CaseTranscriptMessage,
+    GmCase,
+    GmCaseReasonUpdate,
+    GmIncidentCaseLink,
+    GmIncidentCreate,
+    GmIncidentDetail,
+    GmIncidentSummary,
+    GmIncidentUpdate,
+    GmMember,
+    GmMemberDetail,
+    LogPage,
+)
 
 DEFAULT_LOG_LIMIT = 50
 MAX_LOG_LIMIT = 100
@@ -135,3 +147,172 @@ class GmController(Controller):
             summary=f"Edited the reason on case #{case_number}",
         )
         return case
+
+    @get(
+        "/cases/{case_number:int}/transcript",
+        operation_id="GetGmCaseTranscript",
+        summary="Get a case's saved transcript",
+        description="Returns the messages the bot saved from a report or response case's thread, oldest first.",
+        response_description="The saved messages, oldest first.",
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_GM, 404: ResponseSpec(None, description="Unknown case.")},
+    )
+    async def get_case_transcript(
+        self,
+        case_number: Annotated[int, Parameter(description="The case's number.")],
+        current_gm: NamedDependency[Member],
+        gm_service: NamedDependency[GmService],
+    ) -> list[CaseTranscriptMessage]:
+        del current_gm
+        return await gm_service.get_transcript(case_number)
+
+    @get(
+        "/incidents",
+        operation_id="ListGmIncidents",
+        summary="List incidents",
+        description="Returns site-guild incidents, newest first, each with its case count and who's involved.",
+        response_description="The incidents.",
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_GM},
+    )
+    async def list_incidents(
+        self, current_gm: NamedDependency[Member], gm_service: NamedDependency[GmService]
+    ) -> list[GmIncidentSummary]:
+        del current_gm
+        return await gm_service.list_incidents()
+
+    @get(
+        "/incidents/{incident_number:int}",
+        operation_id="GetGmIncident",
+        summary="Get an incident",
+        description="Returns one incident with every case in it, oldest first.",
+        response_description="The incident.",
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_GM, 404: ResponseSpec(None, description="Unknown incident.")},
+    )
+    async def get_incident(
+        self,
+        incident_number: Annotated[int, Parameter(description="The incident's number.")],
+        current_gm: NamedDependency[Member],
+        gm_service: NamedDependency[GmService],
+    ) -> GmIncidentDetail:
+        del current_gm
+        return await gm_service.get_incident_detail(incident_number)
+
+    @post(
+        "/incidents",
+        operation_id="CreateGmIncident",
+        status_code=201,
+        summary="Create an incident",
+        description="Groups the given case numbers, and every case linked to each of them, under a new "
+        "incident, and writes an `incident.create` audit row.",
+        response_description="The created incident.",
+        responses={
+            401: NOT_SIGNED_IN,
+            403: NOT_A_GM,
+            404: ResponseSpec(None, description="A case number named doesn't exist."),
+            409: ResponseSpec(None, description="A case named is already in a different incident."),
+        },
+    )
+    async def create_incident(
+        self,
+        data: JSONBody[GmIncidentCreate],
+        current_gm: NamedDependency[Member],
+        gm_service: NamedDependency[GmService],
+    ) -> GmIncidentDetail:
+        detail = await gm_service.create_incident(data, created_by=current_gm.discord_id)
+        await record_officer_audit(
+            gm_service.session,
+            actor=current_gm,
+            action="incident.create",
+            subject_type="incident",
+            subject_id=str(detail.incident_number),
+            summary=f"Opened incident #{detail.incident_number}: {detail.title}",
+        )
+        return detail
+
+    @patch(
+        "/incidents/{incident_number:int}",
+        operation_id="UpdateGmIncident",
+        summary="Edit an incident",
+        description="Edits the incident's title, status, or notes, and writes an `incident.edit` audit row.",
+        response_description="The updated incident.",
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_GM, 404: ResponseSpec(None, description="Unknown incident.")},
+    )
+    async def update_incident(
+        self,
+        incident_number: Annotated[int, Parameter(description="The incident's number.")],
+        data: JSONBody[GmIncidentUpdate],
+        current_gm: NamedDependency[Member],
+        gm_service: NamedDependency[GmService],
+    ) -> GmIncidentDetail:
+        detail = await gm_service.update_incident(incident_number, data)
+        await record_officer_audit(
+            gm_service.session,
+            actor=current_gm,
+            action="incident.edit",
+            subject_type="incident",
+            subject_id=str(incident_number),
+            summary=f"Edited incident #{incident_number}",
+        )
+        return detail
+
+    @post(
+        "/incidents/{incident_number:int}/cases",
+        operation_id="AddGmIncidentCase",
+        summary="Add a case to an incident",
+        description="Adds the given case, and every case linked to it, to the incident, and writes an "
+        "`incident.add_case` audit row.",
+        response_description="The updated incident.",
+        responses={
+            401: NOT_SIGNED_IN,
+            403: NOT_A_GM,
+            404: ResponseSpec(None, description="Unknown incident or case."),
+            409: ResponseSpec(None, description="The case is already in a different incident."),
+        },
+    )
+    async def add_incident_case(
+        self,
+        incident_number: Annotated[int, Parameter(description="The incident's number.")],
+        data: JSONBody[GmIncidentCaseLink],
+        current_gm: NamedDependency[Member],
+        gm_service: NamedDependency[GmService],
+    ) -> GmIncidentDetail:
+        detail = await gm_service.add_incident_case(incident_number, data.case_number)
+        await record_officer_audit(
+            gm_service.session,
+            actor=current_gm,
+            action="incident.add_case",
+            subject_type="incident",
+            subject_id=str(incident_number),
+            summary=f"Added case #{data.case_number} to incident #{incident_number}",
+        )
+        return detail
+
+    @delete(
+        "/incidents/{incident_number:int}/cases/{case_number:int}",
+        operation_id="RemoveGmIncidentCase",
+        status_code=200,
+        summary="Remove a case from an incident",
+        description="Removes just that case from the incident, and writes an `incident.remove_case` audit row.",
+        response_description="The updated incident.",
+        responses={
+            401: NOT_SIGNED_IN,
+            403: NOT_A_GM,
+            404: ResponseSpec(None, description="Unknown incident, or the case isn't in it."),
+        },
+    )
+    async def remove_incident_case(
+        self,
+        incident_number: Annotated[int, Parameter(description="The incident's number.")],
+        case_number: Annotated[int, Parameter(description="The case's number.")],
+        current_gm: NamedDependency[Member],
+        gm_service: NamedDependency[GmService],
+    ) -> GmIncidentDetail:
+        detail = await gm_service.remove_incident_case(incident_number, case_number)
+        await record_officer_audit(
+            gm_service.session,
+            actor=current_gm,
+            action="incident.remove_case",
+            subject_type="incident",
+            subject_id=str(incident_number),
+            summary=f"Removed case #{case_number} from incident #{incident_number}",
+        )
+        return detail

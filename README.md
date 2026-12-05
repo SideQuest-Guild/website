@@ -40,7 +40,7 @@ flowchart LR
 | `/quests/` | everyone | Browse every quest zone from Battle.net, search a quest by name, and see one quest's description, rewards, requirements and chain: the earlier quests leading up to it, which of them it requires or must not have been done, and what it leads to next. |
 | `/beasts/` | everyone | Browse every tameable beast in Forever, straight from Battle.net: its family and a look at its portrait, searchable by name and filterable by family. Each card links out to its Wowhead page. |
 | `/account/` | anyone signed in | Link Battle.net, get a calendar link, mark away dates, manage your auction price alerts, or delete your account. |
-| `/officers/` | officers | Events, addons, recruiting, attendance, group voice stats, and guild-wide activity stats and leaderboards. Game Masters also get members, the activity log and the moderation case book, including the reports members send the officers from Discord. |
+| `/officers/` | officers | Events, addons, recruiting, attendance, group voice stats, and guild-wide activity stats and leaderboards. Game Masters also get members, the activity log and the moderation case book, including the reports members send the officers from Discord and the private "your side" threads officers open with a reported member, grouped into incidents with saved thread transcripts. |
 | `/officers/sync/` | officers | Move a raid night from the addon to the site, and points back to the addon. Vets recruits: link a recruit's Battle.net character by name and surname to see their level, gear, current guild (flagged if it isn't SideQuest) and last login. |
 | `/rules/`, `/privacy/`, `/terms/` | everyone | Guild rules, what the site keeps about you, and the terms. |
 | `/api-reference/` | everyone | The same API reference below, styled like the rest of the site. |
@@ -143,6 +143,14 @@ called `ep`. The loot rules and prices are in `schemas/epgp.py`.
 **Attendance.** Officers mark who came on the Officers page. Anyone who spent 30 minutes in voice during the event is
 ticked already. Every number about who came (Hall of Heroes, badges, Renown, the attendance report) uses one rule,
 `attended_condition()` in `api/src/sidequest_api/lib/attendance.py`. Use it for any new one too.
+
+**Incidents and transcripts.** A Quest Master/Guide can ask a reported member for their side: the bot opens a new
+private thread with just that member and the handlers, recorded as a `response` case alongside `report` cases. A
+report, its responses, and any actions taken can be grouped into a named incident with its own notes and open/closed
+status, so officers see the whole story together; one post in `#moderator-only` lists every case in the incident and
+stays current. When a report or response thread closes, the bot saves every message in it so officers can reread it
+later. All of this lives under `/officers/#moderation` and `/officers/#incidents`, Game Masters only; the API side is
+`api/src/sidequest_api/domain/cases/` and `api/src/sidequest_api/domain/incidents/`.
 
 **Hall of Heroes and badges.** Seasons are listed in `SEASONS` in `schemas/heroes.py`. Season One starts on November
 4, 2026. Each badge is also a Discord role, which the bot grants and announces.

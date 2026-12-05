@@ -109,6 +109,17 @@ import "../../styles/activity.css";
       >
         Moderation
       </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-incidents"
+        aria-controls="panel-incidents"
+        aria-selected="false"
+        tabindex="-1"
+        hidden
+      >
+        Incidents
+      </button>
     </div>
 
     <p class="sync-console-link">
@@ -710,7 +721,47 @@ import "../../styles/activity.css";
     <section id="panel-moderation" role="tabpanel" aria-labelledby="tab-moderation" tabindex="0" hidden>
       <div class="chamber">
         <h2 class="chamber-title">Moderation cases</h2>
+        <form id="case-new-incident-form" class="form-row">
+          <div class="field">
+            <label for="case-new-incident-title">New incident title</label>
+            <input id="case-new-incident-title" maxlength="200" placeholder="e.g. Trouble in general chat" />
+          </div>
+          <button type="submit" class="btn-quiet btn-small" id="case-new-incident-btn" disabled>
+            New incident from selected (<span id="case-selected-count">0</span>)
+          </button>
+        </form>
+        <p class="status" id="case-new-incident-status" data-tone="error"></p>
         <ul class="case-list" id="officer-case-list" aria-label="Moderation cases"></ul>
+      </div>
+    </section>
+
+    <section id="panel-incidents" role="tabpanel" aria-labelledby="tab-incidents" tabindex="0" hidden>
+      <div class="chamber-pair">
+        <div class="chamber">
+          <h2 class="chamber-title">Incidents</h2>
+          <form id="incident-create-form" class="form-row">
+            <div class="field">
+              <label for="incident-create-title">Title</label>
+              <input id="incident-create-title" maxlength="200" placeholder="e.g. Trouble in general chat" required />
+            </div>
+            <div class="field">
+              <label for="incident-create-cases">Case numbers</label>
+              <input id="incident-create-cases" placeholder="e.g. 12, 14" required />
+            </div>
+            <button type="submit" class="btn-quiet btn-small">
+              New incident
+            </button>
+          </form>
+          <p class="status" id="incident-create-status" data-tone="error"></p>
+          <ul class="item-list" id="officer-incident-list" aria-label="Incidents"></ul>
+        </div>
+        <div class="chamber">
+          <h2 class="chamber-title">Incident detail</h2>
+          <p class="member-detail-empty" id="incident-detail-empty">
+            Select an incident to see its cases.
+          </p>
+          <div id="incident-detail-body" hidden></div>
+        </div>
       </div>
     </section>
   </div>
@@ -756,7 +807,10 @@ import "../../styles/activity.css";
     type GroupStats,
     type EventSeriesSummary,
     type EventSummary,
+    type CaseTranscriptMessage,
     type GmCase,
+    type GmIncidentDetail,
+    type GmIncidentSummary,
     type GmMember,
     type GmMemberDetail,
     type GmSignup,
@@ -921,6 +975,44 @@ import "../../styles/activity.css";
     return c.action === "report" && c.status === "closed" && c.resolution
       ? `<p class="case-meta">Closing note: ${escapeHtml(c.resolution)}</p>`
       : "";
+  }
+  function incidentBadgeHtml(c: GmCase): string {
+    return c.incident_number !== null
+      ? `<a class="case-meta" href="#incidents?incident=${c.incident_number}" data-jump-incident="${c.incident_number}">Incident #${c.incident_number}</a>`
+      : "";
+  }
+  function transcriptMessageRow(m: CaseTranscriptMessage): string {
+    const attachments =
+      m.attachments.length > 0
+        ? `<p class="case-meta">${m.attachments
+            .map((url) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Attachment</a>`)
+            .join(" ")}</p>`
+        : "";
+    return `
+      <li class="transcript-message">
+        <p class="case-meta">${escapeHtml(m.author_name)} · ${escapeHtml(new Date(m.posted_at).toLocaleString())}</p>
+        <p>${m.content ? escapeHtml(m.content) : "<em>No text</em>"}</p>
+        ${attachments}
+      </li>`;
+  }
+  function transcriptToggleHtml(c: GmCase, expanded: boolean, messages: CaseTranscriptMessage[] | undefined): string {
+    if (!c.has_transcript) {
+      return "";
+    }
+    const body = !expanded
+      ? ""
+      : messages === undefined
+        ? `<p class="case-meta">Loading…</p>`
+        : messages.length > 0
+          ? `<ul class="transcript-list">${messages.map(transcriptMessageRow).join("")}</ul>`
+          : `<p class="case-meta">No messages saved.</p>`;
+    return `
+      <div class="case-transcript">
+        <button type="button" class="btn-quiet btn-small" data-toggle-transcript="${c.case_number}">
+          ${expanded ? "Hide" : "Show"} saved transcript
+        </button>
+        ${body}
+      </div>`;
   }
   function durationText(seconds: number | null): string {
     if (seconds === null) {
@@ -2468,6 +2560,7 @@ import "../../styles/activity.css";
           <span class="case-action" data-quality="${quality}">${escapeHtml(capitalize(c.action))}</span>
           ${duration ? `<span class="case-meta">${escapeHtml(duration)}</span>` : ""}
           ${caseReportBadge(c)}
+          ${incidentBadgeHtml(c)}
         </div>
         <p class="case-meta">
           ${escapeHtml(dateFormat.format(new Date(c.created_at)))}${
@@ -2520,6 +2613,15 @@ import "../../styles/activity.css";
         memberDetailBody.innerHTML = `<p class="status" data-tone="error">${escapeHtml(statusMessage(err))}</p>`;
       }
     }
+
+    memberDetailBody.addEventListener("click", (ev) => {
+      const target = (ev.target as HTMLElement).closest<HTMLAnchorElement>("[data-jump-incident]");
+      if (!target) {
+        return;
+      }
+      ev.preventDefault();
+      jumpToIncident(Number(target.dataset.jumpIncident));
+    });
 
     async function selectMember(id: number): Promise<void> {
       selectedMemberId = id;
@@ -2637,10 +2739,42 @@ import "../../styles/activity.css";
 
     // ——— Moderation cases (Quest Masters only) ———
     const caseListEl = requireElement("officer-case-list");
+    const caseNewIncidentForm = requireElement<HTMLFormElement>("case-new-incident-form");
+    const caseNewIncidentTitleEl = requireElement<HTMLInputElement>("case-new-incident-title");
+    const caseNewIncidentBtn = requireElement<HTMLButtonElement>("case-new-incident-btn");
+    const caseSelectedCountEl = requireElement("case-selected-count");
+    const caseNewIncidentStatusEl = requireElement("case-new-incident-status");
 
     let cases: GmCase[] = [];
     let editingCaseNumber: number | null = null;
     let casesLoaded = false;
+    const selectedCaseNumbers = new Set<number>();
+    const transcriptCache = new Map<number, CaseTranscriptMessage[]>();
+    const expandedTranscripts = new Set<number>();
+
+    function updateCaseSelectionUi(): void {
+      caseSelectedCountEl.textContent = String(selectedCaseNumbers.size);
+      caseNewIncidentBtn.disabled = selectedCaseNumbers.size === 0;
+    }
+
+    async function onToggleTranscript(caseNumber: number, rerender: () => void): Promise<void> {
+      if (expandedTranscripts.has(caseNumber)) {
+        expandedTranscripts.delete(caseNumber);
+        rerender();
+        return;
+      }
+      expandedTranscripts.add(caseNumber);
+      rerender();
+      if (!transcriptCache.has(caseNumber)) {
+        try {
+          const messages = await apiFetch<CaseTranscriptMessage[]>(`/api/gm/cases/${caseNumber}/transcript`);
+          transcriptCache.set(caseNumber, messages);
+        } catch {
+          transcriptCache.set(caseNumber, []);
+        }
+        rerender();
+      }
+    }
 
     function caseRow(c: GmCase): string {
       const quality = caseQuality(c.action);
@@ -2650,10 +2784,14 @@ import "../../styles/activity.css";
       return `
       <li class="case-row">
         <div class="case-head">
+          <label class="case-select">
+            <input type="checkbox" data-case-select="${c.case_number}" ${selectedCaseNumbers.has(c.case_number) ? "checked" : ""} />
+          </label>
           <span class="case-number">#${c.case_number}</span>
           <span class="case-action" data-quality="${quality}">${escapeHtml(capitalize(c.action))}</span>
           ${duration ? `<span class="case-meta">${escapeHtml(duration)}</span>` : ""}
           ${caseReportBadge(c)}
+          ${incidentBadgeHtml(c)}
         </div>
         <p class="case-meta">
           ${
@@ -2682,6 +2820,7 @@ import "../../styles/activity.css";
           <button type="button" class="btn-quiet btn-small" data-edit-case="${c.case_number}">Edit reason</button>
         </div>`
         }
+        ${transcriptToggleHtml(c, expandedTranscripts.has(c.case_number), transcriptCache.get(c.case_number))}
       </li>`;
     }
 
@@ -2702,6 +2841,22 @@ import "../../styles/activity.css";
       });
       caseListEl.querySelectorAll<HTMLButtonElement>("[data-save-case]").forEach((btn) => {
         btn.addEventListener("click", () => onSaveCase(btn));
+      });
+      caseListEl.querySelectorAll<HTMLInputElement>("[data-case-select]").forEach((input) => {
+        input.addEventListener("change", () => {
+          const num = Number(input.dataset.caseSelect);
+          if (input.checked) {
+            selectedCaseNumbers.add(num);
+          } else {
+            selectedCaseNumbers.delete(num);
+          }
+          updateCaseSelectionUi();
+        });
+      });
+      caseListEl.querySelectorAll<HTMLButtonElement>("[data-toggle-transcript]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          void onToggleTranscript(Number(btn.dataset.toggleTranscript), renderCases);
+        });
       });
     }
 
@@ -2741,6 +2896,345 @@ import "../../styles/activity.css";
         renderCases();
       } catch (err) {
         caseListEl.innerHTML = `<li class="quest-empty">${escapeHtml(statusMessage(err))}</li>`;
+      }
+    }
+
+    caseNewIncidentForm.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      void onCreateIncidentFromSelected();
+    });
+
+    async function onCreateIncidentFromSelected(): Promise<void> {
+      const title = caseNewIncidentTitleEl.value.trim();
+      if (title.length === 0 || selectedCaseNumbers.size === 0) {
+        caseNewIncidentStatusEl.textContent = "Pick at least one case and a title.";
+        return;
+      }
+      caseNewIncidentBtn.disabled = true;
+      try {
+        const detail = await apiFetch<GmIncidentDetail>("/api/gm/incidents", {
+          method: "POST",
+          body: JSON.stringify({ title, case_numbers: [...selectedCaseNumbers] }),
+        });
+        selectedCaseNumbers.clear();
+        caseNewIncidentTitleEl.value = "";
+        caseNewIncidentStatusEl.textContent = "";
+        updateCaseSelectionUi();
+        renderCases();
+        const incidentTab = document.getElementById("tab-incidents") as HTMLButtonElement | null;
+        if (incidentTab && !incidentTab.hidden && tablist) {
+          tablist.select(incidentTab);
+        }
+        await loadIncidents();
+        await selectIncident(detail.incident_number);
+      } catch (err) {
+        caseNewIncidentStatusEl.textContent = statusMessage(err);
+        caseNewIncidentBtn.disabled = false;
+      }
+    }
+
+    caseListEl.addEventListener("click", (ev) => {
+      const target = (ev.target as HTMLElement).closest<HTMLAnchorElement>("[data-jump-incident]");
+      if (!target) {
+        return;
+      }
+      ev.preventDefault();
+      jumpToIncident(Number(target.dataset.jumpIncident));
+    });
+
+    // ——— Incidents (Quest Masters only) ———
+    const incidentListEl = requireElement("officer-incident-list");
+    const incidentDetailEmptyEl = requireElement("incident-detail-empty");
+    const incidentDetailBodyEl = requireElement("incident-detail-body");
+    const incidentCreateForm = requireElement<HTMLFormElement>("incident-create-form");
+    const incidentCreateTitleEl = requireElement<HTMLInputElement>("incident-create-title");
+    const incidentCreateCasesEl = requireElement<HTMLInputElement>("incident-create-cases");
+    const incidentCreateStatusEl = requireElement("incident-create-status");
+
+    let incidents: GmIncidentSummary[] = [];
+    let incidentsLoaded = false;
+    let selectedIncidentNumber: number | null = null;
+    let selectedIncidentDetail: GmIncidentDetail | null = null;
+
+    function incidentRow(i: GmIncidentSummary): string {
+      const current = selectedIncidentNumber === i.incident_number;
+      const people =
+        i.people.length > 0 ? ` · ${escapeHtml(i.people.slice(0, 3).join(", "))}${i.people.length > 3 ? "…" : ""}` : "";
+      return `
+      <li>
+        <button type="button" class="item-row" data-select-incident="${i.incident_number}" aria-current="${current}">
+          <span class="item-title">Incident #${i.incident_number}: ${escapeHtml(i.title)}</span>
+          <span class="item-meta">
+            <span class="case-report-status" data-status="${i.status}">${escapeHtml(capitalize(i.status))}</span>
+            · ${i.case_count} case${i.case_count === 1 ? "" : "s"}${people}
+          </span>
+        </button>
+      </li>`;
+    }
+
+    function renderIncidentList(): void {
+      const sorted = incidents.toSorted((a, b) =>
+        a.status !== b.status ? (a.status === "open" ? -1 : 1) : b.incident_number - a.incident_number,
+      );
+      incidentListEl.innerHTML =
+        sorted.length > 0 ? sorted.map(incidentRow).join("") : `<li class="quest-empty">No incidents yet.</li>`;
+      incidentListEl.querySelectorAll<HTMLButtonElement>("[data-select-incident]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          void selectIncident(Number(btn.dataset.selectIncident));
+        });
+      });
+    }
+
+    async function loadIncidents(): Promise<void> {
+      try {
+        incidents = await apiFetch<GmIncidentSummary[]>("/api/gm/incidents");
+        renderIncidentList();
+      } catch (err) {
+        incidentListEl.innerHTML = `<li class="quest-empty">${escapeHtml(statusMessage(err))}</li>`;
+      }
+    }
+
+    function incidentCaseRow(c: GmCase): string {
+      const quality = caseQuality(c.action);
+      const duration = durationText(c.duration_seconds);
+      const isReport = c.action === "report";
+      return `
+      <li class="case-row">
+        <div class="case-head">
+          <span class="case-number">#${c.case_number}</span>
+          <span class="case-action" data-quality="${quality}">${escapeHtml(capitalize(c.action))}</span>
+          ${duration ? `<span class="case-meta">${escapeHtml(duration)}</span>` : ""}
+          ${caseReportBadge(c)}
+        </div>
+        <p class="case-meta">
+          ${
+            isReport
+              ? escapeHtml(dateFormat.format(new Date(c.created_at)))
+              : `${escapeHtml(c.user_name ?? c.user_id ?? "No one named")} · ${escapeHtml(dateFormat.format(new Date(c.created_at)))} · by
+          ${escapeHtml(c.moderator_name ?? c.moderator_id ?? "Unknown")}`
+          }
+        </p>
+        ${caseReportDetailHtml(c)}
+        <p class="case-reason${c.reason ? "" : " is-empty"}">${c.reason ? escapeHtml(c.reason) : "No reason given."}</p>
+        ${caseResolutionHtml(c)}
+        ${transcriptToggleHtml(c, expandedTranscripts.has(c.case_number), transcriptCache.get(c.case_number))}
+        <div class="case-actions">
+          <button type="button" class="btn-quiet btn-small btn-danger" data-remove-incident-case="${c.case_number}">
+            Remove from incident
+          </button>
+        </div>
+      </li>`;
+    }
+
+    function renderIncidentDetail(): void {
+      if (selectedIncidentDetail === null) {
+        return;
+      }
+      const d = selectedIncidentDetail;
+      incidentDetailBodyEl.innerHTML = `
+      <div class="field">
+        <label for="incident-title-input">Title</label>
+        <input id="incident-title-input" value="${escapeHtml(d.title)}" maxlength="200" />
+      </div>
+      <div class="case-actions">
+        <button type="button" class="btn-quiet btn-small" data-save-incident-title>Save title</button>
+        <button type="button" class="btn-quiet btn-small" data-toggle-incident-status>
+          ${d.status === "open" ? "Close incident" : "Reopen incident"}
+        </button>
+      </div>
+      <div class="field">
+        <label for="incident-notes-input">Notes</label>
+        <textarea id="incident-notes-input" maxlength="4000">${escapeHtml(d.notes ?? "")}</textarea>
+      </div>
+      <div class="case-actions">
+        <button type="button" class="btn-quiet btn-small" data-save-incident-notes>Save notes</button>
+      </div>
+      <p class="status" data-tone="error" id="incident-detail-status"></p>
+      <h3 class="sub-title">Cases <span class="count">${d.cases.length}</span></h3>
+      <form id="incident-add-case-form" class="form-row">
+        <div class="field">
+          <label for="incident-add-case-input">Add case number</label>
+          <input id="incident-add-case-input" type="number" min="1" />
+        </div>
+        <button type="submit" class="btn-quiet btn-small">Add</button>
+      </form>
+      <ul class="case-list" aria-label="Incident cases">
+        ${d.cases.length > 0 ? d.cases.map(incidentCaseRow).join("") : `<li class="quest-empty">No cases in this incident.</li>`}
+      </ul>`;
+      wireIncidentDetailEvents();
+    }
+
+    function wireIncidentDetailEvents(): void {
+      incidentDetailBodyEl
+        .querySelector("[data-save-incident-title]")
+        ?.addEventListener("click", () => void onSaveIncidentTitle());
+      incidentDetailBodyEl
+        .querySelector("[data-toggle-incident-status]")
+        ?.addEventListener("click", () => void onToggleIncidentStatus());
+      incidentDetailBodyEl
+        .querySelector("[data-save-incident-notes]")
+        ?.addEventListener("click", () => void onSaveIncidentNotes());
+      incidentDetailBodyEl
+        .querySelector<HTMLFormElement>("#incident-add-case-form")
+        ?.addEventListener("submit", (ev) => void onAddIncidentCase(ev));
+      incidentDetailBodyEl.querySelectorAll<HTMLButtonElement>("[data-remove-incident-case]").forEach((btn) => {
+        btn.addEventListener("click", () => void onRemoveIncidentCase(Number(btn.dataset.removeIncidentCase)));
+      });
+      incidentDetailBodyEl.querySelectorAll<HTMLButtonElement>("[data-toggle-transcript]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          void onToggleTranscript(Number(btn.dataset.toggleTranscript), renderIncidentDetail);
+        });
+      });
+    }
+
+    async function selectIncident(number: number): Promise<void> {
+      selectedIncidentNumber = number;
+      incidentDetailEmptyEl.hidden = true;
+      incidentDetailBodyEl.hidden = false;
+      incidentDetailBodyEl.innerHTML = `<p class="aside">Loading…</p>`;
+      renderIncidentList();
+      try {
+        selectedIncidentDetail = await apiFetch<GmIncidentDetail>(`/api/gm/incidents/${number}`);
+        renderIncidentDetail();
+      } catch (err) {
+        incidentDetailBodyEl.innerHTML = `<p class="status" data-tone="error">${escapeHtml(statusMessage(err))}</p>`;
+      }
+    }
+
+    function jumpToIncident(number: number): void {
+      const incidentTab = document.getElementById("tab-incidents") as HTMLButtonElement | null;
+      if (incidentTab && !incidentTab.hidden && tablist) {
+        tablist.select(incidentTab);
+      }
+      void selectIncident(number);
+    }
+
+    async function onSaveIncidentTitle(): Promise<void> {
+      if (selectedIncidentNumber === null) {
+        return;
+      }
+      const input = requireElement<HTMLInputElement>("incident-title-input");
+      const title = input.value.trim();
+      const incidentStatusEl = requireElement("incident-detail-status");
+      if (title.length === 0) {
+        incidentStatusEl.textContent = "Title can't be empty.";
+        return;
+      }
+      try {
+        selectedIncidentDetail = await apiFetch<GmIncidentDetail>(`/api/gm/incidents/${selectedIncidentNumber}`, {
+          method: "PATCH",
+          body: JSON.stringify({ title }),
+        });
+        await loadIncidents();
+        renderIncidentDetail();
+      } catch (err) {
+        incidentStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    async function onToggleIncidentStatus(): Promise<void> {
+      if (selectedIncidentNumber === null || selectedIncidentDetail === null) {
+        return;
+      }
+      const nextStatus = selectedIncidentDetail.status === "open" ? "closed" : "open";
+      const incidentStatusEl = requireElement("incident-detail-status");
+      try {
+        selectedIncidentDetail = await apiFetch<GmIncidentDetail>(`/api/gm/incidents/${selectedIncidentNumber}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: nextStatus }),
+        });
+        await loadIncidents();
+        renderIncidentDetail();
+      } catch (err) {
+        incidentStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    async function onSaveIncidentNotes(): Promise<void> {
+      if (selectedIncidentNumber === null) {
+        return;
+      }
+      const textarea = requireElement<HTMLTextAreaElement>("incident-notes-input");
+      const incidentStatusEl = requireElement("incident-detail-status");
+      try {
+        selectedIncidentDetail = await apiFetch<GmIncidentDetail>(`/api/gm/incidents/${selectedIncidentNumber}`, {
+          method: "PATCH",
+          body: JSON.stringify({ notes: textarea.value.trim() || null }),
+        });
+        renderIncidentDetail();
+      } catch (err) {
+        incidentStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    async function onAddIncidentCase(ev: SubmitEvent): Promise<void> {
+      ev.preventDefault();
+      if (selectedIncidentNumber === null) {
+        return;
+      }
+      const input = requireElement<HTMLInputElement>("incident-add-case-input");
+      const caseNumber = Number(input.value);
+      const incidentStatusEl = requireElement("incident-detail-status");
+      if (!Number.isInteger(caseNumber) || caseNumber < 1) {
+        incidentStatusEl.textContent = "Enter a valid case number.";
+        return;
+      }
+      try {
+        selectedIncidentDetail = await apiFetch<GmIncidentDetail>(`/api/gm/incidents/${selectedIncidentNumber}/cases`, {
+          method: "POST",
+          body: JSON.stringify({ case_number: caseNumber }),
+        });
+        await loadIncidents();
+        renderIncidentDetail();
+      } catch (err) {
+        incidentStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    async function onRemoveIncidentCase(caseNumber: number): Promise<void> {
+      if (selectedIncidentNumber === null) {
+        return;
+      }
+      const incidentStatusEl = requireElement("incident-detail-status");
+      try {
+        selectedIncidentDetail = await apiFetch<GmIncidentDetail>(
+          `/api/gm/incidents/${selectedIncidentNumber}/cases/${caseNumber}`,
+          { method: "DELETE" },
+        );
+        await loadIncidents();
+        renderIncidentDetail();
+      } catch (err) {
+        incidentStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    incidentCreateForm.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      void onCreateIncident();
+    });
+
+    async function onCreateIncident(): Promise<void> {
+      const title = incidentCreateTitleEl.value.trim();
+      const caseNumbers = incidentCreateCasesEl.value
+        .split(/[,\s]+/)
+        .map((part) => Number(part))
+        .filter((num) => Number.isInteger(num) && num >= 1);
+      if (title.length === 0 || caseNumbers.length === 0) {
+        incidentCreateStatusEl.textContent = "Enter a title and at least one case number.";
+        return;
+      }
+      try {
+        const detail = await apiFetch<GmIncidentDetail>("/api/gm/incidents", {
+          method: "POST",
+          body: JSON.stringify({ title, case_numbers: caseNumbers }),
+        });
+        incidentCreateTitleEl.value = "";
+        incidentCreateCasesEl.value = "";
+        incidentCreateStatusEl.textContent = "";
+        await loadIncidents();
+        await selectIncident(detail.incident_number);
+      } catch (err) {
+        incidentCreateStatusEl.textContent = statusMessage(err);
       }
     }
 
@@ -3093,8 +3587,9 @@ import "../../styles/activity.css";
       "members",
       "log",
       "moderation",
+      "incidents",
     ] as const;
-    const GM_TABS = new Set(["members", "log", "moderation"]);
+    const GM_TABS = new Set(["members", "log", "moderation", "incidents"]);
 
     let isGm = false;
     let tablist: { select: (tab: HTMLButtonElement, opts?: { focus?: boolean }) => void } | null = null;
@@ -3115,6 +3610,9 @@ import "../../styles/activity.css";
       } else if (name === "moderation" && !casesLoaded) {
         casesLoaded = true;
         loadCases();
+      } else if (name === "incidents" && !incidentsLoaded) {
+        incidentsLoaded = true;
+        void loadIncidents();
       } else if (name === "attendance" && !attendanceLoaded) {
         attendanceLoaded = true;
         void loadAttendance();
@@ -3155,7 +3653,7 @@ import "../../styles/activity.css";
       }
       bodyEl.hidden = false;
       isGm = me.is_gm;
-      for (const id of ["tab-members", "tab-log", "tab-moderation"]) {
+      for (const id of ["tab-members", "tab-log", "tab-moderation", "tab-incidents"]) {
         requireElement<HTMLButtonElement>(id).hidden = !isGm;
       }
       resetEventForm();

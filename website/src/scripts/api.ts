@@ -357,7 +357,7 @@ export type GmSignup = {
   comment: string | null;
 };
 
-/** `GET /api/gm/cases[?user_id=]`, and the cases listed on `GmMemberDetail`. */
+/** `GET /api/gm/cases[?user_id=]`, and the cases listed on `GmMemberDetail`/`GmIncidentDetail`. */
 export type GmCase = {
   case_number: number;
   action: string;
@@ -374,6 +374,42 @@ export type GmCase = {
   resolution: string | null;
   report_number: number | null;
   thread_url: string | null;
+  incident_number: number | null;
+  has_transcript: boolean;
+};
+
+/** One message of a report/response thread's saved transcript, `GET /api/gm/cases/{n}/transcript`. */
+export type CaseTranscriptMessage = {
+  message_id: number;
+  author_id: number;
+  author_name: string;
+  content: string;
+  attachments: string[];
+  posted_at: string;
+};
+
+/** One row of `GET /api/gm/incidents`. */
+export type GmIncidentSummary = {
+  incident_number: number;
+  title: string;
+  status: "open" | "closed";
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  case_count: number;
+  people: string[];
+};
+
+/** `GET/POST/PATCH /api/gm/incidents[/{n}]`: an incident with every case in it, oldest first. */
+export type GmIncidentDetail = {
+  incident_number: number;
+  title: string;
+  status: "open" | "closed";
+  notes: string | null;
+  created_by: number | null;
+  created_at: string;
+  updated_at: string;
+  cases: GmCase[];
 };
 
 /** `GET /api/gm/members/{id}` full profile. */

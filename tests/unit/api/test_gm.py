@@ -472,6 +472,86 @@ async def test_update_case_reason_validates_updates_and_audits(
         assert audits[0].actor_name == "gm"
 
 
+# --- /api/gm/incidents -----------------------------------------------------------------------------------------------
+
+
+async def test_gm_incident_lifecycle_writes_audit_rows(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await _seed_case(db_sessionmaker, user_id=5001, moderator_id=6001, case_number=50)
+    await login_as(member_client, discord_state, discord_id=7500, username="gm incident officer", roles=[GM_ROLE_ID])
+
+    created = await member_client.post("/api/gm/incidents", json={"title": "A scuffle", "case_numbers": [50]})
+    assert created.status_code == 201, created.text
+    incident_number = created.json()["incident_number"]
+    assert created.json()["cases"][0]["case_number"] == 50
+
+    updated = await member_client.patch(f"/api/gm/incidents/{incident_number}", json={"status": "closed"})
+    assert updated.status_code == 200
+    assert updated.json()["status"] == "closed"
+
+    await _seed_case(db_sessionmaker, user_id=5002, moderator_id=6002, case_number=51)
+    added = await member_client.post(f"/api/gm/incidents/{incident_number}/cases", json={"case_number": 51})
+    assert added.status_code in (200, 201)
+    assert {c["case_number"] for c in added.json()["cases"]} == {50, 51}
+
+    removed = await member_client.delete(f"/api/gm/incidents/{incident_number}/cases/51")
+    assert removed.status_code == 200
+    assert {c["case_number"] for c in removed.json()["cases"]} == {50}
+
+    listed = await member_client.get("/api/gm/incidents")
+    assert listed.status_code == 200
+    assert listed.json()[0]["incident_number"] == incident_number
+    assert listed.json()[0]["case_count"] == 1
+
+    detail = await member_client.get(f"/api/gm/incidents/{incident_number}")
+    assert detail.status_code == 200
+    assert detail.json()["cases"][0]["case_number"] == 50
+
+    async with db_sessionmaker() as session:
+        audits = (
+            (await session.execute(select(OfficerAudit).where(OfficerAudit.subject_type == "incident"))).scalars().all()
+        )
+        actions = {audit.action for audit in audits}
+        assert actions == {"incident.create", "incident.edit", "incident.add_case", "incident.remove_case"}
+        assert all(audit.subject_id == str(incident_number) for audit in audits)
+        assert all(audit.actor_name == "gm incident officer" for audit in audits)
+
+
+async def test_gm_incident_unknown_case_is_404_and_conflicting_case_is_409(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await _seed_case(db_sessionmaker, user_id=5003, moderator_id=6003, case_number=60)
+    await _seed_case(db_sessionmaker, user_id=5004, moderator_id=6004, case_number=61)
+    await login_as(member_client, discord_state, discord_id=7501, username="gm2", roles=[GM_ROLE_ID])
+
+    missing = await member_client.post("/api/gm/incidents", json={"title": "Ghost", "case_numbers": [999]})
+    assert missing.status_code == 404
+
+    first = await member_client.post("/api/gm/incidents", json={"title": "First", "case_numbers": [60]})
+    assert first.status_code == 201
+    second = await member_client.post("/api/gm/incidents", json={"title": "Second", "case_numbers": [61]})
+    assert second.status_code == 201
+    second_number = second.json()["incident_number"]
+
+    conflict = await member_client.post(f"/api/gm/incidents/{second_number}/cases", json={"case_number": 60})
+    assert conflict.status_code == 409
+
+
+async def test_gm_case_transcript_round_trip(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await _seed_case(db_sessionmaker, user_id=5005, moderator_id=6005, case_number=70)
+    await login_as(member_client, discord_state, discord_id=7502, username="gm3", roles=[GM_ROLE_ID])
+
+    empty = await member_client.get("/api/gm/cases/70/transcript")
+    assert empty.status_code == 200
+    assert empty.json() == []
+
+    missing = await member_client.get("/api/gm/cases/999999/transcript")
+    assert missing.status_code == 404
+
+
 # --- Officer audit trail ----------------------------------------------------------------------------------------------
 
 
