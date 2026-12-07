@@ -19,7 +19,7 @@
     },
     {
       "name": "Blackhand's Command",
-      "note": "Blackwing Lair attunement quest. Loot the letter from the Scarshield Quartermaster who patrols the hallway just outside the Blackrock Spire entrance, right-click it to start the quest, then kill General Drakkisath and touch the Orb of Command in the room behind him to finish it and unlock the Blackwing Lair shortcut.",
+      "note": "Blackwing Lair attunement quest. Loot the letter from the Scarshield Quartermaster who patrols the hallway right of the Blackrock Spire portal, outside the instance, and right-click it to start the quest. Then kill General Drakkisath and touch Drakkisath's Brand behind his throne to finish it. After that, the Orb of Command at the end of that same hallway outside the Spire takes you straight into Blackwing Lair; without the attunement, the way in is the portal inside the Spire, north of the crossroads east of the Stadium's south gate.",
       "wowhead_id": 7761,
       "kind": "quest"
     },
@@ -32,9 +32,31 @@
   ],
   "floors": [
     {
+      "map": "floor-5.jpg",
+      "title": "Dragonspire Hall",
+      "note": "The Upper Spire's bottom level, through the Dragonspine Door at the top of the entry hall's left-hand ramp: a round hall ringed with seven rune alcoves, and the door out in its northern corner. The game's map sheet only draws this level faintly, under Lower Blackrock Spire's rooms.",
+      "view": {
+        "x": 240,
+        "y": 50,
+        "width": 300,
+        "height": 200
+      }
+    },
+    {
+      "map": "floor-6.jpg",
+      "title": "Hall of Binding and the Rookery",
+      "note": "One level up: the square Hall of Binding where Pyroguard Emberseer is chained, and through its south door the Rookery, the egg chamber with Father Flame at its far end. Also drawn faintly on the sheet.",
+      "view": {
+        "x": 240,
+        "y": 110,
+        "width": 300,
+        "height": 200
+      }
+    },
+    {
       "map": "floor-7.jpg",
-      "title": "Upper Blackrock Spire",
-      "note": "The whole Upper wing in one view: Hall of Blackhand at the entrance (trash-filled alcoves gate the way in, with the sunken altar for Pyroguard Emberseer in the same room, just a few steps from the alcoves), the Rookery corridor leading east for the Father Flame/Solakar event, a rubble ramp back up onto a mezzanine level of that same entrance hall (Goraluk Anvilcrack and Jed Runewatcher, the latter right by the stair up into the Stadium), Blackrock Stadium at the top, The Furnace to the east, and Spire Throne at the bottom across a short bridge from The Furnace, reached by the long corridor looping around from the Stadium/Furnace side.",
+      "title": "Hall of Blackhand to the Spire Throne",
+      "note": "The top level. The landing over the Rookery leads up into the long Hall of Blackhand, whose east end climbs into Blackrock Stadium. The Stadium's south gate opens on corridors east to The Furnace and west to the Spire Throne; the corridor north from the first crossroads east of the gate ends at the Blackwing Lair portal.",
       "view": {
         "x": 240,
         "y": 50,
@@ -50,10 +72,10 @@
       "name": "Dragonspire Hall",
       "npc_id": null,
       "floor": 0,
-      "x": 303,
-      "y": 182,
-      "where": "The first room past the bridge door: a central hall ringed with seven small rune-lit alcoves. The parchment map labels this whole area Hall of Blackhand.",
-      "summary": "Every alcove holds a few orcs and a glowing rune; a rune goes dark once its alcove's orcs are dead, and the door deeper into the Spire only opens once all seven are out. This clear is completely mandatory and gates the run, so a fast route cannot route around it.",
+      "x": 365,
+      "y": 160,
+      "where": "Through the Dragonspine Door at the top of the entry hall's left-hand ramp: a round hall ringed with seven small rune-lit alcoves, the lowest level of the Upper Spire.",
+      "summary": "Every alcove holds a few orcs and a glowing rune; a rune goes dark once its alcove's orcs are dead, and the door in the hall's northern corner only opens once all seven are out. This clear is completely mandatory and gates the run, so a fast route cannot route around it.",
       "abilities": [
         {
           "name": "Blackhand Summoner's summon",
@@ -80,10 +102,10 @@
       "kind": "event",
       "name": "Blackhand Incarcerators",
       "npc_id": null,
-      "floor": 0,
-      "x": 327,
-      "y": 162,
-      "where": "A ring of guards in the same alcoved hall as Dragonspire Hall's trash, around the sunken altar that binds Pyroguard Emberseer -- not a separate room; their spawns sit only a few steps from the alcoves.",
+      "floor": 1,
+      "x": 332,
+      "y": 182,
+      "where": "The Hall of Binding, up the stairs from Dragonspire Hall's north door: a square room one level up, with the Incarcerators in a ring around Emberseer's platform and the Blackrock Altar on its east side.",
       "summary": "A small pack of orcs guarding the altar that binds Pyroguard Emberseer. Someone clicks the Blackrock Altar to start the release; the Incarcerators have to die to free him.",
       "abilities": [
         {
@@ -105,10 +127,10 @@
       "kind": "boss",
       "name": "Pyroguard Emberseer",
       "npc_id": 9816,
-      "floor": 0,
+      "floor": 1,
       "x": 306,
       "y": 182,
-      "where": "Chained to the altar in that same sunken corner of Dragonspire Hall, freed the moment the last Incarcerator dies.",
+      "where": "Chained on the platform in the middle of the Hall of Binding, freed the moment the last Incarcerator dies.",
       "summary": "A fire elemental held captive by the Blackhand clan. The first mandatory boss of the run; straightforward but hits melee hard with his fire splash.",
       "abilities": [
         {
@@ -165,11 +187,11 @@
       "kind": "boss",
       "name": "Solakar Flamewreath",
       "npc_id": 10264,
-      "floor": 0,
-      "x": 350,
-      "y": 248,
-      "where": "The Rookery, the egg-filled corridor east of the altar chamber.",
-      "summary": "An optional dragon boss summoned by clicking the Father Flame object on the left side of the Rookery as you enter. The room is packed with dragon eggs that hatch into whelps if disturbed, so a lot of groups skip this fight and the eggs entirely by hugging the right side and heading straight for the ramp out.",
+      "floor": 1,
+      "x": 393,
+      "y": 260,
+      "where": "The Rookery, the egg chamber through the Hall of Binding's south door; Father Flame stands at its far east end.",
+      "summary": "An optional dragon boss summoned by clicking Father Flame at the far end of the Rookery. The room is packed with dragon eggs that hatch into whelps if disturbed, so a lot of groups skip this fight and keep to the west wall on their way to the ramp up.",
       "abilities": [
         {
           "name": "War Stomp",
@@ -218,10 +240,10 @@
       "kind": "boss",
       "name": "Goraluk Anvilcrack",
       "npc_id": 10899,
-      "floor": 0,
+      "floor": 2,
       "x": 288,
       "y": 181,
-      "where": "Hall of Blackhand's upper level is a mezzanine directly over the entrance you started in: Goraluk's spawn projects almost onto Dragonspire Hall's own alcoves, just reached one level up after looping through the Rookery and back via the rubble ramp.",
+      "where": "The west end of the Hall of Blackhand, the long hall one level above the Hall of Binding, reached by the ramp out of the Rookery and the landing over it.",
       "summary": "A Dark Iron blacksmith guarding the upper hall past the Rookery. Fully optional and a fast fight once the room's trash is cleared; plenty of groups skip straight past him to the Stadium instead.",
       "abilities": [
         {
@@ -271,10 +293,10 @@
       "kind": "boss",
       "name": "Jed Runewatcher",
       "npc_id": 10509,
-      "floor": 0,
+      "floor": 2,
       "x": 401,
       "y": 159,
-      "where": "The eastern end of that same upper hall, right at the stair-like ramp up into Blackrock Stadium; a rare spawn, and he can occasionally be found patrolling The Furnace instead.",
+      "where": "The east end of the Hall of Blackhand, by the stairs up into Blackrock Stadium; a rare spawn, and he can occasionally be found patrolling The Furnace instead.",
       "summary": "A rare spawn, not guaranteed to be up in either of his two known spots. Worth killing for his caster trinket if your group happens to find him.",
       "abilities": [
         {
@@ -318,10 +340,10 @@
       "kind": "pull",
       "name": "Blackrock Stadium Gauntlet",
       "npc_id": null,
-      "floor": 0,
-      "x": 460,
-      "y": 190,
-      "where": "Blackrock Stadium, the arena reached just past Hall of Blackhand's upper level.",
+      "floor": 2,
+      "x": 490,
+      "y": 171,
+      "where": "Blackrock Stadium, up the stairs at the Hall of Blackhand's east end. Drop into the arena at its south edge to rest first; walking into the middle starts the waves.",
       "summary": "Seven or eight waves of Blackhand orcs and Rage Talon dragonspawn have to be cleared before Gyth and Rend Blackhand will come out to fight. This is the real difficulty check of the instance.",
       "abilities": [
         {
@@ -349,10 +371,10 @@
       "kind": "boss",
       "name": "Gyth & Warchief Rend Blackhand",
       "npc_id": 10339,
-      "floor": 0,
+      "floor": 2,
       "x": 517,
       "y": 165,
-      "where": "Blackrock Stadium, once the gauntlet is fully cleared and they're beckoned onto the field.",
+      "where": "On the balcony over the arena's east side until the last wave dies; then Rend rides Gyth down onto the field.",
       "summary": "Rend Blackhand rides his drake Gyth into the arena. The fight burns Gyth down first; around 20% Rend dismounts and becomes a separate target that has to be tanked and killed on its own.",
       "abilities": [
         {
@@ -428,10 +450,10 @@
       "kind": "boss",
       "name": "The Beast",
       "npc_id": 10430,
-      "floor": 0,
+      "floor": 2,
       "x": 654,
       "y": 205,
-      "where": "The Furnace, through the passage east of Blackrock Stadium.",
+      "where": "The north end of The Furnace: through the Stadium's south gate, past Awbee, and east along the corridor into The Furnace.",
       "summary": "A captive core hound used in Nefarian's breeding experiments. Hits hard with fear and a knockback, but otherwise a straightforward tank-and-spank.",
       "abilities": [
         {
@@ -488,10 +510,10 @@
       "kind": "boss",
       "name": "Lord Valthalak",
       "npc_id": 16042,
-      "floor": 0,
-      "x": 620,
-      "y": 289,
-      "where": "The Furnace, south of The Beast's chamber; only appears once someone uses a Brazier of Beckoning there from the Tier 0.5 class questline.",
+      "floor": 2,
+      "x": 624,
+      "y": 317,
+      "where": "The south end of The Furnace, where the Brazier of Beckoning works; only appears once someone uses one there, from the Tier 0.5 class questline.",
       "summary": "Not a normal encounter: he's summoned using a Brazier of Beckoning earned from the Tier 0.5 class questline. Skip this entirely unless someone in the group needs the quest kill.",
       "abilities": [
         {
@@ -541,10 +563,10 @@
       "kind": "pull",
       "name": "Spire Throne Hall",
       "npc_id": null,
-      "floor": 0,
-      "x": 355,
-      "y": 290,
-      "where": "Across the short stone bridge from The Furnace, in the hall leading to Spire Throne.",
+      "floor": 2,
+      "x": 430,
+      "y": 312,
+      "where": "The bridge at the west end of the corridor from The Furnace, and Drakkisath's hall beyond it.",
       "summary": "Orcs guard the bridge itself, and Drakkisath's hall beyond it holds five packs (each a Rage Talon Captain, a Rage Talon Flamescale, and four orcs) plus two patrols. All of it has to die before pulling the General; a fast route cannot walk past it, since the packs sit close enough together to chain-pull.",
       "abilities": [
         {
@@ -572,10 +594,10 @@
       "kind": "boss",
       "name": "General Drakkisath",
       "npc_id": 10363,
-      "floor": 0,
+      "floor": 2,
       "x": 337,
       "y": 305,
-      "where": "Spire Throne, once the bridge and hall packs are cleared.",
+      "where": "Spire Throne, at the corridor's west end, once the corridor and hall packs are cleared.",
       "summary": "The final boss, Nefarian's hand in Blackrock Spire. He spawns with two Chromatic Elite Guards, and the fight has a signature kiting mechanic where he periodically charges a random raid member. Required for both the Onyxia and Blackwing Lair attunements, and drops Tier 0 class set pieces.",
       "abilities": [
         {
@@ -658,75 +680,128 @@
     {
       "floor": 0,
       "points": [
-        [310, 160],
-        [303, 182],
-        [316, 168],
-        [327, 162],
-        [316, 172],
-        [306, 182],
-        [325, 195],
-        [345, 210],
-        [363, 218],
-        [365, 230],
-        [350, 248],
-        [363, 230],
-        [365, 210],
-        [365, 185],
-        [330, 180],
+        [375, 202],
+        [372, 180],
+        [365, 160],
+        [358, 142],
+        [350, 120],
+        [338, 100]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [307, 147],
+        [316, 162],
+        [332, 182],
+        [320, 200],
+        [307, 217]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [307, 217],
+        [312, 226],
+        [390, 226],
+        [393, 260]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [393, 260],
+        [390, 226],
+        [312, 226],
+        [290, 240],
+        [288, 265],
+        [300, 283]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [288, 275],
+        [288, 231],
+        [290, 200],
+        [288, 181]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
         [288, 181],
-        [330, 168],
-        [370, 162],
+        [330, 170],
+        [370, 165],
+        [401, 159]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
         [401, 159],
-        [410, 170],
-        [425, 180],
-        [445, 185],
-        [460, 190],
-        [478, 184],
-        [500, 175],
+        [415, 160],
+        [440, 175],
+        [478, 212],
+        [490, 171]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [490, 171],
+        [517, 165]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
         [517, 165],
-        [515, 180],
-        [522, 212],
-        [548, 215],
-        [570, 240],
-        [595, 270],
-        [610, 305],
-        [635, 260],
+        [490, 190],
+        [490, 224],
+        [490, 240],
+        [490, 266],
+        [495, 290],
+        [500, 308],
+        [540, 312],
+        [580, 315],
+        [610, 300],
+        [640, 260],
+        [654, 205]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
         [654, 205],
-        [620, 275],
-        [620, 289],
-        [655, 300],
-        [685, 285],
-        [650, 320],
-        [600, 310],
-        [550, 300],
-        [520, 295],
-        [460, 285],
-        [410, 255],
-        [400, 248],
-        [375, 258],
-        [355, 290],
-        [345, 300],
+        [640, 260],
+        [624, 317]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [624, 317],
+        [580, 315],
+        [540, 312],
+        [500, 312],
+        [430, 312]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [430, 312],
+        [400, 318],
+        [360, 312],
         [337, 305]
       ]
     }
   ],
   "safer_route": {
     "when": "Under-geared or at the bottom of the 58-60 range, or a raid without strong AoE/CC for the Stadium gauntlet.",
-    "how": "Clear Goraluk Anvilcrack and Jed Runewatcher in Hall of Blackhand's upper level past the Rookery instead of skipping them; it's a free warm-up pull and extra gear before the harder fights. In the Rookery, approach Father Flame hugging the left wall and kill Rookery Hatchers one at a time rather than pulling the whole room, so eggs don't chain-hatch into a whelp swarm. If the group is still shaky after The Beast, consider ending the night there and finishing General Drakkisath on a second clear rather than pushing into Spire Throne under-healed.",
-    "route_paths": [
-      {
-        "floor": 0,
-        "points": [
-          [345, 235],
-          [305, 220],
-          [304, 200],
-          [304, 185],
-          [288, 181],
-          [330, 168],
-          [401, 159]
-        ]
-      }
-    ]
+    "how": "Clear Goraluk Anvilcrack and Jed Runewatcher in the Hall of Blackhand, up the ramp past the Rookery instead of skipping them; it's a free warm-up pull and extra gear before the harder fights. In the Rookery, approach Father Flame hugging the left wall and kill Rookery Hatchers one at a time rather than pulling the whole room, so eggs don't chain-hatch into a whelp swarm. If the group is still shaky after The Beast, consider ending the night there and finishing General Drakkisath on a second clear rather than pushing into Spire Throne under-healed.",
+    "route_paths": []
   },
   "tips": {
     "tank": [
@@ -793,9 +868,10 @@
     "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 229)"
   ],
   "unverified": [
-    "Stop positions come from Classic-era server spawn coordinates (AzerothCore creature table) projected onto the map, not from the map's own skull icons -- those mark the retail Adventure Guide's bosses, which can sit in different spots for a revamped wing like this one.",
-    "The single available map labels the whole entrance complex (ramps in from the bridge, the alcove ring, the sunken Hall of Binding altar, and Hall of Blackhand's post-Rookery upper level) the same way or not at all. Spawn data shows Pyroguard Emberseer's altar sitting only a few steps from the alcoves rather than in a separate room, and shows Goraluk Anvilcrack's upper-level spawn projecting almost onto that same entrance footprint -- consistent with Warcraft Wiki's description of Hall of Blackhand having an upper level directly over its own ground floor, reached via the Rookery's ramp. Room order and which sub-area holds which boss (confirmed cross-source: Dragonspire Hall trash -> Hall of Binding/Emberseer -> Rookery/Solakar -> Hall of Blackhand upper level/Goraluk & Jed -> Stadium -> Furnace -> Spire Throne) come from Wowhead, Warcraft Wiki, Icy Veins and wow-pro.com, not an explicit map label.",
-    "Solakar Flamewreath and Lord Valthalak have no standing creature spawn in the server data: both are summoned on demand (Father Flame object, Brazier of Beckoning), so their stops use the nearest object/trigger spawn or the sourced room description instead of a creature position.",
+    "Stop positions come from Classic-era server spawn and object coordinates (AzerothCore creature and gameobject tables, map 229) projected onto the game's map sheets, not from the sheets' own skull icons, which mark the retail Adventure Guide's bosses. Solakar Flamewreath sits at Father Flame and Lord Valthalak at the Brazier of Beckoning's spot, since both are summoned there.",
+    "Upper Blackrock Spire stacks three levels on the same ground: Dragonspire Hall at the bottom, the Hall of Binding and the Rookery above it, and the Hall of Blackhand, the Stadium, The Furnace and Spire Throne on top. Each level goes on the sheet whose faint walls match its spawns (the alcove runes on the Dragonspire Hall sheet, the Incarcerator ring on the Hall of Binding one). The stairs from Dragonspire Hall's north door up to the Hall of Binding, and the ramp from the Rookery up to the landing, cross between sheets, so the line breaks there.",
+    "The line through the upper level is our reading of the map and the guides' directions; no source gives an exact path, especially from Awbee's room to the corridor into The Furnace.",
+    "The Blackwing Lair portal drawn on the top sheet matches the game's Blackwing Lair entrance trigger inside the Spire, at the end of the corridor north from the crossroads east of the Stadium's south gate.",
     "Players is 10, as in Classic (Seal of Ascension gate, raid-sized Stadium gauntlet); no trustworthy source confirms Forever's cap.",
     "All boss abilities, the Dragonspire Hall/Stadium gauntlet/Spire Throne hall trash compositions, and the Seal of Ascension/Blackhand's Command quest chain are Classic-confirmed; whether Forever changed any ability tuning, pack composition, or added mechanics for this wing was not confirmed and should be treated as Classic-assumed.",
     "Jed Runewatcher is a rare patrol spawn; sources agree he's usually at the east end of Hall of Blackhand's upper level but can occasionally be found in The Furnace instead. His exact patrol path and spawn timer are not confirmed.",
