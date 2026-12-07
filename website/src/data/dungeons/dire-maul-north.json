@@ -700,9 +700,166 @@
   ],
   "safer_route": {
     "when": "Lower-level or under-geared groups doing a normal kill-everything clear who want to avoid this wing's heaviest melee fights.",
-    "how": "Instead of fighting Guard Mol'dar, Stomper Kreeg, Guard Fengus, Guard Slip'kik, and Captain Kromcrush, use the Tribute-run bypasses for all five: hug the walls to stay out of their patrol lines, loot Fengus's Chest for the Courtyard Key while he's away, repair the Broken Trap with Frost Oil and a Thorium Widget to freeze Slip'kik, and wear a Gordok Ogre Suit to talk past Kromcrush. The only required fights become Cho'Rush (kept alive, just occupied) and King Gordok, cutting out most of the wing's hard-hitting ogre melee at the cost of extra time for prep and careful patrol timing.",
+    "how": "Skip the five guard fights the way the Tribute run below does: sneak past Mol'dar, Kreeg and Fengus, freeze Slip'kik in the Broken Trap and talk Kromcrush away in a Gordok Ogre Suit. The only fights left are Cho'Rush (kept busy, not killed) and King Gordok, at the cost of extra prep and careful patrol timing.",
     "route_paths": []
   },
+  "special_runs": [
+    {
+      "slug": "tribute",
+      "name": "Tribute run",
+      "aka": ["DMT", "DM tribute", "Gordok tribute"],
+      "goal": "Kill only King Gordok and leave every other named ogre alive. The ogres crown your group King of the Gordok, Mizzle the Crafty spawns the Gordok Tribute chest, and every guard you spared gives a 2-hour buff: Mol'dar's Moxie (15% Stamina), Fengus' Ferocity (200 Attack Power) and Slip'kik's Savvy (3% spell crit). Stomper Kreeg sells drinks once you're king. The more guards still standing, the better the chest.",
+      "needs": "The Crescent Key from Dire Maul East. A way through the Gordok Inner Door without Mol'dar's key: 300 Lockpicking, a Large Seaforium Charge or a Truesilver Skeleton Key. A Frost Oil and a Thorium Widget for the trap. For the Gordok Ogre Suit: 4 Bolt of Runecloth, 8 Rugged Leather and 2 Rune Thread (half that if the maker is a Tailor or Leatherworker). A stealther or a hunter with Aspect of the Cheetah for Fengus's Chest, and an off-tank for Cho'Rush.",
+      "steps": [
+        {
+          "stop": 1,
+          "note": "Kill the Wandering Eye of Kilrogg patrol with ranged damage as soon as you see it, before it summons two Netherwalkers."
+        },
+        {
+          "stop": 2,
+          "note": "Leave him alive. Stay on the walkway that rings his courtyard, along the east and north walls, and never go down into the grass."
+        },
+        {
+          "stop": 3,
+          "note": "Leave him alive. Wait for him to pass out drunk, then walk past his doorway quietly."
+        },
+        {
+          "stop": 4,
+          "note": "Leave him alive. Clear the ogres and dogs at the north ramp, then watch his patrol: he walks off down the south ramp."
+        },
+        {
+          "stop": 5,
+          "note": "While Fengus is away, send a stealther or a hunter with Aspect of the Cheetah up the north ramp to loot the Gordok Courtyard Key, then leave west through the Gordok Courtyard Door without pulling him."
+        },
+        {
+          "stop": 6,
+          "note": "Kill the Wandering Eye in the Halls of Destruction on sight. When Slip'kik walks away, repair the trap with the Frost Oil and the Thorium Widget (A Broken Trap) and wait for him to walk back into it."
+        },
+        {
+          "stop": 8,
+          "note": "Frozen in the trap. Walk past and keep every AoE off him."
+        },
+        {
+          "name": "Ogre Tannin Basket",
+          "floor": null,
+          "x": null,
+          "y": null,
+          "note": "Up the ramp past Slip'kik, in the far corner of the balcony. Looting it spawns a Gordok Bushwhacker: kill it. The Tannin is soulbound, so whoever makes the suit loots it."
+        },
+        {
+          "stop": 7,
+          "note": "Turn in The Gordok Ogre Suit for the suit. Don't do Free Knot! first: it sends him home and deletes your suit."
+        },
+        {
+          "name": "Gordok Inner Door",
+          "floor": null,
+          "x": null,
+          "y": null,
+          "note": "The door to Kromcrush. Mol'dar is alive, so nobody has his key: pick the lock, blow it with a Large Seaforium Charge or open it with a Truesilver Skeleton Key."
+        },
+        {
+          "stop": 9,
+          "note": "Put the suit on out of his sight, walk up and talk to him: he storms off. The suit lasts 10 minutes and disguises only its wearer."
+        },
+        {
+          "stop": 10,
+          "note": "Off-tank him and keep interrupting his heals, but don't kill him. He turns friendly the moment the King dies."
+        },
+        {
+          "stop": 11,
+          "note": "Everyone else burns the King first."
+        },
+        {
+          "stop": 12,
+          "note": "Talk to Mizzle the Crafty twice: he crowns you and spawns the chest. Then walk back to each guard you spared for his buff. The buffs end when you die."
+        }
+      ],
+      "route_paths": [
+        {
+          "floor": 0,
+          "points": [
+            [720, 612],
+            [700, 590],
+            [775, 588],
+            [778, 520],
+            [775, 445],
+            [700, 440],
+            [650, 440],
+            [625, 442]
+          ]
+        },
+        {
+          "floor": 0,
+          "points": [
+            [625, 442],
+            [610, 465],
+            [545, 478],
+            [500, 468],
+            [498, 500],
+            [500, 528]
+          ]
+        },
+        {
+          "floor": 0,
+          "points": [
+            [500, 528],
+            [460, 522],
+            [445, 520],
+            [428, 522],
+            [395, 522],
+            [350, 520],
+            [300, 522]
+          ]
+        },
+        {
+          "floor": 0,
+          "points": [
+            [300, 522],
+            [282, 508],
+            [275, 495],
+            [270, 490],
+            [270, 467],
+            [270, 445],
+            [255, 425],
+            [270, 400],
+            [288, 371]
+          ]
+        },
+        {
+          "floor": 0,
+          "points": [
+            [288, 371],
+            [282, 385],
+            [270, 415],
+            [275, 436],
+            [300, 436],
+            [318, 436],
+            [318, 410],
+            [318, 352],
+            [321, 334]
+          ]
+        },
+        {
+          "floor": 0,
+          "points": [
+            [321, 334],
+            [318, 290],
+            [316, 240],
+            [315, 200],
+            [315, 171],
+            [322, 176],
+            [349, 212]
+          ]
+        }
+      ],
+      "unverified": [
+        "We haven't run it in Forever ourselves, and Dire Maul wasn't in the Forever beta: the steps are the Classic ones, which Forever guides repeat.",
+        "Since 28 November the chest reportedly holds at most 3 blue items, one fewer for each reset guard, Kromcrush or King Gordok, never below 1. That comes from one player's report with no patch note; the same report says leaving Kromcrush at his post also costs an item, which may not be intended.",
+        "The Ogre Tannin Basket and the Gordok Inner Door aren't placed on the map: no source gives their spots. The Broken Trap sits where the full-clear guide puts it, in the corridor before Slip'kik's room; some guides put it inside the room, on his path.",
+        "The line around Mol'dar's courtyard follows the walkway on the map art; no source gives an exact path past him."
+      ]
+    }
+  ],
   "tips": {
     "tank": [
       "Every named Gordok guard shares the same generic ability kit (Enrage, Knock Away, Shield Bash, Shield Charge), so positioning away from the group handles most of the early wing.",
@@ -764,6 +921,9 @@
     "https://www.wowhead.com/classic/npc=14323/guard-slipkik",
     "https://www.wowhead.com/classic/npc=14325/captain-kromcrush",
     "https://www.wowhead.com/wotlk/npc=14338/knot-thimblejack",
+    "https://wowforeverclasses.com/articles/dire-maul-tribute-run-wow-forever",
+    "https://games.gg/world-of-warcraft/guides/wow-forever-dire-maul-north-guide/",
+    "https://www.wowhead.com/forever/quest=5518/the-gordok-ogre-suit",
     "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 429)"
   ],
   "unverified": [
