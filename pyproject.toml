@@ -10,7 +10,7 @@ members = [
 [dependency-groups]
 dev = [
     "aiosqlite>=0.22.1",
-    "coverage>=7.17.3",
+    "coverage>=7.18.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.0",
@@ -18,9 +18,9 @@ dev = [
     "pytest-socket>=0.7",
     "respx>=0.23",
     "codespell>=2.4",
-    "prek>=0.5.11",
-    "ruff>=0.17.5",
-    "pyrefly>=1.4.1",
+    "prek>=0.5.12",
+    "ruff>=0.17.6",
+    "pyrefly>=1.5.1",
 ]
 
 [tool.codespell]
