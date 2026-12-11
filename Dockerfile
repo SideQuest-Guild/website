@@ -24,10 +24,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends git protobuf-co
 
 # Pinned so a game-data change upstream can't silently change sim results; bump deliberately after checking
 # `siml fmt -check ui/specs` and a known build still passes (mirrors the wow-forever-sim skill's `setup`).
-ARG WOWSIMS_COMMIT=d0ab8659ea
+# The full commit id, fetched alone: a full clone of the repo is over a gigabyte and the build needs no history.
+ARG WOWSIMS_COMMIT=d0ab8659ea4c638e9f1a09710e77bb7655ac3399
 WORKDIR /src
-RUN git clone https://github.com/wowsims/forever . \
-    && git checkout ${WOWSIMS_COMMIT}
+RUN git init -q . \
+    && git fetch -q --depth 1 https://github.com/wowsims/forever ${WOWSIMS_COMMIT} \
+    && git checkout -q FETCH_HEAD
 RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
 ENV PATH="/root/go/bin:${PATH}"
 RUN make sim/core/proto/api.pb.go
