@@ -219,6 +219,21 @@ class MembersService(SQLAlchemyAsyncRepositoryService[Member]):
         unconfirm_roster(member)
         return await self.update(member, auto_commit=True)
 
+    async def get_or_create_from_bot(self, discord_id: int) -> Member:
+        """The ``Member`` for ``discord_id``, creating a minimal row if none exists yet.
+
+        For bot-originated actions that know only a Discord id, not a full profile (unlike
+        ``confirm_from_discord``): a later ``member-profiles`` push fills in the real name/roles. A freshly
+        created row is marked a guild member, since the bot only calls this for someone acting in its guild's
+        Discord; an existing row keeps whatever ``is_guild_member`` the last sign-in or push set.
+        """
+        member = await self.get_one_or_none(discord_id=discord_id)
+        if member is None:
+            member = await self.create(
+                Member(discord_id=discord_id, username=str(discord_id), is_guild_member=True), auto_commit=True
+            )
+        return member
+
     async def confirm_from_discord(self, discord_id: int, profile: MemberProfileIn) -> Member:
         """Create or refresh ``discord_id``'s ``Member`` row from their Discord profile, then confirm the roster.
 

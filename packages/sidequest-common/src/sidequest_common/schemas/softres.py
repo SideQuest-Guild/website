@@ -298,3 +298,51 @@ class SoftresDiscordAck(BaseModel):
     channel_id: str | None = Field(default=None, description="The group's text channel ID, as a string snowflake.")
     session_id: UUID | None = Field(default=None, description="The `GroupSession` id the bot recorded for the group.")
     error: str | None = Field(default=None, description="Short failure reason, shown to the leader verbatim.")
+
+
+class SoftresDiscordGroup(BaseModel):
+    """A sheet-opened PUG group's listen-in speaker list and link.
+
+    `GET /api/guilds/{id}/softres/discord-groups/{channel_id}` (bot).
+    """
+
+    code: str = Field(description="The sheet's public code.")
+    title: str = Field(description="The sheet's title.")
+    sheet_url: str = Field(description="Absolute sheet link: the site's base URL plus `/softres/sheet/?id=<code>`.")
+    speaker_discord_ids: list[str] = Field(
+        description=(
+            "Discord ids allowed to talk in listen-in mode, deduped and as strings: the sheet's creator and "
+            "Discord group requester, entries saved by a signed-in Discord member, and members whose linked "
+            "character matches an entry's character, case-insensitively."
+        )
+    )
+
+
+class SoftresSheetFromDiscord(BaseModel):
+    """Body for `POST /api/guilds/{id}/softres/sheets` (bot): starts a sheet for an already-open PUG raid group.
+
+    Linked ready exactly as if the site had requested and the bot had acked it.
+    """
+
+    creator_discord_id: str = Field(description="The group owner's Discord user ID, as a string.")
+    raid: str
+    title: str = Field(min_length=1, max_length=120)
+    reserves_per_player: int = Field(
+        default=DEFAULT_RESERVES_PER_PLAYER, ge=MIN_RESERVES_PER_PLAYER, le=MAX_RESERVES_PER_PLAYER
+    )
+    starts_at: datetime | None = None
+    channel_id: str = Field(description="The group's voice channel ID, as a string snowflake.")
+    session_id: UUID = Field(description="The group's `GroupSession` id.")
+    invite_url: str | None = Field(default=None, description="The group's invite link, if it has one.")
+
+    @model_validator(mode="after")
+    def _check_raid(self) -> SoftresSheetFromDiscord:
+        _validate_raid_slug(self.raid)
+        return self
+
+
+class SoftresDiscordSheetCreated(BaseModel):
+    """Response for `POST /api/guilds/{id}/softres/sheets` (bot): the new sheet's code and link."""
+
+    code: str
+    sheet_url: str = Field(description="Absolute sheet link: the site's base URL plus `/softres/sheet/?id=<code>`.")

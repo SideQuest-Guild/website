@@ -18,6 +18,8 @@ from wow import AsyncClient
 
 from sidequest_api.domain.items.dependencies import provide_items_service
 from sidequest_api.domain.items.services import ItemsService
+from sidequest_api.domain.members.dependencies import provide_members_service
+from sidequest_api.domain.members.services import MembersService
 from sidequest_api.domain.softres.dependencies import provide_softres_battlenet, provide_softres_service
 from sidequest_api.domain.softres.services import SoftresBattlenetSession, SoftresService, list_raids
 from sidequest_api.lib.battlenet import SOFTRES_BATTLENET_SESSION_KEY
@@ -32,7 +34,9 @@ from sidequest_common.schemas import (
     SoftresAddonExport,
     SoftresChange,
     SoftresDiscordAck,
+    SoftresDiscordGroup,
     SoftresDiscordRequest,
+    SoftresDiscordSheetCreated,
     SoftresEntry,
     SoftresEntryIn,
     SoftresEntryResult,
@@ -40,6 +44,7 @@ from sidequest_common.schemas import (
     SoftresRaid,
     SoftresSheet,
     SoftresSheetCreate,
+    SoftresSheetFromDiscord,
     SoftresSheetSummary,
     SoftresSheetUpdate,
 )
@@ -56,6 +61,12 @@ _NOT_SITE_GUILD_OR_SHEET = ResponseSpec(
     None, description="This guild_id is not the SideQuest server, or the sheet code is unknown."
 )
 _ALREADY_ACKED = ResponseSpec(None, description="This sheet's Discord group request was already acknowledged.")
+_NOT_SITE_GUILD_OR_CHANNEL = ResponseSpec(
+    None, description="This guild_id is not the SideQuest server, or no sheet's Discord channel is channel_id."
+)
+_ALREADY_LINKED = ResponseSpec(
+    None, description="The group's channel already has a non-ended linked sheet; `extra.code` is the existing one."
+)
 
 _SOFTRES_TOKEN_HEADER = Annotated[
     str | None,
@@ -582,11 +593,18 @@ class SoftresController(Controller):
 
 
 class SoftresDiscordController(Controller):
-    """``/api/guilds/{guild_id}/softres``: the bot's one-click PUG Discord group poll and ack."""
+    """``/api/guilds/{guild_id}/softres``: the bot's Discord group poll/ack, listen-in lookup, and sheet-from-group.
+
+    The one-click PUG Discord group poll and ack, the listen-in speaker lookup, and starting a sheet from an
+    already-open Discord PUG group.
+    """
 
     path = "/softres"
     tags = ["Soft reserves bot"]
-    dependencies = {"softres_service": Provide(provide_softres_service)}
+    dependencies = {
+        "softres_service": Provide(provide_softres_service),
+        "members_service": Provide(provide_members_service),
+    }
 
     @get(
         "/discord-requests",
@@ -631,3 +649,56 @@ class SoftresDiscordController(Controller):
     ) -> None:
         _require_site_guild(guild_id, web_settings)
         await softres_service.ack_discord_request(code, data)
+
+    @get(
+        "/discord-groups/{channel_id:int}",
+        operation_id="GetSoftresDiscordGroup",
+        summary="Get a PUG group's listen-in speaker list",
+        description=(
+            "Returns the sheet-opened PUG group's code, title, sheet link and speaker Discord ids for listen-in "
+            "mode: the sheet's creator and Discord group requester, entries saved by a signed-in Discord member, "
+            "and members whose linked character matches an entry's character, case-insensitively. 404 when no "
+            "sheet's Discord channel is channel_id, or guild_id is not the SideQuest server."
+        ),
+        response_description="The group's listen-in speaker list.",
+        responses={404: _NOT_SITE_GUILD_OR_CHANNEL},
+    )
+    async def get_discord_group(
+        self,
+        guild_id: GuildIdPath,
+        channel_id: Annotated[int, Parameter(description="The group's voice channel ID, as a snowflake.")],
+        softres_service: NamedDependency[SoftresService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresDiscordGroup:
+        _require_site_guild(guild_id, web_settings)
+        return await softres_service.get_discord_group(channel_id, base_url=web_settings.BASE_URL)
+
+    @post(
+        "/sheets",
+        operation_id="CreateSoftresSheetFromDiscord",
+        status_code=201,
+        summary="Start a soft-reserves sheet from an open PUG group",
+        description=(
+            "Creates a sheet for an already-open Discord PUG raid group, linked ready (status, invite, channel, "
+            "session) exactly as if the site had requested it and the bot had acked it. Creates the creator's "
+            "Member row if they have none yet. 403 if the creator is not a guild member. 409 `already_linked` "
+            "(with the existing sheet's code in `extra.code`) if the group's channel already has a non-ended "
+            "linked sheet. Returns 404 for any guild_id other than the SideQuest server."
+        ),
+        response_description="The new sheet's code and link.",
+        responses={403: NOT_A_MEMBER, 404: _NOT_SITE_GUILD, 409: _ALREADY_LINKED},
+    )
+    async def create_sheet_from_discord(
+        self,
+        guild_id: GuildIdPath,
+        data: JSONBody[SoftresSheetFromDiscord],
+        softres_service: NamedDependency[SoftresService],
+        members_service: NamedDependency[MembersService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresDiscordSheetCreated:
+        _require_site_guild(guild_id, web_settings)
+        creator = await members_service.get_or_create_from_bot(int(data.creator_discord_id))
+        if not creator.is_guild_member:
+            msg = "This Discord user is not a guild member."
+            raise PermissionDeniedException(msg)
+        return await softres_service.create_sheet_from_discord(data, creator=creator, base_url=web_settings.BASE_URL)

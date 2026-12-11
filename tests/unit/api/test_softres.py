@@ -24,7 +24,7 @@ from sqlalchemy import select
 
 from sidequest_api.app import create_app
 from sidequest_api.domain.softres.services import SoftresService
-from sidequest_common.models import BattlenetCharacter, GroupSession, Member
+from sidequest_common.models import BattlenetCharacter, GroupSession, Member, WowCharacter
 from sidequest_common.models import SoftresEntry as SoftresEntryRow
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
 from sidequest_common.schemas import MAX_SOFTRES_ENTRIES, SOFTRES_DISCORD_TIMEOUT_MESSAGE
@@ -1075,3 +1075,194 @@ async def test_sqs1_export_includes_discord_key_only_when_ready(
     ready_payload = (await softres_client.get(f"/api/softres/{code}/addon")).json()["payload"]
     ready_decoded = json.loads(base64.b64decode(ready_payload.removeprefix("SQS1:")))
     assert ready_decoded["discord"] == "https://discord.gg/export"
+
+
+DISCORD_GROUPS_PATH = f"/api/guilds/{GUILD_ID}/softres/discord-groups"
+CREATE_SHEET_FROM_DISCORD_PATH = f"/api/guilds/{GUILD_ID}/softres/sheets"
+
+
+async def test_discord_group_404_for_unknown_channel(softres_client: AsyncTestClient) -> None:
+    response = await softres_client.get(f"{DISCORD_GROUPS_PATH}/918273645", headers={"X-API-Key": TEST_API_KEY})
+    assert response.status_code == 404
+
+
+async def test_discord_group_requires_the_api_key(softres_client: AsyncTestClient) -> None:
+    response = await softres_client.get(f"{DISCORD_GROUPS_PATH}/918273645")
+    assert response.status_code == 401
+
+
+async def test_discord_group_lists_speakers_and_excludes_unmatched(
+    softres_client: AsyncTestClient,
+    discord_state: dict,
+    new_softres_app,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9100)
+    code = sheet["code"]
+    channel_id = 778899001122
+
+    await login_as(softres_client, discord_state, discord_id=9101, username="signedentry")
+    signed_entry = await softres_client.put(
+        f"/api/softres/{code}/entry", json={"character": "Disco Signer", "items": [DREAMPIERCER]}
+    )
+    assert signed_entry.status_code == 200
+
+    await login_as(softres_client, discord_state, discord_id=9102, username="charlinked")
+
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        matched = await visitor.put(
+            f"/api/softres/{code}/entry", json={"character": "Matched Name", "items": [SEED_OF_ETERNITY]}
+        )
+        assert matched.status_code == 200
+        unmatched = await visitor.put(
+            f"/api/softres/{code}/entry", json={"character": "No Match Here", "items": [WYRRAENDOR]}
+        )
+        assert unmatched.status_code == 200
+
+    row_id = await _sheet_row_id(db_sessionmaker, code)
+    async with db_sessionmaker() as session:
+        row = await session.get(SoftresSheetRow, row_id)
+        assert row is not None
+        row.discord_channel_id = channel_id
+        member_9102_id = (await session.execute(select(Member.id).where(Member.discord_id == 9102))).scalar_one()
+        session.add(
+            WowCharacter(
+                name="Matched", surname="Name", realm="forever", key="matched-name-forever", member_id=member_9102_id
+            )
+        )
+        await session.commit()
+
+    response = await softres_client.get(f"{DISCORD_GROUPS_PATH}/{channel_id}", headers={"X-API-Key": TEST_API_KEY})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["code"] == code
+    assert body["title"] == sheet["title"]
+    assert body["sheet_url"].endswith(f"/softres/sheet/?id={code}")
+    assert set(body["speaker_discord_ids"]) == {"9100", "9101", "9102"}
+
+
+async def test_create_sheet_from_discord_group_is_ready_with_invite(softres_client: AsyncTestClient) -> None:
+    response = await softres_client.post(
+        CREATE_SHEET_FROM_DISCORD_PATH,
+        json={
+            "creator_discord_id": "9200",
+            "raid": "hyjal-summit",
+            "title": "Hyjal Summit PUG",
+            "channel_id": "1111",
+            "session_id": str(uuid4()),
+            "invite_url": "https://discord.gg/fromdiscord",
+        },
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert response.status_code == 201, response.text
+    body = response.json()
+    code = body["code"]
+    assert body["sheet_url"].endswith(f"/softres/sheet/?id={code}")
+
+    sheet = (await softres_client.get(f"/api/softres/{code}")).json()
+    assert sheet["discord"]["status"] == "ready"
+    assert sheet["discord"]["invite_url"] == "https://discord.gg/fromdiscord"
+    assert sheet["discord"]["channel_url"].endswith("/1111")
+
+
+async def test_create_sheet_from_discord_group_unknown_raid_is_400(softres_client: AsyncTestClient) -> None:
+    response = await softres_client.post(
+        CREATE_SHEET_FROM_DISCORD_PATH,
+        json={
+            "creator_discord_id": "9201",
+            "raid": "not-a-raid",
+            "title": "Nope PUG",
+            "channel_id": "1112",
+            "session_id": str(uuid4()),
+        },
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert response.status_code == 400
+
+
+async def test_create_sheet_from_discord_group_non_guild_creator_is_403(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(softres_client, discord_state, discord_id=9202, is_guild_member=False)
+    response = await softres_client.post(
+        CREATE_SHEET_FROM_DISCORD_PATH,
+        json={
+            "creator_discord_id": "9202",
+            "raid": "hyjal-summit",
+            "title": "Hyjal Summit PUG",
+            "channel_id": "1113",
+            "session_id": str(uuid4()),
+        },
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert response.status_code == 403
+
+
+async def test_create_sheet_from_discord_group_duplicate_channel_is_409_with_existing_code(
+    softres_client: AsyncTestClient,
+) -> None:
+    channel_id = "1114"
+    first = await softres_client.post(
+        CREATE_SHEET_FROM_DISCORD_PATH,
+        json={
+            "creator_discord_id": "9203",
+            "raid": "hyjal-summit",
+            "title": "Hyjal Summit PUG",
+            "channel_id": channel_id,
+            "session_id": str(uuid4()),
+        },
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert first.status_code == 201
+    first_code = first.json()["code"]
+
+    second = await softres_client.post(
+        CREATE_SHEET_FROM_DISCORD_PATH,
+        json={
+            "creator_discord_id": "9204",
+            "raid": "hyjal-summit",
+            "title": "Hyjal Summit PUG Two",
+            "channel_id": channel_id,
+            "session_id": str(uuid4()),
+        },
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert second.status_code == 409
+    assert second.json()["detail"] == "already_linked"
+    assert second.json()["extra"]["code"] == first_code
+
+
+async def test_create_sheet_from_discord_group_requires_the_api_key(softres_client: AsyncTestClient) -> None:
+    response = await softres_client.post(
+        CREATE_SHEET_FROM_DISCORD_PATH,
+        json={
+            "creator_discord_id": "9205",
+            "raid": "hyjal-summit",
+            "title": "Hyjal Summit PUG",
+            "channel_id": "1115",
+            "session_id": str(uuid4()),
+        },
+    )
+    assert response.status_code == 401
+
+
+async def test_create_sheet_from_discord_group_creator_gets_can_manage_when_signed_in(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    response = await softres_client.post(
+        CREATE_SHEET_FROM_DISCORD_PATH,
+        json={
+            "creator_discord_id": "9206",
+            "raid": "hyjal-summit",
+            "title": "Hyjal Summit PUG",
+            "channel_id": "1116",
+            "session_id": str(uuid4()),
+        },
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert response.status_code == 201
+    code = response.json()["code"]
+
+    await login_as(softres_client, discord_state, discord_id=9206)
+    sheet = (await softres_client.get(f"/api/softres/{code}")).json()
+    assert sheet["can_manage"] is True

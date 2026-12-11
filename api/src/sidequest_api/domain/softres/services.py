@@ -43,8 +43,10 @@ from sidequest_common.schemas import (
     SoftresChange,
     SoftresCharacter,
     SoftresDiscordAck,
+    SoftresDiscordGroup,
     SoftresDiscordIdentity,
     SoftresDiscordRequest,
+    SoftresDiscordSheetCreated,
     SoftresEntry,
     SoftresEntryIn,
     SoftresIdentity,
@@ -53,6 +55,7 @@ from sidequest_common.schemas import (
     SoftresSheet,
     SoftresSheetCreate,
     SoftresSheetDiscord,
+    SoftresSheetFromDiscord,
     SoftresSheetSummary,
     SoftresSheetUpdate,
     WowClass,
@@ -465,6 +468,94 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             action = "discord_failed"
         await self.update(sheet, auto_commit=True)
         await self._log(sheet.id, action=action, character=None, before=[], after=[], actor="Discord bot", at=now)
+
+    async def get_discord_group(self, channel_id: int, *, base_url: str) -> SoftresDiscordGroup:
+        """The listen-in speaker list for the sheet-opened PUG group on ``channel_id``. 404 if none.
+
+        Speakers: the sheet's creator and Discord group requester, entries saved by a signed-in Discord member,
+        and members whose linked ``WowCharacter`` (name + surname) matches an entry's character, case-insensitively.
+        """
+        session = self.repository.session
+        statement = select(SoftresSheetRow).where(SoftresSheetRow.discord_channel_id == channel_id)
+        sheet = (await session.execute(statement)).scalar_one_or_none()
+        if sheet is None:
+            msg = f"No soft-reserves Discord group on channel {channel_id}"
+            raise NotFoundException(msg)
+        entries = await self._entries(sheet.id)
+        member_ids: list[int] = [sheet.created_by]
+        if sheet.discord_requested_by is not None:
+            member_ids.append(sheet.discord_requested_by)
+        member_ids.extend(entry.member_id for entry in entries if entry.member_id is not None)
+        entry_keys = {entry.character_key for entry in entries}
+        if entry_keys:
+            characters_statement = select(WowCharacter).where(
+                WowCharacter.member_id.is_not(None), WowCharacter.surname.is_not(None)
+            )
+            characters = (await session.execute(characters_statement)).scalars()
+            member_ids.extend(
+                character.member_id  # type: ignore[misc]
+                for character in characters
+                if character_key(f"{character.name} {character.surname}") in entry_keys
+            )
+        unique_ids = list(dict.fromkeys(member_ids))
+        members_statement = select(Member).where(Member.id.in_(unique_ids))
+        discord_id_by_member_id = {
+            member.id: str(member.discord_id) for member in (await session.execute(members_statement)).scalars()
+        }
+        speaker_discord_ids = [discord_id_by_member_id[mid] for mid in unique_ids if mid in discord_id_by_member_id]
+        return SoftresDiscordGroup(
+            code=sheet.code,
+            title=sheet.title,
+            sheet_url=f"{base_url}/softres/sheet/?id={sheet.code}",
+            speaker_discord_ids=speaker_discord_ids,
+        )
+
+    async def create_sheet_from_discord(
+        self, data: SoftresSheetFromDiscord, *, creator: Member, base_url: str
+    ) -> SoftresDiscordSheetCreated:
+        """Starts a sheet for an already-open PUG Discord raid group, linked ready.
+
+        409 ``already_linked`` (with the existing sheet's ``code`` in ``extra``) if the group's channel already
+        has a non-ended linked sheet.
+        """
+        channel_id = int(data.channel_id)
+        session = self.repository.session
+        now = datetime.now(UTC)
+        existing = (
+            await session.execute(select(SoftresSheetRow).where(SoftresSheetRow.discord_channel_id == channel_id))
+        ).scalar_one_or_none()
+        if existing is not None and await self._discord_status(existing, now=now) != "ended":
+            msg = "already_linked"
+            raise HTTPException(status_code=HTTP_409_CONFLICT, detail=msg, extra={"code": existing.code})
+        code = await self._unique_code()
+        sheet = SoftresSheetRow(
+            code=code,
+            raid=data.raid,
+            title=data.title,
+            starts_at=data.starts_at,
+            reserves_per_player=data.reserves_per_player,
+            created_by=creator.id,
+            discord_status="ready",
+            discord_requested_at=now,
+            discord_requested_by=creator.id,
+            discord_invite_url=data.invite_url,
+            discord_channel_id=channel_id,
+            discord_session_id=data.session_id,
+        )
+        sheet = await self.create(sheet, auto_commit=True)
+        await self._log(
+            sheet.id,
+            action="created",
+            character=None,
+            before=[],
+            after=[],
+            actor=f"Discord: {creator.display_name}",
+            at=now,
+        )
+        await self._log(
+            sheet.id, action="discord_ready", character=None, before=[], after=[], actor="Discord bot", at=now
+        )
+        return SoftresDiscordSheetCreated(code=sheet.code, sheet_url=f"{base_url}/softres/sheet/?id={sheet.code}")
 
     # --- Item validation -------------------------------------------------------------------------------------
 
