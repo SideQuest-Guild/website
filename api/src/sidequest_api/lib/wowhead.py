@@ -1,8 +1,9 @@
 """Wowhead: item display ids for the 3D character model, and the model viewer's files.
 
-The character page draws a character with Wowhead's model viewer (``wow.zamimg.com``). Wowhead answers the viewer's
-file requests only from its own pages (any other ``Origin`` gets 403), so the site relays them: the browser asks
-``/api/modelviewer/...`` and this module fetches the same path from Wowhead's WoW: Forever ("classicplus") files.
+The character page draws a character, and a raid guide draws a boss, with Wowhead's model viewer (``wow.zamimg.com``).
+Wowhead answers the viewer's file requests only from its own pages (any other ``Origin`` gets 403), so the site
+relays them: the browser asks ``/api/modelviewer/...`` and this module fetches the same path from Wowhead's WoW:
+Forever ("classicplus") files.
 Battle.net names a character's worn items but not how they look, so each item's display id and inventory type come
 from Wowhead's item XML, cached for the life of the process (an item's look only changes with a game patch).
 

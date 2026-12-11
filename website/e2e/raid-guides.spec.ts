@@ -1,10 +1,11 @@
-// The raid guides' click-to-load video player (no request to YouTube before the visitor presses play) and the
-// soft-reserve sheet's quiet "Guide"/"Video" links from each boss to its raid guide stop.
+// The raid guides' click-to-load video player (the whole guide, and a clip per stop with its own timestamps), the
+// click-to-load boss model viewer, and the soft-reserve sheet's quiet "Guide"/"Video" links from each boss to its
+// raid guide stop.
 import { SOFTRES_SHEET } from "./data";
 import { expect, test } from "./fixtures";
 
 test.describe("raid guide video", () => {
-  test("loads nothing from YouTube until the visitor presses play, then opens the nocookie player", async ({
+  test("loads nothing from YouTube until the visitor presses play, then fills the frame with the nocookie player", async ({
     page,
     site,
   }) => {
@@ -28,25 +29,119 @@ test.describe("raid guide video", () => {
     await playButton.press("Enter");
 
     const iframe = page.locator("[data-video-frame] iframe");
-    await expect(iframe).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/Rxwn_khWclA\?/);
+    await expect(iframe).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/Rxwn_khWclA\?start=0/);
+    // The iframe is created by a script, past Astro's scoped <style>; it must size itself inline to fill the frame
+    // rather than falling back to the browser's tiny default iframe box (fixed px thresholds would be wrong on a
+    // narrow phone viewport, so compare against the frame's own box instead).
+    const box = await iframe.boundingBox();
+    const frameBox = await page.locator("[data-video-frame]").boundingBox();
+    expect(box?.width).toBeCloseTo(frameBox?.width ?? Number.NaN, 0);
+    expect(box?.height).toBeCloseTo(frameBox?.height ?? Number.NaN, 0);
   });
 
-  test("a stop's Watch button seeks the player to that boss's timestamp", async ({ page, site }) => {
+  test("a stop's own clip plays only that stop's part of the video, and only one clip plays at a time", async ({
+    page,
+    site,
+  }) => {
     site.signIn(null);
     await page.goto("/raid-guides/barrow-deeps/#stop-1");
     await page.waitForLoadState("networkidle");
 
-    const watchButton = page.locator("#stop-1 [data-video-watch]");
-    await expect(watchButton).toHaveText(/Watch · 0:25/);
-    await watchButton.click();
+    const clip1Play = page.locator("#stop-1 [data-clip-play]");
+    await expect(clip1Play).toHaveText(/Watch this boss · 0:25–1:07/);
+    await clip1Play.focus();
+    await expect(clip1Play).toBeFocused();
+    await clip1Play.press("Enter");
 
-    const iframe = page.locator("[data-video-frame] iframe");
-    await expect(iframe).toHaveAttribute("src", /start=25/);
+    const clip1Frame = page.locator("#stop-1 [data-clip-frame] iframe");
+    await expect(clip1Frame).toHaveAttribute(
+      "src",
+      /^https:\/\/www\.youtube-nocookie\.com\/embed\/Rxwn_khWclA\?start=25&end=67/,
+    );
+
+    // Starting the guide-wide player stops and unloads stop 1's clip.
+    await page.locator("[data-video-play]").click();
+    await expect(page.locator("#stop-1 [data-clip-frame]")).toBeHidden();
+    await expect(clip1Play).toBeVisible();
+
+    // Starting another stop's clip stops and unloads the guide-wide player, in turn: only one plays at a time.
+    const clip2Play = page.locator("#stop-2 [data-clip-play]");
+    await clip2Play.click();
+    await expect(page.locator("[data-video-frame]")).toBeHidden();
+    await expect(page.locator("[data-video-play]")).toBeVisible();
+    const clip2Frame = page.locator("#stop-2 [data-clip-frame] iframe");
+    await expect(clip2Frame).toHaveAttribute("src", /start=67&end=122/);
+  });
+
+  test("the last stop timed in the video has no end, so its clip plays to the video's own end", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(null);
+    await page.goto("/raid-guides/barrow-deeps/#stop-3");
+    await page.waitForLoadState("networkidle");
+
+    await page.locator("#stop-3 [data-clip-play]").click();
+    const iframe = page.locator("#stop-3 [data-clip-frame] iframe");
+    await expect(iframe).toHaveAttribute("src", /start=212/);
+    await expect(iframe).not.toHaveAttribute("src", /end=/);
+  });
+
+  test("a stop the video doesn't cover gets no clip button", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto("/raid-guides/barrow-deeps/#stop-6");
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("#stop-6 [data-clip-play]")).toHaveCount(0);
+  });
+});
+
+test.describe("raid guide boss model", () => {
+  test("loads nothing from Wowhead until the visitor presses View model, then hands the boss's display id to the viewer", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(null);
+    const thirdPartyRequests: string[] = [];
+    page.on("request", (request) => {
+      // wow.zamimg.com/js/tooltips.js loads on every guide page already, for the item/npc/spell hover tooltips (see
+      // privacy#who-else); it isn't part of the model viewer, so it's excluded here.
+      if (request.url().includes("modelviewer")) {
+        thirdPartyRequests.push(request.url());
+      }
+    });
+    // Stands in for Wowhead's viewer script, keeping what the page asked it to draw.
+    await page.route("https://wow.zamimg.com/modelviewer/live/viewer/viewer.min.js", (route) =>
+      route.fulfill({
+        contentType: "text/javascript",
+        body: "window.ZamModelViewer = class { constructor(o) { window.__viewerOptions = { ...o, container: null }; } destroy() {} };",
+      }),
+    );
+
+    await page.goto("/raid-guides/barrow-deeps/#stop-1");
+    await page.waitForLoadState("networkidle");
+    expect(thirdPartyRequests, "a request to Wowhead before View model was pressed").toEqual([]);
+
+    const modelButton = page.locator("#stop-1 [data-model-view]");
+    await expect(modelButton).toBeVisible();
+    await modelButton.click();
+    await expect(page.locator("#stop-1 [data-model-status]")).toHaveText("Drag to turn the model.");
+
+    const options: unknown = await page.evaluate(() => Reflect.get(window, "__viewerOptions"));
+    // Deepscar Matriarch's npc, 259867, has Wowhead creature display id 141938; type 8 is Wowhead's own NPC model
+    // type (confirmed against the Forever database's "View in 3D" button).
+    expect(options).toMatchObject({ contentPath: "/api/modelviewer/", models: { id: 141938, type: 8 } });
+  });
+
+  test("a stop with no model_id gets no model control", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto("/raid-guides/hyjal-summit/#stop-3");
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("#stop-3 [data-model-view]")).toHaveCount(0);
   });
 });
 
 test.describe("soft-reserve sheet boss links", () => {
-  test("a matched boss gets a quiet Guide link (and a Video link when its stop has a timestamp)", async ({
+  test("a matched boss gets a quiet Guide link (and a Video link deep-linking to its clip when its stop has one)", async ({
     page,
     site,
   }) => {
@@ -58,8 +153,8 @@ test.describe("soft-reserve sheet boss links", () => {
     const guideLink = bandalarGroup.getByRole("link", { name: "Guide" });
     await expect(guideLink).toHaveAttribute("href", "/raid-guides/hyjal-summit/#stop-1");
 
+    // The Video link now deep-links to the same stop, where the clip itself lives, instead of opening YouTube.
     const videoLink = bandalarGroup.getByRole("link", { name: /Video/ });
-    await expect(videoLink).toHaveAttribute("href", /^https:\/\/www\.youtube\.com\/watch\?v=itCVJvogAM0&t=81s$/);
-    await expect(videoLink).toHaveAttribute("target", "_blank");
+    await expect(videoLink).toHaveAttribute("href", "/raid-guides/hyjal-summit/#stop-1");
   });
 });

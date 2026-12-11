@@ -14,8 +14,8 @@ type ZamModelViewerOptions = {
   aspect: number;
   hd: boolean;
   models: { id: number; type: number };
-  charCustomization: { options: { optionId: number; choiceId: number }[] };
-  items: [number, number][];
+  charCustomization?: { options: { optionId: number; choiceId: number }[] };
+  items?: [number, number][];
 };
 
 type ZamModelViewer = { destroy: () => void };
@@ -34,6 +34,10 @@ const VIEWER_SCRIPT = "https://wow.zamimg.com/modelviewer/live/viewer/viewer.min
 const MODEL_FILES = "/api/modelviewer/";
 const WEBGL_VIEWER = 2;
 const CHARACTER_MODEL = 16;
+/** Wowhead's creature (NPC) model type, confirmed against the Forever database's own "View in 3D" button
+ * (`WH.Wow.ModelViewer.showLightbox`), which constructs its `ZamModelViewer` with `models: { id: displayId, type: 8 }`
+ * for an NPC. Raid bosses use this; player characters use `CHARACTER_MODEL` above. */
+const CREATURE_MODEL = 8;
 
 let libraryLoad: Promise<boolean> | null = null;
 
@@ -94,5 +98,25 @@ export async function showCharacterModel(
       options: model.customizations.map((c) => ({ optionId: c.option_id, choiceId: c.choice_id })),
     },
     items: model.items.map((item): [number, number] => [item.slot, item.display_id]),
+  });
+}
+
+/**
+ * Draws a creature's model (a raid boss, by Wowhead's display id) in `container`, sized to the container's box,
+ * resolving once it has loaded. Returns the viewer (call `destroy` when the page goes), or `null` if Wowhead's
+ * viewer couldn't load.
+ */
+export async function showCreatureModel(container: HTMLElement, displayId: number): Promise<ZamModelViewer | null> {
+  const ViewerClass = (await loadViewerLibrary()) ? window.ZamModelViewer : undefined;
+  if (!ViewerClass) {
+    return null;
+  }
+  return new ViewerClass({
+    type: WEBGL_VIEWER,
+    contentPath: MODEL_FILES,
+    container: jQuery(container),
+    aspect: container.clientWidth / container.clientHeight,
+    hd: true,
+    models: { id: displayId, type: CREATURE_MODEL },
   });
 }

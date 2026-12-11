@@ -207,7 +207,7 @@ class CharactersController(Controller):
 
 
 class ModelViewerController(Controller):
-    """``/api/modelviewer``: Wowhead's model viewer files, relayed for the character page's 3D model."""
+    """``/api/modelviewer``: Wowhead's model viewer files, relayed for a 3D model (a character's, or a raid boss's)."""
 
     path = "/api/modelviewer"
     tags = ["Characters"]

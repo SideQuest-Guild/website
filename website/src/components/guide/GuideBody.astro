@@ -69,6 +69,24 @@ const ANSWERS: Record<Answer, { label: string; icon: string }> = {
 const KIND: Record<Guide["stops"][number]["kind"], string> = { boss: "Boss", pull: "Pull", event: "Event" };
 const wowhead = (wowheadKind: "item" | "quest" | "npc" | "spell", id: number) =>
   `https://www.wowhead.com/forever/${wowheadKind}=${id}`;
+
+/** The guide video's slice for this stop: from its own `video_at` to the next stop's `video_at` anywhere in the
+ * guide (stops aren't necessarily filmed in route order), so the clip plays only this stop's part. The last
+ * timestamp in the video has no later one to stop at. */
+type VideoClip = { start: number; end: number | null };
+const videoClip = (stop: Guide["stops"][number]): VideoClip | null => {
+  if (!guide.video || stop.video_at == null) {
+    return null;
+  }
+  const start = stop.video_at;
+  const laterTimestamps = guide.stops
+    .map((s) => s.video_at)
+    .filter((at): at is number => at != null && at > start)
+    .toSorted((a, b) => a - b);
+  return { start, end: laterTimestamps[0] ?? null };
+};
+const clipLabel = (clip: VideoClip): string =>
+  clip.end == null ? formatVideoTime(clip.start) : `${formatVideoTime(clip.start)}–${formatVideoTime(clip.end)}`;
 ---
 
 {siblings.length > 1 && (
@@ -404,10 +422,39 @@ const wowhead = (wowheadKind: "item" | "quest" | "npc" | "spell", id: number) =>
               <LinkedText parts={linkSpells(stop.summary)} />
             </p>
             <p class="stat-where">{stop.where}</p>
-            {guide.video && stop.video_at != null && (
-              <button type="button" class="btn-quiet guide-video-watch" data-video-watch={stop.video_at}>
-                {`Watch · ${formatVideoTime(stop.video_at)}`}
-              </button>
+            {(() => {
+              const clip = videoClip(stop);
+              if (!clip) {
+                return null;
+              }
+              return (
+                <div class="boss-clip" data-boss-clip data-clip-start={clip.start} data-clip-end={clip.end ?? ""}>
+                  <button
+                    type="button"
+                    class="boss-clip-poster"
+                    data-clip-play
+                    aria-label={`Play this stop's part of the video, ${clipLabel(clip)}`}
+                  >
+                    <span class="boss-clip-play-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M9 7.2v9.6l8.4-4.8z" />
+                      </svg>
+                    </span>
+                    <span class="boss-clip-label">{`Watch this boss · ${clipLabel(clip)}`}</span>
+                  </button>
+                  <div class="boss-clip-frame" data-clip-frame hidden></div>
+                </div>
+              );
+            })()}
+            {stop.model_id && (
+              <div class="boss-model" data-boss-model data-model-id={stop.model_id}>
+                <button type="button" class="btn-quiet btn-small" data-model-view>
+                  View model
+                </button>
+                <span class="aside">Wowhead's 3D viewer, about 30 MB the first time.</span>
+                <p class="status" data-model-status role="status" aria-live="polite"></p>
+                <div class="boss-model-canvas" data-model-canvas hidden></div>
+              </div>
             )}
             {stop.abilities.length > 0 && (
               <dl class="abilities">
@@ -567,7 +614,6 @@ const wowhead = (wowheadKind: "item" | "quest" | "npc" | "spell", id: number) =>
   const ROLE_KEY = "sq-dungeon-role";
   const ROLES = ["all", "tank", "healer", "dps"] as const;
   type Pick = (typeof ROLES)[number];
-  const reduceMotion = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   onPage("[data-bestiary]", (signal) => {
     // Loot, NPC and spell links show the item, boss or ability's Wowhead tooltip on hover (a third party; see
@@ -686,37 +732,101 @@ const wowhead = (wowheadKind: "item" | "quest" | "npc" | "spell", id: number) =>
     }
     signal.addEventListener("abort", () => observer.disconnect());
 
-    // The video guide: a click-to-load player (no request to YouTube until clicked), with each stop's "Watch · …"
-    // button loading or seeking it to that stop's start time and bringing it into view.
+    // The guide video and each stop's own clip of it: click-to-load players (no request to YouTube until clicked).
+    // Starting one stops and unloads any other that's playing, so only one plays at a time.
+    type Player = { frame: HTMLElement; poster: HTMLButtonElement };
+    const players: Player[] = [];
+    const unloadOthers = (except: Player): void => {
+      for (const player of players) {
+        if (player !== except && !player.frame.hidden) {
+          player.frame.replaceChildren();
+          player.frame.hidden = true;
+          player.poster.hidden = false;
+        }
+      }
+    };
+    const registerPlayer = (wrap: HTMLElement, title: string, buildSrc: () => string): void => {
+      const frame = wrap.querySelector<HTMLElement>("[data-video-frame], [data-clip-frame]")!;
+      const poster = wrap.querySelector<HTMLButtonElement>("[data-video-play], [data-clip-play]")!;
+      const player: Player = { frame, poster };
+      players.push(player);
+      poster.addEventListener(
+        "click",
+        () => {
+          unloadOthers(player);
+          frame.replaceChildren();
+          const iframe = document.createElement("iframe");
+          iframe.src = buildSrc();
+          iframe.title = title;
+          iframe.loading = "lazy";
+          iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+          iframe.allowFullscreen = true;
+          // Astro scopes <style> to elements it renders itself; an iframe created here at runtime never gets that
+          // scoping class, so the stylesheet's width/height rules can't reach it. Size it inline instead.
+          iframe.style.width = "100%";
+          iframe.style.height = "100%";
+          iframe.style.border = "0";
+          frame.append(iframe);
+          frame.hidden = false;
+          poster.hidden = true;
+        },
+        { signal },
+      );
+    };
     const videoWrap = document.querySelector<HTMLElement>("[data-guide-video]");
     if (videoWrap) {
       const youtubeId = videoWrap.dataset.youtubeId!;
       const title = videoWrap.dataset.videoTitle ?? "Guide video";
-      const frame = videoWrap.querySelector<HTMLElement>("[data-video-frame]")!;
-      const poster = videoWrap.querySelector<HTMLButtonElement>("[data-video-play]")!;
-      const load = (start: number): void => {
-        frame.replaceChildren();
-        const iframe = document.createElement("iframe");
-        iframe.src = `https://www.youtube-nocookie.com/embed/${youtubeId}?start=${start}&autoplay=1`;
-        iframe.title = title;
-        iframe.loading = "lazy";
-        iframe.allow = "autoplay; encrypted-media; picture-in-picture";
-        iframe.allowFullscreen = true;
-        frame.append(iframe);
-        frame.hidden = false;
-        poster.hidden = true;
-      };
-      poster.addEventListener("click", () => load(0), { signal });
-      for (const watch of document.querySelectorAll<HTMLButtonElement>("[data-video-watch]")) {
-        watch.addEventListener(
-          "click",
-          () => {
-            load(Number(watch.dataset.videoWatch));
-            videoWrap.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
-          },
-          { signal },
+      registerPlayer(videoWrap, title, () => `https://www.youtube-nocookie.com/embed/${youtubeId}?start=0&autoplay=1`);
+      for (const clip of document.querySelectorAll<HTMLElement>("[data-boss-clip]")) {
+        const start = Number(clip.dataset.clipStart);
+        const end = clip.dataset.clipEnd ? Number(clip.dataset.clipEnd) : null;
+        registerPlayer(
+          clip,
+          title,
+          () =>
+            `https://www.youtube-nocookie.com/embed/${youtubeId}?start=${start}${end == null ? "" : `&end=${end}`}&autoplay=1`,
         );
       }
+    }
+
+    // Each boss's 3D model: Wowhead's model viewer, loaded only once a visitor presses "View model" (see
+    // privacy#who-else). The module (and the jQuery it needs) is split into its own chunk so guide pages that never
+    // show a model never fetch it.
+    for (const modelWrap of document.querySelectorAll<HTMLElement>("[data-boss-model]")) {
+      const displayId = Number(modelWrap.dataset.modelId);
+      const button = modelWrap.querySelector<HTMLButtonElement>("[data-model-view]")!;
+      const status = modelWrap.querySelector<HTMLElement>("[data-model-status]")!;
+      const canvas = modelWrap.querySelector<HTMLElement>("[data-model-canvas]")!;
+      button.addEventListener(
+        "click",
+        () => {
+          void (async () => {
+            button.disabled = true;
+            // The viewer sizes its canvas from the box, so the box shows before the model has loaded.
+            canvas.hidden = false;
+            status.textContent = "Loading Wowhead's 3D viewer\u2026";
+            const { showCreatureModel } = await import("../../scripts/model-viewer");
+            if (signal.aborted) {
+              return;
+            }
+            const viewer = await showCreatureModel(canvas, displayId);
+            if (signal.aborted) {
+              viewer?.destroy();
+              return;
+            }
+            if (!viewer) {
+              canvas.hidden = true;
+              button.disabled = false;
+              status.textContent = "Wowhead's 3D viewer didn't load. Try again later.";
+              return;
+            }
+            button.hidden = true;
+            status.textContent = "Drag to turn the model.";
+          })();
+        },
+        { signal },
+      );
     }
   });
 </script>
@@ -781,17 +891,89 @@ const wowhead = (wowheadKind: "item" | "quest" | "npc" | "spell", id: number) =>
     position: absolute;
     inset: 0;
   }
-  .guide-video-frame iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
+  /* The iframe inside is created at runtime by the script below and sized there: Astro's scoped <style> only
+     reaches elements it renders itself, not ones added by a script afterward. Same for .boss-clip-frame below. */
   .guide-video-credit {
     margin-top: 8px;
     text-align: center;
   }
-  .guide-video-watch {
-    display: inline-block;
+  .boss-clip {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    max-width: 640px;
+    margin: 10px 0 16px;
+    overflow: hidden;
+    border: 1px solid var(--stone-2);
+    background: #140f0a;
+  }
+  .boss-clip-poster {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: radial-gradient(circle at 50% 42%, #241c13, #140f0a);
+    color: var(--mist);
+    cursor: pointer;
+    font: inherit;
+  }
+  .boss-clip-poster:hover,
+  .boss-clip-poster:focus-visible {
+    color: #f6f3ee;
+  }
+  .boss-clip-poster:focus-visible .boss-clip-play-icon {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+  .boss-clip-play-icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--gold);
+    color: #1a1309;
+  }
+  .boss-clip-play-icon svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+  .boss-clip-label {
+    padding: 0 10px;
+    font-size: var(--caps);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .boss-clip-poster {
+      transition: color 0.2s ease;
+    }
+  }
+  .boss-clip-frame {
+    position: absolute;
+    inset: 0;
+  }
+  .boss-model {
+    margin: 10px 0 16px;
+  }
+  .boss-model .aside {
+    margin: 0 0 0 8px;
+  }
+  /* Wowhead's viewer draws a canvas the size of this box when it starts; square fits most boss silhouettes. */
+  .boss-model-canvas {
+    position: relative;
+    width: min(100%, 360px);
+    aspect-ratio: 1 / 1;
     margin-top: 8px;
+    border: 1px solid var(--stone-2);
+    border-radius: 6px;
+    overflow: hidden;
+    touch-action: none;
   }
 </style>

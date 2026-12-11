@@ -52,6 +52,8 @@ export interface Stop {
   optional?: boolean;
   /** Seconds into the guide's video where this boss starts; only set when the guide has a `video`. */
   video_at?: number;
+  /** Wowhead's creature display id for this boss's model, for the guide's click-to-load "View model" viewer. */
+  model_id?: number;
 }
 
 /** A stop placed on one of its guide's maps. */
@@ -73,6 +75,12 @@ export interface Floor {
    * sheet. Absent: the whole sheet.
    */
   view?: { x: number; y: number; width: number; height: number };
+  /** The combat log's map id for this floor (a raid guide only; see local://pull-review-contract.md "Raid maps"),
+   * so the pull review replay can pick this floor's image for a pull whose tracks carry a matching uiMapID. */
+  ui_map_id?: number;
+  /** This floor image's world-yard bounds, `{x0, x1, y0, y1}` like a `MAP_CHANGE` line, covering exactly its
+   * `MAP_WIDTH x MAP_HEIGHT` rectangle (a raid guide only, alongside `ui_map_id`). */
+  world_bounds?: { x0: number; x1: number; y0: number; y1: number };
 }
 
 export interface KeyOrQuest {
@@ -306,6 +314,11 @@ export function validateGuide(guide: Guide): void {
     }
   } else if (guide.stops.some((stop) => stop.video_at !== undefined)) {
     throw new Error(`Guide ${guide.slug}: a stop has video_at, but the guide has no video`);
+  }
+  for (const stop of guide.stops) {
+    if (stop.model_id !== undefined && (stop.model_id <= 0 || !Number.isInteger(stop.model_id))) {
+      throw new Error(`Guide ${guide.slug}: stop ${stop.n}'s model_id isn't a valid display id`);
+    }
   }
   for (const run of guide.special_runs ?? []) {
     const where = `Guide ${guide.slug}: special run ${run.slug}`;

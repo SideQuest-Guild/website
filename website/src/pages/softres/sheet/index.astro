@@ -17,14 +17,12 @@ interface RaidGuideBossInfo {
   video_label: string | null;
 }
 interface RaidGuideInfo {
-  youtube_id: string | null;
   bosses: Record<string, RaidGuideBossInfo>;
 }
 const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
   RAID_GUIDES.map((guide) => [
     guide.slug,
     {
-      youtube_id: guide.video?.youtube_id ?? null,
       bosses: Object.fromEntries(
         guide.stops
           .filter((stop) => stop.kind === "boss")
@@ -492,7 +490,6 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const raidGuideLookup: Record<
       string,
       {
-        youtube_id: string | null;
         bosses: Record<string, { anchor: string; n: number; video_at: number | null; video_label: string | null }>;
       }
     > = raidGuideLookupEl ? JSON.parse(raidGuideLookupEl.textContent ?? "{}") : {};
@@ -807,20 +804,19 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       </li>`;
     }
 
-    /** The boss's quiet "Guide" link to its raid guide stop, and a "Video · m:ss" link to the guide video's
-     * timestamp when the stop has one; empty for a boss with no match (including "Trash" and leader-added items,
-     * which are never stops in a raid guide). */
+    /** The boss's quiet "Guide" link to its raid guide stop, and a "Video · m:ss" link to the same stop when it has
+     * a video clip (deep-linking there, not to YouTube: the clip itself lives on the guide page now); empty for a
+     * boss with no match (including "Trash" and leader-added items, which are never stops in a raid guide). */
     function bossGuideLinksHtml(raidSlug: string, bossName: string): string {
       const info = raidGuideLookup[raidSlug]?.bosses[bossName.toLowerCase()];
       if (!info) {
         return "";
       }
       const guideLink = `<a class="boss-guide-link" href="/raid-guides/${raidSlug}/#${info.anchor}">Guide</a>`;
-      const youtubeId = raidGuideLookup[raidSlug]?.youtube_id;
-      if (info.video_at == null || !youtubeId) {
+      if (info.video_at == null) {
         return ` ${guideLink}`;
       }
-      const videoLink = `<a class="boss-guide-link" href="https://www.youtube.com/watch?v=${youtubeId}&t=${info.video_at}s" rel="noopener" target="_blank">Video · ${escapeHtml(info.video_label ?? "")}</a>`;
+      const videoLink = `<a class="boss-guide-link" href="/raid-guides/${raidSlug}/#${info.anchor}">Video · ${escapeHtml(info.video_label ?? "")}</a>`;
       return ` ${guideLink} ${videoLink}`;
     }
 
