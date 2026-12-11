@@ -27,6 +27,18 @@ export type SoftresEntry = {
   updated_at: string;
 };
 
+export type SoftresDiscordStatus = "requested" | "ready" | "failed" | "ended";
+
+/** A sheet's one-click PUG Discord group, from `POST /api/softres/{code}/discord` or the sheet itself. `null`
+ * until the manager starts one. */
+export type SoftresDiscord = {
+  status: SoftresDiscordStatus;
+  invite_url: string | null; // only when ready
+  channel_url: string | null; // https://discord.com/channels/<guild>/<channel>, only when ready
+  requested_at: string;
+  error: string | null; // only when failed
+};
+
 /** `GET/POST/PATCH /api/softres/{code}` body, with the viewer's own entry (`mine`) and the sheet's full entry list
  * (`entries`, withheld as `[]` with `hidden: true` when `hide_reserves` is on and the sheet isn't locked yet). */
 export type SoftresSheet = {
@@ -51,6 +63,7 @@ export type SoftresSheet = {
   hidden: boolean;
   entries: SoftresEntry[];
   mine: SoftresEntry | null;
+  discord: SoftresDiscord | null;
   created_at: string;
   updated_at: string;
 };
@@ -114,6 +127,8 @@ export type SoftresSettingsBody = {
   extra_items?: number[];
   /** PATCH only: `true` sets `locked_at` now, `false` clears `locked_at` AND `locks_at`. */
   locked?: boolean;
+  /** POST only: create then request a one-click PUG Discord group in the same call. */
+  discord_group?: boolean;
 };
 
 export type SoftresEntryBody = { character: string; wow_class?: CharClass | null; items: number[]; note?: string };
@@ -163,6 +178,12 @@ export function fetchSoftresSheet(code: string, init?: RequestInit): Promise<Sof
     ...init,
     headers: { ...tokenHeaders(code), ...init?.headers },
   });
+}
+
+/** `POST /api/softres/{code}/discord` (manager): starts a one-click PUG Discord group for this sheet. 409
+ * `discord_busy` when one is already requested or ready. */
+export function startSoftresDiscord(code: string, init?: RequestInit): Promise<SoftresSheet> {
+  return apiFetch<SoftresSheet>(`/api/softres/${code}/discord`, { ...init, method: "POST" });
 }
 
 /** `PUT /api/softres/{code}/entry` (anyone): create/replace the viewer's own entry. Stores the returned token (set

@@ -26,6 +26,9 @@ class GroupSession(UUIDAuditBase):
     allowed into this channel only. The bot deletes the role when the group ends. ``pug_minutes`` (only ever rises)
     counts minutes with at least one guild member and one of those outside players present together; a PUG group
     counts toward its creator's PUG-host badges once it reaches ``COUNTED_GROUP_MINUTES``.
+
+    ``hold_until``, when set, keeps the bot from tearing the channel down for emptiness before that time (the
+    soft-reserves one-click Discord group's grace period around its raid's start).
     """
 
     __tablename__ = "group_session"
@@ -51,6 +54,7 @@ class GroupSession(UUIDAuditBase):
     peak_size: Mapped[int] = mapped_column(Integer, default=0)
     grouped_minutes: Mapped[int] = mapped_column(Integer, default=0)
     pug_minutes: Mapped[int] = mapped_column(Integer, default=0)
+    hold_until: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
 
 
 class GroupSessionMember(UUIDAuditBase):

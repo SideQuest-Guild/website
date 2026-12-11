@@ -96,6 +96,7 @@ import type {
 } from "../src/scripts/api";
 import type {
   SoftresChange,
+  SoftresDiscord,
   SoftresEntry,
   SoftresIdentity,
   SoftresRaid,
@@ -4042,6 +4043,22 @@ export const SOFTRES_ENTRIES: SoftresEntry[] = [
   },
 ];
 
+export const SOFTRES_DISCORD_READY: SoftresDiscord = {
+  status: "ready",
+  invite_url: "https://discord.gg/mock-softres-invite",
+  channel_url: "https://discord.com/channels/100000000000000000/200000000000000000",
+  requested_at: inDays(-1),
+  error: null,
+};
+
+export const SOFTRES_DISCORD_REQUESTED: SoftresDiscord = {
+  status: "requested",
+  invite_url: null,
+  channel_url: null,
+  requested_at: inDays(0),
+  error: null,
+};
+
 export const SOFTRES_SHEET: SoftresSheet = {
   code: "k3Jd9QaZ",
   title: "Hyjal Summit PUG",
@@ -4064,6 +4081,7 @@ export const SOFTRES_SHEET: SoftresSheet = {
   hidden: false,
   entries: SOFTRES_ENTRIES,
   mine: null,
+  discord: SOFTRES_DISCORD_READY,
   created_at: inDays(-3),
   updated_at: inDays(-1),
 };

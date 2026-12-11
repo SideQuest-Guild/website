@@ -156,6 +156,26 @@ async def test_create_pug_session_persists_and_returns_pug_role_id(client: Async
     assert fetched.json()["pug_role_id"] == "555555"
 
 
+async def test_create_pug_session_hold_until_round_trips_through_create_and_open_list(
+    client: AsyncTestClient,
+) -> None:
+    hold_until = (NOW + timedelta(hours=1)).isoformat()
+    response = await client.post(
+        GROUPS_PATH,
+        json={
+            "discord_channel_id": "777",
+            "channel_name": "dungeon-7",
+            "kind": "dungeon",
+            "creator_discord_id": "1",
+            "hold_until": hold_until,
+        },
+    )
+    assert response.json()["hold_until"] is not None
+    opened = await client.get(f"{GROUPS_PATH}/open")
+    row = next(row for row in opened.json() if row["discord_channel_id"] == "777")
+    assert row["hold_until"] is not None
+
+
 async def test_create_session_duplicate_channel_is_409(client: AsyncTestClient) -> None:
     body = {"discord_channel_id": "102", "channel_name": "dungeon-2", "kind": "dungeon", "creator_discord_id": "1"}
     first = await client.post(f"{GROUPS_PATH}", json=body)

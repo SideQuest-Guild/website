@@ -140,6 +140,8 @@ class GroupSessionCreate(BaseModel):
     card_message_id: str | None = None
     pug_role_id: str | None = None
     """Set for a PUG group: the temporary Discord role its invite grants to outside players."""
+    hold_until: datetime | None = None
+    """The bot won't tear this group down for emptiness before this time."""
 
 
 class GroupSessionUpdate(BaseModel):
@@ -191,6 +193,7 @@ class GroupSessionSchema(BaseModel):
     event_id: UUID | None
     card_message_id: str | None
     pug_role_id: str | None = None
+    hold_until: datetime | None = None
     started_at: datetime
     ended_at: datetime | None
     end_reason: GroupEndReason | None

@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock
 from urllib.parse import parse_qs, urlparse
+from uuid import uuid4
 
 import httpx
 import pytest
@@ -23,12 +24,12 @@ from sqlalchemy import select
 
 from sidequest_api.app import create_app
 from sidequest_api.domain.softres.services import SoftresService
-from sidequest_common.models import BattlenetCharacter, Member
+from sidequest_common.models import BattlenetCharacter, GroupSession, Member
 from sidequest_common.models import SoftresEntry as SoftresEntryRow
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
-from sidequest_common.schemas import MAX_SOFTRES_ENTRIES
+from sidequest_common.schemas import MAX_SOFTRES_ENTRIES, SOFTRES_DISCORD_TIMEOUT_MESSAGE
 from sidequest_common.settings import APISettings, DatabaseSettings, WebSettings
-from tests.conftest import TEST_API_KEY
+from tests.conftest import GUILD_ID, TEST_API_KEY
 from tests.unit.api.conftest import OFFICER_ROLE_ID, _battlenet_transport, _discord_transport, login_as
 from tests.unit.api.fake_battlenet import battlenet, forget_battlenet_state, item_document, transport
 
@@ -866,3 +867,211 @@ async def test_forget_battlenet_clears_the_softres_session(
     forgotten = await softres_client.post("/api/softres/me/battlenet/forget")
     assert forgotten.status_code == 204
     assert (await softres_client.get("/api/softres/me")).json()["battlenet"] is None
+
+
+# --- Discord one-click PUG group ----------------------------------------------------------------------------
+
+DISCORD_REQUESTS_PATH = f"/api/guilds/{GUILD_ID}/softres/discord-requests"
+
+
+async def test_request_discord_sets_requested_and_bot_lists_it(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9040)
+    code = sheet["code"]
+    response = await softres_client.post(f"/api/softres/{code}/discord")
+    assert response.status_code == 201
+    assert response.json()["discord"]["status"] == "requested"
+
+    listing = await softres_client.get(DISCORD_REQUESTS_PATH, headers={"X-API-Key": TEST_API_KEY})
+    assert listing.status_code == 200
+    requests = listing.json()
+    assert len(requests) == 1
+    assert requests[0]["code"] == code
+    assert requests[0]["requester_discord_id"] == "9040"
+    assert requests[0]["sheet_url"] == f"http://localhost:8000/softres/sheet/?id={code}"
+
+
+async def test_ack_ready_shows_invite_to_an_anonymous_viewer(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9041)
+    code = sheet["code"]
+    await softres_client.post(f"/api/softres/{code}/discord")
+    ack = await softres_client.post(
+        f"{DISCORD_REQUESTS_PATH}/{code}",
+        json={"ok": True, "invite_url": "https://discord.gg/abc123", "channel_id": "555", "session_id": str(uuid4())},
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert ack.status_code == 204
+
+    async with AsyncTestClient(app=new_softres_app()) as anon:
+        body = (await anon.get(f"/api/softres/{code}")).json()
+    assert body["discord"]["status"] == "ready"
+    assert body["discord"]["invite_url"] == "https://discord.gg/abc123"
+    assert body["discord"]["channel_url"] == f"https://discord.com/channels/{GUILD_ID}/555"
+
+
+async def test_ack_error_sets_failed_with_message_and_allows_retry(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9042)
+    code = sheet["code"]
+    await softres_client.post(f"/api/softres/{code}/discord")
+    ack = await softres_client.post(
+        f"{DISCORD_REQUESTS_PATH}/{code}",
+        json={"ok": False, "error": "You're not in the SideQuest Discord server."},
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert ack.status_code == 204
+
+    sheet_body = (await softres_client.get(f"/api/softres/{code}")).json()
+    assert sheet_body["discord"]["status"] == "failed"
+    assert sheet_body["discord"]["error"] == "You're not in the SideQuest Discord server."
+
+    retry = await softres_client.post(f"/api/softres/{code}/discord")
+    assert retry.status_code == 201
+    assert retry.json()["discord"]["status"] == "requested"
+
+
+async def test_request_discord_is_409_busy_while_requested_or_ready(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9043)
+    code = sheet["code"]
+    await softres_client.post(f"/api/softres/{code}/discord")
+    busy = await softres_client.post(f"/api/softres/{code}/discord")
+    assert busy.status_code == 409
+    assert busy.json()["detail"] == "discord_busy"
+
+
+async def test_double_ack_is_409(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9044)
+    code = sheet["code"]
+    await softres_client.post(f"/api/softres/{code}/discord")
+    first = await softres_client.post(
+        f"{DISCORD_REQUESTS_PATH}/{code}",
+        json={"ok": True, "invite_url": "https://discord.gg/first", "channel_id": "1", "session_id": str(uuid4())},
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert first.status_code == 204
+    second = await softres_client.post(
+        f"{DISCORD_REQUESTS_PATH}/{code}",
+        json={"ok": True, "invite_url": "https://discord.gg/second", "channel_id": "2", "session_id": str(uuid4())},
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert second.status_code == 409
+
+
+async def test_request_discord_requires_manager(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9045)
+    code = sheet["code"]
+    await login_as(softres_client, discord_state, discord_id=9046)
+    response = await softres_client.post(f"/api/softres/{code}/discord")
+    assert response.status_code == 403
+
+
+async def test_bot_discord_routes_need_the_api_key(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9047)
+    code = sheet["code"]
+    listing = await softres_client.get(DISCORD_REQUESTS_PATH)
+    assert listing.status_code == 401
+    ack = await softres_client.post(f"{DISCORD_REQUESTS_PATH}/{code}", json={"ok": True})
+    assert ack.status_code == 401
+
+
+async def test_ended_group_session_shows_ended_and_allows_retry(
+    softres_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9048)
+    code = sheet["code"]
+    await softres_client.post(f"/api/softres/{code}/discord")
+    session_id = uuid4()
+    ack = await softres_client.post(
+        f"{DISCORD_REQUESTS_PATH}/{code}",
+        json={
+            "ok": True,
+            "invite_url": "https://discord.gg/ended",
+            "channel_id": "99",
+            "session_id": str(session_id),
+        },
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert ack.status_code == 204
+    async with db_sessionmaker() as session:
+        session.add(
+            GroupSession(
+                id=session_id,
+                discord_channel_id=99,
+                channel_name="pug-ended",
+                kind="raid",
+                creator_discord_id=9048,
+                owner_discord_id=9048,
+                started_at=datetime.now(UTC) - timedelta(hours=1),
+                ended_at=datetime.now(UTC),
+            )
+        )
+        await session.commit()
+
+    body = (await softres_client.get(f"/api/softres/{code}")).json()
+    assert body["discord"]["status"] == "ended"
+
+    retry = await softres_client.post(f"/api/softres/{code}/discord")
+    assert retry.status_code == 201
+    assert retry.json()["discord"]["status"] == "requested"
+
+
+async def test_stale_request_reads_as_failed_and_is_not_listed_for_the_bot(
+    softres_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9049)
+    code = sheet["code"]
+    await softres_client.post(f"/api/softres/{code}/discord")
+
+    row_id = await _sheet_row_id(db_sessionmaker, code)
+    async with db_sessionmaker() as session:
+        row = await session.get(SoftresSheetRow, row_id)
+        assert row is not None
+        row.discord_requested_at = datetime.now(UTC) - timedelta(minutes=11)
+        await session.commit()
+
+    body = (await softres_client.get(f"/api/softres/{code}")).json()
+    assert body["discord"]["status"] == "failed"
+    assert body["discord"]["error"] == SOFTRES_DISCORD_TIMEOUT_MESSAGE
+
+    listing = await softres_client.get(DISCORD_REQUESTS_PATH, headers={"X-API-Key": TEST_API_KEY})
+    assert code not in [row["code"] for row in listing.json()]
+
+
+async def test_create_sheet_with_discord_group_requests_immediately(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(softres_client, discord_state, discord_id=9050)
+    response = await softres_client.post("/api/softres", json={**SHEET_BODY, "discord_group": True})
+    assert response.status_code == 201
+    assert response.json()["discord"]["status"] == "requested"
+
+
+async def test_sqs1_export_includes_discord_key_only_when_ready(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9051)
+    code = sheet["code"]
+    requested_payload = (await softres_client.get(f"/api/softres/{code}/addon")).json()["payload"]
+    requested_decoded = json.loads(base64.b64decode(requested_payload.removeprefix("SQS1:")))
+    assert "discord" not in requested_decoded
+
+    await softres_client.post(f"/api/softres/{code}/discord")
+    await softres_client.post(
+        f"{DISCORD_REQUESTS_PATH}/{code}",
+        json={
+            "ok": True,
+            "invite_url": "https://discord.gg/export",
+            "channel_id": "321",
+            "session_id": str(uuid4()),
+        },
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    ready_payload = (await softres_client.get(f"/api/softres/{code}/addon")).json()["payload"]
+    ready_decoded = json.loads(base64.b64decode(ready_payload.removeprefix("SQS1:")))
+    assert ready_decoded["discord"] == "https://discord.gg/export"

@@ -93,6 +93,46 @@
   color: var(--mist-2);
 }
 
+/* ——— Join-the-Discord CTA: everyone, near the header, once the leader's group is ready ——— */
+.softres-join-discord {
+  margin: 14px 0 0;
+}
+
+/* ——— /softres/sheet/: share panel (managers) ——— */
+.softres-share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px 18px;
+  margin: 0 0 16px;
+}
+.softres-share-field {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.softres-copy-row {
+  display: flex;
+  gap: 8px;
+}
+.softres-copy-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.softres-discord-ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 18px;
+}
+.softres-discord-ready .field {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.softres-discord-ready .aside {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 /* ——— Identity panel ——— */
 .identity-signed-in {
   display: flex;

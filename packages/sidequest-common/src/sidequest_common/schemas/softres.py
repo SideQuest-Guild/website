@@ -27,6 +27,11 @@ QUALITY_LABELS: dict[int, str] = {2: "UNCOMMON", 3: "RARE", 4: "EPIC", 5: "LEGEN
 
 SOFTRES_ADDON_PREFIX = "SQS1:"
 
+SOFTRES_DISCORD_STALE_MINUTES = 10
+"""A `discord_status == "requested"` older than this reads as `failed` with ``SOFTRES_DISCORD_TIMEOUT_MESSAGE``."""
+
+SOFTRES_DISCORD_TIMEOUT_MESSAGE = "The Discord bot didn't answer; try again."
+
 
 class SoftresItem(BaseModel):
     """One item in a raid's loot table, or in a sheet's resolved ``extra_items``/addon export item list."""
@@ -109,6 +114,18 @@ class SoftresIdentity(BaseModel):
     )
 
 
+class SoftresSheetDiscord(BaseModel):
+    """A sheet's one-click PUG Discord group, for `SoftresSheet.discord`. `null` until a manager requests one."""
+
+    status: Literal["requested", "ready", "failed", "ended"]
+    invite_url: str | None = Field(default=None, description="The group's 24h invite link; only set when ready.")
+    channel_url: str | None = Field(
+        default=None, description="The group's text channel URL (`discord.com/channels/...`); only set when ready."
+    )
+    requested_at: datetime
+    error: str | None = Field(default=None, description="Shown to the leader verbatim; only set when failed.")
+
+
 class SoftresSheet(BaseModel):
     """One soft-reserves sheet, as returned by `GET/POST/PATCH /api/softres[/{code}]`."""
 
@@ -137,6 +154,9 @@ class SoftresSheet(BaseModel):
     mine: SoftresEntry | None = Field(description="The viewer's own entry, found by member, Battle.net, or token.")
     created_at: datetime
     updated_at: datetime
+    discord: SoftresSheetDiscord | None = Field(
+        default=None, description="The sheet's one-click PUG Discord group, if one was ever requested."
+    )
 
 
 class SoftresSheetSummary(BaseModel):
@@ -177,6 +197,7 @@ class SoftresSheetCreate(BaseModel):
     note: str = Field(default="", max_length=SOFTRES_SHEET_NOTE_MAX_LENGTH)
     hard_reserves: list[int] = Field(default_factory=list)
     extra_items: list[int] = Field(default_factory=list, max_length=MAX_EXTRA_ITEMS)
+    discord_group: bool = Field(default=False, description="Start a Discord PUG group for this sheet immediately.")
 
     @model_validator(mode="after")
     def _check_raid(self) -> SoftresSheetCreate:
@@ -238,6 +259,9 @@ class SoftresChange(BaseModel):
         "settings",
         "locked",
         "unlocked",
+        "discord_requested",
+        "discord_ready",
+        "discord_failed",
     ]
     character: str | None
     items_before: list[int]
@@ -250,3 +274,27 @@ class SoftresAddonExport(BaseModel):
 
     payload: str
     generated_at: datetime
+
+
+class SoftresDiscordRequest(BaseModel):
+    """One sheet's pending Discord group request (`GET /api/guilds/{id}/softres/discord-requests`, bot)."""
+
+    code: str
+    title: str
+    raid_name: str
+    raid_size: int
+    reserves_per_player: int
+    starts_at: datetime | None
+    sheet_url: str = Field(description="Absolute sheet link: the site's base URL plus `/softres/sheet/?id=<code>`.")
+    requester_discord_id: str = Field(description="The clicking manager's Discord user ID, as a string.")
+    requested_at: datetime
+
+
+class SoftresDiscordAck(BaseModel):
+    """Body for `POST /api/guilds/{id}/softres/discord-requests/{code}` (bot): the group creation result."""
+
+    ok: bool
+    invite_url: str | None = Field(default=None, description="The group's 24h invite link; set only when `ok`.")
+    channel_id: str | None = Field(default=None, description="The group's text channel ID, as a string snowflake.")
+    session_id: UUID | None = Field(default=None, description="The `GroupSession` id the bot recorded for the group.")
+    error: str | None = Field(default=None, description="Short failure reason, shown to the leader verbatim.")

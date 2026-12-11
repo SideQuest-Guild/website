@@ -10,7 +10,7 @@ from uuid import UUID  # SQLAlchemy resolves Mapped[] annotations at runtime
 
 from advanced_alchemy.base import UUIDAuditBase
 from advanced_alchemy.types import DateTimeUTC, JsonB
-from sqlalchemy import Boolean, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 
@@ -21,6 +21,12 @@ class SoftresSheet(UUIDAuditBase):
     (resolved through ``ItemsService`` at write time), each ``{"id": int, "name": str, "slot": str, "quality": int}``
     (``boss`` is always ``None``/absent for these; the API fills it in as ``null``). ``locked_at`` set, or
     ``locks_at`` passed, means the sheet is locked (computed on read, not stored twice).
+
+    ``discord_status`` (``requested``/``ready``/``failed``, ``null`` until first requested) is the sheet's
+    one-click PUG Discord group: the bot polls for ``requested`` sheets and acks with ``discord_invite_url``,
+    ``discord_channel_id`` and ``discord_session_id`` (the ``GroupSession`` row it opened), or ``discord_error``.
+    The API derives ``ended`` on read when ``discord_session_id``'s ``GroupSession.ended_at`` is set, and treats a
+    ``requested`` status stale after ``SOFTRES_DISCORD_STALE_MINUTES`` as ``failed``.
     """
 
     __tablename__ = "softres_sheet"
@@ -39,6 +45,17 @@ class SoftresSheet(UUIDAuditBase):
     hard_reserves: Mapped[list[int]] = mapped_column(JsonB, default=list)
     extra_items: Mapped[list[dict]] = mapped_column(JsonB, default=list)
     created_by: Mapped[int] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    discord_status: Mapped[str | None] = mapped_column(String(20), default=None)
+    discord_requested_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
+    discord_requested_by: Mapped[int | None] = mapped_column(
+        ForeignKey("member.id", ondelete="SET NULL"), index=True, default=None
+    )
+    discord_invite_url: Mapped[str | None] = mapped_column(Text, default=None)
+    discord_channel_id: Mapped[int | None] = mapped_column(BigInteger, default=None)
+    discord_session_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("group_session.id", ondelete="SET NULL"), default=None
+    )
+    discord_error: Mapped[str | None] = mapped_column(Text, default=None)
 
 
 class SoftresEntry(UUIDAuditBase):

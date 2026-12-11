@@ -44,6 +44,33 @@ import "../../../styles/room-softres.css";
           <span id="sheet-entry-count"></span>
         </div>
       </div>
+      <div class="softres-join-discord" id="join-discord-cta" hidden>
+        <a class="btn" id="join-discord-link" href="#" target="_blank" rel="noopener">
+          Join the raid's Discord
+        </a>
+      </div>
+    </section>
+
+    <section class="chamber softres-share" aria-labelledby="h-share" id="share-chamber" hidden>
+      <h2 class="chamber-title" id="h-share">
+        Share this sheet
+      </h2>
+      <div class="softres-share-row">
+        <div class="field softres-share-field">
+          <label for="share-link-input">Sheet link</label>
+          <div class="softres-copy-row">
+            <input id="share-link-input" type="text" size="1" readonly />
+            <button type="button" class="btn-quiet" id="copy-link-btn">
+              Copy
+            </button>
+          </div>
+        </div>
+        <button type="button" class="btn-quiet" id="copy-discord-btn">
+          Copy raid post
+        </button>
+      </div>
+      <div id="discord-panel"></div>
+      <p class="status" id="share-status" role="status" aria-live="polite"></p>
     </section>
 
     <section class="chamber" aria-labelledby="h-identity" id="identity-chamber">
@@ -237,12 +264,6 @@ import "../../../styles/room-softres.css";
             <button type="button" class="btn-quiet" id="download-csv-btn">
               Download CSV
             </button>
-            <button type="button" class="btn-quiet" id="copy-link-btn">
-              Copy share link
-            </button>
-            <button type="button" class="btn-quiet" id="copy-discord-btn">
-              Copy Discord post
-            </button>
           </div>
           <p class="status" id="export-status" role="status" aria-live="polite"></p>
 
@@ -293,8 +314,10 @@ import "../../../styles/room-softres.css";
     saveMySoftresEntry,
     removeMySoftresEntry,
     fetchSoftresSheet,
+    startSoftresDiscord,
     type SoftresBoss,
     type SoftresChange,
+    type SoftresDiscord,
     type SoftresEntry,
     type SoftresEntryBody,
     type SoftresIdentity,
@@ -345,6 +368,48 @@ import "../../../styles/room-softres.css";
     return `<li class="softres-history-row"><time>${new Date(change.at).toLocaleString()}</time>${who}${escapeHtml(action)} by ${escapeHtml(change.actor)}</li>`;
   }
 
+  /** Content for the share panel's Discord-group area: a start/retry/restart button, a "working on it" message
+   * while the bot opens the group, or the ready invite + "open in Discord" link. The DOM id `discord-action-btn`
+   * is reused by every state that needs a button (none/failed/ended); the handler is rebound after each render. */
+  function discordPanelHtml(discord: SoftresDiscord | null): string {
+    if (discord?.status === "requested") {
+      return `<p class="status" data-tone="loading">The bot is opening your group…</p>`;
+    }
+    if (discord?.status === "ready") {
+      return `
+      <div class="softres-discord-ready">
+        <div class="field softres-share-field">
+          <label for="discord-invite-input">Discord invite</label>
+          <div class="softres-copy-row">
+            <input id="discord-invite-input" type="text" size="1" readonly value="${escapeHtml(discord.invite_url ?? "")}" />
+            <button type="button" class="btn-quiet" id="copy-discord-invite-btn">
+              Copy
+            </button>
+          </div>
+        </div>
+        <a class="btn" href="${escapeHtml(discord.channel_url ?? "#")}" target="_blank" rel="noopener">
+          Open in Discord
+        </a>
+        <p class="aside">This invite expires in 24 hours.</p>
+      </div>`;
+    }
+    if (discord?.status === "failed") {
+      return `
+      <p class="status" data-tone="error">${escapeHtml(discord.error ?? "Something went wrong.")}</p>
+      <button type="button" class="btn" id="discord-action-btn">
+        Try again
+      </button>`;
+    }
+    if (discord?.status === "ended") {
+      return `
+      <p class="aside">Your Discord group ended.</p>
+      <button type="button" class="btn" id="discord-action-btn">
+        Start a new one
+      </button>`;
+    }
+    return `<button type="button" class="btn" id="discord-action-btn">Start Discord group</button>`;
+  }
+
   onPage("#sheet-content", (signal) => {
     const codeParam = new URLSearchParams(location.search).get("id");
 
@@ -357,6 +422,8 @@ import "../../../styles/room-softres.css";
     const lockStateEl = requireElement("sheet-lock-state");
     const countdownEl = requireElement("sheet-countdown");
     const entryCountEl = requireElement("sheet-entry-count");
+    const joinDiscordCtaEl = requireElement("join-discord-cta");
+    const joinDiscordLinkEl = requireElement<HTMLAnchorElement>("join-discord-link");
 
     const identityStatusEl = requireElement("identity-status");
     const identitySignedInEl = requireElement("identity-signed-in");
@@ -383,6 +450,13 @@ import "../../../styles/room-softres.css";
 
     const everyoneListEl = requireElement("everyone-list");
 
+    const shareChamberEl = requireElement("share-chamber");
+    const shareLinkInput = requireElement<HTMLInputElement>("share-link-input");
+    const copyLinkBtn = requireElement<HTMLButtonElement>("copy-link-btn");
+    const copyDiscordBtn = requireElement<HTMLButtonElement>("copy-discord-btn");
+    const discordPanelEl = requireElement("discord-panel");
+    const shareStatusEl = requireElement("share-status");
+
     const leaderChamberEl = requireElement("leader-chamber");
     const settingsForm = requireElement<HTMLFormElement>("settings-form");
     const setTitleInput = requireElement<HTMLInputElement>("set-title");
@@ -405,8 +479,6 @@ import "../../../styles/room-softres.css";
     const addEntryStatusEl = requireElement("add-entry-status");
     const copyAddonBtn = requireElement<HTMLButtonElement>("copy-addon-btn");
     const downloadCsvBtn = requireElement<HTMLButtonElement>("download-csv-btn");
-    const copyLinkBtn = requireElement<HTMLButtonElement>("copy-link-btn");
-    const copyDiscordBtn = requireElement<HTMLButtonElement>("copy-discord-btn");
     const exportStatusEl = requireElement("export-status");
     const loadHistoryBtn = requireElement<HTMLButtonElement>("load-history-btn");
     const historyListEl = requireElement("history-list");
@@ -427,12 +499,6 @@ import "../../../styles/room-softres.css";
       hour: "numeric",
       minute: "2-digit",
     });
-    const shortDateFormat = new Intl.DateTimeFormat(undefined, {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    });
     const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 
     let sheet: SoftresSheet | null = null;
@@ -441,6 +507,7 @@ import "../../../styles/room-softres.css";
     let identity: SoftresIdentity | null = null;
     let myPicks: number[] = [];
     let countdownTimer: ReturnType<typeof setInterval> | null = null;
+    let discordPollTimer: ReturnType<typeof setInterval> | null = null;
 
     function itemReservers(itemId: number): SoftresEntry[] {
       if (!sheet || sheet.hidden) {
@@ -482,6 +549,11 @@ import "../../../styles/room-softres.css";
       lockStateEl.dataset.locked = String(sheet.locked);
       lockStateEl.textContent = sheet.locked ? "Locked" : "Open";
       entryCountEl.textContent = `${sheet.entry_count} ${sheet.entry_count === 1 ? "entry" : "entries"}`;
+      const discordReady = sheet.discord?.status === "ready";
+      joinDiscordCtaEl.hidden = !discordReady;
+      if (discordReady && sheet.discord?.channel_url) {
+        joinDiscordLinkEl.href = sheet.discord.channel_url;
+      }
       updateCountdown();
       if (countdownTimer === null && !sheet.locked && sheet.locks_at) {
         countdownTimer = setInterval(updateCountdown, 30_000);
@@ -991,6 +1063,66 @@ import "../../../styles/room-softres.css";
       lockToggleBtn.textContent = sheet.locked ? "Unlock" : "Lock now";
     }
 
+    // ——— Share panel ———
+
+    function stopDiscordPoll(): void {
+      if (discordPollTimer !== null) {
+        clearInterval(discordPollTimer);
+        discordPollTimer = null;
+      }
+    }
+    signal.addEventListener("abort", stopDiscordPoll);
+
+    function startDiscordPoll(): void {
+      if (discordPollTimer !== null) {
+        return;
+      }
+      discordPollTimer = setInterval(() => void refresh(), 3000);
+    }
+
+    async function requestDiscordGroup(): Promise<void> {
+      shareStatusEl.dataset.tone = "loading";
+      shareStatusEl.textContent = "Starting…";
+      try {
+        sheet = await startSoftresDiscord(code, { signal });
+        shareStatusEl.dataset.tone = "";
+        shareStatusEl.textContent = "";
+        renderAll();
+      } catch (err) {
+        shareStatusEl.dataset.tone = "error";
+        shareStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    function renderShare(): void {
+      if (!sheet) {
+        return;
+      }
+      shareChamberEl.hidden = !sheet.can_manage;
+      if (sheet.can_manage) {
+        shareLinkInput.value = location.href;
+        discordPanelEl.innerHTML = discordPanelHtml(sheet.discord);
+        discordPanelEl
+          .querySelector<HTMLButtonElement>("#discord-action-btn")
+          ?.addEventListener("click", () => void requestDiscordGroup(), { signal });
+        discordPanelEl.querySelector<HTMLButtonElement>("#copy-discord-invite-btn")?.addEventListener(
+          "click",
+          () => {
+            void navigator.clipboard.writeText(sheet?.discord?.invite_url ?? "").then(() => {
+              shareStatusEl.dataset.tone = "";
+              shareStatusEl.textContent = "Copied the Discord invite.";
+            });
+          },
+          { signal },
+        );
+      }
+      if (sheet.discord?.status === "requested") {
+        startDiscordPoll();
+      } else {
+        stopDiscordPoll();
+      }
+    }
+
     settingsForm.addEventListener(
       "submit",
       (event) => {
@@ -1147,8 +1279,8 @@ import "../../../styles/room-softres.css";
       "click",
       () => {
         void navigator.clipboard.writeText(location.href).then(() => {
-          exportStatusEl.dataset.tone = "";
-          exportStatusEl.textContent = "Copied the share link.";
+          shareStatusEl.dataset.tone = "";
+          shareStatusEl.textContent = "Copied the share link.";
         });
       },
       { signal },
@@ -1160,11 +1292,21 @@ import "../../../styles/room-softres.css";
         if (!sheet) {
           return;
         }
-        const when = sheet.starts_at ? shortDateFormat.format(new Date(sheet.starts_at)) : "TBD";
-        const text = `**${sheet.raid_name}** — ${sheet.title}\n${when} · ${sheet.reserves_per_player} SR${sheet.reserves_per_player === 1 ? "" : "s"} each\nPick your reserves: ${location.href}`;
-        void navigator.clipboard.writeText(text).then(() => {
-          exportStatusEl.dataset.tone = "";
-          exportStatusEl.textContent = "Copied a Discord post.";
+        const lines = [`**${sheet.raid_name}** — ${sheet.title}`];
+        if (sheet.starts_at) {
+          const unix = Math.floor(new Date(sheet.starts_at).getTime() / 1000);
+          lines.push(`<t:${unix}:F> (<t:${unix}:R>)`);
+        } else {
+          lines.push("Start time TBD");
+        }
+        lines.push(`${sheet.reserves_per_player} SR${sheet.reserves_per_player === 1 ? "" : "s"} each`);
+        lines.push(`Pick your reserves: ${location.href}`);
+        if (sheet.discord?.status === "ready" && sheet.discord.invite_url) {
+          lines.push(`Discord: ${sheet.discord.invite_url}`);
+        }
+        void navigator.clipboard.writeText(lines.join("\n")).then(() => {
+          shareStatusEl.dataset.tone = "";
+          shareStatusEl.textContent = "Copied a Discord post.";
         });
       },
       { signal },
@@ -1219,6 +1361,7 @@ import "../../../styles/room-softres.css";
       renderLoot();
       renderEveryone();
       renderLeaderTools();
+      renderShare();
       removePicksBtn.hidden = !sheet.mine;
     }
 

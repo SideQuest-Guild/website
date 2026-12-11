@@ -199,8 +199,10 @@ each group to the API: who started it, what kind, who was in it and for how long
 Officers see it all on `/officers/#groups`: most grouped, best duos, busiest hours, what gets run most, and a list of
 groups with their chat (kept 30 days for moderation, then deleted). Everyone sees a "most grouped" board on
 `/heroes/`, and the *Party Animal* and *Party Leader* badges come from it too, as do the *Open Road*, *Crossroads
-Host* and *Caravan Master* badges for hosting PUG groups outside players join. The Discord side is
-`plugins/group_finder.py` in the bot repo; the API side is `api/src/sidequest_api/domain/groups/`.
+Host* and *Caravan Master* badges for hosting PUG groups outside players join. A soft-reserves sheet's one-click
+Discord group (below) opens the same way and holds its channel open past the usual empty-channel teardown while
+its raid is starting. The Discord side is `plugins/group_finder.py` in the bot repo; the API side is
+`api/src/sidequest_api/domain/groups/`.
 
 **Sims.** In the Discord **Gear sims** post in `#class-halls`, a member writes a message naming a character and up
 to 6 items to try (a Wowhead link, item id, or item name; `slot:` in front picks the slot, `+enchant` after adds an
@@ -228,7 +230,10 @@ Battle.net, both, or just a typed character name. The leader can lock the sheet,
 the full change history, and copy either the `SQS1:` string for the SideQuest addon (shows reservations against the
 live raid roster and announces reservers when loot drops) or a CSV. The loot lists come from the OneForAll addon's
 raid data; `make softres-loot` refreshes them from a fresh OneForAll copy. Forever hides items until their first
-drop, so a leader can add an item the list doesn't show yet.
+drop, so a leader can add an item the list doesn't show yet. The leader (or an officer) can also click **Start
+Discord group** to have the bot open the same PUG voice/chat group as `#lfg`'s PUG button, named after the sheet;
+the 24-hour invite shows on the sheet for every visitor, goes in the copied Discord post and the `SQS1:` string,
+and the addon whispers it with the sheet link.
 
 **Your data.** If you start keeping something new about members, add it to `/privacy/` and make `delete_account` in
 `api/src/sidequest_api/domain/members/services.py` remove it.

@@ -11,7 +11,7 @@ import json
 import secrets
 import string
 from csv import writer as csv_writer
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from io import StringIO
 from pathlib import Path
@@ -26,7 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from sidequest_api.lib.member_auth import is_officer
-from sidequest_common.models import BattlenetCharacter, Member, WowCharacter
+from sidequest_common.models import BattlenetCharacter, GroupSession, Member, WowCharacter
 from sidequest_common.models import SoftresChange as SoftresChangeRow
 from sidequest_common.models import SoftresEntry as SoftresEntryRow
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
@@ -35,12 +35,16 @@ from sidequest_common.schemas import (
     MAX_SOFTRES_ENTRIES,
     QUALITY_LABELS,
     SOFTRES_ADDON_PREFIX,
+    SOFTRES_DISCORD_STALE_MINUTES,
+    SOFTRES_DISCORD_TIMEOUT_MESSAGE,
     SoftresAddonExport,
     SoftresBattlenetIdentity,
     SoftresBoss,
     SoftresChange,
     SoftresCharacter,
+    SoftresDiscordAck,
     SoftresDiscordIdentity,
+    SoftresDiscordRequest,
     SoftresEntry,
     SoftresEntryIn,
     SoftresIdentity,
@@ -48,6 +52,7 @@ from sidequest_common.schemas import (
     SoftresRaid,
     SoftresSheet,
     SoftresSheetCreate,
+    SoftresSheetDiscord,
     SoftresSheetSummary,
     SoftresSheetUpdate,
     WowClass,
@@ -330,6 +335,136 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
     async def delete_sheet(self, sheet: SoftresSheetRow) -> None:
         """Deletes ``sheet`` and its entries/history (``ON DELETE CASCADE``)."""
         await self.delete(sheet.id, auto_commit=True)
+
+    # --- Discord one-click PUG group ----------------------------------------------------------------------------
+
+    async def _discord_status(self, sheet: SoftresSheetRow, *, now: datetime) -> str | None:
+        """``sheet.discord_status``, derived: ``ready`` with an ended ``GroupSession`` reads as ``ended``.
+
+        A ``requested`` older than ``SOFTRES_DISCORD_STALE_MINUTES`` reads as ``failed``.
+        """
+        status = sheet.discord_status
+        if status is None:
+            return None
+        if status == "ready" and sheet.discord_session_id is not None:
+            group_session = await self.repository.session.get(GroupSession, sheet.discord_session_id)
+            if group_session is not None and group_session.ended_at is not None:
+                return "ended"
+            return "ready"
+        if status == "requested" and sheet.discord_requested_at is not None:
+            stale_at = sheet.discord_requested_at + timedelta(minutes=SOFTRES_DISCORD_STALE_MINUTES)
+            if now >= stale_at:
+                return "failed"
+        return status
+
+    async def discord_schema(
+        self, sheet: SoftresSheetRow, *, guild_id: int, now: datetime | None = None
+    ) -> SoftresSheetDiscord | None:
+        """``sheet``'s Discord group, as every viewer sees it. ``None`` until a manager first requests one."""
+        if sheet.discord_status is None:
+            return None
+        now = now or datetime.now(UTC)
+        status = await self._discord_status(sheet, now=now)
+        went_stale = sheet.discord_status == "requested" and status == "failed"
+        error = SOFTRES_DISCORD_TIMEOUT_MESSAGE if went_stale else sheet.discord_error
+        channel_url = (
+            f"https://discord.com/channels/{guild_id}/{sheet.discord_channel_id}"
+            if status == "ready" and sheet.discord_channel_id is not None
+            else None
+        )
+        assert sheet.discord_requested_at is not None  # noqa: S101 - set together with discord_status
+        return SoftresSheetDiscord(
+            status=status,  # type: ignore[arg-type]
+            invite_url=sheet.discord_invite_url if status == "ready" else None,
+            channel_url=channel_url,
+            requested_at=sheet.discord_requested_at,
+            error=error if status == "failed" else None,
+        )
+
+    async def request_discord(self, sheet: SoftresSheetRow, *, actor: Member) -> SoftresSheetRow:
+        """Requests a one-click PUG Discord group for ``sheet``. 409 ``discord_busy`` if one is already live."""
+        now = datetime.now(UTC)
+        status = await self._discord_status(sheet, now=now)
+        if status in ("requested", "ready"):
+            msg = "discord_busy"
+            raise HTTPException(status_code=HTTP_409_CONFLICT, detail=msg)
+        sheet.discord_status = "requested"
+        sheet.discord_requested_at = now
+        sheet.discord_requested_by = actor.id
+        sheet.discord_invite_url = None
+        sheet.discord_channel_id = None
+        sheet.discord_session_id = None
+        sheet.discord_error = None
+        await self.update(sheet, auto_commit=True)
+        await self._log(
+            sheet.id, action="discord_requested", character=None, before=[], after=[], actor=actor.display_name, at=now
+        )
+        return sheet
+
+    async def list_discord_requests(self, *, base_url: str) -> list[SoftresDiscordRequest]:
+        """Sheets awaiting the bot's Discord group ack, oldest first.
+
+        Only those requested within the last ``SOFTRES_DISCORD_STALE_MINUTES`` minutes: a stale request reads as
+        ``failed`` on the sheet and is not listed here again.
+        """
+        session = self.repository.session
+        now = datetime.now(UTC)
+        stale_before = now - timedelta(minutes=SOFTRES_DISCORD_STALE_MINUTES)
+        statement = (
+            select(SoftresSheetRow)
+            .where(
+                SoftresSheetRow.discord_status == "requested",
+                SoftresSheetRow.discord_requested_at >= stale_before,
+            )
+            .order_by(SoftresSheetRow.discord_requested_at)
+        )
+        sheets = (await session.execute(statement)).scalars().all()
+        requests = []
+        for sheet in sheets:
+            if sheet.discord_requested_by is None:
+                continue
+            requester = await session.get(Member, sheet.discord_requested_by)
+            if requester is None:
+                continue
+            name_size = raid_name_and_size(sheet.raid)
+            requests.append(
+                SoftresDiscordRequest(
+                    code=sheet.code,
+                    title=sheet.title,
+                    raid_name=name_size[0] if name_size else sheet.raid,
+                    raid_size=name_size[1] if name_size else 0,
+                    reserves_per_player=sheet.reserves_per_player,
+                    starts_at=sheet.starts_at,
+                    sheet_url=f"{base_url}/softres/sheet/?id={sheet.code}",
+                    requester_discord_id=str(requester.discord_id),
+                    requested_at=sheet.discord_requested_at,  # type: ignore[arg-type]
+                )
+            )
+        return requests
+
+    async def ack_discord_request(self, code: str, data: SoftresDiscordAck) -> None:
+        """Records the bot's Discord group creation result. 404 unknown code; 409 if not awaiting an ack."""
+        sheet = await self.get_sheet(code)
+        if sheet.discord_status != "requested":
+            msg = "Already acknowledged"
+            raise HTTPException(status_code=HTTP_409_CONFLICT, detail=msg)
+        now = datetime.now(UTC)
+        if data.ok:
+            sheet.discord_status = "ready"
+            sheet.discord_invite_url = data.invite_url
+            sheet.discord_channel_id = int(data.channel_id) if data.channel_id is not None else None
+            sheet.discord_session_id = data.session_id
+            sheet.discord_error = None
+            action = "discord_ready"
+        else:
+            sheet.discord_status = "failed"
+            sheet.discord_invite_url = None
+            sheet.discord_channel_id = None
+            sheet.discord_session_id = None
+            sheet.discord_error = data.error
+            action = "discord_failed"
+        await self.update(sheet, auto_commit=True)
+        await self._log(sheet.id, action=action, character=None, before=[], after=[], actor="Discord bot", at=now)
 
     # --- Item validation -------------------------------------------------------------------------------------
 
@@ -769,6 +904,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         officer_role_ids: list[int],
         battlenet: SoftresBattlenetSession | None,
         token: str | None,
+        guild_id: int,
     ) -> SoftresSheet:
         """The full response for a sheet, scoped to one viewer (what they may see, and their own entry)."""
         manager = self.can_manage(sheet, member, officer_role_ids)
@@ -805,6 +941,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             mine=await self.entry_schema(mine_row, reveal=manager) if mine_row is not None else None,
             created_at=sheet.created_at,
             updated_at=sheet.updated_at,
+            discord=await self.discord_schema(sheet, guild_id=guild_id),
         )
 
     # --- Identity ----------------------------------------------------------------------------------------------
@@ -906,6 +1043,9 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 for entry in entries
             ],
         }
+        discord_status = await self._discord_status(sheet, now=now)
+        if discord_status == "ready" and sheet.discord_invite_url:
+            payload["discord"] = sheet.discord_invite_url
         encoded = base64.b64encode(json.dumps(payload).encode()).decode()
         return SoftresAddonExport(payload=f"{SOFTRES_ADDON_PREFIX}{encoded}", generated_at=now)
 

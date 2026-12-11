@@ -10,7 +10,7 @@ from uuid import UUID
 from litestar import Controller, Request, delete, get, patch, post, put
 from litestar.datastructures import ResponseHeader
 from litestar.di import NamedDependency, Provide
-from litestar.exceptions import NotAuthorizedException, PermissionDeniedException
+from litestar.exceptions import NotAuthorizedException, NotFoundException, PermissionDeniedException
 from litestar.openapi.datastructures import ResponseSpec
 from litestar.params import HeaderParameter, JSONBody, Parameter
 from litestar.response import Response
@@ -24,13 +24,15 @@ from sidequest_api.lib.battlenet import SOFTRES_BATTLENET_SESSION_KEY
 from sidequest_api.lib.game_data import provide_optional_game_data
 from sidequest_api.lib.member_auth import is_officer, provide_optional_member
 from sidequest_api.lib.officer_audit import record_officer_audit
-from sidequest_api.lib.openapi import NOT_A_MEMBER, NOT_SIGNED_IN, SECURITY_SESSION
+from sidequest_api.lib.openapi import NOT_A_MEMBER, NOT_SIGNED_IN, SECURITY_SESSION, GuildIdPath
 from sidequest_api.lib.website import EDGE_CACHE_HEADER, SKIP_SESSION
 from sidequest_common.models import Member
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
 from sidequest_common.schemas import (
     SoftresAddonExport,
     SoftresChange,
+    SoftresDiscordAck,
+    SoftresDiscordRequest,
     SoftresEntry,
     SoftresEntryIn,
     SoftresEntryResult,
@@ -48,6 +50,12 @@ NOT_A_MANAGER = ResponseSpec(None, description="You are not this sheet's creator
 SHEET_NOT_FOUND = ResponseSpec(None, description="Unknown sheet code.")
 LOCKED = ResponseSpec(None, description="The sheet is locked.")
 TAKEN = ResponseSpec(None, description="Another entry already has this character's name on this sheet.")
+DISCORD_BUSY = ResponseSpec(None, description="A Discord group is already requested or running for this sheet.")
+_NOT_SITE_GUILD = ResponseSpec(None, description="This guild_id is not the SideQuest server.")
+_NOT_SITE_GUILD_OR_SHEET = ResponseSpec(
+    None, description="This guild_id is not the SideQuest server, or the sheet code is unknown."
+)
+_ALREADY_ACKED = ResponseSpec(None, description="This sheet's Discord group request was already acknowledged.")
 
 _SOFTRES_TOKEN_HEADER = Annotated[
     str | None,
@@ -59,6 +67,12 @@ _SOFTRES_TOKEN_HEADER = Annotated[
 ]
 _CODE_PATH = Annotated[str, Parameter(description="The sheet's public 8-character code.", max_length=8, min_length=8)]
 _ENTRY_ID_PATH = Annotated[UUID, Parameter(description="The entry's id.")]
+
+
+def _require_site_guild(guild_id: int, web_settings: WebSettings) -> None:
+    if guild_id != web_settings.GUILD_ID:
+        msg = f"No guild {guild_id}"
+        raise NotFoundException(msg)
 
 
 def _content_disposition_attachment(filename: str) -> str:
@@ -201,8 +215,15 @@ class SoftresController(Controller):
         sheet = await softres_service.create_sheet(
             current_member, data, items_service=items_service, game_data=game_data
         )
+        if data.discord_group:
+            await softres_service.request_discord(sheet, actor=current_member)
         return await softres_service.sheet_schema(
-            sheet, member=current_member, officer_role_ids=web_settings.OFFICER_ROLE_IDS, battlenet=None, token=None
+            sheet,
+            member=current_member,
+            officer_role_ids=web_settings.OFFICER_ROLE_IDS,
+            battlenet=None,
+            token=None,
+            guild_id=web_settings.GUILD_ID,
         )
 
     @get(
@@ -235,6 +256,7 @@ class SoftresController(Controller):
             officer_role_ids=web_settings.OFFICER_ROLE_IDS,
             battlenet=softres_battlenet,
             token=token,
+            guild_id=web_settings.GUILD_ID,
         )
 
     @patch(
@@ -273,7 +295,12 @@ class SoftresController(Controller):
             summary=f"Updated soft-reserves sheet {code}",
         )
         return await softres_service.sheet_schema(
-            sheet, member=current_member, officer_role_ids=web_settings.OFFICER_ROLE_IDS, battlenet=None, token=None
+            sheet,
+            member=current_member,
+            officer_role_ids=web_settings.OFFICER_ROLE_IDS,
+            battlenet=None,
+            token=None,
+            guild_id=web_settings.GUILD_ID,
         )
 
     @delete(
@@ -303,6 +330,46 @@ class SoftresController(Controller):
             summary=f"Deleted soft-reserves sheet {code}",
         )
         await softres_service.delete_sheet(sheet)
+
+    @post(
+        "/{code:str}/discord",
+        operation_id="RequestSoftresDiscord",
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND, 409: DISCORD_BUSY},
+        summary="Start a Discord PUG group",
+        description=(
+            "Requests the Discord bot open a one-click PUG voice/chat group for this sheet (manager: its creator "
+            "or an officer). 409 `discord_busy` if a group is already requested or running (and not ended). The "
+            "bot polls for the request and acks with the invite; `discord.status` then moves to `ready` or "
+            "`failed`, visible to every viewer."
+        ),
+        response_description="The sheet, with its pending Discord group request.",
+    )
+    async def request_discord(
+        self,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresSheet:
+        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        await softres_service.request_discord(sheet, actor=current_member)
+        await _audit_if_officer(
+            softres_service,
+            sheet,
+            actor=current_member,
+            web_settings=web_settings,
+            action="softres.discord",
+            summary=f"Started a Discord group for soft-reserves sheet {code}",
+        )
+        return await softres_service.sheet_schema(
+            sheet,
+            member=current_member,
+            officer_role_ids=web_settings.OFFICER_ROLE_IDS,
+            battlenet=None,
+            token=None,
+            guild_id=web_settings.GUILD_ID,
+        )
 
     @put(
         "/{code:str}/entry",
@@ -512,3 +579,55 @@ class SoftresController(Controller):
             media_type="text/csv",
             headers={"Content-Disposition": _content_disposition_attachment(f"{code}.csv")},
         )
+
+
+class SoftresDiscordController(Controller):
+    """``/api/guilds/{guild_id}/softres``: the bot's one-click PUG Discord group poll and ack."""
+
+    path = "/softres"
+    tags = ["Soft reserves bot"]
+    dependencies = {"softres_service": Provide(provide_softres_service)}
+
+    @get(
+        "/discord-requests",
+        operation_id="ListSoftresDiscordRequests",
+        summary="List pending Discord group requests",
+        description=(
+            "Returns sheets whose manager requested a Discord PUG group within the last 10 minutes and are still "
+            "awaiting an ack, oldest first. Returns 404 for any guild_id other than the SideQuest server."
+        ),
+        response_description="The pending Discord group requests.",
+        responses={404: _NOT_SITE_GUILD},
+    )
+    async def list_discord_requests(
+        self,
+        guild_id: GuildIdPath,
+        softres_service: NamedDependency[SoftresService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> list[SoftresDiscordRequest]:
+        _require_site_guild(guild_id, web_settings)
+        return await softres_service.list_discord_requests(base_url=web_settings.BASE_URL)
+
+    @post(
+        "/discord-requests/{code:str}",
+        operation_id="AckSoftresDiscordRequest",
+        status_code=204,
+        summary="Acknowledge a Discord group request",
+        description=(
+            "Records the bot's PUG group creation result: ready with the invite, channel and session id, or a "
+            "failure message shown to the leader verbatim. 404 unknown sheet code; 409 if the sheet isn't "
+            "awaiting an ack (already acknowledged). Returns 404 for any guild_id other than the SideQuest server."
+        ),
+        response_description="The request was acknowledged.",
+        responses={404: _NOT_SITE_GUILD_OR_SHEET, 409: _ALREADY_ACKED},
+    )
+    async def ack_discord_request(
+        self,
+        guild_id: GuildIdPath,
+        code: _CODE_PATH,
+        data: JSONBody[SoftresDiscordAck],
+        softres_service: NamedDependency[SoftresService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> None:
+        _require_site_guild(guild_id, web_settings)
+        await softres_service.ack_discord_request(code, data)

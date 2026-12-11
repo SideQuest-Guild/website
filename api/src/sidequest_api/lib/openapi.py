@@ -213,10 +213,10 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
     },
     "Soft reserves": {
         "Soft reserves": (
-            "SR sheets for PUG raids: loot catalogs, identity, sheets, entries, history, and the addon export. "
-            "Anyone may read a sheet and reserve on it; creating a sheet needs a guild member session, and "
-            "managing one (editing, locking, fixing entries, history, the addon string) needs to be its creator "
-            "or an officer."
+            "SR sheets for PUG raids: loot catalogs, identity, sheets, entries, history, the addon export, and a "
+            "one-click PUG Discord group. Anyone may read a sheet and reserve on it; creating a sheet needs a "
+            "guild member session, and managing one (editing, locking, fixing entries, history, the addon "
+            "string, starting a Discord group) needs to be its creator or an officer."
         ),
     },
     "MCP": {
@@ -257,6 +257,10 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
         "Sims": (
             "Queues a character gear-swap sim through the wowsims/forever CLI and reports its status and result. "
             "Called by the bot with its shared key."
+        ),
+        "Soft reserves bot": (
+            "One-click PUG Discord group requests from soft-reserves sheets, and the bot's ack. Called by the "
+            "bot with its shared key."
         ),
     },
 }

@@ -93,6 +93,7 @@ import {
   QUESTS,
   QUEST_SEARCH_RESULTS,
   RECIPES,
+  SOFTRES_DISCORD_REQUESTED,
   SOFTRES_HISTORY,
   SOFTRES_IDENTITY_SIGNED_OUT,
   SOFTRES_RAIDS,
@@ -1438,8 +1439,9 @@ export const test = base.extend<{ site: Site }>({
       const softresEntriesMatch = /^\/api\/softres\/([^/]+)\/entries$/.exec(path);
       const softresEntryIdMatch = /^\/api\/softres\/([^/]+)\/entries\/(\d+)$/.exec(path);
       const softresHistoryMatch = /^\/api\/softres\/([^/]+)\/history$/.exec(path);
-      const softresAddonMatch = /^\/api\/softres\/([^/]+)\/addon$/.exec(path);
       const softresCsvMatch = /^\/api\/softres\/([^/]+)\/csv$/.exec(path);
+      const softresAddonMatch = /^\/api\/softres\/([^/]+)\/addon$/.exec(path);
+      const softresDiscordMatch = /^\/api\/softres\/([^/]+)\/discord$/.exec(path);
       const softresToken = request.headers()["x-softres-token"] ?? null;
 
       if (path === "/api/softres/raids" && method === "GET") {
@@ -1497,6 +1499,15 @@ export const test = base.extend<{ site: Site }>({
           hidden: false,
           entries: [],
           mine: null,
+          discord: body.discord_group
+            ? {
+                status: "requested",
+                invite_url: null,
+                channel_url: null,
+                requested_at: new Date().toISOString(),
+                error: null,
+              }
+            : null,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         };
@@ -1725,6 +1736,26 @@ export const test = base.extend<{ site: Site }>({
           contentType: "text/csv",
           body: "character,class,item_id,item,boss,note,updated_at\n",
         });
+      }
+      if (softresDiscordMatch && method === "POST") {
+        if (softresDiscordMatch[1] !== softresSheet.code) {
+          return json(route, { detail: "No such soft reserve sheet" }, 404);
+        }
+        if (!me) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        if (!me.is_officer) {
+          return json(route, { detail: "Officers only" }, 403);
+        }
+        if (
+          softresSheet.discord &&
+          softresSheet.discord.status !== "ended" &&
+          softresSheet.discord.status !== "failed"
+        ) {
+          return json(route, { detail: "discord_busy" }, 409);
+        }
+        softresSheet.discord = { ...SOFTRES_DISCORD_REQUESTED, requested_at: new Date().toISOString() };
+        return json(route, softresView(softresToken));
       }
     });
     // Sign-in leaves the site (the real server redirects to Discord): a stub shows the browser really loaded it.

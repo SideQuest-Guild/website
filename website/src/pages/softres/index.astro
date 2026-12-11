@@ -99,6 +99,10 @@ import "../../styles/room-softres.css";
             <input id="sr-hide" type="checkbox" />
             Hide reserves from raiders until locked
           </label>
+          <label class="field-check" for="sr-discord-group">
+            <input id="sr-discord-group" type="checkbox" checked />
+            Start a PUG Discord group too
+          </label>
         </div>
         <div class="field">
           <label for="sr-note">Note</label>
@@ -195,6 +199,7 @@ import "../../styles/room-softres.css";
     const locksInput = requireElement<HTMLInputElement>("sr-locks");
     const allowDoubleInput = requireElement<HTMLInputElement>("sr-allow-double");
     const hideInput = requireElement<HTMLInputElement>("sr-hide");
+    const discordGroupInput = requireElement<HTMLInputElement>("sr-discord-group");
     const noteInput = requireElement<HTMLTextAreaElement>("sr-note");
     const listStatusEl = requireElement("softres-list-status");
     const listEl = requireElement("softres-sheet-list");
@@ -248,6 +253,7 @@ import "../../styles/room-softres.css";
           allow_double: allowDoubleInput.checked,
           hide_reserves: hideInput.checked,
           note: noteInput.value.trim(),
+          discord_group: discordGroupInput.checked,
         };
         createStatusEl.dataset.tone = "loading";
         createStatusEl.textContent = "Creating…";
