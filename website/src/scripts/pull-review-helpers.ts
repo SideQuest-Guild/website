@@ -5,6 +5,7 @@ import type {
   CharClass,
   PullListItem,
   PullTrack,
+  PullTracks,
   RaidGuideDataAbility,
   RaidGuideDataBoss,
   RaidGuideDataRaid,
@@ -20,6 +21,43 @@ export type ScreenPoint = { x: number; y: number };
  */
 export function projectPosition(posX: number, posY: number): ScreenPoint {
   return { x: -posY, y: -posX };
+}
+
+/** The `uiMapID` most of a pull's track samples carry (a Companion upload since 0.10; see "Raid maps",
+ * local://pull-review-contract.md), or `null` if none do (an older upload, or a raid with no calibrated map). Used
+ * to pick which of a raid's floor maps to draw under the replay's dots. */
+export function dominantUiMapId(tracks: PullTracks): number | null {
+  const counts = new Map<number, number>();
+  for (const rows of Object.values(tracks.units)) {
+    for (const row of rows) {
+      const uiMapId = row[4];
+      if (uiMapId) {
+        counts.set(uiMapId, (counts.get(uiMapId) ?? 0) + 1);
+      }
+    }
+  }
+  let best: number | null = null;
+  let bestCount = 0;
+  for (const [uiMapId, count] of counts) {
+    if (count > bestCount) {
+      best = uiMapId;
+      bestCount = count;
+    }
+  }
+  return best;
+}
+
+/** A floor map's world-yard bounds (a `MAP_CHANGE` line's corners) projected to the replay's screen space, so
+ * `PullReplay` can fit and draw the image with the same transform as the dots. */
+export function projectWorldBounds(bounds: { x0: number; x1: number; y0: number; y1: number }): {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+} {
+  const a = projectPosition(bounds.x0, bounds.y0);
+  const b = projectPosition(bounds.x1, bounds.y1);
+  return { minX: Math.min(a.x, b.x), maxX: Math.max(a.x, b.x), minY: Math.min(a.y, b.y), maxY: Math.max(a.y, b.y) };
 }
 
 /**

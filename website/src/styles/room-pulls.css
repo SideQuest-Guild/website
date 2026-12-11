@@ -91,6 +91,17 @@
   display: flex;
   gap: 4px;
 }
+.pull-map-toggle-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--stone);
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.pull-map-toggle-btn[aria-pressed="true"] {
+  border-color: var(--gold-2);
+  color: var(--gold);
+}
 .pull-speed-btn {
   min-width: 44px;
   min-height: 44px;

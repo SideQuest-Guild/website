@@ -9,7 +9,7 @@ from datetime import datetime  # pydantic needs it at runtime
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MAX_GZIP_BYTES = 2 * 1024 * 1024
 MAX_DECODED_BYTES = 16 * 1024 * 1024
@@ -99,16 +99,31 @@ class PullUnit(BaseModel):
 
 
 class PullTracks(BaseModel):
-    """``tracks``: per-unit position/HP samples, keyed by the unit's index into ``units`` (as a string key)."""
+    """``tracks``: per-unit position/HP samples, keyed by the unit's index into ``units`` (as a string key).
+
+    Each row is ``[t, posX, posY, hp_pct]`` or, from Companion 0.10.1, ``[t, posX, posY, hp_pct, uiMapID]`` (the
+    combat log's map/floor id for that sample). Both lengths are accepted so an older Companion upload still
+    validates.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     step_ms: int = Field(ge=1)
     units: dict[str, list[list[float]]] = Field(default_factory=dict)
 
+    @field_validator("units")
+    @classmethod
+    def _validate_row_lengths(cls, value: dict[str, list[list[float]]]) -> dict[str, list[list[float]]]:
+        for rows in value.values():
+            for row in rows:
+                if len(row) not in (4, 5):
+                    msg = f"track row must have 4 or 5 values (got {len(row)})"
+                    raise ValueError(msg)
+        return value
+
     @property
     def sample_count(self) -> int:
-        """Total ``[t, posX, posY, hp_pct]`` rows across every tracked unit; used to compare upload richness."""
+        """Total track rows across every tracked unit; used to compare upload richness."""
         return sum(len(samples) for samples in self.units.values())
 
 

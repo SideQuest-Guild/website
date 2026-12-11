@@ -2082,9 +2082,10 @@ export type PullUnit = {
   npc_id?: number;
 };
 
-/** One unit's position/HP samples, `[t, posX, posY, hp_pct]`, at most one per `step_ms`; the page interpolates
+/** One unit's position/HP samples, `[t, posX, posY, hp_pct]` or, since Companion 0.10, `[t, posX, posY, hp_pct,
+ * uiMapID]` (the combat log's map/floor id for that sample), at most one per `step_ms`; the page interpolates
  * between them. */
-export type PullTrack = [number, number, number, number];
+export type PullTrack = [number, number, number, number, number?];
 
 export type PullTracks = { step_ms: number; units: Record<string, PullTrack[]> };
 
@@ -2266,7 +2267,26 @@ export type RaidGuideDataBoss = {
   kicks_cc: string;
 };
 
-export type RaidGuideDataRaid = { slug: string; name: string; bosses: RaidGuideDataBoss[] };
+export type RaidGuideDataRaid = {
+  slug: string;
+  name: string;
+  bosses: RaidGuideDataBoss[];
+  /** This raid's calibrated floor maps for the pull review replay (empty until a floor has both `ui_map_id` and
+   * `world_bounds`; see "Raid maps" in local://pull-review-contract.md). */
+  floors: RaidGuideDataFloor[];
+};
+
+export type RaidGuideDataFloor = {
+  /** Index into the raid guide's own `floors` array (`Floor` in data/dungeons), for a guide-page deep link. */
+  floor: number;
+  /** The combat log's map id this floor covers. */
+  ui_map_id: number;
+  world_bounds: { x0: number; x1: number; y0: number; y1: number };
+  width: number;
+  height: number;
+  webp: string;
+  avif: string;
+};
 
 export type RaidGuideData = { raids: RaidGuideDataRaid[] };
 

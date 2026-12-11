@@ -66,6 +66,7 @@ const RAIDS: RaidGuideDataRaid[] = [
         kicks_cc: "",
       },
     ],
+    floors: [],
   },
 ];
 

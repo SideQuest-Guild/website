@@ -97,6 +97,15 @@ import "../../../styles/room-pulls.css";
             4×
           </button>
         </div>
+        <button
+          type="button"
+          class="btn-quiet pull-map-toggle-btn"
+          id="pull-map-toggle-btn"
+          aria-pressed="false"
+          hidden
+        >
+          Whole map
+        </button>
         <span class="pull-time" id="pull-time">
           0:00 / 0:00
         </span>
@@ -190,14 +199,16 @@ import "../../../styles/room-pulls.css";
     type RaidGuideDataRaid,
   } from "../../../scripts/api";
   import {
+    dominantUiMapId,
     formatDuration,
     formatPercent,
     isAvoidableAbility,
     matchGuideAbility,
     matchGuideBoss,
+    projectWorldBounds,
     type GuideMatch,
   } from "../../../scripts/pull-review-helpers";
-  import { PullReplay } from "../../../scripts/pull-review-replay";
+  import { PullReplay, type ReplayMap } from "../../../scripts/pull-review-replay";
   import { onPage } from "../../../scripts/page";
 
   const PLAYBACK_SPEEDS = [1, 2, 4] as const;
@@ -224,6 +235,31 @@ import "../../../styles/room-pulls.css";
       .join("");
   }
 
+  /** The calibrated floor map for this pull's dominant `uiMapID` (see "Raid maps", local://pull-review-contract.md),
+   * or `null` when the raid has no map for it yet (or the upload predates `uiMapID` tracks). Searches every raid,
+   * not just the matched boss's one, since a raid's floor maps are keyed by `uiMapID`, not by boss. */
+  async function loadReplayMap(
+    raids: RaidGuideDataRaid[],
+    tracks: PullDetail["summary"]["tracks"],
+  ): Promise<ReplayMap | null> {
+    const uiMapId = dominantUiMapId(tracks);
+    if (uiMapId == null) {
+      return null;
+    }
+    const floor = raids.flatMap((r) => r.floors).find((f) => f.ui_map_id === uiMapId);
+    if (!floor) {
+      return null;
+    }
+    const image = new Image();
+    image.src = floor.webp;
+    try {
+      await image.decode();
+    } catch {
+      return null; // the image failed to load; the replay falls back to its density-hull floor
+    }
+    return { image, bounds: projectWorldBounds(floor.world_bounds) };
+  }
+
   onPage("#pull-content", (signal) => {
     const pullId = new URLSearchParams(location.search).get("id");
 
@@ -242,6 +278,7 @@ import "../../../styles/room-pulls.css";
 
     const canvas = requireElement<HTMLCanvasElement>("pull-replay-canvas");
     const replayLabelEl = requireElement("pull-replay-label");
+    const mapToggleBtn = requireElement<HTMLButtonElement>("pull-map-toggle-btn");
     const playBtn = requireElement<HTMLButtonElement>("pull-play-btn");
     const playIconEl = requireElement("pull-play-icon");
     const speedButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".pull-speed-btn"));
@@ -718,6 +755,17 @@ import "../../../styles/room-pulls.css";
       { signal },
     );
 
+    mapToggleBtn.addEventListener(
+      "click",
+      () => {
+        const whole = mapToggleBtn.getAttribute("aria-pressed") === "true";
+        replay?.setViewMode(whole ? "fit" : "whole");
+        mapToggleBtn.setAttribute("aria-pressed", String(!whole));
+        mapToggleBtn.textContent = whole ? "Whole map" : "Fit to pull";
+      },
+      { signal },
+    );
+
     async function load(): Promise<void> {
       statusEl.dataset.tone = "loading";
       statusEl.textContent = "Loading…";
@@ -746,15 +794,23 @@ import "../../../styles/room-pulls.css";
         drawSparkline();
         renderCoach();
 
-        replay = new PullReplay(canvas, detail.summary, {
-          onHover: (unitIndex) => {
-            replayLabelEl.textContent = unitIndex != null ? unitName(unitIndex) : "";
+        const replayMap = await loadReplayMap(guides, detail.summary.tracks);
+        replay = new PullReplay(
+          canvas,
+          detail.summary,
+          {
+            onHover: (unitIndex) => {
+              replayLabelEl.textContent = unitIndex != null ? unitName(unitIndex) : "";
+            },
+            onSelect: (unitIndex) => {
+              replayLabelEl.textContent = unitIndex != null ? unitName(unitIndex) : "";
+            },
           },
-          onSelect: (unitIndex) => {
-            replayLabelEl.textContent = unitIndex != null ? unitName(unitIndex) : "";
-          },
-        });
-        replay.setSpeed(speed);
+          replayMap,
+        );
+        mapToggleBtn.hidden = !replay.hasMap;
+        mapToggleBtn.setAttribute("aria-pressed", "false");
+        mapToggleBtn.textContent = "Whole map";
         updatePlaybackUi();
         window.addEventListener("resize", drawSparkline, { signal });
         signal.addEventListener("abort", () => replay?.destroy());

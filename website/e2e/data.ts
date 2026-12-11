@@ -4125,7 +4125,10 @@ export const SOFTRES_HISTORY: SoftresChange[] = [
 // Pull reviews (local://pull-review-contract.md): one pull against Barrow Deeps' first boss, Deepscar Matriarch,
 // so the avoidable-damage panel can match its real raid-guide ability (src/data/raids/barrow-deeps.json's
 // "Stalagmite Upheaval", spell_id 1302987, answer "everyone"). Short on purpose (12 s, two players): the replay,
-// scrubber and panels don't need ten minutes of samples to exercise.
+// scrubber and panels don't need ten minutes of samples to exercise. Tracks carry `uiMapID` 3052 (the real Map.csv
+// id for The Barrow Deeps) as every sample since Companion 0.10 does, but no raid guide floor claims that id yet
+// (no floor map exists for this raid; see "Raid maps", local://pull-review-contract.md), so the replay falls back
+// to its density-hull floor here, same as it always has.
 export const PULL_SUMMARY: PullSummary = {
   v: 1,
   source: {
@@ -4155,9 +4158,15 @@ export const PULL_SUMMARY: PullSummary = {
   tracks: {
     step_ms: 500,
     units: {
-      "0": Array.from({ length: 25 }, (_, i) => [i * 500, 1260 + i * 0.4, -3818.9 - i * 0.2, Math.max(0, 100 - i * 4)]),
-      "1": Array.from({ length: 25 }, (_, i) => [i * 500, 1240 - i * 0.3, -3800.1 + i * 0.3, 100 - i]),
-      "2": Array.from({ length: 25 }, (_, i) => [i * 500, 1250, -3810, 100 - i * 2.4]),
+      "0": Array.from({ length: 25 }, (_, i) => [
+        i * 500,
+        1260 + i * 0.4,
+        -3818.9 - i * 0.2,
+        Math.max(0, 100 - i * 4),
+        3052,
+      ]),
+      "1": Array.from({ length: 25 }, (_, i) => [i * 500, 1240 - i * 0.3, -3800.1 + i * 0.3, 100 - i, 3052]),
+      "2": Array.from({ length: 25 }, (_, i) => [i * 500, 1250, -3810, 100 - i * 2.4, 3052]),
     },
   },
   deaths: [

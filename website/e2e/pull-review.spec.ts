@@ -35,6 +35,20 @@ test.describe("pull review replay", () => {
     await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
   });
 
+  test("the whole-map toggle stays hidden until a raid guide has a floor map for the pull's uiMapID", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(null);
+    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    await page.waitForLoadState("networkidle");
+
+    // The fixture's tracks carry uiMapID 3052 (The Barrow Deeps), but no raid guide floor claims that id yet (no
+    // floor map has shipped for this raid; see "Raid maps", local://pull-review-contract.md), so PullReplay finds
+    // no calibrated map and the toggle stays hidden, same as before the uiMapID plumbing existed.
+    await expect(page.locator("#pull-map-toggle-btn")).toBeHidden();
+  });
+
   test("space plays/pauses, arrow keys step, [ and ] change speed", async ({ page, site }) => {
     site.signIn(null);
     await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);

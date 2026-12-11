@@ -62,6 +62,11 @@ type PreparedDeath = PullDeath & { screen: ScreenPoint };
  * margin so dots near the hull's edge aren't clipped. */
 type Viewport = { scale: number; offsetX: number; offsetY: number };
 
+/** A calibrated floor map for the pull's raid (see "Raid maps", local://pull-review-contract.md): a loaded image
+ * plus the screen-space (already `projectPosition`-ed) box its pixels cover, so it can be drawn with the same
+ * viewport transform as the dots. */
+export type ReplayMap = { image: HTMLImageElement; bounds: { minX: number; maxX: number; minY: number; maxY: number } };
+
 function readClassColor(klass: CharClass): string {
   const value = getComputedStyle(document.documentElement).getPropertyValue(`--c-${klass}`).trim();
   return value || "#c4cddd";
@@ -111,6 +116,39 @@ function fitViewport(points: ScreenPoint[], width: number, height: number, margi
   return { scale, offsetX: width / 2 - centerX * scale, offsetY: height / 2 - centerY * scale };
 }
 
+/** A calibrated map's texture is drawn at the same zoom as the dots, so a short or near-stationary pull (its own
+ * bounding box a few yards across) would blow the image up into an unrecognizable blur. Widens `points`' bounding
+ * box to at least `minSpan` yards on each axis, around its own centre, before fitting — the map still reads as a
+ * map, and "fit" still zooms in for a pull that actually covers more ground than that. */
+function withMinSpan(points: ScreenPoint[], minSpan: number): ScreenPoint[] {
+  if (points.length === 0) {
+    return points;
+  }
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const p of points) {
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  }
+  const centerX = (minX + maxX) / 2;
+  const centerY = (minY + maxY) / 2;
+  const halfSpan = minSpan / 2;
+  return [
+    ...points,
+    { x: centerX - halfSpan, y: centerY - halfSpan },
+    { x: centerX + halfSpan, y: centerY + halfSpan },
+  ];
+}
+
+/** The smallest area (screen-space yards, either axis) a calibrated map is ever zoomed to in "fit" mode — about a
+ * boss room's width, so its texture stays legible instead of blowing up into a blur for a short or stationary
+ * pull. */
+const MIN_MAP_FIT_SPAN = 120;
+
 export type ReplayHandlers = {
   /** The unit index under the pointer, or `null`; drives the hover label outside the canvas too (a panel row). */
   onHover: (unitIndex: number | null) => void;
@@ -135,8 +173,10 @@ export class PullReplay {
   private selectedUnit: number | null = null;
   private readonly handlers: ReplayHandlers;
   private readonly dpr: number;
+  private readonly map: ReplayMap | null;
+  private viewMode: "fit" | "whole" = "fit";
 
-  constructor(canvas: HTMLCanvasElement, summary: PullSummary, handlers: ReplayHandlers) {
+  constructor(canvas: HTMLCanvasElement, summary: PullSummary, handlers: ReplayHandlers, map: ReplayMap | null = null) {
     this.canvas = canvas;
     const ctx = canvas.getContext("2d");
     if (!ctx) {
@@ -146,6 +186,7 @@ export class PullReplay {
     this.handlers = handlers;
     this.durationMs = summary.encounter.fight_ms;
     this.dpr = Math.min(window.devicePixelRatio || 1, 3);
+    this.map = map;
 
     const deathTimesByUnit = new Map<number, number[]>();
     for (const death of summary.deaths) {
@@ -181,6 +222,22 @@ export class PullReplay {
     this.resizeObserver.disconnect();
   }
 
+  /** Whether a calibrated floor map is available for this pull (the astro page shows the "whole map" toggle only
+   * then). */
+  get hasMap(): boolean {
+    return this.map !== null;
+  }
+
+  /** "fit" zooms to the area the pull actually used (the current behaviour); "whole" shows the calibrated map's
+   * full extent. A no-op without a calibrated map (there's nothing else to fit to). */
+  setViewMode(mode: "fit" | "whole"): void {
+    if (mode === this.viewMode || (mode === "whole" && !this.map)) {
+      return;
+    }
+    this.viewMode = mode;
+    this.handleResize();
+  }
+
   private handleResize(): void {
     const rect = this.canvas.getBoundingClientRect();
     const width = Math.max(Math.round(rect.width), 1);
@@ -189,12 +246,21 @@ export class PullReplay {
     this.canvas.height = height * this.dpr;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const margin = Math.min(width, height) * 0.06 + 20;
-    this.viewport = fitViewport(
-      this.units.flatMap((u) => u.track.map(([, x, y]) => projectPosition(x, y))),
-      width,
-      height,
-      margin,
-    );
+    if (this.viewMode === "whole" && this.map) {
+      const { minX, maxX, minY, maxY } = this.map.bounds;
+      this.viewport = fitViewport(
+        [
+          { x: minX, y: minY },
+          { x: maxX, y: maxY },
+        ],
+        width,
+        height,
+        margin * 0.4,
+      );
+    } else {
+      const points = this.units.flatMap((u) => u.track.map(([, x, y]) => projectPosition(x, y)));
+      this.viewport = fitViewport(this.map ? withMinSpan(points, MIN_MAP_FIT_SPAN) : points, width, height, margin);
+    }
     this.draw();
   }
 
@@ -335,6 +401,10 @@ export class PullReplay {
   }
 
   private drawFloor(ctx: CanvasRenderingContext2D): void {
+    if (this.map) {
+      this.drawMapImage(ctx, this.map);
+      return;
+    }
     if (this.hull.length < 3) {
       return;
     }
@@ -353,6 +423,27 @@ export class PullReplay {
     ctx.strokeStyle = "rgba(150, 172, 210, 0.22)";
     ctx.lineWidth = 2;
     ctx.stroke();
+    ctx.restore();
+  }
+
+  /** Draws the calibrated floor map so its pixels line up with the dots: the image's corners are its
+   * `ReplayMap.bounds` (screen-space yards), carried through the same viewport transform as everything else. */
+  private drawMapImage(ctx: CanvasRenderingContext2D, map: ReplayMap): void {
+    const topLeft = this.toCanvas({ x: map.bounds.minX, y: map.bounds.minY });
+    const bottomRight = this.toCanvas({ x: map.bounds.maxX, y: map.bounds.maxY });
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.drawImage(
+      map.image,
+      0,
+      0,
+      map.image.naturalWidth,
+      map.image.naturalHeight,
+      topLeft.x,
+      topLeft.y,
+      bottomRight.x - topLeft.x,
+      bottomRight.y - topLeft.y,
+    );
     ctx.restore();
   }
 
