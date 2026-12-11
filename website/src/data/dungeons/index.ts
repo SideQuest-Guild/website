@@ -193,14 +193,21 @@ export function minLevel(guide: Guide): number {
   return Number.parseInt(guide.levels, 10);
 }
 
-const files = import.meta.glob<Guide>("./*.json", { eager: true, import: "default" });
+const files = import.meta.glob<Guide>("./*.json", {
+  eager: true,
+  import: "default",
+});
 
 /** Every guide, lowest level first. */
 export const GUIDES: Guide[] = Object.values(files).toSorted(
   (a, b) => minLevel(a) - minLevel(b) || a.name.localeCompare(b.name),
 );
 
-const maps = import.meta.glob<ImageMetadata>("../../../assets/dungeons/*/*.jpg", { eager: true, import: "default" });
+// JPEG for the game's own maps; WebP where a map needs transparent sides to fit the MAP_WIDTH x MAP_HEIGHT frame.
+const maps = import.meta.glob<ImageMetadata>("../../../assets/dungeons/*/*.{jpg,webp}", {
+  eager: true,
+  import: "default",
+});
 
 /** The floor map's image, or a build error naming the missing file. */
 export function floorImage(guide: Guide, floor: Floor): ImageMetadata {

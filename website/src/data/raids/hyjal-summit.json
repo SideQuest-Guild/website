@@ -11,7 +11,18 @@
   "summary": "Hyjal Summit is WoW Forever's 20-player raid at the peak of Mount Hyjal, near the World Tree Nordrassil, opened 9 December 2026. It has 13 bosses and no attunement: a single opening guardian (Bandalar) unlocks three wings of three bosses each that can be tackled in any order, and clearing all nine of those opens the way to three final encounters, ending with The Wild King. Guilds run it for the raid's tier set tokens (dropped off Kathris the Haunted, Tracker Stillwind and The Wild King) and its weekly tier loot; the raid only opened two days before this guide was written, so several later bosses are still thin on confirmed loot and mechanics.",
   "entrance": "Mount Hyjal is reached through Winterspring: fly to Everlook, ride south into Darkwhisper Gorge, and take the gorge's tunnel out its far west end into Hyjal itself. From there, unlock the Tainted Foothills flight point near the zone entrance and the Summit of Eternity flight point further in; both serve Alliance and Horde and connect to each other once both are known. The raid entrance sits at the summit near Nordrassil; sources give slightly different coordinates (about 89, 32), so look for the entrance doorway near the Summit of Eternity flight master rather than trusting any one coordinate exactly.",
   "keys_and_quests": [],
-  "floors": [],
+  "floors": [
+    {
+      "map": "floor-1.webp",
+      "title": "Hyjal Summit",
+      "note": "The whole raid on one map: the forest of the Rootspire at the west end where you come in, the Undergrove and its lake to the north, the Verdant Labyrinth to the east, and the snowy Southern Peaks to the south. Boss spots are the addon's placements and may be a little off.",
+      "credit": {
+        "name": "Kushen (ForeverDungeonScout addon)",
+        "url": "https://addons.wago.io/addons/vNAWzgKo"
+      },
+      "ui_map_id": 2981
+    }
+  ],
   "stops": [
     {
       "n": 1,
@@ -19,9 +30,9 @@
       "name": "Bandalar",
       "npc_id": 249790,
       "model_id": 136071,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 184,
+      "y": 343,
       "where": "The Rootspire, a round stone platform right at the raid's entrance; every attempt starts here and the paths deeper into the mountain stay shut until he's dead.",
       "summary": "A centaur guardian with roughly 1.9 million health. The whole fight loops: he wakes Treants, roots players, marks three of them for a delayed explosion, and slashes whoever's tanking him with a frontal cone. Bring 2 tanks, 4-5 healers and magic dispels.",
       "abilities": [
@@ -198,9 +209,9 @@
       "name": "Ancient of Decay",
       "npc_id": 250076,
       "model_id": 137771,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 562,
+      "y": 312,
       "where": "The Verdant Labyrinth, the first stop on the raid's eastern path.",
       "summary": "A rotting tree ancient. The fight is a debuff-removal and positioning check with hard tank swaps between 2-3 tanks; his disease Mycosis alone accounts for roughly 45% of all raid damage taken in the fastest reported kills.",
       "abilities": [
@@ -356,9 +367,9 @@
       "kind": "boss",
       "name": "Time-Lost Battalion",
       "npc_id": null,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 733,
+      "y": 327,
       "where": "Second stop on the eastern path, past Ancient of Decay.",
       "summary": "Three commanders - Vaelorian, Basaltus and Astraea - fought one at a time with waves of soldiers between them. Each retreats at roughly a third health and all three return together for a final burn phase.",
       "abilities": [
@@ -532,9 +543,9 @@
       "name": "Sylvestris Dusksong",
       "npc_id": 257638,
       "model_id": 140306,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 901,
+      "y": 452,
       "where": "Third stop on the eastern path, the last boss of the Verdant Labyrinth wing.",
       "summary": "A night elf huntress who fights alongside her storm hippogryph, Stormwraith. The two share one health pool (the game files call it Everlasting Bond), so damage on either one brings them both down together.",
       "abilities": [
@@ -676,9 +687,9 @@
       "kind": "boss",
       "name": "Old Gloomlurker",
       "npc_id": null,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 531,
+      "y": 179,
       "where": "The lake in the Undergrove, the first stop on the raid's northern path.",
       "summary": "An elemental wild god with roughly 1.4 million health, fought in thick fog that cuts visibility to about 30 yards. He himself is simple; what kills raids is the Mist-Forgotten Horrors he summons, which channel ongoing raid damage and heal rapidly if left near him.",
       "abilities": [
@@ -854,9 +865,9 @@
       "name": "Gharalis the Abyssal",
       "npc_id": 250075,
       "model_id": 138177,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 574,
+      "y": 218,
       "where": "The Sunken Monolith, deeper in the Undergrove past Old Gloomlurker.",
       "summary": "An undead diemetradon - the raid's videos and guides call him 'the crocodile' - who swims untargetable until the raid collects Pearls of Elune from the lake bottom and sets them on his platform's pedestals to lure him up. The fight then runs in four parts: his body, then Kathris's ghost leaving it, the body rising again, and the ghost's return for the finish.",
       "abilities": [
@@ -1038,9 +1049,9 @@
       "kind": "boss",
       "name": "Kathris the Haunted",
       "npc_id": null,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 496,
+      "y": 253,
       "where": "The Burial Chamber, the last boss of the Undergrove wing.",
       "summary": "An undead caster and the wing's DPS check. She starts the pull at 40% health and rips souls out of the raid with Soul Tether; the souls walk back toward her as hostile copies of players, and every wave is bigger than the last.",
       "abilities": [
@@ -1140,9 +1151,9 @@
       "name": "Anara Chillwind",
       "npc_id": 249787,
       "model_id": 136065,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 399,
+      "y": 425,
       "where": "Priestess of the Eclipse; the first boss of the raid's southern path.",
       "summary": "A two-phase fight that plays the same way in both forms: Arcane damage in her Lunar phase, Shadow in her Umbral phase. Marked players burn until dispelled, and dispelling the mark leaves a hazard behind - a slowing Collapsing Star in Lunar, a lethal Umbral Void in Umbral.",
       "abilities": [
@@ -1298,9 +1309,9 @@
       "name": "Elder Minderel",
       "npc_id": 253861,
       "model_id": 138023,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 343,
+      "y": 514,
       "where": "Second stop on the southern path, past Anara Chillwind.",
       "summary": "Fought alongside a friendly bear, Ala'ro, who must be healed to full while tanks hold Druid of the Claw and Huntress adds. Minderel's Thorns Aura heavily reduces damage to him and reflects it back until Ala'ro is topped off and the boss phase starts.",
       "abilities": [
@@ -1432,9 +1443,9 @@
       "name": "Tracker Stillwind",
       "npc_id": 250074,
       "model_id": 136167,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 251,
+      "y": 561,
       "where": "Third stop on the southern path, the last boss before the final encounters.",
       "summary": "A hunter-type boss on an open plateau with edges players can fall from. Freezing Arrow traps the ground while Multi-Shot and Howling Wind punish standing still or bunching up.",
       "abilities": [
@@ -1539,9 +1550,9 @@
       "kind": "boss",
       "name": "Council of Thorns",
       "npc_id": null,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 149,
+      "y": 384,
       "where": "The first of the raid's three final encounters, past all nine path bosses.",
       "summary": "Four druids fought together. Loot is still mostly unknown this early. The guides agree on the shape of the fight: tank them apart, control the Treants, interrupt Tranquility, dispel Mass Insect Swarm and leave Hurricane immediately.",
       "abilities": [
@@ -1610,9 +1621,9 @@
       "name": "Nythus the Dreambound",
       "npc_id": 250078,
       "model_id": 137726,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 217,
+      "y": 303,
       "where": "Second of the final encounters.",
       "summary": "A dragonkin raid-healing and add-priority check. Loot is still mostly unknown this early. Continuous Nature damage runs throughout the fight, punctuated by add waves that trap players and a periodic stun window on the boss.",
       "abilities": [
@@ -1730,9 +1741,9 @@
       "kind": "boss",
       "name": "The Wild King",
       "npc_id": null,
-      "floor": null,
-      "x": null,
-      "y": null,
+      "floor": 0,
+      "x": 128,
+      "y": 303,
       "where": "The raid's final encounter, at the very top of the summit.",
       "summary": "Valdrus Blackthorne, roughly 4.0 million health over three phases. Phase one cycles through three Wild God forms - Spider, Thunder Lizard and Dread Raven - about 30 seconds each. At 60% Wild Spirits begin spawning and fixating players; at 45% he casts Crown of the Heavens and keeps Dreamfall's damage running for the rest of the fight.",
       "abilities": [
@@ -1831,6 +1842,7 @@
     ]
   },
   "sources": [
+    "https://github.com/Kkushen/foreverdungeonscout (Kushen's ForeverDungeonScout addon: the raid map and its boss pins)",
     "https://www.wowhead.com/forever/guide/raids/hyjal-summit-overview",
     "https://www.wowhead.com/forever/guide/raids/hyjal-summit/rewards-loot-item-levels",
     "https://www.wowhead.com/forever/achievement=64019/conqueror-of-the-wilds",
@@ -1926,7 +1938,7 @@
     "No game parchment map or credited fan map for Hyjal Summit was found in this research pass, so floors is empty and every stop's position is null.",
     "Duration ('about 3 to 4 hours for a first clear') is this guide's own estimate, not sourced directly; the cited walkthrough video runs 53 minutes, but it's an experienced raid team's efficient clear with little trash and no wipes shown.",
     "Most tactics here come from guides written in the two days after the raid opened, based on a handful of logged kills each; exact numbers (health totals, hit sizes, cast times) and some mechanic framing may still change as more kills come in.",
-    "No floor map ships yet: the client has no map art for this raid (checked wago.tools' Map, UiMap and UiMapXMapArt DB2 tables for build 1.60.1.71346 — AreaTableID 0, ZmpFileDataID 0, no UiMapXMapArt row), and the one finished community map seen so far (the ForeverDungeonScout addon, CurseForge project 1711430, by Kushen) is \"All Rights Reserved\" with no reuse permission on file, so it isn't shipped here. src/scripts/pull-review-replay.ts and raid-guides/data.json.ts already support a `floors[].ui_map_id` + `world_bounds` pair once a floor exists with both a legitimately sourced image and real-data-derived bounds; tools/calibrate-raid-map.ts computes a starting `world_bounds` from a real uploaded pull's own boss track once one exists. (ui_map_id would be 2981.)"
+    "The map and its boss spots come from Kushen's ForeverDungeonScout addon (used with credit, not official Blizzard art); the addon itself calls several of the spots first placements still being dragged into place, so a marker can sit a room away from where the boss really stands. The Burial Chamber trash pull has no marker. The replay on a pull review draws this map under the players once tools/calibrate-raid-map.ts has fitted world_bounds from real uploaded pulls."
   ],
   "video": {
     "youtube_id": "itCVJvogAM0",
