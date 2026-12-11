@@ -70,6 +70,7 @@ from sidequest_common.models.recruitment import GuildLogEntry, RecruitmentRecrui
 from sidequest_common.models.role_menus import RoleMenu, RoleMenuOption
 from sidequest_common.models.role_resets import MemberRoleReset
 from sidequest_common.models.sims import SimJob
+from sidequest_common.models.softres import SoftresChange, SoftresEntry, SoftresSheet
 from sidequest_common.models.talents import TalentBuild
 from sidequest_common.models.vault import VaultFile
 
@@ -147,6 +148,9 @@ __all__ = (
     "RoleMenuOption",
     "SessionCharacterPresence",
     "SimJob",
+    "SoftresChange",
+    "SoftresEntry",
+    "SoftresSheet",
     "TalentBuild",
     "VaultFile",
     "WowCharacter",

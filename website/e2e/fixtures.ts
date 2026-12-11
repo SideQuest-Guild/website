@@ -29,6 +29,7 @@ import type {
   TalentBuild,
   TalentBuildCreate,
 } from "../src/scripts/api";
+import type { SoftresEntry, SoftresEntryBody, SoftresSettingsBody, SoftresSheet } from "../src/scripts/softres";
 import {
   ACHIEVEMENT_CATEGORIES,
   ACHIEVEMENT_CATEGORY_DETAIL,
@@ -92,6 +93,10 @@ import {
   QUESTS,
   QUEST_SEARCH_RESULTS,
   RECIPES,
+  SOFTRES_HISTORY,
+  SOFTRES_IDENTITY_SIGNED_OUT,
+  SOFTRES_RAIDS,
+  SOFTRES_SHEET,
   RECRUITING,
   RECRUITMENT_DRIVE,
   RECRUITMENT_PAYOUTS,
@@ -111,6 +116,7 @@ import {
   itemSearch,
   marketReport as marketReportFixture,
   pvpMatchPage,
+  softresIdentitySignedIn,
 } from "./data";
 
 type Site = {
@@ -262,6 +268,37 @@ export const test = base.extend<{ site: Site }>({
     let nextIncidentNumber = gmIncidents.length + 1;
     const unmocked: string[] = [];
     const errors: string[] = [];
+    // Soft reserves: one mutable sheet (deep-cloned so a settings/entry mutation in one test never leaks into the
+    // next), the viewer's own token-identified entry (set by PUT /entry when they're not signed in), and the next
+    // entry id for POST/PUT handlers to hand out.
+    let softresSheet: SoftresSheet = JSON.parse(JSON.stringify(SOFTRES_SHEET));
+    let softresMyEntryId: number | null = null;
+    let softresMyToken: string | null = null;
+    let nextSoftresEntryId = softresSheet.entries.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+    // Resolves the viewer's own entry: a signed-in member always sees their tracked entry; an anonymous (typed-name)
+    // viewer only sees it when their request carries the token this mock handed back on create.
+    const softresMine = (token: string | null): SoftresEntry | null => {
+      if (softresMyEntryId === null) {
+        return null;
+      }
+      const entry = softresSheet.entries.find((e) => e.id === softresMyEntryId) ?? null;
+      if (!entry) {
+        return null;
+      }
+      return me || (token && token === softresMyToken) ? entry : null;
+    };
+    const softresView = (token: string | null): SoftresSheet => {
+      const canManage = Boolean(me?.is_officer);
+      const hidden = softresSheet.hide_reserves && !softresSheet.locked && !canManage;
+      return {
+        ...softresSheet,
+        can_manage: canManage,
+        mine: softresMine(token),
+        hidden,
+        entries: hidden ? [] : softresSheet.entries,
+        entry_count: softresSheet.entries.length,
+      };
+    };
 
     // Nothing reaches any other host (Discord, CDNs, Cloudflare's analytics beacon): the site under test is the only
     // origin. An empty answer rather than an abort, so the browser doesn't log a load failure for it.
@@ -1394,6 +1431,300 @@ export const test = base.extend<{ site: Site }>({
         const body = JSON.parse(request.postData() ?? "{}") as { pinned: boolean };
         target.pinned = body.pinned;
         return json(route, target);
+      }
+
+      const softresSheetMatch = /^\/api\/softres\/([^/]+)$/.exec(path);
+      const softresEntryMatch = /^\/api\/softres\/([^/]+)\/entry$/.exec(path);
+      const softresEntriesMatch = /^\/api\/softres\/([^/]+)\/entries$/.exec(path);
+      const softresEntryIdMatch = /^\/api\/softres\/([^/]+)\/entries\/(\d+)$/.exec(path);
+      const softresHistoryMatch = /^\/api\/softres\/([^/]+)\/history$/.exec(path);
+      const softresAddonMatch = /^\/api\/softres\/([^/]+)\/addon$/.exec(path);
+      const softresCsvMatch = /^\/api\/softres\/([^/]+)\/csv$/.exec(path);
+      const softresToken = request.headers()["x-softres-token"] ?? null;
+
+      if (path === "/api/softres/raids" && method === "GET") {
+        return json(route, SOFTRES_RAIDS);
+      }
+      if (path === "/api/softres/me" && method === "GET") {
+        return json(route, me ? softresIdentitySignedIn(me) : SOFTRES_IDENTITY_SIGNED_OUT);
+      }
+      if (path === "/api/softres/me/battlenet/forget" && method === "POST") {
+        return route.fulfill({ status: 204 });
+      }
+      if (path === "/api/softres" && method === "GET") {
+        if (!me?.is_guild_member) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        return json(route, [
+          {
+            code: softresSheet.code,
+            title: softresSheet.title,
+            raid: softresSheet.raid,
+            raid_name: softresSheet.raid_name,
+            starts_at: softresSheet.starts_at,
+            locked: softresSheet.locked,
+            entry_count: softresSheet.entries.length,
+            leader_name: softresSheet.leader_name,
+            created_at: softresSheet.created_at,
+          },
+        ]);
+      }
+      if (path === "/api/softres" && method === "POST") {
+        if (!me?.is_guild_member) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        const body = JSON.parse(request.postData() ?? "{}") as SoftresSettingsBody;
+        const raid = SOFTRES_RAIDS.find((r) => r.slug === body.raid);
+        softresSheet = {
+          code: `mock-${Date.now()}`,
+          title: body.title ?? "",
+          raid: body.raid ?? "",
+          raid_name: raid?.name ?? body.raid ?? "",
+          raid_size: raid?.size ?? 0,
+          starts_at: body.starts_at ?? null,
+          locks_at: body.locks_at ?? null,
+          reserves_per_player: body.reserves_per_player ?? 2,
+          allow_double: body.allow_double ?? false,
+          hide_reserves: body.hide_reserves ?? false,
+          locked: false,
+          locked_at: null,
+          note: body.note ?? "",
+          hard_reserves: [],
+          extra_items: [],
+          leader_name: me.display_name,
+          can_manage: true,
+          entry_count: 0,
+          hidden: false,
+          entries: [],
+          mine: null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+        softresMyEntryId = null;
+        softresMyToken = null;
+        nextSoftresEntryId = 1;
+        return json(route, softresSheet, 201);
+      }
+      if (softresSheetMatch && method === "GET") {
+        if (softresSheetMatch[1] !== softresSheet.code) {
+          return json(route, { detail: "No such soft reserve sheet" }, 404);
+        }
+        return json(route, softresView(softresToken));
+      }
+      if (softresSheetMatch && method === "PATCH") {
+        if (softresSheetMatch[1] !== softresSheet.code) {
+          return json(route, { detail: "No such soft reserve sheet" }, 404);
+        }
+        if (!me) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        if (!me.is_officer) {
+          return json(route, { detail: "Officers only" }, 403);
+        }
+        const body = JSON.parse(request.postData() ?? "{}") as SoftresSettingsBody;
+        if (body.locked === true) {
+          softresSheet.locked = true;
+          softresSheet.locked_at = new Date().toISOString();
+        } else if (body.locked === false) {
+          softresSheet.locked = false;
+          softresSheet.locked_at = null;
+          softresSheet.locks_at = null;
+        }
+        if (body.title !== undefined) {
+          softresSheet.title = body.title;
+        }
+        if (body.starts_at !== undefined) {
+          softresSheet.starts_at = body.starts_at;
+        }
+        if (body.locks_at !== undefined && body.locked === undefined) {
+          softresSheet.locks_at = body.locks_at;
+        }
+        if (body.reserves_per_player !== undefined) {
+          softresSheet.reserves_per_player = body.reserves_per_player;
+        }
+        if (body.allow_double !== undefined) {
+          softresSheet.allow_double = body.allow_double;
+        }
+        if (body.hide_reserves !== undefined) {
+          softresSheet.hide_reserves = body.hide_reserves;
+        }
+        if (body.note !== undefined) {
+          softresSheet.note = body.note;
+        }
+        if (body.hard_reserves !== undefined) {
+          softresSheet.hard_reserves = body.hard_reserves;
+        }
+        if (body.extra_items !== undefined) {
+          softresSheet.extra_items = body.extra_items.map((id) => ({
+            id,
+            name: `Item ${id}`,
+            slot: "Trinket",
+            quality: "EPIC",
+            boss: null,
+          }));
+        }
+        softresSheet.updated_at = new Date().toISOString();
+        return json(route, softresView(softresToken));
+      }
+      if (softresSheetMatch && method === "DELETE") {
+        if (softresSheetMatch[1] !== softresSheet.code) {
+          return json(route, { detail: "No such soft reserve sheet" }, 404);
+        }
+        if (!me) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        if (!me.is_officer) {
+          return json(route, { detail: "Officers only" }, 403);
+        }
+        return route.fulfill({ status: 204 });
+      }
+      if (softresEntryMatch && method === "PUT") {
+        if (softresEntryMatch[1] !== softresSheet.code) {
+          return json(route, { detail: "No such soft reserve sheet" }, 404);
+        }
+        if (softresSheet.locked) {
+          return json(route, { detail: "locked" }, 409);
+        }
+        const body = JSON.parse(request.postData() ?? "{}") as SoftresEntryBody;
+        let token: string | null = null;
+        let entry = softresMine(softresToken);
+        if (entry) {
+          entry.character = body.character;
+          entry.wow_class = body.wow_class ?? null;
+          entry.items = body.items;
+          entry.note = body.note ?? "";
+          entry.updated_at = new Date().toISOString();
+        } else {
+          entry = {
+            id: nextSoftresEntryId++,
+            character: body.character,
+            wow_class: body.wow_class ?? null,
+            items: body.items,
+            note: body.note ?? "",
+            discord: Boolean(me),
+            battlenet: false,
+            discord_name: me?.display_name ?? null,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          };
+          softresSheet.entries.push(entry);
+          softresMyEntryId = entry.id;
+          if (!me) {
+            token = `mock-softres-token-${entry.id}`;
+            softresMyToken = token;
+          }
+        }
+        return json(route, { entry, token });
+      }
+      if (softresEntryMatch && method === "DELETE") {
+        if (softresEntryMatch[1] !== softresSheet.code) {
+          return json(route, { detail: "No such soft reserve sheet" }, 404);
+        }
+        if (softresMyEntryId !== null) {
+          softresSheet.entries = softresSheet.entries.filter((e) => e.id !== softresMyEntryId);
+          softresMyEntryId = null;
+          softresMyToken = null;
+        }
+        return route.fulfill({ status: 204 });
+      }
+      if (softresEntriesMatch && method === "POST") {
+        if (softresEntriesMatch[1] !== softresSheet.code) {
+          return json(route, { detail: "No such soft reserve sheet" }, 404);
+        }
+        if (!me) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        if (!me.is_officer) {
+          return json(route, { detail: "Officers only" }, 403);
+        }
+        const body = JSON.parse(request.postData() ?? "{}") as SoftresEntryBody;
+        const entry: SoftresEntry = {
+          id: nextSoftresEntryId++,
+          character: body.character,
+          wow_class: body.wow_class ?? null,
+          items: body.items,
+          note: body.note ?? "",
+          discord: false,
+          battlenet: false,
+          discord_name: null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+        softresSheet.entries.push(entry);
+        return json(route, entry, 201);
+      }
+      if (softresEntryIdMatch && method === "PUT") {
+        if (softresEntryIdMatch[1] !== softresSheet.code) {
+          return json(route, { detail: "No such soft reserve sheet" }, 404);
+        }
+        if (!me) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        if (!me.is_officer) {
+          return json(route, { detail: "Officers only" }, 403);
+        }
+        const id = Number(softresEntryIdMatch[2]);
+        const existing = softresSheet.entries.find((e) => e.id === id);
+        if (!existing) {
+          return json(route, { detail: "No such entry" }, 404);
+        }
+        const body = JSON.parse(request.postData() ?? "{}") as SoftresEntryBody;
+        existing.character = body.character;
+        existing.wow_class = body.wow_class ?? null;
+        existing.items = body.items;
+        existing.note = body.note ?? "";
+        existing.updated_at = new Date().toISOString();
+        return json(route, existing);
+      }
+      if (softresEntryIdMatch && method === "DELETE") {
+        if (softresEntryIdMatch[1] !== softresSheet.code) {
+          return json(route, { detail: "No such soft reserve sheet" }, 404);
+        }
+        if (!me) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        if (!me.is_officer) {
+          return json(route, { detail: "Officers only" }, 403);
+        }
+        const id = Number(softresEntryIdMatch[2]);
+        softresSheet.entries = softresSheet.entries.filter((e) => e.id !== id);
+        if (softresMyEntryId === id) {
+          softresMyEntryId = null;
+          softresMyToken = null;
+        }
+        return route.fulfill({ status: 204 });
+      }
+      if (softresHistoryMatch && method === "GET") {
+        if (!me) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        if (!me.is_officer) {
+          return json(route, { detail: "Officers only" }, 403);
+        }
+        return json(route, SOFTRES_HISTORY);
+      }
+      if (softresAddonMatch && method === "GET") {
+        if (!me) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        if (!me.is_officer) {
+          return json(route, { detail: "Officers only" }, 403);
+        }
+        const payload = `SQS1:${Buffer.from(JSON.stringify({ v: 1, code: softresSheet.code })).toString("base64")}`;
+        return json(route, { payload, generated_at: new Date().toISOString() });
+      }
+      if (softresCsvMatch && method === "GET") {
+        if (!me) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        if (!me.is_officer) {
+          return json(route, { detail: "Officers only" }, 403);
+        }
+        return route.fulfill({
+          status: 200,
+          contentType: "text/csv",
+          body: "character,class,item_id,item,boss,note,updated_at\n",
+        });
       }
     });
     // Sign-in leaves the site (the real server redirects to Discord): a stub shows the browser really loaded it.

@@ -128,7 +128,7 @@ web-e2e-install: ## Download the browsers the end-to-end tests use
 
 ##@ Database
 
-.PHONY: db-up db-down db-wipe migrate migration
+.PHONY: db-up db-down db-wipe migrate migration softres-loot
 db-up: ## Start Postgres (docker compose)
 	@docker compose up -d --wait postgres
 
@@ -144,6 +144,9 @@ migrate: ## Apply migrations
 migration: ## Autogenerate a migration: make migration MSG="add thing"
 	@test -n "$(MSG)" || (echo 'usage: make migration MSG="describe change"' && exit 1)
 	@$(UV) run litestar --app $(APP) database make-migrations --no-prompt -m "$(MSG)"
+
+softres-loot: ## Regenerate the soft-reserves raid/loot catalog from the OneForAll addon (downloads the newest release)
+	@$(UV) run --no-sync python3 tools/softres_loot.py
 
 # =============================================================================
 # Run

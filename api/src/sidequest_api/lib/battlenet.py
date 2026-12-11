@@ -8,15 +8,22 @@ against. ``oauth.battle.net`` serves the US region.
 """
 
 from collections.abc import AsyncIterator  # noqa: TC003 - provide_battlenet_client is a Litestar DI target
+from typing import TYPE_CHECKING
 from urllib.parse import urlencode
 
 import httpx
 from litestar.datastructures import State  # noqa: TC002 - provide_battlenet_client is a Litestar DI target
 from wow import AsyncClient, WowError
 
+if TYPE_CHECKING:
+    from wow.models import AccountCharacter
+
 BATTLENET_OAUTH_BASE = "https://oauth.battle.net"
 BATTLENET_SCOPES = "openid wow.profile"
 BATTLENET_TRANSPORT_STATE_KEY = "battlenet_transport"
+SOFTRES_BATTLENET_SESSION_KEY = "softres_battlenet"
+"""Session key for the PUG soft-reserves Battle.net flow's ``{account_id, battletag, characters}``, never linked
+to a ``Member`` (see ``domain.battlenet.controllers``, purpose ``"softres"``)."""
 
 
 class BattleNetOAuthError(Exception):
@@ -97,3 +104,16 @@ async def fetch_account_character_ids(game_data: AsyncClient, access_token: str)
     except WowError:
         return []
     return [character.id for account in profile.wow_accounts for character in account.characters]
+
+
+async def fetch_account_characters(game_data: AsyncClient, access_token: str) -> list[AccountCharacter]:
+    """Best-effort: every WoW Forever character on the account that owns ``access_token``, ``[]`` on failure.
+
+    Used for the PUG soft-reserves flow, which has no member to attach characters to: the raw Battle.net rows are
+    kept in the session instead (see ``SOFTRES_BATTLENET_SESSION_KEY``), unlike :func:`fetch_account_character_ids`.
+    """
+    try:
+        profile = await game_data.with_options(access_token=access_token).account.profile()
+    except WowError:
+        return []
+    return [character for account in profile.wow_accounts for character in account.characters]

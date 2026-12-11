@@ -222,6 +222,14 @@ and how many sold a day, plus the recipes. The site keeps only the latest feed a
 and in which zones. Members read the report on `/market/`. At 10:00 Central the bot posts the day's report to the
 channel set with `/marketreport channel`. It skips the post while the data is more than 36 hours old.
 
+**Soft reserves.** A signed-in guild member makes an SR sheet for one of the three Forever raids at `/softres/`, for
+a PUG raid, and shares its link. Players pick their reserves from that raid's loot table, identifying with Discord,
+Battle.net, both, or just a typed character name. The leader can lock the sheet, fix a mistyped name or class, see
+the full change history, and copy either the `SQS1:` string for the SideQuest addon (shows reservations against the
+live raid roster and announces reservers when loot drops) or a CSV. The loot lists come from the OneForAll addon's
+raid data; `make softres-loot` refreshes them from a fresh OneForAll copy. Forever hides items until their first
+drop, so a leader can add an item the list doesn't show yet.
+
 **Your data.** If you start keeping something new about members, add it to `/privacy/` and make `delete_account` in
 `api/src/sidequest_api/domain/members/services.py` remove it.
 

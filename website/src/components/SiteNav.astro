@@ -28,13 +28,14 @@ interface Props {
     | "addons"
     | "officers"
     | "account"
-    | "companion";
+    | "companion"
+    | "softres";
   /** The homepage's hero nav, painted over the art instead of sitting in a plain bar. */
   hero?: boolean;
 }
 
 const { current, hero = false } = Astro.props;
-const raidsCurrent = current === "raids" || current === "ledger" || current === "dungeons";
+const raidsCurrent = current === "raids" || current === "ledger" || current === "dungeons" || current === "softres";
 const guildCurrent =
   current === "guild" || current === "heroes" || current === "rules" || current === "pvp" || current === "market";
 const libraryCurrent =
@@ -57,6 +58,12 @@ const raidEntries: NavEntry[] = [
     desc: "Signups, SQL loot, soft reserve, attendance and Renown.",
   },
   { href: "/ledger/", icon: "i-nav-ledger", name: "Loot ledger", desc: "SQL points, loot and boss kills." },
+  {
+    href: "/softres/",
+    icon: "i-nav-softres",
+    name: "Soft reserves",
+    desc: "Make or join a soft reserve sheet for a PUG raid night.",
+  },
   {
     href: "/dungeons/",
     icon: "i-nav-dungeons",

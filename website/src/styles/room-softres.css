@@ -1,0 +1,421 @@
+/* Soft reserves: the /softres/ list+create page and the /softres/sheet/ page. Reuses citadel.css's chamber/form/
+   form-row/field/btn primitives and the quest-log list shape for the sheet list; this file only adds what those
+   primitives don't cover — the raid picker, identity panel, loot table and leader tools. */
+
+/* ——— /softres/: raid picker ——— */
+.raid-pick-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.raid-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 1px solid var(--stone);
+  background: rgba(10, 16, 29, 0.55);
+  color: var(--mist);
+  cursor: pointer;
+  transition:
+    border-color 0.25s var(--ease),
+    color 0.25s var(--ease);
+}
+.raid-pick:hover {
+  border-color: rgba(168, 132, 73, 0.6);
+}
+.raid-pick:has(input:checked) {
+  border-color: var(--gold-2);
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--royal-2), var(--royal));
+}
+.raid-pick input {
+  position: absolute;
+  opacity: 0;
+}
+.raid-pick-name {
+  font-family: var(--display);
+  letter-spacing: 0.06em;
+}
+.raid-pick-size {
+  font-size: var(--caps);
+  letter-spacing: 0.1em;
+  color: var(--mist-2);
+}
+
+.field-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--body);
+  color: var(--mist);
+}
+.field-check input {
+  width: 18px;
+  height: 18px;
+}
+
+/* ——— /softres/: own sheets list — reuses .quest-log/.quest, with a lock state where the "when" column sits. ——— */
+.softres-lock-pill {
+  font-size: var(--caps);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mist-2);
+}
+.softres-lock-pill[data-locked="true"] {
+  color: var(--gold-2);
+}
+
+/* ——— /softres/sheet/: header ——— */
+.softres-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.softres-head-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--mist);
+}
+.softres-state {
+  font-family: var(--display);
+  letter-spacing: 0.06em;
+}
+.softres-state[data-locked="true"] {
+  color: var(--gold);
+}
+.softres-countdown {
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--mist-2);
+}
+
+/* ——— Identity panel ——— */
+.identity-signed-in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0 0 14px;
+  color: var(--mist);
+}
+.identity-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.character-pick-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.character-pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 1px solid var(--stone);
+  background: rgba(10, 16, 29, 0.55);
+  cursor: pointer;
+}
+.character-pick:has(input:checked) {
+  border-color: var(--gold-2);
+  background: linear-gradient(180deg, var(--royal-2), var(--royal));
+}
+.character-pick input {
+  position: absolute;
+  opacity: 0;
+}
+.name-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ——— Loot table ——— */
+.softres-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: end;
+  margin: 0 0 20px;
+}
+.softres-filters .field {
+  min-width: 160px;
+}
+.softres-boss-group {
+  margin: 0 0 clamp(24px, 2.4vw, 36px);
+}
+.softres-boss-group:last-child {
+  margin-bottom: 0;
+}
+.softres-item-grid {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.softres-item-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 36px 10px 14px;
+  background: rgba(10, 16, 29, 0.55);
+  border: 1px solid var(--stone-2);
+}
+.softres-item-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.softres-item-btn[disabled] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.softres-item-row[data-picked="true"] {
+  background: linear-gradient(90deg, rgba(46, 74, 133, 0.5), rgba(46, 74, 133, 0.12));
+  border-color: var(--gold-2);
+}
+.softres-item-row[data-hard-reserve="true"] .softres-item-btn {
+  cursor: not-allowed;
+}
+.softres-item-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.softres-my-pick-tag {
+  font-size: var(--caps);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.softres-item-slot {
+  font-size: 14px;
+  color: var(--mist-2);
+}
+.softres-item-count {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--caps);
+  letter-spacing: 0.06em;
+  color: var(--mist-2);
+}
+.softres-item-count[data-contested="true"] {
+  color: var(--gold-2);
+}
+.softres-item-reservers {
+  font-size: 14px;
+  color: var(--mist);
+}
+.softres-hard-reserve-tag {
+  font-size: var(--caps);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--error);
+}
+.hard-reserve-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-height: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--stone);
+  background: rgba(4, 8, 16, 0.5);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--mist-2);
+  cursor: pointer;
+}
+.hard-reserve-toggle:hover,
+.hard-reserve-toggle:focus-visible {
+  border-color: var(--error);
+  color: var(--error);
+}
+.hard-reserve-toggle.is-active {
+  border-color: var(--error);
+  color: var(--error);
+  background: rgba(166, 60, 60, 0.15);
+}
+
+/* ——— Quality filter: matches the Search/Slot fields in the same row ——— */
+.softres-filters .softres-quality-filter {
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+.softres-filters .softres-quality-filter legend {
+  padding: 0;
+  font-weight: 500;
+  font-size: var(--caps);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mist);
+}
+.softres-quality-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.softres-quality-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--body);
+}
+
+/* ——— Your picks bar ——— */
+.softres-picks-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--gold-2);
+  background: rgba(10, 16, 29, 0.7);
+}
+.softres-picks-label {
+  font-size: var(--caps);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mist-2);
+  white-space: nowrap;
+}
+.softres-picks-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.softres-pick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border: 1px solid var(--stone);
+  background: rgba(46, 74, 133, 0.3);
+  font-size: 14px;
+}
+.softres-pick-remove {
+  border: none;
+  background: none;
+  padding: 0 2px;
+  color: var(--mist-2);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+.softres-pick-remove:hover,
+.softres-pick-remove:focus-visible {
+  color: var(--error);
+}
+@media (max-width: 560px) {
+  .softres-picks-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }
+}
+
+/* ——— Everyone list ——— */
+.everyone-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.everyone-list > li + li {
+  border-top: 1px solid var(--stone-2);
+}
+.everyone-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  padding: 12px 4px;
+}
+.everyone-name {
+  font-family: var(--display);
+  letter-spacing: 0.04em;
+}
+.everyone-marks {
+  display: inline-flex;
+  gap: 6px;
+  font-size: var(--caps);
+  letter-spacing: 0.06em;
+  color: var(--mist-2);
+}
+.everyone-picks {
+  flex-basis: 100%;
+  color: var(--mist);
+}
+.everyone-updated {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--mist-2);
+  white-space: nowrap;
+}
+.everyone-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ——— Leader tools ——— */
+.leader-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: clamp(24px, 2.4vw, 40px);
+}
+.softres-history-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 2px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.softres-history-list > li + li {
+  border-top: 1px solid var(--stone-2);
+}
+.softres-history-row {
+  padding: 8px 4px;
+  font-size: 14px;
+  color: var(--mist);
+}
+.softres-history-row time {
+  color: var(--mist-2);
+  margin-right: 8px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (max-width: 560px) {
+  .softres-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .everyone-updated {
+    margin-left: 0;
+  }
+}

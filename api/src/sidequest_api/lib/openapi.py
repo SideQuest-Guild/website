@@ -211,6 +211,14 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
     "Addon sync": {
         "EPGP import": "Upload an SQX1 export from the addon. An officer session or a valid sync token works.",
     },
+    "Soft reserves": {
+        "Soft reserves": (
+            "SR sheets for PUG raids: loot catalogs, identity, sheets, entries, history, and the addon export. "
+            "Anyone may read a sheet and reserve on it; creating a sheet needs a guild member session, and "
+            "managing one (editing, locking, fixing entries, history, the addon string) needs to be its creator "
+            "or an officer."
+        ),
+    },
     "MCP": {
         "MCP tokens": "Create and revoke bearer tokens for MCP clients. An officer must be signed in.",
     },

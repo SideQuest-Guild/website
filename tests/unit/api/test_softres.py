@@ -1,0 +1,868 @@
+"""HTTP-level tests for ``/api/softres``: entry validation, locking, hide_reserves, identity, manager routes,
+history, the ``SQS1:`` addon export, CSV, and the PUG Battle.net sign-in flow.
+
+See ``local://softres-contract.md`` for the full HTTP contract.
+"""
+
+from __future__ import annotations
+
+import base64
+import csv
+import json
+from datetime import UTC, datetime, timedelta
+from io import StringIO
+from pathlib import Path
+from typing import TYPE_CHECKING
+from unittest.mock import AsyncMock
+from urllib.parse import parse_qs, urlparse
+
+import httpx
+import pytest
+from litestar.testing import AsyncTestClient
+from sqlalchemy import select
+
+from sidequest_api.app import create_app
+from sidequest_api.domain.softres.services import SoftresService
+from sidequest_common.models import BattlenetCharacter, Member
+from sidequest_common.models import SoftresEntry as SoftresEntryRow
+from sidequest_common.models import SoftresSheet as SoftresSheetRow
+from sidequest_common.schemas import MAX_SOFTRES_ENTRIES
+from sidequest_common.settings import APISettings, DatabaseSettings, WebSettings
+from tests.conftest import TEST_API_KEY
+from tests.unit.api.conftest import OFFICER_ROLE_ID, _battlenet_transport, _discord_transport, login_as
+from tests.unit.api.fake_battlenet import battlenet, forget_battlenet_state, item_document, transport
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator
+
+    from litestar import Litestar
+    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+__all__ = ("battlenet", "forget_battlenet_state")  # fixtures, used by name
+
+FIXTURE_PAYLOAD = Path(__file__).parent / "fixtures" / "softres_v1.txt"
+
+# Real Hyjal Summit loot ids (matching the reference fixture): Bandalar's Dreampiercer/Seed of Eternity, Ancient of
+# Decay's Wyr'raendor/Seed of Unreason.
+DREAMPIERCER = 278202
+SEED_OF_ETERNITY = 278208
+WYRRAENDOR = 278217
+SEED_OF_UNREASON = 278271
+UNKNOWN_ITEM = 999_999
+
+SHEET_BODY = {"raid": "hyjal-summit", "title": "Hyjal Summit PUG"}
+
+
+@pytest.fixture
+async def softres_client(
+    database_url: str, member_web_settings: WebSettings, discord_state: dict, battlenet_state: dict, battlenet: dict
+) -> AsyncIterator[AsyncTestClient[Litestar]]:
+    """Discord + Battle.net (both the member-link flow and the PUG softres flow) + fake Battle.net game data."""
+    app = create_app(
+        DatabaseSettings(URL=database_url),
+        APISettings(KEY=TEST_API_KEY),
+        member_web_settings,
+        discord_transport=_discord_transport(discord_state),
+        battlenet_transport=_battlenet_transport(battlenet_state),
+        game_data_transport=transport(battlenet),
+    )
+    async with AsyncTestClient(app=app) as client:
+        yield client
+
+
+@pytest.fixture
+def new_softres_app(
+    database_url: str, member_web_settings: WebSettings, discord_state: dict, battlenet_state: dict, battlenet: dict
+):
+    """Factory for an independent app+client pair sharing the same database: a brand-new cookie session (not
+    ``softres_client``'s), for scenarios that need a genuinely separate visitor. Reusing ``softres_client.app``
+    itself in a second ``AsyncTestClient`` is unsafe (its MCP session manager rejects a second startup)."""
+
+    def factory() -> Litestar:
+        return create_app(
+            DatabaseSettings(URL=database_url),
+            APISettings(KEY=TEST_API_KEY),
+            member_web_settings,
+            discord_transport=_discord_transport(discord_state),
+            battlenet_transport=_battlenet_transport(battlenet_state),
+            game_data_transport=transport(battlenet),
+        )
+
+    return factory
+
+
+async def _create_sheet(client: AsyncTestClient, discord_state: dict, *, discord_id: int, **overrides: object) -> dict:
+    await login_as(client, discord_state, discord_id=discord_id)
+    response = await client.post("/api/softres", json={**SHEET_BODY, **overrides})
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+async def _sheet_row_id(db_sessionmaker: async_sessionmaker[AsyncSession], code: str):
+    async with db_sessionmaker() as session:
+        return (await session.execute(select(SoftresSheetRow.id).where(SoftresSheetRow.code == code))).scalar_one()
+
+
+async def _softres_characters_document(characters: list[dict]) -> dict:
+    """``/profile/user/wow`` shaped like Battle.net's, for the PUG softres Battle.net flow."""
+    return {
+        "_links": {"self": {"href": "https://us.api.blizzard.com/profile/user/wow"}},
+        "wow_accounts": [
+            {
+                "id": 1,
+                "characters": [
+                    {
+                        "character": {"href": "https://us.api.blizzard.com/profile/wow/character/x"},
+                        "protected_character": {
+                            "href": f"https://us.api.blizzard.com/profile/user/wow/protected-character/1-{c['id']}"
+                        },
+                        "name": c["name"],
+                        "surname": c["surname"],
+                        "id": c["id"],
+                        "playable_class": {"id": c.get("class_id", 1), "name": "X"},
+                        "playable_race": {"id": 1, "name": "Human"},
+                        "gender": {"type": "MALE", "name": "Male"},
+                        "faction": {"type": "ALLIANCE", "name": "Alliance"},
+                        "level": c.get("level", 60),
+                    }
+                    for c in characters
+                ],
+            }
+        ],
+    }
+
+
+async def link_softres_battlenet(
+    client: AsyncTestClient,
+    battlenet_state: dict,
+    battlenet: dict,
+    *,
+    account_id: int,
+    battletag: str,
+    characters: list[dict],
+    next_path: str | None = None,
+) -> httpx.Response:
+    """Drives the PUG soft-reserves Battle.net flow (no Discord sign-in, no member link) for ``characters``."""
+    battlenet_state["user"] = {"sub": str(account_id), "id": account_id, "battletag": battletag}
+    battlenet["documents"]["/profile/user/wow"] = await _softres_characters_document(characters)
+    params = {"next": next_path} if next_path else {}
+    start = await client.get("/auth/battlenet/softres", params=params, follow_redirects=False)
+    state = parse_qs(urlparse(start.headers["location"]).query)["state"][0]
+    return await client.get(
+        "/auth/battlenet/callback", params={"code": "bnet-code", "state": state}, follow_redirects=False
+    )
+
+
+def _rare_item_document(item_id: int, name: str, version: str) -> dict:
+    doc = item_document(item_id, name, version)
+    doc["quality"] = {"type": "RARE", "name": "Rare"}
+    doc["inventory_type"] = {"type": "TRINKET", "name": "Trinket"}
+    doc["preview_item"]["quality"] = {"type": "RARE", "name": "Rare"}
+    doc["preview_item"]["inventory_type"] = {"type": "TRINKET", "name": "Trinket"}
+    return doc
+
+
+# --- Raids ----------------------------------------------------------------------------------------------------
+
+
+async def test_list_raids_has_three_raids_with_right_sizes_and_barrow_deeps_trash_last(
+    softres_client: AsyncTestClient,
+) -> None:
+    response = await softres_client.get("/api/softres/raids")
+    assert response.status_code == 200
+    raids = {raid["slug"]: raid for raid in response.json()}
+    assert set(raids) == {"barrow-deeps", "hyjal-summit", "onyxias-lair"}
+    assert (raids["barrow-deeps"]["size"], raids["hyjal-summit"]["size"], raids["onyxias-lair"]["size"]) == (
+        10,
+        20,
+        40,
+    )
+    assert raids["barrow-deeps"]["bosses"][-1]["name"] == "Trash"
+
+
+# --- Create sheet gating ---------------------------------------------------------------------------------------
+
+
+async def test_anonymous_create_sheet_is_401(softres_client: AsyncTestClient) -> None:
+    assert (await softres_client.post("/api/softres", json=SHEET_BODY)).status_code == 401
+
+
+async def test_non_guild_member_create_sheet_is_403(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(softres_client, discord_state, discord_id=9001, is_guild_member=False)
+    assert (await softres_client.post("/api/softres", json=SHEET_BODY)).status_code == 403
+
+
+# --- Entry validation --------------------------------------------------------------------------------------------
+
+
+async def test_put_entry_rejects_empty_items(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9002)
+    response = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entry", json={"character": "Empty Items", "items": []}
+    )
+    assert response.status_code == 400
+
+
+async def test_put_entry_rejects_more_items_than_reserves_per_player(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9003, reserves_per_player=2)
+    response = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entry",
+        json={"character": "Too Many", "items": [DREAMPIERCER, SEED_OF_ETERNITY, WYRRAENDOR]},
+    )
+    assert response.status_code == 400
+
+
+async def test_put_entry_rejects_unknown_item(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9004)
+    response = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entry", json={"character": "Unknown Item", "items": [UNKNOWN_ITEM]}
+    )
+    assert response.status_code == 400
+
+
+async def test_put_entry_rejects_hard_reserved_item(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9005, hard_reserves=[SEED_OF_ETERNITY])
+    response = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entry", json={"character": "Hard Reserved", "items": [SEED_OF_ETERNITY]}
+    )
+    assert response.status_code == 400
+
+
+async def test_put_entry_rejects_repeat_without_allow_double(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9006, allow_double=False)
+    response = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entry",
+        json={"character": "No Doubles", "items": [DREAMPIERCER, DREAMPIERCER]},
+    )
+    assert response.status_code == 400
+
+
+async def test_put_entry_allows_repeat_with_allow_double(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9007, allow_double=True)
+    response = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entry", json={"character": "Doubles OK", "items": [DREAMPIERCER, DREAMPIERCER]}
+    )
+    assert response.status_code == 200
+    assert response.json()["entry"]["items"] == [DREAMPIERCER, DREAMPIERCER]
+
+
+async def test_create_sheet_resolves_extra_items_and_accepts_them_on_an_entry(
+    softres_client: AsyncTestClient, discord_state: dict, battlenet: dict
+) -> None:
+    version = battlenet["version"]
+    battlenet["documents"]["/data/wow/item/90001"] = _rare_item_document(90001, "Leader's Trinket", version)
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9008, extra_items=[90001])
+    assert sheet["extra_items"] == [
+        {"id": 90001, "name": "Leader's Trinket", "slot": "Trinket", "quality": "RARE", "boss": None}
+    ]
+    response = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entry", json={"character": "Extra Item", "items": [90001]}
+    )
+    assert response.status_code == 200
+
+
+async def test_create_sheet_rejects_unknown_extra_item(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(softres_client, discord_state, discord_id=9009)
+    response = await softres_client.post("/api/softres", json={**SHEET_BODY, "extra_items": [424242]})
+    assert response.status_code == 400
+
+
+# --- Locking ---------------------------------------------------------------------------------------------------
+
+
+async def test_manual_lock_rejects_new_entries(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9010)
+    locked = await softres_client.patch(f"/api/softres/{sheet['code']}", json={"locked": True})
+    assert locked.status_code == 200
+    assert locked.json()["locked"] is True
+    response = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entry", json={"character": "Too Late", "items": [DREAMPIERCER]}
+    )
+    assert response.status_code == 409
+    assert response.json()["detail"] == "locked"
+
+
+async def test_locks_at_in_the_past_locks_the_sheet(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    past = (datetime.now(UTC) - timedelta(hours=1)).isoformat()
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9011, locks_at=past)
+    got = await softres_client.get(f"/api/softres/{sheet['code']}")
+    assert got.json()["locked"] is True
+    response = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entry", json={"character": "Past Lock", "items": [DREAMPIERCER]}
+    )
+    assert response.status_code == 409
+
+
+async def test_manager_endpoints_ignore_the_lock(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9012)
+    await softres_client.patch(f"/api/softres/{sheet['code']}", json={"locked": True})
+    added = await softres_client.post(
+        f"/api/softres/{sheet['code']}/entries", json={"character": "Whispered", "items": [DREAMPIERCER]}
+    )
+    assert added.status_code == 201
+    entry_id = added.json()["id"]
+    updated = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entries/{entry_id}",
+        json={"character": "Whispered Fixed", "items": [SEED_OF_ETERNITY]},
+    )
+    assert updated.status_code == 200
+    deleted = await softres_client.delete(f"/api/softres/{sheet['code']}/entries/{entry_id}")
+    assert deleted.status_code == 204
+
+
+# --- hide_reserves -----------------------------------------------------------------------------------------------
+
+
+async def test_hide_reserves_hides_entries_from_a_raider_but_keeps_their_own(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9013, hide_reserves=True)
+    code = sheet["code"]
+    async with (
+        AsyncTestClient(app=new_softres_app()) as raider_a,
+        AsyncTestClient(app=new_softres_app()) as raider_b,
+    ):
+        first = await raider_a.put(
+            f"/api/softres/{code}/entry", json={"character": "Raider A", "items": [DREAMPIERCER]}
+        )
+        token_a = first.json()["token"]
+        second = await raider_b.put(
+            f"/api/softres/{code}/entry", json={"character": "Raider B", "items": [SEED_OF_ETERNITY]}
+        )
+        token_b = second.json()["token"]
+
+        as_b = await raider_b.get(f"/api/softres/{code}", headers={"X-Softres-Token": token_b})
+    body = as_b.json()
+    assert body["hidden"] is True
+    assert body["entries"] == []
+    assert body["entry_count"] == 2
+    assert body["mine"]["character"] == "Raider B"
+    assert token_a  # sanity: both entries really got distinct tokens
+
+
+async def test_hide_reserves_manager_sees_everything(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9014, hide_reserves=True)
+    code = sheet["code"]
+    await softres_client.put(f"/api/softres/{code}/entry", json={"character": "Raider A", "items": [DREAMPIERCER]})
+    as_manager = await softres_client.get(f"/api/softres/{code}")
+    body = as_manager.json()
+    assert body["hidden"] is False
+    assert len(body["entries"]) == 1
+
+
+async def test_hide_reserves_after_lock_everyone_sees_all(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9015, hide_reserves=True)
+    code = sheet["code"]
+    async with AsyncTestClient(app=new_softres_app()) as raider:
+        put = await raider.put(f"/api/softres/{code}/entry", json={"character": "Raider A", "items": [DREAMPIERCER]})
+        token = put.json()["token"]
+        await softres_client.patch(f"/api/softres/{code}", json={"locked": True})
+
+        as_raider = await raider.get(f"/api/softres/{code}", headers={"X-Softres-Token": token})
+    body = as_raider.json()
+    assert body["hidden"] is False
+    assert len(body["entries"]) == 1
+
+
+# --- Identity / ownership --------------------------------------------------------------------------------------
+
+
+async def test_typed_entry_returns_a_token_once_and_requires_it_to_edit(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9016)
+    code = sheet["code"]
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        created = await visitor.put(
+            f"/api/softres/{code}/entry", json={"character": "Solo Name", "items": [DREAMPIERCER]}
+        )
+        assert created.status_code == 200
+        token = created.json()["token"]
+        assert token
+
+        without_token = await visitor.put(
+            f"/api/softres/{code}/entry", json={"character": "Solo Name", "items": [SEED_OF_ETERNITY]}
+        )
+        assert without_token.status_code == 409
+        assert without_token.json()["detail"] == "taken"
+
+        with_token = await visitor.put(
+            f"/api/softres/{code}/entry",
+            json={"character": "Solo Name", "items": [SEED_OF_ETERNITY]},
+            headers={"X-Softres-Token": token},
+        )
+        assert with_token.status_code == 200
+        assert with_token.json()["token"] is None
+        assert with_token.json()["entry"]["items"] == [SEED_OF_ETERNITY]
+
+
+async def test_discord_member_entry_is_edited_by_the_same_member(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9017)
+    code = sheet["code"]
+    first = await softres_client.put(
+        f"/api/softres/{code}/entry", json={"character": "Disco Member", "items": [DREAMPIERCER]}
+    )
+    assert first.json()["entry"]["discord"] is True
+    entry_id = first.json()["entry"]["id"]
+
+    second = await softres_client.put(
+        f"/api/softres/{code}/entry", json={"character": "Disco Member", "items": [SEED_OF_ETERNITY]}
+    )
+    assert second.status_code == 200
+    assert second.json()["entry"]["id"] == entry_id
+    assert second.json()["entry"]["items"] == [SEED_OF_ETERNITY]
+    assert second.json()["token"] is None
+
+
+async def test_put_replaces_own_entry_even_with_a_new_character_name(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9018)
+    code = sheet["code"]
+    first = await softres_client.put(
+        f"/api/softres/{code}/entry", json={"character": "Old Name", "items": [DREAMPIERCER]}
+    )
+    entry_id = first.json()["entry"]["id"]
+
+    renamed = await softres_client.put(
+        f"/api/softres/{code}/entry", json={"character": "New Name", "items": [SEED_OF_ETERNITY]}
+    )
+    assert renamed.json()["entry"]["id"] == entry_id
+    assert renamed.json()["entry"]["character"] == "New Name"
+
+    listing = await softres_client.get(f"/api/softres/{code}")
+    assert listing.json()["entry_count"] == 1
+
+
+async def test_battlenet_character_claims_an_unverified_typed_entry(
+    softres_client: AsyncTestClient, discord_state: dict, battlenet_state: dict, battlenet: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9019)
+    code = sheet["code"]
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        created = await visitor.put(
+            f"/api/softres/{code}/entry", json={"character": "Claim Me", "items": [DREAMPIERCER]}
+        )
+        assert created.json()["entry"]["battlenet"] is False
+
+        await link_softres_battlenet(
+            visitor,
+            battlenet_state,
+            battlenet,
+            account_id=301,
+            battletag="Claimer#1111",
+            characters=[{"id": 1, "name": "Claim", "surname": "Me", "class_id": 2, "level": 60}],
+        )
+
+        claimed = await visitor.put(
+            f"/api/softres/{code}/entry", json={"character": "Claim Me", "items": [SEED_OF_ETERNITY]}
+        )
+        assert claimed.status_code == 200
+        body = claimed.json()["entry"]
+        assert body["battlenet"] is True
+        assert body["class"] == "paladin"
+        assert claimed.json()["token"] is None
+
+    listing = await softres_client.get(f"/api/softres/{code}")
+    assert listing.json()["entry_count"] == 1
+
+
+async def test_signed_in_with_discord_and_matching_battlenet_character_sets_both_flags(
+    softres_client: AsyncTestClient, discord_state: dict, battlenet_state: dict, battlenet: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9020)
+    code = sheet["code"]
+    # _create_sheet already signed in via Discord; the same cookie session now also gets a softres Battle.net
+    # identity, without ever calling /auth/battlenet/link.
+    await link_softres_battlenet(
+        softres_client,
+        battlenet_state,
+        battlenet,
+        account_id=302,
+        battletag="Both#2222",
+        characters=[{"id": 2, "name": "Both", "surname": "Ways", "class_id": 3, "level": 60}],
+    )
+    response = await softres_client.put(
+        f"/api/softres/{code}/entry", json={"character": "Both Ways", "items": [DREAMPIERCER]}
+    )
+    assert response.status_code == 200
+    entry = response.json()["entry"]
+    assert entry["discord"] is True
+    assert entry["battlenet"] is True
+    assert entry["class"] == "hunter"
+
+
+async def test_typed_entry_then_discord_sign_in_same_name_is_upgraded_not_taken(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9021)
+    code = sheet["code"]
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        # A fresh (not-yet-signed-in) visitor reserves by typed name first.
+        created = await visitor.put(
+            f"/api/softres/{code}/entry", json={"character": "Upgrade Me", "items": [DREAMPIERCER]}
+        )
+        token = created.json()["token"]
+        assert token
+
+        await login_as(visitor, discord_state, discord_id=9099)
+        upgraded = await visitor.put(
+            f"/api/softres/{code}/entry",
+            json={"character": "Upgrade Me", "items": [SEED_OF_ETERNITY]},
+            headers={"X-Softres-Token": token},
+        )
+        assert upgraded.status_code == 200
+        assert upgraded.json()["entry"]["discord"] is True
+        assert upgraded.json()["entry"]["items"] == [SEED_OF_ETERNITY]
+
+    listing = await softres_client.get(f"/api/softres/{code}")
+    assert listing.json()["entry_count"] == 1
+
+
+async def test_racing_duplicate_name_insert_returns_409_not_500(
+    softres_client: AsyncTestClient,
+    discord_state: dict,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9022)
+    sheet_id = await _sheet_row_id(db_sessionmaker, sheet["code"])
+    async with db_sessionmaker() as session:
+        session.add(
+            SoftresEntryRow(
+                sheet_id=sheet_id, character="Race Condition", character_key="race condition", items=[DREAMPIERCER]
+            )
+        )
+        await session.commit()
+
+    # Simulate another request's uniqueness check having already passed (TOCTOU) while this one's INSERT still
+    # races the database's own unique constraint.
+    monkeypatch.setattr(SoftresService, "_find_by_name", AsyncMock(return_value=None))
+
+    response = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entry", json={"character": "Race Condition", "items": [SEED_OF_ETERNITY]}
+    )
+    assert response.status_code == 409
+    assert response.json()["detail"] == "taken"
+
+
+async def test_identity_lists_linked_battlenet_characters_and_prefers_battlenet_on_name_clash(
+    softres_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await login_as(softres_client, discord_state, discord_id=9023)
+    me = await softres_client.get("/api/me")
+    member_id = me.json()["id"]
+
+    async with db_sessionmaker() as session:
+        member = await session.get(Member, member_id)
+        assert member is not None
+        member.battlenet_character_ids = [777]
+        session.add(
+            BattlenetCharacter(
+                slug="nox-zul-linked", blizzard_id=777, name="Nox", surname="Zul", level=60, wow_class="warrior"
+            )
+        )
+        await session.commit()
+
+    identity = await softres_client.get("/api/softres/me")
+    body = identity.json()
+    by_name = {f"{c['name']} {c['surname']}": c for c in body["characters"]}
+    assert by_name["Nox Zul"]["source"] == "battlenet"
+    assert by_name["Nox Zul"]["class"] == "warrior"
+
+
+# --- Manager permissions -----------------------------------------------------------------------------------------
+
+
+async def test_manager_route_is_401_when_signed_out(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9024)
+    async with AsyncTestClient(app=new_softres_app()) as anonymous_client:
+        response = await anonymous_client.patch(f"/api/softres/{sheet['code']}", json={"title": "New Title"})
+    assert response.status_code == 401
+
+
+async def test_manager_route_401_and_403_for_non_creator(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9025)
+    code = sheet["code"]
+
+    await login_as(softres_client, discord_state, discord_id=9026)  # a different, non-officer member
+    forbidden = await softres_client.patch(f"/api/softres/{code}", json={"title": "Hijacked"})
+    assert forbidden.status_code == 403
+
+
+async def test_officer_may_manage_another_members_sheet(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9027)
+    code = sheet["code"]
+
+    await login_as(softres_client, discord_state, discord_id=9028, roles=[OFFICER_ROLE_ID])
+    response = await softres_client.patch(f"/api/softres/{code}", json={"title": "Officer Edited"})
+    assert response.status_code == 200
+    assert response.json()["title"] == "Officer Edited"
+
+
+async def test_patch_ignores_a_raid_field(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9029)
+    response = await softres_client.patch(f"/api/softres/{sheet['code']}", json={"raid": "onyxias-lair"})
+    assert response.status_code == 200
+    assert response.json()["raid"] == "hyjal-summit"
+
+
+# --- History -------------------------------------------------------------------------------------------------
+
+
+async def test_history_logs_reserved_changed_removed_claimed_and_leader_actions(
+    softres_client: AsyncTestClient, discord_state: dict, battlenet_state: dict, battlenet: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9030)
+    code = sheet["code"]
+
+    async with AsyncTestClient(app=new_softres_app()) as visitor_one:
+        reserved = await visitor_one.put(
+            f"/api/softres/{code}/entry", json={"character": "History One", "items": [DREAMPIERCER]}
+        )
+        token = reserved.json()["token"]
+        await visitor_one.put(
+            f"/api/softres/{code}/entry",
+            json={"character": "History One", "items": [SEED_OF_ETERNITY]},
+            headers={"X-Softres-Token": token},
+        )
+        await visitor_one.delete(f"/api/softres/{code}/entry", headers={"X-Softres-Token": token})
+
+    added = await softres_client.post(
+        f"/api/softres/{code}/entries", json={"character": "Leader Added", "items": [DREAMPIERCER]}
+    )
+    entry_id = added.json()["id"]
+    await softres_client.put(
+        f"/api/softres/{code}/entries/{entry_id}", json={"character": "Leader Fixed", "items": [SEED_OF_ETERNITY]}
+    )
+    await softres_client.delete(f"/api/softres/{code}/entries/{entry_id}")
+
+    async with AsyncTestClient(app=new_softres_app()) as visitor_two:
+        await visitor_two.put(f"/api/softres/{code}/entry", json={"character": "Claim Target", "items": [WYRRAENDOR]})
+        await link_softres_battlenet(
+            visitor_two,
+            battlenet_state,
+            battlenet,
+            account_id=303,
+            battletag="Claimant#3333",
+            characters=[{"id": 3, "name": "Claim", "surname": "Target", "level": 60}],
+        )
+        await visitor_two.put(
+            f"/api/softres/{code}/entry", json={"character": "Claim Target", "items": [SEED_OF_UNREASON]}
+        )
+
+    history = await softres_client.get(f"/api/softres/{code}/history")
+    assert history.status_code == 200
+    actions = [row["action"] for row in history.json()]
+    for expected in ("reserved", "changed", "removed", "claimed", "leader_added", "leader_changed", "leader_removed"):
+        assert expected in actions, actions
+
+    claimed_row = next(row for row in history.json() if row["action"] == "claimed")
+    assert claimed_row["items_before"] == [WYRRAENDOR]
+    assert claimed_row["items_after"] == [SEED_OF_UNREASON]
+
+    changed_row = next(
+        row for row in history.json() if row["action"] == "changed" and row["character"] == "History One"
+    )
+    assert changed_row["items_before"] == [DREAMPIERCER]
+    assert changed_row["items_after"] == [SEED_OF_ETERNITY]
+
+
+# --- 100-entry cap -----------------------------------------------------------------------------------------------
+
+
+async def test_sheet_caps_at_100_entries(
+    softres_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9031)
+    sheet_id = await _sheet_row_id(db_sessionmaker, sheet["code"])
+    async with db_sessionmaker() as session:
+        for i in range(MAX_SOFTRES_ENTRIES):
+            session.add(
+                SoftresEntryRow(
+                    sheet_id=sheet_id, character=f"Filler {i}", character_key=f"filler {i}", items=[DREAMPIERCER]
+                )
+            )
+        await session.commit()
+
+    response = await softres_client.put(
+        f"/api/softres/{sheet['code']}/entry", json={"character": "One Too Many", "items": [DREAMPIERCER]}
+    )
+    assert response.status_code == 409
+    assert response.json()["detail"] == "full"
+
+
+# --- SQS1 addon export -----------------------------------------------------------------------------------------
+
+
+async def test_addon_export_url_is_absolute(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9032)
+    response = await softres_client.get(f"/api/softres/{sheet['code']}/addon")
+    assert response.status_code == 200
+    payload = response.json()["payload"]
+    decoded = json.loads(base64.b64decode(payload.removeprefix("SQS1:")))
+    assert decoded["url"] == f"http://localhost:8000/softres/sheet/?id={sheet['code']}"
+
+
+async def test_addon_export_extra_item_quality_is_mapped_to_an_int(
+    softres_client: AsyncTestClient, discord_state: dict, battlenet: dict
+) -> None:
+    battlenet["documents"]["/data/wow/item/90002"] = _rare_item_document(90002, "Uncommon Bauble", battlenet["version"])
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9033, extra_items=[90002])
+    code = sheet["code"]
+    await softres_client.put(f"/api/softres/{code}/entry", json={"character": "Extra Fan", "items": [90002]})
+
+    response = await softres_client.get(f"/api/softres/{code}/addon")
+    decoded = json.loads(base64.b64decode(response.json()["payload"].removeprefix("SQS1:")))
+    item = next(item for item in decoded["items"] if item["id"] == 90002)
+    assert item["quality"] == 3  # RARE
+
+
+async def test_addon_export_matches_the_reference_fixture_structurally(
+    softres_client: AsyncTestClient, discord_state: dict, battlenet_state: dict, battlenet: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(
+        softres_client,
+        discord_state,
+        discord_id=9034,
+        reserves_per_player=2,
+        allow_double=True,
+        hard_reserves=[SEED_OF_ETERNITY],
+    )
+    code = sheet["code"]
+
+    async with AsyncTestClient(app=new_softres_app()) as legs_client:
+        await link_softres_battlenet(
+            legs_client,
+            battlenet_state,
+            battlenet,
+            account_id=304,
+            battletag="Legs#4444",
+            characters=[{"id": 4, "name": "Legs", "surname": "Behindhead", "class_id": 2, "level": 60}],
+        )
+        await legs_client.put(
+            f"/api/softres/{code}/entry", json={"character": "Legs Behindhead", "items": [DREAMPIERCER, WYRRAENDOR]}
+        )
+
+    added = await softres_client.post(
+        f"/api/softres/{code}/entries",
+        json={"character": "Zoë Dawnfeather", "class": "priest", "items": [SEED_OF_UNREASON, SEED_OF_UNREASON]},
+    )
+    assert added.status_code == 201
+
+    async with AsyncTestClient(app=new_softres_app()) as nox_client:
+        await nox_client.put(f"/api/softres/{code}/entry", json={"character": "Nox", "items": [DREAMPIERCER]})
+
+    await softres_client.patch(f"/api/softres/{code}", json={"locked": True})
+
+    response = await softres_client.get(f"/api/softres/{code}/addon")
+    ours = json.loads(base64.b64decode(response.json()["payload"].removeprefix("SQS1:")))
+
+    reference_raw = FIXTURE_PAYLOAD.read_text().strip()
+    reference = json.loads(base64.b64decode(reference_raw.removeprefix("SQS1:")))
+
+    for field in ("code", "url", "generated_at"):
+        ours.pop(field, None)
+        reference.pop(field, None)
+    assert ours == reference
+
+
+# --- CSV -----------------------------------------------------------------------------------------------------
+
+
+async def test_csv_has_header_and_one_row_per_entry(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9035, reserves_per_player=1)
+    code = sheet["code"]
+    async with (
+        AsyncTestClient(app=new_softres_app()) as raider_one,
+        AsyncTestClient(app=new_softres_app()) as raider_two,
+    ):
+        await raider_one.put(f"/api/softres/{code}/entry", json={"character": "CSV One", "items": [DREAMPIERCER]})
+        await raider_two.put(f"/api/softres/{code}/entry", json={"character": "CSV Two", "items": [SEED_OF_ETERNITY]})
+
+    response = await softres_client.get(f"/api/softres/{code}/csv")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/csv")
+    rows = list(csv.reader(StringIO(response.text)))
+    assert rows[0] == ["character", "class", "item_id", "item", "boss", "note", "updated_at"]
+    assert len(rows) == 3
+    characters = {row[0] for row in rows[1:]}
+    assert characters == {"CSV One", "CSV Two"}
+
+
+async def test_csv_neutralises_formula_injection_in_character_and_note(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9036, reserves_per_player=1)
+    code = sheet["code"]
+    await softres_client.put(
+        f"/api/softres/{code}/entry", json={"character": "=cmd", "items": [DREAMPIERCER], "note": "+evil"}
+    )
+
+    response = await softres_client.get(f"/api/softres/{code}/csv")
+    rows = list(csv.reader(StringIO(response.text)))
+    row = rows[1]
+    assert row[0] == "'=cmd"
+    assert row[5] == "'+evil"
+
+
+# --- PUG Battle.net flow ---------------------------------------------------------------------------------------
+
+
+async def test_softres_start_without_discord_sets_state_and_redirects(softres_client: AsyncTestClient) -> None:
+    response = await softres_client.get("/auth/battlenet/softres", follow_redirects=False)
+    assert response.status_code == 302
+    location = urlparse(response.headers["location"])
+    assert (location.scheme, location.netloc, location.path) == ("https", "oauth.battle.net", "/authorize")
+    assert parse_qs(location.query)["state"]
+
+
+async def test_softres_callback_stores_session_and_redirects_to_next(
+    softres_client: AsyncTestClient, battlenet_state: dict, battlenet: dict
+) -> None:
+    response = await link_softres_battlenet(
+        softres_client,
+        battlenet_state,
+        battlenet,
+        account_id=401,
+        battletag="PugPlayer#5555",
+        characters=[{"id": 5, "name": "Pug", "surname": "Player", "class_id": 5, "level": 60}],
+        next_path="/softres/sheet/?id=abcdefgh",
+    )
+    assert response.status_code == 302
+    assert response.headers["location"] == "/softres/sheet/?id=abcdefgh"
+
+    identity = await softres_client.get("/api/softres/me")
+    body = identity.json()
+    assert body["battlenet"] == {"battletag": "PugPlayer#5555"}
+    assert any(c["name"] == "Pug" and c["surname"] == "Player" for c in body["characters"])
+
+
+async def test_forget_battlenet_clears_the_softres_session(
+    softres_client: AsyncTestClient, battlenet_state: dict, battlenet: dict
+) -> None:
+    await link_softres_battlenet(
+        softres_client,
+        battlenet_state,
+        battlenet,
+        account_id=402,
+        battletag="Forgettable#6666",
+        characters=[{"id": 6, "name": "Forget", "surname": "Me", "level": 60}],
+    )
+    assert (await softres_client.get("/api/softres/me")).json()["battlenet"] is not None
+
+    forgotten = await softres_client.post("/api/softres/me/battlenet/forget")
+    assert forgotten.status_code == 204
+    assert (await softres_client.get("/api/softres/me")).json()["battlenet"] is None

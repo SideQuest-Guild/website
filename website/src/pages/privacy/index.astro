@@ -19,6 +19,7 @@ const articles = [
   { id: "bot", title: "The guild bot" },
   { id: "who-else", title: "Who else handles it" },
   { id: "deleting", title: "Deleting your data" },
+  { id: "softres", title: "Soft reserves" },
   { id: "changes", title: "Changes" },
 ];
 ---
@@ -540,7 +541,28 @@ const articles = [
     </p>
   </Article>
 
-  <Article id="changes" n={16} title="Changes">
+  <Article id="softres" n={16} title="Soft reserves">
+    <p>
+      A <a href="/softres/">soft reserve sheet</a> keeps the raid and settings a leader chose, the reserves each player
+      picked (character name, class and item ids), and an optional note. A pick is linked to your Discord member account
+      when you're signed in, or to your softres Battle.net session, or — if you just typed a name — to a hashed edit
+      token kept in your browser's storage, not your account. Every change to a sheet or its reserves is written to a
+      per-sheet change log the leader and officers can read, so a leader can tell a typo from sniping.
+    </p>
+    <p>
+      Signing in with Battle.net for soft reserve (separate from <a href="#battle-net">linking Battle.net</a> on your
+      account) asks for your account ID, BattleTag and character list (name, surname, class, level) the same way, but
+      keeps them only in your session cookie for picking a sheet's reserves — never linked to your SideQuest member
+      account, and gone once the session expires or you forget it from the sheet page.
+    </p>
+    <p>
+      A sheet's leader and officers can see every reserve, including a typed-name player's Discord name if they're also
+      signed in; other players see reserves once the leader locks the sheet (sooner if the leader didn't choose to hide
+      them). Deleting a sheet erases its reserves and change log with it.
+    </p>
+  </Article>
+
+  <Article id="changes" n={17} title="Changes">
     <p>
       If what we keep changes, this page and its date change with it, and anything significant gets announced in the
       Discord first.

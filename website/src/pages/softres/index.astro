@@ -1,0 +1,299 @@
+---
+import Room from "../../layouts/Room.astro";
+import raidHall from "../../../assets/rooms/raid-hall.webp";
+import "../../styles/room-softres.css";
+---
+
+<Room
+  title="Soft reserves · SideQuest"
+  description="Make a soft reserve sheet for a PUG raid night, or pick your reserves from a leader's sheet."
+  heading="SOFT RESERVES"
+  lede="Reserve up to a few items before the raid; when one drops, only its reservers roll for it."
+  art={raidHall}
+  artPosition="50% 55%"
+  current="softres"
+>
+  <script is:inline slot="head">
+    const link = document.createElement("link");
+    Object.assign(link, { rel: "preload", as: "fetch", href: "/api/softres/raids", crossOrigin: "anonymous" });
+    document.head.append(link);
+  </script>
+
+  <section class="chamber" aria-labelledby="h-what">
+    <h2 class="chamber-title" id="h-what">
+      What's a soft reserve?
+    </h2>
+    <p class="chamber-intro">
+      Before a casual or PUG raid, the leader opens a sheet for that raid's loot. Each player reserves a few items they
+      want (the leader sets how many, usually two) before the pull. When a reserved item drops, only the players who
+      reserved it roll for it — no SQL, no master-loot surprises. An item nobody reserved is open roll for everyone.
+    </p>
+  </section>
+
+  <p class="status" id="softres-status" role="status" aria-live="polite"></p>
+
+  <div id="softres-signed-out" hidden>
+    <section class="chamber" aria-labelledby="h-signed-out">
+      <h2 class="chamber-title" id="h-signed-out">
+        Got a sheet link?
+      </h2>
+      <p class="chamber-intro">
+        A raid leader makes a sheet and shares its link in Discord or the raid group. Open that link to pick your
+        reserves — you don't need an account for that. Sign in here to make your own sheet as a raid leader, or just to
+        link your picks to your account instead of a typed name.
+      </p>
+      <div class="ledger-cta">
+        <a class="btn" href="/auth/discord/login?next=/softres/">
+          Sign in with Discord
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <div id="softres-not-member" hidden>
+    <section class="chamber" aria-labelledby="h-not-member">
+      <h2 class="chamber-title" id="h-not-member">
+        Got a sheet link?
+      </h2>
+      <p class="chamber-intro">
+        Making a sheet is for signed-in guild members. If you're here to pick reserves, open the link a raid leader
+        shared in Discord or the raid group — you don't need an account for that.
+      </p>
+    </section>
+  </div>
+
+  <div id="softres-signed-in" hidden>
+    <section class="chamber" aria-labelledby="h-create">
+      <h2 class="chamber-title" id="h-create">
+        Make a sheet
+      </h2>
+      <form id="softres-create-form" class="form">
+        <fieldset>
+          <legend>Raid</legend>
+          <div class="raid-pick-options" id="softres-raid-options" role="radiogroup" aria-label="Raid"></div>
+        </fieldset>
+        <div class="form-row">
+          <div class="field">
+            <label for="sr-title">Title</label>
+            <input id="sr-title" type="text" maxlength="100" placeholder="e.g. Hyjal Summit PUG" required />
+          </div>
+          <div class="field">
+            <label for="sr-starts">Start time</label>
+            <input id="sr-starts" type="datetime-local" />
+          </div>
+          <div class="field">
+            <label for="sr-reserves">SRs per player</label>
+            <input id="sr-reserves" type="number" min="1" max="4" value="2" />
+          </div>
+          <div class="field">
+            <label for="sr-locks">Auto-lock at</label>
+            <input id="sr-locks" type="datetime-local" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="field-check" for="sr-allow-double">
+            <input id="sr-allow-double" type="checkbox" />
+            Allow double reserves (same item twice)
+          </label>
+          <label class="field-check" for="sr-hide">
+            <input id="sr-hide" type="checkbox" />
+            Hide reserves from raiders until locked
+          </label>
+        </div>
+        <div class="field">
+          <label for="sr-note">Note</label>
+          <textarea id="sr-note" maxlength="500" rows="2" placeholder="Anything raiders should know"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn">
+            Create sheet
+          </button>
+        </div>
+        <p class="status" id="softres-create-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="chamber" aria-labelledby="h-mine">
+      <h2 class="chamber-title" id="h-mine">
+        Your sheets
+      </h2>
+      <p class="status" id="softres-list-status" role="status" aria-live="polite">
+        Loading…
+      </p>
+      <ul class="quest-log" id="softres-sheet-list"></ul>
+    </section>
+  </div>
+
+  <noscript>
+    <p class="aside">Enable JavaScript to make or manage a soft reserve sheet.</p>
+  </noscript>
+</Room>
+
+<script>
+  import { apiFetch, fetchMe, escapeHtml, requireElement, statusMessage, type Me } from "../../scripts/api";
+  import { onPage } from "../../scripts/page";
+  import {
+    DEFAULT_RESERVES_PER_PLAYER,
+    MAX_RESERVES_PER_PLAYER,
+    MIN_RESERVES_PER_PLAYER,
+    type SoftresRaid,
+    type SoftresSettingsBody,
+    type SoftresSheet,
+    type SoftresSheetSummary,
+  } from "../../scripts/softres";
+
+  function sheetRow(sheet: SoftresSheetSummary): string {
+    const when = sheet.starts_at
+      ? new Intl.DateTimeFormat(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        }).format(new Date(sheet.starts_at))
+      : "No start time set";
+    const entryWord = sheet.entry_count === 1 ? "entry" : "entries";
+    return `
+    <li>
+      <a class="quest" href="/softres/sheet/?id=${encodeURIComponent(sheet.code)}">
+        <svg class="ico ico-quest${sheet.locked ? " is-done" : ""}" aria-hidden="true">
+          <use href="#${sheet.locked ? "i-quest-done" : "i-quest"}"></use>
+        </svg>
+        <span>
+          <span class="quest-name">${escapeHtml(sheet.title)}</span>
+          <span class="quest-meta">${escapeHtml(sheet.raid_name)} · ${sheet.entry_count} ${entryWord} · by ${escapeHtml(sheet.leader_name)}</span>
+        </span>
+        <span class="quest-when">
+          <span class="softres-lock-pill" data-locked="${sheet.locked}">${sheet.locked ? "Locked" : "Open"}</span>
+          <small>${escapeHtml(when)}</small>
+        </span>
+      </a>
+    </li>`;
+  }
+  function raidOptionHtml(raid: SoftresRaid, index: number): string {
+    return `
+      <label class="raid-pick">
+        <input type="radio" name="raid" value="${raid.slug}" ${index === 0 ? "checked" : ""} />
+        <span>
+          <span class="raid-pick-name">${escapeHtml(raid.name)}</span>
+          <span class="raid-pick-size">${raid.size}-player</span>
+        </span>
+      </label>`;
+  }
+
+  onPage("#softres-status", (signal) => {
+    const statusEl = requireElement("softres-status");
+    const signedOutEl = requireElement("softres-signed-out");
+    const notMemberEl = requireElement("softres-not-member");
+    const signedInEl = requireElement("softres-signed-in");
+    const raidOptionsEl = requireElement("softres-raid-options");
+    const createForm = requireElement<HTMLFormElement>("softres-create-form");
+    const createStatusEl = requireElement("softres-create-status");
+    const titleInput = requireElement<HTMLInputElement>("sr-title");
+    const startsInput = requireElement<HTMLInputElement>("sr-starts");
+    const reservesInput = requireElement<HTMLInputElement>("sr-reserves");
+    const locksInput = requireElement<HTMLInputElement>("sr-locks");
+    const allowDoubleInput = requireElement<HTMLInputElement>("sr-allow-double");
+    const hideInput = requireElement<HTMLInputElement>("sr-hide");
+    const noteInput = requireElement<HTMLTextAreaElement>("sr-note");
+    const listStatusEl = requireElement("softres-list-status");
+    const listEl = requireElement("softres-sheet-list");
+
+    let raids: SoftresRaid[] = [];
+
+    async function loadRaids(): Promise<void> {
+      try {
+        raids = await apiFetch<SoftresRaid[]>("/api/softres/raids", { signal });
+        raidOptionsEl.innerHTML = raids.map(raidOptionHtml).join("");
+      } catch (err) {
+        raidOptionsEl.innerHTML = `<p class="aside">${escapeHtml(statusMessage(err))}</p>`;
+      }
+    }
+
+    async function loadMySheets(): Promise<void> {
+      listStatusEl.textContent = "Loading…";
+      try {
+        const sheets = await apiFetch<SoftresSheetSummary[]>("/api/softres", { signal });
+        if (sheets.length === 0) {
+          listStatusEl.textContent = "No sheets yet.";
+          listEl.innerHTML = "";
+          return;
+        }
+        listStatusEl.textContent = "";
+        listEl.innerHTML = sheets.map(sheetRow).join("");
+      } catch (err) {
+        listStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    createForm.addEventListener(
+      "submit",
+      (event) => {
+        event.preventDefault();
+        const raid = createForm.querySelector<HTMLInputElement>('input[name="raid"]:checked')?.value;
+        if (!raid) {
+          createStatusEl.dataset.tone = "error";
+          createStatusEl.textContent = "Pick a raid first.";
+          return;
+        }
+        const body: SoftresSettingsBody = {
+          raid,
+          title: titleInput.value.trim(),
+          starts_at: startsInput.value ? new Date(startsInput.value).toISOString() : null,
+          locks_at: locksInput.value ? new Date(locksInput.value).toISOString() : null,
+          reserves_per_player: Math.min(
+            MAX_RESERVES_PER_PLAYER,
+            Math.max(MIN_RESERVES_PER_PLAYER, Number(reservesInput.value) || DEFAULT_RESERVES_PER_PLAYER),
+          ),
+          allow_double: allowDoubleInput.checked,
+          hide_reserves: hideInput.checked,
+          note: noteInput.value.trim(),
+        };
+        createStatusEl.dataset.tone = "loading";
+        createStatusEl.textContent = "Creating…";
+        void (async () => {
+          try {
+            const sheet = await apiFetch<SoftresSheet>("/api/softres", {
+              method: "POST",
+              body: JSON.stringify(body),
+              signal,
+            });
+            createStatusEl.dataset.tone = "";
+            createStatusEl.textContent = "";
+            const { navigate } = await import("astro:transitions/client");
+            await navigate(`/softres/sheet/?id=${encodeURIComponent(sheet.code)}`);
+          } catch (err) {
+            createStatusEl.dataset.tone = "error";
+            createStatusEl.textContent = statusMessage(err);
+          }
+        })();
+      },
+      { signal },
+    );
+
+    async function render(): Promise<void> {
+      let me: Me;
+      try {
+        me = await fetchMe();
+      } catch {
+        statusEl.textContent = "";
+        signedOutEl.hidden = false;
+        notMemberEl.hidden = true;
+        signedInEl.hidden = true;
+        return;
+      }
+      statusEl.textContent = "";
+      signedOutEl.hidden = true;
+      if (!me.is_guild_member) {
+        notMemberEl.hidden = false;
+        signedInEl.hidden = true;
+        return;
+      }
+      notMemberEl.hidden = true;
+      signedInEl.hidden = false;
+      await Promise.all([loadRaids(), loadMySheets()]);
+    }
+
+    void render();
+  });
+</script>

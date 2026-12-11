@@ -1,0 +1,1288 @@
+---
+import Room from "../../../layouts/Room.astro";
+import raidHall from "../../../../assets/rooms/raid-hall.webp";
+import { CLASSES } from "../../../scripts/api";
+import "../../../styles/addon-tooltip.css";
+import "../../../styles/room-softres.css";
+---
+
+<Room
+  title="Soft reserve sheet · SideQuest"
+  description="Pick your soft reserve from this raid's loot table."
+  heading="SOFT RESERVE SHEET"
+  art={raidHall}
+  artPosition="50% 55%"
+  current="softres"
+  longTitle
+>
+  <!-- Ask for the sheet with the HTML, not after the page script loads; the URL matches refresh() below. -->
+  <script is:inline slot="head">
+    const code = new URLSearchParams(location.search).get("id");
+    if (code) {
+      const link = document.createElement("link");
+      Object.assign(link, { rel: "preload", as: "fetch", href: `/api/softres/${code}`, crossOrigin: "anonymous" });
+      document.head.append(link);
+    }
+  </script>
+
+  <p class="status" id="sheet-status" role="status" aria-live="polite"></p>
+
+  <div id="sheet-content" hidden>
+    <section class="chamber" aria-labelledby="h-head">
+      <h2 class="chamber-title" id="h-head">
+        <span id="sheet-raid-name"></span>
+      </h2>
+      <div class="softres-head">
+        <div>
+          <p class="sheet-name" id="sheet-title-line"></p>
+          <p class="aside" id="sheet-leader-line"></p>
+          <p class="aside" id="sheet-note-line" hidden></p>
+        </div>
+        <div class="softres-head-stats">
+          <span class="softres-state" id="sheet-lock-state"></span>
+          <span class="softres-countdown" id="sheet-countdown"></span>
+          <span id="sheet-entry-count"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="chamber" aria-labelledby="h-identity" id="identity-chamber">
+      <h2 class="chamber-title" id="h-identity">
+        Who are you?
+      </h2>
+      <p class="status" id="identity-status" role="status" aria-live="polite"></p>
+      <div class="identity-signed-in" id="identity-signed-in" hidden></div>
+      <div class="identity-cta" id="identity-cta"></div>
+
+      <div id="identity-character-pick" hidden>
+        <div class="character-pick-options" id="character-pick-options" role="radiogroup" aria-label="Character"></div>
+      </div>
+
+      <div id="identity-typed-name">
+        <div class="form-row">
+          <div class="field">
+            <label for="id-character">Character name</label>
+            <input id="id-character" type="text" maxlength="24" placeholder="First Surname" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="id-class">Class</label>
+            <select id="id-class">
+              <option value="">Unknown</option>
+              {CLASSES.map((c) => (
+                <option value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <p class="aside" id="id-character-hint" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="field">
+        <label for="id-note">Note</label>
+        <input id="id-note" type="text" maxlength="140" placeholder="Optional, e.g. your spec" />
+      </div>
+    </section>
+
+    <section class="chamber" aria-labelledby="h-loot" id="loot-chamber">
+      <h2 class="chamber-title" id="h-loot">
+        Loot table
+      </h2>
+      <p class="aside" id="loot-hidden-note" hidden>
+        Other players' reserves are hidden until this sheet locks.
+      </p>
+      <div class="softres-filters">
+        <div class="field">
+          <label for="loot-search">Search</label>
+          <input id="loot-search" type="search" placeholder="Item name" />
+        </div>
+        <div class="field">
+          <label for="loot-slot">Slot</label>
+          <select id="loot-slot">
+            <option value="">Any slot</option>
+          </select>
+        </div>
+        <fieldset class="field softres-quality-filter">
+          <legend>Quality</legend>
+          <div class="softres-quality-options" id="loot-quality-options"></div>
+        </fieldset>
+      </div>
+      <p class="status" id="picks-status" role="status" aria-live="polite"></p>
+      <div id="loot-bosses"></div>
+      <div class="softres-picks-bar" id="picks-bar" hidden>
+        <span class="softres-picks-label" id="picks-label"></span>
+        <ul class="softres-picks-chips" id="picks-chips"></ul>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn" id="save-picks-btn">
+          Save my reserves
+        </button>
+        <button type="button" class="btn-quiet" id="remove-picks-btn" hidden>
+          Remove my reserves
+        </button>
+      </div>
+    </section>
+
+    <section class="chamber" aria-labelledby="h-everyone">
+      <h2 class="chamber-title" id="h-everyone">
+        Everyone
+      </h2>
+      <ul class="everyone-list" id="everyone-list"></ul>
+    </section>
+
+    <section class="chamber" aria-labelledby="h-leader" id="leader-chamber" hidden>
+      <h2 class="chamber-title" id="h-leader">
+        Leader tools
+      </h2>
+      <div class="leader-tools-grid">
+        <div>
+          <h3 class="sub-title">Settings</h3>
+          <form id="settings-form" class="form">
+            <div class="form-row">
+              <div class="field">
+                <label for="set-title">Title</label>
+                <input id="set-title" type="text" maxlength="100" required />
+              </div>
+              <div class="field">
+                <label for="set-starts">Start time</label>
+                <input id="set-starts" type="datetime-local" />
+              </div>
+              <div class="field">
+                <label for="set-reserves">SRs per player</label>
+                <input id="set-reserves" type="number" min="1" max="4" />
+              </div>
+              <div class="field">
+                <label for="set-locks">Auto-lock at</label>
+                <input id="set-locks" type="datetime-local" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="field-check" for="set-allow-double">
+                <input id="set-allow-double" type="checkbox" />
+                Allow double reserves
+              </label>
+              <label class="field-check" for="set-hide">
+                <input id="set-hide" type="checkbox" />
+                Hide reserves until locked
+              </label>
+            </div>
+            <div class="field">
+              <label for="set-note">Note</label>
+              <textarea id="set-note" maxlength="500" rows="2"></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn">
+                Save settings
+              </button>
+              <button type="button" class="btn-quiet" id="lock-toggle-btn">
+                Lock
+              </button>
+            </div>
+            <p class="status" id="settings-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <h3 class="sub-title">Add an item</h3>
+          <form id="add-item-form" class="form">
+            <div class="form-row token-form">
+              <div class="field">
+                <label for="add-item-input">Item id or Wowhead link</label>
+                <input id="add-item-input" type="text" placeholder="278202 or a wowhead.com link" />
+              </div>
+              <button type="submit" class="btn-quiet">
+                Add
+              </button>
+            </div>
+            <p class="status" id="add-item-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <h3 class="sub-title">Add an entry</h3>
+          <form id="add-entry-form" class="form">
+            <div class="form-row">
+              <div class="field">
+                <label for="ae-character">Character</label>
+                <input id="ae-character" type="text" maxlength="24" placeholder="First Surname" required />
+              </div>
+              <div class="field">
+                <label for="ae-class">Class</label>
+                <select id="ae-class">
+                  <option value="">Unknown</option>
+                  {CLASSES.map((c) => (
+                    <option value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+                  ))}
+                </select>
+              </div>
+              <div class="field">
+                <label for="ae-items">Item ids</label>
+                <input id="ae-items" type="text" placeholder="278202, 278217" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="ae-note">Note</label>
+              <input id="ae-note" type="text" maxlength="140" />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-quiet">
+                Add entry
+              </button>
+            </div>
+            <p class="status" id="add-entry-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div>
+          <h3 class="sub-title">Export &amp; share</h3>
+          <div class="form-actions">
+            <button type="button" class="btn-quiet" id="copy-addon-btn">
+              Copy for addon
+            </button>
+            <button type="button" class="btn-quiet" id="download-csv-btn">
+              Download CSV
+            </button>
+            <button type="button" class="btn-quiet" id="copy-link-btn">
+              Copy share link
+            </button>
+            <button type="button" class="btn-quiet" id="copy-discord-btn">
+              Copy Discord post
+            </button>
+          </div>
+          <p class="status" id="export-status" role="status" aria-live="polite"></p>
+
+          <h3 class="sub-title">History</h3>
+          <button type="button" class="btn-quiet" id="load-history-btn">
+            Show history
+          </button>
+          <ul class="softres-history-list" id="history-list" hidden></ul>
+
+          <h3 class="sub-title">Danger zone</h3>
+          <button type="button" class="btn-quiet btn-danger" id="delete-sheet-btn">
+            Delete this sheet
+          </button>
+          <p class="status" id="delete-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <noscript>
+    <p class="aside">Enable JavaScript to view and pick this sheet's soft reserves.</p>
+  </noscript>
+</Room>
+
+<script>
+  import {
+    apiFetch,
+    ApiError,
+    capitalize,
+    classLabel,
+    escapeHtml,
+    normalizeClass,
+    qualityClass,
+    requireElement,
+    statusMessage,
+    type CharClass,
+    type CharacterPage,
+  } from "../../../scripts/api";
+  import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../../scripts/items";
+  import { onPage } from "../../../scripts/page";
+  import {
+    clearSoftresToken,
+    downloadSoftresCsv,
+    isSingleToken,
+    parseCharacterSlug,
+    parseItemIdInput,
+    raidItemMap,
+    saveMySoftresEntry,
+    removeMySoftresEntry,
+    fetchSoftresSheet,
+    type SoftresBoss,
+    type SoftresChange,
+    type SoftresEntry,
+    type SoftresEntryBody,
+    type SoftresIdentity,
+    type SoftresItem,
+    type SoftresRaid,
+    type SoftresSettingsBody,
+    type SoftresSheet,
+  } from "../../../scripts/softres";
+
+  const BNET_ERROR_MESSAGES: Record<string, string> = {
+    battlenet_not_configured: "Battle.net sign-in isn't set up yet.",
+    battlenet_denied: "Battle.net sign-in was cancelled.",
+    battlenet_unreachable: "Couldn't reach Battle.net. Try again in a moment.",
+    battlenet_failed: "Battle.net didn't confirm your account. Try again.",
+  };
+  function characterPickHtml(name: string, surname: string, wowClass: CharClass | null, checked: boolean): string {
+    const full = `${name} ${surname}`;
+    const clsAttr = wowClass ? ` cls-${wowClass}` : "";
+    return `
+      <label class="character-pick">
+        <input type="radio" name="id-character-pick" value="${escapeHtml(full)}" data-class="${wowClass ?? ""}" ${checked ? "checked" : ""} />
+        <span class="${clsAttr}">${escapeHtml(full)}</span>
+      </label>`;
+  }
+  const OTHER_CHARACTER_VALUE = "__other__";
+  function otherCharacterPickHtml(checked: boolean): string {
+    return `
+      <label class="character-pick">
+        <input type="radio" name="id-character-pick" value="${OTHER_CHARACTER_VALUE}" ${checked ? "checked" : ""} />
+        <span>Another character</span>
+      </label>`;
+  }
+  function matchesFilters(item: SoftresItem, query: string, slot: string, qualities: Set<string>): boolean {
+    if (query && !item.name.toLowerCase().includes(query)) {
+      return false;
+    }
+    if (slot && item.slot !== slot) {
+      return false;
+    }
+    if (qualities.size > 0 && !qualities.has(item.quality)) {
+      return false;
+    }
+    return true;
+  }
+  function historyRowHtml(change: SoftresChange): string {
+    const action = change.action.replaceAll("_", " ");
+    const who = change.character ? `${escapeHtml(change.character)} — ` : "";
+    return `<li class="softres-history-row"><time>${new Date(change.at).toLocaleString()}</time>${who}${escapeHtml(action)} by ${escapeHtml(change.actor)}</li>`;
+  }
+
+  onPage("#sheet-content", (signal) => {
+    const codeParam = new URLSearchParams(location.search).get("id");
+
+    const statusEl = requireElement("sheet-status");
+    const contentEl = requireElement("sheet-content");
+    const raidNameEl = requireElement("sheet-raid-name");
+    const titleLineEl = requireElement("sheet-title-line");
+    const leaderLineEl = requireElement("sheet-leader-line");
+    const noteLineEl = requireElement("sheet-note-line");
+    const lockStateEl = requireElement("sheet-lock-state");
+    const countdownEl = requireElement("sheet-countdown");
+    const entryCountEl = requireElement("sheet-entry-count");
+
+    const identityStatusEl = requireElement("identity-status");
+    const identitySignedInEl = requireElement("identity-signed-in");
+    const identityCtaEl = requireElement("identity-cta");
+    const characterPickWrap = requireElement("identity-character-pick");
+    const characterPickOptionsEl = requireElement("character-pick-options");
+    const typedNameWrap = requireElement("identity-typed-name");
+    const characterInput = requireElement<HTMLInputElement>("id-character");
+    const classSelect = requireElement<HTMLSelectElement>("id-class");
+    const characterHintEl = requireElement("id-character-hint");
+    const noteInput = requireElement<HTMLInputElement>("id-note");
+
+    const lootHiddenNoteEl = requireElement("loot-hidden-note");
+    const searchInput = requireElement<HTMLInputElement>("loot-search");
+    const slotSelect = requireElement<HTMLSelectElement>("loot-slot");
+    const qualityOptionsEl = requireElement("loot-quality-options");
+    const picksStatusEl = requireElement("picks-status");
+    const bossesEl = requireElement("loot-bosses");
+    const picksBarEl = requireElement("picks-bar");
+    const picksLabelEl = requireElement("picks-label");
+    const picksChipsEl = requireElement("picks-chips");
+    const savePicksBtn = requireElement<HTMLButtonElement>("save-picks-btn");
+    const removePicksBtn = requireElement<HTMLButtonElement>("remove-picks-btn");
+
+    const everyoneListEl = requireElement("everyone-list");
+
+    const leaderChamberEl = requireElement("leader-chamber");
+    const settingsForm = requireElement<HTMLFormElement>("settings-form");
+    const setTitleInput = requireElement<HTMLInputElement>("set-title");
+    const setStartsInput = requireElement<HTMLInputElement>("set-starts");
+    const setReservesInput = requireElement<HTMLInputElement>("set-reserves");
+    const setLocksInput = requireElement<HTMLInputElement>("set-locks");
+    const setAllowDoubleInput = requireElement<HTMLInputElement>("set-allow-double");
+    const setHideInput = requireElement<HTMLInputElement>("set-hide");
+    const setNoteInput = requireElement<HTMLTextAreaElement>("set-note");
+    const settingsStatusEl = requireElement("settings-status");
+    const lockToggleBtn = requireElement<HTMLButtonElement>("lock-toggle-btn");
+    const addItemForm = requireElement<HTMLFormElement>("add-item-form");
+    const addItemInput = requireElement<HTMLInputElement>("add-item-input");
+    const addItemStatusEl = requireElement("add-item-status");
+    const addEntryForm = requireElement<HTMLFormElement>("add-entry-form");
+    const aeCharacterInput = requireElement<HTMLInputElement>("ae-character");
+    const aeClassSelect = requireElement<HTMLSelectElement>("ae-class");
+    const aeItemsInput = requireElement<HTMLInputElement>("ae-items");
+    const aeNoteInput = requireElement<HTMLInputElement>("ae-note");
+    const addEntryStatusEl = requireElement("add-entry-status");
+    const copyAddonBtn = requireElement<HTMLButtonElement>("copy-addon-btn");
+    const downloadCsvBtn = requireElement<HTMLButtonElement>("download-csv-btn");
+    const copyLinkBtn = requireElement<HTMLButtonElement>("copy-link-btn");
+    const copyDiscordBtn = requireElement<HTMLButtonElement>("copy-discord-btn");
+    const exportStatusEl = requireElement("export-status");
+    const loadHistoryBtn = requireElement<HTMLButtonElement>("load-history-btn");
+    const historyListEl = requireElement("history-list");
+    const deleteSheetBtn = requireElement<HTMLButtonElement>("delete-sheet-btn");
+    const deleteStatusEl = requireElement("delete-status");
+
+    if (!codeParam) {
+      statusEl.dataset.tone = "error";
+      statusEl.textContent = "No sheet code given.";
+      return;
+    }
+    const code: string = codeParam;
+
+    const dateFormat = new Intl.DateTimeFormat(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+    const shortDateFormat = new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    });
+    const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+
+    let sheet: SoftresSheet | null = null;
+    let raid: SoftresRaid | null = null;
+    let itemsById = new Map<number, SoftresItem>();
+    let identity: SoftresIdentity | null = null;
+    let myPicks: number[] = [];
+    let countdownTimer: ReturnType<typeof setInterval> | null = null;
+
+    function itemReservers(itemId: number): SoftresEntry[] {
+      if (!sheet || sheet.hidden) {
+        return [];
+      }
+      return sheet.entries.filter((e) => e.items.includes(itemId));
+    }
+
+    function updateCountdown(): void {
+      if (!sheet || sheet.locked || !sheet.locks_at) {
+        countdownEl.textContent = "";
+        return;
+      }
+      const ms = new Date(sheet.locks_at).getTime() - Date.now();
+      if (ms <= 0) {
+        countdownEl.textContent = "Locking…";
+        return;
+      }
+      const totalMinutes = Math.floor(ms / 60000);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      countdownEl.textContent = hours > 0 ? `Locks in ${hours}h ${minutes}m` : `Locks in ${minutes}m`;
+    }
+
+    function renderHead(): void {
+      if (!sheet) {
+        return;
+      }
+      raidNameEl.textContent = sheet.raid_name;
+      titleLineEl.textContent = sheet.title;
+      const startsLine = sheet.starts_at ? dateFormat.format(new Date(sheet.starts_at)) : "No start time set";
+      leaderLineEl.textContent = `${startsLine} · ${sheet.reserves_per_player} SR${sheet.reserves_per_player === 1 ? "" : "s"} each · led by ${sheet.leader_name}`;
+      if (sheet.note) {
+        noteLineEl.hidden = false;
+        noteLineEl.textContent = sheet.note;
+      } else {
+        noteLineEl.hidden = true;
+      }
+      lockStateEl.dataset.locked = String(sheet.locked);
+      lockStateEl.textContent = sheet.locked ? "Locked" : "Open";
+      entryCountEl.textContent = `${sheet.entry_count} ${sheet.entry_count === 1 ? "entry" : "entries"}`;
+      updateCountdown();
+      if (countdownTimer === null && !sheet.locked && sheet.locks_at) {
+        countdownTimer = setInterval(updateCountdown, 30_000);
+        signal.addEventListener("abort", () => {
+          if (countdownTimer !== null) {
+            clearInterval(countdownTimer);
+          }
+        });
+      }
+    }
+
+    // ——— Identity ———
+
+    function applyIdentitySelection(name: string, wowClass: CharClass | null): void {
+      characterInput.value = name;
+      classSelect.value = wowClass ?? "";
+    }
+
+    function renderIdentity(): void {
+      if (!identity) {
+        return;
+      }
+      const lines: string[] = [];
+      if (identity.discord) {
+        lines.push(`Discord: <strong>${escapeHtml(identity.discord.name)}</strong>`);
+      }
+      if (identity.battlenet) {
+        lines.push(
+          `Battle.net: <strong>${escapeHtml(identity.battlenet.battletag)}</strong> ` +
+            `<button type="button" class="btn-quiet" id="forget-bnet-btn">Not you?</button>`,
+        );
+      }
+      identitySignedInEl.hidden = lines.length === 0;
+      identitySignedInEl.innerHTML = lines.map((l) => `<span>${l}</span>`).join("");
+      identitySignedInEl.querySelector("#forget-bnet-btn")?.addEventListener(
+        "click",
+        () => {
+          void (async () => {
+            try {
+              await apiFetch("/api/softres/me/battlenet/forget", { method: "POST", signal });
+              identity = await apiFetch<SoftresIdentity>("/api/softres/me", { signal });
+              renderIdentity();
+            } catch (err) {
+              identityStatusEl.dataset.tone = "error";
+              identityStatusEl.textContent = statusMessage(err);
+            }
+          })();
+        },
+        { signal },
+      );
+
+      const ctaParts: string[] = [];
+      const next = encodeURIComponent(location.pathname + location.search);
+      if (!identity.discord) {
+        ctaParts.push(`<a class="btn-quiet" href="/auth/discord/login?next=${next}">Sign in with Discord</a>`);
+      }
+      if (!identity.battlenet) {
+        ctaParts.push(`<a class="btn-quiet" href="/auth/battlenet/softres?next=${next}">Sign in with Battle.net</a>`);
+      }
+      identityCtaEl.innerHTML = ctaParts.join("");
+
+      if (identity.characters.length > 0) {
+        characterPickWrap.hidden = false;
+        const mineChar = sheet?.mine?.character ?? null;
+        const matchesKnown = identity.characters.some((c) => `${c.name} ${c.surname}` === mineChar);
+        const otherChecked = mineChar !== null && !matchesKnown;
+        characterPickOptionsEl.innerHTML =
+          identity.characters
+            .map((c) => characterPickHtml(c.name, c.surname, c.wow_class, `${c.name} ${c.surname}` === mineChar))
+            .join("") + otherCharacterPickHtml(otherChecked);
+        const checked = characterPickOptionsEl.querySelector<HTMLInputElement>("input:checked");
+        if (checked && checked.value === OTHER_CHARACTER_VALUE) {
+          typedNameWrap.hidden = false;
+          if (sheet?.mine) {
+            characterInput.value = sheet.mine.character;
+            classSelect.value = sheet.mine.wow_class ?? "";
+          }
+        } else if (checked) {
+          typedNameWrap.hidden = true;
+          applyIdentitySelection(checked.value, normalizeClass(checked.dataset.class));
+        } else {
+          typedNameWrap.hidden = true;
+          const first = identity.characters[0];
+          if (first) {
+            applyIdentitySelection(`${first.name} ${first.surname}`, first.wow_class);
+          }
+        }
+        for (const input of characterPickOptionsEl.querySelectorAll<HTMLInputElement>("input")) {
+          input.addEventListener(
+            "change",
+            () => {
+              if (input.value === OTHER_CHARACTER_VALUE) {
+                typedNameWrap.hidden = false;
+              } else {
+                typedNameWrap.hidden = true;
+                applyIdentitySelection(input.value, normalizeClass(input.dataset.class));
+              }
+            },
+            { signal },
+          );
+        }
+      } else {
+        characterPickWrap.hidden = true;
+        typedNameWrap.hidden = false;
+        if (sheet?.mine) {
+          characterInput.value = sheet.mine.character;
+          classSelect.value = sheet.mine.wow_class ?? "";
+        }
+      }
+      if (sheet?.mine) {
+        noteInput.value = sheet.mine.note;
+      }
+    }
+
+    let characterCheckTimer: ReturnType<typeof setTimeout> | null = null;
+    characterInput.addEventListener(
+      "input",
+      () => {
+        characterHintEl.textContent = "";
+        if (characterCheckTimer !== null) {
+          clearTimeout(characterCheckTimer);
+        }
+        const value = characterInput.value;
+        if (isSingleToken(value)) {
+          characterHintEl.textContent =
+            "Single-word names can't be verified against Battle.net, but are still allowed.";
+        }
+        const slug = parseCharacterSlug(value);
+        if (!slug) {
+          return;
+        }
+        characterCheckTimer = setTimeout(() => {
+          void (async () => {
+            try {
+              const page = await apiFetch<CharacterPage>(`/api/characters/${slug}`, { signal });
+              if (page.class) {
+                classSelect.value = page.class;
+              }
+              characterHintEl.textContent = `Found on Battle.net${page.class ? ` (${classLabel(page.class)})` : ""}.`;
+            } catch (err) {
+              if (err instanceof ApiError && err.status === 404) {
+                characterHintEl.textContent =
+                  "Battle.net doesn't know this character yet — that's fine, just type it in.";
+              }
+            }
+          })();
+        }, 500);
+      },
+      { signal },
+    );
+
+    // ——— Loot table ———
+
+    function itemRowHtml(item: SoftresItem): string {
+      if (!sheet) {
+        return "";
+      }
+      const isHard = sheet.hard_reserves.includes(item.id);
+      const picked = myPicks.filter((id) => id === item.id).length;
+      const reservers = itemReservers(item.id);
+      const canManage = sheet.can_manage;
+      const locked = sheet.locked;
+      const disabled = locked || isHard;
+      const metaBits: string[] = [`<span class="softres-item-slot">${escapeHtml(item.slot)}</span>`];
+      if (!sheet.hidden) {
+        const contested = reservers.length >= 2;
+        metaBits.push(
+          `<span class="softres-item-count" data-contested="${contested}">${reservers.length} ${reservers.length === 1 ? "reserve" : "reserves"}${contested ? " · contested" : ""}</span>`,
+        );
+        if (reservers.length > 0) {
+          const names = reservers
+            .map((e) => {
+              const times = e.items.filter((i) => i === item.id).length;
+              return escapeHtml(e.character) + (times > 1 ? ` ×${times}` : "");
+            })
+            .join(", ");
+          metaBits.push(`<span class="softres-item-reservers">${names}</span>`);
+        }
+      }
+      const myTag =
+        picked > 1
+          ? `<span class="softres-my-pick-tag">You ×${picked}</span>`
+          : picked === 1
+            ? '<span class="softres-my-pick-tag">Picked</span>'
+            : "";
+      const hardToggle = canManage
+        ? `<button type="button" class="hard-reserve-toggle${isHard ? " is-active" : ""}" data-item-id="${item.id}" aria-pressed="${isHard}" title="${isHard ? "Hard reserved — click to clear" : "Mark as hard reserve"}">HR</button>`
+        : "";
+      return `
+      <li class="softres-item-row" data-item-id="${item.id}" data-picked="${picked > 0}" data-hard-reserve="${isHard}">
+        ${hardToggle}
+        <button type="button" class="softres-item-btn" data-item-id="${item.id}" ${disabled ? "disabled" : ""} aria-pressed="${picked > 0}">
+          <span class="softres-item-name">${itemLink(item.id, item.name, qualityClass(item.quality))}${myTag}</span>
+          ${isHard ? '<span class="softres-hard-reserve-tag">Hard reserved</span>' : ""}
+          ${metaBits.join("")}
+        </button>
+      </li>`;
+    }
+
+    function bossGroupHtml(boss: SoftresBoss, query: string, slot: string, qualities: Set<string>): string {
+      const items = boss.loot.filter((item) => matchesFilters(item, query, slot, qualities));
+      if (items.length === 0) {
+        return "";
+      }
+      return `
+      <div class="softres-boss-group">
+        <h3 class="sub-title">${escapeHtml(boss.name)}</h3>
+        <ul class="softres-item-grid">${items.map(itemRowHtml).join("")}</ul>
+      </div>`;
+    }
+
+    function renderLoot(): void {
+      if (!sheet || !raid) {
+        return;
+      }
+      lootHiddenNoteEl.hidden = !sheet.hidden;
+      const query = searchInput.value.trim().toLowerCase();
+      const slot = slotSelect.value;
+      const qualities = new Set(
+        Array.from(qualityOptionsEl.querySelectorAll<HTMLInputElement>("input:checked")).map((el) => el.value),
+      );
+      const groups = raid.bosses.map((boss) => bossGroupHtml(boss, query, slot, qualities)).filter(Boolean);
+      if (sheet.extra_items.length > 0) {
+        const addedBoss: SoftresBoss = { name: "Added by the leader", loot: sheet.extra_items };
+        const added = bossGroupHtml(addedBoss, query, slot, qualities);
+        if (added) {
+          groups.push(added);
+        }
+      }
+      bossesEl.innerHTML = groups.length > 0 ? groups.join("") : '<p class="aside">No items match those filters.</p>';
+      for (const button of bossesEl.querySelectorAll<HTMLButtonElement>(".softres-item-btn:not([disabled])")) {
+        button.addEventListener("click", () => togglePick(Number(button.dataset.itemId)), { signal });
+      }
+      for (const toggle of bossesEl.querySelectorAll<HTMLButtonElement>(".hard-reserve-toggle")) {
+        toggle.addEventListener(
+          "click",
+          () => void toggleHardReserve(Number(toggle.dataset.itemId), toggle.getAttribute("aria-pressed") !== "true"),
+          { signal },
+        );
+      }
+      refreshWowheadLinks();
+      renderPicksBar();
+    }
+
+    function renderPicksBar(): void {
+      if (!sheet || myPicks.length === 0) {
+        picksBarEl.hidden = true;
+        picksChipsEl.innerHTML = "";
+        return;
+      }
+      picksBarEl.hidden = false;
+      const remaining = sheet.reserves_per_player - myPicks.length;
+      picksLabelEl.textContent =
+        remaining > 0 ? `Your picks — ${remaining} ${remaining === 1 ? "pick" : "picks"} left:` : "Your picks:";
+      picksChipsEl.innerHTML = myPicks
+        .map((itemId, index) => {
+          const item = itemsById.get(itemId);
+          const name = item ? escapeHtml(item.name) : `Item ${itemId}`;
+          return `
+          <li class="softres-pick-chip">
+            <span>${name}</span>
+            <button type="button" class="softres-pick-remove" data-index="${index}" aria-label="Remove ${name} from your picks">×</button>
+          </li>`;
+        })
+        .join("");
+      for (const button of picksChipsEl.querySelectorAll<HTMLButtonElement>(".softres-pick-remove")) {
+        button.addEventListener(
+          "click",
+          () => {
+            myPicks.splice(Number(button.dataset.index), 1);
+            renderLoot();
+          },
+          { signal },
+        );
+      }
+    }
+
+    function togglePick(itemId: number): void {
+      if (!sheet || sheet.locked) {
+        return;
+      }
+      const existingIndex = myPicks.indexOf(itemId);
+      if (existingIndex >= 0) {
+        myPicks.splice(existingIndex, 1);
+      } else if (myPicks.length < sheet.reserves_per_player) {
+        if (sheet.allow_double || !myPicks.includes(itemId)) {
+          myPicks.push(itemId);
+        }
+      } else {
+        picksStatusEl.dataset.tone = "error";
+        picksStatusEl.textContent = `You can only reserve ${sheet.reserves_per_player}.`;
+        return;
+      }
+      picksStatusEl.dataset.tone = "";
+      picksStatusEl.textContent = "";
+      renderLoot();
+    }
+
+    async function toggleHardReserve(itemId: number, on: boolean): Promise<void> {
+      if (!sheet) {
+        return;
+      }
+      const hardReserves = on ? [...sheet.hard_reserves, itemId] : sheet.hard_reserves.filter((id) => id !== itemId);
+      try {
+        sheet = await apiFetch<SoftresSheet>(`/api/softres/${code}`, {
+          method: "PATCH",
+          body: JSON.stringify({ hard_reserves: hardReserves }),
+          signal,
+        });
+        renderAll();
+      } catch (err) {
+        picksStatusEl.dataset.tone = "error";
+        picksStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    savePicksBtn.addEventListener(
+      "click",
+      () => {
+        if (!sheet) {
+          return;
+        }
+        const character = characterInput.value.trim();
+        if (!character) {
+          picksStatusEl.dataset.tone = "error";
+          picksStatusEl.textContent = "Type or pick a character first.";
+          return;
+        }
+        if (myPicks.length === 0) {
+          picksStatusEl.dataset.tone = "error";
+          picksStatusEl.textContent = "Pick at least one item from the table below.";
+          return;
+        }
+        const body: SoftresEntryBody = {
+          character,
+          wow_class: normalizeClass(classSelect.value) || null,
+          items: myPicks,
+          note: noteInput.value.trim(),
+        };
+        picksStatusEl.dataset.tone = "loading";
+        picksStatusEl.textContent = "Saving…";
+        void (async () => {
+          try {
+            await saveMySoftresEntry(code, body, { signal });
+            picksStatusEl.dataset.tone = "";
+            picksStatusEl.textContent = "Saved.";
+            await refresh();
+          } catch (err) {
+            picksStatusEl.dataset.tone = "error";
+            picksStatusEl.textContent =
+              err instanceof ApiError && err.status === 409 && err.detail === "locked"
+                ? "This sheet just locked, so it's read-only now."
+                : statusMessage(err);
+          }
+        })();
+      },
+      { signal },
+    );
+
+    removePicksBtn.addEventListener(
+      "click",
+      () => {
+        picksStatusEl.dataset.tone = "loading";
+        picksStatusEl.textContent = "Removing…";
+        void (async () => {
+          try {
+            await removeMySoftresEntry(code, { signal });
+            clearSoftresToken(code);
+            myPicks = [];
+            picksStatusEl.dataset.tone = "";
+            picksStatusEl.textContent = "Removed.";
+            await refresh();
+          } catch (err) {
+            picksStatusEl.dataset.tone = "error";
+            picksStatusEl.textContent = statusMessage(err);
+          }
+        })();
+      },
+      { signal },
+    );
+
+    for (const el of [searchInput, slotSelect]) {
+      el.addEventListener("input", renderLoot, { signal });
+    }
+
+    // ——— Everyone list ———
+
+    function everyoneRowHtml(entry: SoftresEntry): string {
+      const cls = entry.wow_class ? ` cls-${entry.wow_class}` : "";
+      const marks: string[] = [];
+      if (entry.battlenet) {
+        marks.push("Verified");
+      }
+      if (entry.discord) {
+        marks.push("Discord");
+      }
+      if (entry.discord_name) {
+        marks.push(escapeHtml(entry.discord_name));
+      }
+      const picks = entry.items
+        .map((id) => itemsById.get(id))
+        .filter((item): item is SoftresItem => Boolean(item))
+        .map((item) => itemLink(item.id, item.name, qualityClass(item.quality)))
+        .join(", ");
+      const actions = sheet?.can_manage
+        ? `<span class="everyone-actions">
+            <button type="button" class="btn-quiet btn-small" data-edit-entry="${entry.id}">Edit</button>
+            <button type="button" class="btn-quiet btn-small" data-remove-entry="${entry.id}">Remove</button>
+          </span>`
+        : "";
+      return `
+      <li>
+        <div class="everyone-row">
+          <span class="everyone-name${cls}">${escapeHtml(entry.character)}</span>
+          ${marks.length > 0 ? `<span class="everyone-marks">${marks.join(" · ")}</span>` : ""}
+          <span class="everyone-updated">${timeFormat.format(new Date(entry.updated_at))}</span>
+          ${actions}
+          <span class="everyone-picks">${picks || "No reserves"}${entry.note ? ` · ${escapeHtml(entry.note)}` : ""}</span>
+        </div>
+      </li>`;
+    }
+
+    function renderEveryone(): void {
+      if (!sheet) {
+        return;
+      }
+      if (sheet.hidden) {
+        everyoneListEl.innerHTML =
+          '<li class="aside">Reserves are hidden from other raiders until this sheet locks.</li>';
+        return;
+      }
+      everyoneListEl.innerHTML =
+        sheet.entries.length > 0
+          ? sheet.entries.map(everyoneRowHtml).join("")
+          : '<li class="aside">Nobody has reserved yet.</li>';
+      for (const button of everyoneListEl.querySelectorAll<HTMLButtonElement>("[data-remove-entry]")) {
+        button.addEventListener("click", () => void removeEntry(Number(button.dataset.removeEntry)), { signal });
+      }
+      for (const button of everyoneListEl.querySelectorAll<HTMLButtonElement>("[data-edit-entry]")) {
+        button.addEventListener("click", () => editEntry(Number(button.dataset.editEntry)), { signal });
+      }
+      refreshWowheadLinks();
+    }
+
+    async function removeEntry(id: number): Promise<void> {
+      if (!confirm("Remove this entry?")) {
+        return;
+      }
+      try {
+        await apiFetch(`/api/softres/${code}/entries/${id}`, { method: "DELETE", signal });
+        await refresh();
+      } catch (err) {
+        picksStatusEl.dataset.tone = "error";
+        picksStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    function editEntry(id: number): void {
+      const entry = sheet?.entries.find((e) => e.id === id);
+      if (!entry) {
+        return;
+      }
+      const character = prompt("Character name", entry.character);
+      if (character === null) {
+        return;
+      }
+      const itemsText = prompt("Item ids, comma separated", entry.items.join(", "));
+      if (itemsText === null) {
+        return;
+      }
+      const items = itemsText
+        .split(",")
+        .map((s) => Number(s.trim()))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      void (async () => {
+        try {
+          await apiFetch(`/api/softres/${code}/entries/${id}`, {
+            method: "PUT",
+            body: JSON.stringify({ character: character.trim(), wow_class: entry.wow_class, items, note: entry.note }),
+            signal,
+          });
+          await refresh();
+        } catch (err) {
+          picksStatusEl.dataset.tone = "error";
+          picksStatusEl.textContent = statusMessage(err);
+        }
+      })();
+    }
+
+    // ——— Leader tools ———
+
+    function renderLeaderTools(): void {
+      if (!sheet) {
+        return;
+      }
+      leaderChamberEl.hidden = !sheet.can_manage;
+      if (!sheet.can_manage) {
+        return;
+      }
+      setTitleInput.value = sheet.title;
+      setStartsInput.value = sheet.starts_at ? sheet.starts_at.slice(0, 16) : "";
+      setReservesInput.value = String(sheet.reserves_per_player);
+      setLocksInput.value = sheet.locks_at ? sheet.locks_at.slice(0, 16) : "";
+      setAllowDoubleInput.checked = sheet.allow_double;
+      setHideInput.checked = sheet.hide_reserves;
+      setNoteInput.value = sheet.note;
+      lockToggleBtn.textContent = sheet.locked ? "Unlock" : "Lock now";
+    }
+
+    settingsForm.addEventListener(
+      "submit",
+      (event) => {
+        event.preventDefault();
+        const body: SoftresSettingsBody = {
+          title: setTitleInput.value.trim(),
+          starts_at: setStartsInput.value ? new Date(setStartsInput.value).toISOString() : null,
+          locks_at: setLocksInput.value ? new Date(setLocksInput.value).toISOString() : null,
+          reserves_per_player: Number(setReservesInput.value) || 2,
+          allow_double: setAllowDoubleInput.checked,
+          hide_reserves: setHideInput.checked,
+          note: setNoteInput.value.trim(),
+        };
+        settingsStatusEl.dataset.tone = "loading";
+        settingsStatusEl.textContent = "Saving…";
+        void (async () => {
+          try {
+            await apiFetch(`/api/softres/${code}`, { method: "PATCH", body: JSON.stringify(body), signal });
+            settingsStatusEl.dataset.tone = "";
+            settingsStatusEl.textContent = "Saved.";
+            await refresh();
+          } catch (err) {
+            settingsStatusEl.dataset.tone = "error";
+            settingsStatusEl.textContent = statusMessage(err);
+          }
+        })();
+      },
+      { signal },
+    );
+
+    lockToggleBtn.addEventListener(
+      "click",
+      () => {
+        if (!sheet) {
+          return;
+        }
+        const locked = !sheet.locked;
+        void (async () => {
+          try {
+            await apiFetch(`/api/softres/${code}`, { method: "PATCH", body: JSON.stringify({ locked }), signal });
+            await refresh();
+          } catch (err) {
+            settingsStatusEl.dataset.tone = "error";
+            settingsStatusEl.textContent = statusMessage(err);
+          }
+        })();
+      },
+      { signal },
+    );
+
+    addItemForm.addEventListener(
+      "submit",
+      (event) => {
+        event.preventDefault();
+        const id = parseItemIdInput(addItemInput.value);
+        if (!id || !sheet) {
+          addItemStatusEl.dataset.tone = "error";
+          addItemStatusEl.textContent = "Paste an item id or a Wowhead link.";
+          return;
+        }
+        const extraItemIds = [...sheet.extra_items.map((i) => i.id), id];
+        addItemStatusEl.dataset.tone = "loading";
+        addItemStatusEl.textContent = "Adding…";
+        void (async () => {
+          try {
+            await apiFetch(`/api/softres/${code}`, {
+              method: "PATCH",
+              body: JSON.stringify({ extra_items: extraItemIds }),
+              signal,
+            });
+            addItemInput.value = "";
+            addItemStatusEl.dataset.tone = "";
+            addItemStatusEl.textContent = "Added.";
+            await refresh();
+          } catch (err) {
+            addItemStatusEl.dataset.tone = "error";
+            addItemStatusEl.textContent = statusMessage(err);
+          }
+        })();
+      },
+      { signal },
+    );
+
+    addEntryForm.addEventListener(
+      "submit",
+      (event) => {
+        event.preventDefault();
+        const items = aeItemsInput.value
+          .split(",")
+          .map((s) => Number(s.trim()))
+          .filter((n) => Number.isFinite(n) && n > 0);
+        if (items.length === 0) {
+          addEntryStatusEl.dataset.tone = "error";
+          addEntryStatusEl.textContent = "Give at least one item id.";
+          return;
+        }
+        const body: SoftresEntryBody = {
+          character: aeCharacterInput.value.trim(),
+          wow_class: normalizeClass(aeClassSelect.value) || null,
+          items,
+          note: aeNoteInput.value.trim(),
+        };
+        addEntryStatusEl.dataset.tone = "loading";
+        addEntryStatusEl.textContent = "Adding…";
+        void (async () => {
+          try {
+            await apiFetch(`/api/softres/${code}/entries`, { method: "POST", body: JSON.stringify(body), signal });
+            addEntryForm.reset();
+            addEntryStatusEl.dataset.tone = "";
+            addEntryStatusEl.textContent = "Added.";
+            await refresh();
+          } catch (err) {
+            addEntryStatusEl.dataset.tone = "error";
+            addEntryStatusEl.textContent = statusMessage(err);
+          }
+        })();
+      },
+      { signal },
+    );
+
+    copyAddonBtn.addEventListener(
+      "click",
+      () => {
+        void (async () => {
+          try {
+            const { payload } = await apiFetch<{ payload: string; generated_at: string }>(
+              `/api/softres/${code}/addon`,
+              { signal },
+            );
+            await navigator.clipboard.writeText(payload);
+            exportStatusEl.dataset.tone = "";
+            exportStatusEl.textContent = "Copied the addon import string.";
+          } catch (err) {
+            exportStatusEl.dataset.tone = "error";
+            exportStatusEl.textContent = statusMessage(err);
+          }
+        })();
+      },
+      { signal },
+    );
+
+    downloadCsvBtn.addEventListener(
+      "click",
+      () => {
+        void downloadSoftresCsv(code, signal).catch((err: unknown) => {
+          exportStatusEl.dataset.tone = "error";
+          exportStatusEl.textContent = err instanceof Error ? err.message : "Couldn't download the CSV.";
+        });
+      },
+      { signal },
+    );
+
+    copyLinkBtn.addEventListener(
+      "click",
+      () => {
+        void navigator.clipboard.writeText(location.href).then(() => {
+          exportStatusEl.dataset.tone = "";
+          exportStatusEl.textContent = "Copied the share link.";
+        });
+      },
+      { signal },
+    );
+
+    copyDiscordBtn.addEventListener(
+      "click",
+      () => {
+        if (!sheet) {
+          return;
+        }
+        const when = sheet.starts_at ? shortDateFormat.format(new Date(sheet.starts_at)) : "TBD";
+        const text = `**${sheet.raid_name}** — ${sheet.title}\n${when} · ${sheet.reserves_per_player} SR${sheet.reserves_per_player === 1 ? "" : "s"} each\nPick your reserves: ${location.href}`;
+        void navigator.clipboard.writeText(text).then(() => {
+          exportStatusEl.dataset.tone = "";
+          exportStatusEl.textContent = "Copied a Discord post.";
+        });
+      },
+      { signal },
+    );
+
+    loadHistoryBtn.addEventListener(
+      "click",
+      () => {
+        void (async () => {
+          try {
+            const history = await apiFetch<SoftresChange[]>(`/api/softres/${code}/history`, { signal });
+            historyListEl.hidden = false;
+            historyListEl.innerHTML =
+              history.length > 0 ? history.map(historyRowHtml).join("") : '<li class="aside">No changes yet.</li>';
+          } catch (err) {
+            historyListEl.hidden = false;
+            historyListEl.innerHTML = `<li class="aside">${escapeHtml(statusMessage(err))}</li>`;
+          }
+        })();
+      },
+      { signal },
+    );
+
+    deleteSheetBtn.addEventListener(
+      "click",
+      () => {
+        if (!confirm("Delete this sheet? This can't be undone.")) {
+          return;
+        }
+        void (async () => {
+          try {
+            await apiFetch(`/api/softres/${code}`, { method: "DELETE", signal });
+            const { navigate } = await import("astro:transitions/client");
+            await navigate("/softres/");
+          } catch (err) {
+            deleteStatusEl.dataset.tone = "error";
+            deleteStatusEl.textContent = statusMessage(err);
+          }
+        })();
+      },
+      { signal },
+    );
+
+    // ——— Load & render ———
+
+    function renderAll(): void {
+      if (!sheet) {
+        return;
+      }
+      renderHead();
+      renderIdentity();
+      renderLoot();
+      renderEveryone();
+      renderLeaderTools();
+      removePicksBtn.hidden = !sheet.mine;
+    }
+
+    async function refresh(): Promise<void> {
+      if (!sheet) {
+        return;
+      }
+      sheet = await fetchSoftresSheet(code, { signal });
+      myPicks = sheet.mine?.items ?? [];
+      renderAll();
+    }
+
+    async function load(): Promise<void> {
+      const bnetError = new URLSearchParams(location.search).get("bnet_error");
+      if (bnetError) {
+        identityStatusEl.dataset.tone = "error";
+        identityStatusEl.textContent = BNET_ERROR_MESSAGES[bnetError] ?? "Battle.net sign-in didn't go through.";
+      }
+      statusEl.dataset.tone = "loading";
+      statusEl.textContent = "Loading…";
+      try {
+        const [loadedSheet, raids, loadedIdentity] = await Promise.all([
+          fetchSoftresSheet(code, { signal }),
+          apiFetch<SoftresRaid[]>("/api/softres/raids", { signal }),
+          apiFetch<SoftresIdentity>("/api/softres/me", { signal }),
+        ]);
+        sheet = loadedSheet;
+        raid = raids.find((r) => r.slug === sheet?.raid) ?? null;
+        identity = loadedIdentity;
+        myPicks = sheet.mine?.items ?? [];
+        itemsById = raid ? raidItemMap(raid, sheet.extra_items) : new Map();
+        if (raid) {
+          const slots = Array.from(
+            new Set(raid.bosses.flatMap((b) => b.loot.map((i) => i.slot)).concat(sheet.extra_items.map((i) => i.slot))),
+          ).toSorted();
+          slotSelect.innerHTML =
+            '<option value="">Any slot</option>' +
+            slots.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+          const qualities = Array.from(
+            new Set(
+              raid.bosses.flatMap((b) => b.loot.map((i) => i.quality)).concat(sheet.extra_items.map((i) => i.quality)),
+            ),
+          );
+          qualityOptionsEl.innerHTML = qualities
+            .map(
+              (q) =>
+                `<label class="softres-quality-check q-${qualityClass(q)}"><input type="checkbox" value="${q}" />${capitalize(qualityClass(q))}</label>`,
+            )
+            .join("");
+          for (const input of qualityOptionsEl.querySelectorAll("input")) {
+            input.addEventListener("change", renderLoot, { signal });
+          }
+        }
+        statusEl.textContent = "";
+        contentEl.hidden = false;
+        void loadWowheadTooltips();
+        renderAll();
+      } catch (err) {
+        statusEl.dataset.tone = "error";
+        statusEl.textContent =
+          err instanceof ApiError && err.status === 404 ? "No such soft reserve sheet." : statusMessage(err);
+      }
+    }
+
+    void load();
+  });
+</script>

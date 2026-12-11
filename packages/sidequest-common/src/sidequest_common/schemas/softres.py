@@ -1,0 +1,252 @@
+"""Soft reserves (SR) schemas: raid/loot catalogs, sheets, entries, identity, change log and the addon export.
+
+See ``local://softres-contract.md`` for the full HTTP contract and the addon's ``SQS1:`` payload shape.
+"""
+
+from datetime import datetime  # pydantic needs it at runtime
+from typing import Literal
+from uuid import UUID  # pydantic needs it at runtime
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from sidequest_common.schemas.events import WowClass
+
+SOFTRES_RAID_SLUGS = ("barrow-deeps", "hyjal-summit", "onyxias-lair")
+MIN_RESERVES_PER_PLAYER = 1
+MAX_RESERVES_PER_PLAYER = 4
+DEFAULT_RESERVES_PER_PLAYER = 2
+MAX_SOFTRES_ENTRIES = 100
+MAX_EXTRA_ITEMS = 40
+SOFTRES_ENTRY_NOTE_MAX_LENGTH = 140
+SOFTRES_SHEET_NOTE_MAX_LENGTH = 500
+SOFTRES_SHEET_TITLE_MAX_LENGTH = 100
+SOFTRES_CHARACTER_MAX_LENGTH = 24
+
+QUALITY_LABELS: dict[int, str] = {2: "UNCOMMON", 3: "RARE", 4: "EPIC", 5: "LEGENDARY"}
+"""OneForAll's quality ints, mapped to the site's upper-case quality constant strings (``qualityClass()``)."""
+
+SOFTRES_ADDON_PREFIX = "SQS1:"
+
+
+class SoftresItem(BaseModel):
+    """One item in a raid's loot table, or in a sheet's resolved ``extra_items``/addon export item list."""
+
+    id: int
+    name: str
+    slot: str
+    quality: str = Field(description="Upper-case quality constant, e.g. `EPIC`.")
+    boss: str | None = Field(description="The boss it drops from; `null` for a leader-added item, `Trash` for trash.")
+
+
+class SoftresBoss(BaseModel):
+    """One raid boss and its loot table, in kill order. The last pseudo-boss `Trash` holds Barrow Deeps' trash loot."""
+
+    name: str
+    loot: list[SoftresItem]
+
+
+class SoftresRaid(BaseModel):
+    """One of the three Forever raids soft reserves covers, with its full loot table from the OneForAll catalog."""
+
+    slug: str
+    name: str
+    size: int
+    bosses: list[SoftresBoss]
+    source: str = Field(description="Attribution line for the loot data (OneForAll version, license, its sources).")
+
+
+class SoftresEntry(BaseModel):
+    """One character's soft reserve on a sheet, as returned to a viewer who may see it."""
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True, serialize_by_alias=True)
+
+    id: UUID
+    character: str
+    wow_class: WowClass | None = Field(alias="class", default=None)
+    items: list[int] = Field(description="1 to `reserves_per_player` item ids, order kept.")
+    note: str
+    discord: bool = Field(description="Whether the entry was made while signed in with Discord.")
+    battlenet: bool = Field(description="Whether the character was picked from a verified Battle.net account.")
+    discord_name: str | None = Field(
+        default=None, description="The Discord member's display name; filled in only for a viewer who may manage."
+    )
+    created_at: datetime
+    updated_at: datetime
+
+
+class SoftresCharacter(BaseModel):
+    """One character a viewer may reserve as: from their softres Battle.net session, or a guild roster link."""
+
+    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
+
+    name: str
+    surname: str
+    wow_class: WowClass | None = Field(alias="class", default=None)
+    level: int | None
+    source: Literal["battlenet", "guild"]
+
+
+class SoftresDiscordIdentity(BaseModel):
+    """The viewer's signed-in Discord identity, for ``SoftresIdentity``."""
+
+    name: str
+    is_guild_member: bool
+
+
+class SoftresBattlenetIdentity(BaseModel):
+    """The viewer's softres Battle.net session, for ``SoftresIdentity``."""
+
+    battletag: str
+
+
+class SoftresIdentity(BaseModel):
+    """``GET /api/softres/me``: how the viewer may identify a soft reserve, and which characters they can pick."""
+
+    discord: SoftresDiscordIdentity | None
+    battlenet: SoftresBattlenetIdentity | None
+    characters: list[SoftresCharacter] = Field(
+        description="Pickable characters: the Battle.net session's, plus the viewer's linked guild characters."
+    )
+
+
+class SoftresSheet(BaseModel):
+    """One soft-reserves sheet, as returned by `GET/POST/PATCH /api/softres[/{code}]`."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    code: str
+    title: str
+    raid: str
+    raid_name: str
+    raid_size: int
+    starts_at: datetime | None
+    locks_at: datetime | None
+    reserves_per_player: int
+    allow_double: bool
+    hide_reserves: bool
+    locked: bool = Field(description="`locked_at` set, or `locks_at` passed.")
+    locked_at: datetime | None
+    note: str
+    hard_reserves: list[int]
+    extra_items: list[SoftresItem]
+    leader_name: str
+    can_manage: bool = Field(description="Whether the viewer is the sheet's creator or an officer.")
+    entry_count: int = Field(description="The true entry count, even when `entries` is withheld from this viewer.")
+    hidden: bool = Field(description="Whether `entries` was withheld from this viewer.")
+    entries: list[SoftresEntry]
+    mine: SoftresEntry | None = Field(description="The viewer's own entry, found by member, Battle.net, or token.")
+    created_at: datetime
+    updated_at: datetime
+
+
+class SoftresSheetSummary(BaseModel):
+    """One sheet in a list view (`GET /api/softres`)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    code: str
+    title: str
+    raid: str
+    raid_name: str
+    starts_at: datetime | None
+    locked: bool
+    entry_count: int
+    leader_name: str
+    created_at: datetime
+
+
+def _validate_raid_slug(value: str) -> str:
+    if value not in SOFTRES_RAID_SLUGS:
+        msg = f"Unknown raid '{value}'"
+        raise ValueError(msg)
+    return value
+
+
+class SoftresSheetCreate(BaseModel):
+    """Body for `POST /api/softres`."""
+
+    raid: str
+    title: str = Field(max_length=SOFTRES_SHEET_TITLE_MAX_LENGTH)
+    starts_at: datetime | None = None
+    locks_at: datetime | None = None
+    reserves_per_player: int = Field(
+        default=DEFAULT_RESERVES_PER_PLAYER, ge=MIN_RESERVES_PER_PLAYER, le=MAX_RESERVES_PER_PLAYER
+    )
+    allow_double: bool = False
+    hide_reserves: bool = False
+    note: str = Field(default="", max_length=SOFTRES_SHEET_NOTE_MAX_LENGTH)
+    hard_reserves: list[int] = Field(default_factory=list)
+    extra_items: list[int] = Field(default_factory=list, max_length=MAX_EXTRA_ITEMS)
+
+    @model_validator(mode="after")
+    def _check_raid(self) -> SoftresSheetCreate:
+        _validate_raid_slug(self.raid)
+        return self
+
+
+class SoftresSheetUpdate(BaseModel):
+    """Body for `PATCH /api/softres/{code}` (manager). Only present fields change; `raid` may not be changed.
+
+    `locked: true` sets `locked_at` to now; `locked: false` clears both `locked_at` and `locks_at`.
+    """
+
+    title: str | None = Field(default=None, max_length=SOFTRES_SHEET_TITLE_MAX_LENGTH)
+    starts_at: datetime | None = None
+    locks_at: datetime | None = None
+    reserves_per_player: int | None = Field(default=None, ge=MIN_RESERVES_PER_PLAYER, le=MAX_RESERVES_PER_PLAYER)
+    allow_double: bool | None = None
+    hide_reserves: bool | None = None
+    note: str | None = Field(default=None, max_length=SOFTRES_SHEET_NOTE_MAX_LENGTH)
+    hard_reserves: list[int] | None = None
+    extra_items: list[int] | None = Field(default=None, max_length=MAX_EXTRA_ITEMS)
+    locked: bool | None = None
+
+
+class SoftresEntryIn(BaseModel):
+    """Body for `PUT /api/softres/{code}/entry`, `POST .../entries` and `PUT .../entries/{id}`."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    character: str = Field(min_length=1, max_length=SOFTRES_CHARACTER_MAX_LENGTH)
+    wow_class: WowClass | None = Field(alias="class", default=None)
+    items: list[int]
+    note: str = Field(default="", max_length=SOFTRES_ENTRY_NOTE_MAX_LENGTH)
+
+
+class SoftresEntryResult(BaseModel):
+    """Response for `PUT /api/softres/{code}/entry`: the saved entry, and a new token for a newly created one."""
+
+    entry: SoftresEntry
+    token: str | None = Field(description="The `X-Softres-Token` bearer secret; only set when the entry is new.")
+
+
+class SoftresChange(BaseModel):
+    """One logged change on a sheet's history (`GET /api/softres/{code}/history`, manager)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    at: datetime
+    action: Literal[
+        "reserved",
+        "changed",
+        "removed",
+        "claimed",
+        "leader_added",
+        "leader_changed",
+        "leader_removed",
+        "created",
+        "settings",
+        "locked",
+        "unlocked",
+    ]
+    character: str | None
+    items_before: list[int]
+    items_after: list[int]
+    actor: str
+
+
+class SoftresAddonExport(BaseModel):
+    """`GET /api/softres/{code}/addon` (manager): the `SQS1:` string the leader pastes into the SideQuest addon."""
+
+    payload: str
+    generated_at: datetime

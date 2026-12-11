@@ -14,6 +14,7 @@ import {
   PVP_MATCHES,
   QUESTS,
   RECIPES,
+  SOFTRES_SHEET,
 } from "./data";
 import { expect, test } from "./fixtures";
 
@@ -52,6 +53,8 @@ const PAGES = [
   { name: "recipe", path: `/recipes/detail/?id=${RECIPES[0]?.recipe_id}` },
   { name: "talents", path: "/talents/?class=druid" },
   { name: "beasts", path: "/beasts/" },
+  { name: "softres", path: "/softres/" },
+  { name: "softres sheet", path: `/softres/sheet/?id=${SOFTRES_SHEET.code}` },
   { name: "account", path: "/account/" },
   { name: "account stats", path: "/account/#stats" },
   { name: "account wishlist", path: "/account/#wishlist" },

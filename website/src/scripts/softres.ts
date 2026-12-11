@@ -1,0 +1,249 @@
+// Soft reserves (SR): a raid leader makes a sheet for one of the three Forever raids, shares its link, and PUG
+// players pick their reserves from that raid's loot table. Mirrors the shapes in the shared contract
+// (local://softres-contract.md): the site serves /softres/ (list + create) and /softres/sheet/?id=<code>. Imported
+// by those two page scripts only.
+import { type CharClass, apiFetch } from "./api";
+
+export type SoftresItem = { id: number; name: string; slot: string; quality: string; boss: string | null };
+
+/** One boss's loot on a raid's reference table; bosses in kill order. Barrow Deeps' trash loot is a last
+ * pseudo-boss named "Trash". */
+export type SoftresBoss = { name: string; loot: SoftresItem[] };
+
+/** `GET /api/softres/raids` (public): the three Forever raids and their full loot tables. */
+export type SoftresRaid = { slug: string; name: string; size: number; bosses: SoftresBoss[]; source: string };
+
+/** One player's reservations on a sheet. `discord_name` is only filled for viewers who can manage the sheet. */
+export type SoftresEntry = {
+  id: number;
+  character: string;
+  wow_class: CharClass | null;
+  items: number[];
+  note: string;
+  discord: boolean;
+  battlenet: boolean;
+  discord_name: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** `GET/POST/PATCH /api/softres/{code}` body, with the viewer's own entry (`mine`) and the sheet's full entry list
+ * (`entries`, withheld as `[]` with `hidden: true` when `hide_reserves` is on and the sheet isn't locked yet). */
+export type SoftresSheet = {
+  code: string;
+  title: string;
+  raid: string;
+  raid_name: string;
+  raid_size: number;
+  starts_at: string | null;
+  locks_at: string | null;
+  reserves_per_player: number;
+  allow_double: boolean;
+  hide_reserves: boolean;
+  locked: boolean;
+  locked_at: string | null;
+  note: string;
+  hard_reserves: number[];
+  extra_items: SoftresItem[];
+  leader_name: string;
+  can_manage: boolean;
+  entry_count: number;
+  hidden: boolean;
+  entries: SoftresEntry[];
+  mine: SoftresEntry | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SoftresSheetSummary = Pick<
+  SoftresSheet,
+  "code" | "title" | "raid" | "raid_name" | "starts_at" | "locked" | "entry_count" | "leader_name" | "created_at"
+>;
+
+/** One character the viewer may pick as their identity: a Battle.net account character or a known guild
+ * character, merged by name (Battle.net wins). */
+export type SoftresCharacter = {
+  name: string;
+  surname: string;
+  wow_class: CharClass | null;
+  level: number | null;
+  source: "battlenet" | "guild";
+};
+
+/** `GET /api/softres/me` (anyone): what the viewer can identify as, before they've typed or picked anything. */
+export type SoftresIdentity = {
+  discord: { name: string; is_guild_member: boolean } | null;
+  battlenet: { battletag: string } | null;
+  characters: SoftresCharacter[];
+};
+
+export type SoftresChangeAction =
+  | "reserved"
+  | "changed"
+  | "removed"
+  | "claimed"
+  | "leader_added"
+  | "leader_changed"
+  | "leader_removed"
+  | "created"
+  | "settings"
+  | "locked"
+  | "unlocked";
+
+/** One row of `GET /api/softres/{code}/history` (manager only), newest first. */
+export type SoftresChange = {
+  at: string;
+  action: SoftresChangeAction;
+  character: string | null;
+  items_before: number[];
+  items_after: number[];
+  actor: string;
+};
+
+/** `POST /api/softres` body (raid required); `PATCH` takes any subset, `raid` not allowed. */
+export type SoftresSettingsBody = {
+  raid?: string;
+  title?: string;
+  starts_at?: string | null;
+  locks_at?: string | null;
+  reserves_per_player?: number;
+  allow_double?: boolean;
+  hide_reserves?: boolean;
+  note?: string;
+  hard_reserves?: number[];
+  extra_items?: number[];
+  /** PATCH only: `true` sets `locked_at` now, `false` clears `locked_at` AND `locks_at`. */
+  locked?: boolean;
+};
+
+export type SoftresEntryBody = { character: string; wow_class?: CharClass | null; items: number[]; note?: string };
+
+export const DEFAULT_RESERVES_PER_PLAYER = 2;
+export const MIN_RESERVES_PER_PLAYER = 1;
+export const MAX_RESERVES_PER_PLAYER = 4;
+
+/** `localStorage` key for a sheet's edit token (an unverified, typed-name entry's only proof of ownership). */
+function softresTokenKey(code: string): string {
+  return `softres:${code}`;
+}
+
+export function getSoftresToken(code: string): string | null {
+  try {
+    return localStorage.getItem(softresTokenKey(code));
+  } catch {
+    return null;
+  }
+}
+
+export function setSoftresToken(code: string, token: string): void {
+  try {
+    localStorage.setItem(softresTokenKey(code), token);
+  } catch {
+    // Storage blocked: the viewer just re-identifies by typed name next visit, same as a brand-new PUG.
+  }
+}
+
+export function clearSoftresToken(code: string): void {
+  try {
+    localStorage.removeItem(softresTokenKey(code));
+  } catch {
+    // Nothing to clean up if storage was never reachable.
+  }
+}
+
+function tokenHeaders(code: string): HeadersInit | undefined {
+  const token = getSoftresToken(code);
+  return token ? { "X-Softres-Token": token } : undefined;
+}
+
+/** `GET /api/softres/{code}` (anyone): sends the viewer's stored token, if any, so an unverified entry still
+ * resolves to `mine`. 404 unknown code. */
+export function fetchSoftresSheet(code: string, init?: RequestInit): Promise<SoftresSheet> {
+  return apiFetch<SoftresSheet>(`/api/softres/${code}`, {
+    ...init,
+    headers: { ...tokenHeaders(code), ...init?.headers },
+  });
+}
+
+/** `PUT /api/softres/{code}/entry` (anyone): create/replace the viewer's own entry. Stores the returned token (set
+ * only on create) under `softres:<code>` so later visits still resolve to this entry. */
+export async function saveMySoftresEntry(
+  code: string,
+  body: SoftresEntryBody,
+  init?: RequestInit,
+): Promise<SoftresEntry> {
+  const result = await apiFetch<{ entry: SoftresEntry; token: string | null }>(`/api/softres/${code}/entry`, {
+    ...init,
+    method: "PUT",
+    headers: { ...tokenHeaders(code), ...init?.headers },
+    body: JSON.stringify(body),
+  });
+  if (result.token) {
+    setSoftresToken(code, result.token);
+  }
+  return result.entry;
+}
+
+/** `DELETE /api/softres/{code}/entry` (anyone, own entry). */
+export function removeMySoftresEntry(code: string, init?: RequestInit): Promise<void> {
+  return apiFetch<void>(`/api/softres/${code}/entry`, {
+    ...init,
+    method: "DELETE",
+    headers: { ...tokenHeaders(code), ...init?.headers },
+  });
+}
+
+/** Downloads `GET /api/softres/{code}/csv` (manager) as a file, since it isn't JSON and `apiFetch` can't parse it. */
+export async function downloadSoftresCsv(code: string, signal?: AbortSignal): Promise<void> {
+  const response = await fetch(`/api/softres/${code}/csv`, { credentials: "same-origin", signal });
+  if (!response.ok) {
+    throw new Error(`Couldn't download the CSV (status ${response.status})`);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `softres-${code}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Pulls an item id out of a pasted Wowhead URL (`.../item=278202` or `?item=278202...`), or a bare numeric id. */
+export function parseItemIdInput(value: string): number | null {
+  const trimmed = value.trim();
+  if (/^\d+$/.test(trimmed)) {
+    return Number(trimmed);
+  }
+  const match = /item=(\d+)/.exec(trimmed);
+  return match ? Number(match[1]) : null;
+}
+
+/** "Nox Zul" or "nox-zul" -> "nox-zul", the character lookup slug; null if neither shape matches. Mirrors the same
+ * parse the officer sync console uses for character lookups. */
+export function parseCharacterSlug(value: string): string | null {
+  const trimmed = value.trim();
+  const twoWords = /^(\S+)\s+(\S+)$/.exec(trimmed);
+  if (twoWords) {
+    return `${twoWords[1]}-${twoWords[2]}`.toLowerCase();
+  }
+  return /^[^\s/?#-]+-[^\s/?#-]+$/.test(trimmed) ? trimmed.toLowerCase() : null;
+}
+
+/** True when a typed character name is a single token ("Nox" rather than "Nox Zul") — allowed, but flagged. */
+export function isSingleToken(value: string): boolean {
+  return value.trim().length > 0 && !/\s/.test(value.trim());
+}
+
+/** Every item named on a raid's loot table (every boss, including a trash pseudo-boss), keyed by id. */
+export function raidItemMap(raid: SoftresRaid, extraItems: SoftresItem[]): Map<number, SoftresItem> {
+  const map = new Map<number, SoftresItem>();
+  for (const boss of raid.bosses) {
+    for (const item of boss.loot) {
+      map.set(item.id, item);
+    }
+  }
+  for (const item of extraItems) {
+    map.set(item.id, item);
+  }
+  return map;
+}

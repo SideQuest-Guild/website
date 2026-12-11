@@ -94,6 +94,14 @@ import type {
   StatsPerson,
   TalentBuild,
 } from "../src/scripts/api";
+import type {
+  SoftresChange,
+  SoftresEntry,
+  SoftresIdentity,
+  SoftresRaid,
+  SoftresSheet,
+  SoftresSheetSummary,
+} from "../src/scripts/softres";
 
 const inDays = (days: number, hour = 20): string => {
   const date = new Date();
@@ -3938,3 +3946,157 @@ export function marketReport(kind: MarketReportKind): MarketReport {
     fallers: MARKET_FALLERS,
   };
 }
+
+// ——— Soft reserves: GET /api/softres/raids (public), /api/softres/me, /api/softres[/{code}][/...] ———
+// One raid with two bosses' loot (matching the shared SQS1 fixture, local://softres_v1.json) plus the other two
+// Forever raids with empty loot, enough for the raid picker on /softres/. One sheet with three entries: a
+// contested item (278202, reserved twice), a hard reserve (278208) nobody may pick, and `can_manage: true` so the
+// leader tools render for the signed-in (officer) test user.
+export const SOFTRES_RAIDS: SoftresRaid[] = [
+  {
+    slug: "barrow-deeps",
+    name: "Barrow Deeps",
+    size: 10,
+    bosses: [],
+    source: "OneForAll (CurseForge project 1714201), BarrowDeeps.lua",
+  },
+  {
+    slug: "hyjal-summit",
+    name: "Hyjal Summit",
+    size: 20,
+    bosses: [
+      {
+        name: "Bandalar",
+        loot: [
+          { id: 278202, name: "Dreampiercer", slot: "Two-Hand, Polearm", quality: "EPIC", boss: "Bandalar" },
+          { id: 278208, name: "Seed of Eternity", slot: "Trinket", quality: "EPIC", boss: "Bandalar" },
+        ],
+      },
+      {
+        name: "Ancient of Decay",
+        loot: [
+          {
+            id: 278217,
+            name: "Wyr'raendor, the Rotcleaver",
+            slot: "One-Hand, Dagger",
+            quality: "EPIC",
+            boss: "Ancient of Decay",
+          },
+          { id: 278271, name: "Seed of Unreason", slot: "Trinket", quality: "EPIC", boss: "Ancient of Decay" },
+        ],
+      },
+    ],
+    source: "OneForAll (CurseForge project 1714201), HyjalSummit.lua",
+  },
+  {
+    slug: "onyxias-lair",
+    name: "Onyxia's Lair",
+    size: 40,
+    bosses: [],
+    source: "OneForAll (CurseForge project 1714201), OnyxiasLair.lua",
+  },
+];
+
+export const SOFTRES_IDENTITY_SIGNED_OUT: SoftresIdentity = { discord: null, battlenet: null, characters: [] };
+
+export function softresIdentitySignedIn(me: Me): SoftresIdentity {
+  return { discord: { name: me.display_name, is_guild_member: me.is_guild_member }, battlenet: null, characters: [] };
+}
+
+export const SOFTRES_ENTRIES: SoftresEntry[] = [
+  {
+    id: 1,
+    character: "Legs Behindhead",
+    wow_class: "paladin",
+    items: [278202, 278217],
+    note: "",
+    discord: true,
+    battlenet: true,
+    discord_name: "Legs Behindhead",
+    created_at: inDays(-3),
+    updated_at: inDays(-3),
+  },
+  {
+    id: 2,
+    character: "Zoe Dawnfeather",
+    wow_class: "priest",
+    items: [278271, 278271],
+    note: "Can split if someone else wants it",
+    discord: false,
+    battlenet: false,
+    discord_name: null,
+    created_at: inDays(-2),
+    updated_at: inDays(-2),
+  },
+  {
+    id: 3,
+    character: "Nox Zul",
+    wow_class: "warrior",
+    items: [278202],
+    note: "",
+    discord: false,
+    battlenet: false,
+    discord_name: null,
+    created_at: inDays(-1),
+    updated_at: inDays(-1),
+  },
+];
+
+export const SOFTRES_SHEET: SoftresSheet = {
+  code: "k3Jd9QaZ",
+  title: "Hyjal Summit PUG",
+  raid: "hyjal-summit",
+  raid_name: "Hyjal Summit",
+  raid_size: 20,
+  starts_at: inDays(2),
+  locks_at: inDays(2, 19),
+  reserves_per_player: 2,
+  allow_double: true,
+  hide_reserves: false,
+  locked: false,
+  locked_at: null,
+  note: "Bring flasks and be on time.",
+  hard_reserves: [278208],
+  extra_items: [],
+  leader_name: "Wanderer",
+  can_manage: false,
+  entry_count: SOFTRES_ENTRIES.length,
+  hidden: false,
+  entries: SOFTRES_ENTRIES,
+  mine: null,
+  created_at: inDays(-3),
+  updated_at: inDays(-1),
+};
+
+export const SOFTRES_SHEETS: SoftresSheetSummary[] = [
+  {
+    code: SOFTRES_SHEET.code,
+    title: SOFTRES_SHEET.title,
+    raid: SOFTRES_SHEET.raid,
+    raid_name: SOFTRES_SHEET.raid_name,
+    starts_at: SOFTRES_SHEET.starts_at,
+    locked: SOFTRES_SHEET.locked,
+    entry_count: SOFTRES_SHEET.entry_count,
+    leader_name: SOFTRES_SHEET.leader_name,
+    created_at: SOFTRES_SHEET.created_at,
+  },
+];
+
+export const SOFTRES_HISTORY: SoftresChange[] = [
+  {
+    at: inDays(-1),
+    action: "reserved",
+    character: "Nox Zul",
+    items_before: [],
+    items_after: [278202],
+    actor: "Name only",
+  },
+  {
+    at: inDays(-3),
+    action: "created",
+    character: null,
+    items_before: [],
+    items_after: [],
+    actor: SOFTRES_SHEET.leader_name,
+  },
+];

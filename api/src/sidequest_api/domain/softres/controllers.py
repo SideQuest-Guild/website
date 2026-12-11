@@ -1,0 +1,514 @@
+"""Soft reserves (SR) HTTP routes: raid/loot catalogs, identity, sheets, entries, history and the addon export.
+
+See ``local://softres-contract.md`` for the full HTTP contract.
+"""
+
+from email.message import Message
+from typing import Annotated
+from uuid import UUID
+
+from litestar import Controller, Request, delete, get, patch, post, put
+from litestar.datastructures import ResponseHeader
+from litestar.di import NamedDependency, Provide
+from litestar.exceptions import NotAuthorizedException, PermissionDeniedException
+from litestar.openapi.datastructures import ResponseSpec
+from litestar.params import HeaderParameter, JSONBody, Parameter
+from litestar.response import Response
+from wow import AsyncClient
+
+from sidequest_api.domain.items.dependencies import provide_items_service
+from sidequest_api.domain.items.services import ItemsService
+from sidequest_api.domain.softres.dependencies import provide_softres_battlenet, provide_softres_service
+from sidequest_api.domain.softres.services import SoftresBattlenetSession, SoftresService, list_raids
+from sidequest_api.lib.battlenet import SOFTRES_BATTLENET_SESSION_KEY
+from sidequest_api.lib.game_data import provide_optional_game_data
+from sidequest_api.lib.member_auth import is_officer, provide_optional_member
+from sidequest_api.lib.officer_audit import record_officer_audit
+from sidequest_api.lib.openapi import NOT_A_MEMBER, NOT_SIGNED_IN, SECURITY_SESSION
+from sidequest_api.lib.website import EDGE_CACHE_HEADER, SKIP_SESSION
+from sidequest_common.models import Member
+from sidequest_common.models import SoftresSheet as SoftresSheetRow
+from sidequest_common.schemas import (
+    SoftresAddonExport,
+    SoftresChange,
+    SoftresEntry,
+    SoftresEntryIn,
+    SoftresEntryResult,
+    SoftresIdentity,
+    SoftresRaid,
+    SoftresSheet,
+    SoftresSheetCreate,
+    SoftresSheetSummary,
+    SoftresSheetUpdate,
+)
+from sidequest_common.settings import WebSettings
+
+EDGE_RAIDS_CACHE = ResponseHeader(name=EDGE_CACHE_HEADER, value="max-age=3600, stale-while-revalidate=86400")
+NOT_A_MANAGER = ResponseSpec(None, description="You are not this sheet's creator or an officer.")
+SHEET_NOT_FOUND = ResponseSpec(None, description="Unknown sheet code.")
+LOCKED = ResponseSpec(None, description="The sheet is locked.")
+TAKEN = ResponseSpec(None, description="Another entry already has this character's name on this sheet.")
+
+_SOFTRES_TOKEN_HEADER = Annotated[
+    str | None,
+    HeaderParameter(
+        name="X-Softres-Token",
+        required=False,
+        description="The viewer's typed-only entry token, from an earlier `PUT .../entry` response.",
+    ),
+]
+_CODE_PATH = Annotated[str, Parameter(description="The sheet's public 8-character code.", max_length=8, min_length=8)]
+_ENTRY_ID_PATH = Annotated[UUID, Parameter(description="The entry's id.")]
+
+
+def _content_disposition_attachment(filename: str) -> str:
+    message = Message()
+    message.add_header("Content-Disposition", "attachment", filename=filename)
+    return message["Content-Disposition"]
+
+
+async def _require_manager(
+    softres_service: SoftresService, code: str, member: Member | None, web_settings: WebSettings
+) -> SoftresSheetRow:
+    sheet = await softres_service.get_sheet(code)
+    if member is None:
+        msg = "Not authenticated"
+        raise NotAuthorizedException(msg)
+    if not softres_service.can_manage(sheet, member, web_settings.OFFICER_ROLE_IDS):
+        msg = "Not this sheet's creator or an officer"
+        raise PermissionDeniedException(msg)
+    return sheet
+
+
+async def _audit_if_officer(
+    softres_service: SoftresService,
+    sheet: SoftresSheetRow,
+    *,
+    actor: Member,
+    web_settings: WebSettings,
+    action: str,
+    summary: str,
+) -> None:
+    """Officers acting on a sheet they didn't create also write an audit row.
+
+    Creators managing their own sheet don't trigger it.
+    """
+    if sheet.created_by != actor.id and is_officer(actor, web_settings.OFFICER_ROLE_IDS):
+        await record_officer_audit(
+            softres_service.repository.session,
+            actor=actor,
+            action=action,
+            subject_type="softres_sheet",
+            subject_id=sheet.code,
+            summary=summary,
+        )
+
+
+class SoftresController(Controller):
+    """``/api/softres``."""
+
+    path = "/api/softres"
+    tags = ["Soft reserves"]
+    dependencies = {
+        "softres_service": Provide(provide_softres_service),
+        "items_service": Provide(provide_items_service),
+        "game_data": Provide(provide_optional_game_data),
+        "optional_member": Provide(provide_optional_member),
+        "softres_battlenet": Provide(provide_softres_battlenet),
+    }
+
+    @get(
+        "/raids",
+        operation_id="ListSoftresRaids",
+        opt=SKIP_SESSION,
+        response_headers=[EDGE_RAIDS_CACHE],
+        summary="List soft-reserves raids",
+        description=(
+            "Returns the three Forever raids soft reserves covers, each with its full loot table in kill order "
+            "(Barrow Deeps' trash loot as a last pseudo-boss `Trash`), from the OneForAll addon catalog."
+        ),
+        response_description="The raids.",
+    )
+    async def list_raids(self) -> list[SoftresRaid]:
+        return list_raids()
+
+    @get(
+        "/me",
+        operation_id="GetSoftresIdentity",
+        summary="Get my soft-reserves identity",
+        description=(
+            "Returns how the viewer may identify a soft reserve: their signed-in Discord identity, their soft-"
+            "reserves Battle.net session, and the characters they may pick from either."
+        ),
+        response_description="The viewer's soft-reserves identity.",
+    )
+    async def get_identity(
+        self,
+        softres_service: NamedDependency[SoftresService],
+        optional_member: NamedDependency[Member | None],
+        softres_battlenet: NamedDependency[SoftresBattlenetSession | None],
+    ) -> SoftresIdentity:
+        return await softres_service.identity(optional_member, softres_battlenet)
+
+    @post(
+        "/me/battlenet/forget",
+        operation_id="ForgetSoftresBattlenet",
+        status_code=204,
+        summary="Forget my soft-reserves Battle.net session",
+        description="Clears the visitor's soft-reserves Battle.net session (does not touch a linked member account).",
+        response_description="The session was cleared.",
+    )
+    async def forget_battlenet(self, request: Request) -> None:
+        request.session.pop(SOFTRES_BATTLENET_SESSION_KEY, None)
+
+    @get(
+        "/",
+        operation_id="ListMySoftresSheets",
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER},
+        summary="List my soft-reserves sheets",
+        description="Returns sheets the signed-in member created; an officer sees every sheet. Newest first, 50 max.",
+        response_description="The sheets.",
+    )
+    async def list_sheets(
+        self,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> list[SoftresSheetSummary]:
+        return await softres_service.list_sheets(current_member, officer_role_ids=web_settings.OFFICER_ROLE_IDS)
+
+    @post(
+        "/",
+        operation_id="CreateSoftresSheet",
+        status_code=201,
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER},
+        summary="Create a soft-reserves sheet",
+        description="Creates a new SR sheet for one of the three raids, owned by the signed-in member.",
+        response_description="The new sheet.",
+    )
+    async def create_sheet(
+        self,
+        *,
+        data: JSONBody[SoftresSheetCreate],
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        items_service: NamedDependency[ItemsService],
+        game_data: NamedDependency[AsyncClient | None],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresSheet:
+        sheet = await softres_service.create_sheet(
+            current_member, data, items_service=items_service, game_data=game_data
+        )
+        return await softres_service.sheet_schema(
+            sheet, member=current_member, officer_role_ids=web_settings.OFFICER_ROLE_IDS, battlenet=None, token=None
+        )
+
+    @get(
+        "/{code:str}",
+        operation_id="GetSoftresSheet",
+        responses={404: SHEET_NOT_FOUND},
+        summary="Get a soft-reserves sheet",
+        description=(
+            "Returns one sheet by its public code: its settings, loot and every visible entry. Reads the viewer's "
+            "own entry (`mine`) by signed-in member, soft-reserves Battle.net session, or `X-Softres-Token`. "
+            "`entries` is withheld (`hidden: true`) from a non-manager viewer while the sheet hides reserves and "
+            "is not yet locked; `entry_count` still counts accurately."
+        ),
+        response_description="The sheet.",
+    )
+    async def get_sheet(
+        self,
+        *,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        optional_member: NamedDependency[Member | None],
+        softres_battlenet: NamedDependency[SoftresBattlenetSession | None],
+        web_settings: NamedDependency[WebSettings],
+        token: _SOFTRES_TOKEN_HEADER = None,
+    ) -> SoftresSheet:
+        sheet = await softres_service.get_sheet(code)
+        return await softres_service.sheet_schema(
+            sheet,
+            member=optional_member,
+            officer_role_ids=web_settings.OFFICER_ROLE_IDS,
+            battlenet=softres_battlenet,
+            token=token,
+        )
+
+    @patch(
+        "/{code:str}",
+        operation_id="UpdateSoftresSheet",
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND},
+        summary="Update a soft-reserves sheet",
+        description=(
+            "Updates the present fields of a sheet (manager: its creator or an officer). `raid` may not be "
+            "changed. `locked: true` sets `locked_at` to now; `locked: false` clears `locked_at` and `locks_at`."
+        ),
+        response_description="The updated sheet.",
+    )
+    async def update_sheet(
+        self,
+        *,
+        code: _CODE_PATH,
+        data: JSONBody[SoftresSheetUpdate],
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        items_service: NamedDependency[ItemsService],
+        game_data: NamedDependency[AsyncClient | None],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresSheet:
+        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        await softres_service.update_sheet(
+            sheet, data, items_service=items_service, game_data=game_data, actor=current_member
+        )
+        await _audit_if_officer(
+            softres_service,
+            sheet,
+            actor=current_member,
+            web_settings=web_settings,
+            action="softres.update",
+            summary=f"Updated soft-reserves sheet {code}",
+        )
+        return await softres_service.sheet_schema(
+            sheet, member=current_member, officer_role_ids=web_settings.OFFICER_ROLE_IDS, battlenet=None, token=None
+        )
+
+    @delete(
+        "/{code:str}",
+        operation_id="DeleteSoftresSheet",
+        status_code=204,
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND},
+        summary="Delete a soft-reserves sheet",
+        description="Deletes a sheet, its entries and its history (manager: its creator or an officer).",
+        response_description="The sheet was deleted.",
+    )
+    async def delete_sheet(
+        self,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> None:
+        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        await _audit_if_officer(
+            softres_service,
+            sheet,
+            actor=current_member,
+            web_settings=web_settings,
+            action="softres.delete",
+            summary=f"Deleted soft-reserves sheet {code}",
+        )
+        await softres_service.delete_sheet(sheet)
+
+    @put(
+        "/{code:str}/entry",
+        operation_id="PutSoftresEntry",
+        responses={404: SHEET_NOT_FOUND, 409: LOCKED},
+        summary="Reserve or change my soft reserve",
+        description=(
+            "Creates or replaces the viewer's own entry, identified by signed-in member, soft-reserves Battle.net "
+            "session, or `X-Softres-Token`. 409 `locked` once the sheet is locked. 400 if `items` is empty, over "
+            "`reserves_per_player`, names an unknown or hard-reserved item, or repeats an item without "
+            "`allow_double`. 409 `taken` if another entry already has this name, unless the save is Battle.net-"
+            "verified and the existing entry with that name is not. Only a brand-new typed (unverified) entry's "
+            "response carries a new `token`, which the page keeps for `X-Softres-Token` on later requests."
+        ),
+        response_description="The saved entry, and a new token if it was just created without Discord/Battle.net.",
+    )
+    async def put_entry(
+        self,
+        *,
+        code: _CODE_PATH,
+        data: JSONBody[SoftresEntryIn],
+        softres_service: NamedDependency[SoftresService],
+        optional_member: NamedDependency[Member | None],
+        softres_battlenet: NamedDependency[SoftresBattlenetSession | None],
+        web_settings: NamedDependency[WebSettings],
+        token: _SOFTRES_TOKEN_HEADER = None,
+    ) -> SoftresEntryResult:
+        sheet = await softres_service.get_sheet(code)
+        entry, new_token = await softres_service.put_entry(
+            sheet, data, member=optional_member, battlenet=softres_battlenet, token=token
+        )
+        manager = softres_service.can_manage(sheet, optional_member, web_settings.OFFICER_ROLE_IDS)
+        return SoftresEntryResult(entry=await softres_service.entry_schema(entry, reveal=manager), token=new_token)
+
+    @delete(
+        "/{code:str}/entry",
+        operation_id="DeleteSoftresEntry",
+        status_code=204,
+        responses={404: SHEET_NOT_FOUND},
+        summary="Remove my soft reserve",
+        description=(
+            "Deletes the viewer's own entry, identified the same way as `PUT .../entry`. 404 if they have none."
+        ),
+        response_description="The entry was removed.",
+    )
+    async def delete_own_entry(
+        self,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        optional_member: NamedDependency[Member | None],
+        softres_battlenet: NamedDependency[SoftresBattlenetSession | None],
+        token: _SOFTRES_TOKEN_HEADER = None,
+    ) -> None:
+        sheet = await softres_service.get_sheet(code)
+        await softres_service.delete_own_entry(sheet, member=optional_member, battlenet=softres_battlenet, token=token)
+
+    @post(
+        "/{code:str}/entries",
+        operation_id="AddSoftresEntry",
+        status_code=201,
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND, 409: TAKEN},
+        summary="Add a soft reserve for someone else",
+        description=("Adds an entry for a player the manager reserved by other means (e.g. a whisper). Ignores locks."),
+        response_description="The new entry.",
+    )
+    async def add_entry(
+        self,
+        code: _CODE_PATH,
+        data: JSONBody[SoftresEntryIn],
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresEntry:
+        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        entry = await softres_service.add_entry_as_manager(sheet, data, actor=current_member)
+        await _audit_if_officer(
+            softres_service,
+            sheet,
+            actor=current_member,
+            web_settings=web_settings,
+            action="softres.add_entry",
+            summary=f"Added {data.character} to soft-reserves sheet {code}",
+        )
+        return await softres_service.entry_schema(entry, reveal=True)
+
+    @put(
+        "/{code:str}/entries/{entry_id:uuid}",
+        operation_id="UpdateSoftresEntry",
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND, 409: TAKEN},
+        summary="Fix a soft reserve",
+        description="Fixes a typo'd name, class or items on an entry (manager). Ignores locks.",
+        response_description="The updated entry.",
+    )
+    async def update_entry(
+        self,
+        *,
+        code: _CODE_PATH,
+        entry_id: _ENTRY_ID_PATH,
+        data: JSONBody[SoftresEntryIn],
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresEntry:
+        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        entry = await softres_service.update_entry_as_manager(sheet, entry_id, data, actor=current_member)
+        await _audit_if_officer(
+            softres_service,
+            sheet,
+            actor=current_member,
+            web_settings=web_settings,
+            action="softres.update_entry",
+            summary=f"Edited {data.character} on soft-reserves sheet {code}",
+        )
+        return await softres_service.entry_schema(entry, reveal=True)
+
+    @delete(
+        "/{code:str}/entries/{entry_id:uuid}",
+        operation_id="DeleteSoftresEntryAsManager",
+        status_code=204,
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND},
+        summary="Remove a soft reserve",
+        description="Removes an entry (manager). Ignores locks.",
+        response_description="The entry was removed.",
+    )
+    async def delete_entry(
+        self,
+        code: _CODE_PATH,
+        entry_id: _ENTRY_ID_PATH,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> None:
+        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        await softres_service.delete_entry_as_manager(sheet, entry_id, actor=current_member)
+        await _audit_if_officer(
+            softres_service,
+            sheet,
+            actor=current_member,
+            web_settings=web_settings,
+            action="softres.delete_entry",
+            summary=f"Removed an entry from soft-reserves sheet {code}",
+        )
+
+    @get(
+        "/{code:str}/history",
+        operation_id="GetSoftresHistory",
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND},
+        summary="Get a sheet's change history",
+        description="Returns every logged change to a sheet or its entries, newest first (manager).",
+        response_description="The change history.",
+    )
+    async def get_history(
+        self,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> list[SoftresChange]:
+        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        return await softres_service.history(sheet)
+
+    @get(
+        "/{code:str}/addon",
+        operation_id="GetSoftresAddonExport",
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND},
+        summary="Get the addon import string",
+        description="Returns the `SQS1:` string to paste into the SideQuest addon's soft-reserves import (manager).",
+        response_description="The addon import string.",
+    )
+    async def get_addon_export(
+        self,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresAddonExport:
+        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        return await softres_service.build_addon_export(sheet, base_url=web_settings.BASE_URL)
+
+    @get(
+        "/{code:str}/csv",
+        operation_id="GetSoftresCsv",
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND},
+        summary="Download a sheet as CSV",
+        description=(
+            "Returns one CSV row per soft reserve: character, class, item, boss, note and when it was last changed."
+        ),
+        response_description="The CSV file.",
+    )
+    async def get_csv(
+        self,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> Response[bytes]:
+        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        csv_text = await softres_service.build_csv(sheet)
+        return Response(
+            content=csv_text.encode(),
+            media_type="text/csv",
+            headers={"Content-Disposition": _content_disposition_attachment(f"{code}.csv")},
+        )
