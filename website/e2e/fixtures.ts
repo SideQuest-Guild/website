@@ -86,6 +86,8 @@ import {
   ONLINE,
   PROFESSIONS,
   PROFESSION_SKILL_TIERS,
+  PULL_DETAIL,
+  PULLS_LIST,
   PVP_BOARDS,
   PVP_MATCHES,
   QUEST_AREA_SUMMARIES,
@@ -1357,6 +1359,18 @@ export const test = base.extend<{ site: Site }>({
           return json(route, { detail: "Not signed in" }, 401);
         }
         return json(route, PVP_BOARDS);
+      }
+      if (path === "/api/pulls" && method === "GET") {
+        if (!me?.is_guild_member) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        return json(route, PULLS_LIST);
+      }
+      const pullDetailMatch = /^\/api\/pulls\/([^/]+)$/.exec(path);
+      if (pullDetailMatch && method === "GET") {
+        return pullDetailMatch[1] === PULL_DETAIL.id
+          ? json(route, PULL_DETAIL)
+          : json(route, { detail: "No such pull" }, 404);
       }
       const talentsClassMatch = /^\/api\/talents\/([^/]+)$/.exec(path);
       if (talentsClassMatch && method === "GET") {

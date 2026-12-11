@@ -1,0 +1,769 @@
+---
+import Room from "../../../layouts/Room.astro";
+import raidHall from "../../../../assets/rooms/raid-hall.webp";
+import "../../../styles/room-pulls.css";
+---
+
+<Room
+  title="Pull review · SideQuest"
+  description="A boss pull's replay: positions, deaths, avoidable damage and AI coaching notes."
+  heading="PULL REVIEW"
+  art={raidHall}
+  artPosition="50% 55%"
+  current="pulls"
+>
+  <!-- Ask for the pull with the HTML, not after the page script loads; the URL matches load() below. -->
+  <script is:inline slot="head">
+    const pullId = new URLSearchParams(location.search).get("id");
+    if (pullId) {
+      const link = document.createElement("link");
+      Object.assign(link, { rel: "preload", as: "fetch", href: `/api/pulls/${pullId}`, crossOrigin: "anonymous" });
+      document.head.append(link);
+    }
+  </script>
+
+  <p class="status" id="pull-status" role="status" aria-live="polite"></p>
+
+  <div id="pull-content" hidden>
+    <section class="chamber pull-head" aria-labelledby="h-pull-head">
+      <h2 class="chamber-title" id="h-pull-head">
+        <span id="pull-boss"></span>
+      </h2>
+      <div class="pull-head-row">
+        <div class="pull-head-info">
+          <p class="pull-zone" id="pull-zone"></p>
+          <p class="pull-meta" id="pull-meta"></p>
+          <p class="aside" id="pull-uploaded-by"></p>
+        </div>
+        <div class="pull-head-actions">
+          <a class="btn-quiet" id="pull-guide-link" href="#" hidden>
+            Raid guide
+          </a>
+          <a class="btn-quiet" id="pull-softres-link" href="#" hidden>
+            Soft reserve sheet
+          </a>
+          <button type="button" class="btn-quiet" id="pull-copy-link-btn">
+            Copy link
+          </button>
+        </div>
+      </div>
+      <nav class="pull-nav" aria-label="Other pulls this night">
+        <a class="pull-nav-link" id="pull-prev-link" href="#" hidden>
+          ← Previous pull
+        </a>
+        <a class="pull-nav-link pull-nav-next" id="pull-next-link" href="#" hidden>
+          Next pull →
+        </a>
+      </nav>
+      <p class="status" id="pull-copy-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="chamber pull-coach" id="pull-coach-chamber" aria-labelledby="h-pull-coach">
+      <h2 class="chamber-title" id="h-pull-coach">
+        Coach's notes
+      </h2>
+      <p class="status" id="pull-coach-pending" role="status" aria-live="polite" data-tone="loading"></p>
+      <div id="pull-coach-done" hidden>
+        <p class="pull-coach-headline" id="pull-coach-headline"></p>
+        <h3 class="sub-title pull-coach-next-title">For the next pull</h3>
+        <ul class="pull-coach-next" id="pull-coach-next"></ul>
+        <div class="pull-coach-notes" id="pull-coach-notes"></div>
+      </div>
+      <p class="status" id="pull-coach-failed" hidden>
+        The coach couldn't write notes for this pull.
+      </p>
+    </section>
+
+    <section class="chamber pull-replay-chamber" aria-labelledby="h-pull-replay">
+      <h2 class="chamber-title" id="h-pull-replay">
+        Replay
+      </h2>
+      <div class="pull-replay-wrap">
+        <canvas id="pull-replay-canvas" class="pull-replay-canvas" aria-label="2D replay of the pull"></canvas>
+        <p class="pull-replay-label" id="pull-replay-label" aria-live="polite"></p>
+      </div>
+      <div class="pull-controls">
+        <button type="button" class="btn-quiet pull-play-btn" id="pull-play-btn" aria-label="Play">
+          <span id="pull-play-icon">▶</span>
+        </button>
+        <div class="pull-speed-group" role="group" aria-label="Playback speed">
+          <button type="button" class="pull-speed-btn is-active" data-speed="1">
+            1×
+          </button>
+          <button type="button" class="pull-speed-btn" data-speed="2">
+            2×
+          </button>
+          <button type="button" class="pull-speed-btn" data-speed="4">
+            4×
+          </button>
+        </div>
+        <span class="pull-time" id="pull-time">
+          0:00 / 0:00
+        </span>
+      </div>
+      <div class="pull-scrubber-wrap">
+        <canvas id="pull-scrubber-sparkline" class="pull-scrubber-sparkline" aria-hidden="true"></canvas>
+        <input
+          type="range"
+          id="pull-scrubber"
+          class="pull-scrubber"
+          min="0"
+          max="1000"
+          value="0"
+          aria-label="Replay position"
+        />
+        <div class="pull-scrubber-ticks" id="pull-scrubber-ticks"></div>
+      </div>
+      <p class="aside pull-replay-hint">
+        Space to play or pause, arrow keys to step, [ and ] to change speed. Click a death below, or its mark on the
+        timeline, to jump to 3 seconds before it.
+      </p>
+    </section>
+
+    <div class="pull-panels">
+      <section class="chamber pull-panel" aria-labelledby="h-pull-deaths">
+        <h2 class="chamber-title" id="h-pull-deaths">
+          Deaths
+        </h2>
+        <ol class="pull-deaths" id="pull-deaths"></ol>
+      </section>
+
+      <section class="chamber pull-panel" aria-labelledby="h-pull-avoidable">
+        <h2 class="chamber-title" id="h-pull-avoidable">
+          Avoidable damage
+        </h2>
+        <p class="aside" id="pull-avoidable-note"></p>
+        <ul class="pull-bar-list" id="pull-avoidable"></ul>
+      </section>
+
+      <section class="chamber pull-panel" aria-labelledby="h-pull-damage">
+        <h2 class="chamber-title" id="h-pull-damage">
+          Damage taken by ability
+        </h2>
+        <ul class="pull-bar-list" id="pull-damage-by-ability"></ul>
+      </section>
+
+      <section class="chamber pull-panel" aria-labelledby="h-pull-utility">
+        <h2 class="chamber-title" id="h-pull-utility">
+          Interrupts &amp; dispels
+        </h2>
+        <ul class="pull-utility-list" id="pull-interrupts"></ul>
+        <ul class="pull-utility-list" id="pull-dispels"></ul>
+        <p class="aside" id="pull-utility-empty" hidden>
+          Nothing interrupted or dispelled.
+        </p>
+      </section>
+
+      <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-totals">
+        <h2 class="chamber-title" id="h-pull-totals">
+          Totals
+        </h2>
+        <ul class="pull-totals" id="pull-totals"></ul>
+      </section>
+
+      <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-timeline">
+        <h2 class="chamber-title" id="h-pull-timeline">
+          Boss ability timeline
+        </h2>
+        <ol class="pull-timeline" id="pull-timeline"></ol>
+      </section>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="aside">Enable JavaScript to see the replay and stats.</p>
+  </noscript>
+</Room>
+
+<script>
+  import {
+    apiFetch,
+    ApiError,
+    escapeHtml,
+    requireElement,
+    statusMessage,
+    type PullDeath,
+    type PullDetail,
+    type PullEnemyCast,
+    type PullTotal,
+    type RaidGuideData,
+    type RaidGuideDataRaid,
+  } from "../../../scripts/api";
+  import {
+    formatDuration,
+    formatPercent,
+    isAvoidableAbility,
+    matchGuideAbility,
+    matchGuideBoss,
+    type GuideMatch,
+  } from "../../../scripts/pull-review-helpers";
+  import { PullReplay } from "../../../scripts/pull-review-replay";
+  import { onPage } from "../../../scripts/page";
+
+  const PLAYBACK_SPEEDS = [1, 2, 4] as const;
+  type Speed = (typeof PLAYBACK_SPEEDS)[number];
+
+  function renderBarList(
+    el: HTMLElement,
+    rows: { label: string; unit?: string; amount: number; hits: number }[],
+  ): void {
+    if (rows.length === 0) {
+      el.innerHTML = `<li class="aside">Nothing recorded.</li>`;
+      return;
+    }
+    const max = Math.max(...rows.map((r) => r.amount), 1);
+    el.innerHTML = rows
+      .map(
+        (row) => `
+        <li class="pull-bar-row">
+          <span class="pull-bar-label">${escapeHtml(row.label)}${row.unit ? ` <span class="aside">· ${escapeHtml(row.unit)}</span>` : ""}</span>
+          <span class="pull-bar-track"><span class="pull-bar-fill" style="width:${(row.amount / max) * 100}%"></span></span>
+          <span class="pull-bar-value">${row.amount.toLocaleString()} <span class="aside">(${row.hits})</span></span>
+        </li>`,
+      )
+      .join("");
+  }
+
+  onPage("#pull-content", (signal) => {
+    const pullId = new URLSearchParams(location.search).get("id");
+
+    const statusEl = requireElement("pull-status");
+    const contentEl = requireElement("pull-content");
+    const bossEl = requireElement("pull-boss");
+    const zoneEl = requireElement("pull-zone");
+    const metaEl = requireElement("pull-meta");
+    const uploadedByEl = requireElement("pull-uploaded-by");
+    const guideLinkEl = requireElement<HTMLAnchorElement>("pull-guide-link");
+    const softresLinkEl = requireElement<HTMLAnchorElement>("pull-softres-link");
+    const copyLinkBtn = requireElement<HTMLButtonElement>("pull-copy-link-btn");
+    const copyStatusEl = requireElement("pull-copy-status");
+    const prevLinkEl = requireElement<HTMLAnchorElement>("pull-prev-link");
+    const nextLinkEl = requireElement<HTMLAnchorElement>("pull-next-link");
+
+    const canvas = requireElement<HTMLCanvasElement>("pull-replay-canvas");
+    const replayLabelEl = requireElement("pull-replay-label");
+    const playBtn = requireElement<HTMLButtonElement>("pull-play-btn");
+    const playIconEl = requireElement("pull-play-icon");
+    const speedButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".pull-speed-btn"));
+    const timeEl = requireElement("pull-time");
+    const scrubberEl = requireElement<HTMLInputElement>("pull-scrubber");
+    const sparklineCanvas = requireElement<HTMLCanvasElement>("pull-scrubber-sparkline");
+    const ticksEl = requireElement("pull-scrubber-ticks");
+
+    const deathsEl = requireElement("pull-deaths");
+    const avoidableNoteEl = requireElement("pull-avoidable-note");
+    const avoidableEl = requireElement("pull-avoidable");
+    const damageByAbilityEl = requireElement("pull-damage-by-ability");
+    const interruptsEl = requireElement("pull-interrupts");
+    const dispelsEl = requireElement("pull-dispels");
+    const utilityEmptyEl = requireElement("pull-utility-empty");
+    const totalsEl = requireElement("pull-totals");
+    const timelineEl = requireElement("pull-timeline");
+
+    const coachChamberEl = requireElement("pull-coach-chamber");
+    const coachPendingEl = requireElement("pull-coach-pending");
+    const coachDoneEl = requireElement("pull-coach-done");
+    const coachHeadlineEl = requireElement("pull-coach-headline");
+    const coachNotesEl = requireElement("pull-coach-notes");
+    const coachNextEl = requireElement("pull-coach-next");
+    const coachFailedEl = requireElement("pull-coach-failed");
+
+    if (!pullId) {
+      statusEl.dataset.tone = "error";
+      statusEl.textContent = "No pull id given.";
+      return;
+    }
+
+    let detail: PullDetail | null = null;
+    let replay: PullReplay | null = null;
+    let speed: Speed = 1;
+    let coachPollTimer: ReturnType<typeof setInterval> | null = null;
+    let rafTimer: number | null = null;
+
+    function unitName(index: number): string {
+      return detail?.summary.units[index]?.name ?? "Someone";
+    }
+
+    function renderHead(): void {
+      if (!detail) {
+        return;
+      }
+      bossEl.textContent = detail.encounter_name;
+      zoneEl.textContent = detail.zone;
+      const result = detail.success ? "Kill" : `Wipe · ${formatPercent(detail.boss_hp_pct_end)}`;
+      metaEl.textContent = `${result} · Attempt ${detail.attempt} · ${formatDuration(detail.fight_ms)}`;
+      uploadedByEl.textContent = `Uploaded by ${detail.uploaded_by}`;
+
+      if (detail.softres_sheet_id) {
+        softresLinkEl.href = `/softres/sheet/?id=${detail.softres_sheet_id}`;
+        softresLinkEl.hidden = false;
+      }
+      if (detail.prev_id) {
+        prevLinkEl.href = `/pulls/pull/?id=${detail.prev_id}`;
+        prevLinkEl.hidden = false;
+      }
+      if (detail.next_id) {
+        nextLinkEl.href = `/pulls/pull/?id=${detail.next_id}`;
+        nextLinkEl.hidden = false;
+      }
+    }
+
+    function renderGuideLink(match: GuideMatch | null): void {
+      if (!match) {
+        return;
+      }
+      guideLinkEl.href = match.boss.url;
+      guideLinkEl.hidden = false;
+    }
+
+    function renderDeaths(): void {
+      if (!detail) {
+        return;
+      }
+      deathsEl.innerHTML = detail.summary.deaths
+        .map((death: PullDeath) => {
+          const recapRows = death.recap
+            .map(
+              (row) =>
+                `<li>${formatDuration(row.t)} — ${row.kind === "heal" ? "healed for" : "took"} ${row.amount.toLocaleString()} from ${escapeHtml(unitName(row.source))}'s ${escapeHtml(row.spell)} (${formatPercent(row.hp_pct)} hp)</li>`,
+            )
+            .join("");
+          return `
+          <li class="pull-death" data-t="${death.t}">
+            <div class="pull-death-head">
+              <button type="button" class="pull-death-jump" data-jump="${death.t}">
+                ${formatDuration(death.t)}
+              </button>
+              <span class="pull-death-name">${escapeHtml(unitName(death.unit))}</span>
+              <span class="pull-death-blow">died to ${escapeHtml(death.killing_blow.spell)}</span>
+            </div>
+            ${
+              recapRows.length > 0
+                ? `<details><summary>Last 10 seconds</summary><ul class="pull-death-recap">${recapRows}</ul></details>`
+                : ""
+            }
+          </li>`;
+        })
+        .join("");
+      if (detail.summary.deaths.length === 0) {
+        deathsEl.innerHTML = `<li class="aside">No deaths this pull.</li>`;
+      }
+      for (const btn of deathsEl.querySelectorAll<HTMLButtonElement>("[data-jump]")) {
+        btn.addEventListener("click", () => jumpToDeath(Number(btn.dataset.jump)), { signal });
+      }
+    }
+
+    function renderAvoidable(match: GuideMatch | null): void {
+      if (!detail) {
+        return;
+      }
+      const rows: { label: string; unit: string; amount: number; hits: number }[] = [];
+      if (match) {
+        for (const row of detail.summary.damage_taken) {
+          const ability = matchGuideAbility(match.boss, row.spell_id, row.spell);
+          if (ability && isAvoidableAbility(ability)) {
+            rows.push({ label: row.spell, unit: unitName(row.unit), amount: row.amount, hits: row.hits });
+          }
+        }
+        avoidableNoteEl.textContent =
+          rows.length > 0
+            ? "Per the raid guide: damage from abilities everyone should dodge or spread for."
+            : "Per the raid guide: no avoidable damage was taken this pull.";
+      } else {
+        const topRows = detail.summary.damage_taken.toSorted((a, b) => b.amount - a.amount).slice(0, 8);
+        rows.push(...topRows.map((r) => ({ label: r.spell, unit: unitName(r.unit), amount: r.amount, hits: r.hits })));
+        avoidableNoteEl.textContent = "Not matched to a raid guide yet — showing the top damage taken instead.";
+      }
+      renderBarList(
+        avoidableEl,
+        rows.toSorted((a, b) => b.amount - a.amount),
+      );
+    }
+
+    function renderDamageByAbility(): void {
+      if (!detail) {
+        return;
+      }
+      const byAbility = new Map<string, { label: string; amount: number; hits: number }>();
+      for (const row of detail.summary.damage_taken) {
+        const key = `${row.spell_id}:${row.spell}`;
+        const existing = byAbility.get(key);
+        if (existing) {
+          existing.amount += row.amount;
+          existing.hits += row.hits;
+        } else {
+          byAbility.set(key, { label: row.spell, amount: row.amount, hits: row.hits });
+        }
+      }
+      renderBarList(
+        damageByAbilityEl,
+        [...byAbility.values()].toSorted((a, b) => b.amount - a.amount),
+      );
+    }
+
+    function renderUtility(): void {
+      if (!detail) {
+        return;
+      }
+      interruptsEl.innerHTML = detail.summary.interrupts
+        .map(
+          (row) =>
+            `<li>${formatDuration(row.t)} — ${escapeHtml(unitName(row.source))} interrupted ${escapeHtml(unitName(row.target))}'s ${escapeHtml(row.extra_spell)} with ${escapeHtml(row.spell)}</li>`,
+        )
+        .join("");
+      dispelsEl.innerHTML = detail.summary.dispels
+        .map(
+          (row) =>
+            `<li>${formatDuration(row.t)} — ${escapeHtml(unitName(row.source))} dispelled ${escapeHtml(row.extra_spell)} from ${escapeHtml(unitName(row.target))} with ${escapeHtml(row.spell)}</li>`,
+        )
+        .join("");
+      utilityEmptyEl.hidden = detail.summary.interrupts.length > 0 || detail.summary.dispels.length > 0;
+    }
+
+    function renderTotals(): void {
+      if (!detail) {
+        return;
+      }
+      const totals = detail.summary.totals;
+      const maxDamage = Math.max(...totals.map((t) => t.damage_done), 1);
+      const maxHealing = Math.max(...totals.map((t) => t.healing_done), 1);
+      totalsEl.innerHTML = totals
+        .toSorted((a: PullTotal, b: PullTotal) => b.damage_done - a.damage_done)
+        .map(
+          (t) => `
+        <li class="pull-total-row">
+          <span class="pull-bar-label">${escapeHtml(unitName(t.unit))}</span>
+          <span class="pull-bar-track pull-bar-track-dmg"><span class="pull-bar-fill" style="width:${(t.damage_done / maxDamage) * 100}%"></span></span>
+          <span class="pull-bar-value pull-bar-value-dmg">${t.damage_done.toLocaleString()} dmg</span>
+          <span class="pull-bar-track pull-bar-track-heal"><span class="pull-bar-fill pull-bar-fill-heal" style="width:${(t.healing_done / maxHealing) * 100}%"></span></span>
+          <span class="pull-bar-value pull-bar-value-heal">${t.healing_done.toLocaleString()} heal</span>
+        </li>`,
+        )
+        .join("");
+    }
+
+    function renderTimeline(): void {
+      if (!detail) {
+        return;
+      }
+      const starts = detail.summary.enemy_casts.filter((c: PullEnemyCast) => c.event === "start");
+      timelineEl.innerHTML = starts
+        .map(
+          (cast) =>
+            `<li>${formatDuration(cast.t)} — ${escapeHtml(unitName(cast.source))} casts ${escapeHtml(cast.spell)}${cast.target != null ? ` on ${escapeHtml(unitName(cast.target))}` : ""}</li>`,
+        )
+        .join("");
+    }
+
+    function renderScrubberTicks(): void {
+      if (!detail) {
+        return;
+      }
+      const duration = detail.fight_ms;
+      const deathTicks = detail.summary.deaths.map(
+        (d: PullDeath) =>
+          `<button type="button" class="pull-tick pull-tick-death" style="left:${(d.t / duration) * 100}%" data-jump-death="${d.t}" aria-label="Death: ${escapeHtml(unitName(d.unit))} at ${formatDuration(d.t)}"></button>`,
+      );
+      const castTicks = detail.summary.enemy_casts
+        .filter((c: PullEnemyCast) => c.event === "start")
+        .map(
+          (c) =>
+            `<button type="button" class="pull-tick pull-tick-cast" style="left:${(c.t / duration) * 100}%" data-jump="${c.t}" aria-label="${escapeHtml(c.spell)} at ${formatDuration(c.t)}"></button>`,
+        );
+      ticksEl.innerHTML = deathTicks.join("") + castTicks.join("");
+      for (const btn of ticksEl.querySelectorAll<HTMLButtonElement>("[data-jump-death]")) {
+        btn.addEventListener("click", () => jumpToDeath(Number(btn.dataset.jumpDeath)), { signal });
+      }
+      for (const btn of ticksEl.querySelectorAll<HTMLButtonElement>("[data-jump]")) {
+        btn.addEventListener("click", () => setTime(Number(btn.dataset.jump)), { signal });
+      }
+    }
+
+    function drawSparkline(): void {
+      if (!detail) {
+        return;
+      }
+      const rect = sparklineCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sparklineCanvas.width = Math.max(rect.width, 1) * dpr;
+      sparklineCanvas.height = Math.max(rect.height, 1) * dpr;
+      const ctx = sparklineCanvas.getContext("2d");
+      if (!ctx) {
+        return;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const points = detail.summary.boss_hp;
+      if (points.length === 0) {
+        return;
+      }
+      const duration = detail.fight_ms;
+      ctx.beginPath();
+      for (const [t, hp] of points) {
+        const x = (t / duration) * rect.width;
+        const y = rect.height - (hp / 100) * rect.height;
+        if (t === points[0]![0]) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.strokeStyle = "#e24b4b";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    function setTime(ms: number): void {
+      if (!replay || !detail) {
+        return;
+      }
+      replay.pause();
+      replay.setTime(ms);
+      updatePlaybackUi();
+    }
+
+    function jumpToDeath(t: number): void {
+      setTime(Math.max(0, t - 3000));
+    }
+
+    function updatePlaybackUi(): void {
+      if (!replay || !detail) {
+        return;
+      }
+      playIconEl.textContent = replay.isPlaying ? "❚❚" : "▶";
+      playBtn.setAttribute("aria-label", replay.isPlaying ? "Pause" : "Play");
+      timeEl.textContent = `${formatDuration(replay.time)} / ${formatDuration(detail.fight_ms)}`;
+      scrubberEl.value = String(Math.round((replay.time / detail.fight_ms) * 1000));
+      if (replay.isPlaying && rafTimer === null) {
+        rafTimer = requestAnimationFrame(playbackTick);
+      }
+    }
+
+    function playbackTick(): void {
+      rafTimer = null;
+      if (!replay) {
+        return;
+      }
+      updatePlaybackUi();
+      if (replay.isPlaying) {
+        rafTimer = requestAnimationFrame(playbackTick);
+      }
+    }
+
+    function renderCoach(): void {
+      if (!detail) {
+        return;
+      }
+      coachPendingEl.textContent = "";
+      coachDoneEl.hidden = true;
+      coachFailedEl.hidden = true;
+      coachChamberEl.hidden = false;
+      stopCoachPoll();
+
+      if (detail.review_status === "pending") {
+        coachPendingEl.textContent = "Coach is writing notes…";
+        startCoachPoll();
+        return;
+      }
+      if (detail.review_status === "skipped") {
+        coachChamberEl.hidden = true;
+        return;
+      }
+      if (detail.review_status === "failed" || !detail.review) {
+        coachFailedEl.hidden = false;
+        return;
+      }
+
+      const review = detail.review;
+      coachDoneEl.hidden = false;
+      coachHeadlineEl.textContent = review.headline;
+      const noteGroups: { label: string; notes: string[] }[] = [
+        { label: "Raid", notes: review.notes.raid },
+        { label: "Tank", notes: review.notes.tank },
+        { label: "Healer", notes: review.notes.healer },
+        { label: "DPS", notes: review.notes.dps },
+      ].filter((g) => g.notes.length > 0);
+      coachNotesEl.innerHTML =
+        noteGroups
+          .map(
+            (g) =>
+              `<div class="pull-coach-group"><h3 class="sub-title">${g.label}</h3><ul>${g.notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}</ul></div>`,
+          )
+          .join("") +
+        (review.players.length > 0
+          ? `<div class="pull-coach-group"><h3 class="sub-title">Players</h3><ul>${review.players
+              .map((p) => `<li><strong>${escapeHtml(p.name)}:</strong> ${escapeHtml(p.note)}</li>`)
+              .join("")}</ul></div>`
+          : "");
+      coachNextEl.innerHTML = review.next_pull.map((n) => `<li>${escapeHtml(n)}</li>`).join("");
+    }
+
+    function stopCoachPoll(): void {
+      if (coachPollTimer !== null) {
+        clearInterval(coachPollTimer);
+        coachPollTimer = null;
+      }
+    }
+    signal.addEventListener("abort", stopCoachPoll);
+
+    function startCoachPoll(): void {
+      if (coachPollTimer !== null) {
+        return;
+      }
+      coachPollTimer = setInterval(() => void pollCoach(), 3000);
+    }
+
+    async function pollCoach(): Promise<void> {
+      if (!pullId) {
+        return;
+      }
+      try {
+        const fresh = await apiFetch<PullDetail>(`/api/pulls/${pullId}`, { signal });
+        if (fresh.review_status !== "pending") {
+          detail = fresh;
+          renderCoach();
+        }
+      } catch {
+        // A transient failure just tries again on the next tick.
+      }
+    }
+
+    playBtn.addEventListener(
+      "click",
+      () => {
+        if (!replay) {
+          return;
+        }
+        if (replay.isPlaying) {
+          replay.pause();
+        } else {
+          replay.play();
+        }
+        updatePlaybackUi();
+      },
+      { signal },
+    );
+
+    for (const btn of speedButtons) {
+      btn.addEventListener(
+        "click",
+        () => {
+          const next = Number(btn.dataset.speed) as Speed;
+          setSpeed(next);
+        },
+        { signal },
+      );
+    }
+
+    function setSpeed(next: Speed): void {
+      speed = next;
+      replay?.setSpeed(next);
+      for (const btn of speedButtons) {
+        btn.classList.toggle("is-active", Number(btn.dataset.speed) === next);
+      }
+    }
+
+    scrubberEl.addEventListener(
+      "input",
+      () => {
+        if (!detail) {
+          return;
+        }
+        const fraction = Number(scrubberEl.value) / 1000;
+        setTime(fraction * detail.fight_ms);
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        const target = event.target as HTMLElement | null;
+        if (target && /^(input|textarea|select)$/i.test(target.tagName)) {
+          return;
+        }
+        if (!replay || !detail) {
+          return;
+        }
+        if (event.code === "Space") {
+          event.preventDefault();
+          if (replay.isPlaying) {
+            replay.pause();
+          } else {
+            replay.play();
+          }
+          updatePlaybackUi();
+        } else if (event.code === "ArrowRight") {
+          setTime(replay.time + 1000);
+        } else if (event.code === "ArrowLeft") {
+          setTime(replay.time - 1000);
+        } else if (event.key === "]") {
+          const idx = PLAYBACK_SPEEDS.indexOf(speed);
+          setSpeed(PLAYBACK_SPEEDS[Math.min(idx + 1, PLAYBACK_SPEEDS.length - 1)]!);
+        } else if (event.key === "[") {
+          const idx = PLAYBACK_SPEEDS.indexOf(speed);
+          setSpeed(PLAYBACK_SPEEDS[Math.max(idx - 1, 0)]!);
+        }
+      },
+      { signal },
+    );
+
+    copyLinkBtn.addEventListener(
+      "click",
+      () => {
+        void navigator.clipboard.writeText(location.href).then(() => {
+          copyStatusEl.dataset.tone = "";
+          copyStatusEl.textContent = "Copied the share link.";
+        });
+      },
+      { signal },
+    );
+
+    async function load(): Promise<void> {
+      statusEl.dataset.tone = "loading";
+      statusEl.textContent = "Loading…";
+      try {
+        detail = await apiFetch<PullDetail>(`/api/pulls/${pullId}`, { signal });
+        let guides: RaidGuideDataRaid[] = [];
+        try {
+          const guideData = (await (await fetch("/raid-guides/data.json", { signal })).json()) as RaidGuideData;
+          guides = guideData.raids;
+        } catch {
+          guides = []; // the guide link and "per guide" avoidable-damage label just go quiet
+        }
+        const match = matchGuideBoss(guides, detail.encounter_name);
+
+        statusEl.textContent = "";
+        contentEl.hidden = false;
+        renderHead();
+        renderGuideLink(match);
+        renderDeaths();
+        renderAvoidable(match);
+        renderDamageByAbility();
+        renderUtility();
+        renderTotals();
+        renderTimeline();
+        renderScrubberTicks();
+        drawSparkline();
+        renderCoach();
+
+        replay = new PullReplay(canvas, detail.summary, {
+          onHover: (unitIndex) => {
+            replayLabelEl.textContent = unitIndex != null ? unitName(unitIndex) : "";
+          },
+          onSelect: (unitIndex) => {
+            replayLabelEl.textContent = unitIndex != null ? unitName(unitIndex) : "";
+          },
+        });
+        replay.setSpeed(speed);
+        updatePlaybackUi();
+        window.addEventListener("resize", drawSparkline, { signal });
+        signal.addEventListener("abort", () => replay?.destroy());
+      } catch (err) {
+        statusEl.dataset.tone = "error";
+        statusEl.textContent = err instanceof ApiError && err.status === 404 ? "No such pull." : statusMessage(err);
+      }
+    }
+
+    void load();
+  });
+</script>

@@ -2058,6 +2058,218 @@ export type PvpBoards = {
   healing_done: PvpBoardEntry[];
 };
 
+// ——— Pull reviews: GET /api/pulls[?limit=&before=], GET /api/pulls/{id}, POST /api/pulls. Mirrors the shared
+// contract (local://pull-review-contract.md): the Companion app uploads a PullSummary the moment a boss pull ends,
+// the bot adds AI coaching notes, and /pulls/ and /pulls/pull/ show the result. `summary` is the raw log-derived
+// data; `review` is the AI's, added later.
+
+export type PullUnitKind = "player" | "pet" | "boss" | "npc";
+
+/** One combatant in a pull, indexed by position in `PullSummary.units`; every other array refers to units by that
+ * index, never by GUID. */
+export type PullUnit = {
+  guid: string;
+  name: string;
+  kind: PullUnitKind;
+  /** Set on players only; the 4-digit COMBATANT_INFO spec id (see pull-review-helpers.ts's `SPEC_CLASS`). */
+  spec_id?: number;
+  /** Set on players only. */
+  ilvl?: number;
+  max_hp: number;
+  /** Set on pets: the index of the owning player/group member. */
+  owner?: number;
+  /** Set on bosses and npcs. */
+  npc_id?: number;
+};
+
+/** One unit's position/HP samples, `[t, posX, posY, hp_pct]`, at most one per `step_ms`; the page interpolates
+ * between them. */
+export type PullTrack = [number, number, number, number];
+
+export type PullTracks = { step_ms: number; units: Record<string, PullTrack[]> };
+
+export type PullRecapKind = "damage" | "heal";
+
+export type PullDeathRecapRow = {
+  t: number;
+  kind: PullRecapKind;
+  source: number;
+  spell_id: number;
+  spell: string;
+  amount: number;
+  hp_pct: number;
+};
+
+export type PullKillingBlow = { source: number; spell_id: number; spell: string; amount: number; overkill: number };
+
+export type PullDeath = {
+  unit: number;
+  t: number;
+  x: number;
+  y: number;
+  killing_blow: PullKillingBlow;
+  /** Up to the last 10 s before death, max 15 rows. */
+  recap: PullDeathRecapRow[];
+};
+
+/** One (unit, ability) row of damage a group member took from outside the group over the whole pull. */
+export type PullDamageTaken = {
+  unit: number;
+  spell_id: number;
+  spell: string;
+  source_npc_id: number;
+  hits: number;
+  amount: number;
+};
+
+export type PullDebuff = { unit: number; spell_id: number; spell: string; count: number; uptime_ms: number };
+
+export type PullEnemyCastEvent = "start" | "success";
+
+export type PullEnemyCast = {
+  t: number;
+  source: number;
+  event: PullEnemyCastEvent;
+  spell_id: number;
+  spell: string;
+  target: number | null;
+};
+
+export type PullInterrupt = {
+  t: number;
+  source: number;
+  target: number;
+  spell_id: number;
+  spell: string;
+  extra_spell_id: number;
+  extra_spell: string;
+};
+
+export type PullDispel = PullInterrupt;
+
+export type PullTotal = {
+  unit: number;
+  damage_done: number;
+  healing_done: number;
+  overhealing: number;
+  damage_taken: number;
+};
+
+/** `[t, hp_pct]` for the primary boss, at most one sample a second. */
+export type PullBossHpPoint = [number, number];
+
+/** PullSummary v1, the Companion's upload body and the payload a review embeds. */
+export type PullSummary = {
+  v: 1;
+  source: { companion_version: string; log_file: string; build: string; logger: { guid: string; name: string } };
+  encounter: {
+    id: number;
+    name: string;
+    difficulty: number;
+    group_size: number;
+    instance_id: number;
+    zone: string;
+    success: boolean;
+    fight_ms: number;
+  };
+  started_at: string;
+  ended_at: string;
+  boss_hp_pct_end: number | null;
+  units: PullUnit[];
+  tracks: PullTracks;
+  deaths: PullDeath[];
+  damage_taken: PullDamageTaken[];
+  debuffs: PullDebuff[];
+  enemy_casts: PullEnemyCast[];
+  interrupts: PullInterrupt[];
+  dispels: PullDispel[];
+  totals: PullTotal[];
+  boss_hp: PullBossHpPoint[];
+  events_parsed: number;
+};
+
+export type ReviewStatus = "pending" | "done" | "failed" | "skipped";
+
+export type ReviewNotes = { raid: string[]; tank: string[]; healer: string[]; dps: string[] };
+
+export type ReviewPlayerNote = { name: string; note: string };
+
+/** The bot's AI coaching notes for a pull, once `review_status` is `"done"`. */
+export type Review = {
+  status: "done" | "failed" | "skipped";
+  headline: string;
+  notes: ReviewNotes;
+  players: ReviewPlayerNote[];
+  /** Up to 3 concrete changes for the next attempt. */
+  next_pull: string[];
+  model: string;
+};
+
+/** `GET /api/pulls/{id}` (public, unguessable id): one pull's full detail. */
+export type PullDetail = {
+  id: string;
+  url: string;
+  zone: string;
+  encounter_name: string;
+  success: boolean;
+  boss_hp_pct_end: number | null;
+  fight_ms: number;
+  started_at: string;
+  /** 1-based count of pulls of the same encounter in the same night, up to this one. */
+  attempt: number;
+  night_id: string;
+  uploaded_by: string;
+  prev_id: string | null;
+  next_id: string | null;
+  softres_sheet_id: string | null;
+  summary: PullSummary;
+  review: Review | null;
+  review_status: ReviewStatus;
+};
+
+/** `GET /api/pulls?limit=&before=` (member session): the guild's recent pulls, newest first, no `summary`. */
+export type PullListItem = {
+  id: string;
+  url: string;
+  zone: string;
+  encounter_name: string;
+  success: boolean;
+  boss_hp_pct_end: number | null;
+  fight_ms: number;
+  started_at: string;
+  attempt: number;
+  night_id: string;
+  death_count: number;
+  review_status: ReviewStatus;
+};
+
+// ——— Raid guide data for non-Astro consumers: static `/raid-guides/data.json`, built from the same guides the
+// /raid-guides/ pages render (src/pages/raid-guides/data.json.ts). Lets the pull review page match an encounter
+// name to a boss and its abilities without importing Astro content modules.
+
+/** Who deals with a guide ability: a role, an interrupt, crowd control, a dispel, or the whole group. Mirrors
+ * `data/dungeons`'s `Answer`, redeclared here since this module never imports Astro content modules. */
+export type GuideAnswer = Role | "kick" | "cc" | "dispel" | "everyone";
+
+export type RaidGuideDataAbility = { name: string; spell_id: number | null; what: string; answer: GuideAnswer };
+
+export type RaidGuideDataBoss = {
+  name: string;
+  aliases: string[];
+  npc_id: number | null;
+  anchor: string;
+  url: string;
+  abilities: RaidGuideDataAbility[];
+  tank: string;
+  healer: string;
+  dps: string;
+  kicks_cc: string;
+};
+
+export type RaidGuideDataRaid = { slug: string; name: string; bosses: RaidGuideDataBoss[] };
+
+export type RaidGuideData = { raids: RaidGuideDataRaid[] };
+
 /** Raised for any non-2xx/204 response; `status` 0 means the request never reached the network. */
 export class ApiError extends Error {
   status: number;

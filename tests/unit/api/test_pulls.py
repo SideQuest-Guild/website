@@ -1,0 +1,572 @@
+"""HTTP-level tests for after-pull review: upload (gzip/plain), validation, dedupe, attempt/night/prev/next, the
+public and member reads, the bot's pending/review/Discord/channel routes, and softres linking.
+
+See ``local://pull-review-contract.md`` for the full HTTP contract.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
+
+from sqlalchemy import select
+
+from sidequest_common.models import Member, PullUploadAttempt
+from sidequest_common.models import SoftresEntry as SoftresEntryRow
+from sidequest_common.models import SoftresSheet as SoftresSheetRow
+from tests.conftest import GUILD_ID, TEST_API_KEY
+from tests.unit.api.conftest import login_as
+
+if TYPE_CHECKING:
+    from litestar.testing import AsyncTestClient
+    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+PULLS_PATH = "/api/pulls"
+BOT_PULLS_PATH = f"/api/guilds/{GUILD_ID}/pulls"
+BASE_START = datetime(2026, 12, 11, 2, 15, 3, tzinfo=UTC)
+
+
+async def _create_member_sync_token(
+    client: AsyncTestClient, discord_state: dict, *, discord_id: int, name: str = "Companion"
+) -> str:
+    """Any guild member's device-sign-in flow, same as SideQuest Companion."""
+    created = await client.post("/api/epgp/device-authorizations", json={"device_name": name})
+    assert created.status_code == 201, created.text
+    await login_as(client, discord_state, discord_id=discord_id, roles=[])
+    approve = await client.post(f"/api/epgp/device-authorizations/{created.json()['user_code']}/approve")
+    assert approve.status_code == 204, approve.text
+    poll = await client.post(
+        "/api/epgp/device-authorizations/token", json={"device_code": created.json()["device_code"]}
+    )
+    assert poll.status_code == 200, poll.text
+    return poll.json()["token"]
+
+
+def _tracks(sample_count: int, *, step_ms: int = 500) -> dict:
+    return {
+        "step_ms": step_ms,
+        "units": {"0": [[i * step_ms, 100.0, -200.0, max(0.0, 100.0 - i)] for i in range(sample_count)]},
+    }
+
+
+def _pull_payload(
+    *,
+    encounter_id: int = 3021,
+    zone: str = "Hyjal Summit",
+    started_at: datetime = BASE_START,
+    sample_count: int = 2,
+    events_parsed: int = 48211,
+    logger_name: str = "Coffee",
+    **overrides: object,
+) -> dict:
+    ended_at = started_at + timedelta(milliseconds=191000)
+    payload: dict = {
+        "v": 1,
+        "source": {
+            "companion_version": "0.9.0",
+            "log_file": "WoWCombatLog-121126_201500.txt",
+            "build": "1.60.1",
+            "logger": {"guid": "Player-1-000001", "name": logger_name},
+        },
+        "encounter": {
+            "id": encounter_id,
+            "name": "Ancient of Decay",
+            "difficulty": 14,
+            "group_size": 20,
+            "instance_id": 2847,
+            "zone": zone,
+            "success": False,
+            "fight_ms": 191000,
+        },
+        "started_at": started_at.isoformat().replace("+00:00", "Z"),
+        "ended_at": ended_at.isoformat().replace("+00:00", "Z"),
+        "boss_hp_pct_end": 42.1,
+        "units": [
+            {
+                "guid": "Player-1-000001",
+                "name": logger_name,
+                "kind": "player",
+                "spec_id": 1488,
+                "ilvl": 20.5,
+                "max_hp": 1033,
+            },
+            {"guid": "Creature-1", "name": "Ancient of Decay", "kind": "boss", "npc_id": 4127, "max_hp": 900000},
+        ],
+        "tracks": _tracks(sample_count),
+        "deaths": [
+            {
+                "unit": 0,
+                "t": 84500,
+                "x": 1270.1,
+                "y": -3819.9,
+                "killing_blow": {"source": 1, "spell_id": 12345, "spell": "Rot Cloud", "amount": 900, "overkill": 210},
+                "recap": [],
+            }
+        ],
+        "damage_taken": [],
+        "debuffs": [],
+        "enemy_casts": [],
+        "interrupts": [],
+        "dispels": [],
+        "totals": [],
+        "boss_hp": [[0, 100.0], [1000, 99.4]],
+        "events_parsed": events_parsed,
+    }
+    payload.update(overrides)
+    return payload
+
+
+async def _upload(client: AsyncTestClient, payload: dict, *, gzip_body: bool = False, headers: dict | None = None):
+    raw = json.dumps(payload).encode()
+    request_headers = dict(headers or {})
+    if gzip_body:
+        raw = gzip.compress(raw)
+        request_headers["Content-Encoding"] = "gzip"
+    return await client.post(PULLS_PATH, content=raw, headers=request_headers)
+
+
+# --- upload: happy path, gzip and plain -----------------------------------------------------------------------
+
+
+async def test_upload_pull_plain_json_201(member_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(member_client, discord_state, discord_id=7001, roles=[])
+    response = await _upload(member_client, _pull_payload())
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["duplicate"] is False
+    assert len(body["id"]) >= 12
+    assert body["url"] == f"http://localhost:8000/pulls/pull/?id={body['id']}"
+
+
+async def test_upload_pull_gzip_201(member_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(member_client, discord_state, discord_id=7002, roles=[])
+    response = await _upload(member_client, _pull_payload(encounter_id=3100), gzip_body=True)
+    assert response.status_code == 201, response.text
+    assert response.json()["duplicate"] is False
+
+
+async def test_upload_pull_via_sync_token(member_client: AsyncTestClient, discord_state: dict) -> None:
+    token = await _create_member_sync_token(member_client, discord_state, discord_id=7003)
+    response = await _upload(
+        member_client, _pull_payload(encounter_id=3101), headers={"Authorization": f"Bearer {token}"}
+    )
+    assert response.status_code == 201, response.text
+
+
+async def test_upload_pull_requires_auth(member_client: AsyncTestClient) -> None:
+    response = await _upload(member_client, _pull_payload(encounter_id=3102))
+    assert response.status_code == 401
+
+
+# --- upload: validation rejections -----------------------------------------------------------------------------
+
+
+async def test_upload_pull_rejects_bad_shape(member_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(member_client, discord_state, discord_id=7010, roles=[])
+    payload = _pull_payload(encounter_id=3200)
+    del payload["encounter"]["fight_ms"]
+    response = await _upload(member_client, payload)
+    assert response.status_code == 400, response.text
+
+
+async def test_upload_pull_rejects_oversized_decoded(member_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(member_client, discord_state, discord_id=7011, roles=[])
+    payload = _pull_payload(encounter_id=3201)
+    payload["_pad"] = "x" * (16 * 1024 * 1024 + 4096)
+    response = await _upload(member_client, payload)
+    assert response.status_code == 400, response.text
+    assert "exceeds" in response.json()["detail"]
+
+
+async def test_upload_pull_rejects_bad_gzip(member_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(member_client, discord_state, discord_id=7012, roles=[])
+    response = await member_client.post(PULLS_PATH, content=b"not gzip at all", headers={"Content-Encoding": "gzip"})
+    assert response.status_code == 400, response.text
+
+
+async def test_upload_pull_rate_limited(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7013, roles=[])
+    async with db_sessionmaker() as session:
+        member = (await session.execute(select(Member).where(Member.discord_id == 7013))).scalar_one()
+        actor_key = f"member:{member.id}"
+        for _ in range(240):
+            session.add(PullUploadAttempt(actor_key=actor_key))
+        await session.commit()
+    response = await _upload(member_client, _pull_payload(encounter_id=3202))
+    assert response.status_code == 429, response.text
+
+
+# --- dedupe -----------------------------------------------------------------------------------------------------
+
+
+async def test_dedupe_replaces_payload_when_more_track_samples(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7020, roles=[])
+    first = await _upload(member_client, _pull_payload(encounter_id=3300, sample_count=2, events_parsed=100))
+    assert first.status_code == 201, first.text
+    pull_id = first.json()["id"]
+
+    second = await _upload(
+        member_client,
+        _pull_payload(
+            encounter_id=3300, started_at=BASE_START + timedelta(seconds=5), sample_count=10, events_parsed=999
+        ),
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["duplicate"] is True
+    assert second.json()["id"] == pull_id
+
+    detail = await member_client.get(f"{PULLS_PATH}/{pull_id}")
+    assert detail.json()["summary"]["events_parsed"] == 999
+
+
+async def test_dedupe_keeps_payload_when_fewer_track_samples(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7021, roles=[])
+    first = await _upload(member_client, _pull_payload(encounter_id=3301, sample_count=10, events_parsed=100))
+    assert first.status_code == 201, first.text
+    pull_id = first.json()["id"]
+
+    second = await _upload(
+        member_client,
+        _pull_payload(
+            encounter_id=3301, started_at=BASE_START + timedelta(seconds=5), sample_count=2, events_parsed=999
+        ),
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["id"] == pull_id
+
+    detail = await member_client.get(f"{PULLS_PATH}/{pull_id}")
+    assert detail.json()["summary"]["events_parsed"] == 100
+
+
+async def test_outside_dedupe_window_creates_a_new_pull(member_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(member_client, discord_state, discord_id=7022, roles=[])
+    first = await _upload(member_client, _pull_payload(encounter_id=3302))
+    assert first.status_code == 201, first.text
+    second = await _upload(
+        member_client, _pull_payload(encounter_id=3302, started_at=BASE_START + timedelta(seconds=30))
+    )
+    assert second.status_code == 201, second.text
+    assert second.json()["id"] != first.json()["id"]
+
+
+# --- attempt / night / prev / next --------------------------------------------------------------------------
+
+
+async def test_attempt_night_prev_next(member_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(member_client, discord_state, discord_id=7030, roles=[])
+    zone = "Barrow Deeps"
+    pull1 = await _upload(member_client, _pull_payload(encounter_id=4001, zone=zone, started_at=BASE_START))
+    pull2 = await _upload(
+        member_client,
+        _pull_payload(encounter_id=4001, zone=zone, started_at=BASE_START + timedelta(minutes=1)),
+    )
+    pull3 = await _upload(
+        member_client,
+        _pull_payload(encounter_id=4002, zone=zone, started_at=BASE_START + timedelta(hours=4)),
+    )
+    for response in (pull1, pull2, pull3):
+        assert response.status_code == 201, response.text
+    id1, id2, id3 = pull1.json()["id"], pull2.json()["id"], pull3.json()["id"]
+
+    detail1 = (await member_client.get(f"{PULLS_PATH}/{id1}")).json()
+    detail2 = (await member_client.get(f"{PULLS_PATH}/{id2}")).json()
+    detail3 = (await member_client.get(f"{PULLS_PATH}/{id3}")).json()
+
+    assert detail1["attempt"] == 1
+    assert detail1["night_id"] == id1
+    assert detail1["prev_id"] is None
+    assert detail1["next_id"] == id2
+
+    assert detail2["attempt"] == 2
+    assert detail2["night_id"] == id1
+    assert detail2["prev_id"] == id1
+    assert detail2["next_id"] is None
+
+    assert detail3["attempt"] == 1
+    assert detail3["night_id"] == id3
+    assert detail3["prev_id"] is None
+    assert detail3["next_id"] is None
+
+
+# --- public GET ---------------------------------------------------------------------------------------------
+
+
+async def test_get_pull_is_public_and_includes_uploader(
+    client: AsyncTestClient, member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7040, username="Nox", roles=[])
+    uploaded = await _upload(member_client, _pull_payload(encounter_id=5001))
+    assert uploaded.status_code == 201, uploaded.text
+    public_id = uploaded.json()["id"]
+
+    response = await client.get(f"{PULLS_PATH}/{public_id}")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["uploaded_by"] == "Nox"
+    assert body["review"] is None
+    assert body["review_status"] == "pending"
+    assert body["zone"] == "Hyjal Summit"
+
+
+async def test_get_pull_unknown_id_is_404(client: AsyncTestClient) -> None:
+    response = await client.get(f"{PULLS_PATH}/does-not-exist")
+    assert response.status_code == 404
+
+
+# --- member list, guild scoping -------------------------------------------------------------------------------
+
+
+async def test_list_pulls_requires_sign_in(member_client: AsyncTestClient) -> None:
+    response = await member_client.get(PULLS_PATH)
+    assert response.status_code == 401
+
+
+async def test_list_pulls_requires_guild_membership(member_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(member_client, discord_state, discord_id=7050, is_guild_member=False)
+    response = await member_client.get(PULLS_PATH)
+    assert response.status_code == 403
+
+
+async def test_list_pulls_scoped_to_guild(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7051, roles=[])
+    uploaded = await _upload(member_client, _pull_payload(encounter_id=6001))
+    assert uploaded.status_code == 201, uploaded.text
+
+    from sidequest_common.models import Pull
+
+    async with db_sessionmaker() as session:
+        session.add(
+            Pull(
+                public_id="otherguildpull",
+                guild_id=999_999,
+                uploaded_by=None,
+                encounter_id=7777,
+                encounter_name="Someone Else",
+                zone="Other Zone",
+                difficulty_id=1,
+                group_size=10,
+                success=True,
+                boss_hp_pct_end=0.0,
+                fight_ms=1000,
+                started_at=BASE_START,
+                ended_at=BASE_START + timedelta(seconds=1),
+                death_count=0,
+                track_sample_count=1,
+                payload_gz=gzip.compress(json.dumps(_pull_payload(encounter_id=7777)).encode()),
+            )
+        )
+        await session.commit()
+
+    response = await member_client.get(PULLS_PATH)
+    assert response.status_code == 200, response.text
+    ids = [row["id"] for row in response.json()]
+    assert uploaded.json()["id"] in ids
+    assert "otherguildpull" not in ids
+
+
+# --- bot routes: pending, review, discord, channel ------------------------------------------------------------
+
+
+async def test_bot_pending_lists_unreviewed_pulls_with_night_context(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7060, roles=[])
+    zone = "Onyxia's Lair"
+    first = await _upload(member_client, _pull_payload(encounter_id=8001, zone=zone, started_at=BASE_START))
+    second = await _upload(
+        member_client,
+        _pull_payload(encounter_id=8001, zone=zone, started_at=BASE_START + timedelta(minutes=2)),
+    )
+    assert first.status_code == 201
+    assert second.status_code == 201
+
+    pending = await member_client.get(f"{BOT_PULLS_PATH}/pending", headers={"X-API-Key": TEST_API_KEY})
+    assert pending.status_code == 200, pending.text
+    rows = {row["id"]: row for row in pending.json()}
+    assert first.json()["id"] in rows
+    assert second.json()["id"] in rows
+    second_row = rows[second.json()["id"]]
+    assert second_row["attempt"] == 2
+    assert len(second_row["night"]) == 1
+    assert second_row["night"][0]["id"] == first.json()["id"]
+    assert second_row["review_status"] == "pending"
+    assert second_row["discord_message_id"] is None
+
+
+async def test_bot_pending_drops_reviewed_pulls_with_nowhere_to_post(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    """Reviewed pulls with no Discord channel never get a post, so they must leave the queue, not crowd it."""
+    await login_as(member_client, discord_state, discord_id=7062, roles=[])
+    bot = {"X-API-Key": TEST_API_KEY}
+    reviewed_ids = []
+    for i in range(12):
+        uploaded = await _upload(
+            member_client, _pull_payload(encounter_id=8200 + i, started_at=BASE_START + timedelta(minutes=i))
+        )
+        reviewed_ids.append(uploaded.json()["id"])
+        done = await member_client.put(
+            f"{BOT_PULLS_PATH}/{reviewed_ids[-1]}/review", json={"status": "skipped"}, headers=bot
+        )
+        assert done.status_code == 204, done.text
+    fresh = await _upload(
+        member_client, _pull_payload(encounter_id=8300, started_at=BASE_START + timedelta(minutes=30))
+    )
+
+    pending = await member_client.get(f"{BOT_PULLS_PATH}/pending", headers=bot)
+    assert [row["id"] for row in pending.json()] == [fresh.json()["id"]]
+
+    channel = await member_client.put(f"{BOT_PULLS_PATH}/channel", json={"channel_id": "123456"}, headers=bot)
+    assert channel.status_code in (200, 204), channel.text
+    pending = await member_client.get(f"{BOT_PULLS_PATH}/pending", headers=bot)
+    assert len(pending.json()) == 10  # recent and now postable: back in the queue, oldest first, capped
+    assert pending.json()[0]["id"] == reviewed_ids[0]
+
+
+async def test_bot_pending_requires_api_key(member_client: AsyncTestClient) -> None:
+    response = await member_client.get(f"{BOT_PULLS_PATH}/pending")
+    assert response.status_code == 401
+
+
+async def test_bot_pending_404_for_other_guild(member_client: AsyncTestClient) -> None:
+    response = await member_client.get(f"/api/guilds/{GUILD_ID + 1}/pulls/pending", headers={"X-API-Key": TEST_API_KEY})
+    assert response.status_code == 404
+
+
+async def test_bot_sets_review_and_discord(member_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(member_client, discord_state, discord_id=7061, roles=[])
+    uploaded = await _upload(member_client, _pull_payload(encounter_id=8100))
+    pull_id = uploaded.json()["id"]
+
+    review_body = {
+        "status": "done",
+        "headline": "Wipe at 42%: spread for Rot Cloud.",
+        "notes": {"raid": ["Spread out"], "tank": [], "healer": [], "dps": []},
+        "players": [{"name": "Coffee", "note": "Stood in Rot Cloud."}],
+        "next_pull": ["Spread before 1:20"],
+        "model": "anthropic/claude",
+    }
+    review_response = await member_client.put(
+        f"{BOT_PULLS_PATH}/{pull_id}/review", json=review_body, headers={"X-API-Key": TEST_API_KEY}
+    )
+    assert review_response.status_code == 204, review_response.text
+
+    discord_response = await member_client.put(
+        f"{BOT_PULLS_PATH}/{pull_id}/discord",
+        json={"message_id": "111222333", "channel_id": "444555666"},
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert discord_response.status_code == 204, discord_response.text
+
+    detail = (await member_client.get(f"{PULLS_PATH}/{pull_id}")).json()
+    assert detail["review_status"] == "done"
+    assert detail["review"]["headline"] == review_body["headline"]
+
+    pending = await member_client.get(f"{BOT_PULLS_PATH}/pending", headers={"X-API-Key": TEST_API_KEY})
+    assert pull_id not in {row["id"] for row in pending.json()}
+
+
+async def test_bot_review_unknown_pull_is_404(member_client: AsyncTestClient) -> None:
+    response = await member_client.put(
+        f"{BOT_PULLS_PATH}/does-not-exist/review",
+        json={"status": "skipped"},
+        headers={"X-API-Key": TEST_API_KEY},
+    )
+    assert response.status_code == 404
+
+
+async def test_bot_channel_get_and_put(member_client: AsyncTestClient) -> None:
+    initial = await member_client.get(f"{BOT_PULLS_PATH}/channel", headers={"X-API-Key": TEST_API_KEY})
+    assert initial.status_code == 200
+    assert initial.json()["channel_id"] is None
+
+    set_response = await member_client.put(
+        f"{BOT_PULLS_PATH}/channel", json={"channel_id": "123456"}, headers={"X-API-Key": TEST_API_KEY}
+    )
+    assert set_response.status_code == 200
+    assert set_response.json()["channel_id"] == "123456"
+
+    after = await member_client.get(f"{BOT_PULLS_PATH}/channel", headers={"X-API-Key": TEST_API_KEY})
+    assert after.json()["channel_id"] == "123456"
+
+    cleared = await member_client.put(
+        f"{BOT_PULLS_PATH}/channel", json={"channel_id": None}, headers={"X-API-Key": TEST_API_KEY}
+    )
+    assert cleared.status_code == 200
+    assert cleared.json()["channel_id"] is None
+
+
+async def test_bot_channel_requires_api_key(member_client: AsyncTestClient) -> None:
+    response = await member_client.get(f"{BOT_PULLS_PATH}/channel")
+    assert response.status_code == 401
+
+
+# --- softres linking --------------------------------------------------------------------------------------------
+
+
+async def test_softres_link_by_leader(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7070, roles=[])
+    async with db_sessionmaker() as session:
+        leader = (await session.execute(select(Member).where(Member.discord_id == 7070))).scalar_one()
+        sheet = SoftresSheetRow(
+            code="LEADER01",
+            raid="hyjal-summit",
+            title="Hyjal PUG",
+            starts_at=BASE_START - timedelta(minutes=30),
+            created_by=leader.id,
+        )
+        session.add(sheet)
+        await session.commit()
+        sheet_code = sheet.code
+
+    uploaded = await _upload(member_client, _pull_payload(encounter_id=9001, zone="Hyjal Summit"))
+    assert uploaded.status_code == 201, uploaded.text
+    detail = (await member_client.get(f"{PULLS_PATH}/{uploaded.json()['id']}")).json()
+    assert detail["softres_sheet_id"] == sheet_code
+
+
+async def test_softres_link_by_reserved_character(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7071, roles=[])
+    async with db_sessionmaker() as session:
+        other = Member(discord_id=990071, username="leader", is_guild_member=True)
+        session.add(other)
+        await session.flush()
+        sheet = SoftresSheetRow(
+            code="RESERVE1",
+            raid="hyjal-summit",
+            title="Hyjal PUG",
+            starts_at=BASE_START - timedelta(minutes=10),
+            created_by=other.id,
+        )
+        session.add(sheet)
+        await session.flush()
+        session.add(SoftresEntryRow(sheet_id=sheet.id, character="Coffee", character_key="coffee"))
+        await session.commit()
+        sheet_code = sheet.code
+
+    uploaded = await _upload(member_client, _pull_payload(encounter_id=9002, zone="Hyjal Summit", logger_name="Coffee"))
+    assert uploaded.status_code == 201, uploaded.text
+    detail = (await member_client.get(f"{PULLS_PATH}/{uploaded.json()['id']}")).json()
+    assert detail["softres_sheet_id"] == sheet_code
+
+
+async def test_no_softres_link_when_no_matching_sheet(member_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(member_client, discord_state, discord_id=7072, roles=[])
+    uploaded = await _upload(member_client, _pull_payload(encounter_id=9003, zone="Hyjal Summit"))
+    assert uploaded.status_code == 201, uploaded.text
+    detail = (await member_client.get(f"{PULLS_PATH}/{uploaded.json()['id']}")).json()
+    assert detail["softres_sheet_id"] is None

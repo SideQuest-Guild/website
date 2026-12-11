@@ -1,0 +1,482 @@
+"""After-pull review service: ingest, dedupe, softres-link and store a ``PullSummary`` upload.
+
+Also computes attempt/night/prev/next, and serves the bot's pending/review/Discord/channel routes.
+
+See ``local://pull-review-contract.md``.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+import secrets
+import string
+from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
+
+from advanced_alchemy.repository import SQLAlchemyAsyncRepository
+from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
+from litestar.exceptions import HTTPException, NotFoundException, ValidationException
+from litestar.status_codes import HTTP_429_TOO_MANY_REQUESTS
+from pydantic import ValidationError as PydanticValidationError
+from sqlalchemy import func, select
+
+from sidequest_api.domain.softres.services import character_key as softres_character_key
+from sidequest_api.domain.softres.services import list_raids
+from sidequest_common.models import GuildConfig, Member, PullUploadAttempt
+from sidequest_common.models import Pull as PullRow
+from sidequest_common.models import SoftresEntry as SoftresEntryRow
+from sidequest_common.models import SoftresSheet as SoftresSheetRow
+from sidequest_common.schemas import (
+    DEDUPE_WINDOW_SECONDS,
+    MAX_DECODED_BYTES,
+    MAX_GZIP_BYTES,
+    MAX_PULL_LIST_LIMIT,
+    NIGHT_GAP,
+    SOFTRES_LINK_AFTER,
+    SOFTRES_LINK_BEFORE,
+    UPLOAD_RATE_LIMIT_PER_HOUR,
+    PullChannel,
+    PullDetail,
+    PullDiscordUpdate,
+    PullListItem,
+    PullNightDeath,
+    PullNightEntry,
+    PullPending,
+    PullSummary,
+    PullUploadResult,
+    Review,
+    ReviewStatus,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from uuid import UUID
+
+_PUBLIC_ID_ALPHABET = string.ascii_letters + string.digits
+_PUBLIC_ID_LENGTH = 14
+_PUBLIC_ID_ATTEMPTS = 20
+DISCORD_POST_WINDOW_MINUTES = 30
+"""How long after upload a pull's stats embed is still worth posting to Discord."""
+PENDING_SCAN_LIMIT = 50
+PENDING_RESULT_LIMIT = 10
+
+
+def _gzip_decode(raw: bytes) -> bytes:
+    try:
+        return gzip.decompress(raw)
+    except OSError as exc:
+        msg = "Upload is not valid gzip"
+        raise ValidationException(msg) from exc
+
+
+def _decode_summary(decoded: bytes) -> PullSummary:
+    try:
+        data = json.loads(decoded)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        msg = "Pull payload is not valid JSON"
+        raise ValidationException(msg) from exc
+    try:
+        return PullSummary.model_validate(data)
+    except PydanticValidationError as exc:
+        msg = f"Invalid PullSummary: {exc}"
+        raise ValidationException(msg) from exc
+
+
+def _normalize_zone(zone: str) -> str:
+    """Case-folded, leading-``"the "``-stripped zone/raid name, for matching a pull's zone to a softres raid."""
+    folded = zone.strip().casefold()
+    return folded.removeprefix("the ")
+
+
+class PullRepository(SQLAlchemyAsyncRepository[PullRow]):
+    """Pull persistence."""
+
+    model_type = PullRow
+
+
+class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
+    """Ingests ``PullSummary`` uploads.
+
+    Handles dedupe, the softres link and the rate limit; also serves reviews, listings, and the bot's
+    pending/review/Discord/channel routes.
+    """
+
+    repository_type = PullRepository
+
+    # --- Upload (POST /api/pulls) ------------------------------------------------------------------------------
+
+    async def ingest(
+        self,
+        raw: bytes,
+        *,
+        content_encoding: str | None,
+        guild_id: int,
+        uploader: Member,
+        actor_key: str,
+        base_url: str,
+    ) -> tuple[PullUploadResult, int]:
+        """Validate, dedupe and store one upload. Returns the response body and the HTTP status (201/200).
+
+        Raises ``ValidationException`` (400) on a bad/oversized payload, ``HTTPException`` (429) over the
+        per-token rate limit.
+        """
+        await self._enforce_rate_limit(actor_key)
+        is_gzip = bool(content_encoding) and "gzip" in content_encoding.lower()
+        if is_gzip:
+            if len(raw) > MAX_GZIP_BYTES:
+                msg = f"Compressed upload exceeds {MAX_GZIP_BYTES} bytes"
+                raise ValidationException(msg)
+            decoded = _gzip_decode(raw)
+        else:
+            decoded = raw
+        if len(decoded) > MAX_DECODED_BYTES:
+            msg = f"Decoded upload exceeds {MAX_DECODED_BYTES} bytes"
+            raise ValidationException(msg)
+        payload = _decode_summary(decoded)
+        gz_bytes = raw if is_gzip else gzip.compress(decoded)
+        sample_count = payload.tracks.sample_count
+        death_count = len(payload.deaths)
+
+        session = self.repository.session
+        existing = await self._find_duplicate(guild_id, payload.encounter.id, payload.started_at)
+        if existing is not None:
+            duplicate = True
+            if sample_count > existing.track_sample_count:
+                self._apply_payload(existing, payload, gz_bytes, death_count=death_count, sample_count=sample_count)
+                await session.commit()
+            pull = existing
+            status_code = 200
+        else:
+            duplicate = False
+            pull = PullRow(public_id=await self._generate_public_id(), guild_id=guild_id, uploaded_by=uploader.id)
+            self._apply_payload(pull, payload, gz_bytes, death_count=death_count, sample_count=sample_count)
+            pull.softres_sheet_id = await self._find_softres_sheet(
+                uploader=uploader,
+                logger_name=payload.source.logger.name,
+                zone=payload.encounter.zone,
+                pull_started_at=payload.started_at,
+            )
+            session.add(pull)
+            await session.commit()
+            status_code = 201
+        return PullUploadResult(
+            id=pull.public_id, url=f"{base_url}/pulls/pull/?id={pull.public_id}", duplicate=duplicate
+        ), status_code
+
+    def _apply_payload(
+        self, pull: PullRow, payload: PullSummary, gz_bytes: bytes, *, death_count: int, sample_count: int
+    ) -> None:
+        pull.encounter_id = payload.encounter.id
+        pull.encounter_name = payload.encounter.name
+        pull.zone = payload.encounter.zone
+        pull.difficulty_id = payload.encounter.difficulty
+        pull.group_size = payload.encounter.group_size
+        pull.success = payload.encounter.success
+        pull.boss_hp_pct_end = payload.boss_hp_pct_end
+        pull.fight_ms = payload.encounter.fight_ms
+        pull.started_at = payload.started_at
+        pull.ended_at = payload.ended_at
+        pull.death_count = death_count
+        pull.track_sample_count = sample_count
+        pull.payload_gz = gz_bytes
+
+    async def _find_duplicate(self, guild_id: int, encounter_id: int, started_at: datetime) -> PullRow | None:
+        window = timedelta(seconds=DEDUPE_WINDOW_SECONDS)
+        stmt = select(PullRow).where(
+            PullRow.guild_id == guild_id,
+            PullRow.encounter_id == encounter_id,
+            PullRow.started_at >= started_at - window,
+            PullRow.started_at <= started_at + window,
+        )
+        return (await self.repository.session.execute(stmt)).scalars().first()
+
+    async def _generate_public_id(self) -> str:
+        session = self.repository.session
+        for _ in range(_PUBLIC_ID_ATTEMPTS):
+            candidate = "".join(secrets.choice(_PUBLIC_ID_ALPHABET) for _ in range(_PUBLIC_ID_LENGTH))
+            exists = (
+                await session.execute(select(PullRow.id).where(PullRow.public_id == candidate))
+            ).scalar_one_or_none()
+            if exists is None:
+                return candidate
+        msg = "Could not generate a unique pull id"
+        raise RuntimeError(msg)
+
+    async def _find_softres_sheet(
+        self, *, uploader: Member, logger_name: str, zone: str, pull_started_at: datetime
+    ) -> UUID | None:
+        normalized_zone = _normalize_zone(zone)
+        slug = next((raid.slug for raid in list_raids() if _normalize_zone(raid.name) == normalized_zone), None)
+        if slug is None:
+            return None
+        session = self.repository.session
+        window_start = pull_started_at - timedelta(seconds=SOFTRES_LINK_BEFORE)
+        window_end = pull_started_at + timedelta(seconds=SOFTRES_LINK_AFTER)
+        stmt = select(SoftresSheetRow).where(
+            SoftresSheetRow.raid == slug,
+            SoftresSheetRow.starts_at.is_not(None),
+            SoftresSheetRow.starts_at >= window_start,
+            SoftresSheetRow.starts_at <= window_end,
+        )
+        candidates = (await session.execute(stmt)).scalars().all()
+        for sheet in candidates:
+            if sheet.created_by == uploader.id:
+                return sheet.id
+        logger_key = softres_character_key(logger_name)
+        for sheet in candidates:
+            reserved = await session.scalar(
+                select(func.count())
+                .select_from(SoftresEntryRow)
+                .where(SoftresEntryRow.sheet_id == sheet.id, SoftresEntryRow.character_key == logger_key)
+            )
+            if reserved:
+                return sheet.id
+        return None
+
+    async def _enforce_rate_limit(self, actor_key: str) -> None:
+        session = self.repository.session
+        window_start = datetime.now(UTC) - timedelta(hours=1)
+        count = await session.scalar(
+            select(func.count())
+            .select_from(PullUploadAttempt)
+            .where(PullUploadAttempt.actor_key == actor_key, PullUploadAttempt.created_at >= window_start)
+        )
+        if count and count >= UPLOAD_RATE_LIMIT_PER_HOUR:
+            msg = f"Rate limit exceeded: {count} uploads from this token in the last hour"
+            raise HTTPException(status_code=HTTP_429_TOO_MANY_REQUESTS, detail=msg)
+        session.add(PullUploadAttempt(actor_key=actor_key))
+        await session.commit()
+
+    # --- Night/attempt math, shared by the public detail/list reads and the bot's pending route ------------------
+
+    async def _night_pulls(self, guild_id: int, zone: str) -> list[PullRow]:
+        stmt = select(PullRow).where(PullRow.guild_id == guild_id, PullRow.zone == zone).order_by(PullRow.started_at)
+        return list((await self.repository.session.execute(stmt)).scalars().all())
+
+    @staticmethod
+    def _segment_nights(pulls: Sequence[PullRow]) -> list[list[PullRow]]:
+        segments: list[list[PullRow]] = []
+        gap = timedelta(seconds=NIGHT_GAP)
+        for pull in pulls:
+            if segments and (pull.started_at - segments[-1][-1].started_at) < gap:
+                segments[-1].append(pull)
+            else:
+                segments.append([pull])
+        return segments
+
+    async def _night_context(self, pull: PullRow) -> tuple[list[PullRow], int]:
+        """``(segment, index)``: every pull of the night containing ``pull``, and ``pull``'s position in it."""
+        pulls = await self._night_pulls(pull.guild_id, pull.zone)
+        for segment in self._segment_nights(pulls):
+            for index, candidate in enumerate(segment):
+                if candidate.id == pull.id:
+                    return segment, index
+        return [pull], 0
+
+    # --- Reads -------------------------------------------------------------------------------------------------
+
+    async def get_detail(self, public_id: str, *, base_url: str) -> PullDetail:
+        """``GET /api/pulls/{id}`` (public). 404 for an unknown ``public_id``."""
+        pull = await self._get_by_public_id(public_id)
+        segment, index = await self._night_context(pull)
+        attempt = sum(1 for p in segment[: index + 1] if p.encounter_id == pull.encounter_id)
+        uploaded_by = "Someone"
+        if pull.uploaded_by is not None:
+            member = await self.repository.session.get(Member, pull.uploaded_by)
+            if member is not None:
+                uploaded_by = member.display_name
+        softres_sheet_code = None
+        if pull.softres_sheet_id is not None:
+            softres_sheet_code = await self.repository.session.scalar(
+                select(SoftresSheetRow.code).where(SoftresSheetRow.id == pull.softres_sheet_id)
+            )
+        return PullDetail(
+            id=pull.public_id,
+            url=f"{base_url}/pulls/pull/?id={pull.public_id}",
+            zone=pull.zone,
+            encounter_name=pull.encounter_name,
+            success=pull.success,
+            boss_hp_pct_end=pull.boss_hp_pct_end,
+            fight_ms=pull.fight_ms,
+            started_at=pull.started_at,
+            attempt=attempt,
+            night_id=segment[0].public_id,
+            uploaded_by=uploaded_by,
+            prev_id=segment[index - 1].public_id if index > 0 else None,
+            next_id=segment[index + 1].public_id if index + 1 < len(segment) else None,
+            softres_sheet_id=softres_sheet_code,
+            summary=self._decode_payload(pull),
+            review=Review.model_validate(pull.review) if pull.review else None,
+            review_status=ReviewStatus(pull.review_status),
+        )
+
+    async def list_for_guild(
+        self, guild_id: int, *, limit: int, before: datetime | None, base_url: str
+    ) -> list[PullListItem]:
+        """``GET /api/pulls`` (member session), newest first, capped at ``MAX_PULL_LIST_LIMIT``."""
+        limit = min(limit, MAX_PULL_LIST_LIMIT)
+        stmt = select(PullRow).where(PullRow.guild_id == guild_id)
+        if before is not None:
+            stmt = stmt.where(PullRow.started_at < before)
+        stmt = stmt.order_by(PullRow.started_at.desc()).limit(limit)
+        pulls = (await self.repository.session.execute(stmt)).scalars().all()
+        night_cache: dict[str, list[list[PullRow]]] = {}
+        items = []
+        for pull in pulls:
+            segments = night_cache.get(pull.zone)
+            if segments is None:
+                segments = self._segment_nights(await self._night_pulls(guild_id, pull.zone))
+                night_cache[pull.zone] = segments
+            segment, index = next(
+                ((seg, i) for seg in segments for i, p in enumerate(seg) if p.id == pull.id), ([pull], 0)
+            )
+            attempt = sum(1 for p in segment[: index + 1] if p.encounter_id == pull.encounter_id)
+            items.append(
+                PullListItem(
+                    id=pull.public_id,
+                    url=f"{base_url}/pulls/pull/?id={pull.public_id}",
+                    zone=pull.zone,
+                    encounter_name=pull.encounter_name,
+                    success=pull.success,
+                    boss_hp_pct_end=pull.boss_hp_pct_end,
+                    fight_ms=pull.fight_ms,
+                    started_at=pull.started_at,
+                    attempt=attempt,
+                    night_id=segment[0].public_id,
+                    death_count=pull.death_count,
+                    review_status=ReviewStatus(pull.review_status),
+                )
+            )
+        return items
+
+    # --- Bot routes ----------------------------------------------------------------------------------------------
+
+    async def list_pending(self, guild_id: int, *, base_url: str) -> list[PullPending]:
+        """``GET /api/guilds/{guild_id}/pulls/pending`` (bot), oldest first, max 10.
+
+        A pull is pending while its review is, or while it still has no Discord post, has somewhere to post, and is
+        recent enough that a post is still news (a channel set up later never floods it with old pulls). Without
+        that, pulls with no channel would sit in the queue forever and crowd out new ones.
+        """
+        post_cutoff = datetime.now(UTC) - timedelta(minutes=DISCORD_POST_WINDOW_MINUTES)
+        stmt = (
+            select(PullRow)
+            .where(
+                PullRow.guild_id == guild_id,
+                (PullRow.review_status == ReviewStatus.PENDING.value)
+                | (PullRow.discord_message_id.is_(None) & (PullRow.created_at >= post_cutoff)),
+            )
+            .order_by(PullRow.started_at)
+            .limit(PENDING_SCAN_LIMIT)
+        )
+        pulls = (await self.repository.session.execute(stmt)).scalars().all()
+        config = await self._get_guild_config(guild_id)
+        default_channel_id = config.pull_channel_id if config else None
+        results = []
+        for pull in pulls:
+            if len(results) >= PENDING_RESULT_LIMIT:
+                break
+            channel_id = default_channel_id
+            if pull.softres_sheet_id is not None:
+                sheet_channel = await self.repository.session.scalar(
+                    select(SoftresSheetRow.discord_channel_id).where(SoftresSheetRow.id == pull.softres_sheet_id)
+                )
+                if sheet_channel is not None:
+                    channel_id = sheet_channel
+            if pull.review_status != ReviewStatus.PENDING.value and channel_id is None:
+                continue
+            segment, index = await self._night_context(pull)
+            attempt = sum(1 for p in segment[: index + 1] if p.encounter_id == pull.encounter_id)
+            night = [
+                PullNightEntry(
+                    id=earlier.public_id,
+                    attempt=sum(1 for p in segment[: i + 1] if p.encounter_id == earlier.encounter_id),
+                    encounter_name=earlier.encounter_name,
+                    success=earlier.success,
+                    boss_hp_pct_end=earlier.boss_hp_pct_end,
+                    death_count=earlier.death_count,
+                    deaths=self._night_deaths(earlier),
+                )
+                for i, earlier in enumerate(segment[:index])
+            ]
+            results.append(
+                PullPending(
+                    id=pull.public_id,
+                    url=f"{base_url}/pulls/pull/?id={pull.public_id}",
+                    attempt=attempt,
+                    channel_id=str(channel_id) if channel_id is not None else None,
+                    discord_message_id=str(pull.discord_message_id) if pull.discord_message_id is not None else None,
+                    review_status=ReviewStatus(pull.review_status),
+                    summary=self._decode_payload(pull),
+                    night=night,
+                )
+            )
+        return results
+
+    @staticmethod
+    def _night_deaths(pull: PullRow) -> list[PullNightDeath]:
+        summary = PullsService._decode_payload(pull)
+        units = summary.units
+        deaths = []
+        for death in summary.deaths:
+            name = units[death.unit].name if death.unit < len(units) else "Someone"
+            spell = death.killing_blow.spell if death.killing_blow else "something"
+            deaths.append(PullNightDeath(name=name, spell=spell))
+        return deaths
+
+    @staticmethod
+    def _decode_payload(pull: PullRow) -> PullSummary:
+        return PullSummary.model_validate(json.loads(gzip.decompress(pull.payload_gz)))
+
+    async def update_review(self, guild_id: int, public_id: str, review: Review) -> None:
+        """``PUT /api/guilds/{guild_id}/pulls/{id}/review`` (bot)."""
+        pull = await self._get_guild_pull(guild_id, public_id)
+        pull.review = review.model_dump(mode="json")
+        pull.review_status = review.status
+        await self.repository.session.commit()
+
+    async def update_discord(self, guild_id: int, public_id: str, data: PullDiscordUpdate) -> None:
+        """``PUT /api/guilds/{guild_id}/pulls/{id}/discord`` (bot)."""
+        pull = await self._get_guild_pull(guild_id, public_id)
+        pull.discord_message_id = int(data.message_id)
+        pull.discord_channel_id = int(data.channel_id)
+        await self.repository.session.commit()
+
+    async def get_channel(self, guild_id: int) -> PullChannel:
+        """``GET /api/guilds/{guild_id}/pulls/channel`` (bot)."""
+        config = await self._get_guild_config(guild_id)
+        channel_id = config.pull_channel_id if config else None
+        return PullChannel(channel_id=str(channel_id) if channel_id is not None else None)
+
+    async def set_channel(self, guild_id: int, channel_id: int | None) -> PullChannel:
+        """``PUT /api/guilds/{guild_id}/pulls/channel`` (bot). ``channel_id=None`` clears it."""
+        session = self.repository.session
+        config = await self._get_guild_config(guild_id)
+        if config is None:
+            config = GuildConfig(guild_id=guild_id)
+            session.add(config)
+        config.pull_channel_id = channel_id
+        await session.commit()
+        return PullChannel(channel_id=str(channel_id) if channel_id is not None else None)
+
+    async def _get_guild_config(self, guild_id: int) -> GuildConfig | None:
+        return (
+            await self.repository.session.execute(select(GuildConfig).where(GuildConfig.guild_id == guild_id))
+        ).scalar_one_or_none()
+
+    async def _get_by_public_id(self, public_id: str) -> PullRow:
+        pull = (
+            await self.repository.session.execute(select(PullRow).where(PullRow.public_id == public_id))
+        ).scalar_one_or_none()
+        if pull is None:
+            msg = f"No pull {public_id}"
+            raise NotFoundException(msg)
+        return pull
+
+    async def _get_guild_pull(self, guild_id: int, public_id: str) -> PullRow:
+        pull = await self._get_by_public_id(public_id)
+        if pull.guild_id != guild_id:
+            msg = f"No pull {public_id}"
+            raise NotFoundException(msg)
+        return pull

@@ -101,3 +101,8 @@ class GuildConfig(UUIDAuditBase):
     # Loot council
     loot_log_channel_id: Mapped[int | None] = mapped_column(BigInteger, default=None)
     """Where the bot posts council loot decisions and voids; officers set it."""
+
+    # After-pull review
+    pull_channel_id: Mapped[int | None] = mapped_column(BigInteger, default=None)
+    """Where the bot posts pending pull reviews when a pull's softres sheet has no Discord group channel.
+    Officers set it."""

@@ -1,0 +1,200 @@
+// Run with `node --test src/scripts/*.test.ts` (see package.json's "test:unit"). Pure module, no browser needed.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import type { PullListItem, PullTrack, RaidGuideDataRaid } from "./api";
+import {
+  convexHull,
+  formatDuration,
+  formatPercent,
+  groupPullsByNight,
+  isAvoidableAbility,
+  matchGuideAbility,
+  matchGuideBoss,
+  normalizeGuideName,
+  projectPosition,
+  sampleTrackAt,
+  specClass,
+} from "./pull-review-helpers.ts";
+
+test("projectPosition: north-up screen coordinates flip and swap the world axes", () => {
+  assert.deepEqual(projectPosition(1269.5, -3818.9), { x: 3818.9, y: -1269.5 });
+  assert.deepEqual(projectPosition(0, 0), { x: -0, y: -0 });
+});
+
+test("specClass: resolves the five confirmed spec ids, null for anything else", () => {
+  assert.equal(specClass(1488), "rogue");
+  assert.equal(specClass(1482), "mage");
+  assert.equal(specClass(9999), null);
+  assert.equal(specClass(undefined), null);
+});
+
+test("normalizeGuideName: lowercases, strips punctuation, drops a leading 'the '", () => {
+  assert.equal(normalizeGuideName("The Ancient of Decay"), "ancient of decay");
+  assert.equal(normalizeGuideName("Chillhowl"), "chillhowl");
+  assert.equal(normalizeGuideName("Rot-Cloud!"), "rotcloud");
+});
+
+const RAIDS: RaidGuideDataRaid[] = [
+  {
+    slug: "barrow-deeps",
+    name: "Barrow Deeps",
+    bosses: [
+      {
+        name: "Deepscar Matriarch",
+        aliases: ["Chillhowl"],
+        npc_id: 259867,
+        anchor: "stop-1",
+        url: "/raid-guides/barrow-deeps/#stop-1",
+        abilities: [
+          {
+            name: "Stalagmite Upheaval",
+            spell_id: 1302987,
+            what: "Every 10 seconds, bursts under a random player for frost damage to them and everyone within 5 yards.",
+            answer: "everyone",
+          },
+          {
+            name: "Rime Slam",
+            spell_id: 1302623,
+            what: "A frost hit on the tank every 10 seconds.",
+            answer: "tank",
+          },
+        ],
+        tank: "Swap stacks.",
+        healer: "Heal through the Blizzard.",
+        dps: "Spread out and dodge the boulders.",
+        kicks_cc: "",
+      },
+    ],
+  },
+];
+
+test("matchGuideBoss: matches by exact name", () => {
+  const match = matchGuideBoss(RAIDS, "Deepscar Matriarch");
+  assert.equal(match?.boss.name, "Deepscar Matriarch");
+  assert.equal(match?.raid.slug, "barrow-deeps");
+});
+
+test("matchGuideBoss: matches by alias and is case/punctuation insensitive", () => {
+  assert.equal(matchGuideBoss(RAIDS, "chillhowl")?.boss.name, "Deepscar Matriarch");
+  assert.equal(matchGuideBoss(RAIDS, "THE Deepscar Matriarch!")?.boss.name, "Deepscar Matriarch");
+});
+
+test("matchGuideBoss: null for an encounter no guide has", () => {
+  assert.equal(matchGuideBoss(RAIDS, "Totally Unknown Boss"), null);
+});
+
+test("matchGuideAbility: matches by spell_id first, falls back to name", () => {
+  const boss = RAIDS[0]!.bosses[0]!;
+  assert.equal(matchGuideAbility(boss, 1302987, "renamed in-game")?.name, "Stalagmite Upheaval");
+  assert.equal(matchGuideAbility(boss, null, "Rime Slam")?.name, "Rime Slam");
+  assert.equal(matchGuideAbility(boss, 999, "Nonexistent"), null);
+});
+
+test("isAvoidableAbility: everyone-answer abilities and dodge/spread text count as avoidable", () => {
+  const boss = RAIDS[0]!.bosses[0]!;
+  assert.equal(isAvoidableAbility(boss.abilities[0]!), true); // answer: "everyone"
+  assert.equal(isAvoidableAbility(boss.abilities[1]!), false); // answer: "tank", no avoidable text
+});
+
+test("formatDuration: ms to m:ss, clamped at zero", () => {
+  assert.equal(formatDuration(191000), "3:11");
+  assert.equal(formatDuration(5000), "0:05");
+  assert.equal(formatDuration(-100), "0:00");
+  assert.equal(formatDuration(Number.NaN), "0:00");
+});
+
+test("formatPercent: rounds to a whole percent, '?' for null", () => {
+  assert.equal(formatPercent(42.1), "42%");
+  assert.equal(formatPercent(0), "0%");
+  assert.equal(formatPercent(null), "?");
+});
+
+function pull(overrides: Partial<PullListItem>): PullListItem {
+  return {
+    id: "p1",
+    url: "https://sidequest-guild.com/pulls/pull/?id=p1",
+    zone: "The Barrow Deeps",
+    encounter_name: "Deepscar Matriarch",
+    success: false,
+    boss_hp_pct_end: 42.1,
+    fight_ms: 191000,
+    started_at: "2026-12-11T02:15:03.123Z",
+    attempt: 1,
+    night_id: "night-1",
+    death_count: 2,
+    review_status: "done",
+    ...overrides,
+  };
+}
+
+test("groupPullsByNight: keeps newest-first order, groups consecutive same-night pulls", () => {
+  const pulls = [
+    pull({ id: "a", night_id: "night-2", started_at: "2026-12-12T01:00:00Z" }),
+    pull({ id: "b", night_id: "night-1", started_at: "2026-12-11T02:00:00Z" }),
+    pull({ id: "c", night_id: "night-1", started_at: "2026-12-11T01:30:00Z" }),
+  ];
+  const groups = groupPullsByNight(pulls);
+  assert.equal(groups.length, 2);
+  assert.deepEqual(
+    groups.map((g) => g.pulls.map((p) => p.id)),
+    [["a"], ["b", "c"]],
+  );
+  assert.equal(groups[0]!.night_id, "night-2");
+});
+
+test("convexHull: returns the outer points of a position cloud, drops interior points", () => {
+  const hull = convexHull([
+    { x: 0, y: 0 },
+    { x: 10, y: 0 },
+    { x: 10, y: 10 },
+    { x: 0, y: 10 },
+    { x: 5, y: 5 }, // interior
+  ]);
+  assert.equal(hull.length, 4);
+  assert.equal(
+    hull.some((p) => p.x === 5 && p.y === 5),
+    false,
+  );
+});
+
+test("convexHull: fewer than 3 distinct points returns them unchanged", () => {
+  assert.deepEqual(convexHull([{ x: 1, y: 1 }]), [{ x: 1, y: 1 }]);
+  assert.deepEqual(convexHull([]), []);
+});
+
+const TRACK: PullTrack[] = [
+  [0, 0, 0, 100],
+  [500, 10, 0, 90],
+  [1000, 20, 0, 80],
+];
+
+test("sampleTrackAt: interpolates between bracketing samples", () => {
+  const { sample } = sampleTrackAt(TRACK, 0, 250);
+  assert.equal(sample?.x, 5);
+  assert.equal(sample?.hpPct, 95);
+});
+
+test("sampleTrackAt: exact sample times return that sample unmodified", () => {
+  assert.equal(sampleTrackAt(TRACK, 0, 500).sample?.x, 10);
+});
+
+test("sampleTrackAt: before the first sample is null (not on the field yet)", () => {
+  assert.equal(sampleTrackAt(TRACK, 0, -100).sample, null);
+});
+
+test("sampleTrackAt: after the last sample holds its last value", () => {
+  const { sample } = sampleTrackAt(TRACK, 0, 5000);
+  assert.equal(sample?.x, 20);
+  assert.equal(sample?.hpPct, 80);
+});
+
+test("sampleTrackAt: the cursor can walk backward for scrubbing", () => {
+  const forward = sampleTrackAt(TRACK, 0, 1000);
+  const backward = sampleTrackAt(TRACK, forward.cursor, 100);
+  assert.equal(backward.sample?.x, 2);
+});
+
+test("sampleTrackAt: an empty track is always null", () => {
+  assert.deepEqual(sampleTrackAt([], 0, 100), { cursor: 0, sample: null });
+});

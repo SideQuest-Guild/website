@@ -13,6 +13,7 @@ interface Props {
     | "raids"
     | "dungeons"
     | "raid-guides"
+    | "pulls"
     | "ledger"
     | "heroes"
     | "guild"
@@ -41,6 +42,7 @@ const raidsCurrent =
   current === "ledger" ||
   current === "dungeons" ||
   current === "raid-guides" ||
+  current === "pulls" ||
   current === "softres";
 const guildCurrent =
   current === "guild" || current === "heroes" || current === "rules" || current === "pvp" || current === "market";
@@ -81,6 +83,12 @@ const raidEntries: NavEntry[] = [
     icon: "i-nav-raid-guides",
     name: "Raid guides",
     desc: "Every boss in Forever's three raids, in kill order.",
+  },
+  {
+    href: "/pulls/",
+    icon: "i-nav-pull-reviews",
+    name: "Pull reviews",
+    desc: "Replay a boss pull: who died to what, and AI coaching notes.",
   },
   {
     href: "/events/?kind=raid",

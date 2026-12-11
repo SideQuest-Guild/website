@@ -219,6 +219,14 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
             "string, starting a Discord group) needs to be its creator or an officer."
         ),
     },
+    "After-pull review": {
+        "After-pull review": (
+            "Upload a PullSummary moments after a boss wipe or kill, read one back with its stats, timeline and "
+            "AI review, and a guild member's recent pull history. Uploading needs a guild member session or "
+            "SideQuest Companion's sync token; reading one pull is public (the id is unguessable); listing a "
+            "guild's pulls needs a guild member session."
+        ),
+    },
     "MCP": {
         "MCP tokens": "Create and revoke bearer tokens for MCP clients. An officer must be signed in.",
     },
@@ -261,6 +269,10 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
         "Soft reserves bot": (
             "One-click PUG Discord group requests from soft-reserves sheets, and the bot's ack. Called by the "
             "bot with its shared key."
+        ),
+        "After-pull review bot": (
+            "Pulls still needing a Discord post or review, saving the AI review and the posted stats embed, "
+            "and the pull-review channel setting. Called by the bot with its shared key."
         ),
     },
 }

@@ -61,6 +61,7 @@ from sidequest_api.domain.mcp.controllers import McpTokensController
 from sidequest_api.domain.member_links.controllers import MemberLinksController
 from sidequest_api.domain.member_profiles.controllers import MemberProfilesController
 from sidequest_api.domain.members.controllers import MembersController
+from sidequest_api.domain.pulls.controllers import PullsBotController, PullsController
 from sidequest_api.domain.pvp.controllers import PvpController
 from sidequest_api.domain.recruiting.controllers import RecruitingController
 from sidequest_api.domain.recruitment.controllers import RecruitmentController
@@ -106,6 +107,7 @@ guild_controllers = [
     SimsController,
     SoftresDiscordController,
     MarketReportBotController,
+    PullsBotController,
 ]
 
 public_routes = [
@@ -157,4 +159,5 @@ public_routes = [
     VaultFilesController,
     VaultFileController,
     SoftresController,
+    PullsController,
 ]

@@ -1,0 +1,424 @@
+/* Pull reviews: the guild's recent-pulls list (/pulls/) and one pull's replay + stats (/pulls/pull/). */
+
+/* ——— /pulls/pull/: header ——— */
+.pull-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.pull-zone {
+  font-size: var(--body);
+  color: var(--ink);
+}
+.pull-meta {
+  margin-top: 4px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mist-2, var(--ink-3));
+}
+.pull-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pull-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+.pull-nav-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--mist, var(--ink-3));
+  text-decoration: none;
+}
+.pull-nav-link:hover,
+.pull-nav-link:focus-visible {
+  color: var(--gold);
+}
+.pull-nav-next {
+  margin-left: auto;
+}
+
+/* ——— Replay ——— */
+.pull-replay-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 560px;
+  border: 1px solid var(--stone);
+  background: rgba(6, 10, 18, 0.55);
+}
+.pull-replay-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.pull-replay-label {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  margin: 0;
+  padding: 2px 8px;
+  font-size: 13px;
+  color: var(--mist);
+  background: rgba(6, 10, 18, 0.7);
+  pointer-events: none;
+}
+.pull-replay-label:empty {
+  display: none;
+}
+
+.pull-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+.pull-play-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+.pull-speed-group {
+  display: flex;
+  gap: 4px;
+}
+.pull-speed-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--stone);
+  background: rgba(10, 16, 29, 0.55);
+  color: var(--mist);
+  font-size: 13px;
+}
+.pull-speed-btn:hover,
+.pull-speed-btn:focus-visible {
+  border-color: var(--gold-2);
+  color: var(--gold);
+}
+.pull-speed-btn.is-active {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.pull-time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--mist-2, var(--ink-3));
+  font-size: 13px;
+}
+
+.pull-scrubber-wrap {
+  position: relative;
+  margin-top: 16px;
+  height: 56px;
+}
+.pull-scrubber-sparkline {
+  position: absolute;
+  inset: 0 0 24px 0;
+  width: 100%;
+  height: calc(100% - 24px);
+  pointer-events: none;
+  opacity: 0.6;
+}
+.pull-scrubber {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+.pull-scrubber-ticks {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 24px;
+  pointer-events: none;
+}
+.pull-tick {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 24px;
+  min-width: 0;
+  padding: 0 6px; /* widens the hit target without widening the visible mark */
+  border: none;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.pull-tick::before {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 100%;
+  margin: 0 auto;
+}
+.pull-tick-death::before {
+  background: #e24b4b;
+}
+.pull-tick-cast::before {
+  background: var(--gold-2);
+  opacity: 0.7;
+}
+.pull-replay-hint {
+  margin-top: 10px;
+}
+
+/* ——— Panels ——— */
+.pull-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 2.4vw, 40px);
+  margin-top: clamp(24px, 2.4vw, 36px);
+}
+.pull-panel-wide {
+  grid-column: 1 / -1;
+}
+.pull-deaths,
+.pull-utility-list,
+.pull-timeline {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pull-timeline {
+  max-height: 320px;
+  overflow-y: auto;
+}
+.pull-death {
+  border-bottom: 1px solid var(--hair);
+  padding-bottom: 10px;
+}
+.pull-death-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pull-death-jump {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--stone);
+  background: rgba(10, 16, 29, 0.55);
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.pull-death-jump:hover,
+.pull-death-jump:focus-visible {
+  border-color: var(--gold);
+}
+.pull-death-name {
+  color: var(--ink);
+  font-weight: 500;
+}
+.pull-death-blow {
+  color: var(--mist-2, var(--ink-3));
+  font-size: 13px;
+}
+.pull-death-recap {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--mist, var(--ink-3));
+}
+
+.pull-bar-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pull-bar-row,
+.pull-total-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 160px) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.pull-total-row {
+  grid-template-columns: minmax(0, 1fr) minmax(70px, 120px) auto minmax(70px, 120px) auto;
+}
+.pull-bar-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.pull-bar-track {
+  position: relative;
+  height: 8px;
+  background: rgba(150, 172, 210, 0.14);
+}
+.pull-bar-fill {
+  position: absolute;
+  inset: 0;
+  width: 0;
+  background: var(--gold-2);
+}
+.pull-bar-fill-heal {
+  background: #4fdc2e;
+}
+.pull-bar-value {
+  white-space: nowrap;
+  color: var(--mist, var(--ink-3));
+  font-variant-numeric: tabular-nums;
+}
+
+/* ——— Coach ——— */
+.pull-coach-headline {
+  font-size: var(--body);
+  color: var(--gold);
+}
+.pull-coach-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+  margin-top: clamp(20px, 2vw, 28px);
+}
+.pull-coach-group ul {
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
+#pull-coach-done .pull-coach-next-title {
+  margin-top: 16px;
+}
+.pull-coach-next {
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
+
+@media (max-width: 900px) {
+  .pull-panels {
+    grid-template-columns: 1fr;
+  }
+  .pull-coach-notes {
+    grid-template-columns: 1fr;
+  }
+  .pull-bar-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label value" "track track";
+  }
+  .pull-bar-row .pull-bar-label {
+    grid-area: label;
+  }
+  .pull-bar-row .pull-bar-value {
+    grid-area: value;
+  }
+  .pull-bar-row .pull-bar-track {
+    grid-area: track;
+  }
+  .pull-total-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label label" "dmg-track dmg-value" "heal-track heal-value";
+    row-gap: 4px;
+  }
+  .pull-total-row .pull-bar-label {
+    grid-area: label;
+  }
+  .pull-bar-track-dmg {
+    grid-area: dmg-track;
+  }
+  .pull-bar-value-dmg {
+    grid-area: dmg-value;
+  }
+  .pull-bar-track-heal {
+    grid-area: heal-track;
+  }
+  .pull-bar-value-heal {
+    grid-area: heal-value;
+  }
+}
+@media (max-width: 560px) {
+  .pull-replay-wrap {
+    aspect-ratio: 4 / 5;
+    max-height: 70vh;
+  }
+  .pull-time {
+    margin-left: 0;
+    width: 100%;
+    text-align: right;
+  }
+}
+
+/* ——— /pulls/: recent pulls list ——— */
+.pull-night + .pull-night {
+  margin-top: clamp(24px, 2.4vw, 36px);
+}
+.pull-rows {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pull-row-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--stone-2);
+  background: rgba(10, 16, 29, 0.4);
+  color: var(--ink);
+  text-decoration: none;
+}
+.pull-row-link:hover,
+.pull-row-link:focus-visible {
+  border-color: var(--gold-2);
+}
+.pull-row-boss {
+  font-weight: 500;
+}
+.pull-row-meta {
+  color: var(--mist-2, var(--ink-3));
+  font-size: 13px;
+}
+.pull-row-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid var(--gold-2);
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pull-row-badge-pending {
+  border-color: var(--stone);
+  color: var(--mist-2, var(--ink-3));
+}
+.pull-row-enter {
+  animation: pull-row-enter 420ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+@keyframes pull-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pull-row-enter {
+    animation: none;
+  }
+}

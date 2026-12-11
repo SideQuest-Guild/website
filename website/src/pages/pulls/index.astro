@@ -1,0 +1,189 @@
+---
+import Room from "../../layouts/Room.astro";
+import raidHall from "../../../assets/rooms/raid-hall.webp";
+import "../../styles/room-pulls.css";
+---
+
+<Room
+  title="Pull reviews · SideQuest"
+  description="The guild's recent boss pulls: replays, deaths, avoidable damage and AI coaching notes."
+  heading="PULL REVIEWS"
+  lede="Seconds after a pull ends, see the replay, who died to what, and the coach's notes."
+  art={raidHall}
+  artPosition="50% 55%"
+  current="pulls"
+>
+  <p class="status" id="pulls-status" role="status" aria-live="polite"></p>
+
+  <div id="pulls-gate" hidden>
+    <section class="chamber" aria-labelledby="h-pulls-gate">
+      <h2 class="chamber-title" id="h-pulls-gate">
+        Pull reviews
+      </h2>
+      <p class="chamber-intro" id="pulls-gate-message"></p>
+      <p class="aside">
+        <strong>How it starts:</strong> run the SideQuest Companion app, turn on Advanced Combat Logging, and keep the
+        SideQuest addon running. The moment a boss pull ends in a raid, Companion reads the log and uploads a review —
+        nothing to click, nothing to remember.
+      </p>
+    </section>
+  </div>
+
+  <div id="pulls-body" hidden>
+    <section class="chamber" aria-labelledby="h-pulls-list">
+      <h2 class="chamber-title" id="h-pulls-list">
+        Recent pulls
+      </h2>
+      <div id="pulls-nights"></div>
+    </section>
+  </div>
+
+  <noscript>
+    <p class="aside">Enable JavaScript to see recent pulls.</p>
+  </noscript>
+</Room>
+
+<script>
+  import {
+    ApiError,
+    apiFetch,
+    escapeHtml,
+    fetchMe,
+    requireElement,
+    statusMessage,
+    type Me,
+    type PullListItem,
+  } from "../../scripts/api";
+  import { formatDuration, formatPercent, groupPullsByNight, type NightGroup } from "../../scripts/pull-review-helpers";
+  import { onPage } from "../../scripts/page";
+
+  const REFRESH_MS = 10_000;
+  const FRESH_WINDOW_MS = 4 * 60 * 60 * 1000;
+  function reviewBadge(status: PullListItem["review_status"]): string {
+    if (status === "done") {
+      return `<span class="pull-row-badge">AI notes</span>`;
+    }
+    if (status === "pending") {
+      return `<span class="pull-row-badge pull-row-badge-pending">Coach writing…</span>`;
+    }
+    return "";
+  }
+
+  function hasFreshPull(pulls: PullListItem[]): boolean {
+    const now = Date.now();
+    return pulls.some((p) => now - Date.parse(p.started_at) < FRESH_WINDOW_MS);
+  }
+
+  function pullRow(pull: PullListItem, isNew: boolean): string {
+    const result = pull.success ? "Kill" : `Wipe · ${formatPercent(pull.boss_hp_pct_end)}`;
+    return `
+        <li class="pull-row${isNew ? " pull-row-enter" : ""}">
+          <a class="pull-row-link" href="/pulls/pull/?id=${pull.id}">
+            <span class="pull-row-boss">${escapeHtml(pull.encounter_name)}</span>
+            <span class="pull-row-meta">
+              Attempt ${pull.attempt} · ${escapeHtml(result)} · ${formatDuration(pull.fight_ms)} ·
+              ${pull.death_count} ${pull.death_count === 1 ? "death" : "deaths"}
+            </span>
+            ${reviewBadge(pull.review_status)}
+          </a>
+        </li>`;
+  }
+
+  onPage("#pulls-body", (signal) => {
+    const statusEl = requireElement("pulls-status");
+    const gateEl = requireElement("pulls-gate");
+    const gateMessageEl = requireElement("pulls-gate-message");
+    const bodyEl = requireElement("pulls-body");
+    const nightsEl = requireElement("pulls-nights");
+
+    let refreshTimer: ReturnType<typeof setInterval> | null = null;
+    let knownIds = new Set<string>();
+
+    const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+
+    function renderNights(groups: NightGroup[]): void {
+      nightsEl.innerHTML = groups
+        .map(
+          (group) => `
+        <div class="pull-night">
+          <h3 class="sub-title">${escapeHtml(group.zone)} · ${dateFormat.format(new Date(group.date))}</h3>
+          <ul class="pull-rows">
+            ${group.pulls.map((p) => pullRow(p, !knownIds.has(p.id))).join("")}
+          </ul>
+        </div>`,
+        )
+        .join("");
+      if (groups.length === 0) {
+        nightsEl.innerHTML = `<p class="aside">No pulls recorded yet.</p>`;
+      }
+      knownIds = new Set(groups.flatMap((g) => g.pulls.map((p) => p.id)));
+    }
+
+    function stopRefresh(): void {
+      if (refreshTimer !== null) {
+        clearInterval(refreshTimer);
+        refreshTimer = null;
+      }
+    }
+    signal.addEventListener("abort", stopRefresh);
+
+    async function loadPulls(): Promise<void> {
+      try {
+        const pulls = await apiFetch<PullListItem[]>("/api/pulls?limit=50", { signal });
+        renderNights(groupPullsByNight(pulls));
+        if (hasFreshPull(pulls) && document.visibilityState === "visible") {
+          startRefresh();
+        } else {
+          stopRefresh();
+        }
+      } catch (err) {
+        statusEl.dataset.tone = "error";
+        statusEl.textContent = statusMessage(err);
+      }
+    }
+
+    function startRefresh(): void {
+      if (refreshTimer !== null) {
+        return;
+      }
+      refreshTimer = setInterval(() => void loadPulls(), REFRESH_MS);
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      () => {
+        if (document.visibilityState === "visible") {
+          void loadPulls();
+        } else {
+          stopRefresh();
+        }
+      },
+      { signal },
+    );
+
+    async function init(): Promise<void> {
+      let me: Me | null = null;
+      try {
+        me = await fetchMe();
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 0) {
+          statusEl.textContent = statusMessage(err);
+        }
+        me = null;
+      }
+      if (!me || !me.is_guild_member) {
+        gateEl.hidden = false;
+        const next = encodeURIComponent(location.pathname + location.search);
+        gateMessageEl.innerHTML = `Pull reviews are shareable to anyone with a link; the guild's recent pulls list is for
+          signed-in members. <a href="/auth/discord/login?next=${next}">Sign in with Discord</a> to see it.`;
+        statusEl.textContent = "";
+        return;
+      }
+      bodyEl.hidden = false;
+      statusEl.textContent = "";
+      await loadPulls();
+    }
+
+    void init();
+  });
+</script>

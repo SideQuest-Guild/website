@@ -1,0 +1,397 @@
+"""After-pull review schemas.
+
+The inbound ``PullSummary`` v1 (Companion -> API), the bot's ``Review``, and the HTTP API shapes for uploading,
+browsing and reviewing pulls. See ``local://pull-review-contract.md``. All ``t`` fields are integer ms from
+``ENCOUNTER_START``; unit references are indexes into ``units``.
+"""
+
+from datetime import datetime  # pydantic needs it at runtime
+from enum import StrEnum
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+MAX_GZIP_BYTES = 2 * 1024 * 1024
+MAX_DECODED_BYTES = 16 * 1024 * 1024
+UPLOAD_RATE_LIMIT_PER_HOUR = 240
+DEDUPE_WINDOW_SECONDS = 10
+MAX_RECAP_ROWS = 15
+MAX_ENEMY_CAST_ROWS = 2000
+MAX_UNITS = 500
+MAX_DEATHS = 500
+MAX_DAMAGE_TAKEN_ROWS = 5000
+MAX_DEBUFF_ROWS = 2000
+MAX_INTERRUPT_ROWS = 2000
+MAX_DISPEL_ROWS = 2000
+MAX_TOTALS_ROWS = 500
+MAX_BOSS_HP_ROWS = 50_000
+MAX_NEXT_PULL_ITEMS = 3
+MAX_PULL_LIST_LIMIT = 200
+DEFAULT_PULL_LIST_LIMIT = 50
+NIGHT_GAP = 3 * 60 * 60  # seconds; a gap this long or longer between consecutive pulls starts a new "night"
+SOFTRES_LINK_BEFORE = 60 * 60  # seconds; a sheet may start up to 1h before the pull
+SOFTRES_LINK_AFTER = 6 * 60 * 60  # seconds; or up to 6h after
+
+
+class ReviewStatus(StrEnum):
+    """``Pull.review_status``: whether the bot has posted an AI review yet."""
+
+    PENDING = "pending"
+    DONE = "done"
+    FAILED = "failed"
+    SKIPPED = "skipped"
+
+
+# --- PullSummary v1 (Companion -> API) --------------------------------------------------------------------------
+
+
+class PullLogger(BaseModel):
+    """``source.logger``: the Companion's own player.
+
+    Its name (first part of ``Name-Realm``) is used for softres reserve matching at ingest.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    guid: str
+    name: str = Field(min_length=1, max_length=64)
+
+
+class PullSource(BaseModel):
+    """``source``: where the log came from."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    companion_version: str = Field(max_length=32)
+    log_file: str = Field(max_length=260)
+    build: str = Field(max_length=32)
+    logger: PullLogger
+
+
+class PullEncounter(BaseModel):
+    """``encounter``: the boss, instance and outcome, from ``ENCOUNTER_START``/``ENCOUNTER_END``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: int
+    name: str = Field(min_length=1, max_length=120)
+    difficulty: int
+    group_size: int = Field(ge=1, le=100)
+    instance_id: int
+    zone: str = Field(min_length=1, max_length=120)
+    success: bool
+    fight_ms: int = Field(ge=0)
+
+
+class PullUnit(BaseModel):
+    """One entry in ``units``: a player, a player's pet, the boss, or another hostile NPC."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    guid: str
+    name: str = Field(min_length=1, max_length=64)
+    kind: Literal["player", "pet", "boss", "npc"]
+    spec_id: int | None = None
+    ilvl: float | None = None
+    max_hp: int | None = Field(default=None, ge=0)
+    owner: int | None = None
+    npc_id: int | None = None
+
+
+class PullTracks(BaseModel):
+    """``tracks``: per-unit position/HP samples, keyed by the unit's index into ``units`` (as a string key)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    step_ms: int = Field(ge=1)
+    units: dict[str, list[list[float]]] = Field(default_factory=dict)
+
+    @property
+    def sample_count(self) -> int:
+        """Total ``[t, posX, posY, hp_pct]`` rows across every tracked unit; used to compare upload richness."""
+        return sum(len(samples) for samples in self.units.values())
+
+
+class PullKillingBlow(BaseModel):
+    """``deaths[].killing_blow``: the fatal hit."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source: int
+    spell_id: int
+    spell: str = Field(max_length=100)
+    amount: int = Field(ge=0)
+    overkill: int = Field(ge=0)
+
+
+class PullRecapRow(BaseModel):
+    """One row of ``deaths[].recap``: damage or a heal in the last 10s before death."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    t: int
+    kind: Literal["damage", "heal"]
+    source: int
+    spell_id: int
+    spell: str = Field(max_length=100)
+    amount: int
+    hp_pct: float
+
+
+class PullDeath(BaseModel):
+    """One entry in ``deaths``: who died, where, to what, and the run-up to it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    unit: int
+    t: int = Field(ge=0)
+    x: float
+    y: float
+    killing_blow: PullKillingBlow | None = None
+    recap: list[PullRecapRow] = Field(default_factory=list, max_length=MAX_RECAP_ROWS)
+
+
+class PullDamageTaken(BaseModel):
+    """One entry in ``damage_taken``: one spell's damage to one group member from non-group sources."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    unit: int
+    spell_id: int
+    spell: str = Field(max_length=100)
+    source_npc_id: int | None = None
+    hits: int = Field(ge=0)
+    amount: int = Field(ge=0)
+
+
+class PullDebuff(BaseModel):
+    """One entry in ``debuffs``: a hostile-applied debuff's uptime on a group member."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    unit: int
+    spell_id: int
+    spell: str = Field(max_length=100)
+    count: int = Field(ge=0)
+    uptime_ms: int = Field(ge=0)
+
+
+class PullEnemyCast(BaseModel):
+    """One entry in ``enemy_casts``: a boss/NPC spell cast start or success."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    t: int = Field(ge=0)
+    source: int
+    event: Literal["start", "success"]
+    spell_id: int
+    spell: str = Field(max_length=100)
+    target: int | None = None
+
+
+class PullInterrupt(BaseModel):
+    """One entry in ``interrupts``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    t: int = Field(ge=0)
+    source: int
+    target: int
+    spell_id: int
+    spell: str = Field(max_length=100)
+    extra_spell_id: int
+    extra_spell: str = Field(max_length=100)
+
+
+class PullDispel(BaseModel):
+    """One entry in ``dispels``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    t: int = Field(ge=0)
+    source: int
+    target: int
+    spell_id: int
+    spell: str = Field(max_length=100)
+    extra_spell_id: int
+    extra_spell: str = Field(max_length=100)
+
+
+class PullUnitTotals(BaseModel):
+    """One entry in ``totals``: one unit's damage/healing tallies for the pull."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    unit: int
+    damage_done: int = Field(ge=0)
+    healing_done: int = Field(ge=0)
+    overhealing: int = Field(ge=0)
+    damage_taken: int = Field(ge=0)
+
+
+class PullSummary(BaseModel):
+    """``PullSummary`` v1, Companion -> API (``POST /api/pulls``) and API -> page (nested in ``PullDetail``)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    v: Literal[1]
+    source: PullSource
+    encounter: PullEncounter
+    started_at: datetime
+    ended_at: datetime
+    boss_hp_pct_end: float | None = Field(default=None, ge=0, le=100)
+    units: list[PullUnit] = Field(default_factory=list, max_length=MAX_UNITS)
+    tracks: PullTracks
+    deaths: list[PullDeath] = Field(default_factory=list, max_length=MAX_DEATHS)
+    damage_taken: list[PullDamageTaken] = Field(default_factory=list, max_length=MAX_DAMAGE_TAKEN_ROWS)
+    debuffs: list[PullDebuff] = Field(default_factory=list, max_length=MAX_DEBUFF_ROWS)
+    enemy_casts: list[PullEnemyCast] = Field(default_factory=list, max_length=MAX_ENEMY_CAST_ROWS)
+    interrupts: list[PullInterrupt] = Field(default_factory=list, max_length=MAX_INTERRUPT_ROWS)
+    dispels: list[PullDispel] = Field(default_factory=list, max_length=MAX_DISPEL_ROWS)
+    totals: list[PullUnitTotals] = Field(default_factory=list, max_length=MAX_TOTALS_ROWS)
+    boss_hp: list[list[float]] = Field(default_factory=list, max_length=MAX_BOSS_HP_ROWS)
+    events_parsed: int = Field(default=0, ge=0)
+
+
+# --- Review (bot -> API -> page) ----------------------------------------------------------------------------
+
+
+class ReviewNotes(BaseModel):
+    """``Review.notes``: per-role coaching notes."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    raid: list[str] = Field(default_factory=list)
+    tank: list[str] = Field(default_factory=list)
+    healer: list[str] = Field(default_factory=list)
+    dps: list[str] = Field(default_factory=list)
+
+
+class ReviewPlayerNote(BaseModel):
+    """``Review.players[]``: one player's own coaching note."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=64)
+    note: str = Field(min_length=1, max_length=1000)
+
+
+class Review(BaseModel):
+    """Body for ``PUT /api/guilds/{guild_id}/pulls/{id}/review`` (bot), and ``GET /api/pulls/{id}``'s ``review``.
+
+    ``status`` is ``"done"``/``"failed"``/``"skipped"`` (never ``"pending"``: that's the absence of a review).
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["done", "failed", "skipped"]
+    headline: str | None = Field(default=None, max_length=300)
+    notes: ReviewNotes | None = None
+    players: list[ReviewPlayerNote] = Field(default_factory=list)
+    next_pull: list[str] = Field(default_factory=list, max_length=MAX_NEXT_PULL_ITEMS)
+    model: str | None = Field(default=None, max_length=100)
+
+
+# --- HTTP API --------------------------------------------------------------------------------------------------
+
+
+class PullUploadResult(BaseModel):
+    """Response for ``POST /api/pulls``: 201 for a new pull, 200 for a deduped one."""
+
+    id: str = Field(description="The pull's public, url-safe id.")
+    url: str
+    duplicate: bool
+
+
+class PullDetail(BaseModel):
+    """Response for ``GET /api/pulls/{id}`` (public, unguessable id)."""
+
+    id: str
+    url: str
+    zone: str
+    encounter_name: str
+    success: bool
+    boss_hp_pct_end: float | None
+    fight_ms: int
+    started_at: datetime
+    attempt: int = Field(description="1-based count of pulls of the same encounter in the same night, up to this one.")
+    night_id: str = Field(description="The first pull's id in this night (a group of pulls <3h apart).")
+    uploaded_by: str = Field(description="The uploader's display name.")
+    prev_id: str | None = Field(default=None, description="The previous pull in the night, any encounter.")
+    next_id: str | None = Field(default=None, description="The next pull in the night, any encounter.")
+    softres_sheet_id: str | None = Field(default=None, description="The linked soft-reserves sheet's code, if any.")
+    summary: PullSummary
+    review: Review | None
+    review_status: ReviewStatus
+
+
+class PullListItem(BaseModel):
+    """One row of ``GET /api/pulls`` (member session, guild-scoped, newest first)."""
+
+    id: str
+    url: str
+    zone: str
+    encounter_name: str
+    success: bool
+    boss_hp_pct_end: float | None
+    fight_ms: int
+    started_at: datetime
+    attempt: int
+    night_id: str
+    death_count: int
+    review_status: ReviewStatus
+
+
+class PullNightDeath(BaseModel):
+    """One death in ``PullPending.night[].deaths``: just enough for the bot's stats embed."""
+
+    name: str
+    spell: str
+
+
+class PullNightEntry(BaseModel):
+    """One earlier pull of the same night, in ``PullPending.night``."""
+
+    id: str
+    attempt: int
+    encounter_name: str
+    success: bool
+    boss_hp_pct_end: float | None
+    death_count: int
+    deaths: list[PullNightDeath]
+
+
+class PullPending(BaseModel):
+    """One row of ``GET /api/guilds/{guild_id}/pulls/pending`` (bot, oldest first, max 10)."""
+
+    id: str
+    url: str
+    attempt: int
+    channel_id: str | None
+    discord_message_id: str | None
+    review_status: ReviewStatus
+    summary: PullSummary
+    night: list[PullNightEntry]
+
+
+class PullDiscordUpdate(BaseModel):
+    """Body for ``PUT /api/guilds/{guild_id}/pulls/{id}/discord`` (bot): the bot's posted stats embed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    message_id: str
+    channel_id: str
+
+
+class PullChannel(BaseModel):
+    """Response for ``GET /api/guilds/{guild_id}/pulls/channel`` (bot)."""
+
+    channel_id: str | None
+
+
+class PullChannelUpdate(BaseModel):
+    """Body for ``PUT /api/guilds/{guild_id}/pulls/channel`` (bot). ``null`` clears it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    channel_id: str | None = None

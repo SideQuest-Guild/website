@@ -1,0 +1,253 @@
+"""After-pull review HTTP routes.
+
+The public upload/read/list routes and the bot's pending/review/Discord/channel routes.
+See ``local://pull-review-contract.md``.
+"""
+
+import hashlib
+from datetime import datetime
+from typing import Annotated
+
+from litestar import Controller, Request, get, post, put
+from litestar.di import NamedDependency, Provide
+from litestar.exceptions import NotFoundException
+from litestar.openapi.datastructures import ResponseSpec
+from litestar.params import JSONBody, Parameter, QueryParameter
+from litestar.response import Response
+from litestar.status_codes import HTTP_204_NO_CONTENT
+
+from sidequest_api.domain.pulls.dependencies import provide_pulls_service
+from sidequest_api.domain.pulls.services import PullsService
+from sidequest_api.lib.openapi import (
+    BAD_SYNC_OR_SESSION,
+    NOT_A_MEMBER,
+    NOT_SIGNED_IN,
+    SECURITY_SESSION,
+    SECURITY_SESSION_OR_SYNC_TOKEN,
+    GuildIdPath,
+)
+from sidequest_common.models import Member
+from sidequest_common.schemas import (
+    DEFAULT_PULL_LIST_LIMIT,
+    MAX_DECODED_BYTES,
+    MAX_PULL_LIST_LIMIT,
+    PullChannel,
+    PullChannelUpdate,
+    PullDetail,
+    PullDiscordUpdate,
+    PullListItem,
+    PullPending,
+    PullUploadResult,
+    Review,
+)
+from sidequest_common.settings import WebSettings
+
+_AUTH_HEADER = "Authorization"
+_BEARER_PREFIX = "Bearer "
+_TOO_LARGE = ResponseSpec(None, description="The upload isn't valid gzip/JSON, or exceeds the size limit.")
+_TOO_MANY = ResponseSpec(None, description="This token uploaded more than 240 pulls in the last hour.")
+_PULL_NOT_FOUND = ResponseSpec(None, description="Unknown pull id.")
+_PublicIdPath = Annotated[str, Parameter(description="The pull's public, url-safe id.", max_length=32)]
+
+
+def _require_site_guild(guild_id: int, web_settings: WebSettings) -> None:
+    if guild_id != web_settings.GUILD_ID:
+        msg = f"No guild {guild_id}"
+        raise NotFoundException(msg)
+
+
+def _actor_key(request: Request, member: Member) -> str:
+    """The per-token rate-limit key: a sync token's sha256 hash, or ``member:<id>`` for a session upload."""
+    auth_header = request.headers.get(_AUTH_HEADER, "")
+    if auth_header.startswith(_BEARER_PREFIX):
+        token = auth_header[len(_BEARER_PREFIX) :].strip()
+        return hashlib.sha256(token.encode()).hexdigest()
+    return f"member:{member.id}"
+
+
+class PullsController(Controller):
+    """``/api/pulls``: upload a pull, read one publicly, and list a guild's recent pulls."""
+
+    path = "/api/pulls"
+    tags = ["After-pull review"]
+    dependencies = {"pulls_service": Provide(provide_pulls_service)}
+
+    @post(
+        "/",
+        operation_id="UploadPull",
+        status_code=201,
+        summary="Upload a pull",
+        description=(
+            "Body is a PullSummary v1 JSON document; `Content-Encoding: gzip` is accepted and recommended. "
+            "Dedupes by guild + encounter + started_at (±10s): a repeat upload for the same attempt with more "
+            "track samples replaces the stored payload and returns 200 `duplicate: true` instead of 201. Rate "
+            "limited to 240 uploads/hour per sync token (or per member session)."
+        ),
+        response_description="The pull's public id and share URL.",
+        responses={400: _TOO_LARGE, 401: BAD_SYNC_OR_SESSION, 429: _TOO_MANY},
+        security=SECURITY_SESSION_OR_SYNC_TOKEN,
+        request_max_body_size=MAX_DECODED_BYTES + 1_048_576,
+    )
+    async def upload_pull(
+        self,
+        request: Request,
+        member_or_sync_token: NamedDependency[Member],
+        pulls_service: NamedDependency[PullsService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> Response[PullUploadResult]:
+        raw = await request.body()
+        result, status_code = await pulls_service.ingest(
+            raw,
+            content_encoding=request.headers.get("Content-Encoding"),
+            guild_id=web_settings.GUILD_ID,
+            uploader=member_or_sync_token,
+            actor_key=_actor_key(request, member_or_sync_token),
+            base_url=web_settings.BASE_URL,
+        )
+        return Response(result, status_code=status_code)
+
+    @get(
+        "/{public_id:str}",
+        operation_id="GetPull",
+        summary="Get a pull's review",
+        description=(
+            "Public: the id is an unguessable random string, shareable with PUGs. Includes the full PullSummary, "
+            "the AI review once it's ready, and this attempt's place in its raid night."
+        ),
+        response_description="The pull's stats, timeline and review.",
+        responses={404: _PULL_NOT_FOUND},
+    )
+    async def get_pull(
+        self,
+        public_id: _PublicIdPath,
+        pulls_service: NamedDependency[PullsService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> PullDetail:
+        return await pulls_service.get_detail(public_id, base_url=web_settings.BASE_URL)
+
+    @get(
+        "/",
+        operation_id="ListPulls",
+        summary="List recent pulls",
+        description="The signed-in member's guild's recent pulls, newest first, without the full PullSummary.",
+        response_description="The guild's recent pulls.",
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER},
+        security=SECURITY_SESSION,
+    )
+    async def list_pulls(
+        self,
+        current_member: NamedDependency[Member],
+        pulls_service: NamedDependency[PullsService],
+        web_settings: NamedDependency[WebSettings],
+        limit: Annotated[
+            int, QueryParameter(ge=1, le=MAX_PULL_LIST_LIMIT, description="The maximum number of pulls to return.")
+        ] = DEFAULT_PULL_LIST_LIMIT,
+        before: Annotated[
+            datetime | None, QueryParameter(description="Only return pulls that started before this timestamp.")
+        ] = None,
+    ) -> list[PullListItem]:
+        del current_member
+        return await pulls_service.list_for_guild(
+            web_settings.GUILD_ID, limit=limit, before=before, base_url=web_settings.BASE_URL
+        )
+
+
+class PullsBotController(Controller):
+    """``/api/guilds/{guild_id}/pulls``: the bot's pending poll, review/Discord acks, and the pull channel setting."""
+
+    path = "/pulls"
+    tags = ["After-pull review bot"]
+    dependencies = {"pulls_service": Provide(provide_pulls_service)}
+
+    @get(
+        "/pending",
+        operation_id="ListPendingPulls",
+        summary="List pulls still needing a Discord post or review",
+        description=(
+            "Pulls whose review is still pending, or that haven't been posted to Discord yet, oldest first, "
+            "max 10. Includes earlier pulls of the same raid night for context."
+        ),
+        response_description="The pending pulls.",
+    )
+    async def list_pending(
+        self,
+        guild_id: GuildIdPath,
+        pulls_service: NamedDependency[PullsService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> list[PullPending]:
+        _require_site_guild(guild_id, web_settings)
+        return await pulls_service.list_pending(guild_id, base_url=web_settings.BASE_URL)
+
+    @put(
+        "/{public_id:str}/review",
+        operation_id="SetPullReview",
+        status_code=HTTP_204_NO_CONTENT,
+        summary="Save a pull's AI review",
+        description="Sets the review and its status (done/failed/skipped). 404 for an unknown pull.",
+        response_description="The review was saved.",
+        responses={404: _PULL_NOT_FOUND},
+    )
+    async def set_review(
+        self,
+        guild_id: GuildIdPath,
+        public_id: _PublicIdPath,
+        data: JSONBody[Review],
+        pulls_service: NamedDependency[PullsService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> None:
+        _require_site_guild(guild_id, web_settings)
+        await pulls_service.update_review(guild_id, public_id, data)
+
+    @put(
+        "/{public_id:str}/discord",
+        operation_id="SetPullDiscord",
+        status_code=HTTP_204_NO_CONTENT,
+        summary="Record a pull's posted Discord message",
+        description="Records the stats embed the bot posted, so the next poll edits it instead of reposting.",
+        response_description="The Discord post was recorded.",
+        responses={404: _PULL_NOT_FOUND},
+    )
+    async def set_discord(
+        self,
+        guild_id: GuildIdPath,
+        public_id: _PublicIdPath,
+        data: JSONBody[PullDiscordUpdate],
+        pulls_service: NamedDependency[PullsService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> None:
+        _require_site_guild(guild_id, web_settings)
+        await pulls_service.update_discord(guild_id, public_id, data)
+
+    @get(
+        "/channel",
+        operation_id="GetPullChannel",
+        summary="Get the pull-review channel",
+        description="Where the bot posts pending pull reviews, when a pull's softres sheet has no Discord group.",
+        response_description="The configured channel, or null.",
+    )
+    async def get_channel(
+        self,
+        guild_id: GuildIdPath,
+        pulls_service: NamedDependency[PullsService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> PullChannel:
+        _require_site_guild(guild_id, web_settings)
+        return await pulls_service.get_channel(guild_id)
+
+    @put(
+        "/channel",
+        operation_id="SetPullChannel",
+        summary="Set the pull-review channel",
+        description="Send `channel_id: null` to clear it.",
+        response_description="The channel's new value.",
+    )
+    async def set_channel(
+        self,
+        guild_id: GuildIdPath,
+        data: JSONBody[PullChannelUpdate],
+        pulls_service: NamedDependency[PullsService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> PullChannel:
+        _require_site_guild(guild_id, web_settings)
+        channel_id = int(data.channel_id) if data.channel_id is not None else None
+        return await pulls_service.set_channel(guild_id, channel_id)
