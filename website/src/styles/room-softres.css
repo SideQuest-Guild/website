@@ -195,6 +195,24 @@
 .softres-boss-group:last-child {
   margin-bottom: 0;
 }
+/* A boss heading's quiet "Guide"/"Video" links to its raid guide stop, beside the sub-title's tracked caps. */
+.boss-guide-link {
+  flex: none;
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--mist-2);
+  text-decoration: underline;
+  text-decoration-color: var(--gold-2);
+  text-underline-offset: 3px;
+}
+.boss-guide-link:hover,
+.boss-guide-link:focus-visible {
+  color: var(--gold);
+  text-decoration-color: var(--gold);
+}
 .softres-item-grid {
   display: grid;
   margin: 0;

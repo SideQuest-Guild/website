@@ -1,0 +1,1928 @@
+{
+  "slug": "hyjal-summit",
+  "dungeon": "hyjal-summit",
+  "dungeon_name": "Hyjal Summit",
+  "wing": "",
+  "name": "Hyjal Summit",
+  "subzone": "Mount Hyjal",
+  "levels": "60",
+  "players": 20,
+  "duration": "about 3 to 4 hours for a first clear, more while a guild is still learning the three middle wings",
+  "summary": "Hyjal Summit is WoW Forever's 20-player raid at the peak of Mount Hyjal, near the World Tree Nordrassil, opened 9 December 2026. It has 13 bosses and no attunement: a single opening guardian (Bandalar) unlocks three wings of three bosses each that can be tackled in any order, and clearing all nine of those opens the way to three final encounters, ending with The Wild King. Guilds run it for the raid's tier set tokens (dropped off Kathris the Haunted, Tracker Stillwind and The Wild King) and its weekly tier loot; the raid only opened two days before this guide was written, so several later bosses are still thin on confirmed loot and mechanics.",
+  "entrance": "Mount Hyjal is reached through Winterspring: fly to Everlook, ride south into Darkwhisper Gorge, and take the gorge's tunnel out its far west end into Hyjal itself. From there, unlock the Tainted Foothills flight point near the zone entrance and the Summit of Eternity flight point further in; both serve Alliance and Horde and connect to each other once both are known. The raid entrance sits at the summit near Nordrassil; sources give slightly different coordinates (about 89, 32), so look for the entrance doorway near the Summit of Eternity flight master rather than trusting any one coordinate exactly.",
+  "keys_and_quests": [],
+  "floors": [],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Bandalar",
+      "npc_id": 249790,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The Rootspire, a round stone platform right at the raid's entrance; every attempt starts here and the paths deeper into the mountain stay shut until he's dead.",
+      "summary": "A centaur guardian with roughly 1.9 million health. The whole fight loops: he wakes Treants, roots players, marks three of them for a delayed explosion, and slashes whoever's tanking him with a frontal cone. Bring 2 tanks, 4-5 healers and magic dispels.",
+      "abilities": [
+        {
+          "name": "Wild Slash",
+          "spell_id": null,
+          "what": "A 1-second cast, 15-yard cone in front of him for roughly 5,300 Nature damage.",
+          "answer": "tank"
+        },
+        {
+          "name": "Force of Nature",
+          "spell_id": null,
+          "what": "Spawns 7 Treants, the first wave after about 15 seconds and another every minute after; they need to be picked up and brought to the boss for cleave.",
+          "answer": "tank"
+        },
+        {
+          "name": "Entangling Roots",
+          "spell_id": null,
+          "what": "A 3-second cast that roots up to 5 players for 9 seconds; it's magic and is usually followed by Heaven's Wrath, so dispel it fast.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Heaven's Wrath",
+          "spell_id": null,
+          "what": "Marks 3 players; after about 5-6 seconds they explode for heavy Nature damage to everyone within 10 yards. Can't be dispelled.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep Bandalar faced away from the raid for Wild Slash at all times; a second tank gathers the Treants Force of Nature spawns and drags them back for cleave.",
+      "healer": "Top off anyone Heaven's Wrath marked before its fuse goes off, and watch for damage on whoever gets rooted in the meantime.",
+      "dps": "Cleave down the Treants as the off-tank brings them in; stay out of Wild Slash's cone.",
+      "kicks_cc": "Dispel Entangling Roots the instant it lands - it sets up Heaven's Wrath, which nothing can remove once it's placed.",
+      "loot": [
+        {
+          "item_id": 278496,
+          "name": "Starbreaker Gauntlets",
+          "quality": "epic",
+          "slot": "Hands, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278202,
+          "name": "Dreampiercer",
+          "quality": "epic",
+          "slot": "Two-Hand, Polearm",
+          "note": ""
+        },
+        {
+          "item_id": 278203,
+          "name": "Moonwoven Leggings",
+          "quality": "epic",
+          "slot": "Legs, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278204,
+          "name": "Wildkeeper's Cord",
+          "quality": "epic",
+          "slot": "Waist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278205,
+          "name": "Longwatch Handguards",
+          "quality": "epic",
+          "slot": "Hands, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278206,
+          "name": "Dreamcaller's Visage",
+          "quality": "epic",
+          "slot": "Head, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278207,
+          "name": "Ironoak Breastplate",
+          "quality": "epic",
+          "slot": "Chest, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278208,
+          "name": "Seed of Eternity",
+          "quality": "epic",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "item_id": 278209,
+          "name": "Bandalar's Grasp",
+          "quality": "epic",
+          "slot": "One-Hand, Fist Weapon",
+          "note": ""
+        },
+        {
+          "item_id": 278210,
+          "name": "Moonwake Bands",
+          "quality": "epic",
+          "slot": "Wrist, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278211,
+          "name": "Grovewalker Treads",
+          "quality": "epic",
+          "slot": "Feet, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278212,
+          "name": "Mantle of the Greatstag",
+          "quality": "epic",
+          "slot": "Shoulder, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278509,
+          "name": "Vest of the Lightless Sky",
+          "quality": "epic",
+          "slot": "Chest, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278519,
+          "name": "Votive Ring",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 18202,
+          "name": "Eskhandar's Left Claw",
+          "quality": "epic",
+          "slot": "Off Hand, Fist Weapon",
+          "note": ""
+        },
+        {
+          "item_id": 278213,
+          "name": "Stormroot Bindings",
+          "quality": "epic",
+          "slot": "Wrist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278214,
+          "name": "Rootbreaker Boots",
+          "quality": "epic",
+          "slot": "Feet, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278215,
+          "name": "Drape of the Black Thorn",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 278513,
+          "name": "Belt of Fallen Kingdoms",
+          "quality": "epic",
+          "slot": "Waist, Plate",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 81
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Ancient of Decay",
+      "npc_id": 250076,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The Verdant Labyrinth, the first stop on the raid's eastern path.",
+      "summary": "A rotting tree ancient. The fight is a debuff-removal and positioning check with hard tank swaps between 2-3 tanks; his disease Mycosis alone accounts for roughly 45% of all raid damage taken in the fastest reported kills.",
+      "abilities": [
+        {
+          "name": "Mycosis",
+          "spell_id": null,
+          "what": "A disease that spreads from player to player and is the single biggest damage source in the fight; dispel on sight.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Rotting Breath",
+          "spell_id": null,
+          "what": "A frontal hit that cuts the healing its target receives by 25%.",
+          "answer": "tank"
+        },
+        {
+          "name": "Spore",
+          "spell_id": null,
+          "what": "A hazard that lands at a player's feet; move off it quickly.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Keep him turned away from the raid and swap per your tank rotation's stacking debuffs.",
+      "healer": "Dispel Mycosis the instant it appears; it's the fight's main damage source.",
+      "dps": "Stay clear of his frontal arc for Rotting Breath and get off ground hazards fast.",
+      "kicks_cc": "No hard CC is needed; the fight is almost entirely about dispels and positioning.",
+      "loot": [
+        {
+          "item_id": 278251,
+          "name": "Blightbark Hauberk",
+          "quality": "epic",
+          "slot": "Chest, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 279485,
+          "name": "Gloves of Unbound Thought",
+          "quality": "epic",
+          "slot": "Hands, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278217,
+          "name": "Wyr'raendor, the Rotcleaver",
+          "quality": "epic",
+          "slot": "Two-Hand, Axe",
+          "note": ""
+        },
+        {
+          "item_id": 278236,
+          "name": "Robe of Withered Boughs",
+          "quality": "epic",
+          "slot": "Chest, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278237,
+          "name": "Mask of Festering Madness",
+          "quality": "epic",
+          "slot": "Head, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278238,
+          "name": "Thornrot Treads",
+          "quality": "epic",
+          "slot": "Feet, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278239,
+          "name": "Grips of Fading Life",
+          "quality": "epic",
+          "slot": "Hands, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278240,
+          "name": "Rootbound Girdle",
+          "quality": "epic",
+          "slot": "Waist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278247,
+          "name": "Hood of Twisted Renewal",
+          "quality": "epic",
+          "slot": "Head, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278248,
+          "name": "Leggings of Forgotten Duty",
+          "quality": "epic",
+          "slot": "Legs, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278250,
+          "name": "Sporebloom Bracers",
+          "quality": "epic",
+          "slot": "Wrist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278253,
+          "name": "Fallen Grove Sabatons",
+          "quality": "epic",
+          "slot": "Feet, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278270,
+          "name": "Decayer's Drape",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 278271,
+          "name": "Seed of Unreason",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278511,
+          "name": "Kaldorei Resistance Leggings",
+          "quality": "epic",
+          "slot": "Legs, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 279484,
+          "name": "Shawl of the Seventh Vision",
+          "quality": "epic",
+          "slot": "Head, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 279486,
+          "name": "Dynastic Breastplate",
+          "quality": "epic",
+          "slot": "Chest, Plate",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 1606
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Time-Lost Battalion",
+      "npc_id": null,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Second stop on the eastern path, past Ancient of Decay.",
+      "summary": "Three commanders - Vaelorian, Basaltus and Astraea - fought one at a time with waves of soldiers between them. Each retreats at roughly a third health and all three return together for a final burn phase.",
+      "abilities": [
+        {
+          "name": "Chaotic Attack",
+          "spell_id": null,
+          "what": "Raid-wide missiles; spread at least 10 yards so they can't hit more than one player.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Fel Kindling",
+          "spell_id": null,
+          "what": "A Magic debuff; dispel it and have the affected player move away from others.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Chaos Brand / Fel Fire",
+          "spell_id": null,
+          "what": "Leaves fire patches on the ground; tanks move the commander out of them, and melee should carry patches to the edge.",
+          "answer": "tank"
+        },
+        {
+          "name": "Boulder Toss",
+          "spell_id": null,
+          "what": "Boulders plus a knockback; a leading cause of early deaths in logged attempts.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Avalanche Wave",
+          "spell_id": null,
+          "what": "Basaltus's raid-wide stomp launches players upward; top the raid before it lands.",
+          "answer": "healer"
+        },
+        {
+          "name": "Phasic Rend",
+          "spell_id": null,
+          "what": "A heavy Arcane hit with a lingering debuff; healers watch the affected player closely.",
+          "answer": "healer"
+        },
+        {
+          "name": "Prismatic Aegis",
+          "spell_id": null,
+          "what": "Shields a commander; break it quickly while healers cover its Arcane damage and ranged stay clear.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Keep a spare off-tank ready for the final phase's returning commanders, and pull any commander standing in Fel Fire out of it.",
+      "healer": "Top the raid ahead of Avalanche Wave and keep steady healing on whoever Phasic Rend lands on.",
+      "dps": "Break Prismatic Aegis shields fast and save cooldowns for the final phase, when all three commanders return at once.",
+      "kicks_cc": "Dispel Fel Kindling on sight so its carrier can clear away before the debuff matters.",
+      "loot": [
+        {
+          "item_id": 278264,
+          "name": "Vaelorian's Clutches",
+          "quality": "epic",
+          "slot": "Hands, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278266,
+          "name": "Legionstriders",
+          "quality": "epic",
+          "slot": "Feet, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278267,
+          "name": "Legguards of the Last Stand",
+          "quality": "epic",
+          "slot": "Legs, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278269,
+          "name": "Basaltus' Seal",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278526,
+          "name": "Pauldrons of Zin-Azshari",
+          "quality": "epic",
+          "slot": "Shoulder, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278218,
+          "name": "Rumination",
+          "quality": "epic",
+          "slot": "One-Hand, Sword",
+          "note": ""
+        },
+        {
+          "item_id": 278254,
+          "name": "Footwraps of the Fallen Watch",
+          "quality": "epic",
+          "slot": "Feet, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278255,
+          "name": "Echoesworn Brigandine",
+          "quality": "epic",
+          "slot": "Chest, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278256,
+          "name": "Belt of Endless Marches",
+          "quality": "epic",
+          "slot": "Waist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278257,
+          "name": "Spiritbound Wristguards",
+          "quality": "epic",
+          "slot": "Wrist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278258,
+          "name": "Greathelm of the Colossus",
+          "quality": "epic",
+          "slot": "Head, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278259,
+          "name": "Phantom Commander Cloak",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 278260,
+          "name": "Wraithfang Knives",
+          "quality": "epic",
+          "slot": "Thrown, Thrown",
+          "note": ""
+        },
+        {
+          "item_id": 278263,
+          "name": "Spritewing Mantle",
+          "quality": "epic",
+          "slot": "Shoulder, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278268,
+          "name": "Girdle of Living Granite",
+          "quality": "epic",
+          "slot": "Waist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 279489,
+          "name": "Starcaller Cord",
+          "quality": "epic",
+          "slot": "Waist, Mail",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 1761
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Sylvestris Dusksong",
+      "npc_id": 257638,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Third stop on the eastern path, the last boss of the Verdant Labyrinth wing.",
+      "summary": "A night elf huntress who fights alongside her storm hippogryph, Stormwraith. The two share one health pool (the game files call it Everlasting Bond), so damage on either one brings them both down together.",
+      "abilities": [
+        {
+          "name": "Ricochet",
+          "spell_id": null,
+          "what": "A bouncing arrow that can hit up to 20 players and is roughly a fifth of all raid damage in fast kills; spread out.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Rain of Arrows",
+          "spell_id": null,
+          "what": "A ground-targeted volley; walk out of it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Charged Shot",
+          "spell_id": null,
+          "what": "A tank mitigation ability; track it separately from Stormwraith's melee.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Mitigate Charged Shot and keep an eye on Stormwraith's own melee swings alongside Sylvestris's attacks.",
+      "healer": "Arrange decurses while keeping the Charged Shot target and the spread raid both covered.",
+      "dps": "Spread out for Ricochet instead of stacking for cleave; a bounce or a Stormwraith landing punishes the whole raid.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "item_id": 278278,
+          "name": "Libram of the Wild Sky",
+          "quality": "epic",
+          "slot": "Relic, Libram",
+          "note": ""
+        },
+        {
+          "item_id": 18203,
+          "name": "Eskhandar's Right Claw",
+          "quality": "epic",
+          "slot": "Main Hand, Fist Weapon",
+          "note": ""
+        },
+        {
+          "item_id": 278219,
+          "name": "Featherstorm Longbow",
+          "quality": "epic",
+          "slot": "Ranged, Bow",
+          "note": ""
+        },
+        {
+          "item_id": 278220,
+          "name": "Stormwraith's Talon",
+          "quality": "epic",
+          "slot": "One-Hand, Fist Weapon",
+          "note": ""
+        },
+        {
+          "item_id": 278272,
+          "name": "Belt of Restorative Gales",
+          "quality": "epic",
+          "slot": "Waist, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278273,
+          "name": "Roostkeeper's Visage",
+          "quality": "epic",
+          "slot": "Head, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278274,
+          "name": "Summitrider Footpads",
+          "quality": "epic",
+          "slot": "Feet, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278275,
+          "name": "Cuirass of the Broken Oath",
+          "quality": "epic",
+          "slot": "Chest, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278277,
+          "name": "Huntmaster's Gauntlets",
+          "quality": "epic",
+          "slot": "Hands, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278280,
+          "name": "Tempestwing Circlet",
+          "quality": "epic",
+          "slot": "Head, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278294,
+          "name": "Dusksong Dungarees",
+          "quality": "epic",
+          "slot": "Legs, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278295,
+          "name": "Girdle of Soothing Winds",
+          "quality": "epic",
+          "slot": "Waist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278296,
+          "name": "Aerieguard Breastplate",
+          "quality": "epic",
+          "slot": "Chest, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278297,
+          "name": "Thundercrest Pauldrons",
+          "quality": "epic",
+          "slot": "Shoulder, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278546,
+          "name": "Shockseed Amulet",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 2010
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Old Gloomlurker",
+      "npc_id": null,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The lake in the Undergrove, the first stop on the raid's northern path.",
+      "summary": "An elemental wild god with roughly 1.4 million health, fought in thick fog that cuts visibility to about 30 yards. He himself is simple; what kills raids is the Mist-Forgotten Horrors he summons, which channel ongoing raid damage and heal rapidly if left near him.",
+      "abilities": [
+        {
+          "name": "Beseech the Mists",
+          "spell_id": null,
+          "what": "Summons a Mist-Forgotten Horror add.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Writhing Agony",
+          "spell_id": null,
+          "what": "Channeled by the Horror; lasting Nature/Shadow mist damage on the raid until it dies.",
+          "answer": "dps"
+        },
+        {
+          "name": "Renewing Fog",
+          "spell_id": null,
+          "what": "Heals the Horror about 10% per second while it stands near the boss; pull it away before burning it.",
+          "answer": "tank"
+        },
+        {
+          "name": "Mournful Blow",
+          "spell_id": null,
+          "what": "A knockback that wipes the tank's threat.",
+          "answer": "tank"
+        },
+        {
+          "name": "Gruesome Wail",
+          "spell_id": null,
+          "what": "Hits everyone close to the boss, often right after the knockback.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Watch the other tank's position before Mournful Blow's knockback, and keep the Horror away from the boss so Renewing Fog can't heal it back up.",
+      "healer": "Spend raid healing through Gruesome Wail rather than waiting it out, especially if its hit overlaps the knockback.",
+      "dps": "Find the Mist-Forgotten Horror in the fog and kill it away from the boss before the next Beseech the Mists.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "item_id": 278226,
+          "name": "Wand of Forgotten Wails",
+          "quality": "epic",
+          "slot": "Ranged, Wand",
+          "note": ""
+        },
+        {
+          "item_id": 278227,
+          "name": "Dreadmire Hatchet",
+          "quality": "epic",
+          "slot": "One-Hand, Axe",
+          "note": ""
+        },
+        {
+          "item_id": 278413,
+          "name": "Mirewoven Mitts",
+          "quality": "epic",
+          "slot": "Hands, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278414,
+          "name": "Miststalker Leggings",
+          "quality": "epic",
+          "slot": "Legs, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278416,
+          "name": "Belt of Faded Steps",
+          "quality": "epic",
+          "slot": "Waist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278417,
+          "name": "Helm of the Murkwatch",
+          "quality": "epic",
+          "slot": "Head, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278418,
+          "name": "Suffocating Gauntlets",
+          "quality": "epic",
+          "slot": "Hands, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278419,
+          "name": "Old Gloomlurker Eye",
+          "quality": "epic",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "item_id": 278420,
+          "name": "Robe of Unseen Whispers",
+          "quality": "epic",
+          "slot": "Chest, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278421,
+          "name": "Spaulders of Lost Paths",
+          "quality": "epic",
+          "slot": "Shoulder, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278422,
+          "name": "Gloomhide Chestguard",
+          "quality": "epic",
+          "slot": "Chest, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278424,
+          "name": "Girdle of the Drowned",
+          "quality": "epic",
+          "slot": "Waist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278425,
+          "name": "Patient Terror Pauldrons",
+          "quality": "epic",
+          "slot": "Shoulder, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278426,
+          "name": "Gloomrunner's Ring",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278514,
+          "name": "Shroud of Bygone Thrones",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 278503,
+          "name": "Boots of Hidden Tracks",
+          "quality": "epic",
+          "slot": "Feet, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278508,
+          "name": "Last Seer's Handwraps",
+          "quality": "epic",
+          "slot": "Hands, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278510,
+          "name": "Thunderwake Handguards",
+          "quality": "epic",
+          "slot": "Hands, Mail",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 187
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Gharalis the Abyssal",
+      "npc_id": 250075,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The Sunken Monolith, deeper in the Undergrove past Old Gloomlurker.",
+      "summary": "An undead diemetradon - the raid's videos and guides call him 'the crocodile' - who swims untargetable until the raid collects Pearls of Elune from the lake bottom and sets them on his platform's pedestals to lure him up. The fight then runs in four parts: his body, then Kathris's ghost leaving it, the body rising again, and the ghost's return for the finish.",
+      "abilities": [
+        {
+          "name": "Bite",
+          "spell_id": null,
+          "what": "A heavy melee hit; tank swap on it.",
+          "answer": "tank"
+        },
+        {
+          "name": "Boiling Scream",
+          "spell_id": null,
+          "what": "Heavy raid damage; use a raid defensive ahead of each cast.",
+          "answer": "healer"
+        },
+        {
+          "name": "Rotting Spit",
+          "spell_id": null,
+          "what": "An acid patch on the ground; don't stand in it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Kathris's ghost",
+          "spell_id": null,
+          "what": "Partway through, Kathris's ghost rises out of the body and has to be burned before it raises Gharalis again at close to full health.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Swap on Bite, and be ready to pick the body back up when it rises the second time.",
+      "healer": "Use a defensive ahead of each Boiling Scream; expect two burst windows as the body 'dies' twice.",
+      "dps": "Burn the first body, switch to Kathris's ghost when it appears, then finish the second body, which takes extra damage.",
+      "kicks_cc": "Collect the Pearls of Elune from the lake bottom and place them on the platform's pedestals before the fight can start.",
+      "loot": [
+        {
+          "item_id": 278504,
+          "name": "Gharalis' Nightmare",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278228,
+          "name": "Halberd of Regret",
+          "quality": "epic",
+          "slot": "Two-Hand, Polearm",
+          "note": ""
+        },
+        {
+          "item_id": 278428,
+          "name": "Cincture of Possession",
+          "quality": "epic",
+          "slot": "Waist, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278430,
+          "name": "Rothide Handguards",
+          "quality": "epic",
+          "slot": "Hands, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278431,
+          "name": "Pauldrons of the Hollow God",
+          "quality": "epic",
+          "slot": "Shoulder, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278432,
+          "name": "Helm of the Empty Vessel",
+          "quality": "epic",
+          "slot": "Head, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278433,
+          "name": "Loop of Lingering Echoes",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278434,
+          "name": "Specterskin Bracers",
+          "quality": "epic",
+          "slot": "Wrist, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278435,
+          "name": "Bands of the Abyss",
+          "quality": "epic",
+          "slot": "Wrist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278436,
+          "name": "Leggings of Borrowed Flesh",
+          "quality": "epic",
+          "slot": "Legs, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278438,
+          "name": "Soulwake Gauntlets",
+          "quality": "epic",
+          "slot": "Hands, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278439,
+          "name": "Monolith Sabatons",
+          "quality": "epic",
+          "slot": "Feet, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278440,
+          "name": "Totem of The Undergrove",
+          "quality": "epic",
+          "slot": "Relic, Totem",
+          "note": ""
+        },
+        {
+          "item_id": 278442,
+          "name": "Sunken Spaulders",
+          "quality": "epic",
+          "slot": "Shoulder, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 279491,
+          "name": "Stagspeaker Sash",
+          "quality": "epic",
+          "slot": "Waist, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 280206,
+          "name": "Abysswalker Greathammer",
+          "quality": "epic",
+          "slot": "Two-Hand, Mace",
+          "note": ""
+        },
+        {
+          "item_id": 278441,
+          "name": "Dreamless Sky Epaulets",
+          "quality": "epic",
+          "slot": "Shoulder, Cloth",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 410,
+      "aliases": ["Crocodile"]
+    },
+    {
+      "n": 7,
+      "kind": "pull",
+      "name": "Burial Chamber trash",
+      "npc_id": null,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The passage into the Burial Chamber, between Gharalis the Abyssal and Kathris the Haunted.",
+      "summary": "Undead guards leading to Kathris the Haunted's chamber.",
+      "abilities": [],
+      "tank": "Pull in controlled groups rather than wading into the chamber.",
+      "healer": "Nothing special; save mana for Kathris.",
+      "dps": "Clear a path to Kathris the Haunted's chamber.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false,
+      "video_at": 561
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Kathris the Haunted",
+      "npc_id": null,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The Burial Chamber, the last boss of the Undergrove wing.",
+      "summary": "An undead caster and the wing's DPS check. She starts the pull at 40% health and rips souls out of the raid with Soul Tether; the souls walk back toward her as hostile copies of players, and every wave is bigger than the last.",
+      "abilities": [
+        {
+          "name": "Soul Tether",
+          "spell_id": null,
+          "what": "Every 30 seconds, pulls 5, then 8, then 10 Fragmented Souls toward her; any that reach her stacks Malady, raid-wide Shadow damage, on everyone.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shrouding Bolt",
+          "spell_id": null,
+          "what": "Shadow damage with a stacking vulnerability debuff; tank swap on it.",
+          "answer": "tank"
+        },
+        {
+          "name": "Shriek",
+          "spell_id": null,
+          "what": "Raid-wide damage.",
+          "answer": "healer"
+        },
+        {
+          "name": "Aura of Fear",
+          "spell_id": null,
+          "what": "Fears nearby players briefly.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Swap on Shrouding Bolt's stacking debuff and expect to briefly lose the boss to Aura of Fear.",
+      "healer": "Keep raid healing rolling through Shriek and the Malady stacks that build as souls get through.",
+      "dps": "Gather and kill every Fragmented Soul within each 30-second Soul Tether window; any that reach Kathris adds stacking raid damage for the rest of the fight.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "item_id": 278449,
+          "name": "Tunic of the Restless",
+          "quality": "epic",
+          "slot": "Chest, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278450,
+          "name": "Phantomspeaker Mask",
+          "quality": "epic",
+          "slot": "Head, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278463,
+          "name": "Shriekstep Slippers",
+          "quality": "epic",
+          "slot": "Feet, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 279028,
+          "name": "Corrupted Pauldrons of the Warden",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier token piece: turns in for a piece of this tier's set (Wowhead's rewards guide)."
+        },
+        {
+          "item_id": 279029,
+          "name": "Corrupted Pauldrons of the Sentinel",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier token piece: turns in for a piece of this tier's set (Wowhead's rewards guide)."
+        },
+        {
+          "item_id": 279030,
+          "name": "Corrupted Pauldrons of the Harbinger",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier token piece: turns in for a piece of this tier's set (Wowhead's rewards guide)."
+        },
+        {
+          "item_id": 278229,
+          "name": "Soulrip Staff",
+          "quality": "epic",
+          "slot": "Two-Hand, Staff",
+          "note": ""
+        },
+        {
+          "item_id": 278453,
+          "name": "Whisperchain Amulet",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 610
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Anara Chillwind",
+      "npc_id": 249787,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Priestess of the Eclipse; the first boss of the raid's southern path.",
+      "summary": "A two-phase fight that plays the same way in both forms: Arcane damage in her Lunar phase, Shadow in her Umbral phase. Marked players burn until dispelled, and dispelling the mark leaves a hazard behind - a slowing Collapsing Star in Lunar, a lethal Umbral Void in Umbral.",
+      "abilities": [
+        {
+          "name": "Lunar Mark / Umbral Mark",
+          "spell_id": null,
+          "what": "Burns its carrier until dispelled; the player should move to the platform edge first, since dispelling it leaves a hazard where they stood.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Starfall",
+          "spell_id": null,
+          "what": "Drops at a player's feet; move off the marked ground without crossing into someone else's.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Singularity",
+          "spell_id": null,
+          "what": "A gravity well that pulls players in; falling into it is an instant kill.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Lunar Cascade",
+          "spell_id": null,
+          "what": "Raid damage with a knockback; top the raid before it lands.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Keep Anara turned away from the raid through both the Lunar and Umbral phases.",
+      "healer": "Top the raid ahead of Lunar Cascade and agree a ready signal with dispellers before pulling a mark.",
+      "dps": "Space out for Starfall and keep an escape route clear of earlier marks' hazards.",
+      "kicks_cc": "Dispel Lunar/Umbral Mark at the platform edge, away from the raid, so its hazard doesn't land on anyone.",
+      "loot": [
+        {
+          "item_id": 278500,
+          "name": "Convergence Plate",
+          "quality": "epic",
+          "slot": "Chest, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278221,
+          "name": "Eventide Blade",
+          "quality": "epic",
+          "slot": "Main Hand, Sword",
+          "note": ""
+        },
+        {
+          "item_id": 278299,
+          "name": "Robe of Veiled Stars",
+          "quality": "epic",
+          "slot": "Chest, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278301,
+          "name": "Phasewalkers",
+          "quality": "epic",
+          "slot": "Feet, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278302,
+          "name": "Crown of the Crescent Hunt",
+          "quality": "epic",
+          "slot": "Head, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278303,
+          "name": "Shattering Star Girdle",
+          "quality": "epic",
+          "slot": "Waist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278304,
+          "name": "Prism of Duality",
+          "quality": "epic",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "item_id": 278305,
+          "name": "Wand of Pale Light",
+          "quality": "epic",
+          "slot": "Ranged, Wand",
+          "note": ""
+        },
+        {
+          "item_id": 278306,
+          "name": "Moonstep Slippers",
+          "quality": "epic",
+          "slot": "Feet, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278309,
+          "name": "Starfall Leggings",
+          "quality": "epic",
+          "slot": "Legs, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278300,
+          "name": "Astral Bindings",
+          "quality": "epic",
+          "slot": "Wrist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278307,
+          "name": "Starshaper Vestments",
+          "quality": "epic",
+          "slot": "Chest, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278308,
+          "name": "Moonsplitter Cord",
+          "quality": "epic",
+          "slot": "Waist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278310,
+          "name": "Gauntlets of Lunar Resolve",
+          "quality": "epic",
+          "slot": "Hands, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278311,
+          "name": "Ring of Last Light",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278524,
+          "name": "Moon Guard Warhelm",
+          "quality": "epic",
+          "slot": "Head, Mail",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 918
+    },
+    {
+      "n": 10,
+      "kind": "boss",
+      "name": "Elder Minderel",
+      "npc_id": 253861,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Second stop on the southern path, past Anara Chillwind.",
+      "summary": "Fought alongside a friendly bear, Ala'ro, who must be healed to full while tanks hold Druid of the Claw and Huntress adds. Minderel's Thorns Aura heavily reduces damage to him and reflects it back until Ala'ro is topped off and the boss phase starts.",
+      "abilities": [
+        {
+          "name": "Thorns Aura",
+          "spell_id": null,
+          "what": "Reduces damage to Minderel and reflects it; heal Ala'ro instead of attacking the boss until it's gone.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Lunar Rage",
+          "spell_id": null,
+          "what": "Cast by the Huntresses; move away from both of them during it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Glaive",
+          "spell_id": null,
+          "what": "Bounces between players; spread to limit it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Cyclone",
+          "spell_id": null,
+          "what": "Dodge it on both its outward and return paths once the boss phase starts.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Faerie Fire",
+          "spell_id": null,
+          "what": "Tank swap once attacking the boss.",
+          "answer": "tank"
+        },
+        {
+          "name": "Moonfire / Enfeeble / Bloom / Wither",
+          "spell_id": null,
+          "what": "Heal through Moonfire, remove Enfeeble before it expires, cleanse Bloom and Wither.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Crystallize",
+          "spell_id": null,
+          "what": "Freezes Minderel for about 10 seconds and makes him take extra Fire damage - a burn window.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pick up the adds while most healing goes to Ala'ro; swap with the other tank on Faerie Fire once the boss phase starts.",
+      "healer": "Keep Ala'ro topped first; once attacking Minderel, heal Moonfire targets and remove Enfeeble before it expires.",
+      "dps": "Stun and kill the Druids of the Claw first - they hit too hard to tank for long - then clear the Huntresses and dump cooldowns during Crystallize.",
+      "kicks_cc": "Cleanse Bloom and Wither on sight; stunning the Druids of the Claw keeps them from overwhelming the tanks.",
+      "loot": [
+        {
+          "item_id": 278312,
+          "name": "Frozen Shoulderpads",
+          "quality": "epic",
+          "slot": "Shoulder, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278480,
+          "name": "Foreststalker Treads",
+          "quality": "epic",
+          "slot": "Feet, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278314,
+          "name": "Chain of the Dark Elder",
+          "quality": "epic",
+          "slot": "Chest, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278315,
+          "name": "Helm of the Unbreakable",
+          "quality": "epic",
+          "slot": "Head, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278316,
+          "name": "Froststride Sabatons",
+          "quality": "epic",
+          "slot": "Feet, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278317,
+          "name": "Shroud of Vitality",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 278318,
+          "name": "Headdress of Enduring Faith",
+          "quality": "epic",
+          "slot": "Head, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278319,
+          "name": "Leggings of the White Summit",
+          "quality": "epic",
+          "slot": "Legs, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278320,
+          "name": "Waistband of Ala'ro",
+          "quality": "epic",
+          "slot": "Waist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278542,
+          "name": "Dreamsap Wristguards",
+          "quality": "epic",
+          "slot": "Wrist, Leather",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 1161
+    },
+    {
+      "n": 11,
+      "kind": "boss",
+      "name": "Tracker Stillwind",
+      "npc_id": 250074,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Third stop on the southern path, the last boss before the final encounters.",
+      "summary": "A hunter-type boss on an open plateau with edges players can fall from. Freezing Arrow traps the ground while Multi-Shot and Howling Wind punish standing still or bunching up.",
+      "abilities": [
+        {
+          "name": "Pierce Armor",
+          "spell_id": null,
+          "what": "Tank swap on it.",
+          "answer": "tank"
+        },
+        {
+          "name": "Multi-Shot",
+          "spell_id": null,
+          "what": "A frontal cone; keep it off the raid.",
+          "answer": "tank"
+        },
+        {
+          "name": "Freezing Arrow",
+          "spell_id": null,
+          "what": "Traps placed on the ground; move out of them quickly.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Howling Wind",
+          "spell_id": null,
+          "what": "Watch your footing near the plateau's edges while it's up.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Biting Chill / Serrated Barb",
+          "spell_id": null,
+          "what": "Sustained raid damage.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Swap on Pierce Armor and keep the Multi-Shot cone pointed away from the raid.",
+      "healer": "Expect steady raid damage from Biting Chill and Serrated Barb through the whole fight.",
+      "dps": "Clear Freezing Arrow trap zones fast and mind your footing during Howling Wind - the plateau has edges.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "item_id": 278224,
+          "name": "Yjn'raathma, Sword of the Still Wind",
+          "quality": "epic",
+          "slot": "One-Hand, Sword",
+          "note": ""
+        },
+        {
+          "item_id": 278451,
+          "name": "Crown of Vigilance",
+          "quality": "epic",
+          "slot": "Head, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 279040,
+          "name": "Corrupted Boots of the Warden",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier token piece: turns in for a piece of this tier's set (Wowhead's rewards guide)."
+        },
+        {
+          "item_id": 279041,
+          "name": "Corrupted Boots of the Sentinel",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier token piece: turns in for a piece of this tier's set (Wowhead's rewards guide)."
+        },
+        {
+          "item_id": 279042,
+          "name": "Corrupted Boots of the Harbinger",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier token piece: turns in for a piece of this tier's set (Wowhead's rewards guide)."
+        },
+        {
+          "item_id": 278389,
+          "name": "Wildweave Pants",
+          "quality": "epic",
+          "slot": "Legs, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278390,
+          "name": "Godhunter Grips",
+          "quality": "epic",
+          "slot": "Hands, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278412,
+          "name": "Cloak of the Unerring",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 1439
+    },
+    {
+      "n": 12,
+      "kind": "boss",
+      "name": "Council of Thorns",
+      "npc_id": null,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The first of the raid's three final encounters, past all nine path bosses.",
+      "summary": "Four druids fought together. Loot is still mostly unknown this early. The guides agree on the shape of the fight: tank them apart, control the Treants, interrupt Tranquility, dispel Mass Insect Swarm and leave Hurricane immediately.",
+      "abilities": [
+        {
+          "name": "Barkskin",
+          "spell_id": null,
+          "what": "Cuts damage taken by 75% for 30 seconds on whichever council member has it; switch to another druid until it fades.",
+          "answer": "dps"
+        },
+        {
+          "name": "Tranquility",
+          "spell_id": null,
+          "what": "A major council heal; assign a primary and backup interrupter.",
+          "answer": "kick"
+        },
+        {
+          "name": "Mass Insect Swarm",
+          "spell_id": null,
+          "what": "A poison dealing Nature damage and cutting hit chance by 25%; dispel it.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Maul",
+          "spell_id": null,
+          "what": "A heavy hit on the bear-form tank; keep them topped and have a backup ready for its stun.",
+          "answer": "tank"
+        },
+        {
+          "name": "Moonfire",
+          "spell_id": null,
+          "what": "A magic debuff that leaves an Arcane zone when dispelled; remove it and avoid the zone.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Hurricane",
+          "spell_id": null,
+          "what": "A damaging, slowing ground storm; leave it immediately.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Starsurge / Arcane Wrath / Sunfire",
+          "spell_id": null,
+          "what": "Recurring single-target spell damage; healers track the targets.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Tank the four druids apart from each other; keep the bear-form tank topped through Maul with a backup ready for its stun.",
+      "healer": "Track Starsurge, Arcane Wrath and Sunfire on whoever they land on, and clear Moonfire before its Arcane zone matters.",
+      "dps": "Switch off whichever council member has Barkskin, and control any Treants that get loose.",
+      "kicks_cc": "Interrupt Tranquility with a primary and backup, and dispel Mass Insect Swarm the moment it lands.",
+      "loot": [
+        {
+          "item_id": 278455,
+          "name": "Footwraps of Serenity",
+          "quality": "epic",
+          "slot": "Feet, Cloth",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 2135
+    },
+    {
+      "n": 13,
+      "kind": "boss",
+      "name": "Nythus the Dreambound",
+      "npc_id": 250078,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Second of the final encounters.",
+      "summary": "A dragonkin raid-healing and add-priority check. Loot is still mostly unknown this early. Continuous Nature damage runs throughout the fight, punctuated by add waves that trap players and a periodic stun window on the boss.",
+      "abilities": [
+        {
+          "name": "Rootbound Agony",
+          "spell_id": null,
+          "what": "Raid-wide Nature damage roughly every 2 seconds, continuously.",
+          "answer": "healer"
+        },
+        {
+          "name": "Crushing Brambles",
+          "spell_id": null,
+          "what": "Traps a player, unable to act, and hits them repeatedly; switch to the bramble adds immediately.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Emerald Lightning",
+          "spell_id": null,
+          "what": "Jumps to nearby players; keep its target more than 15 yards from others.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Breath of Decay",
+          "spell_id": null,
+          "what": "A dangerous Nature hit with a stacking debuff that raises Nature damage taken; face the boss away and swap tanks.",
+          "answer": "tank"
+        },
+        {
+          "name": "Unstable Dream",
+          "spell_id": null,
+          "what": "A roughly 30-second window of strong mana regeneration and haste for the raid; heal aggressively while it's up.",
+          "answer": "healer"
+        },
+        {
+          "name": "Dreamless Waking",
+          "spell_id": null,
+          "what": "Stuns Nythus for about 10 seconds; he takes double damage - a burn window.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Face Nythus away from the raid with two tanks, swapping through Breath of Decay's stacks.",
+      "healer": "Keep raid healing rolling through Rootbound Agony, free anyone caught in Crushing Brambles, and heal hard during Unstable Dream.",
+      "dps": "Prioritize Crushing Brambles adds the instant they appear, then dump cooldowns into Nythus during Dreamless Waking.",
+      "kicks_cc": "Spread for Emerald Lightning so it can't jump between players standing close together.",
+      "loot": [
+        {
+          "item_id": 278394,
+          "name": "Drake Root Pauldrons",
+          "quality": "epic",
+          "slot": "Shoulder, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278395,
+          "name": "Band of the Bound Wyrm",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278405,
+          "name": "Despair's End",
+          "quality": "epic",
+          "slot": "Held In Off-Hand",
+          "note": ""
+        },
+        {
+          "item_id": 278429,
+          "name": "Dreambound Husk",
+          "quality": "epic",
+          "slot": "Chest, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278461,
+          "name": "Secare'alas, Edge of Shattering Skies",
+          "quality": "epic",
+          "slot": "One-Hand, Dagger",
+          "note": ""
+        },
+        {
+          "item_id": 278464,
+          "name": "Gloves of Bitter Service",
+          "quality": "epic",
+          "slot": "Hands, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278473,
+          "name": "Sky-Shorn Bracers",
+          "quality": "epic",
+          "slot": "Wrist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278474,
+          "name": "Legplates of Mourning",
+          "quality": "epic",
+          "slot": "Legs, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278475,
+          "name": "Gorget of Remorse",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 2462
+    },
+    {
+      "n": 14,
+      "kind": "boss",
+      "name": "The Wild King",
+      "npc_id": null,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The raid's final encounter, at the very top of the summit.",
+      "summary": "Valdrus Blackthorne, roughly 4.0 million health over three phases. Phase one cycles through three Wild God forms - Spider, Thunder Lizard and Dread Raven - about 30 seconds each. At 60% Wild Spirits begin spawning and fixating players; at 45% he casts Crown of the Heavens and keeps Dreamfall's damage running for the rest of the fight.",
+      "abilities": [
+        {
+          "name": "Dire Laceration",
+          "spell_id": null,
+          "what": "A bleed on the tank that halves the healing they receive; tank swap on every application.",
+          "answer": "tank"
+        },
+        {
+          "name": "Dreamfall",
+          "spell_id": null,
+          "what": "A 3-second cast that leaves a raid-wide DoT ticking every 2 seconds once it lands - the fight's single biggest damage source. Interrupt it.",
+          "answer": "kick"
+        },
+        {
+          "name": "Assimilation",
+          "spell_id": null,
+          "what": "Leaves damaging pools; standing in one heals the boss as well as costing the raid healing.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Wild Spirits",
+          "spell_id": null,
+          "what": "From 60%, fixates a player roughly every 8 seconds; run it away from the raid.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Crown of the Heavens",
+          "spell_id": null,
+          "what": "Cast at 45%; from here on, handle Wild Spirits, Assimilation's pools and Dreamfall's damage together for the rest of the fight.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Swap on every Dire Laceration stack and keep the boss turned away through all three Wild God forms.",
+      "healer": "Plan for Dire Laceration halving tank healing, and keep the raid topped ahead of Dreamfall's cast finishing.",
+      "dps": "Interrupt Dreamfall before its 3-second cast ends - once it lands the raid takes damage every 2 seconds for the rest of the fight.",
+      "kicks_cc": "Run Wild Spirit fixations away from the raid and stay clear of Assimilation's pools.",
+      "loot": [
+        {
+          "item_id": 279024,
+          "name": "Corrupted Chestguard of the Warden",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier token piece: turns in for a piece of this tier's set (Wowhead's rewards guide)."
+        },
+        {
+          "item_id": 279025,
+          "name": "Corrupted Chestguard of the Sentinel",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier token piece: turns in for a piece of this tier's set (Wowhead's rewards guide)."
+        },
+        {
+          "item_id": 279026,
+          "name": "Corrupted Chestguard of the Harbinger",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier token piece: turns in for a piece of this tier's set (Wowhead's rewards guide)."
+        },
+        {
+          "item_id": 280213,
+          "name": "Darkened Apotheosis Signet",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        }
+      ],
+      "optional": false,
+      "video_at": 2713,
+      "aliases": ["Wild God"]
+    }
+  ],
+  "route_paths": [],
+  "safer_route": null,
+  "tips": {
+    "tank": [
+      "Bring at least 2 tanks for most of the raid's wing bosses; several (Bandalar, Old Gloomlurker, Elder Minderel, Time-Lost Battalion, Council of Thorns) need a dedicated add or add-group tank alongside the boss tank.",
+      "A tank-swap mechanic shows up on almost every boss (Bandalar's Entangling Roots chain, Gharalis's Bite, Kathris's Shrouding Bolt, Tracker Stillwind's Pierce Armor, Nythus's Breath of Decay, The Wild King's Dire Laceration) - agree your swap calls before the pull, not during it.",
+      "Keep a defensive cooldown in reserve for named raid-wide hits: Heaven's Wrath, Avalanche Wave, Boiling Scream and Dreamfall are each called out as a fight's biggest damage source."
+    ],
+    "healer": [
+      "Dispel on sight: Mycosis (Ancient of Decay), Fel Kindling (Time-Lost Battalion), Lunar/Umbral Mark (Anara Chillwind), Mass Insect Swarm and Moonfire (Council of Thorns) all do more damage the longer they sit.",
+      "Several bosses run almost entirely on sustained raid damage rather than big single hits - pace cooldowns for the whole fight on Kathris the Haunted, Tracker Stillwind and Nythus the Dreambound rather than saving everything for a single spike.",
+      "Unstable Dream (Nythus the Dreambound) is a mana and haste window built for healers to catch up; use it instead of holding back."
+    ],
+    "dps": [
+      "Several fights are add-priority checks (Old Gloomlurker's Mist-Forgotten Horrors, Kathris's Fragmented Souls, Elder Minderel's Druids of the Claw, Nythus's Crushing Brambles) - a missed add usually costs the raid more than a few seconds of boss damage would have saved.",
+      "Save burst cooldowns for each fight's explicit damage window: Elder Minderel's Crystallize, the Time-Lost Battalion's final-phase return of all three commanders, and The Wild King's whole third phase.",
+      "The raid's own loot, like Eskhandar's Left/Right Claw on Bandalar and Sylvestris Dusksong, repeats some classic Zul'Gurub item names; don't assume the stats match the Classic versions without checking Wowhead Forever."
+    ],
+    "kicks_cc": [
+      "Interrupts matter most on Council of Thorns' Tranquility and The Wild King's Dreamfall - both read as 'wipe if this isn't stopped' rather than 'nice to have'.",
+      "No fight in this raid is described as needing hard crowd control on trash or adds; stuns are used situationally (Elder Minderel's Druids of the Claw) rather than as a standing assignment.",
+      "Gharalis the Abyssal needs an event, not an interrupt, to start: collect the Pearls of Elune from the lake bottom and set them on his platform before the pull."
+    ]
+  },
+  "sources": [
+    "https://www.wowhead.com/forever/guide/raids/hyjal-summit-overview",
+    "https://www.wowhead.com/forever/guide/raids/hyjal-summit/rewards-loot-item-levels",
+    "https://www.wowhead.com/forever/achievement=64019/conqueror-of-the-wilds",
+    "https://www.wowhead.com/forever/achievement=62034/conqueror-of-the-wilds",
+    "https://www.wowhead.com/forever/npc=249790",
+    "https://www.wowhead.com/forever/npc=250076/ancient-of-decay",
+    "https://www.wowhead.com/forever/npc=257638/sylvestris-dusksong",
+    "https://www.wowhead.com/forever/npc=250075/gharalis-the-abyssal",
+    "https://www.wowhead.com/forever/npc=249787/anara-chillwind",
+    "https://www.wowhead.com/forever/npc=253861/elder-minderel",
+    "https://www.wowhead.com/forever/npc=250074/tracker-stillwind",
+    "https://www.wowhead.com/forever/npc=250078/nythus-the-dreambound",
+    "https://wowtbc.gg/warcraftforever/loot-tables/raids/hyjal-summit/",
+    "https://warcraft.wiki.gg/wiki/Hyjal_Summit_(instance)",
+    "https://warcraftmaps.com/guides/hyjal-summit-guide",
+    "https://warcraftmaps.com/raids/hyjal-summit/gharalis-the-abyssal",
+    "https://warcraftmaps.com/raids/hyjal-summit/old-gloomlurker",
+    "https://warcraftmaps.com/raids/hyjal-summit/kathris-the-haunted",
+    "https://warcraftmaps.com/raids/hyjal-summit/sylvestris-dusksong",
+    "https://warcraftmaps.com/raids/hyjal-summit/the-wild-king",
+    "https://warcraftmaps.com/dungeons/hyjal-summit/bandalar",
+    "https://wowforeverraid.com/hyjal-summit",
+    "https://www.warcrafttavern.com/forever/guides/hyjal-summit/",
+    "https://www.warcrafttavern.com/forever/guides/bandalar/",
+    "https://www.warcrafttavern.com/forever/guides/ancient-of-decay/",
+    "https://www.warcrafttavern.com/forever/guides/gharalis-the-abyssal/",
+    "https://www.warcrafttavern.com/forever/guides/kathris-the-haunted/",
+    "https://www.warcrafttavern.com/forever/guides/anara-chillwind/",
+    "https://www.method.gg/wow-forever/raids/hyjal-summit/bandalar",
+    "https://www.method.gg/wow-forever/raids/hyjal-summit/ancient-of-decay",
+    "https://talentsforever.com/raids/hyjal-summit",
+    "https://talentsforever.com/raids/hyjal-summit/ancient-of-decay",
+    "https://talentsforever.com/raids/hyjal-summit/old-gloomlurker",
+    "https://talentsforever.com/raids/hyjal-summit/gharalis-the-abyssal",
+    "https://talentsforever.com/raids/hyjal-summit/anara-chillwind",
+    "https://talentsforever.com/raids/hyjal-summit/sylvestris-dusksong",
+    "https://talentsforever.com/raids/hyjal-summit/the-wild-king",
+    "https://conquestcapped.com/guides/wow-forever/gharalis-the-abyssal/",
+    "https://conquestcapped.com/guides/wow-forever/old-gloomlurker/",
+    "https://conquestcapped.com/guides/wow-forever/kathris-the-haunted/",
+    "https://conquestcapped.com/guides/wow-forever/anara-chillwind/",
+    "https://conquestcapped.com/guides/wow-forever/elder-minderel/",
+    "https://conquestcapped.com/guides/wow-forever/tracker-stillwind/",
+    "https://conquestcapped.com/guides/wow-forever/time-lost-battalion/",
+    "https://conquestcapped.com/guides/wow-forever/sylvestris-dusksong/",
+    "https://conquestcapped.com/guides/wow-forever/council-of-thorns/",
+    "https://conquestcapped.com/guides/wow-forever/nythus-the-dreambound/",
+    "https://conquestcapped.com/guides/wow-forever/the-wild-king/",
+    "https://conquestcapped.com/guides/wow-forever/how-to-get-to-mount-hyjal/",
+    "https://umbralmarket.com/forever/guides/hyjal-summit/old-gloomlurker",
+    "https://umbralmarket.com/forever/guides/hyjal-summit/anara-chillwind",
+    "https://umbralmarket.com/forever/guides/hyjal-summit/sylvestris-dusksong",
+    "https://umbralmarket.com/forever/guides/hyjal-summit/bandalar",
+    "https://umbralmarket.com/forever/guides/hyjal-summit/the-wild-king",
+    "https://forg.gg/en/forever/raids/hyjal-summit/old-gloomlurker",
+    "https://forg.gg/en/forever/raids/hyjal-summit/kathris-the-haunted",
+    "https://forg.gg/en/forever/raids/hyjal-summit/nythus-the-dreambound",
+    "https://guildos.me/forever/raids/hyjal-summit/elder-minderel",
+    "https://guildos.me/forever/raids/hyjal-summit/time-lost-battalion",
+    "https://guildos.me/forever/raids/hyjal-summit/council-of-thorns",
+    "https://muscalab.com/boss-strategies/hyjal-summit/gharalis-the-abyssal",
+    "https://muscalab.com/boss-strategies/hyjal-summit/the-wild-king",
+    "https://muscalab.com/boss-strategies/hyjal-summit/nythus-the-dreambound",
+    "https://muscalab.com/boss-strategies/hyjal-summit/council-of-thorns",
+    "https://timesaver.gg/guides/wow-forever/hyjal-summit",
+    "https://timesaver.gg/guides/wow-forever/hyjal-summit/bandalar",
+    "https://timesaver.gg/guides/wow-forever/hyjal-summit/old-gloomlurker",
+    "https://timesaver.gg/guides/wow-forever/hyjal-summit/kathris-the-haunted",
+    "https://timesaver.gg/guides/wow-forever/hyjal-summit/anara-chillwind",
+    "https://timesaver.gg/guides/wow-forever/hyjal-summit/sylvestris-dusksong",
+    "https://timesaver.gg/guides/wow-forever/hyjal-summit/the-wild-king",
+    "https://timesaver.gg/blog/wow-forever-hyjal-summit-raid-guide",
+    "https://theforeverera.com/en/raids/hyjal-summit/",
+    "https://theforeverera.com/en/raids/hyjal-summit/anara-chillwind/",
+    "https://games.gg/world-of-warcraft/guides/world-of-warcraft-forever-hyjal-summit-raid-guide-bosses-entrance/",
+    "https://wowforever.wiki.fextralife.com/Hyjal_Summit",
+    "https://wowforever.wiki.fextralife.com/Bosses",
+    "https://wowforever.gg/en/atlas/knowledge/instances/hyjal-summit-fr-hyjal-summit/",
+    "https://www.theclick.gg/wow-forever-hyjal-summit/",
+    "https://epiccarry.com/blogs/mount-hyjal-wow-forever/",
+    "https://wowcampfire.com/guides/raid-hyjal-summit",
+    "https://www.youtube.com/watch?v=itCVJvogAM0 (Shindigg, \"Hyjal Summit Raid Guide and Walkthrough | WoW Forever\", full-raid walkthrough with chaptered timestamps)"
+  ],
+  "unverified": [
+    "Entrance coordinates differ slightly between sources (about 89, 32 per Wowhead-derived and wowforever.gg atlas pages; 89.5, 32.5 per the Forever wiki; 84.9, 33.2 per theclick.gg); used the figure that appears most often.",
+    "The catalog (website/api/.../raid_loot.json, from OneForAll) lists the final three bosses as Council of Thorns, The Wild King, Nythus the Dreambound - but every other source agrees, including the game client's own 'Conqueror of the Wilds' Legacy achievement criteria (reproduced by Wowhead and by TheForeverEra's reading of the client) and a full-raid walkthrough video, that the order is Council of Thorns, Nythus the Dreambound, then The Wild King, the raid's confirmed end boss. The catalog's order looks like a mistake; this guide lists Nythus the Dreambound before The Wild King instead.",
+    "Whether all three middle wings (9 bosses) must be cleared before the final three bosses open, or just one, isn't stated outright anywhere found; assumed 'all nine' because 1 opener + 3 wings of 3 + 3 finishers adds up to exactly the raid's 13 bosses and because sources describe the paths as parallel rather than alternative.",
+    "Gharalis the Abyssal is called 'the crocodile' in casual references and in the walkthrough video's own chapter titles; matched to the catalog's Gharalis the Abyssal by position (second boss of the Undergrove wing, right before Kathris the Haunted) and by every written guide's description of an undead diemetradon lured with Pearls of Elune - but no single source both names it 'crocodile' and calls it Gharalis the Abyssal in the same place.",
+    "The walkthrough video's own chapter list labels the final boss 'Wild God' rather than 'The Wild King'; kept as an alias since every other source, including the game client's achievement list, uses 'The Wild King'.",
+    "Council of Thorns is described by multiple sources as four druids that 'share a health pool' (switch targets off whichever has Barkskin); this framing wasn't independently confirmed against a parse or combat log, just repeated from the guides.",
+    "Council of Thorns, Nythus the Dreambound and The Wild King have far shorter loot lists in the catalog (1, 9 and 4 items against 8-19 for the earlier bosses) and thinner ability writeups across every source checked; treat their mechanics and loot here as more likely to be incomplete or to change than the rest of the raid.",
+    "No Wowhead Forever spell ids were found confirmed for any named ability, so every ability's spell_id is left null; npc_id is filled in only for the bosses whose own Wowhead NPC page was found (Bandalar, Ancient of Decay, Sylvestris Dusksong, Gharalis the Abyssal, Anara Chillwind, Elder Minderel, Tracker Stillwind, Nythus the Dreambound) and left null for the rest.",
+    "No game parchment map or credited fan map for Hyjal Summit was found in this research pass, so floors is empty and every stop's position is null.",
+    "Duration ('about 3 to 4 hours for a first clear') is this guide's own estimate, not sourced directly; the cited walkthrough video runs 53 minutes, but it's an experienced raid team's efficient clear with little trash and no wipes shown.",
+    "Most tactics here come from guides written in the two days after the raid opened, based on a handful of logged kills each; exact numbers (health totals, hit sizes, cast times) and some mechanic framing may still change as more kills come in."
+  ],
+  "video": {
+    "youtube_id": "itCVJvogAM0",
+    "title": "Hyjal Summit Raid Guide and Walkthrough | WoW Forever",
+    "author": "Shindigg",
+    "author_url": "https://www.youtube.com/@shindigg672"
+  }
+}

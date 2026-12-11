@@ -1,0 +1,636 @@
+{
+  "slug": "barrow-deeps",
+  "dungeon": "barrow-deeps",
+  "dungeon_name": "Barrow Deeps",
+  "wing": "",
+  "name": "Barrow Deeps",
+  "subzone": "Mount Hyjal",
+  "levels": "60",
+  "players": 10,
+  "duration": "about 2 hours for a first clear of the five open bosses; the last three are brand new and too few groups have reached them to estimate",
+  "summary": "The Barrow Deeps is WoW Forever's new 10-player raid, an underground prison beneath Mount Hyjal that held Illidan Stormrage for ten thousand years in Warcraft III. It opened on 9 December 2026 with no attunement and three separate entrances, each dropping a group into a different part of the instance. Eight bosses are named in Blizzard's own raid achievement, Conqueror of the Deeps: five are open from the first pull, and each of those five drops a shard of the Brooch of the Wardens. Forge the brooch - which also needs reputation with The Watchers - and it opens Vord'anaar Prison, the locked wing holding the last three bosses. The game files hint at a ninth encounter, Umbrinoth, that is not in Blizzard's count or the loot catalog and is left out of this guide.",
+  "entrance": "Three ways in, each landing in a different part of the raid: a cave partway up Mount Hyjal near the Tainted Foothills flight point (/way 68.9, 62.5), a ruined building south of Lake Kel'Theril in Winterspring near the Everlook flight point (/way 49.8, 47.2) - this is also where The Watchers' quartermaster, Nelanna Keeneye, stands - and a sparkling hole in the floor of Blackmaw Hold in Azshara, just past that dungeon's last boss. No attunement is needed for any of them; no flight path reaches the raid directly, and meeting stones don't summon at level 60, so walk in or bring a warlock.",
+  "keys_and_quests": [
+    {
+      "name": "Brooch of the Wardens",
+      "note": "Binds when picked up, unique. Opens Vord'anaar Prison, the locked wing with the last three bosses. Forged from the five shards the first five bosses drop, once your group has enough reputation with The Watchers - the amount needed isn't confirmed yet, and a developer has said to expect more than a week of farming before most groups get there.",
+      "wowhead_id": 277136,
+      "kind": "item"
+    },
+    {
+      "name": "Unsullied Owl Statuette",
+      "note": "A quest item found somewhere inside the raid. Handing it to The Watchers is worth 1,500 reputation, the single biggest chunk short of a full clear of the open wing's trash.",
+      "wowhead_id": 275985,
+      "kind": "item"
+    }
+  ],
+  "floors": [],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "boss",
+      "name": "Deepscar Matriarch",
+      "npc_id": 259867,
+      "aliases": ["Chillhowl"],
+      "video_at": 25,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The Shimmering Cavern, just inside the Winterspring entrance.",
+      "summary": "A frost yeti with about 780,000 health (10-player), first killed within hours of the raid opening. It's a spread-out, heavy-raid-damage fight with no phase change: the same handful of abilities repeat on fixed timers from the opening seconds to the kill. Stalagmite Upheaval, which bursts under a random player and hits everyone within 5 yards, causes more wipes on its own than every other ability combined - the fix is simply standing 5 or more yards from everyone else. Every 51 seconds he pulls the whole raid toward him for 10 seconds inside a damaging Blizzard, then slams down 11 seconds later for heavy frost damage in a 20-yard radius: run against the pull and be clear of 20 yards when he lands. A stacking tank debuff never falls off, so tanks swap around 10 stacks rather than holding the boss the whole fight. Known on most other Forever sites by its older beta name, Chillhowl.",
+      "abilities": [
+        {
+          "name": "Stalagmite Upheaval",
+          "spell_id": 1302987,
+          "what": "Every 10 seconds, bursts under a random player for frost damage to them and everyone within 5 yards. The single biggest cause of wipes.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Snowlder Toss",
+          "spell_id": 1302766,
+          "what": "Every 24 seconds, a 1.5-second cast drops a snow boulder on a player's position; it blasts everyone within 5 yards.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Frigid Squall",
+          "spell_id": 1302882,
+          "what": "Every 51 seconds, pulls the whole raid toward him for 10 seconds while a Blizzard ticks on the raid.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Furious Smash",
+          "spell_id": 1304936,
+          "what": "11 seconds into each Squall, a heavy frost hit to everyone within 20 yards.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Snowdrift",
+          "spell_id": 1305338,
+          "what": "Lands on up to six players as Furious Smash hits: a frost patch that keeps ticking until you leave it.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Rime Slam",
+          "spell_id": 1302623,
+          "what": "A frost hit on the tank every 10 seconds; stacks a debuff that makes the next Rime Slam hit harder and never falls off.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Swap around 10 stacks of the Rime Slam debuff rather than holding him the whole fight; it never falls off, so the later swaps matter more than the early ones. Use a cooldown once past 10 stacks if you're holding longer.",
+      "healer": "Keep the raid above roughly half health; the spikes are the Blizzard during each pull, the Furious Smash right after it, and whoever's hit by the same Stalagmite Upheaval. Frost resistance and wards help.",
+      "dps": "Spread 5 or more yards apart at all times and dodge the telegraphed snow boulders. Run away from the boss during each pull and get clear of 20 yards before he lands.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Chillhowl's Dominion", "item_id": 279493, "quality": "epic", "slot": "Hands, Plate", "note": "" },
+        {
+          "name": "Deepscar Knucklebreaker",
+          "item_id": 278555,
+          "quality": "epic",
+          "slot": "One-Hand, Mace",
+          "note": ""
+        },
+        { "name": "Legguards of Bitter Cold", "item_id": 278611, "quality": "epic", "slot": "Legs, Mail", "note": "" },
+        { "name": "Deepwell Armguards", "item_id": 278657, "quality": "epic", "slot": "Wrist, Plate", "note": "" },
+        { "name": "Eskhandar's Pelt", "item_id": 18204, "quality": "epic", "slot": "Back", "note": "" },
+        { "name": "Auroral Epaulets", "item_id": 278607, "quality": "epic", "slot": "Shoulder, Leather", "note": "" },
+        {
+          "name": "Crown of the Hollow Queen",
+          "item_id": 278615,
+          "quality": "epic",
+          "slot": "Head, Cloth",
+          "note": ""
+        },
+        { "name": "Winterhide Cinch", "item_id": 278616, "quality": "epic", "slot": "Waist, Leather", "note": "" },
+        { "name": "Snowrunners", "item_id": 278656, "quality": "epic", "slot": "Feet, Mail", "note": "" },
+        { "name": "Crystalstring Hornbow", "item_id": 278666, "quality": "epic", "slot": "Ranged, Bow", "note": "" }
+      ],
+      "optional": true
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Elder Tangleclaw",
+      "npc_id": 259904,
+      "video_at": 67,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Somewhere past Deepscar Matriarch; the raid's own map isn't in the client yet and this room has no confirmed name.",
+      "summary": "A furbolg shaman with about 715,000 health who summons two elemental totems at a time - fire, wind, water or earth, in a random pair - each with its own mechanic that should die fast, since totems only take single-target damage. Fire's Flame Nova hits the whole raid and gets stronger with every cast if left up; Wind's Furious Assault stacks the boss's own attack speed until it's killed; Water's Crushing Waters locks a random player, any role, in a damaging bubble that must be broken by force rather than by killing the totem; Earth's Call of the Earth keeps summoning adds until it dies. At about 30% health he casts Totemic Resurgence once, bringing back every totem he's missing and healing the standing ones to full - the hardest moment of the fight, so cooldowns and consumables are saved for it. No other phase change follows; first kills took under five minutes.",
+      "abilities": [
+        {
+          "name": "Summon Totem",
+          "spell_id": null,
+          "what": "Drops two of four elemental totems at a time in a random pair; each has its own mechanic below.",
+          "answer": "dps"
+        },
+        {
+          "name": "Flame Nova (Fire Totem)",
+          "spell_id": 1298920,
+          "what": "Hits every player, and each cast makes the next one hit harder. Left up, it wipes the raid.",
+          "answer": "dps"
+        },
+        {
+          "name": "Furious Assault (Wind Totem)",
+          "spell_id": 1299004,
+          "what": "Every melee hit on the tank gives the boss stacking attack speed, reset only by killing the totem.",
+          "answer": "tank"
+        },
+        {
+          "name": "Crushing Waters (Water Totem)",
+          "spell_id": 1301177,
+          "what": "Locks one random player, any role, in an incapacitating bubble that ticks nature damage. Killing the totem does not free them; the bubble itself has to be broken.",
+          "answer": "dps"
+        },
+        {
+          "name": "Call of the Earth (Earth Totem)",
+          "spell_id": 1299020,
+          "what": "Summons adds at once, then more while the totem lives; killing the totem despawns them.",
+          "answer": "tank"
+        },
+        {
+          "name": "Chain Lightning",
+          "spell_id": 1302131,
+          "what": "Jumps between up to five nearby players for heavy nature damage.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Totemic Resurgence",
+          "spell_id": 1302496,
+          "what": "Once at about 30% health: every missing totem reappears and the standing ones heal to full.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "One tank is enough. Pick up adds from the Earth Totem as they spawn, and use a defensive while a Wind Totem is up and stacking its attack speed buff.",
+      "healer": "Chain Lightning and Flame Nova are the recurring raid-wide hits; whoever's locked in a Water Totem's bubble needs steady healing until the raid frees them. Save cooldowns for the 30% Totemic Resurgence.",
+      "dps": "Kill totems on sight, fire first, then wind, then break any water bubble, then clear earth's adds. Spread 5 yards apart so Chain Lightning can't chain through the group. Save cooldowns and consumables for the 30% phase.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "name": "The Tangleclaw",
+          "item_id": 278668,
+          "quality": "epic",
+          "slot": "Main Hand, Fist Weapon",
+          "note": ""
+        },
+        { "name": "Blackmaw Chopper", "item_id": 278669, "quality": "epic", "slot": "Two-Hand, Axe", "note": "" },
+        { "name": "Greatbear Legguards", "item_id": 278958, "quality": "epic", "slot": "Legs, Leather", "note": "" },
+        { "name": "Crown of the Blackmaw", "item_id": 278960, "quality": "epic", "slot": "Head, Plate", "note": "" },
+        { "name": "Omenfur Pelt", "item_id": 278962, "quality": "epic", "slot": "Back", "note": "" },
+        { "name": "Totem of Elders", "item_id": 278963, "quality": "epic", "slot": "Relic, Totem", "note": "" },
+        { "name": "Warbelt of the Wildlord", "item_id": 279497, "quality": "epic", "slot": "Waist, Mail", "note": "" },
+        {
+          "name": "Hands of the Ancestors",
+          "item_id": 278947,
+          "quality": "epic",
+          "slot": "Hands, Leather",
+          "note": ""
+        },
+        { "name": "Skyhowl Spaulder", "item_id": 278959, "quality": "epic", "slot": "Shoulder, Mail", "note": "" },
+        { "name": "Earthshaker Sabatons", "item_id": 278961, "quality": "epic", "slot": "Feet, Plate", "note": "" }
+      ],
+      "optional": true
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Khalith the Dreadspinner",
+      "npc_id": 259902,
+      "video_at": 212,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Somewhere past Deepscar Matriarch; the raid's own map isn't in the client yet and this room has no confirmed name.",
+      "summary": "Two spiders fight at once, bound together: Broodweaver Arrax (about 575,000 health), the big one, is tanked and covers the raid in a stacking poison; Khalith the Dreadspinner (about 385,000 health), the small one, can't be tanked and instead fixates a random player for 20 seconds, webbing them in a cocoon if she catches them. A shared-health effect means damage on Arrax brings Khalith down too, so the raid focuses Arrax entirely, keeps Khalith's victim alive and moving, and the two die within seconds of each other. A clean kill takes about three and a half minutes; keeping the spiders near each other seems to matter for the health link to hold, though exactly why it sometimes doesn't isn't confirmed yet.",
+      "abilities": [
+        {
+          "name": "Life Mate",
+          "spell_id": 1308290,
+          "what": "Links the two spiders: damage on Arrax is shared with Khalith.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Ruinous Blight",
+          "spell_id": 1292328,
+          "what": "Arrax hits every player with nature damage and a stacking poison, about eight times in a kill.",
+          "answer": "healer"
+        },
+        {
+          "name": "Dreadful Pierce",
+          "spell_id": 1292327,
+          "what": "A 2-second cast, heavy physical damage to Arrax's tank.",
+          "answer": "tank"
+        },
+        {
+          "name": "Fixate",
+          "spell_id": null,
+          "what": "Khalith fixates a random player for 20 seconds, about ten times in a kill.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Coiled Gallows",
+          "spell_id": 1292267,
+          "what": "A web bolt that leaves a trap; whoever touches it is cocooned until the web is destroyed.",
+          "answer": "dps"
+        },
+        {
+          "name": "Paralyzing Venom",
+          "spell_id": 1308190,
+          "what": "Stuns a player for 10 seconds. Not seen in the first kills.",
+          "answer": "healer"
+        },
+        {
+          "name": "Binding Webs",
+          "spell_id": 1310530,
+          "what": "Webbing on the ground that slows anyone standing in it. Not seen in the first kills.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Tank Arrax only; Khalith can't be tanked. Hold a cooldown for each Dreadful Pierce cast.",
+      "healer": "Ruinous Blight is most of the raid's damage - heal through it and cure the poison where you can. Keep Khalith's fixated target topped up while they kite.",
+      "dps": "Put everything on Arrax, not Khalith; break any cocoon the instant it appears. Keep the two spiders close together so both lose health together and die around the same time.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Gallowsbough", "item_id": 278664, "quality": "epic", "slot": "Two-Hand, Staff", "note": "" },
+        { "name": "Dreadspun Legwraps", "item_id": 278934, "quality": "epic", "slot": "Legs, Cloth", "note": "" },
+        {
+          "name": "Mask of the Dreadmother",
+          "item_id": 278936,
+          "quality": "epic",
+          "slot": "Head, Leather",
+          "note": ""
+        },
+        { "name": "Venomclasp Gauntlets", "item_id": 278938, "quality": "epic", "slot": "Hands, Plate", "note": "" },
+        { "name": "The Hanging Thread", "item_id": 278939, "quality": "epic", "slot": "Trinket", "note": "" },
+        { "name": "Gravesilk Mantle", "item_id": 278942, "quality": "epic", "slot": "Shoulder, Mail", "note": "" },
+        { "name": "Broodweaver's Sabatons", "item_id": 279496, "quality": "epic", "slot": "Feet, Plate", "note": "" },
+        { "name": "Webwoven Sash", "item_id": 278659, "quality": "epic", "slot": "Waist, Cloth", "note": "" },
+        { "name": "Twin Fang Mantle", "item_id": 278660, "quality": "epic", "slot": "Shoulder, Leather", "note": "" },
+        { "name": "Scarletfang Vest", "item_id": 278935, "quality": "epic", "slot": "Chest, Leather", "note": "" }
+      ],
+      "optional": true
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Well of Sorrow",
+      "npc_id": 259866,
+      "video_at": 161,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "A chamber built around a corrupted moonwell, which is the boss itself.",
+      "summary": "A corrupted moonwell with about 1.1 million health and a hard enrage around the four-minute mark. Its signature, Power Overwhelming, empowers the whole raid so every spell and ability costs no resource and haste rises - but every 3 seconds it adds a stack that deals frost damage to you and anyone within 8 yards, so the raid spreads out and burns everything it has rather than pacing itself. Raid-wide Merciless Flood lands on top roughly every 30 seconds, and the boss keeps summoning Corrupted Tears that need to die quickly. At around four minutes the tank dies to a single hit and the raid-wide enrage, Violent Swell, finishes everyone else - so this fight is a straight damage race against that clock.",
+      "abilities": [
+        {
+          "name": "Power Overwhelming",
+          "spell_id": 1293537,
+          "what": "Raid-wide buff: no resource costs, rising haste, but a new stack every 3 seconds deals frost damage to you and players within 8 yards.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Summon Corrupted Tear",
+          "spell_id": 1293401,
+          "what": "Summons adds through the fight, about 15 in a kill; they leave pools on the ground when they die.",
+          "answer": "dps"
+        },
+        {
+          "name": "Merciless Flood",
+          "spell_id": 1293569,
+          "what": "Heavy frost damage to the whole raid, roughly every 30 seconds.",
+          "answer": "healer"
+        },
+        {
+          "name": "Hydraulic Press",
+          "spell_id": 1293599,
+          "what": "Heavy frost damage to the current tank.",
+          "answer": "tank"
+        },
+        {
+          "name": "Violent Swell",
+          "spell_id": 1293604,
+          "what": "The enrage at about four minutes: repeating frost damage to everyone until the boss is dead.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pick up the Corrupted Tears as they spawn and hand them to the raid to kill quickly.",
+      "healer": "Mana and resources are free during Power Overwhelming, so heal liberally - the stacking frost damage and Merciless Flood are most of what the raid takes.",
+      "dps": "This fight is a pure damage check: use your strongest, most expensive cooldowns the whole way since they cost nothing. Kill Corrupted Tears on sight and stay 8 or more yards from other players to avoid sharing stacks.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Undertow Legplates", "item_id": 278932, "quality": "epic", "slot": "Legs, Plate", "note": "" },
+        { "name": "Hexcalibur", "item_id": 278661, "quality": "epic", "slot": "Two-Hand, Sword", "note": "" },
+        { "name": "Manaflow Bracers", "item_id": 278928, "quality": "epic", "slot": "Wrist, Cloth", "note": "" },
+        { "name": "Moonmist Mask", "item_id": 278929, "quality": "epic", "slot": "Head, Leather", "note": "" },
+        { "name": "Stillwater Striders", "item_id": 278930, "quality": "epic", "slot": "Feet, Leather", "note": "" },
+        {
+          "name": "Breastplate of the Drowned Moon",
+          "item_id": 278931,
+          "quality": "epic",
+          "slot": "Chest, Mail",
+          "note": ""
+        },
+        { "name": "Riptide Pendant", "item_id": 278933, "quality": "epic", "slot": "Neck", "note": "" }
+      ],
+      "optional": true
+    },
+    {
+      "n": 5,
+      "kind": "boss",
+      "name": "Amethrax",
+      "npc_id": 259907,
+      "video_at": 122,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "A cave full of amethyst crystal, near the reputation door into Vord'anaar Prison.",
+      "summary": "A crystal giant with about 860,000 health, fought as a straightforward tank-and-spank on a repeating one-minute cycle with no phase change. Every cycle he hits the raid with Geode Pulse (about half of all damage in a kill), punches the tank side with the knockback cone Crystal Breaker twice, then attunes to the room's crystals and leaves behind a huge amethyst crystal that damages anyone standing near it. Each cycle adds another crystal, so the room slowly fills up - the fight is a race to kill him before the group runs out of floor space. First kills took under three minutes with no deaths to the amethyst mechanics at all; the only wipe recorded came from a Frost Giant trash add joining the pull, not from Amethrax himself.",
+      "abilities": [
+        {
+          "name": "Geode Pulse",
+          "spell_id": 1305867,
+          "what": "A cast that hits the whole raid with arcane damage, then ticks for several seconds after. About half of all damage in a kill.",
+          "answer": "healer"
+        },
+        {
+          "name": "Crystal Breaker",
+          "spell_id": 1322304,
+          "what": "A frontal cone with a knockback; leaves a debuff that makes the next Crystal Breaker hit 50% harder.",
+          "answer": "tank"
+        },
+        {
+          "name": "Amethyst Attunement",
+          "spell_id": 1304518,
+          "what": "Once a minute, he draws on the room's crystals ahead of Amethyst Expulsion.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Amethyst Expulsion",
+          "spell_id": 1305127,
+          "what": "Leaves a huge amethyst crystal standing in the room each time it's cast.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Unstable Amethyst",
+          "spell_id": 1306262,
+          "what": "Ticks arcane damage on anyone standing near a huge crystal.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Amethyst Empowerment",
+          "spell_id": 1304522,
+          "what": "Not cast in the first kills; the files suggest a phase change that hasn't been seen yet.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Face the boss away from the raid with your back to a wall so Crystal Breaker's knockback can't throw you far. Swap after each Breaker and use a defensive on the second one of the pair.",
+      "healer": "Geode Pulse is roughly half of all raid damage and repeats every cycle; keep cooldowns in reserve in case a Frost Giant add joins the pull, which has caused the only recorded wipe so far.",
+      "dps": "Stay behind the boss, out of the frontal cone. Walk away from every huge crystal as it appears, and clear or avoid nearby Frost Giants before the pull.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Crystalheart Skullcap", "item_id": 278914, "quality": "epic", "slot": "Head, Mail", "note": "" },
+        { "name": "Gemcutter's Grips", "item_id": 278918, "quality": "epic", "slot": "Hands, Mail", "note": "" },
+        { "name": "Talusguard Legplates", "item_id": 278920, "quality": "epic", "slot": "Legs, Plate", "note": "" },
+        { "name": "Ring of Violet Diamonds", "item_id": 278921, "quality": "epic", "slot": "Finger", "note": "" },
+        { "name": "Strataspike", "item_id": 278614, "quality": "epic", "slot": "Two-Hand, Polearm", "note": "" },
+        { "name": "Crystalline Rampart", "item_id": 278658, "quality": "epic", "slot": "Off Hand, Shield", "note": "" },
+        { "name": "Garb of Endless Gleam", "item_id": 278662, "quality": "epic", "slot": "Chest, Cloth", "note": "" },
+        { "name": "Pulsewalker Boots", "item_id": 278919, "quality": "epic", "slot": "Feet, Mail", "note": "" }
+      ],
+      "optional": true
+    },
+    {
+      "n": 6,
+      "kind": "boss",
+      "name": "Del'lynar Songwood",
+      "npc_id": 259911,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Inside Vord'anaar Prison, behind the reputation door; the game files name two rooms inside (Prison of Desire, Enfeeblement Chamber) but which belongs to this boss isn't confirmed.",
+      "summary": "Details are still coming in. No group has killed this boss yet, so there's no confirmed strategy. The game files tie seven spells to him: a damage rune that punishes standing close to others, an arcane orb that costs charges as it travels and leaves a stacking vulnerability, unkillable Arcane Images he teleports among while blasting the area around himself and them, a mana-pool hazard the blasts leave behind, a whole-raid 12-second stun, and a portal he opens to something unnamed in the files.",
+      "abilities": [
+        {
+          "name": "Runic Tempest",
+          "spell_id": 1295651,
+          "what": "A rune on one player damages everyone within 5 yards of them.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Arcane Orb",
+          "spell_id": 1295764,
+          "what": "An orb with four charges flies at his target; everyone it touches takes damage and costs it a charge, and it hits the raid once per charge left when it lands. Being hit leaves a stacking arcane vulnerability.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Astral Presence",
+          "spell_id": 1297871,
+          "what": "Summons Arcane Images that cannot be damaged.",
+          "answer": "dps"
+        },
+        {
+          "name": "Inexorable Advance",
+          "spell_id": 1297898,
+          "what": "He teleports across the room flanked by his images, blasting everyone within 10 yards of himself and each image.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Overflowing Mana",
+          "spell_id": 1297904,
+          "what": "Leaves damaging pools of arcane essence where the blasts land.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Time Stop",
+          "spell_id": 1297966,
+          "what": "Stuns the whole raid for 12 seconds.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Open Portal",
+          "spell_id": 1297971,
+          "what": "A 5-second cast that opens a portal; what comes through isn't in the files yet.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Not confirmed yet - no group has reached a kill to report tank positioning or cooldown timing.",
+      "healer": "Not confirmed yet - no group has reported healing requirements for this fight.",
+      "dps": "Not confirmed yet, beyond not wasting attacks on the unkillable Arcane Images.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 7,
+      "kind": "boss",
+      "name": "Ravus and Darlissa",
+      "npc_id": 259905,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Inside Vord'anaar Prison, behind the reputation door; the game files name two rooms inside (Prison of Desire, Enfeeblement Chamber) but which belongs to this boss isn't confirmed.",
+      "summary": "Details are still coming in. No group has killed this pair yet. The client calls the fight \"Torment of the Sayaad\": Ravus and Darlissa share one health pool, and both draw players toward them with an overwhelming charm. Whoever reaches one becomes their reverer or devotee, and each demon grows stronger with every charmed player it collects, enraging once seven have reached them - so keeping players from closing the distance looks central to the fight, though no confirmed kill exists to say how a raid is meant to stop them.",
+      "abilities": [
+        {
+          "name": "Eternal Bondage",
+          "spell_id": 1292353,
+          "what": "Ravus and Darlissa share one health pool; damage on either counts for both.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Primal Attraction",
+          "spell_id": 1292375,
+          "what": "Players are overwhelmed with love and drawn to walk toward Ravus or Darlissa.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Ravus Reverer",
+          "spell_id": 1292369,
+          "what": "A player charmed by Ravus becomes hopelessly revering; enough reverers and he enrages.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Darlissa Devotee",
+          "spell_id": 1292374,
+          "what": "A player charmed by Darlissa becomes hopelessly devoted; enough devotees and she enrages.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Subjects",
+          "spell_id": 1293030,
+          "what": "Each demon grows stronger with every charmed player it holds and enrages at seven.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Love Crazed",
+          "spell_id": 1292383,
+          "what": "A charmed player gains attack speed and physical damage until the charm is removed.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Not confirmed yet - no group has reached a kill to report tank positioning.",
+      "healer": "Not confirmed yet - no group has reported healing requirements for this fight.",
+      "dps": "Not confirmed yet, beyond keeping players from reaching either demon.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 8,
+      "kind": "boss",
+      "name": "Sonya Darkhallow",
+      "npc_id": 259912,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Inside Vord'anaar Prison, behind the reputation door; the game files name two rooms inside (Prison of Desire, Enfeeblement Chamber) but which belongs to this boss isn't confirmed.",
+      "summary": "Details are still coming in. No group has killed this boss yet - it's likely the raid's final encounter, since it's the only one of the eight with its own separate kill statistic in the files. The client's own internal name for the fight is \"The Fallen Warden\"; the server additionally titles her \"The Iron Raven\". Her spells throw knives and shadow waves at the raid, knock players back into pools of lingering shadow, and summon invulnerable spirits that attack at random - a rogue-style burst-and-mobility fight built around not standing in the shadow she leaves behind, though nothing about pacing or priority is confirmed without a kill.",
+      "abilities": [
+        {
+          "name": "Fan of Knives",
+          "spell_id": 1292396,
+          "what": "A flurry of knives around her, then a lingering bleed on anyone hit.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Enveloping Shadows",
+          "spell_id": 1292989,
+          "what": "Cloaks herself and the raid in shadow, then ambushes a player with knives thrown at their spot.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shadowstep",
+          "spell_id": 1293181,
+          "what": "She appears beside a player and sends a wave of shadow toward where they stand.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shadow Barrage",
+          "spell_id": 1305053,
+          "what": "Throws shadow knives at everyone around her, knocking them back and leaving pools of shadow on the ground.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shadow Pool",
+          "spell_id": 1305327,
+          "what": "The pools left by Shadow Barrage tick shadow damage on anyone standing in them.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shadow Wave",
+          "spell_id": 1293251,
+          "what": "A channeled wave of shadow damage within 30 yards that knocks back anyone it hits.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Not confirmed yet - no group has reached a kill to report tank positioning.",
+      "healer": "Not confirmed yet - no group has reported healing requirements for this fight.",
+      "dps": "Not confirmed yet, beyond staying out of the shadow pools she leaves behind.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    }
+  ],
+  "route_paths": [],
+  "safer_route": null,
+  "tips": {
+    "tank": [
+      "Deepscar Matriarch's (Chillhowl's) Rime Slam debuff never falls off - plan your swap around 10 stacks rather than trying to hold through it.",
+      "On Elder Tangleclaw, pick up Earth Totem adds the instant they spawn so damage doesn't build up on the raid.",
+      "On Khalith the Dreadspinner, only Broodweaver Arrax can be tanked - Khalith fixates randomly and can't be held in place.",
+      "On Amethrax, tank with your back to a wall; Crystal Breaker's knockback can throw you into open space otherwise, and its debuff makes the next hit 50% harder."
+    ],
+    "healer": [
+      "Well of Sorrow's Power Overwhelming makes your spells free - heal liberally rather than pacing mana, since the enrage at four minutes is the real limiter.",
+      "Elder Tangleclaw's Water Totem locks a random player, any role, in a damaging bubble that has to be broken by the raid, not freed by killing the totem.",
+      "Khalith the Dreadspinner's Ruinous Blight is most of that fight's damage and carries a poison; cure it where you can.",
+      "Save cooldowns for Elder Tangleclaw's 30% Totemic Resurgence and for Amethrax's Geode Pulse, which is roughly half of all damage in that kill."
+    ],
+    "dps": [
+      "Deepscar Matriarch (Chillhowl) punishes clumping hard - Stalagmite Upheaval alone causes more wipes than every other ability combined, so hold 5 yards from everyone.",
+      "On Elder Tangleclaw, kill totems in this order as they spawn: Fire, then Wind, then break Water's bubble, then Earth.",
+      "On Khalith the Dreadspinner, put every hit on Broodweaver Arrax rather than Khalith - the two share health and splitting damage can let the link break.",
+      "Well of Sorrow is a pure damage race against a hard enrage around four minutes - use your strongest cooldowns early, since Power Overwhelming makes them free."
+    ],
+    "kicks_cc": [
+      "None of the first five bosses has a confirmed interrupt or crowd-control requirement; their mechanics are answered by spacing, movement and add priority instead.",
+      "Break Khalith the Dreadspinner's web cocoons the instant they appear - that's the closest thing to a hard mechanic requiring focused damage on a specific target.",
+      "The three locked bosses have no confirmed strategy yet; treat any crowd control plan for them as a guess until more kills are reported."
+    ]
+  },
+  "sources": [
+    "https://umbralmarket.com/forever/guides/barrow-deeps",
+    "https://umbralmarket.com/forever/guides/barrow-deeps/chillhowl",
+    "https://umbralmarket.com/forever/guides/barrow-deeps/elder-tangleclaw",
+    "https://umbralmarket.com/forever/guides/barrow-deeps/khalith-the-dreadspinner",
+    "https://umbralmarket.com/forever/guides/barrow-deeps/well-of-sorrow",
+    "https://umbralmarket.com/forever/guides/barrow-deeps/amethrax",
+    "https://umbralmarket.com/forever/guides/barrow-deeps/dellynar-songwood",
+    "https://umbralmarket.com/forever/guides/barrow-deeps/ravus-and-darlissa",
+    "https://umbralmarket.com/forever/guides/barrow-deeps/sonya-darkhallow",
+    "https://wowforever.be/reputations/the-watchers/",
+    "https://www.icy-veins.com/wow-forever/barrow-deeps-overview",
+    "https://www.wowhead.com/forever/guide/raids/barrow-deeps-overview",
+    "https://www.warcrafttavern.com/forever/news/the-barrow-deeps-raid-will-have-reputation-gated-bosses-in-wow-forever/",
+    "https://www.youtube.com/watch?v=Rxwn_khWclA (Ctrl Alt Flex, 'WoW Forever Barrow Deeps: All 5 Bosses in 5 Minutes')",
+    "Wowhead Forever spell tooltips (ids checked, https://nether.wowhead.com/forever/tooltip/spell/<id>)",
+    "website/api/src/sidequest_api/domain/softres/raid_loot.json (OneForAll v6.14.0, loot catalog)"
+  ],
+  "unverified": [
+    "The catalog's boss order (website/api/src/sidequest_api/domain/softres/raid_loot.json) lists Khalith the Dreadspinner before Elder Tangleclaw; Blizzard's own raid achievement, Conqueror of the Deeps, and every Forever-specific site checked (Wowhead, Umbral Market, Icy Veins) order them the other way - Elder Tangleclaw second, Khalith the Dreadspinner third. This guide follows the achievement order; the catalog's positions 2 and 3 appear swapped, not the boss names themselves.",
+    "The catalog calls the first boss 'Deepscar Matriarch'; the live Forever client (and every current community guide) calls it Chillhowl, kept here as an alias. Deepscar Matriarch was the name used in earlier beta builds.",
+    "The first five bosses have no confirmed required kill order. The achievement orders them Chillhowl, Elder Tangleclaw, Khalith the Dreadspinner, Well of Sorrow, Amethrax; the shard-video this guide links (Ctrl Alt Flex) runs them Chillhowl, Elder Tangleclaw, Amethrax, Well of Sorrow, Khalith the Dreadspinner; the catalog differs from both. All three are marked 'optional' here since any order appears to work - each boss simply drops one shard toward the Brooch of the Wardens.",
+    "Whether the last three bosses (Del'lynar Songwood, Ravus and Darlissa, Sonya Darkhallow) must be killed in a fixed order once the prison door is open isn't confirmed; this guide lists them in the achievement's order as a best guess, not a confirmed requirement.",
+    "No group had killed Del'lynar Songwood, Ravus and Darlissa or Sonya Darkhallow as of the last check (10 December 2026); their stops describe only what the game's spell files show, not a tested strategy. Sonya Darkhallow being the final boss is this guide's inference from her being the only one of the eight with a separate kill statistic in the files - Blizzard has not confirmed it.",
+    "No in-game or fan map of the Barrow Deeps could be found; the raid's own map isn't in the client yet, per Umbral Market. The game files name several of the raid's rooms (Shimmering Cavern, Lucent Grotto, Fungi Forest, Silken Hollow, Lair of the Seer, Seat of the Raven, The Shadow Expanse, Vault of Chains, Vord'anaar Prison and its Prison of Desire and Enfeeblement Chamber) but do not say which boss stands in which room, except that Chillhowl is confirmed in the Shimmering Cavern and the reputation door is confirmed to sit between Chillhowl and Amethrax. Floors are left empty and stops unpositioned rather than guessing.",
+    "The game files hold a ninth encounter, Umbrinoth (creature 259913), with his own kill counter and seven known spells - but he is absent from Blizzard's raid achievement and from the loot catalog this guide follows, so he is left out of the stop list entirely rather than added as a ninth boss.",
+    "How much reputation with The Watchers the Brooch of the Wardens needs, and whether boss kills (as opposed to trash and the Owl Statuette) grant any, is not known yet - a developer has only said to expect 'probably more than a week' before most groups reach the locked wing.",
+    "Ability damage numbers, health totals and kill/wipe timings for the first five bosses come from a small number of first-kill reports (as few as one or two recorded pulls per boss) gathered within 24 hours of the raid opening; treat them as early snapshots, not settled tuning."
+  ],
+  "video": {
+    "youtube_id": "Rxwn_khWclA",
+    "title": "WoW Forever Barrow Deeps: All 5 Bosses in 5 Minutes (Raid Guide)",
+    "author": "Ctrl Alt Flex | WoW Forever",
+    "author_url": "https://www.youtube.com/@CtrlAltFlex"
+  }
+}

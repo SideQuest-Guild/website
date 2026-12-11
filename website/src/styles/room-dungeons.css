@@ -886,6 +886,7 @@ html[data-dungeon-role="dps"]
   margin: 6px 0 0;
   padding-left: 1.1em;
   font-size: 16px;
+  overflow-wrap: anywhere;
 }
 
 /* ——— The index: Dire Maul's wings ——— */

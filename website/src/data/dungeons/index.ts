@@ -33,6 +33,8 @@ export interface Stop {
   n: number;
   kind: "boss" | "pull" | "event";
   name: string;
+  /** Other names this boss goes by (OneForAll/early client names, or a guide video's own name for it). */
+  aliases?: string[];
   npc_id: number | null;
   /** Index into the guide's floors; null with the position when the guide has no maps. */
   floor: number | null;
@@ -48,6 +50,8 @@ export interface Stop {
   loot: Loot[];
   /** Set on stops a group may skip (a rare spawn, a class quest). */
   optional?: boolean;
+  /** Seconds into the guide's video where this boss starts; only set when the guide has a `video`. */
+  video_at?: number;
 }
 
 /** A stop placed on one of its guide's maps. */
@@ -136,6 +140,14 @@ export interface SpecialRun {
   unverified: string[];
 }
 
+/** A short boss-guide video credited near the top of a guide, with per-stop timestamps via `Stop.video_at`. */
+export interface GuideVideo {
+  youtube_id: string;
+  title: string;
+  author: string;
+  author_url: string;
+}
+
 export interface Guide {
   /** The page's URL segment. */
   slug: string;
@@ -164,6 +176,8 @@ export interface Guide {
   sources: string[];
   /** What we couldn't confirm for Forever yet, said plainly on the page. */
   unverified: string[];
+  /** A short boss-guide video, credited near the top of the page; absent when none was found. */
+  video?: GuideVideo;
 }
 
 /** The lowest level a guide's range starts at, for ordering. */
@@ -192,6 +206,13 @@ export function floorImage(guide: Guide, floor: Floor): ImageMetadata {
 /** The stop's anchor id on its guide page. */
 export function stopId(stop: Stop): string {
   return `stop-${stop.n}`;
+}
+
+/** Seconds into a guide video as m:ss (67 -> "1:07"), for a stop's "Watch · …" label. */
+export function formatVideoTime(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 /** A run of guide text: plain, or an ability name with its Wowhead spell. */
@@ -228,7 +249,13 @@ export function spellLinker(guide: Guide): (text: string) => TextPart[] {
       .map((part) => (spells.has(part) ? { text: part, spell: spells.get(part) } : { text: part }));
 }
 
-for (const guide of GUIDES) {
+/**
+ * Checks one guide's floors, stops, routes and special runs against each other and the map's pixel bounds, so a
+ * typo in a guide JSON (a stop on a floor that doesn't exist, a route line past the map's edge) fails the build
+ * instead of shipping a broken page. Shared by the dungeon guides (`GUIDES`) and the raid guides (`RAID_GUIDES`),
+ * which reuse this same `Guide` shape.
+ */
+export function validateGuide(guide: Guide): void {
   if (Number.isNaN(minLevel(guide))) {
     throw new Error(`Guide ${guide.slug}: levels "${guide.levels}" doesn't start with a number`);
   }
@@ -271,6 +298,15 @@ for (const guide of GUIDES) {
       throw new Error(`Guide ${guide.slug}: a route line is on floor ${route.floor}, which the guide doesn't have`);
     }
   }
+  if (guide.video) {
+    for (const stop of guide.stops) {
+      if (stop.video_at !== undefined && (stop.video_at < 0 || !Number.isFinite(stop.video_at))) {
+        throw new Error(`Guide ${guide.slug}: stop ${stop.n}'s video_at isn't a valid number of seconds`);
+      }
+    }
+  } else if (guide.stops.some((stop) => stop.video_at !== undefined)) {
+    throw new Error(`Guide ${guide.slug}: a stop has video_at, but the guide has no video`);
+  }
   for (const run of guide.special_runs ?? []) {
     const where = `Guide ${guide.slug}: special run ${run.slug}`;
     for (const step of run.steps) {
@@ -296,4 +332,8 @@ for (const guide of GUIDES) {
       }
     }
   }
+}
+
+for (const guide of GUIDES) {
+  validateGuide(guide);
 }

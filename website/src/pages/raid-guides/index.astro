@@ -1,0 +1,46 @@
+---
+import Room from "../../layouts/Room.astro";
+import raidHall from "../../../assets/rooms/raid-hall.webp";
+import { RAID_GUIDES } from "../../data/raids";
+import "../../styles/room-dungeons.css";
+---
+
+<Room
+  title="Raid guides · SideQuest"
+  description="SideQuest's raid guides for World of Warcraft: Forever's three raids: every boss in kill order, what tanks, healers and DPS do at each one, and notable loot."
+  heading="RAID GUIDES"
+  lede="Every boss in Forever's three raids, in kill order, with what your role does at each."
+  art={raidHall}
+  artPosition="50% 55%"
+  current="raid-guides"
+>
+  <section class="chamber" aria-labelledby="h-raids">
+    <h2 class="chamber-title" id="h-raids">
+      The raids
+    </h2>
+    <ul class="quest-log guide-list">
+      {RAID_GUIDES.map((guide) => {
+        const bosses = guide.stops.filter((stop) => stop.kind === "boss").length;
+        return (
+          <li>
+            <a class="quest" href={`/raid-guides/${guide.slug}/`}>
+              <svg class="ico ico-quest" aria-hidden="true">
+                <use href="#i-quest" />
+              </svg>
+              <span>
+                <span class="quest-name">{guide.name}</span>
+                <span class="quest-meta">
+                  {guide.subzone} · {bosses} {bosses === 1 ? "boss" : "bosses"} · {guide.duration}
+                </span>
+              </span>
+              <span class="quest-when">{guide.players} players</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+  <p class="chamber-note aside">
+    Each raid also has a post in #dungeons-and-raids on the Discord, where Blizzard's hotfixes for it land.
+  </p>
+</Room>

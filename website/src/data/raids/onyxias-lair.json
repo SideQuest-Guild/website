@@ -1,0 +1,350 @@
+{
+  "slug": "onyxias-lair",
+  "dungeon": "onyxias-lair",
+  "dungeon_name": "Onyxia's Lair",
+  "wing": "",
+  "name": "Onyxia's Lair",
+  "subzone": "Dustwallow Marsh",
+  "levels": "60",
+  "players": 40,
+  "duration": "about 30 to 45 minutes for a first clear, once a group is attuned and past the trash; a practiced raid can repeat it in well under 15",
+  "summary": "Onyxia's Lair is the lair of the black dragon Onyxia, built into the Wyrmbog in southern Dustwallow Marsh. It's the shortest of the three launch raids: one boss, reached through a short tunnel of Onyxian Warder patrols, fought over three phases. Every raider needs a Drakefire Amulet in their bags to get in, earned through a long two-part quest chain that ends with unmasking Lady Prestor as Onyxia herself. The fight itself splits into a tankable ground phase, an untankable airborne phase with whelps and a room-sweeping Deep Breath, and a final ground phase that layers a raid-wide fear on top of the first phase's kit.",
+  "entrance": "The gate is in the Wyrmbog, south-central Dustwallow Marsh, roughly 52, 77 on the zone map. Alliance sail from Menethil Harbor to Theramore and ride east along the coast; Horde fly into Brackenwall Village and head east. The gate itself isn't locked by a key - every raider just needs their own Drakefire Amulet sitting in their bags (it doesn't need to be worn) to be let in.",
+  "keys_and_quests": [
+    {
+      "name": "Drakefire Amulet",
+      "note": "Every raider needs their own in their bags, not equipped, to get through the gate. Alliance: the chain below ends with Haleh in Winterspring swapping your Blood of the Black Dragon Champion for the finished amulet. One WoW Forever source (Forever Briefing) describes the attunement as per-character rather than account-wide, at least at launch; unconfirmed elsewhere.",
+      "wowhead_id": 16309,
+      "kind": "item"
+    },
+    {
+      "name": "Dragonkin Menace",
+      "note": "First step of the Alliance chain: Helendis Riverhorn at Morgan's Vigil, Burning Steppes, sends you to kill black dragonkin nearby. From there The True Masters runs you through Lakeshire and Stormwind, a side trip into Blackrock Depths to find Marshal Windsor, back to Stormwind for The Great Masquerade (where Lady Prestor is unmasked as Onyxia), then The Dragon's Eye sends you to Haleh in Winterspring to finish it.",
+      "wowhead_id": 4182,
+      "kind": "quest"
+    },
+    {
+      "name": "Blood of the Black Dragon Champion",
+      "note": "The chain's last requirement: loot it off General Drakkisath in Upper Blackrock Spire (6.95% drop) and hand it to Haleh in Winterspring for the Drakefire Amulet.",
+      "wowhead_id": 16663,
+      "kind": "item"
+    }
+  ],
+  "floors": [],
+  "stops": [
+    {
+      "n": 1,
+      "kind": "pull",
+      "name": "Onyxian Warders",
+      "npc_id": 12129,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Patrols along the tunnel road between the gate and Onyxia's chamber.",
+      "summary": "A handful of elite Onyxian Warder patrols guard the approach. They aren't individually dangerous, but their Fire Nova hits everyone standing close to them for a real chunk of fire damage.",
+      "abilities": [
+        {
+          "name": "Fire Nova",
+          "spell_id": null,
+          "what": "An instant burst of fire damage to everyone near the Warder when it goes off.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Pull one patrol at a time rather than letting two overlap.",
+      "healer": "Top the raid off before each pull; Fire Nova can take a real bite out of melee.",
+      "dps": "Nothing special here; this is clearing the road, not a check.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false
+    },
+    {
+      "n": 2,
+      "kind": "boss",
+      "name": "Onyxia",
+      "npc_id": 10184,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The round stone chamber at the end of the tunnel, with whelp egg caves set into the east and west walls.",
+      "summary": "Phase 1, 100% to roughly 65%: Onyxia fights on the ground and can be tanked normally. She cleaves and breathes fire in front of her and sweeps her tail behind her, so the raid stacks at her flanks - never her front, never her tail. This is the only stretch of the fight where you hold full aggro on her, so build a threat lead before she takes off into phase 2.",
+      "abilities": [
+        {
+          "name": "Cleave",
+          "spell_id": 19983,
+          "what": "Hits the tank and whoever else is standing in front of her.",
+          "answer": "tank"
+        },
+        {
+          "name": "Tail Sweep",
+          "spell_id": 15847,
+          "what": "A cone of damage and a knockback behind her; nobody should be standing at her tail, both because of the hit and because it can knock you into a whelp egg cave.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Wing Buffet",
+          "spell_id": 18500,
+          "what": "A heavy cone of fire damage and a knockback directly in front of her.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Flame Breath",
+          "spell_id": 18435,
+          "what": "A frontal cone of fire damage; only the tank should ever be in front of her.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Keep her back to a wall and her front and tail clear of the raid. Build as much threat as you can here - phase 2 takes her out of melee range for a while.",
+      "healer": "Phase 1's damage is almost entirely positioning, not raw healing; keep the raid topped and save your mana for the harder output in phases 2 and 3.",
+      "dps": "Stand at her flanks only. Burn her as hard as you can before she lifts off around 65%.",
+      "kicks_cc": "",
+      "loot": [
+        { "name": "Shard of the Scale", "item_id": 17064, "quality": "epic", "slot": "Trinket", "note": "" },
+        { "name": "Deathbringer", "item_id": 17068, "quality": "epic", "slot": "One-Hand, Axe", "note": "" },
+        {
+          "name": "Vis'kag the Bloodletter",
+          "item_id": 17075,
+          "quality": "epic",
+          "slot": "One-Hand, Sword",
+          "note": ""
+        },
+        {
+          "name": "Onyxia Hide Backpack",
+          "item_id": 17966,
+          "quality": "uncommon",
+          "slot": "Miscellaneous",
+          "note": "18-slot bag"
+        },
+        {
+          "name": "Head of Onyxia",
+          "item_id": 18423,
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Quest item for Victory for the Alliance / Victory for the Horde"
+        },
+        {
+          "name": "Mature Black Dragon Sinew",
+          "item_id": 18705,
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Hunter quest item for A Proper String"
+        },
+        { "name": "Draconic for Dummies", "item_id": 21108, "quality": "epic", "slot": "Miscellaneous", "note": "" },
+        { "name": "Key to the Kingdom", "item_id": 228166, "quality": "epic", "slot": "Two-Hand, Staff", "note": "" },
+        { "name": "Sash of the Broodmother", "item_id": 278548, "quality": "epic", "slot": "Waist, Cloth", "note": "" },
+        {
+          "name": "Bracers of Royal Authority",
+          "item_id": 278549,
+          "quality": "epic",
+          "slot": "Wrist, Plate",
+          "note": ""
+        },
+        { "name": "Regent's Veil", "item_id": 278550, "quality": "epic", "slot": "Back", "note": "" },
+        { "name": "Matron's Call", "item_id": 278551, "quality": "epic", "slot": "Main Hand, Mace", "note": "" },
+        { "name": "Grips of Influence", "item_id": 278552, "quality": "epic", "slot": "Hands, Leather", "note": "" },
+        { "name": "Prestor's Stride", "item_id": 278553, "quality": "epic", "slot": "Legs, Mail", "note": "" },
+        {
+          "name": "Corrupted Helm of the Warden",
+          "item_id": 279031,
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier 2 helm token"
+        },
+        {
+          "name": "Corrupted Helm of the Sentinel",
+          "item_id": 279032,
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier 2 helm token"
+        },
+        {
+          "name": "Corrupted Helm of the Harbinger",
+          "item_id": 279033,
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": "Tier 2 helm token"
+        },
+        { "name": "Black Court Bindings", "item_id": 279047, "quality": "epic", "slot": "Wrist, Cloth", "note": "" },
+        { "name": "Sapphiron Drape", "item_id": 17078, "quality": "epic", "slot": "Back", "note": "" },
+        { "name": "Eskhandar's Collar", "item_id": 18205, "quality": "epic", "slot": "Neck", "note": "" },
+        { "name": "Ring of Binding", "item_id": 18813, "quality": "epic", "slot": "Finger", "note": "" },
+        { "name": "Deceit", "item_id": 228162, "quality": "epic", "slot": "Main Hand, Dagger", "note": "" },
+        { "name": "Dragonslayer's Javelin", "item_id": 228165, "quality": "epic", "slot": "Thrown, Thrown", "note": "" }
+      ],
+      "optional": false,
+      "video_at": 0
+    },
+    {
+      "n": 3,
+      "kind": "event",
+      "name": "Phase 2: Deep Breath and the whelps",
+      "npc_id": null,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Same chamber; Onyxia takes to the air above the raid.",
+      "summary": "Around 65% health she lifts off and stays airborne until roughly 40%. She can't be tanked or melee'd during this stretch. Whelps hatch out of the egg caves on both sides of the room and have to be picked up and burned down, a ground-targeted Fireball lands on the raid, and a few times during the phase she flies to one wall and Deep Breathes a line of fire straight across the room.",
+      "abilities": [
+        {
+          "name": "Fireball",
+          "spell_id": 18392,
+          "what": "A ground-targeted fire blast; spread out so it can't catch more than one or two people at once.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Deep Breath",
+          "spell_id": null,
+          "what": "She flies to one wall and breathes a line of fire straight down the room, hitting and knocking back anyone it catches. Watch which wall she heads to and move to the side before it reaches you.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Onyxian whelps",
+          "spell_id": null,
+          "what": "Dragon whelps hatch out of both egg caves and keep coming through the phase; left alone they outpace the raid's healing.",
+          "answer": "tank"
+        },
+        {
+          "name": "Lair Guards",
+          "spell_id": null,
+          "what": "Two independent WoW Forever videos (Ctrl Alt Flex, Bulwark) call out an additional add alongside the whelps in this phase, named Lair Guards. Neither Blizzard's own patch notes nor a datamined client source confirms this; treat it as reported but not independently verified until seen in a live run.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Be ready to grab whelps the instant they spawn; Onyxia herself can't be tanked right now, so a free tank or a geared DPS with a taunt both work.",
+      "healer": "This is the heaviest healing of the fight: whelp damage, Fireball splash and anyone caught by Deep Breath all land together.",
+      "dps": "Kill whelps on sight, then go back to Onyxia between waves.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false,
+      "video_at": 73
+    },
+    {
+      "n": 4,
+      "kind": "event",
+      "name": "Phase 3: Fear and the lava cracks",
+      "npc_id": null,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Same chamber; Onyxia lands again.",
+      "summary": "Around 40% she lands and fights like phase 1 again - Cleave, Tail Sweep, Wing Buffet and Flame Breath all return - with a raid-wide fear and erupting floor cracks layered on top.",
+      "abilities": [
+        {
+          "name": "Bellowing Roar",
+          "spell_id": 22686,
+          "what": "Fears everyone in range for a few seconds. A Tremor Totem or Fear Ward on the tank keeps threat from slipping; everyone else should fear away from the egg caves, not into them.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Lava cracks",
+          "spell_id": null,
+          "what": "The floor near her opens and erupts with fire; step off a crack the moment it lights up.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Berserk",
+          "spell_id": 26662,
+          "what": "If the fight runs long enough she enrages, hitting much harder across the board. Several WoW Forever fan sites report an undocumented hotfix pushing the timer from 10 to 12 minutes, but Blizzard's own December 10 raid-adjustment post doesn't mention Onyxia at all, so treat that number as unofficial.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Pick her back up and get her faced away from the raid the moment she lands; you'll eat the full phase 1 kit again plus the fear.",
+      "healer": "Same positioning-based damage as phase 1, with Bellowing Roar scattering the raid on top; keep a cooldown ready for the Berserk window if the fight runs long.",
+      "dps": "Finish her here. One fan guide reports she's no longer immune to fire damage in Forever, unlike Classic; unconfirmed against a live client.",
+      "kicks_cc": "",
+      "loot": [],
+      "optional": false,
+      "video_at": 182
+    }
+  ],
+  "route_paths": [],
+  "safer_route": null,
+  "tips": {
+    "tank": [
+      "Build your threat lead in phase 1 - you lose control of her entirely for the whole of phase 2.",
+      "Keep her back to a wall from the pull so Tail Sweep and Wing Buffet never catch anyone but the people meant to take them.",
+      "Be ready to pick up whelps the moment phase 2 starts; a second tank or a taunt-capable DPS makes this much smoother.",
+      "A Tremor Totem or Fear Ward on you in phase 3 keeps Bellowing Roar from costing you threat."
+    ],
+    "healer": [
+      "Phase 1 is light on raw healing if everyone's positioned correctly - save mana for phases 2 and 3.",
+      "Phase 2 is the heaviest stretch: whelp damage, Fireball splash and anyone caught by Deep Breath all overlap.",
+      "Keep a cooldown in reserve for a long pull running into her Berserk window in phase 3.",
+      "Watch for anyone feared toward the egg caves in phase 3 and be ready to top them off on return."
+    ],
+    "dps": [
+      "Stay at her flanks in phases 1 and 3; never her front (Cleave, Flame Breath, Wing Buffet) or her tail (Tail Sweep).",
+      "In phase 2, drop whatever you're doing to kill whelps the instant they spawn - they outpace the raid's healing if ignored.",
+      "Watch which wall she flies to before a Deep Breath and move to the side early rather than reacting at the last second.",
+      "This is a short fight with a reported enrage somewhere around 10 to 12 minutes; don't pace yourself like a longer encounter."
+    ],
+    "kicks_cc": [
+      "No hard crowd control is needed on Onyxia or the Onyxian Warder trash.",
+      "Whelps in phase 2 die to raid AoE rather than single-target focus or control.",
+      "There's nothing to interrupt on this fight; the whole encounter is positioning and add-killing, not kicks."
+    ]
+  },
+  "sources": [
+    "https://www.wowhead.com/forever/npc=10184/onyxia",
+    "https://www.wowhead.com/forever/npc=12129/onyxian-warder",
+    "https://www.wowhead.com/forever/spell=19983/cleave",
+    "https://www.wowhead.com/forever/spell=15847/tail-sweep",
+    "https://www.wowhead.com/forever/spell=18500/wing-buffet",
+    "https://www.wowhead.com/forever/spell=18435/flame-breath",
+    "https://www.wowhead.com/forever/spell=18392/fireball",
+    "https://www.wowhead.com/forever/spell=22686/bellowing-roar",
+    "https://www.wowhead.com/forever/spell=26662/berserk",
+    "https://www.wowhead.com/forever/item=16309/drakefire-amulet",
+    "https://www.wowhead.com/forever/item=16663/blood-of-the-black-dragon-champion",
+    "https://www.wowhead.com/forever/quest=4182",
+    "https://www.wowhead.com/forever/quest=4183",
+    "https://www.wowhead.com/forever/quest=4184",
+    "https://www.wowhead.com/forever/quest=4185",
+    "https://www.wowhead.com/forever/quest=4186",
+    "https://www.wowhead.com/forever/quest=4223",
+    "https://www.wowhead.com/forever/quest=4224",
+    "https://www.wowhead.com/forever/quest=4241",
+    "https://www.wowhead.com/forever/quest=4242",
+    "https://www.wowhead.com/forever/quest=4264",
+    "https://www.wowhead.com/forever/quest=4282",
+    "https://www.wowhead.com/forever/quest=4322",
+    "https://www.wowhead.com/forever/quest=6402",
+    "https://www.wowhead.com/forever/quest=6403",
+    "https://www.wowhead.com/forever/quest=6501",
+    "https://www.wowhead.com/forever/quest=6502",
+    "https://www.wowhead.com/classic/zone=2159/onyxias-lair",
+    "https://www.wowhead.com/classic/guide/onyxia-onyxias-lair-strategy-wow-classic",
+    "https://warcraft.wiki.gg/wiki/Onyxia_(Classic)",
+    "https://warcraft.wiki.gg/wiki/Onyxian_Warder",
+    "https://www.warcrafttavern.com/wow-classic/guides/onyxias-lair/",
+    "https://mmonerds.com/guides/onyxias-lair-raid-guide-wow-classic/",
+    "https://foreverbriefing.com/raids/onyxias-lair",
+    "https://www.icy-veins.com/wow-forever/news/think-you-can-handle-onyxia-wow-forever-changes-might-surprise-you/",
+    "https://www.wowhead.com/forever/news/blizzard-clarifies-onyixia-encounter-in-latest-wow-forever-podcast-384076",
+    "https://mein-mmo.de/en/after-a-tour-with-blizzard-through-wow-forever-i-am-even-more-excited-about-classic-plus,1593843/4/",
+    "https://foreverchanges.pro/patch-notes",
+    "https://warcraftmaps.com/news/onyxia-enrage-timer-12-minutes-hotfix-data",
+    "https://www.neverff.com/wow-forever/patch-notes",
+    "https://us.forums.blizzard.com/en/wow/t/wow-forever-raid-adjustments-december-10/2446356",
+    "https://www.method.gg/wow-forever/onyxias-lair-attunement-in-wow-forever-how-to-get-the-drakefire-amulet",
+    "https://www.youtube.com/watch?v=FjN-EyF1jqM",
+    "/private/tmp/ofa/OneForAll/Data/Dungeons/OnyxiasLair.lua (OneForAll Forever addon data: npc id, quests, loot cross-check)"
+  ],
+  "unverified": [
+    "No game-extracted or credited fan map for Onyxia's Lair was found: the same OneForAll addon folder that supplied other dungeons' loading-screen art has no Onyxia's Lair entry in its Assets/Dungeons folder, and no reproducible tool or source for the room's own parchment map turned up. Floors are left empty and every stop has no position, per the fallback the contract allows, rather than guessing a layout.",
+    "Deep Breath's exact spell id couldn't be pinned down: Wowhead Forever's Onyxia ability list has 18 entries all generically named 'Breath' with different cast times, and none is individually labeled 'Deep Breath'. Rather than guess which one is hers, spell_id is left null for that ability.",
+    "The Onyxian Warder's Fire Nova, Flame Lash and Cleave spell ids are similarly left null: Wowhead Forever's ability-name lookup for that NPC returns dozens of ids shared across many creatures and spell families (including a shaman totem's Fire Nova), with no way to isolate the one this specific trash mob casts.",
+    "The 'Lair Guards' add reported alongside the phase 2 whelps comes from two independent WoW Forever YouTube guides (Ctrl Alt Flex and Bulwark) describing the same recent kill footage, not from Blizzard's patch notes or a datamined client source; treat it as likely real but not independently confirmed.",
+    "Onyxia's enrage timer being raised from 10 to 12 minutes by an undocumented December 10, 2026 hotfix is reported by three fan sites reading the same datamined payload (foreverchanges.pro, warcraftmaps.com, neverff.com), but Blizzard's own December 10 forum post on WoW Forever raid adjustments only covers Barrow Deeps and Hyjal Summit and doesn't mention Onyxia, and warcraftmaps.com's own follow-up says Onyxia's Lair wasn't touched by that patch. Treat the 12-minute figure as unofficial.",
+    "Onyxia reportedly no longer being immune to fire damage in Forever (she was fire-immune in Classic) comes from a single fan guide (Forever Briefing), citing a general 'no launch raid boss has damage immunities' design note; not independently reconfirmed against a live client.",
+    "Whether taunt still fails to work on Onyxia in Forever (it did in Classic) is repeated by the same single fan guide and hasn't been separately reconfirmed.",
+    "Greater Fire Protection Potion's duration being shortened from Classic's 1 hour to 2 minutes in Forever is a single-source claim (Forever Briefing, citing Warcraft DB item data); if true it means drinking it at the start of phase 2 rather than before the pull, but it hasn't been cross-checked against a second source.",
+    "The claim that Drakefire Amulet attunement is tracked per character rather than account-wide 'at least at launch' is a single-source note (Forever Briefing) and could change or already be wrong.",
+    "Exact Onyxia ability damage numbers quoted by one fan source (Forever Briefing, citing raw Warcraft DB client data: Wing Buffet 56-94, Fireball 68-92, Cleave weapon damage+70) don't match the live numbers this guide pulled directly from Wowhead Forever's own tooltip data (Wing Buffet 2814-4684, Fireball 2671-2952) - that source itself flags its numbers as possibly unfinished placeholder values, so this guide uses the tooltip-verified figures instead and flags the mismatch here rather than quietly picking one."
+  ],
+  "video": {
+    "youtube_id": "FjN-EyF1jqM",
+    "title": "Onyxia Raid Guide: Everything You Need to Know for the Kill",
+    "author": "Ctrl Alt Flex | WoW Forever",
+    "author_url": "https://www.youtube.com/@CtrlAltFlex"
+  }
+}

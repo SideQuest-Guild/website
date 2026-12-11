@@ -1,0 +1,33 @@
+---
+// A raid guide. The body (route, bestiary, video) is the shared GuideBody component, also used by
+// /dungeons/<wing>/; this file only picks the Room wrapper's words and art.
+import Room from "../../layouts/Room.astro";
+import GuideBody from "../../components/guide/GuideBody.astro";
+import raidHall from "../../../assets/rooms/raid-hall.webp";
+import { RAID_GUIDES } from "../../data/raids";
+import type { Guide } from "../../data/dungeons";
+import "../../styles/room-dungeons.css";
+
+export function getStaticPaths() {
+  return RAID_GUIDES.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
+}
+
+interface Props {
+  guide: Guide;
+}
+
+const { guide } = Astro.props;
+const siblings = RAID_GUIDES.filter((g) => g.dungeon === guide.dungeon);
+---
+
+<Room
+  title={`${guide.name} guide · SideQuest`}
+  description={`The SideQuest guide to ${guide.name} in World of Warcraft: Forever: every boss in kill order, and what tanks, healers and DPS do at each one.`}
+  heading={guide.name.toUpperCase()}
+  lede={`${guide.subzone} · ${guide.players}\u00a0players · ${guide.duration}`}
+  art={raidHall}
+  artPosition="50% 55%"
+  current="raid-guides"
+>
+  <GuideBody guide={guide} siblings={siblings} kind="raid" basePath="/raid-guides/" />
+</Room>

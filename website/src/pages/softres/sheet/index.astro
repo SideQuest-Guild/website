@@ -2,8 +2,47 @@
 import Room from "../../../layouts/Room.astro";
 import raidHall from "../../../../assets/rooms/raid-hall.webp";
 import { CLASSES } from "../../../scripts/api";
+import { formatVideoTime, stopId } from "../../../data/dungeons";
+import { RAID_GUIDES } from "../../../data/raids";
 import "../../../styles/addon-tooltip.css";
 import "../../../styles/room-softres.css";
+
+// A boss's anchor and video timestamp on its raid guide, keyed by raid slug then lowercased boss name (or alias),
+// for the loot table's quiet "Guide"/"Video" links. Built at build time from RAID_GUIDES so the sheet's client
+// script (which never imports Astro data modules) only needs this small embedded lookup, not the full guides.
+interface RaidGuideBossInfo {
+  anchor: string;
+  n: number;
+  video_at: number | null;
+  video_label: string | null;
+}
+interface RaidGuideInfo {
+  youtube_id: string | null;
+  bosses: Record<string, RaidGuideBossInfo>;
+}
+const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
+  RAID_GUIDES.map((guide) => [
+    guide.slug,
+    {
+      youtube_id: guide.video?.youtube_id ?? null,
+      bosses: Object.fromEntries(
+        guide.stops
+          .filter((stop) => stop.kind === "boss")
+          .flatMap((stop) =>
+            [stop.name, ...(stop.aliases ?? [])].map((name) => [
+              name.toLowerCase(),
+              {
+                anchor: stopId(stop),
+                n: stop.n,
+                video_at: stop.video_at ?? null,
+                video_label: stop.video_at != null ? formatVideoTime(stop.video_at) : null,
+              },
+            ]),
+          ),
+      ),
+    },
+  ]),
+);
 ---
 
 <Room
@@ -135,6 +174,7 @@ import "../../../styles/room-softres.css";
       </div>
       <p class="status" id="picks-status" role="status" aria-live="polite"></p>
       <div id="loot-bosses"></div>
+      <script type="application/json" id="raid-guide-lookup" set:html={JSON.stringify(RAID_GUIDE_LOOKUP)}></script>
       <div class="softres-picks-bar" id="picks-bar" hidden>
         <span class="softres-picks-label" id="picks-label"></span>
         <ul class="softres-picks-chips" id="picks-chips"></ul>
@@ -442,6 +482,14 @@ import "../../../styles/room-softres.css";
     const qualityOptionsEl = requireElement("loot-quality-options");
     const picksStatusEl = requireElement("picks-status");
     const bossesEl = requireElement("loot-bosses");
+    const raidGuideLookupEl = document.getElementById("raid-guide-lookup");
+    const raidGuideLookup: Record<
+      string,
+      {
+        youtube_id: string | null;
+        bosses: Record<string, { anchor: string; n: number; video_at: number | null; video_label: string | null }>;
+      }
+    > = raidGuideLookupEl ? JSON.parse(raidGuideLookupEl.textContent ?? "{}") : {};
     const picksBarEl = requireElement("picks-bar");
     const picksLabelEl = requireElement("picks-label");
     const picksChipsEl = requireElement("picks-chips");
@@ -753,14 +801,54 @@ import "../../../styles/room-softres.css";
       </li>`;
     }
 
+    /** The boss's quiet "Guide" link to its raid guide stop, and a "Video · m:ss" link to the guide video's
+     * timestamp when the stop has one; empty for a boss with no match (including "Trash" and leader-added items,
+     * which are never stops in a raid guide). */
+    function bossGuideLinksHtml(raidSlug: string, bossName: string): string {
+      const info = raidGuideLookup[raidSlug]?.bosses[bossName.toLowerCase()];
+      if (!info) {
+        return "";
+      }
+      const guideLink = `<a class="boss-guide-link" href="/raid-guides/${raidSlug}/#${info.anchor}">Guide</a>`;
+      const youtubeId = raidGuideLookup[raidSlug]?.youtube_id;
+      if (info.video_at == null || !youtubeId) {
+        return ` ${guideLink}`;
+      }
+      const videoLink = `<a class="boss-guide-link" href="https://www.youtube.com/watch?v=${youtubeId}&t=${info.video_at}s" rel="noopener" target="_blank">Video · ${escapeHtml(info.video_label ?? "")}</a>`;
+      return ` ${guideLink} ${videoLink}`;
+    }
+
+    /** Catalog bosses in guide kill order where the guide matches one (its stop number), keeping catalog order for
+     * any that don't; "Trash" always last. */
+    function orderedBosses(raidToOrder: SoftresRaid): SoftresBoss[] {
+      const matched: { boss: SoftresBoss; n: number }[] = [];
+      const unmatched: SoftresBoss[] = [];
+      const trash: SoftresBoss[] = [];
+      for (const boss of raidToOrder.bosses) {
+        if (boss.name === "Trash") {
+          trash.push(boss);
+          continue;
+        }
+        const info = raidGuideLookup[raidToOrder.slug]?.bosses[boss.name.toLowerCase()];
+        if (info) {
+          matched.push({ boss, n: info.n });
+        } else {
+          unmatched.push(boss);
+        }
+      }
+      matched.sort((a, b) => a.n - b.n);
+      return [...matched.map((m) => m.boss), ...unmatched, ...trash];
+    }
+
     function bossGroupHtml(boss: SoftresBoss, query: string, slot: string, qualities: Set<string>): string {
       const items = boss.loot.filter((item) => matchesFilters(item, query, slot, qualities));
       if (items.length === 0) {
         return "";
       }
+      const links = raid ? bossGuideLinksHtml(raid.slug, boss.name) : "";
       return `
       <div class="softres-boss-group">
-        <h3 class="sub-title">${escapeHtml(boss.name)}</h3>
+        <h3 class="sub-title">${escapeHtml(boss.name)}${links}</h3>
         <ul class="softres-item-grid">${items.map(itemRowHtml).join("")}</ul>
       </div>`;
     }
@@ -775,7 +863,9 @@ import "../../../styles/room-softres.css";
       const qualities = new Set(
         Array.from(qualityOptionsEl.querySelectorAll<HTMLInputElement>("input:checked")).map((el) => el.value),
       );
-      const groups = raid.bosses.map((boss) => bossGroupHtml(boss, query, slot, qualities)).filter(Boolean);
+      const groups = orderedBosses(raid)
+        .map((boss) => bossGroupHtml(boss, query, slot, qualities))
+        .filter(Boolean);
       if (sheet.extra_items.length > 0) {
         const addedBoss: SoftresBoss = { name: "Added by the leader", loot: sheet.extra_items };
         const added = bossGroupHtml(addedBoss, query, slot, qualities);

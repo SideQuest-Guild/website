@@ -12,6 +12,7 @@ interface Props {
     | "events"
     | "raids"
     | "dungeons"
+    | "raid-guides"
     | "ledger"
     | "heroes"
     | "guild"
@@ -35,7 +36,12 @@ interface Props {
 }
 
 const { current, hero = false } = Astro.props;
-const raidsCurrent = current === "raids" || current === "ledger" || current === "dungeons" || current === "softres";
+const raidsCurrent =
+  current === "raids" ||
+  current === "ledger" ||
+  current === "dungeons" ||
+  current === "raid-guides" ||
+  current === "softres";
 const guildCurrent =
   current === "guild" || current === "heroes" || current === "rules" || current === "pvp" || current === "market";
 const libraryCurrent =
@@ -69,6 +75,12 @@ const raidEntries: NavEntry[] = [
     icon: "i-nav-dungeons",
     name: "Dungeon guides",
     desc: "The route, every boss, and what each role does.",
+  },
+  {
+    href: "/raid-guides/",
+    icon: "i-nav-raid-guides",
+    name: "Raid guides",
+    desc: "Every boss in Forever's three raids, in kill order.",
   },
   {
     href: "/events/?kind=raid",
