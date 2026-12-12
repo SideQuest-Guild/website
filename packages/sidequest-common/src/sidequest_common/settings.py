@@ -4,13 +4,70 @@ Each concern has its own env prefix: ``DB_``, ``API_``, ``DISCORD_``, ``WEB_``.
 """
 
 import json
+import re
 from typing import Annotated, Any
 
-from pydantic import SecretStr, field_validator, model_validator
+from pydantic import BaseModel, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 _BASE_CONFIG = {"env_file": ".env", "extra": "ignore", "case_sensitive": False}
 MIN_SESSION_SECRET_LENGTH = 32
+_PRIVATE_APP_SLUG_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+_PRIVATE_APP_REPO_RE = re.compile(r"^[\w.-]+/[\w.-]+$")
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+class PrivateAppConfig(BaseModel):
+    """One entry of ``WEB_PRIVATE_APPS``: a private app's distribution settings.
+
+    Names, repos, roles and keys live only here (env/DB), never in public code. ``role_ids`` are Discord role id
+    snowflakes (as strings); a caller "has access" when their synced Discord roles intersect this list.
+    ``publisher_key_sha256`` is compared, constant-time, against ``sha256(X-Publisher-Key)`` to authenticate
+    the app's owner-side tooling.
+    """
+
+    slug: str
+    name: str
+    summary: str
+    repo: str
+    role_ids: list[str]
+    publisher_key_sha256: str
+
+    @field_validator("slug")
+    @classmethod
+    def _validate_slug(cls, value: str) -> str:
+        if not _PRIVATE_APP_SLUG_RE.fullmatch(value):
+            msg = "slug must match ^[a-z0-9]+(-[a-z0-9]+)*$"
+            raise ValueError(msg)
+        return value
+
+    @field_validator("repo")
+    @classmethod
+    def _validate_repo(cls, value: str) -> str:
+        if not _PRIVATE_APP_REPO_RE.fullmatch(value):
+            msg = "repo must be `owner/name`"
+            raise ValueError(msg)
+        return value
+
+    @field_validator("publisher_key_sha256")
+    @classmethod
+    def _validate_publisher_key_sha256(cls, value: str) -> str:
+        lowered = value.lower()
+        if not _SHA256_HEX_RE.fullmatch(lowered):
+            msg = "publisher_key_sha256 must be 64 lowercase hex characters"
+            raise ValueError(msg)
+        return lowered
+
+    @field_validator("role_ids")
+    @classmethod
+    def _validate_role_ids(cls, value: list[str]) -> list[str]:
+        if not value:
+            msg = "role_ids must not be empty"
+            raise ValueError(msg)
+        if not all(role_id.isdigit() for role_id in value):
+            msg = "role_ids must be Discord snowflake strings"
+            raise ValueError(msg)
+        return value
 
 
 class DatabaseSettings(BaseSettings):
@@ -109,6 +166,12 @@ class WebSettings(BaseSettings):
     """Shared secret the market report feed sends as ``X-Market-Key``; unset, ``POST /api/market/feed`` is 503."""
     VAULT_KEY: SecretStr | None = None
     """Shared secret for the owner-only vault, sent as ``X-Vault-Key``; unset, every ``/api/vault`` route is 503."""
+    PRIVATE_APPS: Annotated[list[PrivateAppConfig], NoDecode] = []
+    """Private apps distributed to an allowlisted Discord role each; empty/unset disables the whole feature
+    (every ``/api/private-apps`` route 404s, the list returns ``[]``). NoDecode: parsed by
+    ``_parse_private_apps`` from a JSON array string."""
+    PRIVATE_APPS_GITHUB_TOKEN: SecretStr | None = None
+    """Fine-grained GitHub token with ``contents:read`` on every listed app's repo. Never logged or returned."""
 
     @property
     def oauth_configured(self) -> bool:
@@ -131,9 +194,26 @@ class WebSettings(BaseSettings):
             return json.loads(text)
         return [part.strip() for part in text.split(",") if part.strip()]
 
+    @field_validator("PRIVATE_APPS", mode="before")
+    @classmethod
+    def _parse_private_apps(cls, value: Any) -> Any:
+        """Accept a JSON array of private app configs from the environment; blank/unset means no apps."""
+        if isinstance(value, str):
+            text = value.strip()
+            return json.loads(text) if text else []
+        return value
+
     @model_validator(mode="after")
     def _validate_session_secret_length(self) -> WebSettings:
         if self.SESSION_SECRET is not None and len(self.SESSION_SECRET.get_secret_value()) < MIN_SESSION_SECRET_LENGTH:
             msg = f"WEB_SESSION_SECRET must be at least {MIN_SESSION_SECRET_LENGTH} characters"
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def _validate_private_app_slugs_unique(self) -> WebSettings:
+        slugs = [app.slug for app in self.PRIVATE_APPS]
+        if len(slugs) != len(set(slugs)):
+            msg = "WEB_PRIVATE_APPS slugs must be unique"
             raise ValueError(msg)
         return self

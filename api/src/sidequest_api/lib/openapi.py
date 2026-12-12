@@ -35,6 +35,7 @@ SECURITY_SCHEME_SYNC_TOKEN = "SyncTokenAuth"  # noqa: S105 - an OpenAPI security
 SECURITY_SCHEME_MCP_TOKEN = "McpTokenAuth"  # noqa: S105 - an OpenAPI security scheme name, not a secret
 SECURITY_SCHEME_MARKET_FEED = "MarketFeedKeyAuth"
 SECURITY_SCHEME_VAULT = "VaultKeyAuth"
+SECURITY_SCHEME_PRIVATE_APPS_PUBLISHER = "PrivateAppsPublisherKeyAuth"
 
 SESSION_COOKIE_NAME = "sq_session"
 
@@ -75,6 +76,12 @@ SECURITY_SCHEMES: dict[str, Reference | SecurityScheme] = {
         name="X-Vault-Key",
         description="The vault's shared key. Only the site owner's own tools send this header.",
     ),
+    SECURITY_SCHEME_PRIVATE_APPS_PUBLISHER: SecurityScheme(
+        type="apiKey",
+        security_scheme_in="header",
+        name="X-Publisher-Key",
+        description="One private app's publisher key. Only that app's owner-side tooling sends this header.",
+    ),
 }
 
 SECURITY_SESSION: list[dict[str, list[str]]] = [{SECURITY_SCHEME_SESSION: []}]
@@ -90,6 +97,13 @@ SECURITY_SESSION_OR_SYNC_TOKEN: list[dict[str, list[str]]] = [
 SECURITY_SYNC_TOKEN: list[dict[str, list[str]]] = [{SECURITY_SCHEME_SYNC_TOKEN: []}]
 SECURITY_MARKET_FEED: list[dict[str, list[str]]] = [{SECURITY_SCHEME_MARKET_FEED: []}]
 SECURITY_VAULT: list[dict[str, list[str]]] = [{SECURITY_SCHEME_VAULT: []}]
+SECURITY_PRIVATE_APPS_PUBLISHER: list[dict[str, list[str]]] = [{SECURITY_SCHEME_PRIVATE_APPS_PUBLISHER: []}]
+# Shared-file reads: a member's session/sync token with access, or the app's publisher key, both work.
+SECURITY_PRIVATE_APPS_MEMBER_OR_PUBLISHER: list[dict[str, list[str]]] = [
+    {SECURITY_SCHEME_SESSION: []},
+    {SECURITY_SCHEME_SYNC_TOKEN: []},
+    {SECURITY_SCHEME_PRIVATE_APPS_PUBLISHER: []},
+]
 
 # ---------------------------------------------------------------------------------------------------------------
 # Shared response descriptions. Compose into a handler's ``responses={...}`` mapping, e.g.
@@ -104,6 +118,8 @@ BAD_API_KEY = ResponseSpec(None, description="The `X-API-Key` header is missing 
 BAD_SYNC_OR_SESSION = ResponseSpec(
     None, description="You are not signed in, and the sync token is missing, wrong, or revoked."
 )
+NO_SUCH_PRIVATE_APP = ResponseSpec(None, description="No private app has this slug, or you do not have access to it.")
+BAD_PUBLISHER_KEY = ResponseSpec(None, description="The `X-Publisher-Key` header is missing or wrong.")
 
 # ---------------------------------------------------------------------------------------------------------------
 # Tags and tag groups. ``TAGS`` becomes ``OpenAPIConfig.tags`` (so every tag gets its description); ``TAG_GROUPS``
@@ -174,6 +190,11 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
         "SideQuest Companion": (
             "Sign the desktop companion in from the browser, and manage your own sync tokens. A member must be signed "
             "in, or the companion sends its sync token."
+        ),
+        "Private apps": (
+            "Private apps distributed to an allowlisted Discord role: the list, release downloads, and shared "
+            "data a member has access to. A member must be signed in (or send a sync token) and hold the role; "
+            "an app's publisher key also reads and writes its shared/contribution data."
         ),
     },
     "Sign-in and accounts": {

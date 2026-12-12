@@ -945,6 +945,12 @@ export const test = base.extend<{ site: Site }>({
         epgpSyncTokens.push({ id, name: body.name, created_at: new Date().toISOString(), last_used_at: null });
         return json(route, { id, name: body.name, token: `sqs_${"x".repeat(40)}` }, 201);
       }
+      if (path === "/api/private-apps" && method === "GET") {
+        if (!me) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        return json(route, []);
+      }
       const epgpTokenDeleteMatch = /^\/api\/epgp\/sync-tokens\/([^/]+)$/.exec(path);
       if (epgpTokenDeleteMatch && method === "DELETE") {
         if (!me) {

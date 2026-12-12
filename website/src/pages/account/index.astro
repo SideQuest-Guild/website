@@ -95,6 +95,17 @@ import "../../styles/room-account.css";
       >
         Companion
       </button>
+      <button
+        type="button"
+        role="tab"
+        id="tab-apps"
+        aria-controls="panel-apps"
+        aria-selected="false"
+        tabindex="-1"
+        hidden
+      >
+        Apps
+      </button>
       <button type="button" role="tab" id="tab-danger" aria-controls="panel-danger" aria-selected="false" tabindex="-1">
         Danger Zone
       </button>
@@ -279,6 +290,16 @@ import "../../styles/room-account.css";
       </div>
     </section>
 
+    <section id="panel-apps" role="tabpanel" aria-labelledby="tab-apps" tabindex="0" hidden>
+      <div class="chamber" aria-labelledby="apps-title">
+        <h2 class="chamber-title" id="apps-title">
+          Apps
+        </h2>
+        <p class="aside">Private apps the guild shares with members who have access.</p>
+        <ul class="item-list" id="private-app-list" aria-label="Private apps"></ul>
+      </div>
+    </section>
+
     <section id="panel-danger" role="tabpanel" aria-labelledby="tab-danger" tabindex="0" hidden>
       <div class="chamber danger-zone" aria-labelledby="account-data-title">
         <h2 class="chamber-title" id="account-data-title">
@@ -334,6 +355,7 @@ import "../../styles/room-account.css";
     fetchMe,
     normalizeClass,
     parseGoldInput,
+    pickPrivateAppBuilds,
     qualityClass,
     requireElement,
     statusMessage,
@@ -347,6 +369,8 @@ import "../../styles/room-account.css";
     type HeroActivity,
     type ItemWish,
     type Me,
+    type PrivateApp,
+    type PrivateAppRelease,
   } from "../../scripts/api";
   import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../scripts/items";
   import { onPage } from "../../scripts/page";
@@ -445,6 +469,18 @@ import "../../styles/room-account.css";
       </li>`;
   }
 
+  function privateAppRow(app: PrivateApp): string {
+    return `
+      <li class="companion-row" data-slug="${app.slug}">
+        <span class="companion-row-main">
+          <span class="item-title">${escapeHtml(app.name)}</span>
+          <span class="item-meta">${escapeHtml(app.summary)}</span>
+          <span class="item-meta" data-private-app-version="${app.slug}"></span>
+        </span>
+        <span data-private-app-downloads="${app.slug}"></span>
+      </li>`;
+  }
+
   function parseHash(): { tab: string } {
     return { tab: location.hash.slice(1) };
   }
@@ -492,6 +528,9 @@ import "../../styles/room-account.css";
     const calendarAppleLink = requireElement<HTMLAnchorElement>("calendar-apple");
     const calendarRotateBtn = requireElement<HTMLButtonElement>("calendar-rotate-btn");
     const companionTokenList = requireElement("companion-token-list");
+    const privateAppList = requireElement("private-app-list");
+    const tabApps = requireElement<HTMLButtonElement>("tab-apps");
+    const panelApps = requireElement("panel-apps");
     const awayList = requireElement("away-list");
     const awayForm = requireElement<HTMLFormElement>("away-form");
     const awayStartInput = requireElement<HTMLInputElement>("away-start");
@@ -548,6 +587,7 @@ import "../../styles/room-account.css";
       "wishlist",
       "alerts",
       "companion",
+      "apps",
       "danger",
     ]);
 
@@ -649,6 +689,43 @@ import "../../styles/room-account.css";
             : `<li class="away-empty">No Companion sign-ins yet.</li>`;
       } catch {
         companionTokenList.innerHTML = `<li class="away-empty">Couldn\u2019t load your Companion sign-ins.</li>`;
+      }
+    }
+
+    async function loadPrivateAppRelease(app: PrivateApp): Promise<void> {
+      const versionEl = privateAppList.querySelector<HTMLElement>(`[data-private-app-version="${app.slug}"]`);
+      const downloadsEl = privateAppList.querySelector<HTMLElement>(`[data-private-app-downloads="${app.slug}"]`);
+      if (!versionEl || !downloadsEl) {
+        return;
+      }
+      try {
+        const release = await apiFetch<PrivateAppRelease>(`/api/private-apps/${app.slug}/release`);
+        versionEl.textContent = `v${release.version}`;
+        downloadsEl.innerHTML = pickPrivateAppBuilds(release.assets)
+          .map(
+            ({ label, asset }) =>
+              `<a class="btn-quiet btn-small" href="/api/private-apps/${app.slug}/release/assets/${encodeURIComponent(asset.name)}">${label}</a>`,
+          )
+          .join(" ");
+      } catch {
+        versionEl.textContent = "No release yet.";
+      }
+    }
+
+    async function renderPrivateApps(): Promise<void> {
+      try {
+        const apps = await apiFetch<PrivateApp[]>("/api/private-apps");
+        if (apps.length === 0) {
+          tabApps.hidden = true;
+          panelApps.hidden = true;
+          return;
+        }
+        tabApps.hidden = false;
+        privateAppList.innerHTML = apps.map(privateAppRow).join("");
+        await Promise.all(apps.map(loadPrivateAppRelease));
+      } catch {
+        tabApps.hidden = true;
+        panelApps.hidden = true;
       }
     }
 
@@ -803,6 +880,7 @@ import "../../styles/room-account.css";
       await renderCompanionTokens();
       await renderAway();
       await renderCharacters();
+      await renderPrivateApps();
     }
 
     signOutBtn.addEventListener("click", async () => {

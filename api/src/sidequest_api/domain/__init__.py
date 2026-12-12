@@ -61,6 +61,12 @@ from sidequest_api.domain.mcp.controllers import McpTokensController
 from sidequest_api.domain.member_links.controllers import MemberLinksController
 from sidequest_api.domain.member_profiles.controllers import MemberProfilesController
 from sidequest_api.domain.members.controllers import MembersController
+from sidequest_api.domain.private_apps.controllers import (
+    PrivateAppContributionsController,
+    PrivateAppReleaseController,
+    PrivateAppsController,
+    PrivateAppSharedController,
+)
 from sidequest_api.domain.pulls.controllers import PullsBotController, PullsController
 from sidequest_api.domain.pvp.controllers import PvpController
 from sidequest_api.domain.recruiting.controllers import RecruitingController
@@ -158,6 +164,10 @@ public_routes = [
     MarketReportController,
     VaultFilesController,
     VaultFileController,
+    PrivateAppsController,
+    PrivateAppReleaseController,
+    PrivateAppSharedController,
+    PrivateAppContributionsController,
     SoftresController,
     PullsController,
 ]

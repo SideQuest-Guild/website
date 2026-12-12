@@ -508,6 +508,13 @@ from sidequest_common.schemas.moderation import (
     ModCaseSchema,
     ModCaseUpdate,
 )
+from sidequest_common.schemas.private_apps import (
+    PrivateAppContributionInfo,
+    PrivateAppFileInfo,
+    PrivateAppRelease,
+    PrivateAppReleaseAsset,
+    PrivateAppSummary,
+)
 from sidequest_common.schemas.pulls import (
     DEDUPE_WINDOW_SECONDS,
     DEFAULT_PULL_LIST_LIMIT,
@@ -1296,6 +1303,11 @@ __all__ = (
     "PendingAnnouncement",
     "PendingAnnouncementsPage",
     "PendingBadgeAnnouncement",
+    "PrivateAppContributionInfo",
+    "PrivateAppFileInfo",
+    "PrivateAppRelease",
+    "PrivateAppReleaseAsset",
+    "PrivateAppSummary",
     "ProfessionImportCounts",
     "ProfessionSkillTierSchema",
     "ProfessionSummary",

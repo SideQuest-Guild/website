@@ -29,6 +29,7 @@ def create_app(
     battlenet_transport: httpx.BaseTransport | None = None,
     game_data_transport: httpx.AsyncBaseTransport | None = None,
     wowhead_transport: httpx.AsyncBaseTransport | None = None,
+    private_apps_github_transport: httpx.AsyncBaseTransport | None = None,
 ) -> Litestar:
     """Build the app. Settings default to the environment; tests pass their own. Schema comes from migrations.
 
@@ -43,6 +44,7 @@ def create_app(
 
     from sidequest_api.domain import GUILD_API_PATH, guild_controllers, public_routes
     from sidequest_api.domain.mcp.server import MCP_MOUNT_PATH, build_mcp_mount
+    from sidequest_api.domain.private_apps.dependencies import GITHUB_TRANSPORT_STATE_KEY
     from sidequest_api.domain.sims.runner import sim_runner_lifespan
     from sidequest_api.lib.auth import API_KEY_HEADER, api_key_guard
     from sidequest_api.lib.battlenet import BATTLENET_TRANSPORT_STATE_KEY
@@ -131,7 +133,11 @@ def create_app(
             "current_gm": Provide(create_current_gm_provider(web_settings.GM_ROLE_IDS)),
         },
         state=State(
-            {DISCORD_TRANSPORT_STATE_KEY: discord_transport, BATTLENET_TRANSPORT_STATE_KEY: battlenet_transport}
+            {
+                DISCORD_TRANSPORT_STATE_KEY: discord_transport,
+                BATTLENET_TRANSPORT_STATE_KEY: battlenet_transport,
+                GITHUB_TRANSPORT_STATE_KEY: private_apps_github_transport,
+            }
         ),
         openapi_config=OpenAPIConfig(
             title="SideQuest Guild API",

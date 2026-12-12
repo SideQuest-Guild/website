@@ -2290,6 +2290,47 @@ export type RaidGuideDataFloor = {
 
 export type RaidGuideData = { raids: RaidGuideDataRaid[] };
 
+// ——— Private apps: GET /api/private-apps, GET /api/private-apps/{slug}/release[/assets/{name}] (member). Mirrors
+// sidequest_common.schemas.private_apps. Generic "private apps" feature; this file names no specific app.
+
+/** One row of `GET /api/private-apps`: an app the signed-in member can access. */
+export type PrivateApp = { slug: string; name: string; summary: string };
+
+/** One asset of a private app's latest release, from `GET /api/private-apps/{slug}/release`. */
+export type PrivateAppReleaseAsset = { name: string; size: number; sha256: string };
+
+/** `GET /api/private-apps/{slug}/release` (member w/ access): the app's latest GitHub release. */
+export type PrivateAppRelease = {
+  tag: string;
+  version: string;
+  published_at: string;
+  notes: string;
+  assets: PrivateAppReleaseAsset[];
+};
+
+const PRIVATE_APP_OS_LABELS: Record<string, string> = { macos: "macOS", windows: "Windows", linux: "Linux" };
+
+/** Picks each OS's preferred build asset from a release's assets, by the `<product>-<version>-<os>-<arch><suffix>`
+ * naming every private app's release follows. A Windows `-setup.exe` installer is preferred over a bare `.zip`. */
+export function pickPrivateAppBuilds(
+  assets: PrivateAppReleaseAsset[],
+): { os: string; label: string; asset: PrivateAppReleaseAsset }[] {
+  const byOs: Record<string, PrivateAppReleaseAsset> = {};
+  for (const asset of assets) {
+    const match = /-(macos|windows|linux)-(universal|x86_64|aarch64)/.exec(asset.name);
+    if (!match) {
+      continue;
+    }
+    const os = match[1];
+    const existing = byOs[os];
+    const preferred = os === "windows" && asset.name.endsWith("-setup.exe");
+    if (!existing || preferred) {
+      byOs[os] = asset;
+    }
+  }
+  return Object.entries(byOs).map(([os, asset]) => ({ os, label: PRIVATE_APP_OS_LABELS[os] ?? os, asset }));
+}
+
 /** Raised for any non-2xx/204 response; `status` 0 means the request never reached the network. */
 export class ApiError extends Error {
   status: number;
