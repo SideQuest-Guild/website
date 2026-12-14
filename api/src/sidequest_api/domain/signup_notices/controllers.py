@@ -25,7 +25,8 @@ from litestar.openapi.datastructures import ResponseSpec
 from litestar.params import JSONBody, Parameter
 from sqlalchemy import select
 
-from sidequest_api.domain.member_links.services import guild_characters
+from sidequest_api.domain.member_links.dependencies import provide_member_links_service
+from sidequest_api.domain.member_links.services import MemberLinksService, guild_characters
 from sidequest_api.domain.members.services import MembersService
 from sidequest_api.domain.signup_notices.dependencies import provide_members_service
 from sidequest_api.lib.discord import avatar_url
@@ -36,6 +37,7 @@ from sidequest_common.models import Member, OfficerAudit
 from sidequest_common.schemas import (
     ConfirmByDiscordRequest,
     DiscordRosterConfirmRequest,
+    MemberLink,
     MemberListing,
     SignupNoticeAck,
     SignupNoticeCandidate,
@@ -273,6 +275,7 @@ class SignupNoticesController(Controller):
     @put(
         "/discord-members/{discord_id:int}/roster-confirmation",
         operation_id="ConfirmDiscordMember",
+        dependencies={"member_links_service": Provide(provide_member_links_service)},
         summary="Confirm a Discord member on the roster",
         description=(
             "An officer's **Confirm in guild** command on someone who has never signed in. Creates their "
@@ -281,7 +284,7 @@ class SignupNoticesController(Controller):
             "holding an officer role. Returns 404 for any guild_id other than the SideQuest server. Returns "
             "400 if the profile's discord_id doesn't match the path's. Idempotent."
         ),
-        response_description="The member's updated listing.",
+        response_description="The confirmed member's link status for immediate Discord role and nickname sync.",
         responses={
             400: ResponseSpec(None, description="profile.discord_id does not match discord_id."),
             403: ResponseSpec(None, description="The actor is not an officer."),
@@ -290,12 +293,14 @@ class SignupNoticesController(Controller):
     )
     async def confirm_discord_member(
         self,
+        *,
         guild_id: GuildIdPath,
         discord_id: Annotated[int, Parameter(description="The target's Discord snowflake.")],
         data: JSONBody[DiscordRosterConfirmRequest],
         members_service: NamedDependency[MembersService],
+        member_links_service: NamedDependency[MemberLinksService],
         web_settings: NamedDependency[WebSettings],
-    ) -> MemberListing:
+    ) -> MemberLink:
         _require_site_guild(guild_id, web_settings)
         actor = await members_service.get_one_or_none(discord_id=int(data.actor_discord_id))
         actor = _require_officer_actor(actor, web_settings.OFFICER_ROLE_IDS)
@@ -311,4 +316,5 @@ class SignupNoticesController(Controller):
             subject_id=str(member.id),
             summary=f"Confirmed {member.display_name} on the roster",
         )
-        return _to_listing(member, web_settings)
+        (link,) = await member_links_service.list_links([member])
+        return link

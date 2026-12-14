@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from sqlalchemy import select
 
 from sidequest_common.models import BattlenetCharacter, Member, OfficerAudit
+from sidequest_common.schemas import MemberLink
 from tests.conftest import GUILD_ID
 
 if TYPE_CHECKING:
@@ -278,8 +279,11 @@ async def test_confirm_discord_member_creates_member_and_confirms(
         },
     )
     assert response.status_code == 200
-    body = response.json()
-    assert body["roster_confirmed"] is True
+    link = MemberLink.model_validate(response.json())
+    assert link.discord_id == 8021
+    assert link.roster_confirmed
+    assert not link.signed_in
+    assert not link.battlenet_linked
 
     async with db_sessionmaker() as session:
         created = (await session.scalars(select(Member).where(Member.discord_id == 8021))).one()
@@ -302,6 +306,14 @@ async def test_confirm_discord_member_refreshes_an_existing_member(
 ) -> None:
     await _seed_member(db_sessionmaker, discord_id=8022, username="gm-clicker", roles=[GM_ROLE_ID])
     member_id = await _seed_member(db_sessionmaker, discord_id=8023, username="old-name")
+    async with db_sessionmaker() as session:
+        member = await session.get_one(Member, member_id)
+        member.battlenet_id = 123
+        member.battlenet_character_ids = [42]
+        session.add(
+            BattlenetCharacter(slug="nox-zul", blizzard_id=42, name="Nox", surname="Zul", level=60, in_roster=True)
+        )
+        await session.commit()
 
     response = await client.put(
         f"/api/guilds/{GUILD_ID}/discord-members/8023/roster-confirmation",
@@ -319,6 +331,13 @@ async def test_confirm_discord_member_refreshes_an_existing_member(
         },
     )
     assert response.status_code == 200
+    link = MemberLink.model_validate(response.json())
+    assert link.discord_id == 8023
+    assert link.roster_confirmed
+    assert link.signed_in
+    assert link.battlenet_linked
+    assert link.guild_characters == ["Nox Zul"]
+    assert not link.character_nick_done
 
     async with db_sessionmaker() as session:
         refreshed = await session.get(Member, member_id)

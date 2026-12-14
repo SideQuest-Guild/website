@@ -9,6 +9,7 @@ from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
 from sqlalchemy import select
 
 from sidequest_common.models import BattlenetCharacter, GuildRank, GuildRosterSnapshot, Member, WowCharacter
+from sidequest_common.schemas import MemberLink
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -80,9 +81,26 @@ class MemberLinksService(SQLAlchemyAsyncRepositoryService[Member]):
 
     repository_type = MemberLinksRepository
 
-    async def list_links(self) -> list[Member]:
-        """Every known member: signed in, or confirmed from Discord without ever signing in."""
-        return list(await self.get_many())
+    async def list_links(self, members: list[Member] | None = None) -> list[MemberLink]:
+        """Role and nickname state for the supplied members, or everyone for the periodic Discord sync."""
+        if members is None:
+            members = list(await self.get_many())
+        ranks = await self.member_ranks(members)
+        characters = await guild_characters(self.repository.session, members)
+        no_ranks = MemberRanks()
+        return [
+            MemberLink(
+                discord_id=member.discord_id,
+                battlenet_linked=member.battlenet_id is not None,
+                roster_confirmed=member.roster_confirmed_at is not None,
+                signed_in=member.last_login_at is not None,
+                guild_ranks=ranks.get(member.id, no_ranks).all,
+                battlenet_guild_ranks=ranks.get(member.id, no_ranks).battlenet,
+                guild_characters=characters.get(member.id, []),
+                character_nick_done=member.character_nick_at is not None,
+            )
+            for member in members
+        ]
 
     async def rank_names(self) -> dict[int, str]:
         """Guild rank names by rank index: the addon's rank list, then names seen on its roster rows for the rest."""
@@ -136,10 +154,6 @@ class MemberLinksService(SQLAlchemyAsyncRepositoryService[Member]):
             if found.all:
                 out[member.id] = found
         return out
-
-    async def guild_characters(self, members: list[Member]) -> dict[int, list[str]]:
-        """``guild_characters`` for ``members`` (module function), on this service's session."""
-        return await guild_characters(self.repository.session, members)
 
     async def mark_character_nick(self, discord_id: int) -> Member | None:
         """Record the bot's one nickname call for the member with ``discord_id`` (idempotent); None if unknown."""

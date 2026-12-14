@@ -16,7 +16,7 @@ from litestar.openapi.datastructures import ResponseSpec
 from litestar.params import Parameter
 
 from sidequest_api.domain.member_links.dependencies import provide_member_links_service
-from sidequest_api.domain.member_links.services import MemberLinksService, MemberRanks
+from sidequest_api.domain.member_links.services import MemberLinksService
 from sidequest_api.lib.openapi import GuildIdPath
 from sidequest_common.schemas import MemberLink
 from sidequest_common.settings import WebSettings
@@ -55,23 +55,7 @@ class MemberLinksController(Controller):
         web_settings: NamedDependency[WebSettings],
     ) -> list[MemberLink]:
         _require_site_guild(guild_id, web_settings)
-        members = await member_links_service.list_links()
-        ranks = await member_links_service.member_ranks(members)
-        characters = await member_links_service.guild_characters(members)
-        no_ranks = MemberRanks()
-        return [
-            MemberLink(
-                discord_id=member.discord_id,
-                battlenet_linked=member.battlenet_id is not None,
-                roster_confirmed=member.roster_confirmed_at is not None,
-                signed_in=member.last_login_at is not None,
-                guild_ranks=ranks.get(member.id, no_ranks).all,
-                battlenet_guild_ranks=ranks.get(member.id, no_ranks).battlenet,
-                guild_characters=characters.get(member.id, []),
-                character_nick_done=member.character_nick_at is not None,
-            )
-            for member in members
-        ]
+        return await member_links_service.list_links()
 
     @post(
         "/{discord_id:int}/character-nick",
