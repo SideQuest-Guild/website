@@ -179,9 +179,10 @@ Masters only; the API side is `api/src/sidequest_api/domain/cases/` and `api/src
 **Discord roles from the site.** Signing in gives *Signed the Ledger*, and linking Battle.net gives *Battle-Tagged*.
 New people who haven't signed in get *At the Gate*. Once a member is confirmed on the in-game roster they get *New
 Arrival*, which opens the guild channels: a Game Master confirms them by hand, the roster sync confirms them
-automatically when a linked Battle.net character turns up in the guild, or a Quest Master runs **Confirm in guild**
-on them in Discord for someone who never signs in on the site (that still gives *New Arrival* without *Signed the
-Ledger*). An officer's removal sticks until an officer confirms them again — the roster sync never re-confirms it.
+automatically when a linked Battle.net character turns up in the guild, or an officer approves their sign-in notice
+or runs **Confirm in guild** on them in Discord for someone who never signs in on the site (that still gives *New
+Arrival* without *Signed the Ledger*). An officer's removal sticks until an officer confirms them again — the roster
+sync never re-confirms it.
 The bot checks every member once a minute, and it never hands out a role with moderator powers or one above its own.
 
 **Calendar and away dates.** Each member can get a private calendar link for Google or Apple Calendar with the events

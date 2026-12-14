@@ -10,8 +10,10 @@ identified by Discord id instead of a cookie session, so the API independently c
 (it never trusts the bot's own Discord-side role check alone).
 
 ``discord-members/{discord_id}/roster-confirmation`` is the same idea for a member who has never signed in: the
-target is a Discord id (there may be no ``Member`` row yet), carried in a Quest Master's **Confirm in guild**
+target is a Discord id (there may be no ``Member`` row yet), carried in an officer's **Confirm in guild**
 Discord command.
+
+Confirming takes an officer (``OFFICER_ROLE_IDS``); clearing a confirmation still takes a Game Master.
 """
 
 from typing import Annotated
@@ -104,6 +106,13 @@ def _require_gm_actor(actor: Member | None, gm_role_ids: list[int]) -> Member:
     return actor
 
 
+def _require_officer_actor(actor: Member | None, officer_role_ids: list[int]) -> Member:
+    if actor is None or not is_officer(actor, officer_role_ids):
+        msg = "Officers only"
+        raise PermissionDeniedException(msg)
+    return actor
+
+
 class SignupNoticesController(Controller):
     """``/api/guilds/{guild_id}/signup-notices`` and its roster-confirmation routes: notice-based, and Discord-only."""
 
@@ -185,12 +194,12 @@ class SignupNoticesController(Controller):
         description=(
             "Confirms the notice's member on the in-game roster, same as the GM console's confirm route, but "
             "identifies the actor by Discord ID for the bot's Approve button. Returns 403 unless the actor has a "
-            "signed-in Member row holding a Quest Master role. Returns 404 for any guild_id other than the "
+            "signed-in Member row holding an officer role. Returns 404 for any guild_id other than the "
             "SideQuest server, or if member_id doesn't exist."
         ),
         response_description="The member's updated listing.",
         responses={
-            403: ResponseSpec(None, description="The actor is not a Quest Master."),
+            403: ResponseSpec(None, description="The actor is not an officer."),
             404: ResponseSpec(
                 None, description="This guild_id is not the SideQuest server, or member_id doesn't exist."
             ),
@@ -207,7 +216,7 @@ class SignupNoticesController(Controller):
         _require_site_guild(guild_id, web_settings)
         member = await members_service.get_for_officer_action(member_id)
         actor = await members_service.get_one_or_none(discord_id=int(data.actor_discord_id))
-        actor = _require_gm_actor(actor, web_settings.GM_ROLE_IDS)
+        actor = _require_officer_actor(actor, web_settings.OFFICER_ROLE_IDS)
         member = await members_service.confirm_roster(member)
         await record_officer_audit(
             members_service.repository.session,
@@ -266,16 +275,16 @@ class SignupNoticesController(Controller):
         operation_id="ConfirmDiscordMember",
         summary="Confirm a Discord member on the roster",
         description=(
-            "A Quest Master's **Confirm in guild** command on someone who has never signed in. Creates their "
+            "An officer's **Confirm in guild** command on someone who has never signed in. Creates their "
             "Member row from the given Discord profile if they have none, or refreshes it like a member-profiles "
             "push, then confirms them on the roster. Returns 403 unless the actor has a signed-in Member row "
-            "holding a Quest Master role. Returns 404 for any guild_id other than the SideQuest server. Returns "
+            "holding an officer role. Returns 404 for any guild_id other than the SideQuest server. Returns "
             "400 if the profile's discord_id doesn't match the path's. Idempotent."
         ),
         response_description="The member's updated listing.",
         responses={
             400: ResponseSpec(None, description="profile.discord_id does not match discord_id."),
-            403: ResponseSpec(None, description="The actor is not a Quest Master."),
+            403: ResponseSpec(None, description="The actor is not an officer."),
             404: ResponseSpec(None, description="This guild_id is not the SideQuest server."),
         },
     )
@@ -289,7 +298,7 @@ class SignupNoticesController(Controller):
     ) -> MemberListing:
         _require_site_guild(guild_id, web_settings)
         actor = await members_service.get_one_or_none(discord_id=int(data.actor_discord_id))
-        actor = _require_gm_actor(actor, web_settings.GM_ROLE_IDS)
+        actor = _require_officer_actor(actor, web_settings.OFFICER_ROLE_IDS)
         if data.profile.discord_id != discord_id:
             msg = "profile.discord_id does not match discord_id"
             raise ValidationException(msg)

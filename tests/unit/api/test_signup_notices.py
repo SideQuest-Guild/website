@@ -12,6 +12,8 @@ if TYPE_CHECKING:
 
 NOTICES_PATH = f"/api/guilds/{GUILD_ID}/signup-notices"
 GM_ROLE_ID = 1564678042381586532
+QUEST_GUIDE_ROLE_ID = 1564678035117178960
+"""The default officer role that isn't a Game Master role."""
 
 
 async def _seed_member(
@@ -160,7 +162,7 @@ async def test_confirm_from_notice_unknown_actor_is_403(
     assert response.status_code == 403
 
 
-async def test_confirm_from_notice_non_gm_actor_is_403(
+async def test_confirm_from_notice_non_officer_actor_is_403(
     client: AsyncTestClient, db_sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
     member_id = await _seed_member(db_sessionmaker, discord_id=8007, username="target")
@@ -206,6 +208,34 @@ async def test_gm_confirms_notice_member_not_self_and_records_audit(
         audit = (await session.scalars(select(OfficerAudit).where(OfficerAudit.action == "roster.confirm"))).one()
         assert audit.subject_id == str(member_id)
         assert audit.actor_name == "gm-clicker"
+
+
+async def test_officer_confirms_notice_member(
+    client: AsyncTestClient, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    member_id = await _seed_member(db_sessionmaker, discord_id=8040, username="target")
+    await _seed_member(db_sessionmaker, discord_id=8041, username="guide-clicker", roles=[QUEST_GUIDE_ROLE_ID])
+
+    response = await client.put(
+        f"{NOTICES_PATH}/{member_id}/roster-confirmation",
+        json={"actor_discord_id": "8041", "actor_name": "Guide Clicker"},
+    )
+    assert response.status_code == 200
+    assert response.json()["roster_confirmed"] is True
+
+
+async def test_officer_cannot_unconfirm_from_notice(
+    client: AsyncTestClient, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    member_id = await _seed_member(db_sessionmaker, discord_id=8042, username="target", confirmed=True)
+    await _seed_member(db_sessionmaker, discord_id=8043, username="guide-clicker", roles=[QUEST_GUIDE_ROLE_ID])
+
+    response = await client.request(
+        "DELETE",
+        f"{NOTICES_PATH}/{member_id}/roster-confirmation",
+        json={"actor_discord_id": "8043", "actor_name": "Guide Clicker"},
+    )
+    assert response.status_code == 403
 
 
 async def test_gm_unconfirms_from_notice_and_records_audit(
@@ -299,7 +329,31 @@ async def test_confirm_discord_member_refreshes_an_existing_member(
         assert refreshed.roster_confirmed_at is not None
 
 
-async def test_confirm_discord_member_non_gm_actor_is_403(
+async def test_officer_confirms_discord_member(
+    client: AsyncTestClient, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await _seed_member(db_sessionmaker, discord_id=8044, username="guide-clicker", roles=[QUEST_GUIDE_ROLE_ID])
+
+    response = await client.put(
+        f"/api/guilds/{GUILD_ID}/discord-members/8045/roster-confirmation",
+        json={
+            "actor_discord_id": "8044",
+            "actor_name": "Guide Clicker",
+            "profile": {
+                "discord_id": 8045,
+                "username": "never-signed-in",
+                "global_name": None,
+                "guild_nick": None,
+                "avatar_hash": None,
+                "roles": [],
+            },
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["roster_confirmed"] is True
+
+
+async def test_confirm_discord_member_non_officer_actor_is_403(
     client: AsyncTestClient, db_sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
     await _seed_member(db_sessionmaker, discord_id=8024, username="rando")
