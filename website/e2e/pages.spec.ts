@@ -56,6 +56,10 @@ test.describe("homepage", () => {
     const band = page.locator("#addons");
     await expect(band.locator('a[href="https://www.curseforge.com/wow/addons/sidequest"]')).toBeVisible();
     await expect(band.locator('a[href="https://github.com/SideQuest-Guild/addon"]')).toBeVisible();
+    await expect(band.getByRole("link", { name: "SideQuest Express" })).toHaveAttribute(
+      "href",
+      "/addons/#sidequest-express",
+    );
   });
 
   test("recruiting lays roles and classes out in even rows", async ({ page, site }) => {
@@ -288,6 +292,24 @@ test.describe("raid readiness", () => {
 });
 
 test.describe("addons", () => {
+  test("visitors can download Express even when the addon directory is empty", async ({ page, site }) => {
+    site.signIn(null);
+    site.addons([]);
+    await page.goto("/addons/#sidequest-express");
+    await expect(page.locator("#addons-list .armory-empty")).toBeVisible();
+    const guide = page.locator("#sidequest-express");
+    await expect(guide.getByRole("link", { name: "Get Polestar" })).toHaveAttribute(
+      "href",
+      "https://www.curseforge.com/wow/addons/polestar",
+    );
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      guide.getByRole("link", { name: "Download ZIP" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^SideQuest-Express-[\d.]+\.zip$/);
+    expect(await download.failure()).toBeNull();
+  });
+
   test("guild-made addons come first, labelled", async ({ page, site }) => {
     site.signIn(null);
     await page.goto("/addons/");
