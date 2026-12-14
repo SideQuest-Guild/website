@@ -21,6 +21,7 @@ dev = [
     "prek>=0.5.11",
     "ruff>=0.17.5",
     "pyrefly>=1.4.1",
+    "pytest-xdist>=3.9.0",
 ]
 
 [tool.codespell]

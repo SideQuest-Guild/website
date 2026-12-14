@@ -76,10 +76,10 @@ type-baseline: ## Re-record pyrefly-baseline.json (after fixing or deliberately 
 	@$(UV) run --no-sync pyrefly check --update-baseline
 
 test: ## Run the Python tests
-	@PYTHONDONTWRITEBYTECODE=1 $(UV) run --no-sync pytest -q -W error::DeprecationWarning
+	@PYTHONDONTWRITEBYTECODE=1 $(UV) run --no-sync pytest -q -n auto -W error::DeprecationWarning
 
 coverage: ## Run the Python tests with a coverage report
-	@PYTHONDONTWRITEBYTECODE=1 $(UV) run --no-sync pytest -q --cov --cov-report=term-missing --cov-report=xml
+	@PYTHONDONTWRITEBYTECODE=1 $(UV) run --no-sync pytest -q -n auto --cov --cov-report=term-missing --cov-report=xml
 
 web-lint: ## Lint the website with oxlint
 	@$(WEB) npx oxlint --deny-warnings

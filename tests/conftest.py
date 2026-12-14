@@ -1,10 +1,12 @@
 """Shared fixtures: the real API on a per-test SQLite file, authenticated with the API key clients send."""
 
+import shutil
 from typing import TYPE_CHECKING
 
 import pytest
 from advanced_alchemy.base import UUIDAuditBase
 from litestar.testing import AsyncTestClient
+from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 import sidequest_common.models  # noqa: F401  # register tables on UUIDAuditBase.metadata
@@ -21,15 +23,22 @@ TEST_API_KEY = "test-api-key"
 GUILD_ID = 1564671275316543508
 
 
+@pytest.fixture(scope="session")
+def schema_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """An empty SQLite database with the full schema, built once per test process and copied for each test."""
+    path = tmp_path_factory.mktemp("schema") / "template.db"
+    engine = create_engine(f"sqlite:///{path}")
+    UUIDAuditBase.metadata.create_all(engine)
+    engine.dispose()
+    return path
+
+
 @pytest.fixture
-async def database_url(tmp_path: Path) -> str:
-    """SQLite database file with the full schema, fresh per test."""
-    url = f"sqlite+aiosqlite:///{tmp_path / 'test.db'}"
-    engine = create_async_engine(url)
-    async with engine.begin() as conn:
-        await conn.run_sync(UUIDAuditBase.metadata.create_all)
-    await engine.dispose()
-    return url
+def database_url(tmp_path: Path, schema_template: Path) -> str:
+    """SQLite database file with the full schema, fresh per test (a copy of ``schema_template``)."""
+    path = tmp_path / "test.db"
+    shutil.copyfile(schema_template, path)
+    return f"sqlite+aiosqlite:///{path}"
 
 
 @pytest.fixture
