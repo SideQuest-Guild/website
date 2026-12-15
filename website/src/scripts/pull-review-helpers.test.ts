@@ -176,6 +176,17 @@ test("sampleTrackAt: interpolates between bracketing samples", () => {
   assert.equal(sample?.hpPct, 95);
 });
 
+test("sampleTrackAt: across a long gap it holds the last spot, then glides over the last second", () => {
+  const gap: PullTrack[] = [
+    [0, 0, 0, 100],
+    [10_000, 70, 0, 50],
+  ];
+  assert.equal(sampleTrackAt(gap, 0, 5000).sample?.x, 0);
+  assert.equal(sampleTrackAt(gap, 0, 9000).sample?.x, 0);
+  assert.equal(sampleTrackAt(gap, 0, 9500).sample?.x, 35);
+  assert.equal(sampleTrackAt(gap, 0, 9500).sample?.hpPct, 75);
+});
+
 test("sampleTrackAt: exact sample times return that sample unmodified", () => {
   assert.equal(sampleTrackAt(TRACK, 0, 500).sample?.x, 10);
 });

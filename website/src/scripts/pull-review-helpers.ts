@@ -204,6 +204,14 @@ export function convexHull(points: ScreenPoint[]): ScreenPoint[] {
 export type TrackSample = { x: number; y: number; hpPct: number };
 
 /**
+ * A unit only gets a sample when the log mentions it with positions (it casts, is hit, is healed), so a player
+ * standing still can go many seconds without one. Gliding across the whole gap moved the dot long before the player
+ * did; instead it holds the last known spot and glides only over this last stretch before the next sample, about a
+ * run of 7 yards, so a real move still reads as a move.
+ */
+export const GLIDE_MS = 1000;
+
+/**
  * A forward-biased cursor into a sorted `PullTrack[]`, so scrubbing playback finds each frame's bracketing samples
  * in amortized O(1) instead of a binary search every frame. Safe to call with `t` moving in either direction (the
  * cursor just re-walks from wherever it is); a fresh cursor starts at `0`.
@@ -232,8 +240,11 @@ export function sampleTrackAt(
   if (!next || next[0] === current[0]) {
     return { cursor: i, sample: { x: current[1], y: current[2], hpPct: current[3] } };
   }
-  const span = next[0] - current[0];
-  const frac = span > 0 ? (t - current[0]) / span : 0;
+  const glideFrom = Math.max(current[0], next[0] - GLIDE_MS);
+  if (t <= glideFrom) {
+    return { cursor: i, sample: { x: current[1], y: current[2], hpPct: current[3] } };
+  }
+  const frac = (t - glideFrom) / (next[0] - glideFrom);
   return {
     cursor: i,
     sample: {

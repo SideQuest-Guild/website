@@ -575,15 +575,11 @@ import "../../../styles/room-pulls.css";
       }
     }
 
+    // One frame of the controls while playing. `updatePlaybackUi` books the next frame itself; booking another here
+    // as well doubled the callbacks every frame, so a few seconds in the page froze and Pause couldn't be clicked.
     function playbackTick(): void {
       rafTimer = null;
-      if (!replay) {
-        return;
-      }
       updatePlaybackUi();
-      if (replay.isPlaying) {
-        rafTimer = requestAnimationFrame(playbackTick);
-      }
     }
 
     function renderCoach(): void {

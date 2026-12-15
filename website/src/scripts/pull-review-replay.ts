@@ -164,6 +164,11 @@ export class PullReplay {
   private readonly hull: ScreenPoint[];
   private readonly resizeObserver: ResizeObserver;
   private viewport: Viewport = { scale: 1, offsetX: 0, offsetY: 0 };
+  private cssWidth = 1;
+  private cssHeight = 1;
+  /** The floor (map image or blurred hull) drawn once per size and view; each frame copies it in. Its blur filter
+   * alone cost a frame's whole budget on some machines when it was redrawn every frame. */
+  private readonly floor: HTMLCanvasElement = document.createElement("canvas");
   private timeMs = 0;
   private speed: 1 | 2 | 4 = 1;
   private playing = false;
@@ -242,6 +247,8 @@ export class PullReplay {
     const rect = this.canvas.getBoundingClientRect();
     const width = Math.max(Math.round(rect.width), 1);
     const height = Math.max(Math.round(rect.height), 1);
+    this.cssWidth = width;
+    this.cssHeight = height;
     this.canvas.width = width * this.dpr;
     this.canvas.height = height * this.dpr;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
@@ -261,7 +268,19 @@ export class PullReplay {
       const points = this.units.flatMap((u) => u.track.map(([, x, y]) => projectPosition(x, y)));
       this.viewport = fitViewport(this.map ? withMinSpan(points, MIN_MAP_FIT_SPAN) : points, width, height, margin);
     }
+    this.renderFloor();
     this.draw();
+  }
+
+  private renderFloor(): void {
+    this.floor.width = this.canvas.width;
+    this.floor.height = this.canvas.height;
+    const floorCtx = this.floor.getContext("2d");
+    if (!floorCtx) {
+      return;
+    }
+    floorCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.drawFloor(floorCtx);
   }
 
   setTime(ms: number): void {
@@ -333,7 +352,7 @@ export class PullReplay {
 
   /** Where `prepared` is at the current time, or `null` when it isn't on the field (dead, or an add not spawned
    * yet). The raid, their pets and the boss are there from the pull, so before their first sample they stand
-   * where it puts them. */
+   * where it puts them (drawn faint: see `drawUnits`). */
   private sampleNow(prepared: PreparedUnit): TrackSample | null {
     if (isDeadAt(prepared, this.timeMs)) {
       return null;
@@ -389,13 +408,9 @@ export class PullReplay {
   }
 
   private draw(): void {
-    const rect = this.canvas.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
     const ctx = this.ctx;
-    ctx.clearRect(0, 0, width, height);
-
-    this.drawFloor(ctx);
+    ctx.clearRect(0, 0, this.cssWidth, this.cssHeight);
+    ctx.drawImage(this.floor, 0, 0, this.cssWidth, this.cssHeight);
     this.drawUnits(ctx);
     this.drawDeathMarkers(ctx);
   }
@@ -479,6 +494,11 @@ export class PullReplay {
 
       // HP ring: a faint full-circle track plus an arc for the current HP fraction.
       ctx.save();
+      // Not in the log yet (nothing has hit or healed them, they haven't cast): the spot is where they're first
+      // seen, so the dot is faint until then rather than claiming they stood there from the pull.
+      if (prepared.track[0]![0] > this.timeMs) {
+        ctx.globalAlpha = 0.35;
+      }
       ctx.beginPath();
       ctx.arc(p.x, p.y, style.radius + 3, 0, Math.PI * 2);
       ctx.strokeStyle = "rgba(196, 205, 221, 0.25)";
