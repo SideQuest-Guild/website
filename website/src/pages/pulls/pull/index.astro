@@ -748,8 +748,9 @@ import "../../../styles/room-pulls.css";
         analysisTargetsEl.textContent = "No kill-time target is available for this boss yet.";
       }
 
-      const dpsPlayers = analysis.players.filter((p) => p.role === "dps");
-      const healers = analysis.players.filter((p) => p.role === "healer");
+      // Highest output first, so the short rows gather at the bottom.
+      const dpsPlayers = analysis.players.filter((p) => p.role === "dps").toSorted((a, b) => b.dps - a.dps);
+      const healers = analysis.players.filter((p) => p.role === "healer").toSorted((a, b) => b.hps - a.hps);
       const tanks = analysis.players.filter((p) => p.role === "tank");
 
       if (dpsPlayers.length > 0) {
