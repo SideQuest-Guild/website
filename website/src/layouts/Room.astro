@@ -18,6 +18,8 @@ interface Props {
   art: ImageMetadata;
   /** CSS object-position for the painting, so each room's subject stays in frame. */
   artPosition?: string;
+  /** The link-preview picture, when the page has its own (see Site.astro). */
+  ogArt?: ImageMetadata;
   current?:
     | "events"
     | "heroes"
@@ -46,7 +48,17 @@ interface Props {
   longTitle?: boolean;
 }
 
-const { title, description, heading, lede, art, artPosition = "50% 45%", current, longTitle = false } = Astro.props;
+const {
+  title,
+  description,
+  heading,
+  lede,
+  art,
+  artPosition = "50% 45%",
+  ogArt,
+  current,
+  longTitle = false,
+} = Astro.props;
 
 // AVIF at quality 42 matches WebP at 62 by eye on these paintings at about 60% of the bytes (88 KB vs 150 KB for
 // the full-width ledger chamber). One `quality` can't serve both, so the <picture> is built by hand.
@@ -73,7 +85,7 @@ if (!placeholder) {
 }
 ---
 
-<Site title={title} description={description} ground={false}>
+<Site title={title} description={description} ground={false} ogArt={ogArt}>
   <Fragment slot="head">
     <slot name="head" />
   </Fragment>

@@ -128,7 +128,7 @@ web-e2e-install: ## Download the browsers the end-to-end tests use
 
 ##@ Database
 
-.PHONY: db-up db-down db-wipe migrate migration softres-loot
+.PHONY: db-up db-down db-wipe migrate migration softres-loot og-art
 db-up: ## Start Postgres (docker compose)
 	@docker compose up -d --wait postgres
 
@@ -147,6 +147,9 @@ migration: ## Autogenerate a migration: make migration MSG="add thing"
 
 softres-loot: ## Regenerate the soft-reserves raid/loot catalog from the OneForAll addon (downloads the newest release)
 	@$(UV) run --no-sync python3 tools/softres_loot.py
+
+og-art: ## Recut the raid and dungeon guides' link-preview pictures from their official loading screens (wago.tools)
+	@$(UV) run tools/og_art.py
 
 # =============================================================================
 # Run

@@ -5,7 +5,7 @@ import Room from "../../layouts/Room.astro";
 import GuideBody from "../../components/guide/GuideBody.astro";
 import raidHall from "../../../assets/rooms/raid-hall.webp";
 import { RAID_GUIDES } from "../../data/raids";
-import type { Guide } from "../../data/dungeons";
+import { type Guide, ogArt } from "../../data/dungeons";
 import "../../styles/room-dungeons.css";
 
 export function getStaticPaths() {
@@ -27,6 +27,7 @@ const siblings = RAID_GUIDES.filter((g) => g.dungeon === guide.dungeon);
   lede={`${guide.subzone} · ${guide.players}\u00a0players · ${guide.duration}`}
   art={raidHall}
   artPosition="50% 55%"
+  ogArt={ogArt(guide)}
   current="raid-guides"
 >
   <GuideBody guide={guide} siblings={siblings} kind="raid" basePath="/raid-guides/" />

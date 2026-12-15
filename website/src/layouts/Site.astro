@@ -15,9 +15,11 @@ interface Props {
   description: string;
   /** The tiled stone ground under the page. Rooms paint an 86%+ night wash over it, so they skip the download. */
   ground?: boolean;
+  /** The link-preview picture (Open Graph, 1200x630). Defaults to the homepage hero. */
+  ogArt?: ImageMetadata;
 }
 
-const { title, description, ground: showGround = true } = Astro.props;
+const { title, description, ground: showGround = true, ogArt = heroArt } = Astro.props;
 // Falls back to the WebSettings default origin so previews build correctly before `site` is wired
 // up in astro.config.mjs from SITE_URL.
 const origin = Astro.site ?? new URL("http://localhost:8000");
@@ -28,7 +30,7 @@ const ground = showGround ? await getImage({ src: groundPlate, width: 1024, form
 const favicon = await getImage({ src: guildLogo, width: 32, format: "png" });
 const touchIcon = await getImage({ src: guildLogo, width: 180, format: "png" });
 const ogImage = await getImage({
-  src: heroArt,
+  src: ogArt,
   width: 1200,
   height: 630,
   fit: "cover",

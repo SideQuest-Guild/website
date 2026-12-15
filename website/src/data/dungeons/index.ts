@@ -218,6 +218,18 @@ export function floorImage(guide: Guide, floor: Floor): ImageMetadata {
   return image;
 }
 
+// Each instance's link-preview picture: its loading screen, cut to 1200x630 by tools/og_art.py (`make og-art`).
+const ogPictures = import.meta.glob<ImageMetadata>("../../../assets/og/*.webp", { eager: true, import: "default" });
+
+/** The guide's link-preview picture (shared by the wings of one instance), or a build error naming the missing file. */
+export function ogArt(guide: Guide): ImageMetadata {
+  const image = ogPictures[`../../../assets/og/${guide.dungeon}.webp`];
+  if (!image) {
+    throw new Error(`Guide ${guide.slug}: no link-preview picture assets/og/${guide.dungeon}.webp (make og-art)`);
+  }
+  return image;
+}
+
 /** The stop's anchor id on its guide page. */
 export function stopId(stop: Stop): string {
   return `stop-${stop.n}`;
