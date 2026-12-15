@@ -35,18 +35,121 @@ test.describe("pull review replay", () => {
     await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
   });
 
-  test("the whole-map toggle stays hidden until a raid guide has a floor map for the pull's uiMapID", async ({
+  test("guide pins give the fight context without claiming calibration", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    await expect(page.locator("#pull-map-note")).toContainText("Approximate map placement");
+    await expect(page.locator("#pull-map-note a")).toContainText("Kushen");
+    const map = page.locator("#pull-map-toggle-btn");
+    await map.click();
+    await expect(map).toHaveText("Fit to pull");
+    await map.click();
+    await expect(map).toHaveText("Whole map");
+  });
+
+  test("Onyxia: preserve time and tank class across cameras and credit totems to their caster", async ({
     page,
     site,
   }) => {
     site.signIn(null);
-    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
-    await page.waitForLoadState("networkidle");
+    const pull = structuredClone(PULL_DETAIL);
+    pull.encounter_name = pull.summary.encounter.name = "Onyxia";
+    pull.summary.units[0]!.spec_id = 1491;
+    Object.assign(pull.summary.units[2]!, { name: "Onyxia", npc_id: 10184 });
+    for (const track of Object.values(pull.summary.tracks.units)) {
+      for (const row of track) {
+        row[1] -= 1271;
+        row[2] += 3594;
+        row.length = 4;
+      }
+    }
+    pull.summary.deaths = [];
+    for (const name of ["Magma Totem IV", "Unknown"]) {
+      const unit = pull.summary.units.length;
+      pull.summary.units.push({ name, kind: "pet", owner: 1, guid: `Creature-${unit}`, max_hp: 5 });
+      pull.summary.totals.push({ unit, damage_done: 1000, healing_done: 250, overhealing: 0, damage_taken: 0 });
+    }
+    await page.route(`**/api/pulls/${pull.id}`, (route) =>
+      route.fulfill({
+        json: {
+          ...pull,
+          review: {
+            ...pull.review,
+            analysis: { tanks: [0], healers: [1], dps: [], players: [], callouts: [], targets: null },
+          },
+        },
+      }),
+    );
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await expect(page.locator("#pull-map-note")).toContainText("Onyxia");
+    await expect(page.locator("#pull-class-key")).toContainText("Warrior");
+    await page.locator("#pull-focus").selectOption("0");
+    await expect(page.locator("#pull-replay-label")).toHaveText("Coffee · Warrior · Tank");
+    await page.locator("#pull-scrubber").fill("500");
+    const canvas = page.locator("#pull-replay-canvas");
+    const pixels = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+    await page.locator('[data-view="2d"]').click();
+    const flat = await pixels();
+    await page.locator('[data-view="3d"]').click();
+    const raised = await pixels();
+    expect(raised !== flat).toBe(true);
+    await canvas.dragTo(canvas, { sourcePosition: { x: 20, y: 30 }, targetPosition: { x: 110, y: 85 } });
+    expect((await pixels()) !== raised).toBe(true);
+    await page.locator("#pull-reset").click();
+    expect((await pixels()) === raised).toBe(true);
+    await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
+    await page.getByRole("tab", { name: "All", exact: true }).click();
+    const rows = page.locator("#pull-totals li");
+    await expect(rows).toHaveCount(2);
+    const shaman = rows.filter({ hasText: "Nox Zul" });
+    await expect(shaman).toContainText("40,500");
+    await expect(shaman).toContainText("15,500");
+  });
 
-    // The fixture's tracks carry uiMapID 3052 (The Barrow Deeps), but no raid guide floor claims that id yet (no
-    // floor map has shipped for this raid; see "Raid maps", local://pull-review-contract.md), so PullReplay finds
-    // no calibrated map and the toggle stays hidden, same as before the uiMapID plumbing existed.
+  test("raid rankings switch metrics and keep late deaths reachable", async ({ page, site }) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL);
+    const { units, deaths, totals } = pull.summary;
+    for (let i = 0; i < 38; i++) {
+      const unit = units.push({ ...units[0]!, guid: `Player-extra-${i}`, name: `Player ${i}` }) - 1;
+      totals.push({ ...totals[0]!, unit, damage_done: 12000 - i, healing_done: 0 });
+      deaths.push({ ...deaths[0]!, t: 8150 + i * 50, unit });
+    }
+    await page.route(`**/api/pulls/${pull.id}`, (r) => r.fulfill({ json: pull }));
+    const icon =
+      "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Ccircle%20cx='13'%20cy='13'%20r='9'/%3E%3C/svg%3E";
+    await page.route("**/api/game/classes", (r) => r.fulfill({ json: [{ class: "rogue", icon_url: icon }] }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    const first = page.locator("#pull-totals li").first();
+    await expect(first).toContainText("Coffee");
+    await expect(first).toContainText("3,500");
+    await expect(first.locator(".class-icon")).toBeVisible();
+    await page.getByRole("tab", { name: "Heals" }).click();
+    await expect(first).toContainText("Nox Zul");
+    await expect(first).toContainText("1,250");
+    await expect(page.locator("#pull-totals li")).toHaveCount(1);
+    await page.getByRole("tab", { name: "Heals" }).press("ArrowRight");
+    await expect(page.getByRole("tab", { name: "All", exact: true })).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("button", { name: "Show all 40 entries" }).click();
+    await expect(page.locator("#pull-totals li")).toHaveCount(40);
+    await expect(page.locator(".pull-death")).toHaveCount(5);
+    await page.getByRole("button", { name: "Show all 39 deaths" }).click();
+    const last = page.locator(".pull-death").last();
+    await expect(last).toContainText("Player 37");
+    await last.locator("summary").click();
+    await expect(last.locator(".pull-death-recap")).toContainText("Rime Slam");
+    await last.locator(".pull-death-jump").click();
+    await expect(page.locator("#pull-time")).toHaveText("0:07 / 0:12");
+  });
+
+  test("an unmapped fight keeps the replay usable without a whole map", async ({ page, site }) => {
+    site.signIn(null);
+    await page.route("**/raid-guides/data.json", (route) => route.fulfill({ json: { raids: [], arenas: [] } }));
+    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    await expect(page.locator("#pull-map-note")).toContainText("No room map");
     await expect(page.locator("#pull-map-toggle-btn")).toBeHidden();
+    await page.locator("#pull-focus").selectOption("1");
+    await expect(page.locator("#pull-replay-label")).toContainText("Shaman");
   });
 
   test("space plays/pauses, arrow keys step, [ and ] change speed", async ({ page, site }) => {
@@ -121,7 +224,7 @@ test.describe("AI coach notes", () => {
 
     await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
     await page.waitForLoadState("networkidle");
-    await expect(page.locator("#pull-coach-pending")).toHaveText("Coach is writing notes…");
+    await expect(page.locator("#pull-coach-pending")).toHaveText("New pull found. Analyzing…");
     await expect(page.locator("#pull-coach-done")).toBeHidden();
 
     // The page polls every 3 s; the second poll's response is "done".
@@ -139,6 +242,24 @@ test.describe("recent pulls list", () => {
     await expect(page.locator("#pulls-gate")).toBeVisible();
     await expect(page.locator("#pulls-gate-message")).toContainText("Sign in with Discord");
     await expect(page.locator("#pulls-body")).toBeHidden();
+  });
+
+  test("the first upload appears on an open empty list and updates in place", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    await page.clock.install();
+    let rows: typeof PULLS_LIST = [];
+    await page.route("**/api/pulls?*", (route) => route.fulfill({ json: rows }));
+    await page.goto("/pulls/");
+    const nights = page.locator("#pulls-nights");
+    await expect(nights).toContainText("No pulls recorded yet");
+    rows = [{ ...PULLS_LIST[0]!, review_status: "pending" }];
+    await page.clock.fastForward(3100);
+    await expect(nights).toContainText("New pull found. Analyzing…");
+    await expect(nights.getByRole("link")).toHaveAttribute("href", `/pulls/pull/?id=${PULL_DETAIL.id}`);
+    rows = [PULLS_LIST[0]!];
+    await page.clock.fastForward(3100);
+    await expect(nights.locator(".pull-row-badge")).toHaveText("AI notes");
+    await expect(nights.locator(".pull-row")).toHaveCount(1);
   });
 
   test("members see pulls grouped by night, newest first, with an AI-notes badge", async ({ page, site }) => {

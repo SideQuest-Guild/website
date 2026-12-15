@@ -4,6 +4,8 @@
 import type {
   CharClass,
   PullListItem,
+  PullSummary,
+  PullUnit,
   PullTrack,
   PullTracks,
   RaidGuideDataAbility,
@@ -60,22 +62,54 @@ export function projectWorldBounds(bounds: { x0: number; x1: number; y0: number;
   return { minX: Math.min(a.x, b.x), maxX: Math.max(a.x, b.x), minY: Math.min(a.y, b.y), maxY: Math.max(a.y, b.y) };
 }
 
-/**
- * The 4-digit COMBATANT_INFO id in place of retail's specID (verified Forever log format,
- * /tmp/sylvanai/docs/combat-log-format.md): only five ids are confirmed so far. Unknown ids resolve to `null` (a
- * neutral dot color), not a guess; extend this table as more are confirmed.
- */
+/** Forever COMBATANT_INFO uses class-wide IDs, not roles or talent trees.
+ * https://wago.tools/db2/ChrSpecialization/csv?build=1.60.1.71139 */
 export const SPEC_CLASS: Record<number, CharClass> = {
   1482: "mage",
   1484: "druid",
+  1485: "hunter",
   1486: "paladin",
+  1487: "priest",
   1488: "rogue",
   1489: "shaman",
+  1490: "warlock",
+  1491: "warrior",
 };
 
 /** A player unit's class from its `spec_id`, or `null` if the id isn't in `SPEC_CLASS` yet. */
 export function specClass(specId: number | undefined): CharClass | null {
   return specId != null ? (SPEC_CLASS[specId] ?? null) : null;
+}
+
+/** Follow summon chains by unit index, including owner zero. Never credit a broken link or cycle. */
+export function playerOwner(units: PullUnit[], index: number): number | null {
+  for (let hop = 0; hop < units.length; hop++) {
+    const unit = units[index];
+    if (!unit) break;
+    if (unit.owner == null) return unit.kind === "player" && !/^(Creature|Pet|Vehicle)-/.test(unit.guid) ? index : null;
+    index = unit.owner;
+  }
+  return null;
+}
+
+type PlayerTotal = { unit: number | null; damage_done: number; healing_done: number; summons: number };
+
+/** Each row in the upload is a single actor, not an owner-inclusive total. */
+export function playerTotals({ units, totals }: Pick<PullSummary, "units" | "totals">): PlayerTotal[] {
+  const rows = new Map<number | null, PlayerTotal>();
+  for (const t of totals) {
+    const unit = playerOwner(units, t.unit);
+    if (unit !== t.unit && !t.damage_done && !t.healing_done) continue;
+    let row = rows.get(unit);
+    if (!row) {
+      row = { unit, damage_done: 0, healing_done: 0, summons: 0 };
+      rows.set(unit, row);
+    }
+    row.damage_done += t.damage_done;
+    row.healing_done += t.healing_done;
+    if (unit !== t.unit) row.summons++;
+  }
+  return Array.from(rows.values()).toSorted((a, b) => b.damage_done - a.damage_done);
 }
 
 /** Lowercase, strip punctuation, strip a leading "the " (shared contract's boss-name matching rule). */

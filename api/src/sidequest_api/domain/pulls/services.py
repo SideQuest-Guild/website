@@ -20,6 +20,7 @@ from litestar.exceptions import HTTPException, NotFoundException, ValidationExce
 from litestar.status_codes import HTTP_429_TOO_MANY_REQUESTS
 from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy import func, select
+from sqlalchemy.orm import defer
 
 from sidequest_api.domain.softres.services import character_key as softres_character_key
 from sidequest_api.domain.softres.services import list_raids
@@ -250,8 +251,10 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
 
     # --- Night/attempt math, shared by the public detail/list reads and the bot's pending route ------------------
 
-    async def _night_pulls(self, guild_id: int, zone: str) -> list[PullRow]:
+    async def _night_pulls(self, guild_id: int, zone: str, *, metadata_only: bool = False) -> list[PullRow]:
         stmt = select(PullRow).where(PullRow.guild_id == guild_id, PullRow.zone == zone).order_by(PullRow.started_at)
+        if metadata_only:
+            stmt = stmt.options(defer(PullRow.payload_gz), defer(PullRow.review))
         return list((await self.repository.session.execute(stmt)).scalars().all())
 
     @staticmethod
@@ -316,7 +319,12 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
     ) -> list[PullListItem]:
         """``GET /api/pulls`` (member session), newest first, capped at ``MAX_PULL_LIST_LIMIT``."""
         limit = min(limit, MAX_PULL_LIST_LIMIT)
-        stmt = select(PullRow).where(PullRow.guild_id == guild_id)
+        # The live list only displays metadata. Never reload an entire raid night's tracks on every refresh.
+        stmt = (
+            select(PullRow)
+            .options(defer(PullRow.payload_gz), defer(PullRow.review))
+            .where(PullRow.guild_id == guild_id)
+        )
         if before is not None:
             stmt = stmt.where(PullRow.started_at < before)
         stmt = stmt.order_by(PullRow.started_at.desc()).limit(limit)
@@ -326,7 +334,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         for pull in pulls:
             segments = night_cache.get(pull.zone)
             if segments is None:
-                segments = self._segment_nights(await self._night_pulls(guild_id, pull.zone))
+                segments = self._segment_nights(await self._night_pulls(guild_id, pull.zone, metadata_only=True))
                 night_cache[pull.zone] = segments
             segment, index = next(
                 ((seg, i) for seg in segments for i, p in enumerate(seg) if p.id == pull.id), ([pull], 0)
@@ -384,6 +392,9 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
                 )
                 if sheet_channel is not None:
                     channel_id = sheet_channel
+            # A pending announcement belongs to its original channel, even if the guild changes the destination.
+            if pull.discord_message_id is not None and pull.discord_channel_id is not None:
+                channel_id = pull.discord_channel_id
             if pull.review_status != ReviewStatus.PENDING.value and channel_id is None:
                 continue
             segment, index = await self._night_context(pull)

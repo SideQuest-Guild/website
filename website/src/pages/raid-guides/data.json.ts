@@ -4,7 +4,7 @@
 // build time from the same `RAID_GUIDES` the guide pages render, so it can never drift from them.
 import { getImage } from "astro:assets";
 import type { APIRoute } from "astro";
-import { floorImage, stopId } from "../../data/dungeons";
+import { floorImage, GUIDES, isMapped, MAP_HEIGHT, MAP_WIDTH, stopId } from "../../data/dungeons";
 import { RAID_GUIDES } from "../../data/raids";
 
 export const prerender = true;
@@ -59,7 +59,32 @@ export const GET: APIRoute = async () => {
     })),
   );
 
-  return new Response(JSON.stringify({ raids }), {
+  // Guide pins supply approximate room context, separately from calibrated world rectangles.
+  const arenas = [...RAID_GUIDES, ...GUIDES].flatMap((guide) =>
+    guide.floors.flatMap((floor, i) => {
+      const bosses = guide.stops
+        .filter(isMapped)
+        .filter((s) => s.kind === "boss" && s.floor === i)
+        .map((s) => ({
+          names: [s.name, ...(s.aliases ?? [])],
+          npc: s.npc_id,
+          x: s.x / MAP_WIDTH,
+          y: s.y / MAP_HEIGHT,
+        }));
+      if (!bosses.length) return [];
+      return [
+        {
+          title: floor.title,
+          src: floorImage(guide, floor).src,
+          credit: floor.credit,
+          mapId: floor.ui_map_id,
+          bosses,
+        },
+      ];
+    }),
+  );
+
+  return new Response(JSON.stringify({ raids, arenas }), {
     status: 200,
     headers: { "content-type": "application/json" },
   });

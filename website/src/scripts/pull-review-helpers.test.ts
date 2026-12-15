@@ -13,6 +13,7 @@ import {
   matchGuideAbility,
   matchGuideBoss,
   normalizeGuideName,
+  playerTotals,
   projectPosition,
   sampleTrackAt,
   specClass,
@@ -23,11 +24,45 @@ test("projectPosition: north-up screen coordinates flip and swap the world axes"
   assert.deepEqual(projectPosition(0, 0), { x: -0, y: -0 });
 });
 
-test("specClass: resolves the five confirmed spec ids, null for anything else", () => {
+test("specClass: Forever class IDs include all tank classes and keep missing IDs distinct from priests", () => {
+  assert.equal(specClass(1491), "warrior");
+  assert.equal(specClass(1484), "druid");
+  assert.equal(specClass(1486), "paladin");
+  assert.equal(specClass(1485), "hunter");
+  assert.equal(specClass(1487), "priest");
+  assert.equal(specClass(1489), "shaman");
+  assert.equal(specClass(1490), "warlock");
   assert.equal(specClass(1488), "rogue");
   assert.equal(specClass(1482), "mage");
   assert.equal(specClass(9999), null);
   assert.equal(specClass(undefined), null);
+});
+
+test("player totals: same-named totems, indirect guardians and unknown pets count once under the right owner", () => {
+  const player = { kind: "player" as const, name: "Storm", guid: "Player-1", max_hp: 500 };
+  const pet = { kind: "pet" as const, name: "Magma Totem IV", guid: "Creature-1", max_hp: 5 };
+  const units = [
+    player,
+    { ...pet, owner: 0 },
+    { ...player, guid: "Player-2" },
+    { ...pet, owner: 2 },
+    { ...pet, name: "Unknown", owner: 1 },
+    { ...pet, owner: 99 },
+    { ...pet, owner: 6 },
+    pet,
+  ];
+  const totals = [1, 0, 3, 4, 5, 6, 7].map((unit) => ({
+    unit,
+    damage_done: 10 + unit,
+    healing_done: 4,
+    overhealing: 0,
+    damage_taken: 0,
+  }));
+  assert.deepEqual(playerTotals({ units, totals }), [
+    { unit: null, damage_done: 48, healing_done: 12, summons: 3 },
+    { unit: 0, damage_done: 35, healing_done: 12, summons: 2 },
+    { unit: 2, damage_done: 13, healing_done: 4, summons: 1 },
+  ]);
 });
 
 test("normalizeGuideName: lowercases, strips punctuation, drops a leading 'the '", () => {

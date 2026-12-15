@@ -23,8 +23,8 @@ import "../../styles/room-pulls.css";
       <p class="chamber-intro" id="pulls-gate-message"></p>
       <p class="aside">
         <strong>How it starts:</strong> run the SideQuest Companion app, turn on Advanced Combat Logging, and keep the
-        SideQuest addon running. The moment a boss pull ends in a raid, Companion reads the log and uploads a review —
-        nothing to click, nothing to remember.
+        SideQuest addon running. Companion uploads each boss pull when the game writes the end of the fight to the log.
+        No reload needed.
       </p>
     </section>
   </div>
@@ -34,7 +34,7 @@ import "../../styles/room-pulls.css";
       <h2 class="chamber-title" id="h-pulls-list">
         Recent pulls
       </h2>
-      <div id="pulls-nights"></div>
+      <div id="pulls-nights" aria-live="polite"></div>
     </section>
   </div>
 
@@ -57,21 +57,26 @@ import "../../styles/room-pulls.css";
   import { formatDuration, formatPercent, groupPullsByNight, type NightGroup } from "../../scripts/pull-review-helpers";
   import { onPage } from "../../scripts/page";
 
-  const REFRESH_MS = 10_000;
-  const FRESH_WINDOW_MS = 4 * 60 * 60 * 1000;
+  const REFRESH_MS = 3000;
   function reviewBadge(status: PullListItem["review_status"]): string {
     if (status === "done") {
       return `<span class="pull-row-badge">AI notes</span>`;
     }
     if (status === "pending") {
-      return `<span class="pull-row-badge pull-row-badge-pending">Coach writing…</span>`;
+      return `<span class="pull-row-badge pull-row-badge-pending">New pull found. Analyzing…</span>`;
+    }
+    if (status === "failed") {
+      return `<span class="pull-row-badge">Replay ready · Notes unavailable</span>`;
     }
     return "";
   }
 
-  function hasFreshPull(pulls: PullListItem[]): boolean {
-    const now = Date.now();
-    return pulls.some((p) => now - Date.parse(p.started_at) < FRESH_WINDOW_MS);
+  function samePull(current: PullListItem, prior: PullListItem): boolean {
+    for (const key in current) {
+      const field = key as keyof PullListItem;
+      if (current[field] !== prior[field]) return false;
+    }
+    return true;
   }
 
   function pullRow(pull: PullListItem, isNew: boolean): string {
@@ -96,7 +101,9 @@ import "../../styles/room-pulls.css";
     const bodyEl = requireElement("pulls-body");
     const nightsEl = requireElement("pulls-nights");
 
-    let refreshTimer: ReturnType<typeof setInterval> | null = null;
+    let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+    let loading = false;
+    let previous: PullListItem[] | undefined;
     let knownIds = new Set<string>();
 
     const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
@@ -120,46 +127,39 @@ import "../../styles/room-pulls.css";
     }
 
     function stopRefresh(): void {
-      if (refreshTimer !== null) {
-        clearInterval(refreshTimer);
-        refreshTimer = null;
-      }
+      clearTimeout(refreshTimer);
     }
     signal.addEventListener("abort", stopRefresh);
 
+    // An empty list still needs to pick up the first pull of the night. Only poll for
+    // signed-in members, with the tab visible, and never overlap a slow request.
     async function loadPulls(): Promise<void> {
+      if (loading || signal.aborted || document.hidden) return;
+      loading = true;
       try {
-        const pulls = await apiFetch<PullListItem[]>("/api/pulls?limit=50", { signal });
-        renderNights(groupPullsByNight(pulls));
-        if (hasFreshPull(pulls) && document.visibilityState === "visible") {
-          startRefresh();
-        } else {
-          stopRefresh();
+        const pulls = await apiFetch<PullListItem[]>("/api/pulls?limit=50", { signal, cache: "no-store" });
+        if (signal.aborted) return;
+        statusEl.textContent = "";
+        const last = previous;
+        if (!last || last.length !== pulls.length || !pulls.every((p, i) => samePull(p, last[i]!))) {
+          renderNights(groupPullsByNight(pulls));
+          previous = pulls;
         }
       } catch (err) {
+        if (signal.aborted) return;
         statusEl.dataset.tone = "error";
         statusEl.textContent = statusMessage(err);
-      }
-    }
-
-    function startRefresh(): void {
-      if (refreshTimer !== null) {
-        return;
-      }
-      refreshTimer = setInterval(() => void loadPulls(), REFRESH_MS);
-    }
-
-    document.addEventListener(
-      "visibilitychange",
-      () => {
-        if (document.visibilityState === "visible") {
-          void loadPulls();
-        } else {
-          stopRefresh();
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          bodyEl.hidden = true;
+          nightsEl.replaceChildren();
         }
-      },
-      { signal },
-    );
+      } finally {
+        loading = false;
+        if (!signal.aborted && !document.hidden && !bodyEl.hidden) {
+          refreshTimer = setTimeout(() => void loadPulls(), REFRESH_MS);
+        }
+      }
+    }
 
     async function init(): Promise<void> {
       let me: Me | null = null;
@@ -181,6 +181,14 @@ import "../../styles/room-pulls.css";
       }
       bodyEl.hidden = false;
       statusEl.textContent = "";
+      document.addEventListener(
+        "visibilitychange",
+        () => {
+          stopRefresh();
+          if (!document.hidden && !bodyEl.hidden) void loadPulls();
+        },
+        { signal },
+      );
       await loadPulls();
     }
 

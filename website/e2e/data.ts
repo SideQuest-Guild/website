@@ -4125,10 +4125,7 @@ export const SOFTRES_HISTORY: SoftresChange[] = [
 // Pull reviews (local://pull-review-contract.md): one pull against Barrow Deeps' first boss, Deepscar Matriarch,
 // so the avoidable-damage panel can match its real raid-guide ability (src/data/raids/barrow-deeps.json's
 // "Stalagmite Upheaval", spell_id 1302987, answer "everyone"). Short on purpose (12 s, two players): the replay,
-// scrubber and panels don't need ten minutes of samples to exercise. Tracks carry `uiMapID` 3052 (the real Map.csv
-// id for The Barrow Deeps) as every sample since Companion 0.10 does, but no raid guide floor claims that id yet
-// (no floor map exists for this raid; see "Raid maps", local://pull-review-contract.md), so the replay falls back
-// to its density-hull floor here, same as it always has.
+// scrubber and panels don't need ten minutes of samples to exercise. Map 3052 has a guide pin but no world bounds.
 export const PULL_SUMMARY: PullSummary = {
   v: 1,
   source: {

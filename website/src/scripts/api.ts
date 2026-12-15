@@ -2346,7 +2346,15 @@ export type RaidGuideDataFloor = {
   avif: string;
 };
 
-export type RaidGuideData = { raids: RaidGuideDataRaid[] };
+export type GuideArena = {
+  title: string;
+  src: string;
+  credit?: { name: string; url: string };
+  mapId?: number;
+  bosses: { names: string[]; npc: number | null; x: number; y: number }[];
+};
+
+export type RaidGuideData = { raids: RaidGuideDataRaid[]; arenas: GuideArena[] };
 
 // ——— Private apps: GET /api/private-apps, GET /api/private-apps/{slug}/release[/assets/{name}] (member). Mirrors
 // sidequest_common.schemas.private_apps. Generic "private apps" feature; this file names no specific app.

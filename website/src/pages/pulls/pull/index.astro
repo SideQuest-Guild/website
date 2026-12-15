@@ -97,10 +97,41 @@ import "../../../styles/room-pulls.css";
       <h2 class="chamber-title" id="h-pull-replay">
         Replay
       </h2>
+      <div class="pull-view-controls">
+        <div role="group" aria-label="Replay view">
+          <button type="button" data-view="2d" aria-pressed="true">
+            2D
+          </button>
+          <button type="button" data-view="3d" aria-pressed="false">
+            3D
+          </button>
+        </div>
+        <div role="group" aria-label="Camera">
+          <button type="button" id="pull-zoom-out" aria-label="Zoom out">
+            −
+          </button>
+          <button type="button" id="pull-zoom-in" aria-label="Zoom in">
+            +
+          </button>
+          <button type="button" id="pull-reset">
+            Reset view
+          </button>
+        </div>
+        <select id="pull-focus" aria-label="Highlight player">
+          <option value="">All players</option>
+        </select>
+      </div>
       <div class="pull-replay-wrap">
-        <canvas id="pull-replay-canvas" class="pull-replay-canvas" aria-label="2D replay of the pull"></canvas>
+        <canvas
+          id="pull-replay-canvas"
+          class="pull-replay-canvas"
+          aria-label="Fight positions"
+          aria-describedby="pull-map-note"
+        ></canvas>
         <p class="pull-replay-label" id="pull-replay-label" aria-live="polite"></p>
       </div>
+      <p class="aside pull-map-note" id="pull-map-note"></p>
+      <div class="pull-class-key" id="pull-class-key" aria-label="Player classes"></div>
       <div class="pull-controls">
         <button type="button" class="btn-quiet pull-play-btn" id="pull-play-btn" aria-label="Play">
           <span id="pull-play-icon">▶</span>
@@ -143,17 +174,53 @@ import "../../../styles/room-pulls.css";
         <div class="pull-scrubber-ticks" id="pull-scrubber-ticks"></div>
       </div>
       <p class="aside pull-replay-hint">
-        Space to play or pause, arrow keys to step, [ and ] to change speed. Click a death below, or its mark on the
-        timeline, to jump to 3 seconds before it.
+        Drag to turn and tilt in 3D, or pan in 2D. Select a player to follow their marker. Space to play or pause, arrow
+        keys to step, [ and ] to change speed. Click a death below, or its mark on the timeline, to jump to 3 seconds
+        before it.
       </p>
     </section>
 
     <div class="pull-panels">
+      <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-totals">
+        <h2 class="chamber-title" id="h-pull-totals">
+          Totals
+        </h2>
+        <div class="pull-board">
+          <div class="pull-board-tools">
+            <div class="tabs" id="pull-metrics" role="tablist" aria-label="Player totals">
+              {["DPS", "Heals", "All"].map((title, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  id={`metric-${title}`}
+                  aria-controls="pull-ranking"
+                  aria-selected={i === 0 ? "true" : "false"}
+                  tabindex={i === 0 ? 0 : -1}
+                >
+                  {title}
+                </button>
+              ))}
+            </div>
+            <p id="pull-aggregate"></p>
+          </div>
+          <div id="pull-ranking" role="tabpanel" aria-labelledby="metric-DPS" tabindex="0">
+            <div class="pull-board-line pull-columns" id="pull-columns"></div>
+            <ol class="pull-totals" id="pull-totals"></ol>
+            <button type="button" class="pull-more" id="pull-more-totals" aria-controls="pull-totals" hidden></button>
+          </div>
+          <p class="aside">Includes pets and totems with a recorded owner.</p>
+        </div>
+      </section>
+
       <section class="chamber pull-panel" aria-labelledby="h-pull-deaths">
         <h2 class="chamber-title" id="h-pull-deaths">
           Deaths
         </h2>
-        <ol class="pull-deaths" id="pull-deaths"></ol>
+        <div class="pull-losses">
+          <p class="aside" id="pull-death-count"></p>
+          <ol class="pull-deaths" id="pull-deaths"></ol>
+          <button type="button" class="pull-more" id="pull-more-deaths" aria-controls="pull-deaths" hidden></button>
+        </div>
       </section>
 
       <section class="chamber pull-panel" aria-labelledby="h-pull-avoidable">
@@ -182,13 +249,6 @@ import "../../../styles/room-pulls.css";
         </p>
       </section>
 
-      <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-totals">
-        <h2 class="chamber-title" id="h-pull-totals">
-          Totals
-        </h2>
-        <ul class="pull-totals" id="pull-totals"></ul>
-      </section>
-
       <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-timeline">
         <h2 class="chamber-title" id="h-pull-timeline">
           Boss ability timeline
@@ -212,24 +272,25 @@ import "../../../styles/room-pulls.css";
     requireElement,
     statusMessage,
     type PlayerThroughput,
-    type PullDeath,
     type PullDetail,
     type PullEnemyCast,
-    type PullTotal,
+    classLabel,
     type RaidGuideData,
     type RaidGuideDataRaid,
   } from "../../../scripts/api";
   import {
-    dominantUiMapId,
+    playerOwner,
+    specClass,
     formatDuration,
     formatPercent,
     isAvoidableHit,
     matchGuideAbility,
     matchGuideBoss,
-    projectWorldBounds,
     type GuideMatch,
   } from "../../../scripts/pull-review-helpers";
-  import { PullReplay, type ReplayMap } from "../../../scripts/pull-review-replay";
+  import { PullReplay } from "../../../scripts/pull-review-replay";
+  import { loadReplayMap } from "../../../scripts/pull-review-arena";
+  import { setupBreakdowns } from "../../../scripts/pull-review-breakdowns";
   import { onPage } from "../../../scripts/page";
 
   const PLAYBACK_SPEEDS = [1, 2, 4] as const;
@@ -254,31 +315,6 @@ import "../../../styles/room-pulls.css";
         </li>`,
       )
       .join("");
-  }
-
-  /** The calibrated floor map for this pull's dominant `uiMapID` (see "Raid maps", local://pull-review-contract.md),
-   * or `null` when the raid has no map for it yet (or the upload predates `uiMapID` tracks). Searches every raid,
-   * not just the matched boss's one, since a raid's floor maps are keyed by `uiMapID`, not by boss. */
-  async function loadReplayMap(
-    raids: RaidGuideDataRaid[],
-    tracks: PullDetail["summary"]["tracks"],
-  ): Promise<ReplayMap | null> {
-    const uiMapId = dominantUiMapId(tracks);
-    if (uiMapId == null) {
-      return null;
-    }
-    const floor = raids.flatMap((r) => r.floors).find((f) => f.ui_map_id === uiMapId);
-    if (!floor) {
-      return null;
-    }
-    const image = new Image();
-    image.src = floor.webp;
-    try {
-      await image.decode();
-    } catch {
-      return null; // the image failed to load; the replay falls back to its density-hull floor
-    }
-    return { image, bounds: projectWorldBounds(floor.world_bounds) };
   }
 
   function renderAnalysisRows(el: HTMLElement, players: PlayerThroughput[], unit: "DPS" | "HPS"): void {
@@ -319,6 +355,9 @@ import "../../../styles/room-pulls.css";
 
     const canvas = requireElement<HTMLCanvasElement>("pull-replay-canvas");
     const replayLabelEl = requireElement("pull-replay-label");
+    const mapNote = requireElement("pull-map-note");
+    const focus = requireElement<HTMLSelectElement>("pull-focus");
+    const viewButtons = document.querySelectorAll<HTMLButtonElement>(".pull-view-controls [data-view]");
     const mapToggleBtn = requireElement<HTMLButtonElement>("pull-map-toggle-btn");
     const playBtn = requireElement<HTMLButtonElement>("pull-play-btn");
     const playIconEl = requireElement("pull-play-icon");
@@ -328,14 +367,12 @@ import "../../../styles/room-pulls.css";
     const sparklineCanvas = requireElement<HTMLCanvasElement>("pull-scrubber-sparkline");
     const ticksEl = requireElement("pull-scrubber-ticks");
 
-    const deathsEl = requireElement("pull-deaths");
     const avoidableNoteEl = requireElement("pull-avoidable-note");
     const avoidableEl = requireElement("pull-avoidable");
     const damageByAbilityEl = requireElement("pull-damage-by-ability");
     const interruptsEl = requireElement("pull-interrupts");
     const dispelsEl = requireElement("pull-dispels");
     const utilityEmptyEl = requireElement("pull-utility-empty");
-    const totalsEl = requireElement("pull-totals");
     const timelineEl = requireElement("pull-timeline");
 
     const coachChamberEl = requireElement("pull-coach-chamber");
@@ -369,8 +406,60 @@ import "../../../styles/room-pulls.css";
     let rafTimer: number | null = null;
 
     function unitName(index: number): string {
-      return detail?.summary.units[index]?.name ?? "Someone";
+      const unit = detail?.summary.units[index];
+      if (!unit) return "Unidentified";
+      if (unit.name !== unit.guid && !/^unknown$/i.test(unit.name)) return unit.name;
+      if (unit.guid === detail?.summary.source.logger.guid) return detail.summary.source.logger.name;
+      return `${unit.kind === "player" ? "Player" : "Unit"} ${index + 1}`;
     }
+
+    function actorLabel(index: number): string {
+      const units = detail!.summary.units;
+      const owner = playerOwner(units, index);
+      if (owner == null) return unitName(index);
+      const klass = specClass(units[owner]!.spec_id);
+      const tank = detail?.review?.analysis?.tanks.includes(owner) ? " · Tank" : "";
+      const name = owner === index ? unitName(owner) : `${unitName(index)} · ${unitName(owner)}`;
+      return `${name} · ${klass ? classLabel(klass) : "Class not recorded"}${tank}`;
+    }
+
+    function renderPlayers(): void {
+      if (!detail) return;
+      const { units } = detail.summary;
+      const classes = new Set<string>();
+      const selected = focus.value;
+      focus.replaceChildren(new Option("All players", ""));
+      units.forEach((unit, i) => {
+        if (unit.kind !== "player" || playerOwner(units, i) !== i) return;
+        const klass = specClass(unit.spec_id);
+        classes.add(klass ?? "unrecorded");
+        focus.add(new Option(actorLabel(i), String(i)));
+      });
+      focus.value = selected;
+      requireElement("pull-class-key").innerHTML = [...classes]
+        .toSorted()
+        .map(
+          (klass) =>
+            `<span class="cls-${klass}">${klass === "unrecorded" ? "Class not recorded" : classLabel(klass)}</span>`,
+        )
+        .join("");
+      replay?.setTanks(detail.review?.analysis?.tanks ?? []);
+    }
+
+    function setView(threeD: boolean): void {
+      replay?.set3D(threeD);
+      for (const button of viewButtons) {
+        button.setAttribute("aria-pressed", String((button.dataset.view === "3d") === threeD));
+      }
+    }
+
+    for (const button of viewButtons) {
+      button.addEventListener("click", () => setView(button.dataset.view === "3d"), { signal });
+    }
+    requireElement("pull-zoom-out").addEventListener("click", () => replay?.zoomBy(0.8), { signal });
+    requireElement("pull-zoom-in").addEventListener("click", () => replay?.zoomBy(1.25), { signal });
+    requireElement("pull-reset").addEventListener("click", () => replay?.resetCamera(), { signal });
+    focus.addEventListener("change", () => replay?.select(focus.value === "" ? null : Number(focus.value)), { signal });
 
     function renderHead(): void {
       if (!detail) {
@@ -402,43 +491,6 @@ import "../../../styles/room-pulls.css";
       }
       guideLinkEl.href = match.boss.url;
       guideLinkEl.hidden = false;
-    }
-
-    function renderDeaths(): void {
-      if (!detail) {
-        return;
-      }
-      deathsEl.innerHTML = detail.summary.deaths
-        .map((death: PullDeath) => {
-          const recapRows = death.recap
-            .map(
-              (row) =>
-                `<li>${formatDuration(row.t)} — ${row.kind === "heal" ? "healed for" : "took"} ${row.amount.toLocaleString()} from ${escapeHtml(unitName(row.source))}'s ${escapeHtml(row.spell)} (${formatPercent(row.hp_pct)} hp)</li>`,
-            )
-            .join("");
-          return `
-          <li class="pull-death" data-t="${death.t}">
-            <div class="pull-death-head">
-              <button type="button" class="pull-death-jump" data-jump="${death.t}">
-                ${formatDuration(death.t)}
-              </button>
-              <span class="pull-death-name">${escapeHtml(unitName(death.unit))}</span>
-              <span class="pull-death-blow">died to ${escapeHtml(death.killing_blow.spell)}</span>
-            </div>
-            ${
-              recapRows.length > 0
-                ? `<details><summary>Last 10 seconds</summary><ul class="pull-death-recap">${recapRows}</ul></details>`
-                : ""
-            }
-          </li>`;
-        })
-        .join("");
-      if (detail.summary.deaths.length === 0) {
-        deathsEl.innerHTML = `<li class="aside">No deaths this pull.</li>`;
-      }
-      for (const btn of deathsEl.querySelectorAll<HTMLButtonElement>("[data-jump]")) {
-        btn.addEventListener("click", () => jumpToDeath(Number(btn.dataset.jump)), { signal });
-      }
     }
 
     function renderAvoidable(): void {
@@ -509,28 +561,6 @@ import "../../../styles/room-pulls.css";
       utilityEmptyEl.hidden = detail.summary.interrupts.length > 0 || detail.summary.dispels.length > 0;
     }
 
-    function renderTotals(): void {
-      if (!detail) {
-        return;
-      }
-      const totals = detail.summary.totals;
-      const maxDamage = Math.max(...totals.map((t) => t.damage_done), 1);
-      const maxHealing = Math.max(...totals.map((t) => t.healing_done), 1);
-      totalsEl.innerHTML = totals
-        .toSorted((a: PullTotal, b: PullTotal) => b.damage_done - a.damage_done)
-        .map(
-          (t) => `
-        <li class="pull-total-row">
-          <span class="pull-bar-label">${escapeHtml(unitName(t.unit))}</span>
-          <span class="pull-bar-track pull-bar-track-dmg"><span class="pull-bar-fill" style="width:${(t.damage_done / maxDamage) * 100}%"></span></span>
-          <span class="pull-bar-value pull-bar-value-dmg">${t.damage_done.toLocaleString()} dmg</span>
-          <span class="pull-bar-track pull-bar-track-heal"><span class="pull-bar-fill pull-bar-fill-heal" style="width:${(t.healing_done / maxHealing) * 100}%"></span></span>
-          <span class="pull-bar-value pull-bar-value-heal">${t.healing_done.toLocaleString()} heal</span>
-        </li>`,
-        )
-        .join("");
-    }
-
     function renderTimeline(): void {
       if (!detail) {
         return;
@@ -550,7 +580,7 @@ import "../../../styles/room-pulls.css";
       }
       const duration = detail.fight_ms;
       const deathTicks = detail.summary.deaths.map(
-        (d: PullDeath) =>
+        (d) =>
           `<button type="button" class="pull-tick pull-tick-death" style="left:${(d.t / duration) * 100}%" data-jump-death="${d.t}" aria-label="Death: ${escapeHtml(unitName(d.unit))} at ${formatDuration(d.t)}"></button>`,
       );
       const castTicks = detail.summary.enemy_casts
@@ -645,7 +675,7 @@ import "../../../styles/room-pulls.css";
       stopCoachPoll();
 
       if (detail.review_status === "pending") {
-        coachPendingEl.textContent = "Coach is writing notes…";
+        coachPendingEl.textContent = "New pull found. Analyzing…";
         startCoachPoll();
         return;
       }
@@ -759,6 +789,7 @@ import "../../../styles/room-pulls.css";
         const fresh = await apiFetch<PullDetail>(`/api/pulls/${pullId}`, { signal });
         if (fresh.review_status !== "pending") {
           detail = fresh;
+          renderPlayers();
           renderCoach();
           renderAnalysis();
           renderAvoidable();
@@ -819,7 +850,7 @@ import "../../../styles/room-pulls.css";
       "keydown",
       (event) => {
         const target = event.target as HTMLElement | null;
-        if (target && /^(input|textarea|select)$/i.test(target.tagName)) {
+        if (target && /^(input|textarea|select|button)$/i.test(target.tagName)) {
           return;
         }
         if (!replay || !detail) {
@@ -875,50 +906,74 @@ import "../../../styles/room-pulls.css";
       statusEl.textContent = "Loading…";
       try {
         detail = await apiFetch<PullDetail>(`/api/pulls/${pullId}`, { signal });
-        let guides: RaidGuideDataRaid[] = [];
-        try {
-          const guideData = (await (await fetch("/raid-guides/data.json", { signal })).json()) as RaidGuideData;
-          guides = guideData.raids;
-        } catch {
-          guides = []; // the guide link and "per guide" avoidable-damage label just go quiet
-        }
-        match = matchGuideBoss(guides, detail.encounter_name);
-
+        if (signal.aborted) return;
         statusEl.textContent = "";
         contentEl.hidden = false;
         renderHead();
+        renderCoach();
+        renderAnalysis();
+        let guides: RaidGuideDataRaid[] = [];
+        let arenas: RaidGuideData["arenas"] = [];
+        try {
+          const guideData = (await (await fetch("/raid-guides/data.json", { signal })).json()) as RaidGuideData;
+          guides = guideData.raids;
+          arenas = guideData.arenas ?? [];
+        } catch {
+          guides = []; // the guide link and "per guide" avoidable-damage label just go quiet
+        }
+        if (signal.aborted) return;
+        match = matchGuideBoss(guides, detail.encounter_name);
         renderGuideLink();
-        renderDeaths();
+        setupBreakdowns(
+          detail,
+          unitName,
+          (time) => {
+            jumpToDeath(time);
+            canvas.scrollIntoView({ block: "center" });
+          },
+          signal,
+        );
         renderAvoidable();
         renderDamageByAbility();
         renderUtility();
-        renderTotals();
         renderTimeline();
         renderScrubberTicks();
         drawSparkline();
-        renderCoach();
-        renderAnalysis();
 
-        const replayMap = await loadReplayMap(guides, detail.summary.tracks);
+        const replayMap = await loadReplayMap({ raids: guides, arenas }, detail.summary);
+        if (signal.aborted) return;
+        mapNote.textContent = replayMap?.caption ?? "No room map available. Showing recorded positions.";
+        if (replayMap?.credit) {
+          const link = document.createElement("a");
+          link.href = replayMap.credit.url;
+          link.textContent = replayMap.credit.name;
+          mapNote.append(" · Map: ", link);
+        }
         replay = new PullReplay(
           canvas,
           detail.summary,
           {
-            onHover: (unitIndex) => {
-              replayLabelEl.textContent = unitIndex != null ? unitName(unitIndex) : "";
+            onFocus: (index) => {
+              replayLabelEl.textContent = index == null ? "" : actorLabel(index);
             },
-            onSelect: (unitIndex) => {
-              replayLabelEl.textContent = unitIndex != null ? unitName(unitIndex) : "";
+            onSelect: (index) => {
+              const player = index == null ? null : playerOwner(detail!.summary.units, index);
+              focus.value = player == null ? "" : String(player);
             },
           },
           replayMap,
         );
+        renderPlayers();
+        setView(window.matchMedia("(min-width: 760px)").matches);
         mapToggleBtn.hidden = !replay.hasMap;
         mapToggleBtn.setAttribute("aria-pressed", "false");
         mapToggleBtn.textContent = "Whole map";
         updatePlaybackUi();
         window.addEventListener("resize", drawSparkline, { signal });
-        signal.addEventListener("abort", () => replay?.destroy());
+        signal.addEventListener("abort", () => {
+          replay?.destroy();
+          if (rafTimer != null) cancelAnimationFrame(rafTimer);
+        });
       } catch (err) {
         statusEl.dataset.tone = "error";
         statusEl.textContent = err instanceof ApiError && err.status === 404 ? "No such pull." : statusMessage(err);

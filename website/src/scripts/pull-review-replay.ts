@@ -1,11 +1,9 @@
-// The pull review page's 2D replay: a DPR-aware, resize-safe <canvas> that plays back a pull's `tracks` as moving,
-// class-colored dots over a soft hull of every position seen, with HP rings, death markers and hover/selection
-// labels. No map art (the contract gives world coordinates, not a floor texture): the floor is drawn from the data
-// itself. Precomputes everything track-shaped once at load, then only interpolates per frame (pull-review-helpers'
-// `sampleTrackAt`), so a 10-minute, 80-unit pull stays smooth without per-frame allocation.
-import type { CharClass, PullDeath, PullSummary, PullTrack, PullUnit } from "./api";
+// One orthographic camera for the floor, actors, picking and deaths. Only camera changes redraw the terrain.
+import type { PullDeath, PullSummary, PullTrack, PullUnit } from "./api";
+import type { Bounds, ReplayMap } from "./pull-review-arena";
 import {
   convexHull,
+  playerOwner,
   projectPosition,
   sampleTrackAt,
   specClass,
@@ -27,7 +25,12 @@ type PreparedUnit = {
   unit: PullUnit;
   track: PullTrack[];
   color: string;
+  unknown: boolean;
   cursor: number;
+  x: number;
+  y: number;
+  ground: number;
+  hp: number;
   /** When this unit died, ascending; a unit is drawn as dead from each death until it moves again (a res). */
   deathTimes: number[];
 };
@@ -58,100 +61,22 @@ function isDeadAt(prepared: PreparedUnit, timeMs: number): boolean {
 
 type PreparedDeath = PullDeath & { screen: ScreenPoint };
 
-/** The viewport fit: a uniform scale plus offset mapping screen-space yards into canvas pixels, y-down, with a
- * margin so dots near the hull's edge aren't clipped. */
-type Viewport = { scale: number; offsetX: number; offsetY: number };
-
-/** A calibrated floor map for the pull's raid (see "Raid maps", local://pull-review-contract.md): a loaded image
- * plus the screen-space (already `projectPosition`-ed) box its pixels cover, so it can be drawn with the same
- * viewport transform as the dots. */
-export type ReplayMap = { image: HTMLImageElement; bounds: { minX: number; maxX: number; minY: number; maxY: number } };
-
-function readClassColor(klass: CharClass): string {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(`--c-${klass}`).trim();
-  return value || "#c4cddd";
-}
-
-function unitColor(unit: PullUnit): string {
-  if (unit.kind === "player") {
-    const klass = specClass(unit.spec_id);
-    return klass ? readClassColor(klass) : KIND_STYLE.player.fallbackColor;
-  }
-  return KIND_STYLE[unit.kind].fallbackColor;
-}
-
-/** Builds the hull (and its bounding box) from every sample in every unit's track, so the floor reflects the whole
- * pull regardless of playback time. */
-function buildHull(units: PreparedUnit[]): { hull: ScreenPoint[]; points: ScreenPoint[] } {
-  const points: ScreenPoint[] = [];
-  for (const prepared of units) {
-    for (const [, x, y] of prepared.track) {
-      points.push(projectPosition(x, y));
-    }
-  }
-  return { hull: convexHull(points), points };
-}
-
-function fitViewport(points: ScreenPoint[], width: number, height: number, margin: number): Viewport {
-  if (points.length === 0) {
-    return { scale: 1, offsetX: width / 2, offsetY: height / 2 };
-  }
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
+function extent(points: ScreenPoint[]): Bounds {
+  let minX = Infinity,
+    minY = Infinity,
+    maxX = -Infinity,
+    maxY = -Infinity;
   for (const p of points) {
-    if (p.x < minX) minX = p.x;
-    if (p.x > maxX) maxX = p.x;
-    if (p.y < minY) minY = p.y;
-    if (p.y > maxY) maxY = p.y;
+    minX = Math.min(minX, p.x);
+    minY = Math.min(minY, p.y);
+    maxX = Math.max(maxX, p.x);
+    maxY = Math.max(maxY, p.y);
   }
-  const spanX = Math.max(maxX - minX, 1);
-  const spanY = Math.max(maxY - minY, 1);
-  const availW = Math.max(width - margin * 2, 1);
-  const availH = Math.max(height - margin * 2, 1);
-  const scale = Math.min(availW / spanX, availH / spanY);
-  const centerX = (minX + maxX) / 2;
-  const centerY = (minY + maxY) / 2;
-  return { scale, offsetX: width / 2 - centerX * scale, offsetY: height / 2 - centerY * scale };
+  return { minX, minY, maxX, maxY };
 }
 
-/** A calibrated map's texture is drawn at the same zoom as the dots, so a short or near-stationary pull (its own
- * bounding box a few yards across) would blow the image up into an unrecognizable blur. Widens `points`' bounding
- * box to at least `minSpan` yards on each axis, around its own centre, before fitting — the map still reads as a
- * map, and "fit" still zooms in for a pull that actually covers more ground than that. */
-function withMinSpan(points: ScreenPoint[], minSpan: number): ScreenPoint[] {
-  if (points.length === 0) {
-    return points;
-  }
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minY = Infinity;
-  let maxY = -Infinity;
-  for (const p of points) {
-    if (p.x < minX) minX = p.x;
-    if (p.x > maxX) maxX = p.x;
-    if (p.y < minY) minY = p.y;
-    if (p.y > maxY) maxY = p.y;
-  }
-  const centerX = (minX + maxX) / 2;
-  const centerY = (minY + maxY) / 2;
-  const halfSpan = minSpan / 2;
-  return [
-    ...points,
-    { x: centerX - halfSpan, y: centerY - halfSpan },
-    { x: centerX + halfSpan, y: centerY + halfSpan },
-  ];
-}
-
-/** The smallest area (screen-space yards, either axis) a calibrated map is ever zoomed to in "fit" mode — about a
- * boss room's width, so its texture stays legible instead of blowing up into a blur for a short or stationary
- * pull. */
-const MIN_MAP_FIT_SPAN = 120;
-
-export type ReplayHandlers = {
-  /** The unit index under the pointer, or `null`; drives the hover label outside the canvas too (a panel row). */
-  onHover: (unitIndex: number | null) => void;
+type ReplayHandlers = {
+  onFocus: (unitIndex: number | null) => void;
   onSelect: (unitIndex: number | null) => void;
 };
 
@@ -163,11 +88,20 @@ export class PullReplay {
   private readonly deaths: PreparedDeath[];
   private readonly hull: ScreenPoint[];
   private readonly resizeObserver: ResizeObserver;
-  private viewport: Viewport = { scale: 1, offsetX: 0, offsetY: 0 };
+  private readonly bounds: Bounds;
+  private readonly visible: PreparedUnit[] = [];
+  private readonly listeners = new AbortController();
+  private readonly plane = new DOMMatrix();
+  private tanks = new Set<number>();
+  private threeD = false;
+  private yaw = 0;
+  private tilt = 0;
+  private zoom = 1;
+  private panX = 0;
+  private panY = 0;
+  private drag: { id: number; x: number; y: number; moved: boolean; pan: boolean } | null = null;
   private cssWidth = 1;
   private cssHeight = 1;
-  /** The floor (map image or blurred hull) drawn once per size and view; each frame copies it in. Its blur filter
-   * alone cost a frame's whole budget on some machines when it was redrawn every frame. */
   private readonly floor: HTMLCanvasElement = document.createElement("canvas");
   private timeMs = 0;
   private speed: 1 | 2 | 4 = 1;
@@ -199,48 +133,113 @@ export class PullReplay {
       times.push(death.t);
       deathTimesByUnit.set(death.unit, times);
     }
-    this.units = summary.units.map((unit, index) => ({
-      index,
-      unit,
-      track: summary.tracks.units[String(index)] ?? [],
-      color: unitColor(unit),
-      cursor: 0,
-      deathTimes: (deathTimesByUnit.get(index) ?? []).toSorted((a, b) => a - b),
-    }));
+    const styles = getComputedStyle(document.documentElement);
+    const points: ScreenPoint[] = [];
+    this.units = summary.units.map((unit, index) => {
+      const owner = playerOwner(summary.units, index);
+      const klass = owner == null ? null : specClass(summary.units[owner]?.spec_id);
+      const track = summary.tracks.units[index] ?? [];
+      for (const [, x, y] of track) points.push(projectPosition(x, y));
+      return {
+        index,
+        unit,
+        track,
+        color: klass ? styles.getPropertyValue(`--c-${klass}`).trim() : KIND_STYLE[unit.kind].fallbackColor,
+        unknown: unit.kind === "player" && !klass,
+        cursor: 0,
+        x: 0,
+        y: 0,
+        ground: 0,
+        hp: 0,
+        deathTimes: (deathTimesByUnit.get(index) ?? []).toSorted((a, b) => a - b),
+      };
+    });
     this.deaths = summary.deaths.map((death) => ({ ...death, screen: projectPosition(death.x, death.y) }));
-    const { hull } = buildHull(this.units);
-    this.hull = hull;
+    for (const d of this.deaths) points.push(d.screen);
+    this.hull = map ? [] : convexHull(points);
+    this.bounds = points.length ? extent(points) : (map?.bounds ?? { minX: -20, minY: -20, maxX: 20, maxY: 20 });
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(canvas);
     this.handleResize();
 
-    canvas.addEventListener("pointermove", (event) => this.handlePointer(event));
-    canvas.addEventListener("pointerleave", () => this.setHover(null));
-    canvas.addEventListener("click", (event) => this.handleClick(event));
-
-    this.draw();
+    const { signal } = this.listeners;
+    canvas.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (event.button !== 0 || !event.isPrimary) return;
+        canvas.setPointerCapture(event.pointerId);
+        this.drag = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          moved: false,
+          pan: !this.threeD || event.shiftKey,
+        };
+      },
+      { signal },
+    );
+    canvas.addEventListener("pointermove", (event) => this.handlePointer(event), { signal });
+    canvas.addEventListener("pointerleave", () => this.setHover(null), { signal });
+    canvas.addEventListener(
+      "lostpointercapture",
+      () => {
+        this.drag = null;
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      "pointerup",
+      (event) => {
+        if (this.drag?.id !== event.pointerId) return;
+        if (!this.drag.moved) this.select(this.unitAt(event));
+        this.drag = null;
+      },
+      { signal },
+    );
   }
 
   destroy(): void {
     this.pause();
+    this.listeners.abort();
     this.resizeObserver.disconnect();
   }
 
-  /** Whether a calibrated floor map is available for this pull (the astro page shows the "whole map" toggle only
-   * then). */
   get hasMap(): boolean {
     return this.map !== null;
   }
 
-  /** "fit" zooms to the area the pull actually used (the current behaviour); "whole" shows the calibrated map's
-   * full extent. A no-op without a calibrated map (there's nothing else to fit to). */
   setViewMode(mode: "fit" | "whole"): void {
     if (mode === this.viewMode || (mode === "whole" && !this.map)) {
       return;
     }
     this.viewMode = mode;
-    this.handleResize();
+    this.resetCamera();
+  }
+
+  setTanks(indices: number[]): void {
+    this.tanks = new Set(indices);
+    this.handlers.onFocus(this.hoveredUnit ?? this.selectedUnit);
+    this.draw();
+  }
+
+  set3D(enabled: boolean): void {
+    if (this.threeD === enabled) return;
+    this.threeD = enabled;
+    this.resetCamera();
+  }
+
+  resetCamera(): void {
+    this.yaw = 0;
+    this.tilt = this.threeD ? Math.PI / 4 : 0;
+    this.zoom = 1;
+    this.panX = this.panY = 0;
+    this.updateCamera();
+  }
+
+  zoomBy(factor: number): void {
+    this.zoom = Math.max(0.5, Math.min(5, this.zoom * factor));
+    this.updateCamera();
   }
 
   private handleResize(): void {
@@ -252,34 +251,43 @@ export class PullReplay {
     this.canvas.width = width * this.dpr;
     this.canvas.height = height * this.dpr;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    const margin = Math.min(width, height) * 0.06 + 20;
-    if (this.viewMode === "whole" && this.map) {
-      const { minX, maxX, minY, maxY } = this.map.bounds;
-      this.viewport = fitViewport(
-        [
-          { x: minX, y: minY },
-          { x: maxX, y: maxY },
-        ],
-        width,
-        height,
-        margin * 0.4,
+    this.floor.width = this.canvas.width;
+    this.floor.height = this.canvas.height;
+    this.updateCamera();
+  }
+
+  private updateCamera(): void {
+    const whole = this.viewMode === "whole" && this.map;
+    const b = whole ? whole.bounds : this.bounds;
+    const min = whole ? 1 : this.map?.rim ? 120 : this.map ? 75 : 24;
+    const w = Math.max(min, b.maxX - b.minX);
+    const h = Math.max(min, b.maxY - b.minY);
+    const cos = Math.abs(Math.cos(this.yaw)),
+      sin = Math.abs(Math.sin(this.yaw));
+    const margin = whole ? 34 : this.cssWidth < 450 ? 36 : 70;
+    const scale =
+      this.zoom *
+      Math.min(
+        Math.max(1, this.cssWidth - margin) / (w * cos + h * sin),
+        Math.max(1, this.cssHeight - margin) / ((h * cos + w * sin) * Math.cos(this.tilt)),
       );
-    } else {
-      const points = this.units.flatMap((u) => u.track.map(([, x, y]) => projectPosition(x, y)));
-      this.viewport = fitViewport(this.map ? withMinSpan(points, MIN_MAP_FIT_SPAN) : points, width, height, margin);
-    }
+    this.plane
+      .setMatrixValue("matrix(1,0,0,1,0,0)")
+      .translateSelf(this.cssWidth / 2 + this.panX, this.cssHeight / 2 + this.panY)
+      .scaleSelf(scale, scale * Math.cos(this.tilt))
+      .rotateSelf((this.yaw * 180) / Math.PI)
+      .translateSelf(-(b.minX + b.maxX) / 2, -(b.minY + b.maxY) / 2);
     this.renderFloor();
     this.draw();
   }
 
   private renderFloor(): void {
-    this.floor.width = this.canvas.width;
-    this.floor.height = this.canvas.height;
     const floorCtx = this.floor.getContext("2d");
     if (!floorCtx) {
       return;
     }
     floorCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    floorCtx.clearRect(0, 0, this.cssWidth, this.cssHeight);
     this.drawFloor(floorCtx);
   }
 
@@ -321,6 +329,9 @@ export class PullReplay {
 
   select(unitIndex: number | null): void {
     this.selectedUnit = unitIndex;
+    this.hoveredUnit = null;
+    this.handlers.onFocus(unitIndex);
+    this.handlers.onSelect(unitIndex);
     this.draw();
   }
 
@@ -344,14 +355,12 @@ export class PullReplay {
   }
 
   private toCanvas(p: ScreenPoint): ScreenPoint {
-    return {
-      x: p.x * this.viewport.scale + this.viewport.offsetX,
-      y: p.y * this.viewport.scale + this.viewport.offsetY,
-    };
+    const m = this.plane;
+    return { x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f };
   }
 
   /** Where `prepared` is at the current time, or `null` when it isn't on the field (dead, or an add not spawned
-   * yet). The raid, their pets and the boss are there from the pull, so before their first sample they stand
+   * yet). Players and the boss are there from the pull, so before their first sample they stand
    * where it puts them (drawn faint: see `drawUnits`). */
   private sampleNow(prepared: PreparedUnit): TrackSample | null {
     if (isDeadAt(prepared, this.timeMs)) {
@@ -360,42 +369,48 @@ export class PullReplay {
     const result = sampleTrackAt(prepared.track, prepared.cursor, this.timeMs);
     prepared.cursor = result.cursor;
     const first = prepared.track[0];
-    if (result.sample || !first || prepared.unit.kind === "npc") {
+    if (result.sample || !first || prepared.unit.kind === "npc" || prepared.unit.kind === "pet") {
       return result.sample;
     }
     return { x: first[1], y: first[2], hpPct: first[3] };
   }
 
-  private unitAt(canvasX: number, canvasY: number): number | null {
-    let closest: number | null = null;
-    let closestDist = 14; // px hit radius
-    for (const prepared of this.units) {
-      const sample = this.sampleNow(prepared);
-      if (!sample) {
-        continue;
-      }
-      const screen = this.toCanvas(projectPosition(sample.x, sample.y));
-      const dist = Math.hypot(screen.x - canvasX, screen.y - canvasY);
-      if (dist < closestDist) {
-        closestDist = dist;
-        closest = prepared.index;
+  private unitAt(event: PointerEvent): number | null {
+    const rect = this.canvas.getBoundingClientRect();
+    let best = 14,
+      index = null;
+    for (const u of this.visible) {
+      const dist = Math.hypot(u.x - event.clientX + rect.left, u.y - event.clientY + rect.top);
+      if (dist <= best) {
+        best = dist;
+        index = u.index;
       }
     }
-    return closest;
+    return index;
   }
 
   private handlePointer(event: PointerEvent): void {
-    const rect = this.canvas.getBoundingClientRect();
-    const unitIndex = this.unitAt(event.clientX - rect.left, event.clientY - rect.top);
-    this.setHover(unitIndex);
-  }
-
-  private handleClick(event: PointerEvent): void {
-    const rect = this.canvas.getBoundingClientRect();
-    const unitIndex = this.unitAt(event.clientX - rect.left, event.clientY - rect.top);
-    this.selectedUnit = unitIndex;
-    this.handlers.onSelect(unitIndex);
-    this.draw();
+    const drag = this.drag;
+    if (!drag) {
+      this.setHover(this.unitAt(event));
+      return;
+    }
+    if (drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x,
+      dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    drag.moved = true;
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    this.setHover(null);
+    if (drag.pan) {
+      this.panX += dx;
+      this.panY += dy;
+    } else {
+      this.yaw += dx / 130;
+      this.tilt = Math.min(1.22, Math.max(0.15, this.tilt + dy / 160));
+    }
+    this.updateCamera();
   }
 
   private setHover(unitIndex: number | null): void {
@@ -403,7 +418,7 @@ export class PullReplay {
       return;
     }
     this.hoveredUnit = unitIndex;
-    this.handlers.onHover(unitIndex);
+    this.handlers.onFocus(unitIndex ?? this.selectedUnit);
     this.draw();
   }
 
@@ -411,55 +426,85 @@ export class PullReplay {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.cssWidth, this.cssHeight);
     ctx.drawImage(this.floor, 0, 0, this.cssWidth, this.cssHeight);
-    this.drawUnits(ctx);
     this.drawDeathMarkers(ctx);
+    this.drawUnits(ctx);
   }
 
   private drawFloor(ctx: CanvasRenderingContext2D): void {
+    const m = this.plane;
+    ctx.save();
+    ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
     if (this.map) {
-      this.drawMapImage(ctx, this.map);
-      return;
+      const { bounds: b, image } = this.map;
+      ctx.globalAlpha = this.map.rim ? 1 : 0.77;
+      ctx.drawImage(image, b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+    } else {
+      ctx.beginPath();
+      for (const p of this.hull) ctx.lineTo(p.x, p.y);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(150,172,210,0.12)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(150,172,210,0.35)";
+      ctx.lineWidth = 0.25;
+      ctx.stroke();
+      const b = this.bounds;
+      ctx.beginPath();
+      const x = (b.minX + b.maxX) / 2,
+        y = (b.minY + b.maxY) / 2;
+      for (let i = 0; i <= 20; i++) {
+        ctx.moveTo(x + i * 10 - 100, y - 100);
+        ctx.lineTo(x + i * 10 - 100, y + 100);
+        ctx.moveTo(x - 100, y + i * 10 - 100);
+        ctx.lineTo(x + 100, y + i * 10 - 100);
+      }
+      ctx.strokeStyle = "rgba(150,172,210,0.16)";
+      ctx.stroke();
     }
-    if (this.hull.length < 3) {
-      return;
-    }
-    ctx.save();
-    ctx.filter = "blur(10px)";
-    ctx.beginPath();
-    const first = this.toCanvas(this.hull[0]!);
-    ctx.moveTo(first.x, first.y);
-    for (const point of this.hull.slice(1)) {
-      const p = this.toCanvas(point);
-      ctx.lineTo(p.x, p.y);
-    }
-    ctx.closePath();
-    ctx.fillStyle = "rgba(150, 172, 210, 0.1)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(150, 172, 210, 0.22)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
     ctx.restore();
-  }
-
-  /** Draws the calibrated floor map so its pixels line up with the dots: the image's corners are its
-   * `ReplayMap.bounds` (screen-space yards), carried through the same viewport transform as everything else. */
-  private drawMapImage(ctx: CanvasRenderingContext2D, map: ReplayMap): void {
-    const topLeft = this.toCanvas({ x: map.bounds.minX, y: map.bounds.minY });
-    const bottomRight = this.toCanvas({ x: map.bounds.maxX, y: map.bounds.maxY });
-    ctx.save();
-    ctx.globalAlpha = 0.92;
-    ctx.drawImage(
-      map.image,
-      0,
-      0,
-      map.image.naturalWidth,
-      map.image.naturalHeight,
-      topLeft.x,
-      topLeft.y,
-      bottomRight.x - topLeft.x,
-      bottomRight.y - topLeft.y,
-    );
-    ctx.restore();
+    const rim = this.map?.rim;
+    if (rim) {
+      const lift = Math.sin(this.tilt) * Math.hypot(m.a, m.c);
+      for (let i = 1; i < rim.length; i++) {
+        const a = this.toCanvas(rim[i - 1]!),
+          b = this.toCanvas(rim[i]!);
+        // Leave passages to the two side chambers.
+        const sideY = rim[i]!.y - this.map!.bounds.minY;
+        if (sideY > 57 && sideY < 86) continue;
+        // Cut away the near wall to keep actors visible when looking across the chamber.
+        const z = b.x > a.x ? lift : lift * 0.2;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.lineTo(b.x, b.y - z * (5 + (i % 3)));
+        ctx.lineTo(a.x, a.y - z * (5 + ((i - 1) % 3)));
+        ctx.closePath();
+        ctx.fillStyle = i % 2 ? "#574136" : "#392d29";
+        ctx.fill();
+        ctx.strokeStyle = "#97745a";
+        ctx.stroke();
+      }
+    }
+    if (this.threeD) {
+      ctx.save();
+      ctx.translate(this.cssWidth - 28, 32);
+      ctx.rotate(Math.atan2(m.c, m.d) * -1);
+      ctx.strokeStyle = "#101622";
+      ctx.lineWidth = 3;
+      ctx.fillStyle = "#f2efe9";
+      ctx.textAlign = "center";
+      ctx.font = "bold 13px serif";
+      ctx.strokeText("N", 0, -8);
+      ctx.fillText("N", 0, -8);
+      ctx.beginPath();
+      ctx.moveTo(0, -6);
+      ctx.lineTo(5, 9);
+      ctx.lineTo(0, 5);
+      ctx.lineTo(-5, 9);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   private drawDeathMarkers(ctx: CanvasRenderingContext2D): void {
@@ -483,54 +528,101 @@ export class PullReplay {
   }
 
   private drawUnits(ctx: CanvasRenderingContext2D): void {
-    for (const prepared of this.units) {
-      const sample = this.sampleNow(prepared);
-      if (!sample) {
-        continue;
-      }
+    this.visible.length = 0;
+    const elevation = Math.sin(this.tilt);
+    const focus = this.hoveredUnit ?? this.selectedUnit;
+    for (const u of this.units) {
+      const sample = this.sampleNow(u);
+      if (!sample) continue;
       const p = this.toCanvas(projectPosition(sample.x, sample.y));
-      const style = KIND_STYLE[prepared.unit.kind];
-      const isHighlighted = prepared.index === this.hoveredUnit || prepared.index === this.selectedUnit;
-
-      // HP ring: a faint full-circle track plus an arc for the current HP fraction.
+      u.x = p.x;
+      u.ground = p.y;
+      u.y = p.y - elevation * KIND_STYLE[u.unit.kind].radius * 2.6;
+      u.hp = sample.hpPct;
+      this.visible.push(u);
+    }
+    this.visible.sort((a, b) => Number(a.index === focus) - Number(b.index === focus) || a.ground - b.ground);
+    for (const u of this.visible) {
+      const boss = u.unit.kind === "boss";
+      const r = KIND_STYLE[u.unit.kind].radius + (boss ? 3 : 1);
+      const active = u.index === focus;
       ctx.save();
-      // Not in the log yet (nothing has hit or healed them, they haven't cast): the spot is where they're first
-      // seen, so the dot is faint until then rather than claiming they stood there from the pull.
-      if (prepared.track[0]![0] > this.timeMs) {
-        ctx.globalAlpha = 0.35;
-      }
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, style.radius + 3, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(196, 205, 221, 0.25)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      if (sample.hpPct < 100) {
+      ctx.translate(u.x, u.y);
+      if (u.track[0]![0] > this.timeMs) ctx.globalAlpha = 0.55;
+      if (this.threeD) {
+        const foot = u.ground - u.y;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, style.radius + 3, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * sample.hpPct) / 100);
-        ctx.strokeStyle = sample.hpPct <= 35 ? "#e24b4b" : "#d8ab5c";
+        ctx.ellipse(0, foot, r + 2, (r + 2) * Math.cos(this.tilt), 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#030508aa";
+        ctx.fill();
+        ctx.strokeStyle = u.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, foot);
+        ctx.lineTo(0, 0);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      if (this.tanks.has(u.index)) {
+        ctx.moveTo(-r, -r);
+        ctx.lineTo(r, -r);
+        ctx.lineTo(r, 2);
+        ctx.lineTo(0, r + 2);
+        ctx.lineTo(-r, 2);
+        ctx.closePath();
+      } else if (boss) {
+        ctx.moveTo(0, -r);
+        ctx.lineTo(r, 0);
+        ctx.lineTo(0, r);
+        ctx.lineTo(-r, 0);
+        ctx.closePath();
+      } else if (u.unknown) {
+        ctx.rect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6);
+      } else {
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+      }
+      ctx.lineWidth = active ? 5 : 3;
+      ctx.strokeStyle = active ? "#fff" : "#090e17";
+      ctx.stroke();
+      ctx.fillStyle = u.unknown ? "#18253d" : u.color;
+      ctx.fill();
+      if (u.unknown) {
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = u.color;
+        ctx.stroke();
+      }
+      if (u.hp < 100) {
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 3, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * u.hp) / 100);
+        ctx.strokeStyle = u.hp <= 35 ? "#ff5959" : "#d8ab5c";
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, style.radius, 0, Math.PI * 2);
-      ctx.fillStyle = prepared.color;
-      ctx.fill();
-      if (isHighlighted) {
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "#ffffff";
-        ctx.stroke();
+      if (boss) {
+        ctx.fillStyle = "#300e13";
+        ctx.beginPath();
+        ctx.moveTo(-6, -4);
+        ctx.lineTo(0, -1);
+        ctx.lineTo(6, -4);
+        ctx.lineTo(0, 6);
+        ctx.closePath();
+        ctx.fill();
+      }
+      if (active || (boss && (focus == null || this.cssWidth > 500))) {
+        ctx.font = "bold 14px serif";
+        ctx.textAlign = "center";
+        ctx.lineWidth = 4;
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#060a12";
+        ctx.fillStyle = "#fff";
+        const label = u.unit.name === u.unit.guid ? `Unit ${u.index + 1}` : u.unit.name;
+        const half = ctx.measureText(label).width / 2 + 4;
+        const x = Math.max(half - u.x, Math.min(0, this.cssWidth - half - u.x));
+        const y = u.y < r + 24 ? r + 20 : -r - 8;
+        ctx.strokeText(label, x, y);
+        ctx.fillText(label, x, y);
       }
       ctx.restore();
-
-      if (isHighlighted) {
-        ctx.save();
-        ctx.font = "12px var(--serif, serif)";
-        ctx.fillStyle = "#ffffff";
-        ctx.textAlign = "center";
-        ctx.fillText(prepared.unit.name, p.x, p.y - style.radius - 10);
-        ctx.restore();
-      }
     }
   }
 }

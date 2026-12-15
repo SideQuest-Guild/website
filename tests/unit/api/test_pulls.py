@@ -448,6 +448,18 @@ async def test_bot_sets_review_and_discord(member_client: AsyncTestClient, disco
     uploaded = await _upload(member_client, _pull_payload(encounter_id=8100))
     pull_id = uploaded.json()["id"]
 
+    bot = {"X-API-Key": TEST_API_KEY}
+    discord_response = await member_client.put(
+        f"{BOT_PULLS_PATH}/{pull_id}/discord", json={"message_id": "111222333", "channel_id": "444555666"}, headers=bot
+    )
+    assert discord_response.status_code == 204, discord_response.text
+    await member_client.put(f"{BOT_PULLS_PATH}/channel", json={"channel_id": "777888999"}, headers=bot)
+    pending = await member_client.get(f"{BOT_PULLS_PATH}/pending", headers=bot)
+    announcement = next(row for row in pending.json() if row["id"] == pull_id)
+    assert announcement["channel_id"] == "444555666"
+    assert announcement["discord_message_id"] == "111222333"
+    assert announcement["review_status"] == "pending"
+
     review_body = {
         "status": "done",
         "headline": "Wipe at 42%: spread for Rot Cloud.",
@@ -460,13 +472,6 @@ async def test_bot_sets_review_and_discord(member_client: AsyncTestClient, disco
         f"{BOT_PULLS_PATH}/{pull_id}/review", json=review_body, headers={"X-API-Key": TEST_API_KEY}
     )
     assert review_response.status_code == 204, review_response.text
-
-    discord_response = await member_client.put(
-        f"{BOT_PULLS_PATH}/{pull_id}/discord",
-        json={"message_id": "111222333", "channel_id": "444555666"},
-        headers={"X-API-Key": TEST_API_KEY},
-    )
-    assert discord_response.status_code == 204, discord_response.text
 
     detail = (await member_client.get(f"{PULLS_PATH}/{pull_id}")).json()
     assert detail["review_status"] == "done"
