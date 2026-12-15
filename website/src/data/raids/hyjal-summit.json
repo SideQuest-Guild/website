@@ -40,7 +40,8 @@
           "name": "Wild Slash",
           "spell_id": null,
           "what": "A 1-second cast, 15-yard cone in front of him for roughly 5,300 Nature damage.",
-          "answer": "tank"
+          "answer": "tank",
+          "front": true
         },
         {
           "name": "Force of Nature",
@@ -225,7 +226,8 @@
           "name": "Rotting Breath",
           "spell_id": null,
           "what": "A frontal hit that cuts the healing its target receives by 25%.",
-          "answer": "tank"
+          "answer": "tank",
+          "front": true
         },
         {
           "name": "Spore",
@@ -1459,7 +1461,8 @@
           "name": "Multi-Shot",
           "spell_id": null,
           "what": "A frontal cone; keep it off the raid.",
-          "answer": "tank"
+          "answer": "tank",
+          "front": true
         },
         {
           "name": "Freezing Arrow",

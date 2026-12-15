@@ -372,7 +372,8 @@
           "name": "Crystal Breaker",
           "spell_id": 1322304,
           "what": "A frontal cone with a knockback; leaves a debuff that makes the next Crystal Breaker hit 50% harder.",
-          "answer": "tank"
+          "answer": "tank",
+          "front": true
         },
         {
           "name": "Amethyst Attunement",

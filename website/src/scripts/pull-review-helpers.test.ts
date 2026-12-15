@@ -9,6 +9,7 @@ import {
   formatPercent,
   groupPullsByNight,
   isAvoidableAbility,
+  isAvoidableHit,
   matchGuideAbility,
   matchGuideBoss,
   normalizeGuideName,
@@ -46,18 +47,28 @@ const RAIDS: RaidGuideDataRaid[] = [
         npc_id: 259867,
         anchor: "stop-1",
         url: "/raid-guides/barrow-deeps/#stop-1",
+        kill_targets: null,
         abilities: [
           {
             name: "Stalagmite Upheaval",
             spell_id: 1302987,
             what: "Every 10 seconds, bursts under a random player for frost damage to them and everyone within 5 yards.",
             answer: "everyone",
+            front: false,
           },
           {
             name: "Rime Slam",
             spell_id: 1302623,
             what: "A frost hit on the tank every 10 seconds.",
             answer: "tank",
+            front: false,
+          },
+          {
+            name: "Frost Breath",
+            spell_id: 1302999,
+            what: "A frontal cone; only the tank should ever be in front of her.",
+            answer: "tank",
+            front: true,
           },
         ],
         tank: "Swap stacks.",
@@ -96,6 +107,24 @@ test("isAvoidableAbility: everyone-answer abilities and dodge/spread text count 
   const boss = RAIDS[0]!.bosses[0]!;
   assert.equal(isAvoidableAbility(boss.abilities[0]!), true); // answer: "everyone"
   assert.equal(isAvoidableAbility(boss.abilities[1]!), false); // answer: "tank", no avoidable text
+});
+
+test("isAvoidableHit: without an analysis, front is ignored (today's behaviour)", () => {
+  const front = RAIDS[0]!.bosses[0]!.abilities[2]!; // Frost Breath, front: true
+  assert.equal(isAvoidableHit(front, 0, null), isAvoidableAbility(front));
+  assert.equal(isAvoidableHit(front, 0, null), false); // answer "tank", no avoidable text
+});
+
+test("isAvoidableHit: with an analysis, a front hit on a tank is never avoidable", () => {
+  const front = RAIDS[0]!.bosses[0]!.abilities[2]!; // Frost Breath, front: true
+  assert.equal(isAvoidableHit(front, 0, [0]), false); // unit 0 is a tank
+  assert.equal(isAvoidableHit(front, 1, [0]), true); // unit 1 isn't a tank, so it's on them
+});
+
+test("isAvoidableHit: a non-front ability still follows isAvoidableAbility even with an analysis", () => {
+  const boss = RAIDS[0]!.bosses[0]!;
+  assert.equal(isAvoidableHit(boss.abilities[0]!, 1, [0]), true); // answer: "everyone"
+  assert.equal(isAvoidableHit(boss.abilities[1]!, 1, [0]), false); // answer: "tank", no avoidable text
 });
 
 test("formatDuration: ms to m:ss, clamped at zero", () => {

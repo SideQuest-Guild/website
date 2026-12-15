@@ -4229,6 +4229,47 @@ export const PULL_REVIEW_DONE = {
   players: [{ name: "Coffee", note: "Stood still for Stalagmite Upheaval at 1:22 and died to the second cast." }],
   next_pull: ["Spread out more before each Stalagmite Upheaval.", "Call out Rime Slam stacks at 8+."],
   model: "test/fixture",
+  analysis: {
+    boss_max_hp: 780000,
+    targets: {
+      source: "derived" as const,
+      seconds: { reasonable: 1733, stretch: 1300, optimal: 975 },
+      raid_dps: { reasonable: 450, stretch: 600, optimal: 800 },
+    },
+    tanks: [],
+    healers: [1],
+    dps: [0],
+    players: [
+      {
+        unit: 0,
+        name: "Coffee",
+        role: "dps" as const,
+        active_s: 8,
+        dps: 5250,
+        hps: 0,
+        need: { reasonable: 450, stretch: 600, optimal: 800 },
+        verdict: "optimal" as const,
+      },
+      {
+        unit: 1,
+        name: "Nox Zul",
+        role: "healer" as const,
+        active_s: 12,
+        dps: 0,
+        hps: 1250,
+        need: { reasonable: 1700, stretch: 2200, optimal: 2800 },
+        verdict: "short" as const,
+      },
+    ],
+    callouts: [
+      {
+        kind: "avoidable" as const,
+        unit: 0,
+        name: "Coffee",
+        text: "Coffee stood in Stalagmite Upheaval: 2 hits, 1,800 damage.",
+      },
+    ],
+  },
 };
 
 export const PULL_DETAIL: PullDetail = {

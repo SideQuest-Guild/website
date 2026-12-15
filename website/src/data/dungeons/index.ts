@@ -19,6 +19,18 @@ export interface Ability {
   spell_id: number | null;
   what: string;
   answer: Answer;
+  /** A frontal cone/cleave the tank is meant to stand in; hits on the tank are expected, hits on anyone else
+   * aren't. Set only where the guide text clearly says the ability hits what's in front of the boss. */
+  front?: boolean;
+}
+
+/** `Stop.kill_targets`: how fast a kill of this boss should go, in seconds, for the pull review's throughput
+ * checks (shared contract, local://pull-analysis-contract.md). Unset on bosses without a guide target; the
+ * review derives one from the boss's health instead. */
+export interface KillTargets {
+  reasonable: number;
+  stretch: number;
+  optimal: number;
 }
 
 export interface Loot {
@@ -54,6 +66,9 @@ export interface Stop {
   video_at?: number;
   /** Wowhead's creature display id for this boss's model, for the guide's click-to-load "View model" viewer. */
   model_id?: number;
+  /** How fast a kill of this boss should go, for the pull review's throughput checks. Only set where the guide
+   * gives a real target (e.g. Onyxia); other bosses' targets are derived from the boss's health instead. */
+  kill_targets?: KillTargets;
 }
 
 /** A stop placed on one of its guide's maps. */
@@ -337,6 +352,12 @@ export function validateGuide(guide: Guide): void {
   for (const stop of guide.stops) {
     if (stop.model_id !== undefined && (stop.model_id <= 0 || !Number.isInteger(stop.model_id))) {
       throw new Error(`Guide ${guide.slug}: stop ${stop.n}'s model_id isn't a valid display id`);
+    }
+    if (stop.kill_targets) {
+      const { reasonable, stretch, optimal } = stop.kill_targets;
+      if (!(optimal > 0 && optimal < stretch && stretch < reasonable)) {
+        throw new Error(`Guide ${guide.slug}: stop ${stop.n}'s kill_targets aren't optimal < stretch < reasonable`);
+      }
     }
   }
   for (const run of guide.special_runs ?? []) {

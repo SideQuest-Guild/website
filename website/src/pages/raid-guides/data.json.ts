@@ -22,11 +22,13 @@ export const GET: APIRoute = async () => {
           npc_id: stop.npc_id,
           anchor: stopId(stop),
           url: `/raid-guides/${guide.slug}/#${stopId(stop)}`,
+          kill_targets: stop.kill_targets ?? null,
           abilities: stop.abilities.map((ability) => ({
             name: ability.name,
             spell_id: ability.spell_id,
             what: ability.what,
             answer: ability.answer,
+            front: ability.front ?? false,
           })),
           tank: stop.tank,
           healer: stop.healer,

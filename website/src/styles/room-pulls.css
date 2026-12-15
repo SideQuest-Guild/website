@@ -315,7 +315,79 @@
   padding-left: 18px;
 }
 
+/* ——— DPS and healing ——— */
+.pull-analysis-group + .pull-analysis-group {
+  margin-top: 20px;
+}
+.pull-analysis-rows {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pull-analysis-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 140px) minmax(140px, 220px) 80px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-left: 2px solid transparent;
+  font-size: 13px;
+}
+.pull-analysis-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 500;
+}
+.pull-analysis-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--mist, var(--ink-3));
+}
+.pull-analysis-need {
+  font-variant-numeric: tabular-nums;
+  color: var(--mist-2, var(--ink-3));
+  font-size: 12px;
+}
+.pull-analysis-verdict {
+  text-align: right;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+  color: var(--gold);
+}
+.pull-analysis-row[data-verdict="short"] {
+  border-left-color: #e24b4b;
+  background: rgba(226, 75, 75, 0.1);
+}
+.pull-analysis-row[data-verdict="short"] .pull-analysis-verdict {
+  color: #e24b4b;
+}
+.pull-analysis-row[data-verdict="optimal"] .pull-analysis-verdict {
+  color: #4fdc2e;
+}
+
 @media (max-width: 900px) {
+  .pull-analysis-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name verdict" "value value" "need need";
+    row-gap: 2px;
+  }
+  .pull-analysis-name {
+    grid-area: name;
+  }
+  .pull-analysis-verdict {
+    grid-area: verdict;
+  }
+  .pull-analysis-value {
+    grid-area: value;
+  }
+  .pull-analysis-need {
+    grid-area: need;
+  }
   .pull-panels {
     grid-template-columns: 1fr;
   }

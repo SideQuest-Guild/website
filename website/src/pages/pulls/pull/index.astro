@@ -74,6 +74,25 @@ import "../../../styles/room-pulls.css";
       </p>
     </section>
 
+    <section class="chamber pull-analysis" id="pull-analysis-chamber" aria-labelledby="h-pull-analysis">
+      <h2 class="chamber-title" id="h-pull-analysis">
+        DPS and healing
+      </h2>
+      <p class="aside" id="pull-analysis-targets"></p>
+      <p class="status" id="pull-analysis-empty" hidden>
+        Not available for this pull.
+      </p>
+      <div class="pull-analysis-group" id="pull-analysis-dps-group" hidden>
+        <h3 class="sub-title">DPS</h3>
+        <ul class="pull-analysis-rows" id="pull-analysis-dps"></ul>
+      </div>
+      <div class="pull-analysis-group" id="pull-analysis-healers-group" hidden>
+        <h3 class="sub-title">Healers</h3>
+        <ul class="pull-analysis-rows" id="pull-analysis-healers"></ul>
+      </div>
+      <p class="aside" id="pull-analysis-tanks"></p>
+    </section>
+
     <section class="chamber pull-replay-chamber" aria-labelledby="h-pull-replay">
       <h2 class="chamber-title" id="h-pull-replay">
         Replay
@@ -188,9 +207,11 @@ import "../../../styles/room-pulls.css";
   import {
     apiFetch,
     ApiError,
+    capitalize,
     escapeHtml,
     requireElement,
     statusMessage,
+    type PlayerThroughput,
     type PullDeath,
     type PullDetail,
     type PullEnemyCast,
@@ -202,7 +223,7 @@ import "../../../styles/room-pulls.css";
     dominantUiMapId,
     formatDuration,
     formatPercent,
-    isAvoidableAbility,
+    isAvoidableHit,
     matchGuideAbility,
     matchGuideBoss,
     projectWorldBounds,
@@ -260,6 +281,26 @@ import "../../../styles/room-pulls.css";
     return { image, bounds: projectWorldBounds(floor.world_bounds) };
   }
 
+  function renderAnalysisRows(el: HTMLElement, players: PlayerThroughput[], unit: "DPS" | "HPS"): void {
+    el.innerHTML = players
+      .map((p) => {
+        const value = unit === "DPS" ? p.dps : p.hps;
+        const verdict = p.verdict ?? "short";
+        return `
+        <li class="pull-analysis-row" data-verdict="${verdict}">
+          <span class="pull-analysis-name">${escapeHtml(p.name)}</span>
+          <span class="pull-analysis-value">${value.toLocaleString()} ${unit}</span>
+          <span class="pull-analysis-need">${
+            p.need
+              ? `needs ${p.need.reasonable.toLocaleString()} / ${p.need.stretch.toLocaleString()} / ${p.need.optimal.toLocaleString()}`
+              : ""
+          }</span>
+          <span class="pull-analysis-verdict">${escapeHtml(capitalize(verdict))}</span>
+        </li>`;
+      })
+      .join("");
+  }
+
   onPage("#pull-content", (signal) => {
     const pullId = new URLSearchParams(location.search).get("id");
 
@@ -305,6 +346,15 @@ import "../../../styles/room-pulls.css";
     const coachNextEl = requireElement("pull-coach-next");
     const coachFailedEl = requireElement("pull-coach-failed");
 
+    const analysisChamberEl = requireElement("pull-analysis-chamber");
+    const analysisTargetsEl = requireElement("pull-analysis-targets");
+    const analysisEmptyEl = requireElement("pull-analysis-empty");
+    const analysisDpsGroupEl = requireElement("pull-analysis-dps-group");
+    const analysisDpsEl = requireElement("pull-analysis-dps");
+    const analysisHealersGroupEl = requireElement("pull-analysis-healers-group");
+    const analysisHealersEl = requireElement("pull-analysis-healers");
+    const analysisTanksEl = requireElement("pull-analysis-tanks");
+
     if (!pullId) {
       statusEl.dataset.tone = "error";
       statusEl.textContent = "No pull id given.";
@@ -312,6 +362,7 @@ import "../../../styles/room-pulls.css";
     }
 
     let detail: PullDetail | null = null;
+    let match: GuideMatch | null = null;
     let replay: PullReplay | null = null;
     let speed: Speed = 1;
     let coachPollTimer: ReturnType<typeof setInterval> | null = null;
@@ -345,7 +396,7 @@ import "../../../styles/room-pulls.css";
       }
     }
 
-    function renderGuideLink(match: GuideMatch | null): void {
+    function renderGuideLink(): void {
       if (!match) {
         return;
       }
@@ -390,15 +441,16 @@ import "../../../styles/room-pulls.css";
       }
     }
 
-    function renderAvoidable(match: GuideMatch | null): void {
+    function renderAvoidable(): void {
       if (!detail) {
         return;
       }
+      const tanks = detail.review?.analysis?.tanks ?? null;
       const rows: { label: string; unit: string; amount: number; hits: number }[] = [];
       if (match) {
         for (const row of detail.summary.damage_taken) {
           const ability = matchGuideAbility(match.boss, row.spell_id, row.spell);
-          if (ability && isAvoidableAbility(ability)) {
+          if (ability && isAvoidableHit(ability, row.unit, tanks)) {
             rows.push({ label: row.spell, unit: unitName(row.unit), amount: row.amount, hits: row.hits });
           }
         }
@@ -630,6 +682,60 @@ import "../../../styles/room-pulls.css";
       coachNextEl.innerHTML = review.next_pull.map((n) => `<li>${escapeHtml(n)}</li>`).join("");
     }
 
+    function renderAnalysis(): void {
+      if (!detail) {
+        return;
+      }
+      analysisTargetsEl.textContent = "";
+      analysisDpsEl.innerHTML = "";
+      analysisHealersEl.innerHTML = "";
+      analysisTanksEl.textContent = "";
+      analysisEmptyEl.hidden = true;
+      analysisDpsGroupEl.hidden = true;
+      analysisHealersGroupEl.hidden = true;
+      analysisChamberEl.hidden = false;
+
+      if (detail.review_status === "pending") {
+        analysisChamberEl.hidden = true;
+        return;
+      }
+
+      const analysis = detail.review?.analysis ?? null;
+      if (!analysis) {
+        analysisEmptyEl.hidden = false;
+        return;
+      }
+
+      if (analysis.targets) {
+        const { source, seconds, raid_dps } = analysis.targets;
+        const originLabel = source === "guide" ? "from the raid guide" : "estimated from the boss's health";
+        analysisTargetsEl.textContent =
+          `Kill targets (${originLabel}): reasonable ${formatDuration(seconds.reasonable * 1000)} ` +
+          `(${raid_dps.reasonable.toLocaleString()} raid DPS) · stretch ${formatDuration(seconds.stretch * 1000)} ` +
+          `(${raid_dps.stretch.toLocaleString()} raid DPS) · optimal ${formatDuration(seconds.optimal * 1000)} ` +
+          `(${raid_dps.optimal.toLocaleString()} raid DPS)`;
+      } else {
+        analysisTargetsEl.textContent = "No kill-time target is available for this boss yet.";
+      }
+
+      const dpsPlayers = analysis.players.filter((p) => p.role === "dps");
+      const healers = analysis.players.filter((p) => p.role === "healer");
+      const tanks = analysis.players.filter((p) => p.role === "tank");
+
+      if (dpsPlayers.length > 0) {
+        analysisDpsGroupEl.hidden = false;
+        renderAnalysisRows(analysisDpsEl, dpsPlayers, "DPS");
+      }
+      if (healers.length > 0) {
+        analysisHealersGroupEl.hidden = false;
+        renderAnalysisRows(analysisHealersEl, healers, "HPS");
+      }
+      analysisTanksEl.textContent =
+        tanks.length > 0
+          ? `Tanks: ${tanks.map((t) => t.name).join(", ")} — no DPS/HPS target; expected front-ability hits on them aren't called out.`
+          : "";
+    }
+
     function stopCoachPoll(): void {
       if (coachPollTimer !== null) {
         clearInterval(coachPollTimer);
@@ -654,6 +760,8 @@ import "../../../styles/room-pulls.css";
         if (fresh.review_status !== "pending") {
           detail = fresh;
           renderCoach();
+          renderAnalysis();
+          renderAvoidable();
         }
       } catch {
         // A transient failure just tries again on the next tick.
@@ -774,14 +882,14 @@ import "../../../styles/room-pulls.css";
         } catch {
           guides = []; // the guide link and "per guide" avoidable-damage label just go quiet
         }
-        const match = matchGuideBoss(guides, detail.encounter_name);
+        match = matchGuideBoss(guides, detail.encounter_name);
 
         statusEl.textContent = "";
         contentEl.hidden = false;
         renderHead();
-        renderGuideLink(match);
+        renderGuideLink();
         renderDeaths();
-        renderAvoidable(match);
+        renderAvoidable();
         renderDamageByAbility();
         renderUtility();
         renderTotals();
@@ -789,6 +897,7 @@ import "../../../styles/room-pulls.css";
         renderScrubberTicks();
         drawSparkline();
         renderCoach();
+        renderAnalysis();
 
         const replayMap = await loadReplayMap(guides, detail.summary.tracks);
         replay = new PullReplay(

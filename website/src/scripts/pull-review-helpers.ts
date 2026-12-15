@@ -132,6 +132,19 @@ export function isAvoidableAbility(ability: RaidGuideDataAbility): boolean {
   return ability.answer === "everyone" || AVOIDABLE_HINT.test(ability.what);
 }
 
+/**
+ * Whether a hit from `ability` on `unit` counts as avoidable damage. Shared contract: a `front` ability (a
+ * frontal cone/cleave the tank is meant to stand in) is only avoidable on a non-tank; any other hit follows the
+ * existing `isAvoidableAbility` rule. `tanks` is `review.analysis.tanks`; before a review exists (`null`), `front`
+ * is ignored and today's behaviour (just `isAvoidableAbility`) applies.
+ */
+export function isAvoidableHit(ability: RaidGuideDataAbility, unit: number, tanks: number[] | null): boolean {
+  if (tanks !== null && ability.front) {
+    return !tanks.includes(unit);
+  }
+  return isAvoidableAbility(ability);
+}
+
 /** `191000` -> `"3:11"`. Negative or non-finite input clamps to `"0:00"`. */
 export function formatDuration(ms: number): string {
   const totalSeconds = Number.isFinite(ms) && ms > 0 ? Math.round(ms / 1000) : 0;

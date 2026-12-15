@@ -2195,6 +2195,49 @@ export type ReviewNotes = { raid: string[]; tank: string[]; healer: string[]; dp
 
 export type ReviewPlayerNote = { name: string; note: string };
 
+/** One tier's kill-time target, from the raid guide or derived from the boss's health; mirrors
+ * `sidequest_common.schemas.pulls.KillTargets`. */
+export type KillTargets = {
+  source: "guide" | "derived";
+  seconds: TierValues;
+  raid_dps: TierValues;
+};
+
+/** `PullAnalysis.players[]`: one player's output against the kill-time tiers; mirrors
+ * `sidequest_common.schemas.pulls.PlayerThroughput`. Tanks have no `need`/`verdict`. */
+export type PlayerThroughput = {
+  unit: number;
+  name: string;
+  role: Role;
+  active_s: number;
+  dps: number;
+  hps: number;
+  need: TierValues | null;
+  verdict: "optimal" | "stretch" | "reasonable" | "short" | null;
+};
+
+/** `PullAnalysis.callouts[]`: one plain-English line about one player, ready to post in raid chat; mirrors
+ * `sidequest_common.schemas.pulls.Callout`. */
+export type Callout = {
+  kind: "avoidable" | "death" | "low_dps" | "low_hps";
+  unit: number;
+  name: string;
+  text: string;
+};
+
+/** `Review.analysis`: the bot's deterministic DPS/HPS and avoidable-damage numbers for a pull, computed even when
+ * the AI coach is off; mirrors `sidequest_common.schemas.pulls.PullAnalysis` (shared contract,
+ * local://pull-analysis-contract.md). `null` when the boss's max HP couldn't be read from the log. */
+export type PullAnalysis = {
+  boss_max_hp: number | null;
+  targets: KillTargets | null;
+  tanks: number[];
+  healers: number[];
+  dps: number[];
+  players: PlayerThroughput[];
+  callouts: Callout[];
+};
+
 /** The bot's AI coaching notes for a pull, once `review_status` is `"done"`. */
 export type Review = {
   status: "done" | "failed" | "skipped";
@@ -2204,6 +2247,7 @@ export type Review = {
   /** Up to 3 concrete changes for the next attempt. */
   next_pull: string[];
   model: string;
+  analysis: PullAnalysis | null;
 };
 
 /** `GET /api/pulls/{id}` (public, unguessable id): one pull's full detail. */
@@ -2252,14 +2296,28 @@ export type PullListItem = {
  * `data/dungeons`'s `Answer`, redeclared here since this module never imports Astro content modules. */
 export type GuideAnswer = Role | "kick" | "cc" | "dispel" | "everyone";
 
-export type RaidGuideDataAbility = { name: string; spell_id: number | null; what: string; answer: GuideAnswer };
+/** A frontal cone/cleave the tank is meant to stand in; hits on the tank are expected, hits on anyone else are
+ * avoidable regardless of `answer`. */
+export type RaidGuideDataAbility = {
+  name: string;
+  spell_id: number | null;
+  what: string;
+  answer: GuideAnswer;
+  front: boolean;
+};
 
+/** One tier's seconds or raid DPS, or a player's DPS/HPS need; mirrors `sidequest_common.schemas.pulls.TierValues`. */
+export type TierValues = { reasonable: number; stretch: number; optimal: number };
+
+/** `RaidGuideDataBoss.kill_targets`: how fast a kill should go, from the raid guide (`null` for bosses without
+ * one; the review derives a target from the boss's health instead). */
 export type RaidGuideDataBoss = {
   name: string;
   aliases: string[];
   npc_id: number | null;
   anchor: string;
   url: string;
+  kill_targets: TierValues | null;
   abilities: RaidGuideDataAbility[];
   tank: string;
   healer: string;

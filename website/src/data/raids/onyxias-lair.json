@@ -63,6 +63,7 @@
       "name": "Onyxia",
       "npc_id": 10184,
       "model_id": 8570,
+      "kill_targets": { "reasonable": 480, "stretch": 360, "optimal": 270 },
       "floor": null,
       "x": null,
       "y": null,
@@ -73,7 +74,8 @@
           "name": "Cleave",
           "spell_id": 19983,
           "what": "Hits the tank and whoever else is standing in front of her.",
-          "answer": "tank"
+          "answer": "tank",
+          "front": true
         },
         {
           "name": "Tail Sweep",
@@ -85,13 +87,15 @@
           "name": "Wing Buffet",
           "spell_id": 18500,
           "what": "A heavy cone of fire damage and a knockback directly in front of her.",
-          "answer": "everyone"
+          "answer": "everyone",
+          "front": true
         },
         {
           "name": "Flame Breath",
           "spell_id": 18435,
           "what": "A frontal cone of fire damage; only the tank should ever be in front of her.",
-          "answer": "tank"
+          "answer": "tank",
+          "front": true
         }
       ],
       "tank": "Keep her back to a wall and her front and tail clear of the raid. Build as much threat as you can here - phase 2 takes her out of melee range for a while.",
