@@ -26,6 +26,7 @@ MAX_DISPEL_ROWS = 2000
 MAX_TOTALS_ROWS = 500
 MAX_BOSS_HP_ROWS = 50_000
 MAX_NEXT_PULL_ITEMS = 3
+MAX_CALLOUTS = 40
 MAX_PULL_LIST_LIMIT = 200
 DEFAULT_PULL_LIST_LIMIT = 50
 NIGHT_GAP = 3 * 60 * 60  # seconds; a gap this long or longer between consecutive pulls starts a new "night"
@@ -291,6 +292,66 @@ class ReviewPlayerNote(BaseModel):
     note: str = Field(min_length=1, max_length=1000)
 
 
+class TierValues(BaseModel):
+    """One number per kill-time tier (seconds, raid DPS, or a player's DPS/HPS need)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    reasonable: int = Field(ge=0)
+    stretch: int = Field(ge=0)
+    optimal: int = Field(ge=0)
+
+
+class KillTargets(BaseModel):
+    """``PullAnalysis.targets``: how fast the boss should die, from the raid guide or estimated from its health."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source: Literal["guide", "derived"]
+    seconds: TierValues
+    raid_dps: TierValues
+
+
+class PlayerThroughput(BaseModel):
+    """``PullAnalysis.players[]``: one player's output against the kill-time tiers (tanks have no verdict)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    unit: int
+    name: str = Field(min_length=1, max_length=64)
+    role: Literal["tank", "healer", "dps"]
+    active_s: float = Field(ge=0)
+    dps: int = Field(ge=0)
+    hps: int = Field(ge=0)
+    need: TierValues | None = None
+    verdict: Literal["optimal", "stretch", "reasonable", "short"] | None = None
+
+
+class Callout(BaseModel):
+    """``PullAnalysis.callouts[]``: one plain-English line about one player, ready to post in raid chat."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["avoidable", "death", "low_dps", "low_hps"]
+    unit: int
+    name: str = Field(min_length=1, max_length=64)
+    text: str = Field(min_length=1, max_length=200)
+
+
+class PullAnalysis(BaseModel):
+    """``Review.analysis``: the bot's deterministic numbers for a pull (roles, throughput checks, callouts)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    boss_max_hp: int | None = Field(default=None, ge=0)
+    targets: KillTargets | None = None
+    tanks: list[int] = Field(default_factory=list)
+    healers: list[int] = Field(default_factory=list)
+    dps: list[int] = Field(default_factory=list)
+    players: list[PlayerThroughput] = Field(default_factory=list)
+    callouts: list[Callout] = Field(default_factory=list, max_length=MAX_CALLOUTS)
+
+
 class Review(BaseModel):
     """Body for ``PUT /api/guilds/{guild_id}/pulls/{id}/review`` (bot), and ``GET /api/pulls/{id}``'s ``review``.
 
@@ -305,6 +366,7 @@ class Review(BaseModel):
     players: list[ReviewPlayerNote] = Field(default_factory=list)
     next_pull: list[str] = Field(default_factory=list, max_length=MAX_NEXT_PULL_ITEMS)
     model: str | None = Field(default=None, max_length=100)
+    analysis: PullAnalysis | None = None
 
 
 # --- HTTP API --------------------------------------------------------------------------------------------------
