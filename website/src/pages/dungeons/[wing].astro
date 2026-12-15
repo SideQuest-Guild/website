@@ -4,7 +4,7 @@
 import Room from "../../layouts/Room.astro";
 import GuideBody from "../../components/guide/GuideBody.astro";
 import mapRoom from "../../../assets/rooms/map-room.webp";
-import { GUIDES, type Guide } from "../../data/dungeons";
+import { GUIDES, type Guide, ogArt } from "../../data/dungeons";
 import "../../styles/room-dungeons.css";
 
 export function getStaticPaths() {
@@ -26,6 +26,7 @@ const siblings = GUIDES.filter((g) => g.dungeon === guide.dungeon);
   lede={`${guide.subzone} · levels\u00a0${guide.levels.replace("-", "\u2060–\u2060")} · ${guide.players}\u00a0players · ${guide.duration}`}
   art={mapRoom}
   artPosition="50% 40%"
+  ogArt={ogArt(guide)}
   current="dungeons"
 >
   <GuideBody guide={guide} siblings={siblings} kind="dungeon" basePath="/dungeons/" />
