@@ -92,7 +92,11 @@
   color: var(--mist);
   font-size: 15px;
 }
-.pull-class-key span::before {
+.pull-class-key svg {
+  margin-right: 5px;
+  vertical-align: -2px;
+}
+.pull-class-key [class^="cls-"]::before {
   content: "";
   display: inline-block;
   width: 9px;

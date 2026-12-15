@@ -14,6 +14,8 @@
   /* Text on the night surfaces: tinted from the blue rather than gray, so secondary copy belongs to the room. */
   --mist: #c4cddd;
   --mist-2: #96a2b8;
+  --role-tank: #9fb8e6;
+  --role-healer: #8fe0a0;
   /* The game's own color language, used only where the game uses it: a character's class, an item's quality. */
   --c-warrior: #c69b6d;
   --c-paladin: #f48cba;
@@ -312,10 +314,10 @@ textarea {
   filter: drop-shadow(0 0 6px rgba(255, 196, 70, 0.35));
 }
 .role-tank {
-  color: #9fb8e6;
+  color: var(--role-tank);
 }
 .role-healer {
-  color: #8fe0a0;
+  color: var(--role-healer);
 }
 .role-dps {
   color: #f0a58a;

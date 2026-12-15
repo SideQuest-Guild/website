@@ -11,6 +11,14 @@ import {
   type TrackSample,
 } from "./pull-review-helpers";
 
+// Same silhouettes in the canvas and its key, centered on the actor's position.
+export const ROLE_PATHS = {
+  tank: "M0 -6 L5 -4 V0 Q5 3 0 6 Q-5 3 -5 0 V-4 Z",
+  healer: "M-2 -6 H2 V-2 H6 V2 H2 V6 H-2 V2 H-6 V-2 H-2 Z",
+};
+type Role = keyof typeof ROLE_PATHS;
+type Badge = { path: Path2D; color: string };
+
 type UnitKindStyle = { radius: number; fallbackColor: string };
 
 const KIND_STYLE: Record<PullUnit["kind"], UnitKindStyle> = {
@@ -26,6 +34,7 @@ type PreparedUnit = {
   track: PullTrack[];
   color: string;
   unknown: boolean;
+  badge: Badge | undefined;
   cursor: number;
   x: number;
   y: number;
@@ -92,7 +101,7 @@ export class PullReplay {
   private readonly visible: PreparedUnit[] = [];
   private readonly listeners = new AbortController();
   private readonly plane = new DOMMatrix();
-  private tanks = new Set<number>();
+  private readonly badges: Record<Role, Badge>;
   private threeD = false;
   private yaw = 0;
   private tilt = 0;
@@ -134,6 +143,10 @@ export class PullReplay {
       deathTimesByUnit.set(death.unit, times);
     }
     const styles = getComputedStyle(document.documentElement);
+    this.badges = {
+      tank: { path: new Path2D(ROLE_PATHS.tank), color: styles.getPropertyValue("--role-tank").trim() },
+      healer: { path: new Path2D(ROLE_PATHS.healer), color: styles.getPropertyValue("--role-healer").trim() },
+    };
     const points: ScreenPoint[] = [];
     this.units = summary.units.map((unit, index) => {
       const owner = playerOwner(summary.units, index);
@@ -146,6 +159,7 @@ export class PullReplay {
         track,
         color: klass ? styles.getPropertyValue(`--c-${klass}`).trim() : KIND_STYLE[unit.kind].fallbackColor,
         unknown: unit.kind === "player" && !klass,
+        badge: undefined,
         cursor: 0,
         x: 0,
         y: 0,
@@ -217,8 +231,11 @@ export class PullReplay {
     this.resetCamera();
   }
 
-  setTanks(indices: number[]): void {
-    this.tanks = new Set(indices);
+  setRoles(roles: ReadonlyMap<number, Role>): void {
+    for (const u of this.units) {
+      const role = roles.get(u.index);
+      u.badge = role && u.unit.kind === "player" ? this.badges[role] : undefined;
+    }
     this.handlers.onFocus(this.hoveredUnit ?? this.selectedUnit);
     this.draw();
   }
@@ -541,10 +558,16 @@ export class PullReplay {
       u.hp = sample.hpPct;
       this.visible.push(u);
     }
-    this.visible.sort((a, b) => Number(a.index === focus) - Number(b.index === focus) || a.ground - b.ground);
+    // Keep role badges legible when the raid stacks. Explicit focus always wins.
+    this.visible.sort(
+      (a, b) =>
+        Number(a.index === focus) - Number(b.index === focus) ||
+        Number(!!a.badge) - Number(!!b.badge) ||
+        a.ground - b.ground,
+    );
     for (const u of this.visible) {
       const boss = u.unit.kind === "boss";
-      const r = KIND_STYLE[u.unit.kind].radius + (boss ? 3 : 1);
+      const r = u.badge ? 9 : KIND_STYLE[u.unit.kind].radius + (boss ? 3 : 1);
       const active = u.index === focus;
       ctx.save();
       ctx.translate(u.x, u.y);
@@ -563,14 +586,7 @@ export class PullReplay {
         ctx.stroke();
       }
       ctx.beginPath();
-      if (this.tanks.has(u.index)) {
-        ctx.moveTo(-r, -r);
-        ctx.lineTo(r, -r);
-        ctx.lineTo(r, 2);
-        ctx.lineTo(0, r + 2);
-        ctx.lineTo(-r, 2);
-        ctx.closePath();
-      } else if (boss) {
+      if (boss) {
         ctx.moveTo(0, -r);
         ctx.lineTo(r, 0);
         ctx.lineTo(0, r);
@@ -581,19 +597,28 @@ export class PullReplay {
       } else {
         ctx.arc(0, 0, r, 0, Math.PI * 2);
       }
-      ctx.lineWidth = active ? 5 : 3;
-      ctx.strokeStyle = active ? "#fff" : "#090e17";
+      if (active) {
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = "#fff";
+        ctx.stroke();
+      }
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#090e17";
       ctx.stroke();
-      ctx.fillStyle = u.unknown ? "#18253d" : u.color;
+      ctx.fillStyle = u.badge || u.unknown ? "#090e17" : u.color;
       ctx.fill();
-      if (u.unknown) {
-        ctx.lineWidth = 1.5;
+      if (u.unit.kind === "player") {
+        ctx.lineWidth = u.badge ? 2.5 : 1.5;
         ctx.strokeStyle = u.color;
         ctx.stroke();
       }
+      if (u.badge) {
+        ctx.fillStyle = u.badge.color;
+        ctx.fill(u.badge.path);
+      }
       if (u.hp < 100) {
         ctx.beginPath();
-        ctx.arc(0, 0, r + 3, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * u.hp) / 100);
+        ctx.arc(0, 0, r + (active ? 5 : 3), -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * u.hp) / 100);
         ctx.strokeStyle = u.hp <= 35 ? "#ff5959" : "#d8ab5c";
         ctx.lineWidth = 2;
         ctx.stroke();

@@ -83,6 +83,10 @@ test.describe("pull review replay", () => {
     await page.goto(`/pulls/pull/?id=${pull.id}`);
     await expect(page.locator("#pull-map-note")).toContainText("Onyxia");
     await expect(page.locator("#pull-class-key")).toContainText("Warrior");
+    await expect(page.locator("#pull-class-key .role-tank")).toHaveText("Tank");
+    await expect(page.locator("#pull-class-key .role-healer")).toHaveText("Healer");
+    await page.locator("#pull-focus").selectOption("1");
+    await expect(page.locator("#pull-replay-label")).toHaveText("Nox Zul · Shaman · Healer");
     await page.locator("#pull-focus").selectOption("0");
     await expect(page.locator("#pull-replay-label")).toHaveText("Coffee · Warrior · Tank");
     await page.locator("#pull-scrubber").fill("500");
@@ -215,22 +219,25 @@ test.describe("AI coach notes", () => {
   test("shows a calm pending state, then the headline once a poll finds it done", async ({ page, site }) => {
     site.signIn(null);
     const pendingDetail = { ...PULL_DETAIL, review_status: "pending" as const, review: null };
-    // Gate on elapsed time, not request count: the page's own <link rel=preload as=fetch> in <head> fires a
-    // second request for the same URL alongside load()'s apiFetch, so counting requests is flaky.
-    const start = Date.now();
-    await page.route(`**/api/pulls/${PULL_DETAIL.id}`, (route) => {
-      void route.fulfill({ json: Date.now() - start < 2000 ? pendingDetail : PULL_DETAIL });
-    });
+    // Keep the response pending through preload and player selection, regardless of browser speed.
+    let ready = false;
+    await page.route(`**/api/pulls/${PULL_DETAIL.id}`, (route) =>
+      route.fulfill({ json: ready ? PULL_DETAIL : pendingDetail }),
+    );
 
     await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
     await page.waitForLoadState("networkidle");
     await expect(page.locator("#pull-coach-pending")).toHaveText("New pull found. Analyzing…");
     await expect(page.locator("#pull-coach-done")).toBeHidden();
+    await page.locator("#pull-focus").selectOption("1");
+    await expect(page.locator("#pull-replay-label")).toHaveText("Nox Zul · Shaman");
 
-    // The page polls every 3 s; the second poll's response is "done".
+    ready = true;
     await expect(page.locator("#pull-coach-done")).toBeVisible({ timeout: 6000 });
     await expect(page.locator("#pull-coach-headline")).toHaveText(PULL_DETAIL.review!.headline);
     await expect(page.locator("#pull-coach-pending")).toBeEmpty();
+    await expect(page.locator("#pull-replay-label")).toHaveText("Nox Zul · Shaman · Healer");
+    await expect(page.locator("#pull-focus")).toHaveValue("1");
   });
 });
 

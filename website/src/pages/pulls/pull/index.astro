@@ -126,12 +126,12 @@ import "../../../styles/room-pulls.css";
           id="pull-replay-canvas"
           class="pull-replay-canvas"
           aria-label="Fight positions"
-          aria-describedby="pull-map-note"
+          aria-describedby="pull-map-note pull-class-key"
         ></canvas>
         <p class="pull-replay-label" id="pull-replay-label" aria-live="polite"></p>
       </div>
       <p class="aside pull-map-note" id="pull-map-note"></p>
-      <div class="pull-class-key" id="pull-class-key" aria-label="Player classes"></div>
+      <div class="pull-class-key" id="pull-class-key" aria-label="Player roles and classes"></div>
       <div class="pull-controls">
         <button type="button" class="btn-quiet pull-play-btn" id="pull-play-btn" aria-label="Play">
           <span id="pull-play-icon">▶</span>
@@ -288,7 +288,7 @@ import "../../../styles/room-pulls.css";
     matchGuideBoss,
     type GuideMatch,
   } from "../../../scripts/pull-review-helpers";
-  import { PullReplay } from "../../../scripts/pull-review-replay";
+  import { PullReplay, ROLE_PATHS } from "../../../scripts/pull-review-replay";
   import { loadReplayMap } from "../../../scripts/pull-review-arena";
   import { setupBreakdowns } from "../../../scripts/pull-review-breakdowns";
   import { onPage } from "../../../scripts/page";
@@ -401,6 +401,7 @@ import "../../../styles/room-pulls.css";
     let detail: PullDetail | null = null;
     let match: GuideMatch | null = null;
     let replay: PullReplay | null = null;
+    const roles = new Map<number, keyof typeof ROLE_PATHS>();
     let speed: Speed = 1;
     let coachPollTimer: ReturnType<typeof setInterval> | null = null;
     let rafTimer: number | null = null;
@@ -418,15 +419,19 @@ import "../../../styles/room-pulls.css";
       const owner = playerOwner(units, index);
       if (owner == null) return unitName(index);
       const klass = specClass(units[owner]!.spec_id);
-      const tank = detail?.review?.analysis?.tanks.includes(owner) ? " · Tank" : "";
+      const role = roles.get(owner);
       const name = owner === index ? unitName(owner) : `${unitName(index)} · ${unitName(owner)}`;
-      return `${name} · ${klass ? classLabel(klass) : "Class not recorded"}${tank}`;
+      return `${name} · ${klass ? classLabel(klass) : "Class not recorded"}${role ? ` · ${capitalize(role)}` : ""}`;
     }
 
     function renderPlayers(): void {
       if (!detail) return;
       const { units } = detail.summary;
       const classes = new Set<string>();
+      const analysis = detail.review?.analysis;
+      roles.clear();
+      for (const index of analysis?.tanks ?? []) roles.set(index, "tank");
+      for (const index of analysis?.healers ?? []) roles.set(index, "healer");
       const selected = focus.value;
       focus.replaceChildren(new Option("All players", ""));
       units.forEach((unit, i) => {
@@ -436,14 +441,21 @@ import "../../../styles/room-pulls.css";
         focus.add(new Option(actorLabel(i), String(i)));
       });
       focus.value = selected;
-      requireElement("pull-class-key").innerHTML = [...classes]
+      const badges = [...new Set(roles.values())]
+        .map(
+          (role) =>
+            `<span class="role-${role}"><svg width="14" height="14" viewBox="-7 -7 14 14" fill="currentColor" aria-hidden="true"><path d="${ROLE_PATHS[role]}"/></svg>${capitalize(role)}</span>`,
+        )
+        .join("");
+      const dots = [...classes]
         .toSorted()
         .map(
           (klass) =>
             `<span class="cls-${klass}">${klass === "unrecorded" ? "Class not recorded" : classLabel(klass)}</span>`,
         )
         .join("");
-      replay?.setTanks(detail.review?.analysis?.tanks ?? []);
+      requireElement("pull-class-key").innerHTML = badges + (badges ? "Ring = class" : "") + dots;
+      replay?.setRoles(roles);
     }
 
     function setView(threeD: boolean): void {
