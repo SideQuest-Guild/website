@@ -12,6 +12,7 @@ import json
 import secrets
 import string
 from datetime import UTC, datetime, timedelta
+from functools import cache
 from typing import TYPE_CHECKING
 
 from advanced_alchemy.repository import SQLAlchemyAsyncRepository
@@ -54,6 +55,8 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
     from uuid import UUID
 
+    from sqlalchemy import ColumnElement
+
 _PUBLIC_ID_ALPHABET = string.ascii_letters + string.digits
 _PUBLIC_ID_LENGTH = 14
 _PUBLIC_ID_ATTEMPTS = 20
@@ -84,10 +87,20 @@ def _decode_summary(decoded: bytes) -> PullSummary:
         raise ValidationException(msg) from exc
 
 
-def _normalize_zone(zone: str) -> str:
-    """Case-folded, leading-``"the "``-stripped zone/raid name, for matching a pull's zone to a softres raid."""
-    folded = zone.strip().casefold()
-    return folded.removeprefix("the ")
+@cache
+def _raid_zones() -> dict[str, str]:
+    """Combat log zone spellings mapped to the same raid catalog used for soft reserves."""
+    zones = {}
+    for raid in list_raids():
+        name = raid.name.casefold().removeprefix("the ")
+        for spelling in (name, name.replace("'", "\u2019")):
+            zones[spelling] = zones[f"the {spelling}"] = raid.slug
+    return zones
+
+
+def _is_raid() -> ColumnElement[bool]:
+    # Filter before pagination: even a ten-player dungeon isn't a raid.
+    return func.lower(func.trim(PullRow.zone)).in_(tuple(_raid_zones()))
 
 
 class PullRepository(SQLAlchemyAsyncRepository[PullRow]):
@@ -207,8 +220,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
     async def _find_softres_sheet(
         self, *, uploader: Member, logger_name: str, zone: str, pull_started_at: datetime
     ) -> UUID | None:
-        normalized_zone = _normalize_zone(zone)
-        slug = next((raid.slug for raid in list_raids() if _normalize_zone(raid.name) == normalized_zone), None)
+        slug = _raid_zones().get(zone.strip().casefold())
         if slug is None:
             return None
         session = self.repository.session
@@ -323,7 +335,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         stmt = (
             select(PullRow)
             .options(defer(PullRow.payload_gz), defer(PullRow.review))
-            .where(PullRow.guild_id == guild_id)
+            .where(PullRow.guild_id == guild_id, _is_raid())
         )
         if before is not None:
             stmt = stmt.where(PullRow.started_at < before)
@@ -368,32 +380,34 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         that, pulls with no channel would sit in the queue forever and crowd out new ones.
         """
         post_cutoff = datetime.now(UTC) - timedelta(minutes=DISCORD_POST_WINDOW_MINUTES)
+        raid = _is_raid()
         stmt = (
-            select(PullRow)
+            select(PullRow, raid)
             .where(
                 PullRow.guild_id == guild_id,
                 (PullRow.review_status == ReviewStatus.PENDING.value)
-                | (PullRow.discord_message_id.is_(None) & (PullRow.created_at >= post_cutoff)),
+                | (raid & PullRow.discord_message_id.is_(None) & (PullRow.created_at >= post_cutoff)),
             )
             .order_by(PullRow.started_at)
             .limit(PENDING_SCAN_LIMIT)
         )
-        pulls = (await self.repository.session.execute(stmt)).scalars().all()
+        pulls = await self.repository.session.execute(stmt)
         config = await self._get_guild_config(guild_id)
         default_channel_id = config.pull_channel_id if config else None
         results = []
-        for pull in pulls:
+        for pull, is_raid in pulls:
             if len(results) >= PENDING_RESULT_LIMIT:
                 break
-            channel_id = default_channel_id
-            if pull.softres_sheet_id is not None:
+            # Optional dungeon logging still gets a review by link, never a guild announcement.
+            channel_id = default_channel_id if is_raid else None
+            if is_raid and pull.softres_sheet_id is not None:
                 sheet_channel = await self.repository.session.scalar(
                     select(SoftresSheetRow.discord_channel_id).where(SoftresSheetRow.id == pull.softres_sheet_id)
                 )
                 if sheet_channel is not None:
                     channel_id = sheet_channel
             # A pending announcement belongs to its original channel, even if the guild changes the destination.
-            if pull.discord_message_id is not None and pull.discord_channel_id is not None:
+            if is_raid and pull.discord_message_id is not None and pull.discord_channel_id is not None:
                 channel_id = pull.discord_channel_id
             if pull.review_status != ReviewStatus.PENDING.value and channel_id is None:
                 continue

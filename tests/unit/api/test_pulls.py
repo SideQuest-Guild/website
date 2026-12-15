@@ -403,6 +403,43 @@ async def test_bot_pending_lists_unreviewed_pulls_with_night_context(
     assert second_row["discord_message_id"] is None
 
 
+async def test_only_raids_show_in_the_guild_feed_and_receive_discord_destinations(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7063, roles=[])
+    bot = {"X-API-Key": TEST_API_KEY}
+    await member_client.put(f"{BOT_PULLS_PATH}/channel", json={"channel_id": "123456"}, headers=bot)
+
+    raids = ["The Barrow Deeps", "Hyjal Summit", "Onyxia's Lair"]
+    dungeons = ["Scholomance", "Upper Blackrock Spire", "Unknown"]
+    ids = {}
+    for i, (zone, size) in enumerate(zip(raids + dungeons, (10, 20, 40, 5, 10, 40), strict=True)):
+        payload = _pull_payload(zone=zone, encounter_id=8400 + i, started_at=BASE_START + timedelta(minutes=i))
+        payload["encounter"].update(group_size=size, success=zone != "Upper Blackrock Spire")
+        if zone == "Scholomance":
+            payload["encounter"].update(name="Darkmaster Gandling", instance_id=289, difficulty=1)
+        response = await _upload(member_client, payload)
+        assert response.status_code == 201, response.text
+        ids[zone] = response.json()["id"]
+
+    # The three newest pulls aren't raids and must not consume the first page.
+    feed = await member_client.get(f"{PULLS_PATH}?limit=3")
+    assert [row["zone"] for row in feed.json()] == raids[::-1]
+    pending = await member_client.get(f"{BOT_PULLS_PATH}/pending", headers=bot)
+    channels = {row["id"]: row["channel_id"] for row in pending.json()}
+    for zone in raids:
+        assert channels[ids[zone]] == "123456"
+    for zone in dungeons:
+        assert channels[ids[zone]] is None
+        await member_client.put(f"{BOT_PULLS_PATH}/{ids[zone]}/review", json={"status": "skipped"}, headers=bot)
+
+    # The bot must not backfill recent dungeon kills as soon as coaching finishes.
+    pending = await member_client.get(f"{BOT_PULLS_PATH}/pending", headers=bot)
+    assert {row["id"] for row in pending.json()} == {ids[zone] for zone in raids}
+    detail = await member_client.get(f"{PULLS_PATH}/{ids['Scholomance']}")
+    assert detail.json()["encounter_name"] == "Darkmaster Gandling"
+
+
 async def test_bot_pending_drops_reviewed_pulls_with_nowhere_to_post(
     member_client: AsyncTestClient, discord_state: dict
 ) -> None:
