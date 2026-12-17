@@ -62,10 +62,11 @@ import "../../../styles/room-pulls.css";
       <h2 class="chamber-title" id="h-pull-coach">
         Coach's notes
       </h2>
+      <p class="pull-kill-line" id="pull-kill-line" hidden></p>
       <p class="status" id="pull-coach-pending" role="status" aria-live="polite" data-tone="loading"></p>
       <div id="pull-coach-done" hidden>
         <p class="pull-coach-headline" id="pull-coach-headline"></p>
-        <h3 class="sub-title pull-coach-next-title">For the next pull</h3>
+        <h3 class="sub-title pull-coach-next-title" id="pull-coach-next-title">For the next pull</h3>
         <ul class="pull-coach-next" id="pull-coach-next"></ul>
         <div class="pull-coach-notes" id="pull-coach-notes"></div>
       </div>
@@ -321,9 +322,10 @@ import "../../../styles/room-pulls.css";
     el.innerHTML = players
       .map((p) => {
         const value = unit === "DPS" ? p.dps : p.hps;
-        const verdict = p.verdict ?? "short";
+        // No verdict: nothing to measure against (a lone healer, or no kill target).
+        const verdict = p.verdict ?? "";
         return `
-        <li class="pull-analysis-row" data-verdict="${verdict}">
+        <li class="pull-analysis-row" data-verdict="${verdict || "none"}">
           <span class="pull-analysis-name">${escapeHtml(p.name)}</span>
           <span class="pull-analysis-value">${value.toLocaleString()} ${unit}</span>
           <span class="pull-analysis-need">${
@@ -376,6 +378,9 @@ import "../../../styles/room-pulls.css";
     const timelineEl = requireElement("pull-timeline");
 
     const coachChamberEl = requireElement("pull-coach-chamber");
+    const coachTitleEl = requireElement("h-pull-coach");
+    const killLineEl = requireElement("pull-kill-line");
+    const coachNextTitleEl = requireElement("pull-coach-next-title");
     const coachPendingEl = requireElement("pull-coach-pending");
     const coachDoneEl = requireElement("pull-coach-done");
     const coachHeadlineEl = requireElement("pull-coach-headline");
@@ -686,13 +691,26 @@ import "../../../styles/room-pulls.css";
       coachChamberEl.hidden = false;
       stopCoachPoll();
 
+      // A kill has no next attempt to plan: the chamber records the kill, and any notes are for next time.
+      const killed = detail.success;
+      coachTitleEl.textContent = killed ? "Downed" : "Coach's notes";
+      killLineEl.hidden = !killed;
+      coachNextTitleEl.hidden = killed;
+      coachNextEl.hidden = killed;
+      if (killed) {
+        const deaths = detail.summary.deaths.length;
+        const when = detail.attempt === 1 ? "first try" : `on attempt ${detail.attempt}`;
+        const losses = deaths === 0 ? "nobody dead" : `${deaths} ${deaths === 1 ? "death" : "deaths"}`;
+        killLineEl.textContent = `${detail.encounter_name} fell ${when}, in ${formatDuration(detail.fight_ms)} with ${losses}.`;
+      }
+
       if (detail.review_status === "pending") {
         coachPendingEl.textContent = "New pull found. Analyzing…";
         startCoachPoll();
         return;
       }
       if (detail.review_status === "skipped") {
-        coachChamberEl.hidden = true;
+        coachChamberEl.hidden = !killed;
         return;
       }
       if (detail.review_status === "failed" || !detail.review) {

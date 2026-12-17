@@ -239,6 +239,25 @@ test.describe("AI coach notes", () => {
     await expect(page.locator("#pull-replay-label")).toHaveText("Nox Zul · Shaman · Healer");
     await expect(page.locator("#pull-focus")).toHaveValue("1");
   });
+
+  test("a kill shows how the boss went down instead of a plan for the next pull", async ({ page, site }) => {
+    site.signIn(null);
+    const kill = structuredClone(PULL_DETAIL);
+    Object.assign(kill, { success: true, boss_hp_pct_end: 0, attempt: 3 });
+    kill.summary.encounter.success = true;
+    kill.review!.next_pull = ["Spread earlier"]; // a review saved before kills dropped the plan
+    await page.route(`**/api/pulls/${PULL_DETAIL.id}`, (route) => route.fulfill({ json: kill }));
+
+    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    await expect(page.locator("#h-pull-coach")).toHaveText("Downed");
+    const deaths = kill.summary.deaths.length;
+    await expect(page.locator("#pull-kill-line")).toHaveText(
+      `Deepscar Matriarch fell on attempt 3, in 0:12 with ${deaths} ${deaths === 1 ? "death" : "deaths"}.`,
+    );
+    await expect(page.locator("#pull-coach-headline")).toHaveText(kill.review!.headline);
+    await expect(page.locator("#pull-coach-next-title")).toBeHidden();
+    await expect(page.locator("#pull-coach-next")).toBeHidden();
+  });
 });
 
 test.describe("recent pulls list", () => {
