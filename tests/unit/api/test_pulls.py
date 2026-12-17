@@ -11,9 +11,10 @@ import json
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from sidequest_common.models import Member, PullUploadAttempt
+from sidequest_common.models import Pull as PullRow
 from sidequest_common.models import SoftresEntry as SoftresEntryRow
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
 from tests.conftest import GUILD_ID, TEST_API_KEY
@@ -438,6 +439,36 @@ async def test_only_raids_show_in_the_guild_feed_and_receive_discord_destination
     assert {row["id"] for row in pending.json()} == {ids[zone] for zone in raids}
     detail = await member_client.get(f"{PULLS_PATH}/{ids['Scholomance']}")
     assert detail.json()["encounter_name"] == "Darkmaster Gandling"
+
+
+async def test_a_raid_logged_under_another_zone_name_is_still_a_raid(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """Forever logs Barrow Deeps as "Winterspring" or "Blackmaw Hold"; its map id (3052) decides, and a re-upload
+    of a pull stored before that fix repairs it."""
+    await login_as(member_client, discord_state, discord_id=7064, roles=[])
+    bot = {"X-API-Key": TEST_API_KEY}
+    await member_client.put(f"{BOT_PULLS_PATH}/channel", json={"channel_id": "123456"}, headers=bot)
+
+    payload = _pull_payload(zone="Winterspring", encounter_id=3491, started_at=BASE_START)
+    payload["encounter"].update(name="Chillhowl", instance_id=3052, difficulty=243, group_size=10)
+    response = await _upload(member_client, payload)
+    assert response.status_code == 201, response.text
+    pull_id = response.json()["id"]
+
+    feed = await member_client.get(PULLS_PATH)
+    assert [(row["id"], row["zone"]) for row in feed.json()] == [(pull_id, "Barrow Deeps")]
+    pending = await member_client.get(f"{BOT_PULLS_PATH}/pending", headers=bot)
+    assert {row["id"]: row["channel_id"] for row in pending.json()} == {pull_id: "123456"}
+
+    async with db_sessionmaker() as session:
+        await session.execute(update(PullRow).where(PullRow.public_id == pull_id).values(zone="Winterspring"))
+        await session.commit()
+    response = await _upload(member_client, payload)
+    assert response.status_code == 200, response.text
+    assert response.json()["duplicate"] is True
+    feed = await member_client.get(PULLS_PATH)
+    assert [row["zone"] for row in feed.json()] == ["Barrow Deeps"]
 
 
 async def test_bot_pending_drops_reviewed_pulls_with_nowhere_to_post(

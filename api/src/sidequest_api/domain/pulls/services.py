@@ -41,6 +41,7 @@ from sidequest_common.schemas import (
     PullChannel,
     PullDetail,
     PullDiscordUpdate,
+    PullEncounter,
     PullListItem,
     PullNightDeath,
     PullNightEntry,
@@ -96,6 +97,23 @@ def _raid_zones() -> dict[str, str]:
         for spelling in (name, name.replace("'", "\u2019")):
             zones[spelling] = zones[f"the {spelling}"] = raid.slug
     return zones
+
+
+# The combat log's instance (map) id per raid slug. The zone name can't be trusted on Forever: a Barrow Deeps log
+# names the raid "Winterspring" or "Blackmaw Hold" depending on where the logger zoned in, while its
+# ENCOUNTER_START lines always carry map 3052.
+_RAID_INSTANCE_IDS = {249: "onyxias-lair", 2981: "hyjal-summit", 3052: "barrow-deeps"}
+
+
+@cache
+def _raid_names() -> dict[str, str]:
+    return {raid.slug: raid.name for raid in list_raids()}
+
+
+def _pull_zone(encounter: PullEncounter) -> str:
+    """The zone stored for a pull: the raid catalog's name when its instance id is a known raid, else as logged."""
+    slug = _RAID_INSTANCE_IDS.get(encounter.instance_id)
+    return _raid_names()[slug] if slug else encounter.zone
 
 
 def _is_raid() -> ColumnElement[bool]:
@@ -159,6 +177,10 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             if sample_count > existing.track_sample_count:
                 self._apply_payload(existing, payload, gz_bytes, death_count=death_count, sample_count=sample_count)
                 await session.commit()
+            elif existing.zone != (zone := _pull_zone(payload.encounter)):
+                # A re-upload repairs a pull stored under a misleading logged zone.
+                existing.zone = zone
+                await session.commit()
             pull = existing
             status_code = 200
         else:
@@ -168,7 +190,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             pull.softres_sheet_id = await self._find_softres_sheet(
                 uploader=uploader,
                 logger_name=payload.source.logger.name,
-                zone=payload.encounter.zone,
+                zone=pull.zone,
                 pull_started_at=payload.started_at,
             )
             session.add(pull)
@@ -183,7 +205,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
     ) -> None:
         pull.encounter_id = payload.encounter.id
         pull.encounter_name = payload.encounter.name
-        pull.zone = payload.encounter.zone
+        pull.zone = _pull_zone(payload.encounter)
         pull.difficulty_id = payload.encounter.difficulty
         pull.group_size = payload.encounter.group_size
         pull.success = payload.encounter.success
