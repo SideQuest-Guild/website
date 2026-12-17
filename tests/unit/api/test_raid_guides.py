@@ -1,6 +1,6 @@
 """Checks the hand-written raid guide JSON (``website/src/data/raids/<slug>.json``) against the soft-reserve loot
-catalog (``api/src/sidequest_api/domain/softres/raid_loot.json``, from OneForAll): every catalog raid has a guide,
-and every non-Trash catalog boss matches exactly one guide stop by name or alias, case-insensitively, so the
+catalog (``api/src/sidequest_api/domain/softres/raid_loot.json``): every catalog raid has a guide,
+and every boss matches exactly one guide stop by name or alias, case-insensitively, so the
 soft-reserve sheet's per-boss "Guide" link always has somewhere to point.
 
 See ``local://raid-guides-contract.md``.
@@ -55,9 +55,15 @@ def test_every_boss_matches_exactly_one_guide_stop(raid: dict[str, Any]) -> None
         pytest.skip(f"{raid['slug']}'s guide isn't written yet")
     guide = json.loads(path.read_text())
     owners = _stop_name_owners(guide)
+    stops = {stop["name"]: stop["loot"] for stop in guide["stops"] if stop["kind"] == "boss"}
     for boss in raid["bosses"]:
-        if boss["name"] == "Trash":
-            continue
-        assert boss["name"].lower() in owners, (
-            f"{raid['slug']}: catalog boss {boss['name']!r} has no matching guide stop (by name or alias)"
-        )
+        if boss["name"] in {"Trash", "Unassigned"}:
+            loot = guide["other_loot"][boss["name"]]
+        else:
+            assert boss["name"].lower() in owners, (
+                f"{raid['slug']}: catalog boss {boss['name']!r} has no matching guide stop (by name or alias)"
+            )
+            loot = stops[owners[boss["name"].lower()]]
+        assert sorted((item["item_id"], item["name"], item["slot"]) for item in loot) == sorted(
+            (item["id"], item["name"], item["slot"]) for item in boss["loot"]
+        ), f"{raid['slug']}: guide loot differs from the reserve list for {boss['name']}"

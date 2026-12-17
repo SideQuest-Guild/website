@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-11T04:58:20.586479+00:00",
-  "attribution": "OneForAll v6.14.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201)",
+  "generated_at": "2026-12-17T03:23:03.213539+00:00",
+  "attribution": "OneForAll v6.17.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201)",
   "raids": [
     {
       "slug": "barrow-deeps",
       "name": "Barrow Deeps",
       "size": 10,
-      "source": "OneForAll v6.14.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Barrow Deeps: announced Forever raid; boss names from the wowtbc.gg Forever loot tables, story from Blizzard (BlizzCon 2026). Loot from the wowtbc.gg loot tables (10.12.2026, tools/dungeon-check/wowtbc_raids.py).",
+      "source": "OneForAll v6.17.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Barrow Deeps: announced Forever raid; boss names from the wowtbc.gg Forever loot tables, story from Blizzard (BlizzCon 2026). Loot from the wowtbc.gg loot tables (10.12.2026, tools/dungeon-check/wowtbc_raids.py). Updated with discovered drops from https://wowtbc.gg/warcraftforever/loot-tables/raids/barrow-deeps/",
       "bosses": [
         {
           "name": "Deepscar Matriarch",
@@ -247,6 +247,24 @@
               "name": "Riptide Pendant",
               "slot": "Neck",
               "quality": 4
+            },
+            {
+              "id": 279495,
+              "name": "Leggings of Overwhelming Power",
+              "slot": "Legs, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278667,
+              "name": "Sorrow's Reflection",
+              "slot": "Ranged, Wand",
+              "quality": 4
+            },
+            {
+              "id": 278927,
+              "name": "Purified Loop",
+              "slot": "Finger",
+              "quality": 4
             }
           ]
         },
@@ -300,20 +318,291 @@
               "name": "Pulsewalker Boots",
               "slot": "Feet, Mail",
               "quality": 4
+            },
+            {
+              "id": 279494,
+              "name": "Vambraces of Echoing Stone",
+              "slot": "Wrist, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278663,
+              "name": "Cabochon-Stitched Leggings",
+              "slot": "Legs, Leather",
+              "quality": 4
             }
           ]
         },
         {
           "name": "Del'lynar Songwood",
-          "loot": []
+          "loot": [
+            {
+              "id": 278937,
+              "name": "Flickerstep Treads",
+              "slot": "Feet, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278941,
+              "name": "Songwood Grasps",
+              "slot": "Hands, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278975,
+              "name": "Inverted Stopwatch",
+              "slot": "Trinket",
+              "quality": 4
+            }
+          ]
         },
         {
           "name": "Ravus and Darlissa",
-          "loot": []
+          "loot": [
+            {
+              "id": 279498,
+              "name": "Locket of Forbidden Love",
+              "slot": "Neck",
+              "quality": 4
+            },
+            {
+              "id": 278916,
+              "name": "Waistguard of Hidden Splendor",
+              "slot": "Waist, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278964,
+              "name": "Darlissa's Embrace",
+              "slot": "Chest, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278965,
+              "name": "Lover's Guile",
+              "slot": "Waist, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278966,
+              "name": "Footpads of Secret Trysts",
+              "slot": "Feet, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278967,
+              "name": "Kilt of Eternal Devotion",
+              "slot": "Legs, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278968,
+              "name": "Mantle of Desire",
+              "slot": "Shoulder, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278969,
+              "name": "Idol of Primal Attraction",
+              "slot": "Relic, Idol",
+              "quality": 4
+            },
+            {
+              "id": 279034,
+              "name": "Corrupted Gloves of the Warden",
+              "slot": "Miscellaneous",
+              "quality": 4
+            },
+            {
+              "id": 279035,
+              "name": "Corrupted Gloves of the Sentinel",
+              "slot": "Miscellaneous",
+              "quality": 4
+            },
+            {
+              "id": 279036,
+              "name": "Corrupted Gloves of the Harbinger",
+              "slot": "Miscellaneous",
+              "quality": 4
+            }
+          ]
         },
         {
           "name": "Sonya Darkhallow",
-          "loot": []
+          "loot": [
+            {
+              "id": 278977,
+              "name": "Nightwarden Bindings",
+              "slot": "Wrist, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278981,
+              "name": "Signet of Darkhallow",
+              "slot": "Finger",
+              "quality": 4
+            },
+            {
+              "id": 279037,
+              "name": "Corrupted Leggings of the Warden",
+              "slot": "Miscellaneous",
+              "quality": 4
+            },
+            {
+              "id": 279038,
+              "name": "Corrupted Leggings of the Sentinel",
+              "slot": "Miscellaneous",
+              "quality": 4
+            },
+            {
+              "id": 279039,
+              "name": "Corrupted Leggings of the Harbinger",
+              "slot": "Miscellaneous",
+              "quality": 4
+            },
+            {
+              "id": 269027,
+              "name": "Sonya's Darkened Glaive",
+              "slot": "One-Hand, Sword",
+              "quality": 4
+            },
+            {
+              "id": 278943,
+              "name": "Bracers of Elsewhere",
+              "slot": "Wrist, Mail",
+              "quality": 4
+            }
+          ]
+        },
+        {
+          "name": "Umbrinoth",
+          "loot": [
+            {
+              "id": 278913,
+              "name": "Umbrinoth's Heart",
+              "slot": "Neck",
+              "quality": 4
+            },
+            {
+              "id": 278946,
+              "name": "Deepburn Mantle",
+              "slot": "Shoulder, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278988,
+              "name": "Legionmaster's Handgrips",
+              "slot": "Hands, Mail",
+              "quality": 4
+            }
+          ]
+        },
+        {
+          "name": "Unassigned",
+          "loot": [
+            {
+              "id": 279499,
+              "name": "Paradox Band",
+              "slot": "Finger",
+              "quality": 4
+            },
+            {
+              "id": 279503,
+              "name": "Talons of the Iron Raven",
+              "slot": "Hands, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278925,
+              "name": "Skullforged Pauldrons",
+              "slot": "Shoulder, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278944,
+              "name": "Waistguard of the Inexorable",
+              "slot": "Waist, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278970,
+              "name": "Legwraps of Gathering Flame",
+              "slot": "Legs, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278976,
+              "name": "Footpads of Final Judgment",
+              "slot": "Feet, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278978,
+              "name": "Bracers of Unending Watch",
+              "slot": "Wrist, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278979,
+              "name": "Warden's Resolve",
+              "slot": "Chest, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278980,
+              "name": "Hunter's Trophy",
+              "slot": "Neck",
+              "quality": 4
+            },
+            {
+              "id": 278665,
+              "name": "Riftbite",
+              "slot": "One-Hand, Axe",
+              "quality": 4
+            },
+            {
+              "id": 278670,
+              "name": "Edge of Obsession",
+              "slot": "One-Hand, Dagger",
+              "quality": 4
+            },
+            {
+              "id": 278671,
+              "name": "Parallax",
+              "slot": "Two-Hand, Staff",
+              "quality": 4
+            },
+            {
+              "id": 278678,
+              "name": "Drazhuul, Harvester of Empires",
+              "slot": "Two-Hand, Polearm",
+              "quality": 4
+            },
+            {
+              "id": 278940,
+              "name": "Circlet of Preserved Moments",
+              "slot": "Head, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278945,
+              "name": "The Uncertain Circle",
+              "slot": "Finger",
+              "quality": 4
+            },
+            {
+              "id": 278957,
+              "name": "Buriza-Do Kyanon",
+              "slot": "Ranged, Crossbow",
+              "quality": 4
+            },
+            {
+              "id": 278971,
+              "name": "Gloves of Distant Self",
+              "slot": "Hands, Cloth",
+              "quality": 4
+            }
+          ]
         },
         {
           "name": "Trash",
@@ -344,7 +633,7 @@
       "slug": "hyjal-summit",
       "name": "Hyjal Summit",
       "size": 20,
-      "source": "OneForAll v6.14.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Hyjal Summit: announced Forever raid; boss names from the wowtbc.gg Forever loot tables, story from Blizzard (BlizzCon 2026). Loot from the wowtbc.gg loot tables (10.12.2026, tools/dungeon-check/wowtbc_raids.py).",
+      "source": "OneForAll v6.17.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Hyjal Summit: announced Forever raid; boss names from the wowtbc.gg Forever loot tables, story from Blizzard (BlizzCon 2026). Loot from the wowtbc.gg loot tables (10.12.2026, tools/dungeon-check/wowtbc_raids.py). Updated with discovered drops from https://wowtbc.gg/warcraftforever/loot-tables/raids/hyjal-summit/",
       "bosses": [
         {
           "name": "Bandalar",
@@ -569,6 +858,18 @@
               "name": "Dynastic Breastplate",
               "slot": "Chest, Plate",
               "quality": 4
+            },
+            {
+              "id": 278497,
+              "name": "Cord of Ancient Burden",
+              "slot": "Waist, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278216,
+              "name": "Bulwark of Lost Seasons",
+              "slot": "Off Hand, Shield",
+              "quality": 4
             }
           ]
         },
@@ -670,6 +971,24 @@
               "name": "Starcaller Cord",
               "slot": "Waist, Mail",
               "quality": 4
+            },
+            {
+              "id": 278498,
+              "name": "Astraea's Promise",
+              "slot": "Finger",
+              "quality": 4
+            },
+            {
+              "id": 278520,
+              "name": "Moonscribe Trousers",
+              "slot": "Legs, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278539,
+              "name": "Astral Veil",
+              "slot": "Back",
+              "quality": 4
             }
           ]
         },
@@ -764,6 +1083,30 @@
               "id": 278546,
               "name": "Shockseed Amulet",
               "slot": "Neck",
+              "quality": 4
+            },
+            {
+              "id": 278298,
+              "name": "Skywarden Pendant",
+              "slot": "Neck",
+              "quality": 4
+            },
+            {
+              "id": 278537,
+              "name": "Great-Horn Gauntlets",
+              "slot": "Hands, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278547,
+              "name": "Nighthunt Signet",
+              "slot": "Finger",
+              "quality": 4
+            },
+            {
+              "id": 278499,
+              "name": "Kindred Bands",
+              "slot": "Wrist, Mail",
               "quality": 4
             }
           ]
@@ -981,9 +1324,15 @@
               "quality": 4
             },
             {
-              "id": 278441,
-              "name": "Dreamless Sky Epaulets",
-              "slot": "Shoulder, Cloth",
+              "id": 278545,
+              "name": "Dawnbloom Bracers",
+              "slot": "Wrist, Plate",
+              "quality": 4
+            },
+            {
+              "id": 279492,
+              "name": "Boots of Gentle Rain",
+              "slot": "Feet, Mail",
               "quality": 4
             }
           ]
@@ -1037,6 +1386,24 @@
               "id": 278453,
               "name": "Whisperchain Amulet",
               "slot": "Neck",
+              "quality": 4
+            },
+            {
+              "id": 278505,
+              "name": "Shackles of Lost Sisters",
+              "slot": "Wrist, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278445,
+              "name": "Vambraces of Bound Spirit",
+              "slot": "Wrist, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278474,
+              "name": "Legplates of Mourning",
+              "slot": "Legs, Plate",
               "quality": 4
             }
           ]
@@ -1102,6 +1469,60 @@
               "id": 278542,
               "name": "Dreamsap Wristguards",
               "slot": "Wrist, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278501,
+              "name": "Blackthorne Boots",
+              "slot": "Feet, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278222,
+              "name": "Beastbreaker",
+              "slot": "One-Hand, Mace",
+              "quality": 4
+            },
+            {
+              "id": 278313,
+              "name": "Cowl of Winter's Grace",
+              "slot": "Head, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278541,
+              "name": "Vest of Unshackled Beasts",
+              "slot": "Chest, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278223,
+              "name": "Fang of the Forlorn",
+              "slot": "Main Hand, Dagger",
+              "quality": 4
+            },
+            {
+              "id": 278321,
+              "name": "Snowdrift Bindings",
+              "slot": "Wrist, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278322,
+              "name": "Bearclaw Bracers",
+              "slot": "Wrist, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278323,
+              "name": "Great Bear's Mark",
+              "slot": "Neck",
+              "quality": 4
+            },
+            {
+              "id": 278544,
+              "name": "Wildfang Chainmail",
+              "slot": "Chest, Mail",
               "quality": 4
             }
           ]
@@ -1204,6 +1625,24 @@
               "name": "Moon Guard Warhelm",
               "slot": "Head, Mail",
               "quality": 4
+            },
+            {
+              "id": 278538,
+              "name": "Oath of Elune",
+              "slot": "Neck",
+              "quality": 4
+            },
+            {
+              "id": 278540,
+              "name": "Starlight Throwing Knives",
+              "slot": "Thrown, Thrown",
+              "quality": 4
+            },
+            {
+              "id": 279487,
+              "name": "Shoulders of the First Priestess",
+              "slot": "Shoulder, Cloth",
+              "quality": 4
             }
           ]
         },
@@ -1257,6 +1696,30 @@
               "name": "Cloak of the Unerring",
               "slot": "Back",
               "quality": 4
+            },
+            {
+              "id": 278502,
+              "name": "Stillwind's Bindings",
+              "slot": "Wrist, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278410,
+              "name": "Spaulders of the King's Hunt",
+              "slot": "Shoulder, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278411,
+              "name": "Legplates of Predatory Instinct",
+              "slot": "Legs, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278393,
+              "name": "Primeval Beast Girdle",
+              "slot": "Waist, Plate",
+              "quality": 4
             }
           ]
         },
@@ -1267,6 +1730,108 @@
               "id": 278455,
               "name": "Footwraps of Serenity",
               "slot": "Feet, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278506,
+              "name": "Ring of Root and Star",
+              "slot": "Finger",
+              "quality": 4
+            },
+            {
+              "id": 278443,
+              "name": "Leggings of Ancient Council",
+              "slot": "Legs, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278456,
+              "name": "Rootbinder's Boots",
+              "slot": "Feet, Leather",
+              "quality": 4
+            },
+            {
+              "id": 279488,
+              "name": "Nightsaber Leggings",
+              "slot": "Legs, Leather",
+              "quality": 4
+            },
+            {
+              "id": 279490,
+              "name": "Vanguard Greathelm",
+              "slot": "Head, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278408,
+              "name": "Chaps of Faded Reverie",
+              "slot": "Legs, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278392,
+              "name": "Grovemender's Cinch",
+              "slot": "Waist, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278407,
+              "name": "Gloves of Flourishing Grace",
+              "slot": "Hands, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278409,
+              "name": "Ashleaf Treads",
+              "slot": "Feet, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278446,
+              "name": "Cloak of the Verdant Conclave",
+              "slot": "Back",
+              "quality": 4
+            },
+            {
+              "id": 278447,
+              "name": "Sacred Glade Talwar",
+              "slot": "One-Hand, Sword",
+              "quality": 4
+            },
+            {
+              "id": 278454,
+              "name": "Astralthorn Dagger",
+              "slot": "Main Hand, Dagger",
+              "quality": 4
+            },
+            {
+              "id": 278457,
+              "name": "Starsong Circlet",
+              "slot": "Head, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278458,
+              "name": "Bracers of Natural Order",
+              "slot": "Wrist, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278459,
+              "name": "Direclaw Greaves",
+              "slot": "Feet, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278460,
+              "name": "Idol of the Wild Court",
+              "slot": "Relic, Idol",
+              "quality": 4
+            },
+            {
+              "id": 278522,
+              "name": "Footpads of the Sisterhood",
+              "slot": "Feet, Leather",
               "quality": 4
             }
           ]
@@ -1296,6 +1861,102 @@
               "id": 280213,
               "name": "Darkened Apotheosis Signet",
               "slot": "Finger",
+              "quality": 4
+            },
+            {
+              "id": 278488,
+              "name": "Thaloruun, Crown of the Wild King",
+              "slot": "Head, Leather",
+              "quality": 4
+            },
+            {
+              "id": 278477,
+              "name": "Sorlandris, Branch of a Thousand Shapes",
+              "slot": "Two-Hand, Staff",
+              "quality": 4
+            },
+            {
+              "id": 278481,
+              "name": "Final Bloom Spaulders",
+              "slot": "Shoulder, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278486,
+              "name": "Mortal King Legguards",
+              "slot": "Legs, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278487,
+              "name": "Wild God's Favor",
+              "slot": "Trinket",
+              "quality": 4
+            },
+            {
+              "id": 278495,
+              "name": "King's Covenant",
+              "slot": "Neck",
+              "quality": 4
+            },
+            {
+              "id": 279482,
+              "name": "Mantle of Malignant Ascension",
+              "slot": "Shoulder, Leather",
+              "quality": 4
+            },
+            {
+              "id": 280205,
+              "name": "Cloak of Wild Majesty",
+              "slot": "Back",
+              "quality": 4
+            },
+            {
+              "id": 280208,
+              "name": "Bracers of the Unmade King",
+              "slot": "Wrist, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 280209,
+              "name": "Gloves of Stolen Divinity",
+              "slot": "Hands, Leather",
+              "quality": 4
+            },
+            {
+              "id": 280210,
+              "name": "Ritualforged Breastplate",
+              "slot": "Chest, Mail",
+              "quality": 4
+            },
+            {
+              "id": 280211,
+              "name": "Bracers of Borrowed Power",
+              "slot": "Wrist, Plate",
+              "quality": 4
+            },
+            {
+              "id": 291869,
+              "name": "Wild God's Blessing",
+              "slot": "Trinket",
+              "quality": 4
+            },
+            {
+              "id": 278427,
+              "name": "Worldspine Maul",
+              "slot": "Two-Hand, Mace",
+              "quality": 4
+            },
+            {
+              "id": 278478,
+              "name": "Temerabor, Greatsword of Reckoning",
+              "slot": "Two-Hand, Sword",
+              "quality": 4
+            },
+            {
+              "id": 280207,
+              "name": "Amalgamation Splitter",
+              "slot": "One-Hand, Axe",
               "quality": 4
             }
           ]
@@ -1346,15 +2007,103 @@
               "quality": 4
             },
             {
-              "id": 278474,
-              "name": "Legplates of Mourning",
-              "slot": "Legs, Plate",
-              "quality": 4
-            },
-            {
               "id": 278475,
               "name": "Gorget of Remorse",
               "slot": "Neck",
+              "quality": 4
+            },
+            {
+              "id": 278507,
+              "name": "Dream Prison Shackles",
+              "slot": "Wrist, Plate",
+              "quality": 4
+            },
+            {
+              "id": 278441,
+              "name": "Dreamless Sky Epaulets",
+              "slot": "Shoulder, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278444,
+              "name": "Boots of Emerald Lightning",
+              "slot": "Feet, Mail",
+              "quality": 4
+            },
+            {
+              "id": 278448,
+              "name": "Lucid Slumber Leggings",
+              "slot": "Legs, Cloth",
+              "quality": 4
+            },
+            {
+              "id": 278476,
+              "name": "Bark of the Scale",
+              "slot": "Trinket",
+              "quality": 4
+            },
+            {
+              "id": 266152,
+              "name": "Bough of the World Tree",
+              "slot": "Two-Hand, Staff",
+              "quality": 4
+            },
+            {
+              "id": 266151,
+              "name": "Twisted Bough of the World Tree",
+              "slot": "Two-Hand, Staff",
+              "quality": 4
+            }
+          ]
+        },
+        {
+          "name": "Unassigned",
+          "loot": [
+            {
+              "id": 278452,
+              "name": "Warplate of Burden",
+              "slot": "Chest, Plate",
+              "quality": 4
+            }
+          ]
+        },
+        {
+          "name": "Trash",
+          "loot": [
+            {
+              "id": 279514,
+              "name": "Springtide Sash",
+              "slot": "Waist, Leather",
+              "quality": 4
+            },
+            {
+              "id": 279515,
+              "name": "Howling Peak Helm",
+              "slot": "Head, Mail",
+              "quality": 4
+            },
+            {
+              "id": 279516,
+              "name": "Overgrowth Leggings",
+              "slot": "Legs, Mail",
+              "quality": 4
+            },
+            {
+              "id": 279517,
+              "name": "Frost Giant Belt",
+              "slot": "Waist, Plate",
+              "quality": 4
+            },
+            {
+              "id": 279518,
+              "name": "Nordrassil's Ward",
+              "slot": "Finger",
+              "quality": 4
+            },
+            {
+              "id": 279513,
+              "name": "Dream's Divide",
+              "slot": "Main Hand, Dagger",
               "quality": 4
             }
           ]
@@ -1365,7 +2114,7 @@
       "slug": "onyxias-lair",
       "name": "Onyxia's Lair",
       "size": 40,
-      "source": "OneForAll v6.14.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Onyxia's Lair: quests and known drops from QuestieDB Forever, rewards from wowforevertalents.com, item details from Wowhead (Forever). See DUNGEON_DATA_SOURCES.txt.",
+      "source": "OneForAll v6.17.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Onyxia's Lair: quests and known drops from QuestieDB Forever, rewards from wowforevertalents.com, item details from Wowhead (Forever). See DUNGEON_DATA_SOURCES.txt. Updated with discovered drops from https://wowtbc.gg/warcraftforever/loot-tables/raids/onyxia-s-lair/",
       "bosses": [
         {
           "name": "Onyxia",
@@ -1506,6 +2255,12 @@
               "id": 228165,
               "name": "Dragonslayer's Javelin",
               "slot": "Thrown, Thrown",
+              "quality": 4
+            },
+            {
+              "id": 17067,
+              "name": "Ancient Cornerstone Grimoire",
+              "slot": "Held In Off-Hand",
               "quality": 4
             }
           ]

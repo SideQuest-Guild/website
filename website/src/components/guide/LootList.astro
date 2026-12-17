@@ -1,0 +1,29 @@
+---
+import type { Loot } from "../../data/dungeons";
+
+interface Props {
+  title: string;
+  items: Loot[];
+}
+
+const { title, items } = Astro.props;
+---
+
+<div class="loot">
+  <h3>{title}</h3>
+  <ul>
+    {items.map((item) => (
+      <li>
+        <a
+          class={`q-${item.quality} loot-name`}
+          href={`/items/detail/?id=${item.item_id}`}
+          data-wowhead={`item=${item.item_id}&domain=forever`}
+        >
+          [{item.name}]
+        </a>
+        <span class="loot-slot">{item.slot}</span>
+        {item.note && <span class="loot-note">{item.note}</span>}
+      </li>
+    ))}
+  </ul>
+</div>

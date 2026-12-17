@@ -32,20 +32,20 @@ import "../../../styles/room-items.css";
 
   <p class="status" id="item-detail-status" role="status" aria-live="polite"></p>
 
-  <div id="item-detail-content" hidden>
-    <section class="chamber" aria-labelledby="h-item">
-      <h2 class="chamber-title" id="h-item">
-        Item
-      </h2>
-      <div class="tooltip-card" id="item-tooltip-card"></div>
-      <p class="item-wowhead-link">
-        <!-- Wowhead's script puts its icon on every wowhead.com link; saying it's already there keeps it off the button. -->
-        <a id="item-wowhead-link" href="#" target="_blank" rel="noreferrer" data-astro-reload data-wh-icon-added="true">
-          View on Wowhead
-        </a>
-      </p>
-    </section>
+  <section class="chamber" id="item-summary" aria-labelledby="h-item" hidden>
+    <h2 class="chamber-title" id="h-item">
+      Item
+    </h2>
+    <div class="tooltip-card" id="item-tooltip-card"></div>
+    <p class="item-wowhead-link">
+      <!-- Wowhead's script puts its icon on every wowhead.com link; saying it's already there keeps it off the button. -->
+      <a id="item-wowhead-link" href="#" target="_blank" rel="noreferrer" data-astro-reload data-wh-icon-added="true">
+        View on Wowhead
+      </a>
+    </p>
+  </section>
 
+  <div id="item-detail-content" hidden>
     <section class="chamber" aria-labelledby="h-auctions">
       <h2 class="chamber-title" id="h-auctions">
         Auction house
@@ -160,6 +160,7 @@ import "../../../styles/room-items.css";
   } from "../../../scripts/api";
   import { loadWowheadTooltips, priceTrendSvg, refreshWowheadLinks } from "../../../scripts/items";
   import { onPage } from "../../../scripts/page";
+  import type { SoftresRaid } from "../../../scripts/softres";
 
   const RESPONSE_LABELS: Record<string, string> = {
     ms: "Main spec",
@@ -188,8 +189,31 @@ import "../../../styles/room-items.css";
       ${tooltipLines ? `<div class="item-tooltip-lines">${tooltipLines}</div>` : ""}
       <p class="item-sell-price">Sells for ${copperToGold(item.sell_price)}</p>
       ${lootPrice(item)}`;
-    requireElement<HTMLAnchorElement>("item-wowhead-link").href =
-      `https://www.wowhead.com/forever/item=${item.item_id}`;
+    showSummary(item.item_id);
+  }
+
+  // Newly discovered raid drops can reach the loot tables before Battle.net publishes their stats.
+  async function showRaidDrop(id: number, signal: AbortSignal): Promise<boolean> {
+    const raids = await apiFetch<SoftresRaid[]>("/api/softres/raids", { signal });
+    for (const raid of raids) {
+      for (const boss of raid.bosses) {
+        const item = boss.loot.find((drop) => drop.id === id);
+        if (!item) continue;
+        const source = boss.name === "Unassigned" ? "Boss not yet confirmed" : boss.name;
+        requireElement("item-tooltip-card").innerHTML = `
+          <p class="item-detail-name q-${escapeHtml(qualityClass(item.quality))}">${escapeHtml(item.name)}</p>
+          <p class="item-detail-meta">${escapeHtml(item.slot)} · <a href="/raid-guides/${encodeURIComponent(raid.slug)}/">${escapeHtml(raid.name)}</a> · ${escapeHtml(source)}</p>
+          <p class="item-tooltip-line">Battle.net hasn't published this item's stats yet.</p>`;
+        showSummary(item.id);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function showSummary(id: number): void {
+    requireElement("item-summary").hidden = false;
+    requireElement<HTMLAnchorElement>("item-wowhead-link").href = `https://www.wowhead.com/forever/item=${id}`;
     refreshWowheadLinks();
   }
 
@@ -466,7 +490,11 @@ import "../../../styles/room-items.css";
         statusEl.textContent = "";
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
-          statusEl.textContent = "There's no such item.";
+          try {
+            statusEl.textContent = (await showRaidDrop(Number(id), signal)) ? "" : "There's no such item.";
+          } catch (lookupError) {
+            statusEl.textContent = statusMessage(lookupError);
+          }
         } else if (err instanceof ApiError && err.status === 503) {
           statusEl.textContent = "Battle.net isn't answering right now, so this item can't be shown. Try again soon.";
         } else {

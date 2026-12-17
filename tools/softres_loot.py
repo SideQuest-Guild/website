@@ -1,4 +1,4 @@
-"""Builds the soft-reserves raid/loot catalog from the OneForAll addon's dungeon data.
+"""Build the raid loot catalog from OneForAll and the latest discoveries on wowtbc.gg.
 
 OneForAll (GPLv3, by Smoergi, CurseForge project 1714201) ships ``Data/Dungeons/{BarrowDeeps,HyjalSummit,
 OnyxiasLair}.lua``: each boss is ``{name = "...", loot = {{itemId, "Name", "Slot, Type", quality}, ...}}``; Barrow
@@ -11,8 +11,8 @@ Usage::
     uv run tools/softres_loot.py --addon-dir /tmp/ofa/OneForAll
     uv run tools/softres_loot.py  # downloads the newest release from CurseForge instead
 
-Writes ``api/src/sidequest_api/domain/softres/raid_loot.json`` (``--output`` to change that). Run via
-``make softres-loot``.
+Writes ``api/src/sidequest_api/domain/softres/raid_loot.json`` (``--output`` to change that).
+``make softres-loot`` also refreshes the raid guides, keeping their encounter order and item notes.
 """
 
 from __future__ import annotations
@@ -24,12 +24,16 @@ import tempfile
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import httpx
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = REPO_ROOT / "api/src/sidequest_api/domain/softres/raid_loot.json"
+GUIDES = REPO_ROOT / "website/src/data/raids"
+WOWTBC = "https://wowtbc.gg"
+QUALITIES = {1: "common", 2: "uncommon", 3: "rare", 4: "epic"}
+OTHER_DROPS = ("Unassigned", "Trash")
 
 CURSEFORGE_MOD_ID = 1714201
 CURSEFORGE_FILES_URL = f"https://www.curseforge.com/api/v1/mods/{CURSEFORGE_MOD_ID}/files"
@@ -224,6 +228,92 @@ def build_catalog(addon_dir: Path) -> dict[str, object]:
     }
 
 
+def _gear_item(item: dict[str, Any]) -> dict[str, Any]:
+    slot = item["slot"].title()
+    if slot == "Token":
+        slot = "Miscellaneous"
+    elif item.get("type") and slot != "Back":
+        slot += ", " + item["type"].title()
+    quality = next(key for key, label in QUALITIES.items() if label == item["rarity"])
+    return {"id": item["id"], "name": item["name"], "slot": slot, "quality": quality}
+
+
+def _merge_drops(raid: dict[str, Any], context: dict[str, Any]) -> None:
+    """Keep addon-only drops (bags, quest items), but prefer current boss assignments over older ones."""
+    table = next(table for table in context["loot"] if table["raid"] == raid["name"])
+    gear = {item["id"]: item for item in context["gearData"]}
+    drops = {boss["name"]: {item["id"]: item for item in boss["loot"]} for boss in raid["bosses"]}
+    owners = {item_id: name for name, items in drops.items() for item_id in items}
+    seen = set()
+    for boss in table["bosses"]:
+        name = boss["name"]
+        if name == "Unknown":
+            name = "Unassigned"
+        elif name == "Chillhowl" and "Deepscar Matriarch" in drops:
+            name = "Deepscar Matriarch"
+        for item_id in boss["items"]:
+            # Older items lack the discovery flag. Never import undiscovered placeholders.
+            if gear[item_id].get("discovered") is False:
+                continue
+            if item_id in seen:
+                msg = f"Ambiguous drop source for {item_id} in {raid['name']}"
+                raise ValueError(msg)
+            seen.add(item_id)
+            previous = owners.get(item_id)
+            if previous == name or (previous and name == "Unassigned"):
+                continue
+            item = drops[previous].pop(item_id) if previous else _gear_item(gear[item_id])
+            if name not in drops:
+                drops[name] = {}
+            drops[name][item_id] = item
+    names = [name for name in drops if name not in OTHER_DROPS]
+    names.extend(name for name in OTHER_DROPS if name in drops)
+    raid["bosses"] = [{"name": name, "loot": list(drops[name].values())} for name in names]
+
+
+def _refresh_drops(raids: list[dict[str, Any]]) -> None:
+    with httpx.Client(base_url=WOWTBC, timeout=30.0, follow_redirects=True) as client:
+        for raid in raids:
+            slug = raid["slug"] if raid["slug"] != "onyxias-lair" else "onyxia-s-lair"
+            path = f"/warcraftforever/loot-tables/raids/{slug}/"
+            response = client.get(f"/page-data{path}page-data.json")
+            response.raise_for_status()
+            _merge_drops(raid, response.json()["result"]["pageContext"])
+            raid["source"] += f" Updated with discovered drops from {WOWTBC}{path}"
+
+
+def _guide_data(raid: dict[str, Any]) -> dict[str, Any]:
+    guide = json.loads((GUIDES / f"{raid['slug']}.json").read_text(encoding="utf-8"))
+    stops = {
+        name.casefold(): stop
+        for stop in guide["stops"]
+        if stop["kind"] == "boss"
+        for name in (stop["name"], *stop.get("aliases", []))
+    }
+    notes = {item["item_id"]: item["note"] for stop in guide["stops"] for item in stop["loot"] if item["note"]}
+    other = {}
+    for boss in raid["bosses"]:
+        loot = [
+            {
+                "item_id": item["id"],
+                "name": item["name"],
+                "quality": QUALITIES[item["quality"]],
+                "slot": item["slot"],
+                "note": notes.get(item["id"], ""),
+            }
+            for item in boss["loot"]
+        ]
+        if boss["name"] in OTHER_DROPS:
+            other[boss["name"]] = loot
+        else:
+            stops[boss["name"].casefold()]["loot"] = loot
+    if other:
+        guide["other_loot"] = other
+    else:
+        guide.pop("other_loot", None)
+    return guide
+
+
 def download_addon(dest: Path) -> Path:
     """Downloads the newest OneForAll release from CurseForge and extracts it under ``dest``; returns its root dir."""
     with httpx.Client(headers={"User-Agent": USER_AGENT}, follow_redirects=True, timeout=30.0) as client:
@@ -254,6 +344,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--addon-dir", type=Path, default=None, help="A local OneForAll checkout, skips the download")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Where to write the JSON catalog")
+    parser.add_argument("--sync-guides", action="store_true", help="Also update the website's raid guides")
     args = parser.parse_args()
 
     if args.addon_dir is not None:
@@ -263,6 +354,13 @@ def main() -> None:
             addon_dir = download_addon(Path(tmp))
             catalog = build_catalog(addon_dir)
 
+    raids = catalog["raids"]
+    if args.addon_dir is None:
+        _refresh_drops(raids)
+    guides = [_guide_data(raid) for raid in raids] if args.sync_guides else []
+    for guide in guides:
+        path = GUIDES / f"{guide['slug']}.json"
+        path.write_text(json.dumps(guide, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     boss_count = sum(len(raid["bosses"]) for raid in catalog["raids"])

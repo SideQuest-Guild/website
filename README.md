@@ -231,9 +231,10 @@ channel set with `/marketreport channel`. It skips the post while the data is mo
 a PUG raid, and shares its link. Players pick their reserves from that raid's loot table, identifying with Discord,
 Battle.net, both, or just a typed character name. The leader can lock the sheet, fix a mistyped name or class, see
 the full change history, and copy either the `SQS1:` string for the SideQuest addon (shows reservations against the
-live raid roster and announces reservers when loot drops) or a CSV. The loot lists come from the OneForAll addon's
-raid data; `make softres-loot` refreshes them from a fresh OneForAll copy. Forever hides items until their first
-drop, so a leader can add an item the list doesn't show yet. The leader (or an officer) can also click **Start
+live raid roster and announces reservers when loot drops) or a CSV. `make softres-loot` refreshes the raid guides
+and reserve lists together from OneForAll and [wowtbc.gg](https://wowtbc.gg/warcraftforever/loot-tables/raids/).
+Unassigned drops have a known raid but no confirmed boss. When Battle.net doesn't list a drop yet, its item page
+shows the raid and slot. A leader can add a missing item to a sheet. The leader (or an officer) can also click **Start
 Discord group** to have the bot open the same PUG voice/chat group as `#lfg`'s PUG button, named after the sheet;
 the 24-hour invite shows on the sheet for every visitor, goes in the copied Discord post and the `SQS1:` string,
 and the addon whispers it with the sheet link. Anyone can join that group's voice channel to listen, but only its

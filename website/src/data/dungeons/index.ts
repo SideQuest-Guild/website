@@ -189,6 +189,7 @@ export interface Guide {
   keys_and_quests: KeyOrQuest[];
   floors: Floor[];
   stops: Stop[];
+  other_loot?: { Trash?: Loot[]; Unassigned?: Loot[] };
   /** The fastest sensible way through for a geared group at level. */
   route_paths: RoutePath[];
   /** Null when there's no meaningfully safer way. */

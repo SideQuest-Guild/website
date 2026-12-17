@@ -145,8 +145,9 @@ migration: ## Autogenerate a migration: make migration MSG="add thing"
 	@test -n "$(MSG)" || (echo 'usage: make migration MSG="describe change"' && exit 1)
 	@$(UV) run litestar --app $(APP) database make-migrations --no-prompt -m "$(MSG)"
 
-softres-loot: ## Regenerate the soft-reserves raid/loot catalog from the OneForAll addon (downloads the newest release)
-	@$(UV) run --no-sync python3 tools/softres_loot.py
+softres-loot: ## Refresh soft reserves and raid guides from OneForAll and wowtbc.gg
+	@$(UV) run --no-sync python3 tools/softres_loot.py --sync-guides
+	@$(WEB) npx oxfmt src/data/raids/*.json
 
 og-art: ## Recut the raid and dungeon guides' link-preview pictures from their official loading screens (wago.tools)
 	@$(UV) run tools/og_art.py

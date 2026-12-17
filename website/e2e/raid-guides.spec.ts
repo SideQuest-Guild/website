@@ -4,6 +4,17 @@
 import { SOFTRES_SHEET } from "./data";
 import { expect, test } from "./fixtures";
 
+test("Well of Sorrow lists Purified Loop as a ring with its own item page", async ({ page, site }) => {
+  site.signIn(null);
+  await page.goto("/raid-guides/barrow-deeps/");
+  const well = page
+    .locator("article[data-spread]")
+    .filter({ has: page.getByRole("heading", { name: "Well of Sorrow" }) });
+  const ring = well.locator(".loot li").filter({ hasText: "Purified Loop" });
+  await expect(ring.locator(".loot-slot")).toHaveText("Finger");
+  await expect(ring.getByRole("link")).toHaveAttribute("href", "/items/detail/?id=278927");
+});
+
 test.describe("raid guide video", () => {
   test("loads nothing from YouTube until the visitor presses play, then fills the frame with the nocookie player", async ({
     page,

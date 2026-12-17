@@ -63,7 +63,11 @@
       "name": "Onyxia",
       "npc_id": 10184,
       "model_id": 8570,
-      "kill_targets": { "reasonable": 480, "stretch": 360, "optimal": 270 },
+      "kill_targets": {
+        "reasonable": 480,
+        "stretch": 360,
+        "optimal": 270
+      },
       "floor": null,
       "x": null,
       "y": null,
@@ -103,77 +107,174 @@
       "dps": "Stand at her flanks only. Burn her as hard as you can before she lifts off around 65%.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Shard of the Scale", "item_id": 17064, "quality": "epic", "slot": "Trinket", "note": "" },
-        { "name": "Deathbringer", "item_id": 17068, "quality": "epic", "slot": "One-Hand, Axe", "note": "" },
         {
-          "name": "Vis'kag the Bloodletter",
+          "item_id": 17064,
+          "name": "Shard of the Scale",
+          "quality": "epic",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "item_id": 17068,
+          "name": "Deathbringer",
+          "quality": "epic",
+          "slot": "One-Hand, Axe",
+          "note": ""
+        },
+        {
           "item_id": 17075,
+          "name": "Vis'kag the Bloodletter",
           "quality": "epic",
           "slot": "One-Hand, Sword",
           "note": ""
         },
         {
-          "name": "Onyxia Hide Backpack",
           "item_id": 17966,
+          "name": "Onyxia Hide Backpack",
           "quality": "uncommon",
           "slot": "Miscellaneous",
           "note": "18-slot bag"
         },
         {
-          "name": "Head of Onyxia",
           "item_id": 18423,
+          "name": "Head of Onyxia",
           "quality": "epic",
           "slot": "Miscellaneous",
           "note": "Quest item for Victory for the Alliance / Victory for the Horde"
         },
         {
-          "name": "Mature Black Dragon Sinew",
           "item_id": 18705,
+          "name": "Mature Black Dragon Sinew",
           "quality": "epic",
           "slot": "Miscellaneous",
           "note": "Hunter quest item for A Proper String"
         },
-        { "name": "Draconic for Dummies", "item_id": 21108, "quality": "epic", "slot": "Miscellaneous", "note": "" },
-        { "name": "Key to the Kingdom", "item_id": 228166, "quality": "epic", "slot": "Two-Hand, Staff", "note": "" },
-        { "name": "Sash of the Broodmother", "item_id": 278548, "quality": "epic", "slot": "Waist, Cloth", "note": "" },
         {
-          "name": "Bracers of Royal Authority",
+          "item_id": 21108,
+          "name": "Draconic for Dummies",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": ""
+        },
+        {
+          "item_id": 228166,
+          "name": "Key to the Kingdom",
+          "quality": "epic",
+          "slot": "Two-Hand, Staff",
+          "note": ""
+        },
+        {
+          "item_id": 278548,
+          "name": "Sash of the Broodmother",
+          "quality": "epic",
+          "slot": "Waist, Cloth",
+          "note": ""
+        },
+        {
           "item_id": 278549,
+          "name": "Bracers of Royal Authority",
           "quality": "epic",
           "slot": "Wrist, Plate",
           "note": ""
         },
-        { "name": "Regent's Veil", "item_id": 278550, "quality": "epic", "slot": "Back", "note": "" },
-        { "name": "Matron's Call", "item_id": 278551, "quality": "epic", "slot": "Main Hand, Mace", "note": "" },
-        { "name": "Grips of Influence", "item_id": 278552, "quality": "epic", "slot": "Hands, Leather", "note": "" },
-        { "name": "Prestor's Stride", "item_id": 278553, "quality": "epic", "slot": "Legs, Mail", "note": "" },
         {
-          "name": "Corrupted Helm of the Warden",
+          "item_id": 278550,
+          "name": "Regent's Veil",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 278551,
+          "name": "Matron's Call",
+          "quality": "epic",
+          "slot": "Main Hand, Mace",
+          "note": ""
+        },
+        {
+          "item_id": 278552,
+          "name": "Grips of Influence",
+          "quality": "epic",
+          "slot": "Hands, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278553,
+          "name": "Prestor's Stride",
+          "quality": "epic",
+          "slot": "Legs, Mail",
+          "note": ""
+        },
+        {
           "item_id": 279031,
+          "name": "Corrupted Helm of the Warden",
           "quality": "epic",
           "slot": "Miscellaneous",
           "note": "Tier 2 helm token"
         },
         {
-          "name": "Corrupted Helm of the Sentinel",
           "item_id": 279032,
+          "name": "Corrupted Helm of the Sentinel",
           "quality": "epic",
           "slot": "Miscellaneous",
           "note": "Tier 2 helm token"
         },
         {
-          "name": "Corrupted Helm of the Harbinger",
           "item_id": 279033,
+          "name": "Corrupted Helm of the Harbinger",
           "quality": "epic",
           "slot": "Miscellaneous",
           "note": "Tier 2 helm token"
         },
-        { "name": "Black Court Bindings", "item_id": 279047, "quality": "epic", "slot": "Wrist, Cloth", "note": "" },
-        { "name": "Sapphiron Drape", "item_id": 17078, "quality": "epic", "slot": "Back", "note": "" },
-        { "name": "Eskhandar's Collar", "item_id": 18205, "quality": "epic", "slot": "Neck", "note": "" },
-        { "name": "Ring of Binding", "item_id": 18813, "quality": "epic", "slot": "Finger", "note": "" },
-        { "name": "Deceit", "item_id": 228162, "quality": "epic", "slot": "Main Hand, Dagger", "note": "" },
-        { "name": "Dragonslayer's Javelin", "item_id": 228165, "quality": "epic", "slot": "Thrown, Thrown", "note": "" }
+        {
+          "item_id": 279047,
+          "name": "Black Court Bindings",
+          "quality": "epic",
+          "slot": "Wrist, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 17078,
+          "name": "Sapphiron Drape",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 18205,
+          "name": "Eskhandar's Collar",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 18813,
+          "name": "Ring of Binding",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 228162,
+          "name": "Deceit",
+          "quality": "epic",
+          "slot": "Main Hand, Dagger",
+          "note": ""
+        },
+        {
+          "item_id": 228165,
+          "name": "Dragonslayer's Javelin",
+          "quality": "epic",
+          "slot": "Thrown, Thrown",
+          "note": ""
+        },
+        {
+          "item_id": 17067,
+          "name": "Ancient Cornerstone Grimoire",
+          "quality": "epic",
+          "slot": "Held In Off-Hand",
+          "note": ""
+        }
       ],
       "optional": false,
       "video_at": 0
@@ -332,7 +433,8 @@
     "https://us.forums.blizzard.com/en/wow/t/wow-forever-raid-adjustments-december-10/2446356",
     "https://www.method.gg/wow-forever/onyxias-lair-attunement-in-wow-forever-how-to-get-the-drakefire-amulet",
     "https://www.youtube.com/watch?v=FjN-EyF1jqM",
-    "/private/tmp/ofa/OneForAll/Data/Dungeons/OnyxiasLair.lua (OneForAll Forever addon data: npc id, quests, loot cross-check)"
+    "https://wowtbc.gg/warcraftforever/loot-tables/raids/onyxia-s-lair/",
+    "OneForAll (CurseForge project 1714201, OnyxiasLair.lua: NPC ID, quests and loot)"
   ],
   "unverified": [
     "No game-extracted or credited fan map for Onyxia's Lair was found: the same OneForAll addon folder that supplied other dungeons' loading-screen art has no Onyxia's Lair entry in its Assets/Dungeons folder, and no reproducible tool or source for the room's own parchment map turned up. Floors are left empty and every stop has no position, per the fallback the contract allows, rather than guessing a layout.",

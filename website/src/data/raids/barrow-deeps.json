@@ -7,8 +7,8 @@
   "subzone": "Mount Hyjal",
   "levels": "60",
   "players": 10,
-  "duration": "about 2 hours for a first clear of the five open bosses; the last three are brand new and too few groups have reached them to estimate",
-  "summary": "The Barrow Deeps is WoW Forever's new 10-player raid, an underground prison beneath Mount Hyjal that held Illidan Stormrage for ten thousand years in Warcraft III. It opened on 9 December 2026 with no attunement and three separate entrances, each dropping a group into a different part of the instance. Eight bosses are named in Blizzard's own raid achievement, Conqueror of the Deeps: five are open from the first pull, and each of those five drops a shard of the Brooch of the Wardens. Forge the brooch - which also needs reputation with The Watchers - and it opens Vord'anaar Prison, the locked wing holding the last three bosses. The game files hint at a ninth encounter, Umbrinoth, that is not in Blizzard's count or the loot catalog and is left out of this guide.",
+  "duration": "about 2 hours for a first clear of the five open bosses",
+  "summary": "Barrow Deeps is a 10-player raid beneath Mount Hyjal. The five bosses you can reach from the start each drop a shard of the Brooch of the Wardens. Forge the brooch with reputation from The Watchers to open Vord'anaar Prison. The three bosses inside complete the Conqueror of the Deeps achievement. For a ninth encounter, resurrect Sonya Darkhallow after the kill to summon Umbrinoth.",
   "entrance": "Three ways in, each landing in a different part of the raid: a cave partway up Mount Hyjal near the Tainted Foothills flight point (/way 68.9, 62.5), a ruined building south of Lake Kel'Theril in Winterspring near the Everlook flight point (/way 49.8, 47.2) - this is also where The Watchers' quartermaster, Nelanna Keeneye, stands - and a sparkling hole in the floor of Blackmaw Hold in Azshara, just past that dungeon's last boss. No attunement is needed for any of them; no flight path reaches the raid directly, and meeting stones don't summon at level 60, so walk in or bring a warlock.",
   "keys_and_quests": [
     {
@@ -93,28 +93,76 @@
       "dps": "Spread 5 or more yards apart at all times and dodge the telegraphed snow boulders. Run away from the boss during each pull and get clear of 20 yards before he lands.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Chillhowl's Dominion", "item_id": 279493, "quality": "epic", "slot": "Hands, Plate", "note": "" },
         {
-          "name": "Deepscar Knucklebreaker",
+          "item_id": 279493,
+          "name": "Chillhowl's Dominion",
+          "quality": "epic",
+          "slot": "Hands, Plate",
+          "note": ""
+        },
+        {
           "item_id": 278555,
+          "name": "Deepscar Knucklebreaker",
           "quality": "epic",
           "slot": "One-Hand, Mace",
           "note": ""
         },
-        { "name": "Legguards of Bitter Cold", "item_id": 278611, "quality": "epic", "slot": "Legs, Mail", "note": "" },
-        { "name": "Deepwell Armguards", "item_id": 278657, "quality": "epic", "slot": "Wrist, Plate", "note": "" },
-        { "name": "Eskhandar's Pelt", "item_id": 18204, "quality": "epic", "slot": "Back", "note": "" },
-        { "name": "Auroral Epaulets", "item_id": 278607, "quality": "epic", "slot": "Shoulder, Leather", "note": "" },
         {
-          "name": "Crown of the Hollow Queen",
+          "item_id": 278611,
+          "name": "Legguards of Bitter Cold",
+          "quality": "epic",
+          "slot": "Legs, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278657,
+          "name": "Deepwell Armguards",
+          "quality": "epic",
+          "slot": "Wrist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 18204,
+          "name": "Eskhandar's Pelt",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 278607,
+          "name": "Auroral Epaulets",
+          "quality": "epic",
+          "slot": "Shoulder, Leather",
+          "note": ""
+        },
+        {
           "item_id": 278615,
+          "name": "Crown of the Hollow Queen",
           "quality": "epic",
           "slot": "Head, Cloth",
           "note": ""
         },
-        { "name": "Winterhide Cinch", "item_id": 278616, "quality": "epic", "slot": "Waist, Leather", "note": "" },
-        { "name": "Snowrunners", "item_id": 278656, "quality": "epic", "slot": "Feet, Mail", "note": "" },
-        { "name": "Crystalstring Hornbow", "item_id": 278666, "quality": "epic", "slot": "Ranged, Bow", "note": "" }
+        {
+          "item_id": 278616,
+          "name": "Winterhide Cinch",
+          "quality": "epic",
+          "slot": "Waist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278656,
+          "name": "Snowrunners",
+          "quality": "epic",
+          "slot": "Feet, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278666,
+          "name": "Crystalstring Hornbow",
+          "quality": "epic",
+          "slot": "Ranged, Bow",
+          "note": ""
+        }
       ],
       "optional": true
     },
@@ -180,27 +228,75 @@
       "kicks_cc": "",
       "loot": [
         {
-          "name": "The Tangleclaw",
           "item_id": 278668,
+          "name": "The Tangleclaw",
           "quality": "epic",
           "slot": "Main Hand, Fist Weapon",
           "note": ""
         },
-        { "name": "Blackmaw Chopper", "item_id": 278669, "quality": "epic", "slot": "Two-Hand, Axe", "note": "" },
-        { "name": "Greatbear Legguards", "item_id": 278958, "quality": "epic", "slot": "Legs, Leather", "note": "" },
-        { "name": "Crown of the Blackmaw", "item_id": 278960, "quality": "epic", "slot": "Head, Plate", "note": "" },
-        { "name": "Omenfur Pelt", "item_id": 278962, "quality": "epic", "slot": "Back", "note": "" },
-        { "name": "Totem of Elders", "item_id": 278963, "quality": "epic", "slot": "Relic, Totem", "note": "" },
-        { "name": "Warbelt of the Wildlord", "item_id": 279497, "quality": "epic", "slot": "Waist, Mail", "note": "" },
         {
-          "name": "Hands of the Ancestors",
+          "item_id": 278669,
+          "name": "Blackmaw Chopper",
+          "quality": "epic",
+          "slot": "Two-Hand, Axe",
+          "note": ""
+        },
+        {
+          "item_id": 278958,
+          "name": "Greatbear Legguards",
+          "quality": "epic",
+          "slot": "Legs, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278960,
+          "name": "Crown of the Blackmaw",
+          "quality": "epic",
+          "slot": "Head, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278962,
+          "name": "Omenfur Pelt",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 278963,
+          "name": "Totem of Elders",
+          "quality": "epic",
+          "slot": "Relic, Totem",
+          "note": ""
+        },
+        {
+          "item_id": 279497,
+          "name": "Warbelt of the Wildlord",
+          "quality": "epic",
+          "slot": "Waist, Mail",
+          "note": ""
+        },
+        {
           "item_id": 278947,
+          "name": "Hands of the Ancestors",
           "quality": "epic",
           "slot": "Hands, Leather",
           "note": ""
         },
-        { "name": "Skyhowl Spaulder", "item_id": 278959, "quality": "epic", "slot": "Shoulder, Mail", "note": "" },
-        { "name": "Earthshaker Sabatons", "item_id": 278961, "quality": "epic", "slot": "Feet, Plate", "note": "" }
+        {
+          "item_id": 278959,
+          "name": "Skyhowl Spaulder",
+          "quality": "epic",
+          "slot": "Shoulder, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278961,
+          "name": "Earthshaker Sabatons",
+          "quality": "epic",
+          "slot": "Feet, Plate",
+          "note": ""
+        }
       ],
       "optional": true
     },
@@ -265,22 +361,76 @@
       "dps": "Put everything on Arrax, not Khalith; break any cocoon the instant it appears. Keep the two spiders close together so both lose health together and die around the same time.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Gallowsbough", "item_id": 278664, "quality": "epic", "slot": "Two-Hand, Staff", "note": "" },
-        { "name": "Dreadspun Legwraps", "item_id": 278934, "quality": "epic", "slot": "Legs, Cloth", "note": "" },
         {
-          "name": "Mask of the Dreadmother",
+          "item_id": 278664,
+          "name": "Gallowsbough",
+          "quality": "epic",
+          "slot": "Two-Hand, Staff",
+          "note": ""
+        },
+        {
+          "item_id": 278934,
+          "name": "Dreadspun Legwraps",
+          "quality": "epic",
+          "slot": "Legs, Cloth",
+          "note": ""
+        },
+        {
           "item_id": 278936,
+          "name": "Mask of the Dreadmother",
           "quality": "epic",
           "slot": "Head, Leather",
           "note": ""
         },
-        { "name": "Venomclasp Gauntlets", "item_id": 278938, "quality": "epic", "slot": "Hands, Plate", "note": "" },
-        { "name": "The Hanging Thread", "item_id": 278939, "quality": "epic", "slot": "Trinket", "note": "" },
-        { "name": "Gravesilk Mantle", "item_id": 278942, "quality": "epic", "slot": "Shoulder, Mail", "note": "" },
-        { "name": "Broodweaver's Sabatons", "item_id": 279496, "quality": "epic", "slot": "Feet, Plate", "note": "" },
-        { "name": "Webwoven Sash", "item_id": 278659, "quality": "epic", "slot": "Waist, Cloth", "note": "" },
-        { "name": "Twin Fang Mantle", "item_id": 278660, "quality": "epic", "slot": "Shoulder, Leather", "note": "" },
-        { "name": "Scarletfang Vest", "item_id": 278935, "quality": "epic", "slot": "Chest, Leather", "note": "" }
+        {
+          "item_id": 278938,
+          "name": "Venomclasp Gauntlets",
+          "quality": "epic",
+          "slot": "Hands, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278939,
+          "name": "The Hanging Thread",
+          "quality": "epic",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "item_id": 278942,
+          "name": "Gravesilk Mantle",
+          "quality": "epic",
+          "slot": "Shoulder, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 279496,
+          "name": "Broodweaver's Sabatons",
+          "quality": "epic",
+          "slot": "Feet, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278659,
+          "name": "Webwoven Sash",
+          "quality": "epic",
+          "slot": "Waist, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278660,
+          "name": "Twin Fang Mantle",
+          "quality": "epic",
+          "slot": "Shoulder, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278935,
+          "name": "Scarletfang Vest",
+          "quality": "epic",
+          "slot": "Chest, Leather",
+          "note": ""
+        }
       ],
       "optional": true
     },
@@ -333,19 +483,76 @@
       "dps": "This fight is a pure damage check: use your strongest, most expensive cooldowns the whole way since they cost nothing. Kill Corrupted Tears on sight and stay 8 or more yards from other players to avoid sharing stacks.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Undertow Legplates", "item_id": 278932, "quality": "epic", "slot": "Legs, Plate", "note": "" },
-        { "name": "Hexcalibur", "item_id": 278661, "quality": "epic", "slot": "Two-Hand, Sword", "note": "" },
-        { "name": "Manaflow Bracers", "item_id": 278928, "quality": "epic", "slot": "Wrist, Cloth", "note": "" },
-        { "name": "Moonmist Mask", "item_id": 278929, "quality": "epic", "slot": "Head, Leather", "note": "" },
-        { "name": "Stillwater Striders", "item_id": 278930, "quality": "epic", "slot": "Feet, Leather", "note": "" },
         {
-          "name": "Breastplate of the Drowned Moon",
+          "item_id": 278932,
+          "name": "Undertow Legplates",
+          "quality": "epic",
+          "slot": "Legs, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278661,
+          "name": "Hexcalibur",
+          "quality": "epic",
+          "slot": "Two-Hand, Sword",
+          "note": ""
+        },
+        {
+          "item_id": 278928,
+          "name": "Manaflow Bracers",
+          "quality": "epic",
+          "slot": "Wrist, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278929,
+          "name": "Moonmist Mask",
+          "quality": "epic",
+          "slot": "Head, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278930,
+          "name": "Stillwater Striders",
+          "quality": "epic",
+          "slot": "Feet, Leather",
+          "note": ""
+        },
+        {
           "item_id": 278931,
+          "name": "Breastplate of the Drowned Moon",
           "quality": "epic",
           "slot": "Chest, Mail",
           "note": ""
         },
-        { "name": "Riptide Pendant", "item_id": 278933, "quality": "epic", "slot": "Neck", "note": "" }
+        {
+          "item_id": 278933,
+          "name": "Riptide Pendant",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 279495,
+          "name": "Leggings of Overwhelming Power",
+          "quality": "epic",
+          "slot": "Legs, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278667,
+          "name": "Sorrow's Reflection",
+          "quality": "epic",
+          "slot": "Ranged, Wand",
+          "note": ""
+        },
+        {
+          "item_id": 278927,
+          "name": "Purified Loop",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        }
       ],
       "optional": true
     },
@@ -405,14 +612,76 @@
       "dps": "Stay behind the boss, out of the frontal cone. Walk away from every huge crystal as it appears, and clear or avoid nearby Frost Giants before the pull.",
       "kicks_cc": "",
       "loot": [
-        { "name": "Crystalheart Skullcap", "item_id": 278914, "quality": "epic", "slot": "Head, Mail", "note": "" },
-        { "name": "Gemcutter's Grips", "item_id": 278918, "quality": "epic", "slot": "Hands, Mail", "note": "" },
-        { "name": "Talusguard Legplates", "item_id": 278920, "quality": "epic", "slot": "Legs, Plate", "note": "" },
-        { "name": "Ring of Violet Diamonds", "item_id": 278921, "quality": "epic", "slot": "Finger", "note": "" },
-        { "name": "Strataspike", "item_id": 278614, "quality": "epic", "slot": "Two-Hand, Polearm", "note": "" },
-        { "name": "Crystalline Rampart", "item_id": 278658, "quality": "epic", "slot": "Off Hand, Shield", "note": "" },
-        { "name": "Garb of Endless Gleam", "item_id": 278662, "quality": "epic", "slot": "Chest, Cloth", "note": "" },
-        { "name": "Pulsewalker Boots", "item_id": 278919, "quality": "epic", "slot": "Feet, Mail", "note": "" }
+        {
+          "item_id": 278914,
+          "name": "Crystalheart Skullcap",
+          "quality": "epic",
+          "slot": "Head, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278918,
+          "name": "Gemcutter's Grips",
+          "quality": "epic",
+          "slot": "Hands, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278920,
+          "name": "Talusguard Legplates",
+          "quality": "epic",
+          "slot": "Legs, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278921,
+          "name": "Ring of Violet Diamonds",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278614,
+          "name": "Strataspike",
+          "quality": "epic",
+          "slot": "Two-Hand, Polearm",
+          "note": ""
+        },
+        {
+          "item_id": 278658,
+          "name": "Crystalline Rampart",
+          "quality": "epic",
+          "slot": "Off Hand, Shield",
+          "note": ""
+        },
+        {
+          "item_id": 278662,
+          "name": "Garb of Endless Gleam",
+          "quality": "epic",
+          "slot": "Chest, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278919,
+          "name": "Pulsewalker Boots",
+          "quality": "epic",
+          "slot": "Feet, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 279494,
+          "name": "Vambraces of Echoing Stone",
+          "quality": "epic",
+          "slot": "Wrist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278663,
+          "name": "Cabochon-Stitched Leggings",
+          "quality": "epic",
+          "slot": "Legs, Leather",
+          "note": ""
+        }
       ],
       "optional": true
     },
@@ -426,7 +695,7 @@
       "x": null,
       "y": null,
       "where": "Inside Vord'anaar Prison, behind the reputation door; the game files name two rooms inside (Prison of Desire, Enfeeblement Chamber) but which belongs to this boss isn't confirmed.",
-      "summary": "Details are still coming in. No group has killed this boss yet, so there's no confirmed strategy. The game files tie seven spells to him: a damage rune that punishes standing close to others, an arcane orb that costs charges as it travels and leaves a stacking vulnerability, unkillable Arcane Images he teleports among while blasting the area around himself and them, a mana-pool hazard the blasts leave behind, a whole-raid 12-second stun, and a portal he opens to something unnamed in the files.",
+      "summary": "Arcane Orb punishes the raid for every charge it has left when it lands. Players who intercept it lose a charge for the group but take a stacking vulnerability. Watch for Del'lynar to teleport between his images.",
       "abilities": [
         {
           "name": "Runic Tempest",
@@ -471,11 +740,33 @@
           "answer": "everyone"
         }
       ],
-      "tank": "Not confirmed yet - no group has reached a kill to report tank positioning or cooldown timing.",
-      "healer": "Not confirmed yet - no group has reported healing requirements for this fight.",
-      "dps": "Not confirmed yet, beyond not wasting attacks on the unkillable Arcane Images.",
+      "tank": "Keep a clear path away from the images when Del'lynar teleports.",
+      "healer": "Watch the players who intercept Arcane Orb, especially anyone with stacks of the vulnerability.",
+      "dps": "Stay on Del'lynar. The Arcane Images take no damage.",
       "kicks_cc": "",
-      "loot": [],
+      "loot": [
+        {
+          "item_id": 278937,
+          "name": "Flickerstep Treads",
+          "quality": "epic",
+          "slot": "Feet, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278941,
+          "name": "Songwood Grasps",
+          "quality": "epic",
+          "slot": "Hands, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278975,
+          "name": "Inverted Stopwatch",
+          "quality": "epic",
+          "slot": "Trinket",
+          "note": ""
+        }
+      ],
       "optional": false
     },
     {
@@ -488,7 +779,7 @@
       "x": null,
       "y": null,
       "where": "Inside Vord'anaar Prison, behind the reputation door; the game files name two rooms inside (Prison of Desire, Enfeeblement Chamber) but which belongs to this boss isn't confirmed.",
-      "summary": "Details are still coming in. No group has killed this pair yet. The client calls the fight \"Torment of the Sayaad\": Ravus and Darlissa share one health pool, and both draw players toward them with an overwhelming charm. Whoever reaches one becomes their reverer or devotee, and each demon grows stronger with every charmed player it collects, enraging once seven have reached them - so keeping players from closing the distance looks central to the fight, though no confirmed kill exists to say how a raid is meant to stop them.",
+      "summary": "Ravus and Darlissa share one health pool. Both draw players toward them with a charm. Each demon grows stronger as charmed players reach it and enrages at seven.",
       "abilities": [
         {
           "name": "Eternal Bondage",
@@ -527,11 +818,89 @@
           "answer": "everyone"
         }
       ],
-      "tank": "Not confirmed yet - no group has reached a kill to report tank positioning.",
-      "healer": "Not confirmed yet - no group has reported healing requirements for this fight.",
-      "dps": "Not confirmed yet, beyond keeping players from reaching either demon.",
+      "tank": "Keep an eye on how many charmed players have reached each demon.",
+      "healer": "Expect more damage as either demon gains devotees.",
+      "dps": "Damage to either boss counts. Keep charmed players away from both demons.",
       "kicks_cc": "",
-      "loot": [],
+      "loot": [
+        {
+          "item_id": 279498,
+          "name": "Locket of Forbidden Love",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278916,
+          "name": "Waistguard of Hidden Splendor",
+          "quality": "epic",
+          "slot": "Waist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278964,
+          "name": "Darlissa's Embrace",
+          "quality": "epic",
+          "slot": "Chest, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278965,
+          "name": "Lover's Guile",
+          "quality": "epic",
+          "slot": "Waist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278966,
+          "name": "Footpads of Secret Trysts",
+          "quality": "epic",
+          "slot": "Feet, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278967,
+          "name": "Kilt of Eternal Devotion",
+          "quality": "epic",
+          "slot": "Legs, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278968,
+          "name": "Mantle of Desire",
+          "quality": "epic",
+          "slot": "Shoulder, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278969,
+          "name": "Idol of Primal Attraction",
+          "quality": "epic",
+          "slot": "Relic, Idol",
+          "note": ""
+        },
+        {
+          "item_id": 279034,
+          "name": "Corrupted Gloves of the Warden",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": ""
+        },
+        {
+          "item_id": 279035,
+          "name": "Corrupted Gloves of the Sentinel",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": ""
+        },
+        {
+          "item_id": 279036,
+          "name": "Corrupted Gloves of the Harbinger",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": ""
+        }
+      ],
       "optional": false
     },
     {
@@ -544,7 +913,7 @@
       "x": null,
       "y": null,
       "where": "Inside Vord'anaar Prison, behind the reputation door; the game files name two rooms inside (Prison of Desire, Enfeeblement Chamber) but which belongs to this boss isn't confirmed.",
-      "summary": "Details are still coming in. No group has killed this boss yet - it's likely the raid's final encounter, since it's the only one of the eight with its own separate kill statistic in the files. The client's own internal name for the fight is \"The Fallen Warden\"; the server additionally titles her \"The Iron Raven\". Her spells throw knives and shadow waves at the raid, knock players back into pools of lingering shadow, and summon invulnerable spirits that attack at random - a rogue-style burst-and-mobility fight built around not standing in the shadow she leaves behind, though nothing about pacing or priority is confirmed without a kill.",
+      "summary": "Sonya throws knives and shadow waves at the raid. Check what's behind you before a knockback so you don't land in a shadow pool. After the kill, a healer can resurrect her to unlock Umbrinoth.",
       "abilities": [
         {
           "name": "Fan of Knives",
@@ -583,12 +952,127 @@
           "answer": "everyone"
         }
       ],
-      "tank": "Not confirmed yet - no group has reached a kill to report tank positioning.",
-      "healer": "Not confirmed yet - no group has reported healing requirements for this fight.",
-      "dps": "Not confirmed yet, beyond staying out of the shadow pools she leaves behind.",
+      "tank": "Leave room behind you for Shadow Wave's knockback.",
+      "healer": "Watch for the bleed after Fan of Knives.",
+      "dps": "Step out of the pools left by Shadow Barrage.",
       "kicks_cc": "",
-      "loot": [],
+      "loot": [
+        {
+          "item_id": 278977,
+          "name": "Nightwarden Bindings",
+          "quality": "epic",
+          "slot": "Wrist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278981,
+          "name": "Signet of Darkhallow",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 279037,
+          "name": "Corrupted Leggings of the Warden",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": ""
+        },
+        {
+          "item_id": 279038,
+          "name": "Corrupted Leggings of the Sentinel",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": ""
+        },
+        {
+          "item_id": 279039,
+          "name": "Corrupted Leggings of the Harbinger",
+          "quality": "epic",
+          "slot": "Miscellaneous",
+          "note": ""
+        },
+        {
+          "item_id": 269027,
+          "name": "Sonya's Darkened Glaive",
+          "quality": "epic",
+          "slot": "One-Hand, Sword",
+          "note": ""
+        },
+        {
+          "item_id": 278943,
+          "name": "Bracers of Elsewhere",
+          "quality": "epic",
+          "slot": "Wrist, Mail",
+          "note": ""
+        }
+      ],
       "optional": false
+    },
+    {
+      "n": 9,
+      "kind": "boss",
+      "name": "Umbrinoth",
+      "npc_id": 259913,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "After Sonya Darkhallow, have a healer resurrect her corpse.",
+      "summary": "Share Infernal Slash in front of the boss. Players with a mark need to leave the group before the mark expires or a healer dispels it.",
+      "abilities": [
+        {
+          "name": "Infernal Slash",
+          "spell_id": null,
+          "what": "Splits fire damage among players in front of the boss. Each hit increases the damage of the next Slash.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Mark of Doom",
+          "spell_id": null,
+          "what": "Kills the target after 10 seconds. Dispelling it damages everyone within 3 yards of the target.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Mark of Chaos",
+          "spell_id": null,
+          "what": "Leaves fire under the target and summons an Infernal where the mark ends.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Nether Tear",
+          "spell_id": null,
+          "what": "Opens a portal that summons Fel Imps.",
+          "answer": "dps"
+        }
+      ],
+      "tank": "Hold Umbrinoth facing the group so the Slash damage splits across the stack.",
+      "healer": "Dispel Doom once the target is clear of the group, before the 10 seconds run out.",
+      "dps": "Move Chaos away from the group and stay out of the Infernal's Hellfire.",
+      "kicks_cc": "",
+      "loot": [
+        {
+          "item_id": 278913,
+          "name": "Umbrinoth's Heart",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278946,
+          "name": "Deepburn Mantle",
+          "quality": "epic",
+          "slot": "Shoulder, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278988,
+          "name": "Legionmaster's Handgrips",
+          "quality": "epic",
+          "slot": "Hands, Mail",
+          "note": ""
+        }
+      ],
+      "optional": true
     }
   ],
   "route_paths": [],
@@ -635,16 +1119,17 @@
     "https://www.warcrafttavern.com/forever/news/the-barrow-deeps-raid-will-have-reputation-gated-bosses-in-wow-forever/",
     "https://www.youtube.com/watch?v=Rxwn_khWclA (Ctrl Alt Flex, 'WoW Forever Barrow Deeps: All 5 Bosses in 5 Minutes')",
     "Wowhead Forever spell tooltips (ids checked, https://nether.wowhead.com/forever/tooltip/spell/<id>)",
-    "website/api/src/sidequest_api/domain/softres/raid_loot.json (OneForAll v6.14.0, loot catalog)"
+    "https://www.hotspawn.com/world-of-warcraft/news/barrow-deeps-secret-boss-umbrinoth-wow-forever",
+    "https://wowtbc.gg/warcraftforever/loot-tables/raids/barrow-deeps/",
+    "OneForAll (CurseForge project 1714201)"
   ],
   "unverified": [
     "The catalog's boss order (website/api/src/sidequest_api/domain/softres/raid_loot.json) lists Khalith the Dreadspinner before Elder Tangleclaw; Blizzard's own raid achievement, Conqueror of the Deeps, and every Forever-specific site checked (Wowhead, Umbral Market, Icy Veins) order them the other way - Elder Tangleclaw second, Khalith the Dreadspinner third. This guide follows the achievement order; the catalog's positions 2 and 3 appear swapped, not the boss names themselves.",
     "The catalog calls the first boss 'Deepscar Matriarch'; the live Forever client (and every current community guide) calls it Chillhowl, kept here as an alias. Deepscar Matriarch was the name used in earlier beta builds.",
     "The first five bosses have no confirmed required kill order. The achievement orders them Chillhowl, Elder Tangleclaw, Khalith the Dreadspinner, Well of Sorrow, Amethrax; the shard-video this guide links (Ctrl Alt Flex) runs them Chillhowl, Elder Tangleclaw, Amethrax, Well of Sorrow, Khalith the Dreadspinner; the catalog differs from both. All three are marked 'optional' here since any order appears to work - each boss simply drops one shard toward the Brooch of the Wardens.",
     "Whether the last three bosses (Del'lynar Songwood, Ravus and Darlissa, Sonya Darkhallow) must be killed in a fixed order once the prison door is open isn't confirmed; this guide lists them in the achievement's order as a best guess, not a confirmed requirement.",
-    "No group had killed Del'lynar Songwood, Ravus and Darlissa or Sonya Darkhallow as of the last check (10 December 2026); their stops describe only what the game's spell files show, not a tested strategy. Sonya Darkhallow being the final boss is this guide's inference from her being the only one of the eight with a separate kill statistic in the files - Blizzard has not confirmed it.",
+    "The notes for Del'lynar Songwood, Ravus and Darlissa and Sonya Darkhallow are based on spell descriptions rather than a tested strategy.",
     "No in-game or fan map of the Barrow Deeps could be found; the raid's own map isn't in the client yet, per Umbral Market. The game files name several of the raid's rooms (Shimmering Cavern, Lucent Grotto, Fungi Forest, Silken Hollow, Lair of the Seer, Seat of the Raven, The Shadow Expanse, Vault of Chains, Vord'anaar Prison and its Prison of Desire and Enfeeblement Chamber) but do not say which boss stands in which room, except that Chillhowl is confirmed in the Shimmering Cavern and the reputation door is confirmed to sit between Chillhowl and Amethrax. Floors are left empty and stops unpositioned rather than guessing.",
-    "The game files hold a ninth encounter, Umbrinoth (creature 259913), with his own kill counter and seven known spells - but he is absent from Blizzard's raid achievement and from the loot catalog this guide follows, so he is left out of the stop list entirely rather than added as a ninth boss.",
     "How much reputation with The Watchers the Brooch of the Wardens needs, and whether boss kills (as opposed to trash and the Owl Statuette) grant any, is not known yet - a developer has only said to expect 'probably more than a week' before most groups reach the locked wing.",
     "Ability damage numbers, health totals and kill/wipe timings for the first five bosses come from a small number of first-kill reports (as few as one or two recorded pulls per boss) gathered within 24 hours of the raid opening; treat them as early snapshots, not settled tuning.",
     "The map and its boss spots come from Kushen's ForeverDungeonScout addon (used with credit, not official Blizzard art); the addon itself calls several of the spots first placements still being dragged into place, so a marker can sit a room away from where the boss really stands. The last three bosses, behind the prison door, have no marker yet. The replay on a pull review draws this map under the players once tools/calibrate-raid-map.ts has fitted world_bounds from real uploaded pulls."
@@ -654,5 +1139,151 @@
     "title": "WoW Forever Barrow Deeps: All 5 Bosses in 5 Minutes (Raid Guide)",
     "author": "Ctrl Alt Flex | WoW Forever",
     "author_url": "https://www.youtube.com/@CtrlAltFlex"
+  },
+  "other_loot": {
+    "Unassigned": [
+      {
+        "item_id": 279499,
+        "name": "Paradox Band",
+        "quality": "epic",
+        "slot": "Finger",
+        "note": ""
+      },
+      {
+        "item_id": 279503,
+        "name": "Talons of the Iron Raven",
+        "quality": "epic",
+        "slot": "Hands, Leather",
+        "note": ""
+      },
+      {
+        "item_id": 278925,
+        "name": "Skullforged Pauldrons",
+        "quality": "epic",
+        "slot": "Shoulder, Mail",
+        "note": ""
+      },
+      {
+        "item_id": 278944,
+        "name": "Waistguard of the Inexorable",
+        "quality": "epic",
+        "slot": "Waist, Plate",
+        "note": ""
+      },
+      {
+        "item_id": 278970,
+        "name": "Legwraps of Gathering Flame",
+        "quality": "epic",
+        "slot": "Legs, Cloth",
+        "note": ""
+      },
+      {
+        "item_id": 278976,
+        "name": "Footpads of Final Judgment",
+        "quality": "epic",
+        "slot": "Feet, Cloth",
+        "note": ""
+      },
+      {
+        "item_id": 278978,
+        "name": "Bracers of Unending Watch",
+        "quality": "epic",
+        "slot": "Wrist, Mail",
+        "note": ""
+      },
+      {
+        "item_id": 278979,
+        "name": "Warden's Resolve",
+        "quality": "epic",
+        "slot": "Chest, Plate",
+        "note": ""
+      },
+      {
+        "item_id": 278980,
+        "name": "Hunter's Trophy",
+        "quality": "epic",
+        "slot": "Neck",
+        "note": ""
+      },
+      {
+        "item_id": 278665,
+        "name": "Riftbite",
+        "quality": "epic",
+        "slot": "One-Hand, Axe",
+        "note": ""
+      },
+      {
+        "item_id": 278670,
+        "name": "Edge of Obsession",
+        "quality": "epic",
+        "slot": "One-Hand, Dagger",
+        "note": ""
+      },
+      {
+        "item_id": 278671,
+        "name": "Parallax",
+        "quality": "epic",
+        "slot": "Two-Hand, Staff",
+        "note": ""
+      },
+      {
+        "item_id": 278678,
+        "name": "Drazhuul, Harvester of Empires",
+        "quality": "epic",
+        "slot": "Two-Hand, Polearm",
+        "note": ""
+      },
+      {
+        "item_id": 278940,
+        "name": "Circlet of Preserved Moments",
+        "quality": "epic",
+        "slot": "Head, Cloth",
+        "note": ""
+      },
+      {
+        "item_id": 278945,
+        "name": "The Uncertain Circle",
+        "quality": "epic",
+        "slot": "Finger",
+        "note": ""
+      },
+      {
+        "item_id": 278957,
+        "name": "Buriza-Do Kyanon",
+        "quality": "epic",
+        "slot": "Ranged, Crossbow",
+        "note": ""
+      },
+      {
+        "item_id": 278971,
+        "name": "Gloves of Distant Self",
+        "quality": "epic",
+        "slot": "Hands, Cloth",
+        "note": ""
+      }
+    ],
+    "Trash": [
+      {
+        "item_id": 278992,
+        "name": "Barrow Bastion",
+        "quality": "epic",
+        "slot": "Off Hand, Shield",
+        "note": ""
+      },
+      {
+        "item_id": 279511,
+        "name": "Rootsilk Cuffs",
+        "quality": "epic",
+        "slot": "Wrist, Cloth",
+        "note": ""
+      },
+      {
+        "item_id": 279512,
+        "name": "Ring of Feral Hunger",
+        "quality": "epic",
+        "slot": "Finger",
+        "note": ""
+      }
+    ]
   }
 }

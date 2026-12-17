@@ -799,6 +799,14 @@ test.describe("items", () => {
     await expect(page.locator(".item-loot-price")).toContainText("125 GP main spec");
   });
 
+  test("a raid drop has a source even before Battle.net lists it", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto("/items/detail/?id=278202");
+    await expect(page.locator(".item-detail-name")).toHaveText("Dreampiercer");
+    await expect(page.locator(".item-detail-meta")).toContainText("Two-Hand, Polearm · Hyjal Summit · Bandalar");
+    await expect(page.locator("#item-detail-content")).toBeHidden();
+  });
+
   test("an unknown item says so plainly", async ({ page, site }) => {
     site.signIn(null);
     await page.goto("/items/detail/?id=999999999");

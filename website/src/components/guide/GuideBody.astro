@@ -6,6 +6,7 @@
 // "dungeon" or "raid".
 import FloorMap from "../dungeon/FloorMap.astro";
 import LinkedText from "../dungeon/LinkedText.astro";
+import LootList from "./LootList.astro";
 import {
   type Answer,
   type Guide,
@@ -510,30 +511,21 @@ const clipLabel = (clip: VideoClip): string =>
             <LinkedText parts={linkSpells(stop.kicks_cc)} />
           </p>
         )}
-        {stop.loot.length > 0 && (
-          <div class="loot">
-            <h3>Notable loot</h3>
-            <ul>
-              {stop.loot.map((item) => (
-                <li>
-                  <a
-                    class={`q-${item.quality} loot-name`}
-                    href={`/items/detail/?id=${item.item_id}`}
-                    data-wowhead={`item=${item.item_id}&domain=forever`}
-                  >
-                    [{item.name}]
-                  </a>
-                  <span class="loot-slot">{item.slot}</span>
-                  <span class="loot-note">{item.note}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {stop.loot.length > 0 && <LootList title="Notable loot" items={stop.loot} />}
       </article>
     ))}
   </div>
 </div>
+
+{guide.other_loot && (
+  <section class="chamber" aria-labelledby="h-other-drops">
+    <h2 class="chamber-title" id="h-other-drops">
+      Other drops
+    </h2>
+    {guide.other_loot.Trash && <LootList title="Trash" items={guide.other_loot.Trash} />}
+    {guide.other_loot.Unassigned && <LootList title="Boss not yet confirmed" items={guide.other_loot.Unassigned} />}
+  </section>
+)}
 
 <section class="chamber" aria-labelledby="h-tips">
   <h2 class="chamber-title" id="h-tips">

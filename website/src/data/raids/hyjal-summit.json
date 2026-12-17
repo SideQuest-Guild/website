@@ -8,7 +8,7 @@
   "levels": "60",
   "players": 20,
   "duration": "about 3 to 4 hours for a first clear, more while a guild is still learning the three middle wings",
-  "summary": "Hyjal Summit is WoW Forever's 20-player raid at the peak of Mount Hyjal, near the World Tree Nordrassil, opened 9 December 2026. It has 13 bosses and no attunement: a single opening guardian (Bandalar) unlocks three wings of three bosses each that can be tackled in any order, and clearing all nine of those opens the way to three final encounters, ending with The Wild King. Guilds run it for the raid's tier set tokens (dropped off Kathris the Haunted, Tracker Stillwind and The Wild King) and its weekly tier loot; the raid only opened two days before this guide was written, so several later bosses are still thin on confirmed loot and mechanics.",
+  "summary": "Hyjal Summit is WoW Forever's 20-player raid at the peak of Mount Hyjal, near the World Tree Nordrassil. It has 13 bosses and no attunement. Bandalar unlocks three wings of three bosses each. Clear the wings in any order to reach the final three encounters. Kathris the Haunted, Tracker Stillwind and The Wild King drop tier set tokens.",
   "entrance": "Mount Hyjal is reached through Winterspring: fly to Everlook, ride south into Darkwhisper Gorge, and take the gorge's tunnel out its far west end into Hyjal itself. From there, unlock the Tainted Foothills flight point near the zone entrance and the Summit of Eternity flight point further in; both serve Alliance and Horde and connect to each other once both are known. The raid entrance sits at the summit near Nordrassil; sources give slightly different coordinates (about 89, 32), so look for the entrance doorway near the Summit of Eternity flight master rather than trusting any one coordinate exactly.",
   "keys_and_quests": [],
   "floors": [
@@ -359,6 +359,20 @@
           "quality": "epic",
           "slot": "Chest, Plate",
           "note": ""
+        },
+        {
+          "item_id": 278497,
+          "name": "Cord of Ancient Burden",
+          "quality": "epic",
+          "slot": "Waist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278216,
+          "name": "Bulwark of Lost Seasons",
+          "quality": "epic",
+          "slot": "Off Hand, Shield",
+          "note": ""
         }
       ],
       "optional": false,
@@ -534,6 +548,27 @@
           "quality": "epic",
           "slot": "Waist, Mail",
           "note": ""
+        },
+        {
+          "item_id": 278498,
+          "name": "Astraea's Promise",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278520,
+          "name": "Moonscribe Trousers",
+          "quality": "epic",
+          "slot": "Legs, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278539,
+          "name": "Astral Veil",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
         }
       ],
       "optional": false,
@@ -678,6 +713,34 @@
           "name": "Shockseed Amulet",
           "quality": "epic",
           "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278298,
+          "name": "Skywarden Pendant",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278537,
+          "name": "Great-Horn Gauntlets",
+          "quality": "epic",
+          "slot": "Hands, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278547,
+          "name": "Nighthunt Signet",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278499,
+          "name": "Kindred Bands",
+          "quality": "epic",
+          "slot": "Wrist, Mail",
           "note": ""
         }
       ],
@@ -1016,10 +1079,17 @@
           "note": ""
         },
         {
-          "item_id": 278441,
-          "name": "Dreamless Sky Epaulets",
+          "item_id": 278545,
+          "name": "Dawnbloom Bracers",
           "quality": "epic",
-          "slot": "Shoulder, Cloth",
+          "slot": "Wrist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 279492,
+          "name": "Boots of Gentle Rain",
+          "quality": "epic",
+          "slot": "Feet, Mail",
           "note": ""
         }
       ],
@@ -1141,6 +1211,27 @@
           "name": "Whisperchain Amulet",
           "quality": "epic",
           "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278505,
+          "name": "Shackles of Lost Sisters",
+          "quality": "epic",
+          "slot": "Wrist, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278445,
+          "name": "Vambraces of Bound Spirit",
+          "quality": "epic",
+          "slot": "Wrist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278474,
+          "name": "Legplates of Mourning",
+          "quality": "epic",
+          "slot": "Legs, Plate",
           "note": ""
         }
       ],
@@ -1300,6 +1391,27 @@
           "quality": "epic",
           "slot": "Head, Mail",
           "note": ""
+        },
+        {
+          "item_id": 278538,
+          "name": "Oath of Elune",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278540,
+          "name": "Starlight Throwing Knives",
+          "quality": "epic",
+          "slot": "Thrown, Thrown",
+          "note": ""
+        },
+        {
+          "item_id": 279487,
+          "name": "Shoulders of the First Priestess",
+          "quality": "epic",
+          "slot": "Shoulder, Cloth",
+          "note": ""
         }
       ],
       "optional": false,
@@ -1434,6 +1546,69 @@
           "quality": "epic",
           "slot": "Wrist, Leather",
           "note": ""
+        },
+        {
+          "item_id": 278501,
+          "name": "Blackthorne Boots",
+          "quality": "epic",
+          "slot": "Feet, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278222,
+          "name": "Beastbreaker",
+          "quality": "epic",
+          "slot": "One-Hand, Mace",
+          "note": ""
+        },
+        {
+          "item_id": 278313,
+          "name": "Cowl of Winter's Grace",
+          "quality": "epic",
+          "slot": "Head, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278541,
+          "name": "Vest of Unshackled Beasts",
+          "quality": "epic",
+          "slot": "Chest, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278223,
+          "name": "Fang of the Forlorn",
+          "quality": "epic",
+          "slot": "Main Hand, Dagger",
+          "note": ""
+        },
+        {
+          "item_id": 278321,
+          "name": "Snowdrift Bindings",
+          "quality": "epic",
+          "slot": "Wrist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278322,
+          "name": "Bearclaw Bracers",
+          "quality": "epic",
+          "slot": "Wrist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278323,
+          "name": "Great Bear's Mark",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278544,
+          "name": "Wildfang Chainmail",
+          "quality": "epic",
+          "slot": "Chest, Mail",
+          "note": ""
         }
       ],
       "optional": false,
@@ -1543,6 +1718,34 @@
           "quality": "epic",
           "slot": "Back",
           "note": ""
+        },
+        {
+          "item_id": 278502,
+          "name": "Stillwind's Bindings",
+          "quality": "epic",
+          "slot": "Wrist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278410,
+          "name": "Spaulders of the King's Hunt",
+          "quality": "epic",
+          "slot": "Shoulder, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278411,
+          "name": "Legplates of Predatory Instinct",
+          "quality": "epic",
+          "slot": "Legs, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278393,
+          "name": "Primeval Beast Girdle",
+          "quality": "epic",
+          "slot": "Waist, Plate",
+          "note": ""
         }
       ],
       "optional": false,
@@ -1557,7 +1760,7 @@
       "x": 149,
       "y": 384,
       "where": "The first of the raid's three final encounters, past all nine path bosses.",
-      "summary": "Four druids fought together. Loot is still mostly unknown this early. The guides agree on the shape of the fight: tank them apart, control the Treants, interrupt Tranquility, dispel Mass Insect Swarm and leave Hurricane immediately.",
+      "summary": "Fight four druids at once. Tank them apart, control the Treants, interrupt Tranquility, dispel Mass Insect Swarm and leave Hurricane immediately.",
       "abilities": [
         {
           "name": "Barkskin",
@@ -1613,6 +1816,125 @@
           "quality": "epic",
           "slot": "Feet, Cloth",
           "note": ""
+        },
+        {
+          "item_id": 278506,
+          "name": "Ring of Root and Star",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278443,
+          "name": "Leggings of Ancient Council",
+          "quality": "epic",
+          "slot": "Legs, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278456,
+          "name": "Rootbinder's Boots",
+          "quality": "epic",
+          "slot": "Feet, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 279488,
+          "name": "Nightsaber Leggings",
+          "quality": "epic",
+          "slot": "Legs, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 279490,
+          "name": "Vanguard Greathelm",
+          "quality": "epic",
+          "slot": "Head, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278408,
+          "name": "Chaps of Faded Reverie",
+          "quality": "epic",
+          "slot": "Legs, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278392,
+          "name": "Grovemender's Cinch",
+          "quality": "epic",
+          "slot": "Waist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278407,
+          "name": "Gloves of Flourishing Grace",
+          "quality": "epic",
+          "slot": "Hands, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278409,
+          "name": "Ashleaf Treads",
+          "quality": "epic",
+          "slot": "Feet, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278446,
+          "name": "Cloak of the Verdant Conclave",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 278447,
+          "name": "Sacred Glade Talwar",
+          "quality": "epic",
+          "slot": "One-Hand, Sword",
+          "note": ""
+        },
+        {
+          "item_id": 278454,
+          "name": "Astralthorn Dagger",
+          "quality": "epic",
+          "slot": "Main Hand, Dagger",
+          "note": ""
+        },
+        {
+          "item_id": 278457,
+          "name": "Starsong Circlet",
+          "quality": "epic",
+          "slot": "Head, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278458,
+          "name": "Bracers of Natural Order",
+          "quality": "epic",
+          "slot": "Wrist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278459,
+          "name": "Direclaw Greaves",
+          "quality": "epic",
+          "slot": "Feet, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278460,
+          "name": "Idol of the Wild Court",
+          "quality": "epic",
+          "slot": "Relic, Idol",
+          "note": ""
+        },
+        {
+          "item_id": 278522,
+          "name": "Footpads of the Sisterhood",
+          "quality": "epic",
+          "slot": "Feet, Leather",
+          "note": ""
         }
       ],
       "optional": false,
@@ -1628,7 +1950,7 @@
       "x": 217,
       "y": 303,
       "where": "Second of the final encounters.",
-      "summary": "A dragonkin raid-healing and add-priority check. Loot is still mostly unknown this early. Continuous Nature damage runs throughout the fight, punctuated by add waves that trap players and a periodic stun window on the boss.",
+      "summary": "Nature damage hits the raid throughout the fight. Waves of adds trap players, and the boss periodically becomes stunned.",
       "abilities": [
         {
           "name": "Rootbound Agony",
@@ -1722,17 +2044,59 @@
           "note": ""
         },
         {
-          "item_id": 278474,
-          "name": "Legplates of Mourning",
-          "quality": "epic",
-          "slot": "Legs, Plate",
-          "note": ""
-        },
-        {
           "item_id": 278475,
           "name": "Gorget of Remorse",
           "quality": "epic",
           "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278507,
+          "name": "Dream Prison Shackles",
+          "quality": "epic",
+          "slot": "Wrist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278441,
+          "name": "Dreamless Sky Epaulets",
+          "quality": "epic",
+          "slot": "Shoulder, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278444,
+          "name": "Boots of Emerald Lightning",
+          "quality": "epic",
+          "slot": "Feet, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278448,
+          "name": "Lucid Slumber Leggings",
+          "quality": "epic",
+          "slot": "Legs, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278476,
+          "name": "Bark of the Scale",
+          "quality": "epic",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "item_id": 266152,
+          "name": "Bough of the World Tree",
+          "quality": "epic",
+          "slot": "Two-Hand, Staff",
+          "note": ""
+        },
+        {
+          "item_id": 266151,
+          "name": "Twisted Bough of the World Tree",
+          "quality": "epic",
+          "slot": "Two-Hand, Staff",
           "note": ""
         }
       ],
@@ -1812,6 +2176,118 @@
           "name": "Darkened Apotheosis Signet",
           "quality": "epic",
           "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278488,
+          "name": "Thaloruun, Crown of the Wild King",
+          "quality": "epic",
+          "slot": "Head, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278477,
+          "name": "Sorlandris, Branch of a Thousand Shapes",
+          "quality": "epic",
+          "slot": "Two-Hand, Staff",
+          "note": ""
+        },
+        {
+          "item_id": 278481,
+          "name": "Final Bloom Spaulders",
+          "quality": "epic",
+          "slot": "Shoulder, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278486,
+          "name": "Mortal King Legguards",
+          "quality": "epic",
+          "slot": "Legs, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278487,
+          "name": "Wild God's Favor",
+          "quality": "epic",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "item_id": 278495,
+          "name": "King's Covenant",
+          "quality": "epic",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 279482,
+          "name": "Mantle of Malignant Ascension",
+          "quality": "epic",
+          "slot": "Shoulder, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 280205,
+          "name": "Cloak of Wild Majesty",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 280208,
+          "name": "Bracers of the Unmade King",
+          "quality": "epic",
+          "slot": "Wrist, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 280209,
+          "name": "Gloves of Stolen Divinity",
+          "quality": "epic",
+          "slot": "Hands, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 280210,
+          "name": "Ritualforged Breastplate",
+          "quality": "epic",
+          "slot": "Chest, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 280211,
+          "name": "Bracers of Borrowed Power",
+          "quality": "epic",
+          "slot": "Wrist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 291869,
+          "name": "Wild God's Blessing",
+          "quality": "epic",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "item_id": 278427,
+          "name": "Worldspine Maul",
+          "quality": "epic",
+          "slot": "Two-Hand, Mace",
+          "note": ""
+        },
+        {
+          "item_id": 278478,
+          "name": "Temerabor, Greatsword of Reckoning",
+          "quality": "epic",
+          "slot": "Two-Hand, Sword",
+          "note": ""
+        },
+        {
+          "item_id": 280207,
+          "name": "Amalgamation Splitter",
+          "quality": "epic",
+          "slot": "One-Hand, Axe",
           "note": ""
         }
       ],
@@ -1936,7 +2412,6 @@
     "Gharalis the Abyssal is called 'the crocodile' in casual references and in the walkthrough video's own chapter titles; matched to the catalog's Gharalis the Abyssal by position (second boss of the Undergrove wing, right before Kathris the Haunted) and by every written guide's description of an undead diemetradon lured with Pearls of Elune - but no single source both names it 'crocodile' and calls it Gharalis the Abyssal in the same place.",
     "The walkthrough video's own chapter list labels the final boss 'Wild God' rather than 'The Wild King'; kept as an alias since every other source, including the game client's achievement list, uses 'The Wild King'.",
     "Council of Thorns is described by multiple sources as four druids that 'share a health pool' (switch targets off whichever has Barkskin); this framing wasn't independently confirmed against a parse or combat log, just repeated from the guides.",
-    "Council of Thorns, Nythus the Dreambound and The Wild King have far shorter loot lists in the catalog (1, 9 and 4 items against 8-19 for the earlier bosses) and thinner ability writeups across every source checked; treat their mechanics and loot here as more likely to be incomplete or to change than the rest of the raid.",
     "No Wowhead Forever spell ids were found confirmed for any named ability, so every ability's spell_id is left null; npc_id is filled in only for the bosses whose own Wowhead NPC page was found (Bandalar, Ancient of Decay, Sylvestris Dusksong, Gharalis the Abyssal, Anara Chillwind, Elder Minderel, Tracker Stillwind, Nythus the Dreambound) and left null for the rest.",
     "No game parchment map or credited fan map for Hyjal Summit was found in this research pass, so floors is empty and every stop's position is null.",
     "Duration ('about 3 to 4 hours for a first clear') is this guide's own estimate, not sourced directly; the cited walkthrough video runs 53 minutes, but it's an experienced raid team's efficient clear with little trash and no wipes shown.",
@@ -1948,5 +2423,60 @@
     "title": "Hyjal Summit Raid Guide and Walkthrough | WoW Forever",
     "author": "Shindigg",
     "author_url": "https://www.youtube.com/@shindigg672"
+  },
+  "other_loot": {
+    "Unassigned": [
+      {
+        "item_id": 278452,
+        "name": "Warplate of Burden",
+        "quality": "epic",
+        "slot": "Chest, Plate",
+        "note": ""
+      }
+    ],
+    "Trash": [
+      {
+        "item_id": 279514,
+        "name": "Springtide Sash",
+        "quality": "epic",
+        "slot": "Waist, Leather",
+        "note": ""
+      },
+      {
+        "item_id": 279515,
+        "name": "Howling Peak Helm",
+        "quality": "epic",
+        "slot": "Head, Mail",
+        "note": ""
+      },
+      {
+        "item_id": 279516,
+        "name": "Overgrowth Leggings",
+        "quality": "epic",
+        "slot": "Legs, Mail",
+        "note": ""
+      },
+      {
+        "item_id": 279517,
+        "name": "Frost Giant Belt",
+        "quality": "epic",
+        "slot": "Waist, Plate",
+        "note": ""
+      },
+      {
+        "item_id": 279518,
+        "name": "Nordrassil's Ward",
+        "quality": "epic",
+        "slot": "Finger",
+        "note": ""
+      },
+      {
+        "item_id": 279513,
+        "name": "Dream's Divide",
+        "quality": "epic",
+        "slot": "Main Hand, Dagger",
+        "note": ""
+      }
+    ]
   }
 }
