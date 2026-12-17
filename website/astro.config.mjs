@@ -3,7 +3,7 @@
 // proxies this Astro dev server through its own origin instead (api/src/sidequest_api/app.py)
 // so /api, /auth and the site share cookies on http://localhost:8000.
 import { randomUUID } from "node:crypto";
-import { defineConfig } from "astro/config";
+import { defineConfig, sharpImageService } from "astro/config";
 import litestar from "litestar-vite-plugin/astro";
 import serviceWorker from "./service-worker/integration.mjs";
 
@@ -22,6 +22,8 @@ const BUILD_ID = randomUUID().slice(0, 8);
 export default defineConfig({
   output: "static",
   outDir: "dist",
+  // Hundreds of AVIF encodes dominate a cold deploy. Keep each image's quality but spend less time compressing it.
+  image: { service: sharpImageService({ avif: { effort: 2 } }) },
   // CSS goes inside each page (about 10 KB compressed) so the first paint never waits on a second request; the
   // pages are cached at Cloudflare's edge, so this costs nothing on the critical path.
   build: { format: "directory", inlineStylesheets: "always" },

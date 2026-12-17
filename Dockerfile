@@ -13,7 +13,7 @@ COPY website/package.json website/package-lock.json ./
 RUN npm ci
 
 COPY website/ ./
-RUN npm run build
+RUN --mount=type=cache,target=/src/website/node_modules/.astro/assets npm run build
 
 # --- Stage 2: build wowsims/forever's sim CLI and data -----------------------------------------
 FROM golang:1.27-bookworm AS wowsims
