@@ -28,10 +28,30 @@
     {
       "map": "floor-1.webp",
       "title": "The Barrow Deeps",
-      "note": "The whole raid on one map: the snowy Shimmering Cavern in the middle (the Winterspring way in opens at its south end), the green barrow-groves to the west toward the Mount Hyjal entrance, and the twisting root tunnels to the east toward the Blackmaw Hold entrance. Boss spots are the addon's placements and may be a little off.",
+      "note": "The five open bosses' part of the raid: Mount Hyjal's entrance into the Fungi Forest and Silken Hollow (Khalith the Dreadspinner) in the north, the Winterspring entrance into the Shimmering Cavern (Chillhowl) and the crystal Lucent Grotto (Amethrax) in the middle, and Blackmaw Hold's entrance into Blackmaw Den and the Lair of the Seer (Elder Tangleclaw) in the south. Boss spots follow the game's own room names and a community walkthrough's room-by-room description, not a positional scan; only Chillhowl's room and the reputation door's position (between Chillhowl and Amethrax) are Blizzard-confirmed.",
       "credit": {
-        "name": "Kushen (ForeverDungeonScout addon)",
-        "url": "https://addons.wago.io/addons/vNAWzgKo"
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://www.reddit.com/r/classicwow/comments/1yk5436/oc_i_made_maps_for_barrow_deeps_for_world_of/"
+      },
+      "ui_map_id": 3052
+    },
+    {
+      "map": "floor-2.webp",
+      "title": "Vord'anaar Prison",
+      "note": "Behind the reputation door: the Enfeeblement Chamber, Betrayer's Cell and Prison of Desire, linked by named passages (Sayllase's Condolences, Sai'las' Torment, Felina Madness, Faldras' Reflection). Which of the three chambers holds Ravus and Darlissa, Del'lynar Songwood and Sonya Darkhallow isn't confirmed, so none of the three are pinned to a specific room here.",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://www.reddit.com/r/classicwow/comments/1yk5436/oc_i_made_maps_for_barrow_deeps_for_world_of/"
+      },
+      "ui_map_id": 3052
+    },
+    {
+      "map": "floor-3.webp",
+      "title": "The Shadow Expanse",
+      "note": "Past the Vault of Chains, down to the Seat of the Raven: likely where Umbrinoth waits once a healer resurrects Sonya Darkhallow's corpse, but no source confirms it, so Umbrinoth has no pin here.",
+      "credit": {
+        "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
+        "url": "https://www.reddit.com/r/classicwow/comments/1yk5436/oc_i_made_maps_for_barrow_deeps_for_world_of/"
       },
       "ui_map_id": 3052
     }
@@ -46,8 +66,8 @@
       "aliases": ["Chillhowl"],
       "video_at": 25,
       "floor": 0,
-      "x": 492,
-      "y": 444,
+      "x": 537,
+      "y": 338,
       "where": "The Shimmering Cavern, just inside the Winterspring entrance.",
       "summary": "A frost yeti with about 780,000 health (10-player), first killed within hours of the raid opening. It's a spread-out, heavy-raid-damage fight with no phase change: the same handful of abilities repeat on fixed timers from the opening seconds to the kill. Stalagmite Upheaval, which bursts under a random player and hits everyone within 5 yards, causes more wipes on its own than every other ability combined - the fix is simply standing 5 or more yards from everyone else. Every 51 seconds he pulls the whole raid toward him for 10 seconds inside a damaging Blizzard, then slams down 11 seconds later for heavy frost damage in a 20-yard radius: run against the pull and be clear of 20 yards when he lands. A stacking tank debuff never falls off, so tanks swap around 10 stacks rather than holding the boss the whole fight. Known on most other Forever sites by its older beta name, Chillhowl.",
       "abilities": [
@@ -174,9 +194,9 @@
       "model_id": 145087,
       "video_at": 67,
       "floor": 0,
-      "x": 738,
-      "y": 137,
-      "where": "Somewhere past Deepscar Matriarch; the raid's own map isn't in the client yet and this room has no confirmed name.",
+      "x": 797,
+      "y": 515,
+      "where": "The Lair of the Seer, a side cave east of Blackmaw Den, reached from the Blackmaw Hold entrance; a community walkthrough places him there, but it isn't Blizzard-confirmed.",
       "summary": "A furbolg shaman with about 715,000 health who summons two elemental totems at a time - fire, wind, water or earth, in a random pair - each with its own mechanic that should die fast, since totems only take single-target damage. Fire's Flame Nova hits the whole raid and gets stronger with every cast if left up; Wind's Furious Assault stacks the boss's own attack speed until it's killed; Water's Crushing Waters locks a random player, any role, in a damaging bubble that must be broken by force rather than by killing the totem; Earth's Call of the Earth keeps summoning adds until it dies. At about 30% health he casts Totemic Resurgence once, bringing back every totem he's missing and healing the standing ones to full - the hardest moment of the fight, so cooldowns and consumables are saved for it. No other phase change follows; first kills took under five minutes.",
       "abilities": [
         {
@@ -308,9 +328,9 @@
       "model_id": 144154,
       "video_at": 212,
       "floor": 0,
-      "x": 219,
-      "y": 351,
-      "where": "Somewhere past Deepscar Matriarch; the raid's own map isn't in the client yet and this room has no confirmed name.",
+      "x": 594,
+      "y": 131,
+      "where": "Silken Hollow, north of the Fungi Forest reached from the Mount Hyjal entrance; a community walkthrough places his spider lair there, but it isn't Blizzard-confirmed.",
       "summary": "Two spiders fight at once, bound together: Broodweaver Arrax (about 575,000 health), the big one, is tanked and covers the raid in a stacking poison; Khalith the Dreadspinner (about 385,000 health), the small one, can't be tanked and instead fixates a random player for 20 seconds, webbing them in a cocoon if she catches them. A shared-health effect means damage on Arrax brings Khalith down too, so the raid focuses Arrax entirely, keeps Khalith's victim alive and moving, and the two die within seconds of each other. A clean kill takes about three and a half minutes; keeping the spiders near each other seems to matter for the health link to hold, though exactly why it sometimes doesn't isn't confirmed yet.",
       "abilities": [
         {
@@ -442,9 +462,9 @@
       "model_id": 144287,
       "video_at": 161,
       "floor": 0,
-      "x": 289,
-      "y": 561,
-      "where": "A chamber built around a corrupted moonwell, which is the boss itself.",
+      "x": 690,
+      "y": 131,
+      "where": "A chamber built around a corrupted moonwell, which is the boss itself; pinned at the pond drawn beside Silken Hollow, not a confirmed room name.",
       "summary": "A corrupted moonwell with about 1.1 million health and a hard enrage around the four-minute mark. Its signature, Power Overwhelming, empowers the whole raid so every spell and ability costs no resource and haste rises - but every 3 seconds it adds a stack that deals frost damage to you and anyone within 8 yards, so the raid spreads out and burns everything it has rather than pacing itself. Raid-wide Merciless Flood lands on top roughly every 30 seconds, and the boss keeps summoning Corrupted Tears that need to die quickly. At around four minutes the tank dies to a single hit and the raid-wide enrage, Violent Swell, finishes everyone else - so this fight is a straight damage race against that clock.",
       "abilities": [
         {
@@ -564,9 +584,9 @@
       "model_id": 144670,
       "video_at": 122,
       "floor": 0,
-      "x": 488,
-      "y": 155,
-      "where": "A cave full of amethyst crystal, near the reputation door into Vord'anaar Prison.",
+      "x": 716,
+      "y": 232,
+      "where": "The Lucent Grotto, a cave full of amethyst crystal, near the reputation door into Vord'anaar Prison.",
       "summary": "A crystal giant with about 860,000 health, fought as a straightforward tank-and-spank on a repeating one-minute cycle with no phase change. Every cycle he hits the raid with Geode Pulse (about half of all damage in a kill), punches the tank side with the knockback cone Crystal Breaker twice, then attunes to the room's crystals and leaves behind a huge amethyst crystal that damages anyone standing near it. Each cycle adds another crystal, so the room slowly fills up - the fight is a race to kill him before the group runs out of floor space. First kills took under three minutes with no deaths to the amethyst mechanics at all; the only wipe recorded came from a Frost Giant trash add joining the pull, not from Amethrax himself.",
       "abilities": [
         {
@@ -1129,10 +1149,10 @@
     "The first five bosses have no confirmed required kill order. The achievement orders them Chillhowl, Elder Tangleclaw, Khalith the Dreadspinner, Well of Sorrow, Amethrax; the shard-video this guide links (Ctrl Alt Flex) runs them Chillhowl, Elder Tangleclaw, Amethrax, Well of Sorrow, Khalith the Dreadspinner; the catalog differs from both. All three are marked 'optional' here since any order appears to work - each boss simply drops one shard toward the Brooch of the Wardens.",
     "Whether the last three bosses (Del'lynar Songwood, Ravus and Darlissa, Sonya Darkhallow) must be killed in a fixed order once the prison door is open isn't confirmed; this guide lists them in the achievement's order as a best guess, not a confirmed requirement.",
     "The notes for Del'lynar Songwood, Ravus and Darlissa and Sonya Darkhallow are based on spell descriptions rather than a tested strategy.",
-    "No in-game or fan map of the Barrow Deeps could be found; the raid's own map isn't in the client yet, per Umbral Market. The game files name several of the raid's rooms (Shimmering Cavern, Lucent Grotto, Fungi Forest, Silken Hollow, Lair of the Seer, Seat of the Raven, The Shadow Expanse, Vault of Chains, Vord'anaar Prison and its Prison of Desire and Enfeeblement Chamber) but do not say which boss stands in which room, except that Chillhowl is confirmed in the Shimmering Cavern and the reputation door is confirmed to sit between Chillhowl and Amethrax. Floors are left empty and stops unpositioned rather than guessing.",
+    "The raid's own map still isn't in the client, per Umbral Market, but a fan illustrator (Santiago Reyes, Atlas de Azeroth: Forever) has since drawn all three parts, replacing Kushen's ForeverDungeonScout addon scan. The game files name several of the raid's rooms (Shimmering Cavern, Lucent Grotto, Fungi Forest, Silken Hollow, Lair of the Seer, Seat of the Raven, The Shadow Expanse, Vault of Chains, Vord'anaar Prison and its Prison of Desire and Enfeeblement Chamber) but do not say which boss stands in which room, except that Chillhowl is confirmed in the Shimmering Cavern and the reputation door is confirmed to sit between Chillhowl and Amethrax. The open wing's other four bosses are pinned to rooms a community walkthrough (wowforever.be) names for them - Khalith the Dreadspinner in Silken Hollow, Elder Tangleclaw in the Lair of the Seer, Amethrax in the Lucent Grotto - and Well of Sorrow at the pond the art draws beside Silken Hollow, none of it Blizzard-confirmed. Vord'anaar Prison's three bosses and Umbrinoth still have no room confirmed for them, so they stay unpositioned rather than guessed.",
     "How much reputation with The Watchers the Brooch of the Wardens needs, and whether boss kills (as opposed to trash and the Owl Statuette) grant any, is not known yet - a developer has only said to expect 'probably more than a week' before most groups reach the locked wing.",
     "Ability damage numbers, health totals and kill/wipe timings for the first five bosses come from a small number of first-kill reports (as few as one or two recorded pulls per boss) gathered within 24 hours of the raid opening; treat them as early snapshots, not settled tuning.",
-    "The map and its boss spots come from Kushen's ForeverDungeonScout addon (used with credit, not official Blizzard art); the addon itself calls several of the spots first placements still being dragged into place, so a marker can sit a room away from where the boss really stands. The last three bosses, behind the prison door, have no marker yet. The replay on a pull review draws this map under the players once tools/calibrate-raid-map.ts has fitted world_bounds from real uploaded pulls."
+    "tools/calibrate-raid-map.ts needs track rows tagged with the floor's ui_map_id to fit world_bounds, but real Companion 0.12.1 uploads for this raid (checked against cached pulls for Chillhowl, Elder Tangleclaw, Khalith the Dreadspinner, Well of Sorrow and Amethrax) carry uiMapID 0 throughout, so no floor can be calibrated yet; a from-scratch linear fit against those pulls' boss positions also disagreed with the art by hundreds of yards, consistent with a stylized map rather than one drawn to scale. The pull review replay falls back to its approximate per-boss pinned-room view until a future Companion version logs a real uiMapID."
   ],
   "video": {
     "youtube_id": "Rxwn_khWclA",

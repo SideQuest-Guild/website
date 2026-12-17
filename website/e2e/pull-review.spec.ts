@@ -39,7 +39,7 @@ test.describe("pull review replay", () => {
     site.signIn(null);
     await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
     await expect(page.locator("#pull-map-note")).toContainText("Approximate map placement");
-    await expect(page.locator("#pull-map-note a")).toContainText("Kushen");
+    await expect(page.locator("#pull-map-note a")).toContainText("Santiago Reyes");
     const map = page.locator("#pull-map-toggle-btn");
     await map.click();
     await expect(map).toHaveText("Fit to pull");
