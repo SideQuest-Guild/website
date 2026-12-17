@@ -238,6 +238,8 @@ signed-in session holding the app's configured Discord role; unlike the rest of 
 token or publisher key reads them, and the generic `/api/private-apps/{slug}/shared/{name}` route refuses to
 serve those two reserved names to anyone, so they're only ever read through `/api/terminal/{name}`. `Me.terminal_name`
 carries the app's display name (or `null`) so the nav can show or hide the terminal link without a separate request.
+Discord links use `/terminal/?house=110&item=123` for a chart, `&view=pulse` instead of the item for the 24-hour
+overview, or `&view=flips` for resale candidates. An item link without a house opens the lowest tracked ask.
 
 **Soft reserves.** A signed-in guild member makes an SR sheet for one of the three Forever raids at `/softres/`, for
 a PUG raid, and shares its link. Players pick their reserves from that raid's loot table, identifying with Discord,

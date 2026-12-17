@@ -61,6 +61,11 @@ function moverList(label: string, stocks: Stock[], key: string) {
     }</section>`;
 }
 
+function flipRow(stock: Stock) {
+  const [ask, , , , sold] = stock.quote;
+  return `<button class="tm-row" data-stock="${stock.id}"><span>${itemName(stock)}<small>Buy ${money(ask)} · ${formatCount(sold)} sold/day</small></span><span class="tm-up">+${money(stock.profit)} net<small>${delta((stock.profit / ask) * 100)} ROI</small></span></button>`;
+}
+
 function marketOverview(book: Book, house: House, profession: string) {
   const { gainers, losers, steady, active, flips, farms } = book;
   const total = gainers.length + losers.length + steady;
@@ -83,15 +88,7 @@ function marketOverview(book: Book, house: House, profession: string) {
   el("tm-side").innerHTML =
     `<section><div class="tm-bar"><h3>Top flips</h3><button data-sort="flips">View all</button></div>
     <div class="tm-columns"><span>Item / buy</span><span>Net per unit</span></div>
-    ${
-      flips
-        .slice(0, 5)
-        .map(
-          (stock) =>
-            `<button class="tm-row" data-stock="${stock.id}"><span>${itemName(stock)}<small>${money(stock.quote[0])}</small></span><span class="tm-up">+${money(stock.profit)}<small>${delta((stock.profit / stock.quote[0]) * 100)} ROI</small></span></button>`,
-        )
-        .join("") || "<p>No positive spreads with enough demand.</p>"
-    }
+    ${flips.slice(0, 5).map(flipRow).join("") || "<p>No positive spreads with enough demand.</p>"}
     <details><summary>How flips are estimated</summary><p>Buy at the lowest ask. Relist at the lower of market and estimated sale price. Net includes the ${count.format(house.cut * 100)}% fee, not lost deposits. At least three listings and one estimated sale a day. A sale isn’t guaranteed.</p></details></section>
     <section><div class="tm-bar"><h3>What to farm</h3><select id="tm-profession" aria-label="Gathering profession"><option value="">All professions</option>${[...farms.keys()].map((name) => `<option ${name === profession ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></div>
     <div class="tm-columns"><span>Material / best zone</span><span>Sale / sold daily</span></div>
@@ -169,10 +166,14 @@ export function setupTerminal(signal: AbortSignal) {
   let watch = new Set<number>(),
     onlyWatch = false,
     page = 0,
-    days = 7,
+    days = params.get("view") === "pulse" && !itemId ? 1 : 7,
     average = false,
     profession = "";
   let series: Series | undefined;
+  if (params.get("view") === "flips" && !itemId) {
+    sort.value = "flips";
+    workspace.classList.add("tm-open");
+  }
   const catalogPanel = el("tm-catalog");
   let lookup: AbortController | undefined;
   function resetLookup() {
@@ -247,9 +248,10 @@ export function setupTerminal(signal: AbortSignal) {
     results.innerHTML =
       rows
         .slice(page * PAGE, (page + 1) * PAGE)
-        .map(
-          (stock) =>
-            `<button class="tm-row" data-stock="${stock.id}" aria-pressed="${stock.id === itemId}"><span>${itemName(stock)}<small>${stock.quote[0] ? `${count.format(stock.quote[2])} available` : "Not listed"} · #${stock.id}</small></span><span>${money(stock.quote[0])}<small>${sort.value === "flips" ? `+${money(stock.profit)} net` : delta(stock.change)}</small></span></button>`,
+        .map((stock) =>
+          sort.value === "flips"
+            ? flipRow(stock)
+            : `<button class="tm-row" data-stock="${stock.id}" aria-pressed="${stock.id === itemId}"><span>${itemName(stock)}<small>${stock.quote[0] ? `${count.format(stock.quote[2])} available` : "Not listed"} · #${stock.id}</small></span><span>${money(stock.quote[0])}<small>${delta(stock.change)}</small></span></button>`,
         )
         .join("") ||
       `<p>${onlyWatch && !watch.size ? "Choose Watch on an item to save it on this device." : "No matches. Try another name, ID or filter."}</p>`;
@@ -340,7 +342,13 @@ export function setupTerminal(signal: AbortSignal) {
       itemId = 0;
       days = Math.min(days, 7);
     }
-    history.replaceState(history.state, "", `?house=${house.id}${itemId ? `&item=${itemId}` : ""}`);
+    const view =
+      sort.value === "flips" && workspace.classList.contains("tm-open") ? "flips" : days === 1 ? "pulse" : "";
+    history.replaceState(
+      history.state,
+      "",
+      `?house=${house.id}${itemId ? `&item=${itemId}` : view ? `&view=${view}` : ""}`,
+    );
     houseSelect.value = String(house.id);
     const stale = Date.now() / 1000 - house.at > 7200;
     el("tm-time").textContent = `${stale ? "Stale · " : ""}${timestamp(house.at)}`;
@@ -388,7 +396,19 @@ export function setupTerminal(signal: AbortSignal) {
   }
   function changeHouse() {
     resetLookup();
-    house = catalog.houses.find((row) => row.id === houseId) ?? catalog.houses[0]!;
+    const requested = catalog.houses.find((row) => row.id === houseId);
+    if (houseId && !requested) {
+      gateMessage('This auction house is not tracked. <a href="/terminal/">Open market overview</a>');
+      return;
+    }
+    // A watch covers all houses. Without an explicit house, prefer the lowest current ask.
+    house = requested ?? catalog.houses[0]!;
+    if (!requested && itemId) {
+      for (const other of catalog.houses) {
+        const ask = other.quotes[itemId]?.[0];
+        if (ask && ask < (house.quotes[itemId]?.[0] || Infinity)) house = other;
+      }
+    }
     houseId = house.id;
     book = scan(catalog.items, house, access.gathering);
     page = 0;
@@ -412,6 +432,12 @@ export function setupTerminal(signal: AbortSignal) {
       if (index?.version !== 1 || !index.shards) throw new Error("Invalid catalog");
       if (!index.houses.length) {
         gateMessage("Waiting for the first auction snapshot. <button data-retry>Refresh</button>");
+        return;
+      }
+      if (Number.isSafeInteger(itemId) && itemId > 0 && !Object.hasOwn(index.items, itemId)) {
+        gateMessage(
+          `No auction history for item #${itemId}. <a href="/items/detail/?id=${itemId}">View item</a> · <a href="/terminal/">Open market overview</a>`,
+        );
         return;
       }
       access = next;

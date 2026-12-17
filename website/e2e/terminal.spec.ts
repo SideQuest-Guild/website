@@ -73,8 +73,11 @@ const daily = Array.from({ length: 90 }, (_, i): Point => [
 test("signed out and wrong-role visits never request a snapshot", async ({ page, site }) => {
   let status = 401;
   await page.route("**/api/terminal", (route) => route.fulfill({ status, json: {} }));
-  await page.goto("/terminal/");
-  await expect(page.getByRole("link", { name: "Sign in with Discord" })).toBeVisible();
+  await page.goto("/terminal/?house=11&view=flips");
+  await expect(page.getByRole("link", { name: "Sign in with Discord" })).toHaveAttribute(
+    "href",
+    "/auth/discord/login?next=%2Fterminal%2F%3Fhouse%3D11%26view%3Dflips",
+  );
   site.signIn(MEMBER);
   status = 404;
   await page.reload();
@@ -82,6 +85,46 @@ test("signed out and wrong-role visits never request a snapshot", async ({ page,
   await expect(page.locator("#tm-workspace")).toBeHidden();
   await page.goto("/market/");
   await expect(page.locator("[data-terminal-nav]:visible")).toHaveCount(0);
+});
+
+test("Discord links open the requested house, chart, pulse and flip list", async ({ page, site }, info) => {
+  site.signIn({ ...MEMBER, terminal_name: "Exchange" });
+  await page.route("**/api/terminal", (route) =>
+    route.fulfill({ json: { name: "Exchange", member_id: MEMBER.id, gathering } }),
+  );
+  await page.route("**/api/terminal/terminal.json.gz", (route) =>
+    route.fulfill({ json: { ...catalog, houses: catalog.houses.toReversed() } }),
+  );
+  await page.route("**/api/terminal/terminal-1.json.gz", (route) =>
+    route.fulfill({ json: { series: { 1: { 11: { hourly, daily } } } } }),
+  );
+  await page.goto("/terminal/?house=11&view=pulse");
+  await expect(page.locator("#tm-house")).toHaveValue("11");
+  await expect(page.locator('#tm-range [aria-pressed="true"]')).toHaveText("24H");
+  await expect(page.locator("#tm-facts")).toContainText("8,532g");
+  await page.goto("/terminal/?house=11&view=flips");
+  await expect(page.locator("#tm-sort")).toHaveValue("flips");
+  const first = page.locator("#tm-results button").first();
+  await expect(first).toBeVisible();
+  await expect(first).toContainText("Black Lotus");
+  await expect(first).toContainText("34 sold/day");
+  await expect(first).toContainText("ROI");
+  await expect(first).toContainText("net");
+  if (process.env.TERMINAL_SHOTS)
+    await page.screenshot({ path: `${process.env.TERMINAL_SHOTS}/${info.project.name}-flips.png`, scale: "css" });
+  await first.click();
+  await expect(page).toHaveURL(/house=11&item=1$/);
+  await expect(page.getByRole("slider")).toBeVisible();
+  await page.goto("/terminal/?house=22&item=1");
+  await expect(page.locator("#tm-house")).toHaveValue("22");
+  await expect(page.locator("#tm-lower")).toContainText("No history");
+  await page.goto("/terminal/?item=1");
+  await expect(page.locator("#tm-house")).toHaveValue("11");
+  await expect(page.locator("#tm-heading")).toHaveText("Black Lotus");
+  await page.goto("/terminal/?house=999&item=1");
+  await expect(page.locator("#tm-gate")).toContainText("not tracked");
+  await page.goto("/terminal/?item=999");
+  await expect(page.locator("#tm-gate a").first()).toHaveAttribute("href", "/items/detail/?id=999");
 });
 
 test("overview, profession ranking, search, history, watch, house switch and revoked role", async ({
