@@ -224,6 +224,9 @@ async def test_shared_put_get_round_trip_and_etag_304(
 
     cached = await private_apps_client.get(f"{APPS}/{APP_SLUG}/shared/data.lua.gz", headers={"If-None-Match": etag})
     assert cached.status_code == 304
+    for response in (get_response, cached):
+        assert response.headers["Cache-Control"] == "private, no-store"
+        assert response.headers["Cloudflare-CDN-Cache-Control"] == "no-store"
 
 
 async def test_shared_get_by_publisher_key_also_works(private_apps_client: AsyncTestClient) -> None:
@@ -231,6 +234,8 @@ async def test_shared_get_by_publisher_key_also_works(private_apps_client: Async
     response = await private_apps_client.get(f"{APPS}/{APP_SLUG}/shared/data.lua.gz", headers=PUBLISHER_HEADERS)
     assert response.status_code == 200
     assert response.content == b"v1"
+    assert response.headers["Cache-Control"] == "private, no-store"
+    assert response.headers["Cloudflare-CDN-Cache-Control"] == "no-store"
 
 
 async def test_shared_get_without_access_or_publisher_key_is_404(
@@ -240,6 +245,8 @@ async def test_shared_get_without_access_or_publisher_key_is_404(
     await _login(private_apps_client, discord_state, discord_id=6, roles=[OTHER_ROLE_ID])
     response = await private_apps_client.get(f"{APPS}/{APP_SLUG}/shared/data.lua.gz")
     assert response.status_code == 404
+    assert response.headers["Cache-Control"] == "private, no-store"
+    assert response.headers["Cloudflare-CDN-Cache-Control"] == "no-store"
 
 
 async def test_shared_list(private_apps_client: AsyncTestClient, discord_state: dict) -> None:

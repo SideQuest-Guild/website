@@ -9,6 +9,7 @@ from litestar.params import Parameter
 
 from sidequest_api.domain.members.dependencies import provide_members_service
 from sidequest_api.domain.members.services import MembersService
+from sidequest_api.domain.private_apps.services import has_access
 from sidequest_api.lib.discord import avatar_url
 from sidequest_api.lib.member_auth import is_gm, is_officer
 from sidequest_api.lib.officer_audit import record_officer_audit
@@ -16,6 +17,21 @@ from sidequest_api.lib.openapi import NOT_A_GM, NOT_SIGNED_IN, SECURITY_SESSION
 from sidequest_common.models import Member
 from sidequest_common.schemas import Me, MemberListing
 from sidequest_common.settings import WebSettings
+
+
+def _terminal_name(member: Member, web_settings: WebSettings) -> str | None:
+    """The trading terminal's display name, if ``member`` holds its configured role, else ``None``.
+
+    ``_to_me`` is reachable for a signed-in non-member (``authenticated_member``, not ``current_member``), so
+    this checks ``is_guild_member`` explicitly rather than relying on a departed member's ``roles`` already
+    being cleared.
+    """
+    if not member.is_guild_member:
+        return None
+    app = next((app for app in web_settings.PRIVATE_APPS if app.terminal), None)
+    if app is None or not has_access(member, app):
+        return None
+    return app.name
 
 
 def _to_me(member: Member, web_settings: WebSettings) -> Me:
@@ -30,6 +46,7 @@ def _to_me(member: Member, web_settings: WebSettings) -> Me:
         is_gm=is_gm(member, web_settings.GM_ROLE_IDS),
         battletag=member.battletag,
         roster_confirmed=member.roster_confirmed_at is not None,
+        terminal_name=_terminal_name(member, web_settings),
     )
 
 

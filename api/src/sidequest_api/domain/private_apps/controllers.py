@@ -9,7 +9,6 @@ from typing import Annotated
 
 import httpx
 from litestar import Controller, Request, Response, get, put
-from litestar.datastructures import ResponseHeader
 from litestar.di import NamedDependency, Provide
 from litestar.exceptions import HTTPException
 from litestar.openapi.datastructures import ResponseSpec
@@ -27,11 +26,14 @@ from sidequest_api.domain.private_apps.dependencies import (
 )
 from sidequest_api.domain.private_apps.services import (
     CONTRIBUTION_MAX_BYTES,
+    RESERVED_SHARD_NAME_PATTERN,
     SHARED_MAX_BYTES,
     PrivateAppsService,
     accessible_apps,
+    etag_for,
     fetch_asset_redirect_url,
     fetch_release,
+    if_none_match_hit,
 )
 from sidequest_api.lib.member_auth import provide_optional_member_or_sync_token
 from sidequest_api.lib.openapi import (
@@ -52,7 +54,6 @@ from sidequest_common.schemas import (
 from sidequest_common.settings import WebSettings
 
 TAG = "Private apps"
-NO_STORE = ResponseHeader(name="Cache-Control", value="no-store")
 _BAD_NAME = ResponseSpec(None, description="`name` does not match `^[a-z0-9][a-z0-9._-]{0,63}$`.")
 _NO_FILE = ResponseSpec(None, description="No file has this name.")
 _NO_APP_OR_RELEASE = ResponseSpec(None, description="No such app (or you lack access to it), or it has no release yet.")
@@ -60,17 +61,6 @@ _NO_APP_OR_FILE = ResponseSpec(None, description="No such app (or you lack acces
 _SLUG = Annotated[str, Parameter(description="The private app's slug.")]
 _NAME = Annotated[str, Parameter(description="The file's name.")]
 _MEMBER_ID = Annotated[int, Parameter(description="The contributing member's id.")]
-
-
-def _etag(sha256: str) -> str:
-    return f'"{sha256}"'
-
-
-def _if_none_match_hit(header_value: str | None, sha256: str) -> bool:
-    if header_value is None:
-        return False
-    wanted = _etag(sha256)
-    return any(candidate.strip() in {wanted, "*"} for candidate in header_value.split(","))
 
 
 def _parse_since(value: str | None) -> datetime | None:
@@ -92,7 +82,6 @@ class PrivateAppsController(Controller):
     @get(
         "/",
         operation_id="ListPrivateApps",
-        response_headers=[NO_STORE],
         summary="List private apps",
         description=(
             "Every private app whose Discord role the caller's synced roles intersect. Empty if none, or if the "
@@ -118,7 +107,6 @@ class PrivateAppReleaseController(Controller):
     @get(
         "/",
         operation_id="GetPrivateAppRelease",
-        response_headers=[NO_STORE],
         summary="Get a private app's latest release",
         description=(
             "Returns the app's latest GitHub release: tag, version (the tag without a leading `v`), publish "
@@ -142,7 +130,6 @@ class PrivateAppReleaseController(Controller):
     @get(
         "/assets/{name:str}",
         operation_id="GetPrivateAppReleaseAsset",
-        response_headers=[NO_STORE],
         summary="Download a private app release asset",
         description=(
             "Redirects (302) to GitHub's short-lived signed URL for one release asset, fetched server-side with "
@@ -176,7 +163,6 @@ class PrivateAppSharedController(Controller):
         "/",
         operation_id="ListPrivateAppSharedFiles",
         security=SECURITY_PRIVATE_APPS_MEMBER_OR_PUBLISHER,
-        response_headers=[NO_STORE],
         dependencies={"optional_member": Provide(provide_optional_member_or_sync_token)},
         summary="List a private app's shared files",
         description="Lists every shared file for the app, sorted by name. Needs access, or the app's publisher key.",
@@ -200,7 +186,6 @@ class PrivateAppSharedController(Controller):
         operation_id="PutPrivateAppSharedFile",
         security=SECURITY_PRIVATE_APPS_PUBLISHER,
         request_max_body_size=SHARED_MAX_BYTES,
-        response_headers=[NO_STORE],
         summary="Store a private app's shared file",
         description=(
             "Replaces (or creates) one named shared file with opaque bytes (`application/octet-stream`), up to "
@@ -256,11 +241,16 @@ class PrivateAppSharedController(Controller):
     ) -> Response[bytes]:
         app = require_app_config(slug, web_settings)
         require_shared_access(request, app, optional_member)
+        if RESERVED_SHARD_NAME_PATTERN.fullmatch(name) is not None:
+            # The trading terminal's reserved shard names: read only through `GET /api/terminal/{name}`, a
+            # signed-in-session-only route, never through this generic endpoint (which also accepts a sync
+            # token or the publisher key). 404, not 422: the name is syntactically valid, just reserved.
+            raise HTTPException(status_code=404, detail=_NO_FILE.description)
         row = await private_apps_service.get_shared(slug, name)
         if row is None:
             raise HTTPException(status_code=404, detail=_NO_FILE.description)
-        headers = {"ETag": _etag(row.sha256)}
-        if _if_none_match_hit(request.headers.get("If-None-Match"), row.sha256):
+        headers = {"ETag": etag_for(row.sha256)}
+        if if_none_match_hit(request.headers.get("If-None-Match"), row.sha256):
             return Response(content=b"", status_code=HTTP_304_NOT_MODIFIED, headers=headers)
         return Response(content=row.data, media_type="application/octet-stream", headers=headers)
 
@@ -277,7 +267,6 @@ class PrivateAppContributionsController(Controller):
         operation_id="PutPrivateAppContribution",
         security=SECURITY_SESSION_OR_SYNC_TOKEN,
         request_max_body_size=CONTRIBUTION_MAX_BYTES,
-        response_headers=[NO_STORE],
         summary="Store a private app contribution",
         description=(
             "Replaces (or creates) the caller's own contribution, stored per (app, member, name), with opaque "
@@ -309,7 +298,6 @@ class PrivateAppContributionsController(Controller):
         "/",
         operation_id="ListPrivateAppContributions",
         security=SECURITY_PRIVATE_APPS_PUBLISHER,
-        response_headers=[NO_STORE],
         summary="List a private app's contributions",
         description=(
             "Lists every current contribution from a member who still has access, sorted by member then name. "
@@ -340,7 +328,6 @@ class PrivateAppContributionsController(Controller):
         "/{member_id:int}/{name:str}",
         operation_id="GetPrivateAppContribution",
         security=SECURITY_PRIVATE_APPS_PUBLISHER,
-        response_headers=[NO_STORE],
         summary="Get a private app contribution",
         description="Returns one member's stored contribution's raw bytes. Needs the app's `X-Publisher-Key`.",
         response_description="The contribution's raw bytes.",

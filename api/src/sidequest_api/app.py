@@ -68,7 +68,13 @@ def create_app(
         TAGS,
         OpenAPIExtensionsMiddleware,
     )
-    from sidequest_api.lib.website import DEFAULT_WEBSITE_DIST, is_vite_dev_mode, website_routes, website_vite_plugin
+    from sidequest_api.lib.website import (
+        DEFAULT_WEBSITE_DIST,
+        is_vite_dev_mode,
+        prevent_private_download_caching,
+        website_routes,
+        website_vite_plugin,
+    )
     from sidequest_api.lib.wowhead import wowhead_lifespan
     from sidequest_api.lib.wowsims import wowsims_dir as resolve_wowsims_dir
     from sidequest_common.settings import DiscordSettings
@@ -121,6 +127,7 @@ def create_app(
             ),
         ],
         middleware=[build_session_config(web_settings).middleware],
+        before_send=[prevent_private_download_caching],
         dependencies={
             "web_settings": Provide(lambda: web_settings, sync_to_thread=False),
             "wowsims_dir": Provide(lambda: wowsims_dir, sync_to_thread=False),

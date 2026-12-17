@@ -16,6 +16,7 @@ import httpx
 from litestar.exceptions import HTTPException, NotFoundException
 from litestar.status_codes import HTTP_422_UNPROCESSABLE_ENTITY, HTTP_502_BAD_GATEWAY
 from sqlalchemy import select
+from sqlalchemy.orm import load_only
 
 from sidequest_common.models import Member, PrivateAppFile
 from sidequest_common.schemas import (
@@ -33,6 +34,11 @@ if TYPE_CHECKING:
 
 NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 INVALID_NAME = "`name` must match `^[a-z0-9][a-z0-9._-]{0,63}$`"
+RESERVED_SHARD_NAME_PATTERN = re.compile(r"^terminal(-(0|[1-9][0-9]*))?\.json\.gz$")
+"""``terminal.json.gz`` or ``terminal-<non-negative integer>.json.gz``: the trading terminal's reserved shared-file
+names. The publisher's `PUT` still writes them normally, but the generic shared-file `GET` below always 404s for
+these names (even with the publisher key or a sync token): they are read only through `GET /api/terminal/{name}`,
+which is signed-in-session only."""
 SHARED_MAX_BYTES = 32 * 1024 * 1024
 CONTRIBUTION_MAX_BYTES = 1 * 1024 * 1024
 RELEASE_CACHE_TTL = timedelta(minutes=5)
@@ -48,6 +54,19 @@ _CONTRIBUTION_KIND = "contribution"
 def _validate_name(name: str) -> None:
     if NAME_PATTERN.fullmatch(name) is None:
         raise HTTPException(status_code=HTTP_422_UNPROCESSABLE_ENTITY, detail=INVALID_NAME)
+
+
+def etag_for(sha256: str) -> str:
+    """The ``ETag`` header value for a stored file's sha256, shared by the private-apps and terminal controllers."""
+    return f'"{sha256}"'
+
+
+def if_none_match_hit(header_value: str | None, sha256: str) -> bool:
+    """Whether an ``If-None-Match`` header value matches ``sha256``'s ``ETag`` (or is ``*``)."""
+    if header_value is None:
+        return False
+    wanted = etag_for(sha256)
+    return any(candidate.strip() in {wanted, "*"} for candidate in header_value.split(","))
 
 
 def has_access(member: Member, app: PrivateAppConfig) -> bool:
@@ -103,10 +122,23 @@ class PrivateAppsService:
         return await self._row(slug, _SHARED_KIND, None, name)
 
     async def list_shared(self, slug: str) -> list[PrivateAppFileInfo]:
-        """Every shared file for ``slug``, sorted by name."""
+        """Every shared file for ``slug``, sorted by name.
+
+        Excludes the terminal's reserved shard names (they're never listed or downloaded through this generic
+        route, see ``RESERVED_SHARD_NAME_PATTERN``), and never loads a row's (possibly large) ``data`` column,
+        only the metadata columns ``PrivateAppFileInfo`` needs.
+        """
         statement = (
             select(PrivateAppFile)
-            .where(PrivateAppFile.slug == slug, PrivateAppFile.kind == _SHARED_KIND)
+            .options(
+                load_only(PrivateAppFile.name, PrivateAppFile.size, PrivateAppFile.sha256, PrivateAppFile.updated_at)
+            )
+            .where(
+                PrivateAppFile.slug == slug,
+                PrivateAppFile.kind == _SHARED_KIND,
+                PrivateAppFile.name != "terminal.json.gz",
+                PrivateAppFile.name.not_like("terminal-%.json.gz"),
+            )
             .order_by(PrivateAppFile.name)
         )
         rows = (await self._session.execute(statement)).scalars().all()

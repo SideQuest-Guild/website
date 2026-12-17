@@ -196,6 +196,11 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
             "data a member has access to. A member must be signed in (or send a sync token) and hold the role; "
             "an app's publisher key also reads and writes its shared/contribution data."
         ),
+        "Terminal": (
+            "The trading terminal's identity, default market gathering overview, and gzip history shards. "
+            "Gated on one private app marked `terminal: true` and the caller's role, like Private apps above, "
+            "but session-only: no sync token or publisher key reads it."
+        ),
     },
     "Sign-in and accounts": {
         "Discord sign-in": "Sign in with Discord and sign out. No sign-in needed to start.",

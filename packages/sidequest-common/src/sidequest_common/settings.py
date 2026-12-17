@@ -32,6 +32,8 @@ class PrivateAppConfig(BaseModel):
     repo: str
     role_ids: list[str]
     publisher_key_sha256: str
+    terminal: bool = False
+    """Marks this as the one app the trading terminal (``/api/terminal``) reads; at most one app may set this."""
 
     @field_validator("slug")
     @classmethod
@@ -215,5 +217,12 @@ class WebSettings(BaseSettings):
         slugs = [app.slug for app in self.PRIVATE_APPS]
         if len(slugs) != len(set(slugs)):
             msg = "WEB_PRIVATE_APPS slugs must be unique"
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def _validate_at_most_one_terminal_app(self) -> WebSettings:
+        if sum(1 for app in self.PRIVATE_APPS if app.terminal) > 1:
+            msg = "WEB_PRIVATE_APPS must mark at most one app terminal: true"
             raise ValueError(msg)
         return self

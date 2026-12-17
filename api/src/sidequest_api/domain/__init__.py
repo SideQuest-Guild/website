@@ -80,6 +80,7 @@ from sidequest_api.domain.softres.controllers import SoftresController, SoftresD
 from sidequest_api.domain.stats.controllers import StatsController
 from sidequest_api.domain.system.controllers import HealthController
 from sidequest_api.domain.talents.controllers import MyTalentBuildsController, TalentBuildsController, TalentsController
+from sidequest_api.domain.terminal.controllers import TerminalController
 from sidequest_api.domain.vault.controllers import VaultFileController, VaultFilesController
 from sidequest_api.domain.weekly_board.controllers import WeeklyBoardController
 
@@ -168,6 +169,7 @@ public_routes = [
     PrivateAppReleaseController,
     PrivateAppSharedController,
     PrivateAppContributionsController,
+    TerminalController,
     SoftresController,
     PullsController,
 ]

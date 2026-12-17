@@ -326,6 +326,7 @@ const groups: {
         <a href="/account/" aria-current={current === "account" ? "page" : undefined}>
           Your account
         </a>
+        <a href="/terminal/" data-terminal-nav hidden></a>
         <a href="/officers/" data-officer-nav hidden aria-current={current === "officers" ? "page" : undefined}>
           Officers
         </a>
@@ -401,6 +402,7 @@ const groups: {
       <a class="nav-sheet-link" data-account-signed-in hidden href="/account/">
         Your account
       </a>
+      <a class="nav-sheet-link" data-terminal-nav hidden href="/terminal/"></a>
       <a class="nav-sheet-link" data-officer-nav hidden href="/officers/">
         Officers
       </a>

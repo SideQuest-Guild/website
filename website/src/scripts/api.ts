@@ -13,6 +13,7 @@ export type Me = {
   is_gm: boolean;
   battletag: string | null;
   roster_confirmed: boolean;
+  terminal_name?: string | null;
 };
 
 export type EventKind =

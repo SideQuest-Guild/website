@@ -24,12 +24,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from litestar import MediaType, get
-from litestar.datastructures import CacheControlHeader
+from litestar.datastructures import CacheControlHeader, MutableScopeHeaders
 from litestar.static_files import create_static_files_router
 
 if TYPE_CHECKING:
     from litestar import Response
-    from litestar.types import ControllerRouterHandler
+    from litestar.types import ControllerRouterHandler, Message, Scope
     from litestar_vite import VitePlugin
 
 # api/src/sidequest_api/lib/website.py -> repo root is four levels up from lib/.
@@ -54,6 +54,19 @@ EDGE_PAGE_CACHE = "max-age=60, stale-while-revalidate=86400, stale-if-error=8640
 # The site never reads the session. Skipping the middleware means a page can never carry ``Set-Cookie``, which
 # would stop Cloudflare from storing it (and must never be stored for other visitors if it were).
 SKIP_SESSION = {"skip_session": True}
+
+
+def prevent_private_download_caching(message: Message, scope: Scope) -> None:
+    """Cloudflare caches file extensions like .gz by default, even for API routes.
+
+    Apply the policy at response start so redirects, 304s and access errors are covered too.
+    """
+    if message["type"] != "http.response.start" or scope["type"] != "http":
+        return
+    if scope.get("path_template", scope["path"]).startswith(("/api/private-apps", "/api/terminal")):
+        headers = MutableScopeHeaders.from_message(message)
+        headers["Cache-Control"] = "private, no-store"
+        headers[EDGE_CACHE_HEADER] = "no-store"
 
 
 def _edge_cache_page(response: Response) -> Response:

@@ -74,6 +74,10 @@ async function syncAccount(root: ParentNode): Promise<void> {
   for (const el of root.querySelectorAll<HTMLElement>("[data-officer-nav]")) {
     el.hidden = !me?.is_officer;
   }
+  for (const el of root.querySelectorAll<HTMLElement>("[data-terminal-nav]")) {
+    el.textContent = me?.terminal_name ?? "";
+    el.hidden = !me?.terminal_name;
+  }
   if (me) {
     for (const nameEl of root.querySelectorAll<HTMLElement>("[data-account-name]")) {
       nameEl.textContent = me.display_name;

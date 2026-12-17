@@ -227,6 +227,18 @@ and how many sold a day, plus the recipes. The site keeps only the latest feed a
 and in which zones. Members read the report on `/market/`. At 10:00 Central the bot posts the day's report to the
 channel set with `/marketreport channel`. It skips the post while the data is more than 36 hours old.
 
+**Trading terminal.** At `/terminal/` a signed-in member with the configured role gets the guild's private trading
+terminal: their entitlement identity, a default market gathering overview (which profession gathers each material,
+at what skill, and in which zones, from `domain/market/gathering.py`, the same table the market report uses), and
+the terminal's own gzip-compressed JSON history shards. It's one entry in `WEB_PRIVATE_APPS` (see `.env.example`)
+marked `"terminal": true`; at most one app may set that. `GET /api/terminal` returns the identity and overview;
+`GET /api/terminal/{name}` serves only its two reserved shard names, `terminal.json.gz` and
+`terminal-<integer>.json.gz` (history shards), gzip-encoded and never decoded server-side. Both routes need a
+signed-in session holding the app's configured Discord role; unlike the rest of `/api/private-apps/*`, no sync
+token or publisher key reads them, and the generic `/api/private-apps/{slug}/shared/{name}` route refuses to
+serve those two reserved names to anyone, so they're only ever read through `/api/terminal/{name}`. `Me.terminal_name`
+carries the app's display name (or `null`) so the nav can show or hide the terminal link without a separate request.
+
 **Soft reserves.** A signed-in guild member makes an SR sheet for one of the three Forever raids at `/softres/`, for
 a PUG raid, and shares its link. Players pick their reserves from that raid's loot table, identifying with Discord,
 Battle.net, both, or just a typed character name. The leader can lock the sheet, fix a mistyped name or class, see
@@ -322,8 +334,9 @@ Cloudflare answers almost every request itself, so the server rarely sees a visi
 | `/api/modelviewer/*` (the 3D viewer's model files, relayed from Wowhead) | never kept yet: the route asks for a month, but the cache rule doesn't list it. Browsers keep them a week. |
 | Everything else in `/api/` and `/auth/` | never kept |
 
-A route is kept only if it sends a `Cloudflare-CDN-Cache-Control` header and skips the session, so it can never hand
-one person's cookie to another. The cache rule is "Pages and live counts at the edge" on the `sidequest-guild.com`
+Cloudflare can cache downloads by file extension even outside the page rule. Private app and terminal responses
+explicitly forbid browser and edge storage, including redirects and errors. Public pages skip the session so they
+cannot share cookies. The cache rule is "Pages and live counts at the edge" on the `sidequest-guild.com`
 zone. It ignores the query string, so every `/events/detail/?id=...` is one page. Smart Tiered Cache, 0-RTT and Early
 Hints are on.
 

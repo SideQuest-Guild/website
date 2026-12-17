@@ -9,7 +9,9 @@ class Me(BaseModel):
     """The signed-in member's profile, as returned by ``GET /api/me``.
 
     ``display_name`` is the guild nick, else the Discord global name, else the username. Discord ids are
-    returned as strings because they're 64-bit and JSON numbers aren't safe past 2**53.
+    returned as strings because they're 64-bit and JSON numbers aren't safe past 2**53. ``terminal_name`` is the
+    trading terminal's display name when the member holds its configured role, else ``null``; lets the nav show
+    or hide the terminal link without a separate ``/api/terminal`` request on every page.
     """
 
     model_config = ConfigDict(from_attributes=True)
@@ -24,6 +26,7 @@ class Me(BaseModel):
     is_gm: bool
     battletag: str | None
     roster_confirmed: bool
+    terminal_name: str | None
 
 
 class MemberListing(BaseModel):

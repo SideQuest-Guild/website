@@ -1,0 +1,133 @@
+---
+import { Image } from "astro:assets";
+import Site from "../../layouts/Site.astro";
+import chamber from "../../../assets/rooms/ledger-chamber.webp";
+import crest from "../../../assets/brand/sidequest-logo.png";
+import "../../styles/terminal.css";
+---
+
+<Site
+  title="Auction terminal · SideQuest"
+  description="Guild auction house research and price history."
+  ground={false}
+  ogArt={chamber}
+>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <main id="top" class="tm">
+    <header class="tm-head">
+      <Image class="tm-paint" src={chamber} width={1800} alt="" loading="eager" />
+      <a href="/market/" class="tm-back" aria-label="Back to guild market" title="Guild market">
+        <Image src={crest} width={48} alt="" loading="eager" />
+      </a>
+      <h1 id="tm-name">Auction terminal</h1>
+      <div id="tm-actions" hidden>
+        <button id="tm-home">Market overview</button>
+        <select id="tm-house" aria-label="Auction house"></select>
+        <span id="tm-time"></span>
+        <button id="tm-refresh" aria-label="Refresh market" title="Refresh market">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 10A8 8 0 1 0 19 16M20 4v6h-6" />
+          </svg>
+        </button>
+        <button id="tm-expand" aria-label="Toggle full screen" title="Toggle full screen" hidden>
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div id="tm-gate" role="status">
+      Checking your Discord access…
+    </div>
+    <noscript>Enable JavaScript to use the auction terminal.</noscript>
+    <div id="tm-workspace" hidden>
+      <aside class="tm-rail" aria-label="Find items">
+        <div class="tm-find">
+          <label>
+            <svg viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input
+              type="search"
+              id="tm-search"
+              maxlength="100"
+              placeholder="Find item or #ID"
+              aria-label="Find item or ID"
+              autocomplete="off"
+            />
+            <kbd>/</kbd>
+          </label>
+          <button id="tm-watch" aria-pressed="false" title="Watchlist" aria-label="Watchlist">
+            <svg viewBox="0 0 24 24">
+              <path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1Z" />
+            </svg>
+          </button>
+        </div>
+        <div id="tm-browser">
+          <div class="tm-bar">
+            <select id="tm-sort" aria-label="Order items">
+              <option value="traded">Most traded</option>
+              <option value="gainers">Top gainers</option>
+              <option value="losers">Top losers</option>
+              <option value="flips">Top flips</option>
+              <option value="name">Name A–Z</option>
+            </select>
+            <span id="tm-count" role="status"></span>
+            <button id="tm-close">Close</button>
+          </div>
+          <div id="tm-catalog" hidden></div>
+          <div id="tm-results"></div>
+          <div class="tm-bar tm-pager">
+            <button id="tm-prev">Previous</button>
+            <span id="tm-page"></span>
+            <button id="tm-next">Next</button>
+          </div>
+        </div>
+      </aside>
+      <div class="tm-center">
+        <section class="tm-research" aria-labelledby="tm-heading">
+          <div id="tm-title"></div>
+          <div id="tm-facts"></div>
+          <div id="tm-chart">
+            <div class="tm-bar tm-tools">
+              <select aria-label="Chart metric" id="tm-metric"></select>
+              <div class="tm-range" role="group" aria-label="Time range" id="tm-range"></div>
+              <button id="tm-average" title="Seven-observation moving average" aria-pressed="false">
+                MA7
+              </button>
+              <button id="tm-export" title="Download history as CSV">
+                CSV
+              </button>
+            </div>
+            <div id="tm-graph">
+              <div data-readout></div>
+              <div data-plot aria-label="History. Use left and right arrows to inspect observations."></div>
+            </div>
+            <div id="tm-stats"></div>
+            <details class="tm-guide">
+              <summary>Reading the chart</summary>
+              <p>
+                The line tracks the selected metric. Bars show the second figure beside the time. Move across the chart
+                or use the arrow keys to inspect a snapshot. MA7 averages seven consecutive observations.
+              </p>
+              <p>
+                The index starts at 1,000 and tracks a basket weighted by estimated sales value. Sales and turnover are
+                inferred from changes in listings, not confirmed trades. Gaps mean missing observations. The 24-hour and
+                7-day item charts use snapshots; longer ranges use UTC days.
+              </p>
+            </details>
+          </div>
+          <p id="tm-loading" role="status" hidden></p>
+        </section>
+        <div id="tm-lower"></div>
+      </div>
+      <aside id="tm-side" aria-label="Market research"></aside>
+    </div>
+  </main>
+</Site>
+<script>
+  import { onPage } from "../../scripts/page";
+  import { setupTerminal } from "../../scripts/terminal";
+  onPage(".tm", setupTerminal);
+</script>
