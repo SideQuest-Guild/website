@@ -39,6 +39,9 @@ import "../../../styles/room-pulls.css";
           <a class="btn-quiet" id="pull-guide-link" href="#" hidden>
             Raid guide
           </a>
+          <a class="btn-quiet" id="pull-model-link" target="_blank" rel="noopener" hidden>
+            Boss model in guide
+          </a>
           <a class="btn-quiet" id="pull-explainer" target="_blank" rel="noopener noreferrer" hidden></a>
           <a class="btn-quiet" id="pull-softres-link" href="#" hidden>
             Soft reserve sheet
@@ -124,13 +127,21 @@ import "../../../styles/room-pulls.css";
         <button type="button" id="pull-expand" hidden>
           Full screen
         </button>
-        <select id="pull-focus" aria-label="Highlight player">
-          <option value="">All players</option>
+        <select id="pull-focus" aria-label="Highlight player or boss">
+          <option value="">Everyone</option>
         </select>
         <button type="button" id="pull-follow" aria-pressed="false" hidden disabled>
           Follow player
         </button>
+        <button type="button" id="pull-load-model" hidden aria-describedby="pull-model-help">
+          Load GLB
+        </button>
+        <input type="file" id="pull-model-file" accept=".glb,model/gltf-binary" hidden />
+        <button type="button" id="pull-clear-model" hidden>
+          Remove model
+        </button>
       </div>
+      <p class="aside" id="pull-model-status" role="status"></p>
       <div class="pull-director" inert>
         <div class="pull-replay-wrap">
           <canvas id="pull-scene" aria-hidden="true" hidden></canvas>
@@ -138,10 +149,13 @@ import "../../../styles/room-pulls.css";
             id="pull-replay-canvas"
             class="pull-replay-canvas"
             aria-label="Fight positions. Use W, A, S and D to move the camera."
-            aria-describedby="pull-scene-note pull-map-note pull-class-key"
+            aria-describedby="pull-scene-note pull-map-note pull-class-key pull-effects"
             tabindex="0"
           ></canvas>
-          <p class="pull-replay-label" id="pull-replay-label" aria-live="polite"></p>
+          <div class="pull-status">
+            <p class="pull-replay-label" id="pull-replay-label" aria-live="polite"></p>
+            <div id="pull-effects" role="group" aria-label="Active debuffs and estimated pool drops"></div>
+          </div>
           <p class="pull-scene-note" id="pull-scene-note" role="status"></p>
         </div>
         <div class="pull-controls">
@@ -192,7 +206,7 @@ import "../../../styles/room-pulls.css";
               </span>
               <span>Hits</span>
               <span>Casts</span>
-              <span>Utility</span>
+              <span>Effects</span>
               <span>Deaths</span>
             </div>
             <div class="pull-plot" id="pull-plot">
@@ -229,6 +243,7 @@ import "../../../styles/room-pulls.css";
               <option value="cast">Casts</option>
               <option value="death">Deaths</option>
               <option value="interrupt">Interrupts</option>
+              <option value="debuff">Debuffs &amp; dispels</option>
               <option value="dispel">Dispels</option>
               <option value="heal">Recap heals</option>
             </select>
@@ -252,13 +267,19 @@ import "../../../styles/room-pulls.css";
         <summary>Replay controls</summary>
         <p>
           Drag across the tracks to scrub. Select a spike or an event for the exact time, or a death marker for the
-          three seconds before it. Hit height shows the largest recorded hit at each point. Utility marks interrupts,
-          dispels and heals from death recaps.
+          three seconds before it. Hit height shows the largest recorded hit at each point. On Effects, lime bars show
+          debuff duration, crosses mark dispels and ticks mark interrupts and recap heals. Select a name in the arena
+          list to highlight the affected player.
         </p>
         <p>
-          Drag to orbit in 3D or pan in 2D. Shift-drag to pan in 3D. Select a player to see their last four seconds of
-          movement, then choose Follow player to move the camera with them. Dashed lines connect casts to recorded
-          targets. The log records positions, not scenery, facing or elevation. Whole map opens the 2D floor plan.
+          Drag to orbit in 3D or pan in 2D. Shift-drag to pan in 3D. Select a player or boss to trace the last four
+          seconds of movement, then choose Follow player or Follow boss to move the camera with them. Dashed lines
+          connect casts to recorded targets. When players stack, follow each badge’s line to its position on the floor.
+          Scenery and animations are illustrative. Whole map opens the 2D floor plan.
+        </p>
+        <p id="pull-model-help">
+          Select a tracked boss in 3D and choose Load GLB to use your own model for this replay. Use a self-contained
+          file up to 32 MB. Idle, Walk and Cast clips follow the fight clock. The file stays in this tab.
         </p>
         <p>
           Tab to the arena and use W, A, S and D to move the camera. Space plays or pauses, arrows step one second, and
@@ -377,6 +398,7 @@ import "../../../styles/room-pulls.css";
   import { onPage } from "../../../scripts/page";
 
   const PLAYBACK_SPEEDS = [1, 2, 4] as const;
+  const roleLabel = (role: keyof typeof ROLE_PATHS) => (role === "dps" ? "DPS" : capitalize(role));
   type Speed = (typeof PLAYBACK_SPEEDS)[number];
 
   function renderBarList(
@@ -530,7 +552,7 @@ import "../../../styles/room-pulls.css";
       const klass = specClass(units[owner]!.spec_id);
       const role = roles.get(owner);
       const name = owner === index ? unitName(owner) : `${unitName(index)} · ${unitName(owner)}`;
-      return `${name} · ${klass ? classLabel(klass) : "Class not recorded"}${role ? ` · ${capitalize(role)}` : ""}`;
+      return `${name} · ${klass ? classLabel(klass) : "Class not recorded"}${role ? ` · ${roleLabel(role)}` : ""}`;
     }
 
     function renderPlayers(): void {
@@ -541,9 +563,13 @@ import "../../../styles/room-pulls.css";
       roles.clear();
       for (const index of analysis?.tanks ?? []) roles.set(index, "tank");
       for (const index of analysis?.healers ?? []) roles.set(index, "healer");
+      for (const index of analysis?.dps ?? []) roles.set(index, "dps");
       const selected = focus.value;
-      focus.replaceChildren(new Option("All players", ""));
+      focus.replaceChildren(new Option("Everyone", ""));
       units.forEach((unit, i) => {
+        if (unit.kind === "boss" && detail!.summary.tracks.units[i]?.length) {
+          focus.add(new Option(`${unitName(i)} · Boss`, String(i)));
+        }
         if (unit.kind !== "player" || playerOwner(units, i) !== i) return;
         const klass = specClass(unit.spec_id);
         classes.add(klass ?? "unrecorded");
@@ -553,7 +579,7 @@ import "../../../styles/room-pulls.css";
       const badges = [...new Set(roles.values())]
         .map(
           (role) =>
-            `<span class="role-${role}"><svg width="14" height="14" viewBox="-7 -7 14 14" fill="currentColor" aria-hidden="true"><path d="${ROLE_PATHS[role]}"/></svg>${capitalize(role)}</span>`,
+            `<span class="role-${role}"><svg width="14" height="14" viewBox="-7 -7 14 14" fill="currentColor" aria-hidden="true"><path d="${ROLE_PATHS[role]}"/></svg>${roleLabel(role)}</span>`,
         )
         .join("");
       const dots = [...classes]
@@ -568,11 +594,64 @@ import "../../../styles/room-pulls.css";
     }
 
     let scene: PullScene | null = null;
+    const chooseModel = requireElement<HTMLButtonElement>("pull-load-model");
+    const clearModel = requireElement<HTMLButtonElement>("pull-clear-model");
+    const modelFile = requireElement<HTMLInputElement>("pull-model-file");
+    const modelStatus = requireElement("pull-model-status");
+    function modelControls() {
+      const index = Number(focus.value);
+      chooseModel.hidden = sceneCanvas.hidden || !focus.value || detail?.summary.units[index]?.kind !== "boss";
+      clearModel.hidden = chooseModel.hidden || !scene?.hasModel(index);
+      clearModel.disabled = chooseModel.disabled;
+    }
+    chooseModel.addEventListener("click", () => modelFile.click(), { signal });
+    modelFile.addEventListener(
+      "change",
+      async () => {
+        const file = modelFile.files?.[0];
+        modelFile.value = "";
+        if (!scene || !file || chooseModel.hidden || !replay) return;
+        const active = scene,
+          index = Number(focus.value);
+        chooseModel.disabled = clearModel.disabled = true;
+        modelStatus.textContent = `Loading ${file.name}…`;
+        try {
+          await active.useModel(file, index);
+          if (active !== scene || signal.aborted) return;
+          modelStatus.textContent = `${unitName(index)} · ${file.name} · Local to this tab`;
+          replay.setTime(replay.time);
+        } catch {
+          if (active === scene && !signal.aborted)
+            modelStatus.textContent = "Couldn’t open that model. Choose a self-contained GLB up to 32 MB.";
+        } finally {
+          chooseModel.disabled = false;
+          modelControls();
+        }
+      },
+      { signal },
+    );
+    clearModel.addEventListener(
+      "click",
+      () => {
+        scene?.clearModel(Number(focus.value));
+        modelStatus.textContent = "";
+        modelControls();
+        if (replay) replay.setTime(replay.time);
+      },
+      { signal },
+    );
     let requested3D = false;
-    let loading = false;
+    let loading: AbortController | null = null;
+
+    function cancelLoad() {
+      loading?.abort();
+      loading = null;
+    }
 
     function showView(active: PullScene | null, note = "") {
       sceneCanvas.hidden = !active;
+      modelStatus.textContent = "";
+      modelControls();
       follow.hidden = !active;
       follow.setAttribute("aria-pressed", "false");
       sceneNote.textContent = note;
@@ -586,6 +665,7 @@ import "../../../styles/room-pulls.css";
     }
 
     function unavailable(message: string) {
+      cancelLoad();
       requested3D = false;
       showView(null, message);
       scene?.destroy();
@@ -597,6 +677,7 @@ import "../../../styles/room-pulls.css";
       if (threeD && !sceneCanvas.hidden) return;
       requested3D = threeD;
       if (!threeD) {
+        cancelLoad();
         showView(null);
         return;
       }
@@ -607,20 +688,30 @@ import "../../../styles/room-pulls.css";
           unavailable("3D needs WebGL 2. Showing the 2D replay.");
           return;
         }
-        loading = true;
+        const request = new AbortController();
+        loading = request;
         sceneNote.textContent = "Loading 3D room…";
         try {
           const { PullScene } = await import("../../../scripts/pull-scene");
-          if (signal.aborted || !requested3D) return;
-          scene = new PullScene(context, match?.raid.slug ?? "", match?.boss.name ?? detail.encounter_name);
+          if (request.signal.aborted) return;
+          const loaded = await PullScene.create(
+            context,
+            match?.raid.slug ?? "",
+            match?.boss.name ?? detail.encounter_name,
+            match?.boss.npc_id ?? null,
+            detail.summary,
+            request.signal,
+          );
+          if (!loaded) return;
+          scene = loaded;
         } catch {
-          if (!signal.aborted && requested3D) unavailable("Couldn’t load the room. Select 3D to retry.");
+          if (!request.signal.aborted) unavailable("Couldn’t load the room. Select 3D to retry.");
           return;
         } finally {
-          loading = false;
+          if (loading === request) loading = null;
         }
       }
-      showView(scene, `${match ? "Illustrative room" : "Practice arena"} · Drag to orbit`);
+      showView(scene, `${scene.caption} · Drag to orbit`);
     }
 
     sceneCanvas.addEventListener(
@@ -635,7 +726,10 @@ import "../../../styles/room-pulls.css";
       },
       { signal },
     );
-    signal.addEventListener("abort", () => scene?.destroy());
+    signal.addEventListener("abort", () => {
+      cancelLoad();
+      scene?.destroy();
+    });
     for (const button of viewButtons) {
       button.addEventListener("click", () => void setView(button.dataset.view === "3d"), { signal });
     }
@@ -690,6 +784,11 @@ import "../../../styles/room-pulls.css";
       }
       guideLinkEl.href = match.boss.url;
       guideLinkEl.hidden = false;
+      if (match.boss.model_id) {
+        const modelLink = requireElement<HTMLAnchorElement>("pull-model-link");
+        modelLink.href = `${match.boss.url}-model`;
+        modelLink.hidden = false;
+      }
       const url = explainerUrl(match.raid.slug, match.boss.name);
       if (url) {
         const link = requireElement<HTMLAnchorElement>("pull-explainer");
@@ -1076,6 +1175,12 @@ import "../../../styles/room-pulls.css";
         }
         if (signal.aborted) return;
         match = matchGuideBoss(guides, detail.encounter_name);
+        // Older captures flag only the largest hostile by HP. The other commanders are tracked as adds.
+        if (match?.boss.name === "Time-Lost Battalion") {
+          for (const unit of detail.summary.units) {
+            if (unit.kind === "npc" && ["Astraea", "Vaelorian", "Basaltus"].includes(unit.name)) unit.kind = "boss";
+          }
+        }
         renderGuideLink();
         setupBreakdowns(
           detail,
@@ -1099,18 +1204,43 @@ import "../../../styles/room-pulls.css";
           link.textContent = replayMap.credit.name;
           mapNote.append(" · Map: ", link);
         }
+        const effects = requireElement("pull-effects");
+        effects.addEventListener(
+          "click",
+          (event) => {
+            const button = (event.target as Element).closest<HTMLButtonElement>("button[data-unit]");
+            if (button) replay?.select(Number(button.dataset.unit));
+          },
+          { signal },
+        );
         replay = new PullReplay(
           canvas,
           detail.summary,
           combatEvents(detail.summary, unitName),
           {
+            onEffects: (active) => {
+              effects.replaceChildren();
+              for (const effect of active) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.dataset.unit = String(effect.unit);
+                button.dataset.effect = effect.pool ? "pool" : "debuff";
+                button.textContent = effect.label;
+                effects.append(button);
+              }
+            },
             onFocus: (index) => {
-              replayLabelEl.textContent = index == null ? "" : actorLabel(index);
+              replayLabelEl.textContent =
+                index == null || detail!.summary.units[index]?.kind === "boss" ? "" : actorLabel(index);
             },
             onSelect: (index) => {
-              const player = index == null ? null : playerOwner(detail!.summary.units, index);
-              focus.value = player == null ? "" : String(player);
-              follow.disabled = index == null || player == null || !detail!.summary.tracks.units[index]?.length;
+              const { units, tracks } = detail!.summary;
+              const boss = index != null && units[index]?.kind === "boss";
+              const selected = index == null || boss ? index : playerOwner(units, index);
+              focus.value = selected == null ? "" : String(selected);
+              modelControls();
+              follow.textContent = boss ? "Follow boss" : "Follow player";
+              follow.disabled = index == null || selected == null || !tracks.units[index]?.length;
               if (follow.disabled && follow.getAttribute("aria-pressed") === "true") {
                 follow.setAttribute("aria-pressed", "false");
                 replay?.follow(false);

@@ -465,7 +465,7 @@ const clipLabel = (clip: VideoClip): string =>
               );
             })()}
             {stop.model_id && (
-              <div class="boss-model" data-boss-model data-model-id={stop.model_id}>
+              <div class="boss-model" id={`${stopId(stop)}-model`} data-boss-model data-model-id={stop.model_id}>
                 <button type="button" class="btn-quiet btn-small" data-model-view>
                   View model
                 </button>

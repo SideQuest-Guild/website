@@ -177,12 +177,17 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             richer = sample_count > existing.track_sample_count
             tied_on_samples = sample_count == existing.track_sample_count
             incoming_hits = payload.damage_hits.hits if payload.damage_hits else []
-            if not richer and tied_on_samples and incoming_hits:
+            incoming_windows = payload.debuff_windows or []
+            if not richer and tied_on_samples and (incoming_hits or incoming_windows):
                 # Tied on track samples: fall back to actual retained hit counts, not the self-reported `total`,
-                # which can exceed what a payload actually kept after its own truncation.
+                # which can exceed what a payload actually kept after its own truncation. Tied on hits too: fall
+                # back further to retained timed debuff windows.
                 existing_summary = self._decode_payload(existing)
                 existing_hits = len(existing_summary.damage_hits.hits) if existing_summary.damage_hits else 0
                 richer = len(incoming_hits) > existing_hits
+                if not richer and len(incoming_hits) == existing_hits:
+                    existing_windows = existing_summary.debuff_windows or []
+                    richer = len(incoming_windows) > len(existing_windows)
             if richer:
                 self._apply_payload(existing, payload, gz_bytes, death_count=death_count, sample_count=sample_count)
                 await session.commit()

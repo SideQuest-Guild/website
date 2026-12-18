@@ -3,6 +3,7 @@ import type { PullScene } from "./pull-scene";
 import type { PullDeath, PullSummary, PullTrack, PullUnit } from "./api";
 import type { Bounds, ReplayMap } from "./pull-review-arena";
 import { after, type Moment } from "./pull-events";
+import { POOL_RADIUS, ReplayEffects, poolArt, type Effect } from "./pull-effects";
 import {
   convexHull,
   playerOwner,
@@ -17,6 +18,7 @@ import {
 export const ROLE_PATHS = {
   tank: "M0 -6 L5 -4 V0 Q5 3 0 6 Q-5 3 -5 0 V-4 Z",
   healer: "M-2 -6 H2 V-2 H6 V2 H2 V6 H-2 V2 H-6 V-2 H-2 Z",
+  dps: "M-6 5 L-3 2 L-5 0 L-4 -1 L-2 0 L3 -5 L6 -6 L5 -3 L0 2 L1 4 L0 5 L-2 3 L-5 6 Z",
 };
 type Role = keyof typeof ROLE_PATHS;
 type Badge = { path: Path2D; color: string };
@@ -42,6 +44,7 @@ type PreparedUnit = {
   cursor: number;
   x: number;
   y: number;
+  footX: number;
   ground: number;
   body: number;
   hp: number;
@@ -51,6 +54,15 @@ type PreparedUnit = {
 
 /** A unit counts as back up after a death once a sample arrives this long after it (a battle res, a soulstone). */
 const REVIVE_AFTER_MS = 1500;
+
+// Try nearby slots in concentric rings. Compute once, so seeking and hovering never rearrange a stack.
+const slots: ScreenPoint[] = [{ x: 0, y: 0 }];
+for (let ring = 1; ring <= 5; ring++) {
+  for (let i = 0; i < 6 * ring; i++) {
+    const angle = (i * Math.PI) / (3 * ring);
+    slots.push({ x: Math.cos(angle) * ring * 26, y: Math.sin(angle) * ring * 26 });
+  }
+}
 
 function isDeadAt(prepared: PreparedUnit, timeMs: number): boolean {
   let death: number | undefined;
@@ -90,6 +102,7 @@ function extent(points: ScreenPoint[]): Bounds {
 }
 
 type ReplayHandlers = {
+  onEffects: (active: ReadonlySet<Effect>) => void;
   onFocus: (unitIndex: number | null) => void;
   onSelect: (unitIndex: number | null) => void;
 };
@@ -102,10 +115,13 @@ export class PullReplay {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly units: PreparedUnit[];
   private readonly deaths: PreparedDeath[];
+  private readonly effects: ReplayEffects;
+  private poolTile?: HTMLCanvasElement;
   private readonly hull: ScreenPoint[];
   private readonly resizeObserver: ResizeObserver;
   private readonly bounds: Bounds;
   private readonly visible: PreparedUnit[] = [];
+  private readonly labelBounds: number[] = [];
   private readonly listeners = new AbortController();
   private readonly plane = new DOMMatrix();
   private readonly badges: Record<Role, Badge>;
@@ -148,6 +164,7 @@ export class PullReplay {
     this.ctx = ctx;
     this.handlers = handlers;
     this.events = events;
+    this.effects = new ReplayEffects(events);
     // Companion keeps a two-second tail for events logged just after ENCOUNTER_END.
     this.durationMs = Math.max(summary.encounter.fight_ms, events.at(-1)?.t ?? 0);
     this.dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -163,6 +180,7 @@ export class PullReplay {
     this.badges = {
       tank: { path: new Path2D(ROLE_PATHS.tank), color: styles.getPropertyValue("--role-tank").trim() },
       healer: { path: new Path2D(ROLE_PATHS.healer), color: styles.getPropertyValue("--role-healer").trim() },
+      dps: { path: new Path2D(ROLE_PATHS.dps), color: "#f0a58a" },
     };
     const points: ScreenPoint[] = [];
     this.units = summary.units.map((unit, index) => {
@@ -181,6 +199,7 @@ export class PullReplay {
         cursor: 0,
         x: 0,
         y: 0,
+        footX: 0,
         ground: 0,
         body: 0,
         hp: 0,
@@ -445,11 +464,12 @@ export class PullReplay {
 
   private unitAt(event: PointerEvent): number | null {
     const rect = this.canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left,
+      y = event.clientY - rect.top;
     let best = 14,
       index = null;
     for (const u of this.visible) {
-      const y = event.clientY - rect.top;
-      const dist = Math.hypot(u.x - event.clientX + rect.left, Math.max(u.y - y, y - u.ground, 0));
+      const dist = Math.min(Math.hypot(u.x - x, u.y - y), Math.hypot(u.footX - x, u.ground - y) + 3);
       if (dist <= best) {
         best = dist;
         index = u.index;
@@ -498,6 +518,9 @@ export class PullReplay {
   private draw(): void {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.cssWidth, this.cssHeight);
+    const changed = this.effects.seek(this.timeMs);
+    if (changed) this.handlers.onEffects(changed);
+    const pools = this.effects.pools;
     this.visible.length = 0;
     for (const u of this.units) {
       const sample = this.sampleNow(u);
@@ -512,19 +535,34 @@ export class PullReplay {
         this.following && subject != null && !this.visible.includes(this.units[subject]!)
           ? this.deaths.findLast((d) => d.unit === subject && d.t <= this.timeMs)?.screen
           : undefined;
-      this.scene.render(this.visible, this.timeMs, subject, this.following, lastDeath);
+      this.scene.render(
+        this.visible,
+        this.timeMs,
+        subject,
+        this.following,
+        pools,
+        this.reducedMotion.matches,
+        lastDeath,
+      );
     } else {
       ctx.drawImage(this.floor, 0, 0, this.cssWidth, this.cssHeight);
+      const r = POOL_RADIUS * this.plane.a;
+      for (const pool of pools) {
+        const { x, y } = this.toCanvas(pool);
+        ctx.drawImage((this.poolTile ??= poolArt()), x - r, y - r, r * 2, r * 2);
+      }
     }
     for (const u of this.visible) {
       const ground = this.toCanvas(u.position);
-      const head = this.scene?.project(u.position, u.unit.kind);
-      u.x = head?.x ?? ground.x;
+      const head = this.scene?.hasModel(u.index) ? this.scene.project(u.position, u) : ground;
+      u.footX = ground.x;
+      u.x = head.x;
       u.ground = ground.y;
-      u.y = head ? head.y - (u.badge || u.unit.kind === "boss" ? 17 : 10) : ground.y;
-      u.body = head ? (head.y + ground.y) / 2 : ground.y;
+      u.y = this.scene ? head.y - (u.unit.kind === "boss" ? 25 : u.unit.kind === "player" ? 19 : 7) : ground.y;
+      u.body = (head.y + ground.y) / 2;
     }
     this.drawDeathMarkers(ctx);
+    if (this.scene) this.placeBadges(ctx);
     this.drawUnits(ctx);
     this.drawImpacts(ctx);
     if (this.scene) {
@@ -542,12 +580,29 @@ export class PullReplay {
       if (e.unit == null) continue;
       const actor = this.units[e.unit];
       if (!actor || !this.visible.includes(actor)) continue;
-      if (this.scene && e.caster != null) {
+      if (e.kind === "dispel") {
+        ctx.save();
+        ctx.globalAlpha = 1 - age;
+        ctx.translate(actor.x, actor.y);
+        ctx.strokeStyle = "#081a22";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-9, 0);
+        ctx.lineTo(9, 0);
+        ctx.moveTo(0, -9);
+        ctx.lineTo(0, 9);
+        ctx.stroke();
+        ctx.strokeStyle = "#81debd";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
+      if ((this.scene || e.kind === "dispel") && e.caster != null) {
         const caster = this.units[e.caster];
         if (!caster || caster === actor || !this.visible.includes(caster)) continue;
         ctx.save();
         ctx.globalAlpha = 1 - age;
-        ctx.strokeStyle = "#a4d9ff";
+        ctx.strokeStyle = e.kind === "dispel" ? "#81debd" : "#a4d9ff";
         ctx.lineWidth = 2;
         ctx.setLineDash([6, 4]);
         ctx.beginPath();
@@ -644,6 +699,14 @@ export class PullReplay {
       }
       ctx.stroke();
     }
+    for (const pool of this.effects.pools) {
+      ctx.beginPath();
+      ctx.arc((pool.x - x) * scale, (pool.y - y) * scale, Math.max(5, POOL_RADIUS * scale), 0, Math.PI * 2);
+      ctx.fillStyle = "#8bb51bbd";
+      ctx.fill();
+      ctx.strokeStyle = "#d6f778";
+      ctx.stroke();
+    }
     for (const u of this.visible) {
       const active = u.index === this.selectedUnit;
       ctx.beginPath();
@@ -705,8 +768,58 @@ export class PullReplay {
     }
   }
 
+  // Keep the exact foot anchors and trail, moving only the clickable badges out of each other's way.
+  private placeBadges(ctx: CanvasRenderingContext2D) {
+    ctx.save();
+    for (let i = 0; i < this.visible.length; i++) {
+      const u = this.visible[i]!;
+      const boss = u.unit.kind === "boss";
+      if (!boss && u.unit.kind !== "player") continue;
+      if (u.x < 0 || u.x > this.cssWidth || u.ground < 0 || u.ground > this.cssHeight) continue;
+      const top = Math.max(15, u.y);
+      candidates: for (const offset of slots) {
+        const x = u.x + offset.x,
+          y = top + offset.y;
+        if (x < 13 || x > this.cssWidth - 13 || y < 13 || y > this.cssHeight - 13) continue;
+        for (let j = 0; j < i; j++) {
+          const v = this.visible[j]!;
+          if (v.unit.kind !== "player" && v.unit.kind !== "boss") continue;
+          if ((x - v.x) ** 2 + (y - v.y) ** 2 < 24 ** 2) continue candidates;
+        }
+        u.x = x;
+        u.y = y;
+        break;
+      }
+      const active = u.index === (this.hoveredUnit ?? this.selectedUnit);
+      if (!this.scene!.hasModel(u.index)) {
+        u.body = u.y;
+        ctx.beginPath();
+        ctx.moveTo(u.footX, u.ground);
+        ctx.lineTo(u.x, u.y);
+        ctx.strokeStyle = "#04080ed9";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.strokeStyle = active ? "#fff" : u.color;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.ellipse(u.footX, u.ground, boss ? 15 : 6, boss ? 6 : 2.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#05091480";
+      ctx.fill();
+      ctx.strokeStyle = "#070912bb";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.strokeStyle = active ? "#fff" : u.color;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   private drawUnits(ctx: CanvasRenderingContext2D): void {
     const focus = this.hoveredUnit ?? this.selectedUnit;
+    this.labelBounds.length = 0;
     // Keep role badges legible when the raid stacks. Explicit focus always wins.
     this.visible.sort(
       (a, b) =>
@@ -718,14 +831,15 @@ export class PullReplay {
       const boss = u.unit.kind === "boss";
       if (u.x < -16 || u.x > this.cssWidth + 16 || u.ground < 0 || u.y > this.cssHeight + 16) continue;
       const active = u.index === focus;
-      const r = u.badge
-        ? 9
-        : this.scene
-          ? boss
-            ? 8
-            : active
-              ? 5
-              : 3
+      const player = u.unit.kind === "player";
+      const r = this.scene
+        ? boss
+          ? 11
+          : player
+            ? 9
+            : 4
+        : u.badge
+          ? 9
           : KIND_STYLE[u.unit.kind].radius + (boss ? 3 : 1);
       ctx.save();
       ctx.translate(u.x, u.y);
@@ -750,7 +864,7 @@ export class PullReplay {
       ctx.lineWidth = 4;
       ctx.strokeStyle = "#090e17";
       ctx.stroke();
-      ctx.fillStyle = u.badge || u.unknown ? "#090e17" : u.color;
+      ctx.fillStyle = u.badge || u.unknown || (player && this.scene) ? "#090e17" : u.color;
       ctx.fill();
       if (u.unit.kind === "player") {
         ctx.lineWidth = u.badge ? 2.5 : 1.5;
@@ -760,6 +874,11 @@ export class PullReplay {
       if (u.badge) {
         ctx.fillStyle = u.badge.color;
         ctx.fill(u.badge.path);
+      } else if (this.scene && player && !u.unknown) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fillStyle = u.color;
+        ctx.fill();
       }
       if (u.hp < 100) {
         ctx.beginPath();
@@ -768,7 +887,7 @@ export class PullReplay {
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-      if (boss && !this.scene) {
+      if (boss) {
         ctx.fillStyle = "#300e13";
         ctx.beginPath();
         ctx.moveTo(-6, -4);
@@ -776,6 +895,26 @@ export class PullReplay {
         ctx.lineTo(6, -4);
         ctx.lineTo(0, 6);
         ctx.closePath();
+        ctx.fill();
+      }
+      const debuffed = this.effects.debuffed.has(u.index);
+      if (debuffed) {
+        const radius = r + 9;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = "#14200a";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.strokeStyle = "#d6f778";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, -radius - 6);
+        ctx.lineTo(6, -radius);
+        ctx.lineTo(0, -radius + 6);
+        ctx.lineTo(-6, -radius);
+        ctx.closePath();
+        ctx.fillStyle = "#d6f778";
         ctx.fill();
       }
       if (active || (boss && (focus == null || this.cssWidth > 500))) {
@@ -787,10 +926,26 @@ export class PullReplay {
         ctx.fillStyle = "#fff";
         const label = u.unit.name === u.unit.guid ? `Unit ${u.index + 1}` : u.unit.name;
         const half = ctx.measureText(label).width / 2 + 4;
-        const x = Math.max(half - u.x, Math.min(0, this.cssWidth - half - u.x));
-        const y = u.y < r + 24 ? r + 20 : -r - 8;
-        ctx.strokeText(label, x, y);
-        ctx.fillText(label, x, y);
+        const offset = debuffed ? r + 14 : r;
+        // Prefer above the badge, then either side and below. A second commander can be only a pixel away.
+        const placed = this.labelBounds;
+        candidates: for (let i = 0; i < 8; i++) {
+          const side = i === 1 ? -1 : i === 2 ? 1 : 0;
+          const x = Math.max(half, Math.min(u.x + side * (offset + half + 5), this.cssWidth - half));
+          const y = u.y + (side ? 0 : (i % 2 ? 1 : -1) * (offset + 13 + Math.max(0, Math.floor(i / 2) - 1) * 18));
+          if (y < 10 || y > this.cssHeight - 10) continue;
+          for (let j = 0; j < placed.length; j += 3) {
+            if (Math.abs(placed[j]! - x) < half + placed[j + 2]! && Math.abs(placed[j + 1]! - y) < 17)
+              continue candidates;
+          }
+          for (const other of this.visible) {
+            if (other !== u && Math.abs(other.x - x) < half + 13 && Math.abs(other.y - y) < 21) continue candidates;
+          }
+          placed.push(x, y, half);
+          ctx.strokeText(label, x - u.x, y - u.y + 5);
+          ctx.fillText(label, x - u.x, y - u.y + 5);
+          break;
+        }
       }
       ctx.restore();
     }

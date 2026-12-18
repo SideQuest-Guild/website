@@ -65,6 +65,14 @@ def _damage_hits(total: int, *, hit_count: int | None = None) -> dict:
     }
 
 
+def _debuff_windows(count: int) -> list[dict]:
+    """``count`` timed ``debuff_windows`` entries, each on unit 0, in application order."""
+    return [
+        {"unit": 0, "spell_id": 54321, "spell": "Festering Wound", "t": i * 1000, "end": i * 1000 + 500}
+        for i in range(count)
+    ]
+
+
 def _pull_payload(
     *,
     encounter_id: int = 3021,
@@ -437,6 +445,175 @@ async def test_upload_rejects_invalid_damage_hits(
     payload = _pull_payload(encounter_id=3312, damage_hits=damage_hits)
     response = await _upload(member_client, payload)
     assert response.status_code == 400, response.text
+
+
+# --- debuff_windows: optional field, bounds, index validation and dedupe tiebreak --------------------------------
+
+
+async def test_upload_without_debuff_windows_is_backward_compatible(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7029, roles=[])
+    response = await _upload(member_client, _pull_payload(encounter_id=3313))
+    assert response.status_code == 201, response.text
+    detail = await member_client.get(f"{PULLS_PATH}/{response.json()['id']}")
+    assert detail.json()["summary"]["debuff_windows"] is None
+
+
+async def test_upload_with_debuff_windows_persists_and_is_publicly_readable(
+    client: AsyncTestClient, member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7031, roles=[])
+    payload = _pull_payload(
+        encounter_id=3314,
+        debuff_windows=[
+            {"unit": 0, "spell_id": 111, "spell": "Claw", "t": 1000, "end": 4000},
+            {"unit": 1, "spell_id": 222, "spell": "Bite", "t": 2000, "end": None},
+        ],
+    )
+    response = await _upload(member_client, payload)
+    assert response.status_code == 201, response.text
+    detail = await client.get(f"{PULLS_PATH}/{response.json()['id']}")
+    assert detail.status_code == 200, detail.text
+    windows = detail.json()["summary"]["debuff_windows"]
+    assert [w["spell"] for w in windows] == ["Claw", "Bite"]
+    assert windows[0]["end"] == 4000
+    assert windows[1]["end"] is None
+
+
+@pytest.mark.parametrize(
+    "debuff_windows",
+    [
+        pytest.param(_debuff_windows(4097), id="windows_over_cap"),
+        pytest.param(
+            [{"unit": 99, "spell_id": 111, "spell": "Claw", "t": 0, "end": 100}], id="unit_index_out_of_range"
+        ),
+        pytest.param([{"unit": -1, "spell_id": 111, "spell": "Claw", "t": 0, "end": 100}], id="negative_unit"),
+        pytest.param([{"unit": 0, "spell_id": 111, "spell": "Claw", "t": -1, "end": 100}], id="negative_t"),
+        pytest.param([{"unit": 0, "spell_id": 111, "spell": "Claw", "t": 100, "end": 50}], id="end_before_t"),
+        pytest.param([{"unit": 0, "spell_id": 111, "spell": "Claw", "t": 0, "end": -1}], id="negative_end"),
+    ],
+)
+async def test_upload_rejects_invalid_debuff_windows(
+    member_client: AsyncTestClient, discord_state: dict, debuff_windows: list[dict]
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7032, roles=[])
+    payload = _pull_payload(encounter_id=3315, debuff_windows=debuff_windows)
+    response = await _upload(member_client, payload)
+    assert response.status_code == 400, response.text
+
+
+async def test_dedupe_prefers_more_debuff_windows_when_samples_and_hits_tie(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    """Equal track samples and equal retained ``damage_hits``: more retained ``debuff_windows`` wins the tie."""
+    await login_as(member_client, discord_state, discord_id=7033, roles=[])
+    first = await _upload(
+        member_client,
+        _pull_payload(
+            encounter_id=3316,
+            sample_count=5,
+            events_parsed=100,
+            damage_hits=_damage_hits(3),
+            debuff_windows=_debuff_windows(2),
+        ),
+    )
+    assert first.status_code == 201, first.text
+    pull_id = first.json()["id"]
+
+    second = await _upload(
+        member_client,
+        _pull_payload(
+            encounter_id=3316,
+            started_at=BASE_START + timedelta(seconds=5),
+            sample_count=5,
+            events_parsed=999,
+            damage_hits=_damage_hits(3),
+            debuff_windows=_debuff_windows(6),
+        ),
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["id"] == pull_id
+
+    detail = await member_client.get(f"{PULLS_PATH}/{pull_id}")
+    body = detail.json()["summary"]
+    assert body["events_parsed"] == 999
+    assert len(body["debuff_windows"]) == 6
+
+
+async def test_dedupe_keeps_payload_when_fewer_debuff_windows_at_same_samples_and_hits(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7034, roles=[])
+    first = await _upload(
+        member_client,
+        _pull_payload(
+            encounter_id=3317,
+            sample_count=5,
+            events_parsed=100,
+            damage_hits=_damage_hits(3),
+            debuff_windows=_debuff_windows(6),
+        ),
+    )
+    assert first.status_code == 201, first.text
+    pull_id = first.json()["id"]
+
+    second = await _upload(
+        member_client,
+        _pull_payload(
+            encounter_id=3317,
+            started_at=BASE_START + timedelta(seconds=5),
+            sample_count=5,
+            events_parsed=999,
+            damage_hits=_damage_hits(3),
+            debuff_windows=_debuff_windows(2),
+        ),
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["id"] == pull_id
+
+    detail = await member_client.get(f"{PULLS_PATH}/{pull_id}")
+    body = detail.json()["summary"]
+    assert body["events_parsed"] == 100
+    assert len(body["debuff_windows"]) == 6
+
+
+async def test_dedupe_more_damage_hits_wins_even_with_fewer_debuff_windows(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    """``damage_hits`` richness still takes priority over ``debuff_windows``, not the other way around."""
+    await login_as(member_client, discord_state, discord_id=7035, roles=[])
+    first = await _upload(
+        member_client,
+        _pull_payload(
+            encounter_id=3318,
+            sample_count=5,
+            events_parsed=100,
+            damage_hits=_damage_hits(1),
+            debuff_windows=_debuff_windows(10),
+        ),
+    )
+    assert first.status_code == 201, first.text
+    pull_id = first.json()["id"]
+
+    second = await _upload(
+        member_client,
+        _pull_payload(
+            encounter_id=3318,
+            started_at=BASE_START + timedelta(seconds=5),
+            sample_count=5,
+            events_parsed=999,
+            damage_hits=_damage_hits(5),
+            debuff_windows=_debuff_windows(1),
+        ),
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["id"] == pull_id
+
+    detail = await member_client.get(f"{PULLS_PATH}/{pull_id}")
+    body = detail.json()["summary"]
+    assert body["events_parsed"] == 999
+    assert len(body["debuff_windows"]) == 1
 
 
 # --- attempt / night / prev / next --------------------------------------------------------------------------

@@ -2135,6 +2135,7 @@ export type PullDamageTaken = {
 };
 
 export type PullDebuff = { unit: number; spell_id: number; spell: string; count: number; uptime_ms: number };
+export type PullDebuffWindow = { unit: number; spell_id: number; spell: string; t: number; end: number | null };
 
 export type PullEnemyCastEvent = "start" | "success";
 
@@ -2194,6 +2195,8 @@ export type PullSummary = {
   damage_hits?: { total: number; hits: PullHit[] } | null;
   damage_taken: PullDamageTaken[];
   debuffs: PullDebuff[];
+  /** Older uploads only have totals. A null end means the aura was still up at encounter close. */
+  debuff_windows?: PullDebuffWindow[] | null;
   enemy_casts: PullEnemyCast[];
   interrupts: PullInterrupt[];
   dispels: PullDispel[];
@@ -2328,6 +2331,7 @@ export type RaidGuideDataBoss = {
   name: string;
   aliases: string[];
   npc_id: number | null;
+  model_id?: number;
   anchor: string;
   url: string;
   kill_targets: TierValues | null;

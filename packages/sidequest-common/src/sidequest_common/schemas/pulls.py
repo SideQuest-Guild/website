@@ -26,6 +26,7 @@ MAX_DISPEL_ROWS = 2000
 MAX_TOTALS_ROWS = 500
 MAX_BOSS_HP_ROWS = 50_000
 MAX_DAMAGE_HITS = 4096
+MAX_DEBUFF_WINDOWS = 4096
 MAX_NEXT_PULL_ITEMS = 3
 MAX_CALLOUTS = 40
 MAX_PULL_LIST_LIMIT = 200
@@ -263,6 +264,30 @@ class PullDamageHit(BaseModel):
     amount: int = Field(gt=0)
 
 
+class PullDebuffWindow(BaseModel):
+    """One entry in ``debuff_windows``: one timed application of a hostile debuff on a unit, in application order.
+
+    Unlike ``debuffs`` (aggregated count/uptime per spell/unit), this is the individual interval the debuff was
+    actually active, used by the pull review replay to draw real timed windows instead of inferring them from
+    totals. ``end`` is ``null`` when the debuff was still active at the end of Companion's recording window.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    unit: int = Field(ge=0)
+    spell_id: int
+    spell: str = Field(max_length=100)
+    t: int = Field(ge=0)
+    end: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def _validate_end(self) -> PullDebuffWindow:
+        if self.end is not None and self.end < self.t:
+            msg = f"debuff window end ({self.end}) must be >= t ({self.t})"
+            raise ValueError(msg)
+        return self
+
+
 class PullDamageHits(BaseModel):
     """``damage_hits``: individual incoming player hits, absent/``null`` on uploads from before this feature.
 
@@ -307,6 +332,7 @@ class PullSummary(BaseModel):
     boss_hp: list[list[float]] = Field(default_factory=list, max_length=MAX_BOSS_HP_ROWS)
     events_parsed: int = Field(default=0, ge=0)
     damage_hits: PullDamageHits | None = None
+    debuff_windows: list[PullDebuffWindow] | None = Field(default=None, max_length=MAX_DEBUFF_WINDOWS)
 
     @field_validator("damage_hits")
     @classmethod
@@ -321,6 +347,21 @@ class PullSummary(BaseModel):
                 raise ValueError(msg)
             if hit.source is not None and hit.source >= n_units:
                 msg = f"damage_hits hit source index {hit.source} is out of range (units has {n_units} entries)"
+                raise ValueError(msg)
+        return value
+
+    @field_validator("debuff_windows")
+    @classmethod
+    def _validate_debuff_windows_indices(
+        cls, value: list[PullDebuffWindow] | None, info: ValidationInfo
+    ) -> list[PullDebuffWindow] | None:
+        if value is None:
+            return value
+        units: list[PullUnit] = info.data.get("units", [])
+        n_units = len(units)
+        for window in value:
+            if window.unit >= n_units:
+                msg = f"debuff_windows unit index {window.unit} is out of range (units has {n_units} entries)"
                 raise ValueError(msg)
         return value
 

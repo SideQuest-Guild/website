@@ -4,6 +4,46 @@
 import { MEMBER, PULL_DETAIL, PULLS_LIST } from "./data";
 import { expect, test } from "./fixtures";
 
+const header = (...words: number[]) => Buffer.from(new Uint32Array(words).buffer);
+
+// A triangle that moves sideways during Cast. No idle motion: pixel changes isolate the replay clock.
+function castModel(external = false) {
+  const bin = Buffer.from(new Float32Array([-1, 0, 0, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 1, 0, 0]).buffer);
+  const json = JSON.stringify({
+    asset: { version: "2.0" },
+    scene: 0,
+    scenes: [{ nodes: [0] }],
+    nodes: [{ mesh: 0 }],
+    meshes: [{ primitives: [{ attributes: { POSITION: 0 }, material: 0 }] }],
+    materials: [{ doubleSided: true }],
+    buffers: [{ byteLength: bin.length, uri: external ? "/not-embedded.bin" : undefined }],
+    bufferViews: [
+      { buffer: 0, byteLength: 36 },
+      { buffer: 0, byteOffset: 36, byteLength: 8 },
+      { buffer: 0, byteOffset: 44, byteLength: 24 },
+    ],
+    accessors: [
+      { bufferView: 0, componentType: 5126, count: 3, type: "VEC3", min: [-1, 0, 0], max: [1, 2, 0] },
+      { bufferView: 1, componentType: 5126, count: 2, type: "SCALAR", min: [0], max: [1] },
+      { bufferView: 2, componentType: 5126, count: 2, type: "VEC3" },
+    ],
+    animations: [
+      {
+        name: "Cast",
+        samplers: [{ input: 1, output: 2 }],
+        channels: [{ sampler: 0, target: { node: 0, path: "translation" } }],
+      },
+    ],
+  });
+  const chunk = Buffer.from(json.padEnd(Math.ceil(json.length / 4) * 4));
+  return Buffer.concat([
+    header(0x46546c67, 2, 28 + chunk.length + bin.length, chunk.length, 0x4e4f534a),
+    chunk,
+    header(bin.length, 0x004e4942),
+    bin,
+  ]);
+}
+
 test.describe("pull review replay", () => {
   test("the canvas draws a non-blank floor and dots, and scrubbing moves the clock", async ({ page, site }) => {
     site.signIn(null); // a pull review is public, shareable to PUGs
@@ -285,6 +325,259 @@ test.describe("pull review replay", () => {
     await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
   });
 
+  test("Mycosis follows each carrier, then leaves a stationary pool at the dispel target", async ({
+    page,
+    site,
+  }, info) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL);
+    const s = pull.summary;
+    pull.encounter_name = s.encounter.name = s.units[2]!.name = "Ancient of Decay";
+    s.units[2]!.npc_id = 250076;
+    s.enemy_casts = [];
+    s.interrupts = [];
+    s.deaths = [];
+    s.debuff_windows = [
+      { t: 2000, end: 3500, unit: 1, spell_id: 42, spell: "Mycosis" },
+      { t: 2000, end: 4500, unit: 0, spell_id: 42, spell: "Mycosis" },
+    ];
+    s.dispels = [
+      { t: 3500, source: 0, target: 1, spell_id: 4987, spell: "Cleanse", extra_spell_id: 42, extra_spell: "Mycosis" },
+    ];
+    // Walk east after the cleanse. Keep the dispeller well to the east throughout.
+    for (const row of s.tracks.units[1]!) {
+      row[2] = -3800 - Math.max(0, row[0] - 3500) * 0.002;
+    }
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await page.locator("#pull-kind").selectOption("debuff");
+    await page.locator("#pull-find").fill("Mycosis");
+    const effects = page.locator("#pull-effects");
+    const canvas = page.locator("#pull-replay-canvas");
+    const shot = async (name: string) => {
+      if (process.env.PULL_SHOTS)
+        await page
+          .locator(".pull-director")
+          .screenshot({ path: `${process.env.PULL_SHOTS}/${info.project.name}-${name}.png` });
+    };
+    await expect(effects.locator("button")).toHaveCount(0);
+    await page.locator('#pull-timeline [data-kind="debuff"]').first().click();
+    await expect(effects.locator("button")).toHaveText(["Nox Zul · Mycosis", "Coffee · Mycosis"]);
+    await effects.getByText("Coffee").click();
+    await expect(page.locator("#pull-focus")).toHaveValue("0");
+    await page.locator('[data-view="2d"]').click();
+    await shot("carriers");
+    await page.locator('#pull-timeline [data-kind="dispel"]').click();
+    await expect(page.locator("#pull-moment")).toContainText("Coffee dispels with Cleanse");
+    await expect(page.locator("#pull-focus")).toHaveValue("1");
+    await expect(effects.locator('[data-effect="pool"]')).toHaveText("Nox Zul · Mycosis pool");
+    await expect(effects.locator('[data-effect="debuff"]')).toHaveText("Coffee · Mycosis");
+    const scrubber = page.locator("#pull-scrubber");
+    await scrubber.fill("400");
+    await expect(effects.locator("button")).toHaveCount(1);
+    // Find the bright rim in the actual floor pixels, not an internal renderer coordinate.
+    const rim = () =>
+      canvas.evaluate((el: HTMLCanvasElement) => {
+        const pixels = el.getContext("2d")!.getImageData(0, 0, el.width, el.height).data;
+        let left = el.width,
+          right = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (
+            pixels[i]! < 205 ||
+            pixels[i]! > 226 ||
+            pixels[i + 1]! < 247 ||
+            pixels[i + 2]! < 100 ||
+            pixels[i + 2]! > 132
+          )
+            continue;
+          const x = (i / 4) % el.width;
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+        }
+        return right ? (left + right) / (2 * el.width) : null;
+      });
+    const start = await rim();
+    expect(start).not.toBeNull();
+    expect(start!).toBeLessThan(0.5);
+    await scrubber.fill("800");
+    expect(await rim()).toBeCloseTo(start!, 1);
+    await shot("pool-floor");
+    await page.locator('[data-view="3d"]').click();
+    if (await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))) {
+      await expect(page.locator("#pull-scene")).toBeVisible();
+      await shot("pool-room");
+      await page.locator("#pull-scene").dispatchEvent("webglcontextlost");
+      await expect(page.locator("#pull-scene")).toBeHidden();
+      expect(await rim()).toBeCloseTo(start!, 1);
+    }
+    await scrubber.fill("1000");
+    await expect(effects.locator("button")).toHaveCount(0);
+    expect(await rim()).toBeNull();
+    await scrubber.fill("250");
+    await expect(effects.locator('[data-effect="debuff"]')).toHaveCount(2);
+    await expect(effects.locator('[data-effect="pool"]')).toHaveCount(0);
+  });
+
+  test("a local boss model rewinds on the fight clock and rejects external resources", async ({ page, site }) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL);
+    const s = pull.summary;
+    pull.encounter_name = s.encounter.name = s.units[2]!.name = "Ancient of Decay";
+    s.units[2]!.npc_id = 250076;
+    const cast = { source: 2, spell_id: 42, spell: "Putrefaction", target: null };
+    s.enemy_casts = [
+      { ...cast, t: 3000, event: "start" },
+      { ...cast, t: 6000, event: "success" },
+    ];
+    s.interrupts = [];
+    s.deaths = [];
+    // No actor moves; the only change in the WebGL pixels must be the pose and its shadow.
+    for (const track of Object.values(s.tracks.units)) track.splice(1);
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await page.locator("#pull-focus").selectOption("2");
+    await page.locator('[data-view="3d"]').click();
+    if (!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2")))) {
+      await expect(page.locator("#pull-scene-note")).toContainText("WebGL 2");
+      return;
+    }
+    await expect(page.locator("#pull-scene-note")).toContainText("Illustrative terrain");
+    await expect(page.locator("#pull-model-link")).toHaveAttribute("href", "/raid-guides/hyjal-summit/#stop-2-model");
+    const file = page.locator("#pull-model-file");
+    const status = page.locator("#pull-model-status");
+    const external: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith("/not-embedded.bin")) external.push(request.url());
+    });
+    await file.setInputFiles({ name: "external.glb", mimeType: "model/gltf-binary", buffer: castModel(true) });
+    await expect(status).toContainText("self-contained");
+    expect(external).toEqual([]);
+    await file.setInputFiles({ name: "cast.glb", mimeType: "model/gltf-binary", buffer: castModel() });
+    await expect(status).toContainText("cast.glb · Local to this tab");
+    const follow = page.getByRole("button", { name: "Follow boss" });
+    await follow.click();
+    await expect(follow).toHaveAttribute("aria-pressed", "true");
+    const scrubber = page.locator("#pull-scrubber");
+    const pose = async (value: string) => {
+      await scrubber.fill(value);
+      return scrubber.evaluate((input) => {
+        const gl = document.querySelector<HTMLCanvasElement>("#pull-scene")!.getContext("webgl2")!;
+        // Read synchronously on redraw, before the compositor clears the drawing buffer.
+        input.dispatchEvent(new Event("input"));
+        const w = Math.floor(gl.drawingBufferWidth / 2),
+          h = Math.floor(gl.drawingBufferHeight / 2);
+        const pixels = new Uint8Array(w * h * 4);
+        gl.readPixels(w >> 1, h >> 1, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        return pixels.reduce((sum, channel) => sum + channel, 0);
+      });
+    };
+    const rest = await pose("200");
+    const casting = await pose("375");
+    expect(casting).not.toBe(rest);
+    expect(await pose("200")).toBe(rest);
+    expect(await pose("375")).toBe(casting);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await pose("200")).toBe(await pose("375"));
+    await page.locator("#pull-clear-model").click();
+    await expect(page.locator("#pull-clear-model")).toBeHidden();
+    expect(await pose("375")).not.toBe(rest);
+    await page.locator('[data-view="2d"]').click();
+    await expect(scrubber).toHaveAttribute("aria-valuetext", "0:04.500 of 0:12.000");
+    await expect(page.locator("#pull-focus")).toHaveValue("2");
+  });
+
+  test("a damaged arena keeps the standard 3D room and selected moment", async ({ page, site }) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL);
+    pull.encounter_name = pull.summary.encounter.name = pull.summary.units[2]!.name = "Ancient of Decay";
+    delete pull.summary.units[2]!.npc_id;
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.route("**/*.glb", (route) => route.fulfill({ body: "invalid GLB" }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await page.locator("#pull-scrubber").fill("500");
+    await page.locator('[data-view="3d"]').click();
+    if (!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2")))) {
+      await expect(page.locator("#pull-scene-note")).toContainText("WebGL 2");
+      return;
+    }
+    await expect(page.locator("#pull-scene-note")).toContainText("Illustrative room");
+    await expect(page.locator("#pull-scene")).toBeVisible();
+    await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
+  });
+
+  test("legacy Mycosis dispels need a recorded target position, not a cast or debuff total", async ({ page, site }) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL);
+    const s = pull.summary;
+    pull.encounter_name = s.encounter.name = s.units[2]!.name = "Ancient of Decay";
+    s.debuffs = [{ unit: 1, spell_id: 42, spell: "Mycosis", count: 2, uptime_ms: 5000 }];
+    s.tracks.units[1] = s.tracks.units[1]!.slice(6);
+    const cleanse = {
+      t: 1000,
+      source: 0,
+      target: 1,
+      spell_id: 4987,
+      spell: "Cleanse",
+      extra_spell_id: 42,
+      extra_spell: "Mycosis",
+    };
+    s.dispels = [
+      cleanse,
+      { ...cleanse, t: 4000, extra_spell: "Rotting Breath", extra_spell_id: 21 },
+      { ...cleanse, t: 5000 },
+    ];
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await page.locator("#pull-kind").selectOption("debuff");
+    await expect(page.locator("#pull-coverage")).toContainText("no debuff start times");
+    const rows = page.locator("#pull-timeline button");
+    await expect(rows).toHaveCount(3);
+    await rows.first().click();
+    await expect(page.locator("#pull-moment")).toContainText("Position unknown");
+    await expect(page.locator("#pull-effects button")).toHaveCount(0);
+    await rows.nth(1).click();
+    await expect(page.locator("#pull-effects button")).toHaveCount(0);
+    await rows.last().click();
+    await expect(page.locator("#pull-effects button")).toHaveText("Nox Zul · Mycosis pool");
+  });
+
+  test("Battalion commanders logged as adds can be followed independently", async ({ page, site }, info) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL);
+    const s = pull.summary;
+    pull.encounter_name = s.encounter.name = "Time-Lost Battalion";
+    s.units[2]!.name = "Vaelorian";
+    delete s.units[2]!.npc_id;
+    for (const name of ["Basaltus", "Astraea", "Archer"]) {
+      const index = s.units.length;
+      s.units.push({ name, kind: "npc", guid: `Creature-${index}`, max_hp: 5000 });
+      s.tracks.units[index] = s.tracks.units[2]!.map(([t, x, y, hp]) => [t, x + (index - 2) * 3, y + 5, hp]);
+    }
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    const focus = page.locator("#pull-focus");
+    await expect(focus.locator("option").filter({ hasText: "· Boss" })).toHaveText([
+      "Vaelorian · Boss",
+      "Basaltus · Boss",
+      "Astraea · Boss",
+    ]);
+    await expect(page.locator("#pull-model-link")).toBeHidden();
+    await page.locator('[data-view="3d"]').click();
+    if (!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2")))) return;
+    await expect(page.locator("#pull-scene")).toBeVisible();
+    await page.locator("#pull-scrubber").fill("500");
+    if (process.env.PULL_SHOTS)
+      await page
+        .locator(".pull-director")
+        .screenshot({ path: `${process.env.PULL_SHOTS}/${info.project.name}-battalion.png` });
+    await focus.selectOption({ label: "Basaltus · Boss" });
+    await page.getByRole("button", { name: "Follow boss" }).click();
+    await focus.selectOption({ label: "Astraea · Boss" });
+    await expect(page.locator("#pull-follow")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#pull-load-model")).toBeVisible();
+    await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
+  });
+
   test("Hyjal keeps the selected moment on graphics context loss", async ({ page, site }, info) => {
     site.signIn(null);
     const pull = structuredClone(PULL_DETAIL);
@@ -293,6 +586,7 @@ test.describe("pull review replay", () => {
     await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
     await page.goto(`/pulls/pull/?id=${pull.id}`);
     await expect(page.locator("#pull-explainer")).toHaveAttribute("href", "https://wowfguides.com/");
+    await expect(page.locator("#pull-model-link")).toBeHidden();
     await page.locator("#pull-scrubber").fill("500");
     await page.locator("#pull-focus").selectOption("1");
     await page.locator('[data-view="3d"]').click();
@@ -384,8 +678,11 @@ test.describe("pull review replay", () => {
 
   test("space plays/pauses, arrow keys step, [ and ] change speed", async ({ page, site }) => {
     site.signIn(null);
+    // Even a slow WebGL frame between key presses must not add wall time to the one-second steps.
+    await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
     await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
     await page.waitForLoadState("networkidle");
+    await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
 
     const playBtn = page.locator("#pull-play-btn");
     await expect(playBtn).toHaveAttribute("aria-label", "Play");
@@ -438,6 +735,8 @@ test.describe("avoidable damage", () => {
     await expect(page.locator("#pull-avoidable-note")).toContainText("Per the raid guide");
     await expect(page.locator("#pull-avoidable")).toContainText("Stalagmite Upheaval");
     await expect(page.locator("#pull-guide-link")).toHaveAttribute("href", "/raid-guides/barrow-deeps/#stop-1");
+    await expect(page.locator("#pull-model-link")).toHaveAttribute("href", "/raid-guides/barrow-deeps/#stop-1-model");
+    await expect(page.locator("#pull-class-key .role-dps")).toHaveText("DPS");
   });
 });
 

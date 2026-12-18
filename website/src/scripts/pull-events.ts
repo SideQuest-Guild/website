@@ -1,8 +1,11 @@
 import type { PullHit, PullSummary } from "./api";
+import { POOL_MARKER_MS, type Effect } from "./pull-effects";
+import { normalizeGuideName, projectPosition, sampleTrackAt } from "./pull-review-helpers";
 
 export type Moment = {
   t: number;
-  kind: "cast" | "hit" | "heal" | "interrupt" | "dispel" | "death";
+  kind: "cast" | "hit" | "heal" | "interrupt" | "debuff" | "dispel" | "death";
+  effect?: Effect;
   caster?: number;
   unit: number | null;
   title: string;
@@ -46,17 +49,55 @@ export function combatEvents(summary: PullSummary, name: (unit: number) => strin
       amount: 0,
     });
   }
-  for (const kind of ["interrupt", "dispel"] as const) {
-    for (const row of kind === "interrupt" ? summary.interrupts : summary.dispels) {
-      events.push({
-        t: row.t,
-        kind,
-        unit: row.source,
-        title: `${name(row.source)} ${kind === "interrupt" ? "interrupts" : "dispels"} ${row.extra_spell}`,
-        detail: `${row.spell} · ${name(row.target)}`,
-        amount: 0,
-      });
+  for (const row of summary.interrupts) {
+    events.push({
+      t: row.t,
+      kind: "interrupt",
+      unit: row.source,
+      title: `${name(row.source)} interrupts ${row.extra_spell}`,
+      detail: `${row.spell} · ${name(row.target)}`,
+      amount: 0,
+    });
+  }
+  for (const { unit, spell, t, end } of summary.debuff_windows ?? []) {
+    const label = `${name(unit)} · ${spell}`;
+    events.push({
+      t,
+      kind: "debuff",
+      unit,
+      title: label,
+      amount: 0,
+      detail: end == null ? "Active at fight end" : `Applied for ${((end - t) / 1000).toFixed(2)} s`,
+      effect: { unit, label, end: end ?? summary.encounter.fight_ms + 1 },
+    });
+  }
+  const decay = normalizeGuideName(summary.encounter.name) === "ancient of decay";
+  for (const { t, source, target, spell, extra_spell } of summary.dispels) {
+    const event: Moment = {
+      t,
+      kind: "dispel",
+      unit: target,
+      caster: source,
+      amount: 0,
+      title: `${name(target)} · ${extra_spell}`,
+      detail: `${name(source)} dispels with ${spell}`,
+    };
+    if (decay && normalizeGuideName(extra_spell) === "mycosis") {
+      // Sample once at the cleanse, never at the playhead or at the dispeller's feet.
+      const { sample } = sampleTrackAt(summary.tracks.units[target] ?? [], 0, t);
+      if (sample) {
+        event.effect = {
+          unit: target,
+          label: `${name(target)} · Mycosis pool`,
+          end: t + POOL_MARKER_MS,
+          pool: projectPosition(sample.x, sample.y),
+        };
+        event.detail += " · Estimated pool";
+      } else {
+        event.detail += " · Position unknown";
+      }
     }
+    events.push(event);
   }
   // Never turn encounter totals or the last known blow (which has no timestamp) into timed hits.
   for (const hit of summary.damage_hits?.hits ?? []) addHit(hit);

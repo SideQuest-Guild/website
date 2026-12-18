@@ -1,12 +1,21 @@
 import { escapeHtml, requireElement, type PullSummary } from "./api";
 import { after, timestamp, type Moment } from "./pull-events";
+import { POOL_MARKER_MS } from "./pull-effects";
 import { playerOwner, specClass } from "./pull-review-helpers";
 import type { PullReplay } from "./pull-review-replay";
 import { setupScore } from "./pull-score";
 
 const PAGE = 40;
 const button = (id: string) => requireElement<HTMLButtonElement>(`pull-${id}`);
-const labels = { hit: "Hit", cast: "Cast", death: "Death", interrupt: "Interrupt", dispel: "Dispel", heal: "Heal" };
+const labels = {
+  hit: "Hit",
+  cast: "Cast",
+  death: "Death",
+  interrupt: "Interrupt",
+  debuff: "Debuff",
+  dispel: "Dispel",
+  heal: "Heal",
+};
 
 export function setupTimeline(
   summary: PullSummary,
@@ -30,11 +39,23 @@ export function setupTimeline(
   const count = requireElement("pull-event-count");
   const score = setupScore(replay.durationMs, summary.boss_hp, seek, select, signal);
   const data = summary.damage_hits;
-  requireElement("pull-coverage").textContent = !data
+  const coverage = requireElement("pull-coverage");
+  coverage.textContent = !data
     ? "This upload only records individual hits in death recaps. Damage totals cover the full fight."
     : data.hits.length < data.total
       ? `Showing the ${data.hits.length.toLocaleString()} biggest of ${data.total.toLocaleString()} recorded hits. Totals cover the full fight.`
       : `${data.total.toLocaleString()} individual ${data.total === 1 ? "hit" : "hits"} recorded. Heals appear only in death recaps.`;
+
+  if (!summary.debuff_windows && (summary.debuffs.length || summary.dispels.length)) {
+    coverage.append(" This upload has no debuff start times.");
+  } else if (summary.debuff_windows?.length === 4096) {
+    coverage.append(" Debuff timing is limited to the first 4,096 applications.");
+  }
+  if (events.some((e) => e.effect?.pool)) {
+    coverage.append(
+      ` Mycosis pools mark estimated dispel positions for ${POOL_MARKER_MS / 1000} seconds. Size and duration aren’t logged.`,
+    );
+  }
 
   let byDamage = false;
   let rows: Moment[] = [],
@@ -131,7 +152,7 @@ export function setupTimeline(
     const query = search.value.trim().toLowerCase();
     const matches = query ? events.filter((e) => `${e.title} ${e.detail}`.toLowerCase().includes(query)) : events;
     const type = byDamage ? "hit" : kind.value;
-    rows = type ? matches.filter((e) => e.kind === type) : matches;
+    rows = type ? matches.filter((e) => e.kind === type || (type === "debuff" && e.kind === "dispel")) : matches;
     ordered = byDamage ? rows.toSorted((a, b) => b.amount - a.amount) : rows;
     chosen = active = undefined;
     cursor = -2;

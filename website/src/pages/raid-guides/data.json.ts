@@ -20,6 +20,7 @@ export const GET: APIRoute = async () => {
           name: stop.name,
           aliases: stop.aliases ?? [],
           npc_id: stop.npc_id,
+          model_id: stop.model_id,
           anchor: stopId(stop),
           url: `/raid-guides/${guide.slug}/#${stopId(stop)}`,
           kill_targets: stop.kill_targets ?? null,

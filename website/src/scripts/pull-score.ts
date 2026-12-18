@@ -6,10 +6,11 @@ const colors = {
   cast: "#90baff",
   interrupt: "#81debd",
   dispel: "#81debd",
+  debuff: "#d6f778",
   heal: "#81debd",
   death: "#ff7584",
 };
-const lanes = { hit: 1, cast: 2, interrupt: 3, dispel: 3, heal: 3, death: 4 };
+const lanes = { hit: 1, cast: 2, interrupt: 3, debuff: 3, dispel: 3, heal: 3, death: 4 };
 const edges = [0, 42, 94, 120, 146, 174];
 
 /** Paint only on resize or filtering. The playhead is a separate layer, never a full chart redraw. */
@@ -109,8 +110,14 @@ export function setupScore(
         ctx.lineTo(px, 114);
         ctx.lineTo(px - 4, 107);
         ctx.fill();
+      } else if (e.kind === "debuff") {
+        ctx.fillRect(px - 1, 123, 3, 9);
+        ctx.fillRect(px, 126, Math.max(1, x(e.effect!.end) - px), 2);
+      } else if (e.kind === "dispel") {
+        ctx.fillRect(px - 1, 133, 3, 10);
+        ctx.fillRect(px - 4, 136, 9, 3);
       } else {
-        ctx.fillRect(px - 1, 127, 3, 12);
+        ctx.fillRect(px - 1, 133, 3, 10);
       }
     }
   }

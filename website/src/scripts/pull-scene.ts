@@ -2,63 +2,51 @@
 import {
   BufferAttribute,
   BufferGeometry,
+  CanvasTexture,
   Color,
   DirectionalLight,
   FogExp2,
   HemisphereLight,
-  InstancedMesh,
   Line,
   LineBasicMaterial,
   Mesh,
+  MeshBasicMaterial,
   PerspectiveCamera,
+  PlaneGeometry,
+  SRGBColorSpace,
   Scene,
-  Texture,
   Vector3,
   WebGLRenderer,
   type Group,
-  type Material,
 } from "three";
 import { ACTOR_RADIUS, buildRoom } from "./pull-room";
-import { FIGURE_HEIGHT, makeFigure } from "./pull-figures";
-import { projectPosition, sampleTrackAt, specClass, type ScreenPoint } from "./pull-review-helpers";
+import { loadArena, localBoss, release, type BossModel } from "./pull-models";
+import { POOL_RADIUS, poolArt } from "./pull-effects";
+import { projectPosition, sampleTrackAt, type ScreenPoint } from "./pull-review-helpers";
 import type { Bounds } from "./pull-review-arena";
-import type { PullTrack, PullUnit } from "./api";
+import type { PullSummary, PullTrack, PullUnit } from "./api";
 
 const TRAIL_STEPS = 32;
-type Role = "tank" | "healer";
 type Actor = {
   index: number;
   unit: PullUnit;
   color: string;
-  role?: Role;
   track: PullTrack[];
   cursor: number;
   position: ScreenPoint;
 };
 
-function release(root: Group | Scene) {
-  const materials = new Set<Material>();
-  const geometries = new Set<BufferGeometry>();
-  root.traverse((child) => {
-    if (!(child instanceof Mesh || child instanceof Line)) return;
-    if (child instanceof InstancedMesh) child.dispose();
-    geometries.add(child.geometry);
-    if (Array.isArray(child.material)) for (const m of child.material) materials.add(m);
-    else materials.add(child.material);
-  });
-  for (const g of geometries) g.dispose();
-  for (const m of materials) {
-    for (const value of Object.values(m)) if (value instanceof Texture) value.dispose();
-    m.dispose();
-  }
-}
-
 export class PullScene {
+  readonly caption: string;
+  private readonly models = new Map<number, BossModel>();
+  private disposed = false;
+  private readonly arena?: Group;
+  private readonly key = new DirectionalLight(0xffebc4, 2.05);
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(44, 1, 0.2, 240);
   private readonly renderer: WebGLRenderer;
-  private readonly figures = new Map<number, { group: Group; role?: Role }>();
   private readonly point = new Vector3();
+  private readonly pools: Mesh<PlaneGeometry, MeshBasicMaterial>[] = [];
   private readonly trailPoints = new BufferAttribute(new Float32Array((TRAIL_STEPS + 1) * 3), 3);
   private readonly trail = new Line(
     new BufferGeometry(),
@@ -75,19 +63,61 @@ export class PullScene {
   private readonly fog: FogExp2;
   private readonly fadeLandmarks: (yaw: number) => void;
 
-  constructor(context: WebGL2RenderingContext, raid: string, boss: string) {
+  static async create(
+    context: WebGL2RenderingContext,
+    raid: string,
+    boss: string,
+    npc: number | null,
+    summary: PullSummary,
+    signal: AbortSignal,
+  ) {
+    const arena = await loadArena(npc, signal);
+    if (signal.aborted) return null;
+    return new PullScene(context, raid, boss, arena, summary);
+  }
+
+  private constructor(
+    context: WebGL2RenderingContext,
+    raid: string,
+    boss: string,
+    arena: Group | undefined,
+    private readonly summary: PullSummary,
+  ) {
+    this.arena = arena;
+    this.caption = arena
+      ? arena.userData.worldOrigin
+        ? "Mapped terrain"
+        : "Illustrative terrain"
+      : raid
+        ? "Illustrative room"
+        : "Practice arena";
     this.renderer = new WebGLRenderer({ canvas: context.canvas, context });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     const ember = raid === "onyxias-lair";
-    const sky = new Color(ember ? 0x311818 : raid === "hyjal-summit" ? 0x19363e : 0x101b32);
+    const sky = new Color(ember ? 0x180f14 : 0x09131e);
     this.scene.background = sky;
     this.fog = new FogExp2(sky, 0.007);
     this.scene.fog = this.fog;
-    const key = new DirectionalLight(0xffebc4, 2.05);
+    const key = this.key;
     key.position.set(-20, 35, 16);
+    const { group, orient } = buildRoom(raid, boss, arena);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    Object.assign(key.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 80 });
+    key.shadow.camera.updateProjectionMatrix();
+    key.shadow.normalBias = 0.04;
+    group.traverse((child) => {
+      if (!(child instanceof Mesh)) return;
+      child.receiveShadow = true;
+      child.castShadow = child.name.startsWith("Rim") || !!child.parent?.name.startsWith("Rim");
+      if (child.material.map)
+        child.material.map.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
+    });
     const rim = new DirectionalLight(ember ? 0xff7539 : 0x8bdcff, 1.7);
     rim.position.set(10, 12, -28);
-    const { group, orient } = buildRoom(raid, boss);
     this.fadeLandmarks = orient;
     this.scene.add(new HemisphereLight(0xd3e8ff, ember ? 0xb64932 : 0x725575, 1.8), key, rim, group);
     const colors = new BufferAttribute(new Float32Array((TRAIL_STEPS + 1) * 4), 4);
@@ -96,6 +126,33 @@ export class PullScene {
     this.trail.geometry.setAttribute("color", colors);
     this.trail.frustumCulled = false;
     this.scene.add(this.trail);
+  }
+
+  async useModel(file: File, index: number) {
+    const model = await localBoss(file, index, this.summary);
+    if (this.disposed) {
+      release(model.group);
+      return;
+    }
+    model.group.traverse((node) => {
+      if (node instanceof Mesh) node.castShadow = true;
+    });
+    this.clearModel(index);
+    this.models.set(index, model);
+    this.scene.add(model.group);
+  }
+
+  clearModel(index: number) {
+    const model = this.models.get(index);
+    if (!model) return;
+    this.scene.remove(model.group);
+    release(model.group);
+    this.models.delete(index);
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  hasModel(index: number) {
+    return this.models.has(index);
   }
 
   frame(
@@ -117,6 +174,14 @@ export class PullScene {
     this.centerX = (bounds.minX + bounds.maxX) / 2;
     this.centerZ = (bounds.minY + bounds.maxY) / 2;
     this.scale = Math.min(1, (2 * ACTOR_RADIUS) / Math.hypot(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY));
+    // Surveyed GLBs use a level, north-up yard grid and a combat-log origin in scene extras.
+    // Illustrative rooms omit it and fit the entire pull within the clearing instead.
+    const origin = this.arena?.userData.worldOrigin;
+    if (this.arena && origin) {
+      const p = projectPosition(origin[0], origin[1]);
+      this.arena.scale.setScalar(this.scale);
+      this.arena.position.set((p.x - this.centerX) * this.scale, 0, (p.y - this.centerZ) * this.scale);
+    }
     this.fadeLandmarks(yaw);
     this.yaw = yaw;
     this.pitch = pitch;
@@ -139,57 +204,90 @@ export class PullScene {
     this.trail.material.color.set(actor.color);
   }
 
-  render(visible: Actor[], time: number, focus: number | null, follow: boolean, lastDeath?: ScreenPoint) {
+  // Reuse the largest simultaneous set. Depth testing keeps the stain beneath the figures and trail.
+  private placePools(sites: ScreenPoint[]) {
+    for (let i = sites.length; i < this.pools.length; i++) this.pools[i]!.visible = false;
+    for (const [i, site] of sites.entries()) {
+      let pool = this.pools[i];
+      if (!pool) {
+        if (this.pools[0]) pool = this.pools[0].clone();
+        else {
+          const map = new CanvasTexture(poolArt());
+          map.colorSpace = SRGBColorSpace;
+          pool = new Mesh(new PlaneGeometry(), new MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+          pool.rotation.x = -Math.PI / 2;
+          pool.renderOrder = -1;
+        }
+        this.scene.add(pool);
+        this.pools.push(pool);
+      }
+      pool.visible = true;
+      pool.scale.setScalar(2 * POOL_RADIUS * this.scale);
+      pool.position.set((site.x - this.centerX) * this.scale, 0.035, (site.y - this.centerZ) * this.scale);
+    }
+  }
+
+  render(
+    visible: Actor[],
+    time: number,
+    focus: number | null,
+    follow: boolean,
+    pools: ScreenPoint[],
+    reducedMotion: boolean,
+    lastDeath?: ScreenPoint,
+  ) {
+    if (pools.length || this.pools.length) this.placePools(pools);
     const subject = visible.find((u) => u.index === focus);
     const target = follow ? (subject?.position ?? lastDeath) : null;
     const x = target ? (target.x - this.centerX) * this.scale : 0;
     const z = target ? (target.y - this.centerZ) * this.scale : 0;
-    const distance = Math.max(7, (target ? 16 : Math.max(49, 49 / this.camera.aspect)) / this.zoom);
+    const distance = Math.max(7, (target ? 16 : Math.max(54, 62 / this.camera.aspect)) / this.zoom);
     const arm = distance * Math.cos(this.pitch);
     this.camera.position.set(
       x + Math.sin(this.yaw) * arm,
       Math.sin(this.pitch) * distance,
       z + Math.cos(this.yaw) * arm,
     );
-    this.camera.lookAt(x, target ? 1.5 : 0.7, z);
+    const targetHeight = subject && subject.unit.kind === "boss" ? this.figureHeight(subject) / 2 : 1.5;
+    this.camera.lookAt(x, target ? targetHeight : 0.7, z);
     this.camera.updateMatrixWorld();
     this.fog.density = 0.42 / Math.max(32, distance);
     this.trail.visible = !!subject;
     if (subject) this.trace(subject, time);
-    for (const { group } of this.figures.values()) group.visible = false;
-    const boss = visible.find((a) => a.unit.kind === "boss");
-    for (const actor of visible) {
-      const { index, unit, color, position, role } = actor;
-      let figure = this.figures.get(index);
-      if (!figure || figure.role !== role) {
-        if (figure) {
-          this.scene.remove(figure.group);
-          release(figure.group);
-        }
-        figure = { group: makeFigure(unit.kind, color, specClass(unit.spec_id), role ?? null), role };
-        this.figures.set(index, figure);
-        this.scene.add(figure.group);
+    if (this.models.size) {
+      this.renderer.shadowMap.needsUpdate = true;
+      for (const { group } of this.models.values()) group.visible = false;
+      for (const actor of visible) {
+        const model = this.models.get(actor.index);
+        if (!model) continue;
+        model.pose(time, actor.track, actor.cursor, reducedMotion);
+        model.group.visible = true;
+        model.group.position.set(
+          (actor.position.x - this.centerX) * this.scale,
+          0,
+          (actor.position.y - this.centerZ) * this.scale,
+        );
       }
-      const group = figure.group;
-      group.visible = true;
-      group.position.set((position.x - this.centerX) * this.scale, 0, (position.y - this.centerZ) * this.scale);
-      // Logs have no facing. Point the miniatures toward the boss, never infer a frontal attack from this.
-      group.rotation.y =
-        boss && boss !== actor ? Math.atan2(boss.position.x - position.x, boss.position.y - position.y) : 0;
     }
     this.renderer.render(this.scene, this.camera);
   }
 
-  project(p: ScreenPoint, kind?: PullUnit["kind"]): ScreenPoint {
+  private figureHeight(actor: Actor) {
+    return this.models.get(actor.index)?.height ?? 0;
+  }
+
+  project(p: ScreenPoint, actor?: Actor): ScreenPoint {
     const v = this.point
-      .set((p.x - this.centerX) * this.scale, kind ? FIGURE_HEIGHT[kind] : 0, (p.y - this.centerZ) * this.scale)
+      .set((p.x - this.centerX) * this.scale, actor ? this.figureHeight(actor) : 0, (p.y - this.centerZ) * this.scale)
       .project(this.camera);
     if (v.z < -1 || v.z > 1) return { x: -10000, y: -10000 };
     return { x: ((v.x + 1) * this.width) / 2, y: ((1 - v.y) * this.height) / 2 };
   }
 
   destroy() {
+    this.disposed = true;
     release(this.scene);
+    this.key.shadow.dispose();
     this.renderer.dispose();
   }
 }
