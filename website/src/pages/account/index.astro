@@ -171,16 +171,16 @@ import "../../styles/room-account.css";
         <h2 class="chamber-title" id="characters-title">
           Your Characters
         </h2>
-        <p>Link your characters so officers can match the SideQuest addon's raid record to your EP/GP balance.</p>
+        <p>Use your character’s full name from WoW Forever to link raid attendance and loot to your account.</p>
         <ul class="char-list" id="char-list"></ul>
         <form id="char-form" class="char-form">
           <label>
-            Name
-            <input type="text" id="char-name" maxlength="24" required />
+            First name
+            <input type="text" id="char-name" minlength="2" maxlength="24" autocomplete="off" required />
           </label>
           <label>
-            Realm
-            <input type="text" id="char-realm" maxlength="40" placeholder="Whitemane" />
+            Last name
+            <input type="text" id="char-surname" maxlength="24" autocomplete="off" required />
           </label>
           <label>
             Class (optional)
@@ -539,7 +539,7 @@ import "../../styles/room-account.css";
     const charList = requireElement("char-list");
     const charForm = requireElement<HTMLFormElement>("char-form");
     const charNameInput = requireElement<HTMLInputElement>("char-name");
-    const charRealmInput = requireElement<HTMLInputElement>("char-realm");
+    const charSurnameInput = requireElement<HTMLInputElement>("char-surname");
     const charClassSelect = requireElement<HTMLSelectElement>("char-class");
     const wishList = requireElement("wish-list");
     const alertList = requireElement("alert-list");
@@ -772,7 +772,7 @@ import "../../styles/room-account.css";
           return `
             <li class="char-item" data-id="${character.id}">
               <span class="char-name ${normalized ? `cls-${normalized}` : ""}">
-                ${escapeHtml(`${character.name}-${character.realm}`)}
+                ${escapeHtml([character.name, character.surname].filter(Boolean).join(" "))}
               </span>
               <span class="char-meta">
                 ${escapeHtml(classLabel(character.class))}${character.is_main ? " \u00b7 Main" : ""}
@@ -1031,7 +1031,7 @@ import "../../styles/room-account.css";
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: charNameInput.value.trim(),
-            realm: charRealmInput.value.trim() || undefined,
+            surname: charSurnameInput.value.trim(),
             class: charClassSelect.value || undefined,
           }),
         });

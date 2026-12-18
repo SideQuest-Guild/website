@@ -107,8 +107,6 @@ WEEKLY_RESET_WEEKDAY = 1
 """``datetime.weekday()`` value for Tuesday."""
 WEEKLY_RESET_HOUR_UTC = 15
 
-DEFAULT_REALM = "Whitemane"
-"""The guild's single WoW: Forever realm, used when a member claims a character without specifying one."""
 AWARD_AMOUNT_MIN = -1000
 AWARD_AMOUNT_MAX = 1000
 MAX_NAME_LENGTH = 64
@@ -646,7 +644,7 @@ class EpgpCharacter(BaseModel):
 
     id: UUID
     name: str
-    realm: str
+    surname: str | None
     wow_class: WowClass | None = Field(alias="class")
     member_id: int | None
     member_name: str | None
@@ -669,12 +667,12 @@ class EpgpCharacterUpdate(BaseModel):
 
 
 class MyCharacterCreate(BaseModel):
-    """Body for ``POST /api/me/characters`` (member). 409 if another member already claimed this name-realm."""
+    """Claim a Forever character by its full in-game name."""
 
-    model_config = ConfigDict(populate_by_name=True)
+    model_config = ConfigDict(populate_by_name=True, str_strip_whitespace=True, extra="forbid")
 
-    name: str = Field(min_length=2, max_length=MAX_NAME_LENGTH)
-    realm: str | None = None
+    name: str = Field(min_length=2, max_length=24, pattern=r"^[^\s/?#-]+$")
+    surname: str = Field(min_length=1, max_length=24, pattern=r"^[^\s/?#-]+$")
     wow_class: WowClass | None = Field(default=None, alias="class")
 
 

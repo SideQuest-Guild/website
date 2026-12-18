@@ -256,7 +256,8 @@ class GuildHubService:
             character = characters.get(snapshot.character_id)
             if character is None:
                 continue
-            display = f"{character.name}-{character.realm}" if character.realm else character.name
+            second = character.surname or character.realm
+            display = f"{character.name}-{second}" if second else character.name
             officers.append(
                 GuildOfficerRow(
                     character=display,

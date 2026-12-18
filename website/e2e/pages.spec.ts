@@ -439,14 +439,17 @@ test.describe("account", () => {
     await page.goto("/account/#characters");
     await expect(page.locator("#char-list")).toContainText("No characters linked yet.");
 
-    await page.locator("#char-name").fill("Testerton");
-    await page.locator("#char-realm").fill("Whitemane");
-    await page.locator("#char-class").selectOption("warrior");
+    const form = page.locator("#char-form");
+    await form.getByLabel("First name").fill("Legs");
+    await form.getByRole("button", { name: "Add" }).click();
+    await expect(form.getByLabel("Last name")).toBeFocused();
+    await form.getByLabel("Last name").fill("Behindhead");
+    await page.locator("#char-class").selectOption("paladin");
     await page.locator("#char-form button[type=submit]").click();
 
     const item = page.locator(".char-item");
     await expect(item).toHaveCount(1);
-    await expect(item).toContainText("Testerton-Whitemane");
+    await expect(item.locator(".char-name")).toHaveText("Legs Behindhead");
 
     await item.locator(".char-delete-btn").click();
     await expect(page.locator(".char-item")).toHaveCount(0);
@@ -1017,6 +1020,7 @@ test.describe("officers sync", () => {
     await expect(page.locator("#import-result")).toContainText("Sessions: 1 new");
 
     const strayRow = page.locator("[data-character-id='char-2']");
+    await expect(strayRow.locator(".item-title")).toHaveText("Strayalt Oakheart");
     await strayRow.locator("select[data-char-member]").selectOption("7");
     await expect(page.locator("#sync-status")).toContainText("Character updated.");
   });

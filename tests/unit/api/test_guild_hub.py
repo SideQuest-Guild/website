@@ -293,7 +293,7 @@ async def test_guild_officers_endpoint_lists_only_officer_rank_current_members(
                 GuildRank(rank_index=2, name="Member", is_officer=False),
             ]
         )
-        officer_char = WowCharacter(name="Boss", realm="Whitemane", key="boss-whitemane", source="import")
+        officer_char = WowCharacter(name="Boss", surname="Goldleaf", realm="", key="boss-goldleaf", source="import")
         member_char = WowCharacter(name="Grunt", realm="Whitemane", key="grunt-whitemane", source="import")
         left_char = WowCharacter(name="Gone", realm="Whitemane", key="gone-whitemane", source="import")
         session.add_all([officer_char, member_char, left_char])
@@ -334,8 +334,8 @@ async def test_guild_officers_endpoint_lists_only_officer_rank_current_members(
     response = await member_client.get("/api/guild/officers")
     assert response.status_code == 200, response.text
     officers = response.json()["officers"]
-    assert [row["character"] for row in officers] == ["Boss-Whitemane"]
-    assert officers[0]["name"] == "Boss Whitemane"
+    assert [row["character"] for row in officers] == ["Boss-Goldleaf"]
+    assert officers[0]["name"] == "Boss Goldleaf"
     assert officers[0]["rank_index"] == 1
     assert officers[0]["online"] is True
 

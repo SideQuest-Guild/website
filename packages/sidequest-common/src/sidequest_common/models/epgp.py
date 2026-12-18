@@ -18,7 +18,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 
 class WowCharacter(UUIDAuditBase):
-    """One in-game character, keyed ``"name-realm"`` lowercase (case-insensitive match per the contract).
+    """One in-game character, keyed by lowercase ``first-surname`` on Forever.
 
     ``member_id`` links the character to a site member, sharing that member's EP/GP balance; ``source`` records how
     the link happened (``claim``: the member self-claimed it on the account page; ``officer``: an officer set it on
@@ -45,8 +45,7 @@ class WowCharacter(UUIDAuditBase):
     """Battle.net's id for this character, filled in by the roster sync. ``None`` until it matches a roster member."""
     surname: Mapped[str | None] = mapped_column(Text, default=None)
     slug: Mapped[str | None] = mapped_column(Text, index=True, default=None)
-    """Battle.net's ``name-surname`` address (``BattlenetCharacter.slug``). Forever has no realms, so ``key`` keeps its
-    old ``name-realm`` form only for the addon and the bot."""
+    """Battle.net's ``name-surname`` address (``BattlenetCharacter.slug``). Older addon rows may have a realm key."""
 
 
 class RaidSession(UUIDAuditBase):

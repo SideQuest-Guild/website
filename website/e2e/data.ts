@@ -1314,7 +1314,7 @@ export const EPGP_CHARACTERS: EpgpCharacter[] = [
   {
     id: "char-1",
     name: "Wanderer",
-    realm: "Whitemane",
+    surname: "Goldleaf",
     class: "HUNTER",
     member_id: 7,
     member_name: "Wanderer",
@@ -1325,7 +1325,7 @@ export const EPGP_CHARACTERS: EpgpCharacter[] = [
   {
     id: "char-2",
     name: "Strayalt",
-    realm: "Whitemane",
+    surname: "Oakheart",
     class: "MAGE",
     member_id: null,
     member_name: null,

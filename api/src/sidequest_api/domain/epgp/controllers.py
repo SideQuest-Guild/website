@@ -544,7 +544,7 @@ class MyCharactersController(Controller):
         operation_id="ClaimMyCharacter",
         status_code=201,
         summary="Claim a character",
-        description="Self-claims a character by name, with an optional realm and class.",
+        description="Link a Forever character by first and last name. Class is optional.",
         response_description="The claimed character.",
         responses={
             401: NOT_SIGNED_IN,

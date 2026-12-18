@@ -327,7 +327,8 @@ async def test_import_canonicalizes_legacy_forever_space_separated_character_nam
         )
         assert len(rows) == 1, "the legacy and fixed exports land on the same character row"
         assert rows[0].name == "Legs"
-        assert rows[0].realm == "Behindhead"
+        assert rows[0].surname == "Behindhead"
+        assert rows[0].realm == ""
 
 
 async def test_voiding_sets_voided_at_and_excludes_from_standings_and_cannot_unvoid(
@@ -513,17 +514,20 @@ async def test_auto_link_unique_signup_name_links_character(
         member = Member(discord_id=6101, username="uniquename", is_guild_member=True)
         session.add(member)
         await session.flush()
-        session.add(EventSignup(event_id=event.id, member_id=member.id, character="Uniquo", status="signed"))
+        session.add(EventSignup(event_id=event.id, member_id=member.id, character="Uniquo Silver", status="signed"))
         await session.commit()
         member_id = member.id
 
     await _login_officer(member_client, discord_state)
-    payload = _base_payload(sessions=[_session_row(members=[_member_row("Uniquo-Whitemane", "rogue")])])
+    payload = _base_payload(
+        sessions=[_session_row(members=[_member_row("Uniquo-Silver", "rogue"), _member_row("Uniquo-Gold", "mage")])]
+    )
     response = await member_client.post("/api/epgp/imports", json={"payload": _export_string(payload)})
     assert response.status_code == 200
 
     async with db_sessionmaker() as session:
-        stmt = select(WowCharacter).where(WowCharacter.key == "uniquo-whitemane")
+        assert "uniquo-gold" in response.json()["unlinked_characters"]
+        stmt = select(WowCharacter).where(WowCharacter.key == "uniquo-silver")
         character = (await session.execute(stmt)).scalar_one()
         assert character.member_id == member_id
         assert character.source == "signup"
@@ -591,7 +595,7 @@ async def test_attendance_hand_off_flips_none_to_true_creates_walk_in_and_leaves
 
     # Member B self-claims a character with no sign-up on this event, to become a walk-in.
     await login_as(member_client, discord_state, discord_id=6203, roles=[])
-    claim = await member_client.post("/api/me/characters", json={"name": "Newguy", "realm": "Whitemane"})
+    claim = await member_client.post("/api/me/characters", json={"name": "Newguy", "surname": "Oakheart"})
     assert claim.status_code == 201, claim.text
 
     await _login_officer(member_client, discord_state, discord_id=6299)
@@ -602,7 +606,7 @@ async def test_attendance_hand_off_flips_none_to_true_creates_walk_in_and_leaves
                 members=[
                     _member_row("Flipme-Whitemane", "warrior"),
                     _member_row("Ghost1-Whitemane", "priest"),
-                    _member_row("Newguy-Whitemane", "druid", standby=True),
+                    _member_row("Newguy-Oakheart", "druid", standby=True),
                 ],
             )
         ]
@@ -991,12 +995,59 @@ async def test_sync_token_me_unknown_or_revoked_is_401(member_client: AsyncTestC
 
 async def test_member_character_claim_conflicts_409(member_client: AsyncTestClient, discord_state: dict) -> None:
     await login_as(member_client, discord_state, discord_id=6501, roles=[])
-    first = await member_client.post("/api/me/characters", json={"name": "Solecharacter", "realm": "Whitemane"})
+    first = await member_client.post("/api/me/characters", json={"name": " Legs ", "surname": " Behindhead "})
     assert first.status_code == 201, first.text
+    assert (first.json()["name"], first.json()["surname"]) == ("Legs", "Behindhead")
+    assert "realm" not in first.json()
 
     await login_as(member_client, discord_state, discord_id=6502, roles=[])
-    second = await member_client.post("/api/me/characters", json={"name": "Solecharacter", "realm": "Whitemane"})
+    second = await member_client.post("/api/me/characters", json={"name": "legs", "surname": "BEHINDHEAD"})
     assert second.status_code == 409
+    other = await member_client.post("/api/me/characters", json={"name": "Legs", "surname": "Oakheart"})
+    assert other.status_code == 201, other.text
+    assert other.json()["id"] != first.json()["id"]
+
+
+async def test_member_character_claim_requires_both_name_parts(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=6503, roles=[])
+    for body in (
+        {"name": "Legs"},
+        {"name": "Legs", "realm": "Whitemane"},
+        {"name": "Legs", "surname": " "},
+        {"name": "Legs Behindhead", "surname": "Whitemane"},
+        {"name": "Legs", "surname": "Behindhead-Whitemane"},
+    ):
+        response = await member_client.post("/api/me/characters", json=body)
+        assert response.status_code == 400, response.text
+    assert (await member_client.get("/api/me/characters")).json()["characters"] == []
+
+
+async def test_claim_reuses_imported_character_and_exports_full_key(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    async with db_sessionmaker() as session:
+        old = WowCharacter(name="Legs", realm="Behindhead", key="legs-behindhead", wow_class="paladin")
+        synced = WowCharacter(
+            name="Nox", realm="Whitemane", key="nox-whitemane", surname="Zul", slug="nox-zul", blizzard_id=124
+        )
+        session.add_all([old, synced])
+        await session.commit()
+        ids = {old.key: str(old.id), synced.slug: str(synced.id)}
+
+    await _login_officer(member_client, discord_state, discord_id=6504)
+    for first, last in (("Legs", "Behindhead"), ("Nox", "Zul")):
+        result = await member_client.post("/api/me/characters", json={"name": first, "surname": last})
+        assert result.status_code == 201, result.text
+        assert result.json()["id"] == ids[character_key(f"{first} {last}")]
+    mine = (await member_client.get("/api/me/characters")).json()["characters"]
+    assert [(row["name"], row["surname"]) for row in mine] == [("Legs", "Behindhead"), ("Nox", "Zul")]
+    assert mine[0]["class"] == "paladin"
+    payload = (await member_client.get("/api/epgp/game-import")).json()["payload"]
+    decoded = json.loads(base64.b64decode(payload.removeprefix("SQI1:")))
+    owner = next(row for row in decoded["members"] if row["member_id"] == mine[0]["member_id"])
+    assert {character["name"] for character in owner["characters"]} == {"legs-behindhead", "nox-zul"}
 
 
 # --- game-import string ----------------------------------------------------------------------------------------

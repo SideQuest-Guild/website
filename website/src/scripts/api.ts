@@ -1042,7 +1042,7 @@ export type EpgpCharacterSource = "claim" | "officer" | "signup" | "import" | "b
 export type EpgpCharacter = {
   id: string;
   name: string;
-  realm: string;
+  surname: string | null;
   class: string | null;
   member_id: number | null;
   member_name: string | null;

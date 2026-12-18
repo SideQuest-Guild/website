@@ -729,21 +729,26 @@ class CharactersService(SQLAlchemyAsyncRepositoryService[BattlenetCharacter]):
         row.faction = row.faction or FACTION_NAMES.get(character.faction.type)
 
     async def _link_addon_characters(self, members: tuple[GuildMember, ...]) -> int:
-        """Match unlinked addon characters to roster members by name, where exactly one roster member has it."""
+        """Match full names, reserving a unique first-name match for legacy records without surnames."""
+        by_key = {character_key(full_name(m.character.name, m.character.surname)): m.character for m in members}
         counts = Counter(member.character.name.casefold() for member in members)
         by_name = {
             member.character.name.casefold(): member.character
             for member in members
             if counts[member.character.name.casefold()] == 1
         }
-        if not by_name:
+        if not by_key:
             return 0
         statement = select(WowCharacter).where(
-            WowCharacter.blizzard_id.is_(None), func.lower(WowCharacter.name).in_(list(by_name))
+            WowCharacter.blizzard_id.is_(None), func.lower(WowCharacter.name).in_(list(counts))
         )
         linked = 0
         for addon_character in (await self.repository.session.execute(statement)).scalars():
-            character = by_name[addon_character.name.casefold()]
+            character = by_key.get(addon_character.key)
+            if character is None and not addon_character.surname:
+                character = by_name.get(addon_character.name.casefold())
+            if character is None:
+                continue
             addon_character.blizzard_id = character.id
             addon_character.surname = character.surname
             addon_character.slug = character.slug

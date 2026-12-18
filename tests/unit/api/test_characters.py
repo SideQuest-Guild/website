@@ -116,6 +116,28 @@ async def test_the_sync_links_addon_characters_whose_name_only_one_roster_member
     assert rows["Nox"].slug is None
 
 
+async def test_roster_sync_respects_surnames_even_when_the_first_name_is_unique(
+    characters_client: AsyncTestClient, battlenet: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    battlenet["roster"].append(roster_member("Nox", "Otherkin", rank=6))
+    async with db_sessionmaker() as session:
+        session.add_all(
+            [
+                WowCharacter(name="Nox", surname="Otherkin", realm="", key="nox-otherkin"),
+                WowCharacter(name="Brista", surname="Different", realm="", key="brista-different"),
+            ]
+        )
+        await session.commit()
+
+    response = await characters_client.post(SYNC, headers=BOT)
+    assert response.status_code == 200, response.text
+    async with db_sessionmaker() as session:
+        rows = {row.key: row for row in (await session.execute(select(WowCharacter))).scalars()}
+    assert rows["nox-otherkin"].slug == "nox-otherkin"
+    assert rows["brista-different"].blizzard_id is None
+    assert rows["brista-different"].surname == "Different"
+
+
 async def test_the_sync_auto_links_a_roster_character_the_member_proved_they_own(
     characters_client: AsyncTestClient, battlenet: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:

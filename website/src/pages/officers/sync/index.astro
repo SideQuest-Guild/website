@@ -237,17 +237,18 @@ import "../../../styles/room-officers-sync.css";
   }
 
   function characterRow(character: EpgpCharacter, members: EpgpRosterMember[]): string {
+    const fullName = escapeHtml([character.name, character.surname].filter(Boolean).join(" "));
     return `
       <li class="sync-row" data-character-id="${character.id}">
         <span class="sync-row-main">
-          <span class="item-title">${escapeHtml(`${character.name}-${character.realm}`)}</span>
+          <span class="item-title">${fullName}</span>
           <span class="item-meta">${charClassSpan(character.class)} \u00b7 ${escapeHtml(character.source)}</span>
         </span>
         <label class="sync-main-toggle">
           <input type="checkbox" data-char-main ${character.is_main ? "checked" : ""} />
           Main
         </label>
-        <select data-char-member aria-label="Member for ${escapeHtml(character.name)}">
+        <select data-char-member aria-label="Member for ${fullName}">
           ${memberOptions(members, character.member_id)}
         </select>
       </li>`;

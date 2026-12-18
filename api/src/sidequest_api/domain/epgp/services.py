@@ -73,7 +73,6 @@ from sidequest_common.schemas import (
     BASE_GP,
     CHASE_MULTIPLIER,
     DECAY_PERCENT,
-    DEFAULT_REALM,
     DRIVE_PRIZE_COPPER,
     DRIVE_SETTLE_DAYS,
     EP_VALUES,
@@ -458,10 +457,8 @@ class EpgpService:
             ).scalar_one_or_none()
             if row is None:
                 canonical = canonical_character_name(character)
-                name, _, realm = canonical.rpartition("-")
-                if not name:
-                    name, realm = canonical, ""
-                row = WowCharacter(name=name, realm=realm, key=key, source="import")
+                name, _, surname = canonical.partition("-")
+                row = WowCharacter(name=name, surname=surname or None, realm="", key=key, source="import")
                 self._session.add(row)
                 await self._session.flush()
                 await self._auto_link_character(row)
@@ -480,7 +477,7 @@ class EpgpService:
         candidate_ids = {
             member_id
             for member_id, signup_character in (await self._session.execute(statement)).all()
-            if signup_character is not None and signup_character.strip().lower() == character.name.strip().lower()
+            if signup_character and character_key(signup_character) in (character.key, character.name.lower())
         }
         if len(candidate_ids) == 1:
             character.member_id = next(iter(candidate_ids))
@@ -2931,7 +2928,8 @@ class EpgpService:
         return EpgpCharacter(
             id=character.id,
             name=character.name,
-            realm=character.realm,
+            # Earlier addon imports and self-claims stored the second name in realm.
+            surname=character.surname or character.realm or None,
             wow_class=WowClass(character.wow_class) if character.wow_class else None,
             member_id=character.member_id,
             member_name=member.display_name if member else None,
@@ -3259,19 +3257,28 @@ class EpgpService:
         return EpgpCharacterList(characters=[await self._to_character_schema(row) for row in rows])
 
     async def claim_character(self, member: Member, data: MyCharacterCreate) -> EpgpCharacter:
-        """Self-claim a character by name-realm. 409 if another member already claimed it."""
-        realm = data.realm or DEFAULT_REALM
-        key = f"{data.name.lower()}-{realm.lower()}"
-        existing = (
-            await self._session.execute(select(WowCharacter).where(WowCharacter.key == key))
-        ).scalar_one_or_none()
+        """Resolve the same first-surname identity as an addon import or Battle.net sync."""
+        key = character_key(f"{data.name}-{data.surname}")
+        # A roster sync can supply a Battle.net slug on a row with a pre-Forever key.
+        matches = (
+            await self._session.scalars(
+                select(WowCharacter).where(or_(WowCharacter.key == key, WowCharacter.slug == key)).with_for_update()
+            )
+        ).all()
+        existing = matches[0] if matches else None
+        if len(matches) > 1 or (
+            existing is not None and existing.surname and existing.surname.casefold() != data.surname.casefold()
+        ):
+            msg = "Conflicting character records. Ask an officer to check your full name."
+            raise HTTPException(status_code=HTTP_409_CONFLICT, detail=msg)
         if existing is not None and existing.member_id is not None and existing.member_id != member.id:
             msg = "Another member already claimed that character"
             raise HTTPException(status_code=HTTP_409_CONFLICT, detail=msg)
         if existing is None:
             character = WowCharacter(
                 name=data.name,
-                realm=realm,
+                surname=data.surname,
+                realm="",
                 key=key,
                 member_id=member.id,
                 source="claim",
@@ -3280,8 +3287,12 @@ class EpgpService:
             self._session.add(character)
         else:
             character = existing
-            character.member_id = member.id
-            character.source = "claim"
+            character.key = key
+            character.surname = character.surname or data.surname
+            character.realm = ""
+            if character.member_id is None:
+                character.member_id = member.id
+                character.source = "claim"
             if data.wow_class is not None:
                 character.wow_class = data.wow_class.value
         await self._session.commit()
