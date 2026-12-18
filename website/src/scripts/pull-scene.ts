@@ -24,6 +24,7 @@ import { loadArena, localBoss, release, type BossModel } from "./pull-models";
 import { POOL_RADIUS, poolArt } from "./pull-effects";
 import { projectPosition, sampleTrackAt, type ScreenPoint } from "./pull-review-helpers";
 import type { Bounds } from "./pull-review-arena";
+import type { CampPlan } from "./pull-camp-plan";
 import type { PullSummary, PullTrack, PullUnit } from "./api";
 
 const TRAIL_STEPS = 32;
@@ -61,7 +62,7 @@ export class PullScene {
   private pitch = 0;
   private zoom = 1;
   private readonly fog: FogExp2;
-  private readonly fadeLandmarks: (yaw: number) => void;
+  private readonly fadeLandmarks: (yaw: number, fade: number) => void;
 
   static async create(
     context: WebGL2RenderingContext,
@@ -70,10 +71,11 @@ export class PullScene {
     npc: number | null,
     summary: PullSummary,
     signal: AbortSignal,
+    camp?: CampPlan,
   ) {
     const arena = await loadArena(npc, signal);
     if (signal.aborted) return null;
-    return new PullScene(context, raid, boss, arena, summary);
+    return new PullScene(context, raid, boss, arena, summary, arena ? undefined : camp);
   }
 
   private constructor(
@@ -82,15 +84,18 @@ export class PullScene {
     boss: string,
     arena: Group | undefined,
     private readonly summary: PullSummary,
+    private readonly camp?: CampPlan,
   ) {
     this.arena = arena;
-    this.caption = arena
-      ? arena.userData.worldOrigin
-        ? "Mapped terrain"
-        : "Illustrative terrain"
-      : raid
-        ? "Illustrative room"
-        : "Practice arena";
+    this.caption = camp
+      ? "Battalion camp · Approximate placement"
+      : arena
+        ? arena.userData.worldOrigin
+          ? "Mapped terrain"
+          : "Illustrative terrain"
+        : raid
+          ? "Illustrative room"
+          : "Practice arena";
     this.renderer = new WebGLRenderer({ canvas: context.canvas, context });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
     const ember = raid === "onyxias-lair";
@@ -100,7 +105,7 @@ export class PullScene {
     this.scene.fog = this.fog;
     const key = this.key;
     key.position.set(-20, 35, 16);
-    const { group, orient } = buildRoom(raid, boss, arena);
+    const { group, orient } = buildRoom(raid, boss, arena, camp);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.needsUpdate = true;
@@ -171,9 +176,11 @@ export class PullScene {
       this.renderer.setSize(width, height, false);
     }
     // Fit the bounding circle, not the current actors. A seek or death must never change the yard scale.
-    this.centerX = (bounds.minX + bounds.maxX) / 2;
-    this.centerZ = (bounds.minY + bounds.maxY) / 2;
-    this.scale = Math.min(1, (2 * ACTOR_RADIUS) / Math.hypot(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY));
+    this.centerX = this.camp?.x ?? (bounds.minX + bounds.maxX) / 2;
+    this.centerZ = this.camp?.y ?? (bounds.minY + bounds.maxY) / 2;
+    this.scale =
+      this.camp?.scale ??
+      Math.min(1, (2 * ACTOR_RADIUS) / Math.hypot(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY));
     // Surveyed GLBs use a level, north-up yard grid and a combat-log origin in scene extras.
     // Illustrative rooms omit it and fit the entire pull within the clearing instead.
     const origin = this.arena?.userData.worldOrigin;
@@ -182,7 +189,8 @@ export class PullScene {
       this.arena.scale.setScalar(this.scale);
       this.arena.position.set((p.x - this.centerX) * this.scale, 0, (p.y - this.centerZ) * this.scale);
     }
-    this.fadeLandmarks(yaw);
+    // Keep the southern tents and gate visible from above; cut away at shallow angles.
+    this.fadeLandmarks(yaw, this.camp ? Math.max(0, Math.min(1, (1.16 - pitch) / 0.45)) : 1);
     this.yaw = yaw;
     this.pitch = pitch;
     this.zoom = zoom;
@@ -241,7 +249,8 @@ export class PullScene {
     const target = follow ? (subject?.position ?? lastDeath) : null;
     const x = target ? (target.x - this.centerX) * this.scale : 0;
     const z = target ? (target.y - this.centerZ) * this.scale : 0;
-    const distance = Math.max(7, (target ? 16 : Math.max(54, 62 / this.camera.aspect)) / this.zoom);
+    const overview = this.camp ? Math.max(53, 68 / this.camera.aspect) : Math.max(54, 62 / this.camera.aspect);
+    const distance = Math.max(7, (target ? 16 : overview) / this.zoom);
     const arm = distance * Math.cos(this.pitch);
     this.camera.position.set(
       x + Math.sin(this.yaw) * arm,

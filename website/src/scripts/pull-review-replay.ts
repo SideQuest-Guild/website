@@ -2,10 +2,12 @@
 import type { PullScene } from "./pull-scene";
 import type { PullDeath, PullSummary, PullTrack, PullUnit } from "./api";
 import type { Bounds, ReplayMap } from "./pull-review-arena";
+import { campPlan, type CampPlan } from "./pull-camp-plan";
 import { after, type Moment } from "./pull-events";
 import { POOL_RADIUS, ReplayEffects, poolArt, type Effect } from "./pull-effects";
 import {
   convexHull,
+  normalizeGuideName,
   playerOwner,
   projectPosition,
   sampleTrackAt,
@@ -120,6 +122,7 @@ export class PullReplay {
   private readonly hull: ScreenPoint[];
   private readonly resizeObserver: ResizeObserver;
   private readonly bounds: Bounds;
+  readonly camp?: CampPlan;
   private readonly visible: PreparedUnit[] = [];
   private readonly labelBounds: number[] = [];
   private readonly listeners = new AbortController();
@@ -208,8 +211,16 @@ export class PullReplay {
     });
     this.deaths = summary.deaths.map((death) => ({ ...death, screen: projectPosition(death.x, death.y) }));
     for (const d of this.deaths) points.push(d.screen);
-    this.hull = map ? [] : convexHull(points);
     this.bounds = points.length ? extent(points) : (map?.bounds ?? { minX: -20, minY: -20, maxX: 20, maxY: 20 });
+    if (normalizeGuideName(summary.encounter.name) === "timelost battalion") {
+      const starts = new Map<string, ScreenPoint>();
+      for (const { unit, track } of this.units) {
+        const first = track[0];
+        if (first && unit.kind === "boss") starts.set(unit.name, projectPosition(first[1], first[2]));
+      }
+      this.camp = campPlan(this.bounds, starts);
+    }
+    this.hull = map || this.camp ? [] : convexHull(points);
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
     this.resizeObserver.observe(canvas);
@@ -308,7 +319,7 @@ export class PullReplay {
 
   resetCamera(): void {
     this.yaw = 0;
-    this.tilt = Math.PI / 5;
+    this.tilt = this.camp ? 1.23 : Math.PI / 5;
     this.following = false;
     this.zoom = 1;
     this.panX = this.panY = 0;
@@ -350,8 +361,8 @@ export class PullReplay {
       return;
     }
     const whole = this.viewMode === "whole" && this.map;
-    const b = whole ? whole.bounds : this.bounds;
-    const min = whole ? 1 : (this.map?.minSpan ?? (this.map ? 75 : 24));
+    const b = whole ? whole.bounds : (this.camp?.bounds ?? this.bounds);
+    const min = whole || this.camp ? 1 : (this.map?.minSpan ?? (this.map ? 75 : 24));
     const w = Math.max(min, b.maxX - b.minX);
     const h = Math.max(min, b.maxY - b.minY);
     const margin = whole ? 34 : this.cssWidth < 450 ? 36 : 70;
@@ -628,9 +639,10 @@ export class PullReplay {
     const m = this.plane;
     ctx.save();
     ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
-    if (this.map) {
-      const { bounds: b, image } = this.map;
-      ctx.globalAlpha = this.map.image instanceof HTMLCanvasElement ? 1 : 0.77;
+    const floor = this.viewMode === "whole" ? this.map : (this.camp ?? this.map);
+    if (floor) {
+      const { bounds: b, image } = floor;
+      ctx.globalAlpha = image instanceof HTMLCanvasElement ? 1 : 0.77;
       ctx.drawImage(image, b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
     } else {
       ctx.beginPath();
@@ -659,9 +671,9 @@ export class PullReplay {
 
   // North-up context stays put when orbiting or following a player. Reuse the guide image when it has a pin.
   private drawInset(ctx: CanvasRenderingContext2D): void {
-    const b = this.bounds;
+    const b = this.camp?.bounds ?? this.bounds;
     const size = Math.min(116, this.cssHeight / 3);
-    const scale = (size - 20) / Math.max(40, b.maxX - b.minX, b.maxY - b.minY);
+    const scale = (size - 20) / Math.max(this.camp ? 1 : 40, b.maxX - b.minX, b.maxY - b.minY);
     const x = (b.minX + b.maxX) / 2;
     const y = (b.minY + b.maxY) / 2;
     ctx.save();
@@ -671,8 +683,9 @@ export class PullReplay {
     ctx.fillStyle = "#07101eef";
     ctx.fill();
     ctx.clip();
-    if (this.map) {
-      const { image, bounds } = this.map;
+    const floor = this.camp ?? this.map;
+    if (floor) {
+      const { image, bounds } = floor;
       ctx.globalAlpha = 0.66;
       ctx.drawImage(
         image,
@@ -686,7 +699,7 @@ export class PullReplay {
     ctx.lineWidth = 2;
     ctx.strokeStyle = "#d8ab5c";
     ctx.stroke();
-    if (!this.map) {
+    if (!floor) {
       ctx.strokeStyle = "#96acd234";
       ctx.lineWidth = 1;
       ctx.beginPath();

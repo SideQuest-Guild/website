@@ -1,6 +1,8 @@
-// North is -Z. Landmarks stay outside the playable radius; their placement isn't a claim about the log.
+// North is -Z. Landmark placement is illustrative, not part of the combat log.
 import { ConeGeometry, CylinderGeometry, DodecahedronGeometry, Group, IcosahedronGeometry, TorusGeometry } from "three";
 import { barrow } from "./pull-barrow";
+import { battalion } from "./pull-camp";
+import type { CampPlan } from "./pull-camp-plan";
 import { cutaway, scenery, type Scenery } from "./pull-scenery";
 import { summit } from "./pull-summit";
 
@@ -96,21 +98,19 @@ function practice({ floor, add }: Scenery) {
   }
 }
 
-export function buildRoom(raid: string, boss: string, arena?: Group) {
+export function buildRoom(raid: string, boss: string, arena?: Group, camp?: CampPlan) {
   const group = arena ?? new Group();
   if (!arena) {
     let seed = 42;
     for (const char of `${raid}:${boss}`) seed = (Math.imul(seed, 31) + char.charCodeAt(0)) >>> 0;
     const rng = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+    if (camp) {
+      battalion(group, rng, camp);
+      return { group, orient: cutaway(group) };
+    }
     const grass =
       raid === "hyjal-summit" &&
-      [
-        "Ancient of Decay",
-        "Time-Lost Battalion",
-        "Sylvestris Dusksong",
-        "Elder Minderel",
-        "Council of Thorns",
-      ].includes(boss);
+      ["Ancient of Decay", "Sylvestris Dusksong", "Elder Minderel", "Council of Thorns"].includes(boss);
     scenery(group, rng, grass, (kit) => {
       switch (raid) {
         case "barrow-deeps":

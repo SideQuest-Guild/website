@@ -546,6 +546,8 @@ test.describe("pull review replay", () => {
     const pull = structuredClone(PULL_DETAIL);
     const s = pull.summary;
     pull.encounter_name = s.encounter.name = "Time-Lost Battalion";
+    pull.zone = s.encounter.zone = "Hyjal Summit";
+    for (const track of Object.values(s.tracks.units)) for (const row of track) row[4] = 2981;
     s.units[2]!.name = "Vaelorian";
     delete s.units[2]!.npc_id;
     for (const name of ["Basaltus", "Astraea", "Archer"]) {
@@ -562,10 +564,23 @@ test.describe("pull review replay", () => {
       "Astraea · Boss",
     ]);
     await expect(page.locator("#pull-model-link")).toBeHidden();
+    await expect(page.locator("#pull-map-note")).toContainText("Battalion camp");
+    await page.locator('[data-view="2d"]').click();
+    await page.locator("#pull-scrubber").fill("500");
+    const sample = () =>
+      page.locator("#pull-replay-canvas").evaluate((el: HTMLCanvasElement) => {
+        const ctx = el.getContext("2d")!;
+        const span = Math.min(el.width, el.height);
+        return Array.from(ctx.getImageData(el.width / 2 - span * 0.24, el.height / 2 - span * 0.16, 4, 4).data);
+      });
+    const camp = await sample();
+    await page.locator("#pull-map-toggle-btn").click();
+    expect(await sample()).not.toEqual(camp);
+    await page.locator("#pull-map-toggle-btn").click();
+    expect(await sample()).toEqual(camp);
     await page.locator('[data-view="3d"]').click();
     if (!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2")))) return;
     await expect(page.locator("#pull-scene")).toBeVisible();
-    await page.locator("#pull-scrubber").fill("500");
     if (process.env.PULL_SHOTS)
       await page
         .locator(".pull-director")

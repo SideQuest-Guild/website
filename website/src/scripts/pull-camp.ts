@@ -1,173 +1,159 @@
 import {
   BoxGeometry,
-  CatmullRomCurve3,
+  CanvasTexture,
   ConeGeometry,
   CylinderGeometry,
   IcosahedronGeometry,
+  Mesh,
+  MeshStandardMaterial,
+  PlaneGeometry,
+  SRGBColorSpace,
   TorusGeometry,
-  Vector3,
   type BufferGeometry,
+  type Group,
 } from "three";
-import type { Scenery } from "./pull-scenery";
+import { CAMP_DEPTH, CAMP_WIDTH, groves, tents, type CampPlan } from "./pull-camp-plan";
+import { scenery, type Scenery } from "./pull-scenery";
 
-// Lay each course across the tangent, so the cobbles turn with the road. Distances are in room units.
-function road(c: CanvasRenderingContext2D, rng: () => number, points: [number, number][], loop = false) {
-  const path = new CatmullRomCurve3(
-    points.map(([x, z]) => new Vector3(x, 0, z)),
-    loop,
-  );
-  const samples = path.getSpacedPoints(Math.ceil(path.getLength() / 0.38));
-  c.beginPath();
-  for (const p of samples) c.lineTo(p.x, p.z);
-  for (const [width, color] of [
-    [8, "#49391c29"],
-    [6.8, "#49391c4a"],
-    [5.8, "#4b39165c"],
-    [4.8, "#4a391fad"],
-    [4.1, "#61502d"],
-  ] as const) {
-    c.lineWidth = width;
-    c.strokeStyle = color;
-    c.stroke();
-  }
-  const stones = ["#ad9360", "#927944", "#ad995f", "#867141", "#b39d71", "#c5af72"];
-  for (let i = 1; i < samples.length; i++) {
-    const a = samples[i - 1]!,
-      b = samples[i]!;
-    c.save();
-    c.translate((a.x + b.x) / 2, (a.z + b.z) / 2);
-    c.rotate(Math.atan2(b.z - a.z, b.x - a.x));
-    for (let z = -2.6 + rng() * 0.5; z < 2.5;) {
-      const size = 0.36 + rng() * 0.34;
-      z += size;
-      if (Math.abs(z) > 1.9 && rng() < 0.43) continue;
-      c.globalAlpha = Math.min(1, (2.85 - Math.abs(z)) * 0.85);
-      const x = (rng() - 0.5) * 0.1;
-      c.beginPath();
-      c.roundRect(x - 0.17, z - size, 0.28 + rng() * 0.09, size - 0.04, 0.09);
-      c.fillStyle = stones[Math.floor(rng() * stones.length)]!;
-      c.fill();
-      c.fillStyle = "#ffeeb146";
-      c.fillRect(x - 0.13, z - size + 0.025, 0.21, 0.047);
-    }
-    c.restore();
-  }
-}
-
-function tent({ add }: Scenery, angle: number) {
-  const part = (geo: BufferGeometry, color: number) => add(geo.translate(0, 0, 20.3).rotateY(angle), color);
-  const span = Math.PI * 1.74,
-    start = Math.PI - span / 2;
-  part(new CylinderGeometry(1.41, 2.12, 3.4, 12, 1, true, start + Math.PI, span).translate(0, 1.7, 0), 0x553660);
-  part(new ConeGeometry(1.54, 1.65, 12).translate(0, 4.2, 0), 0x72437a);
+function tent({ add }: Scenery, x: number, z: number, angle: number, radius: number) {
+  const part = (geo: BufferGeometry, color: number) =>
+    add(geo.scale(radius, radius, radius).rotateY(angle).translate(x, 0, z), color);
+  const start = 0.44,
+    span = 2 * Math.PI - 2 * start;
+  part(new CylinderGeometry(0.7, 1, 1.25, 12, 1, true, start, span).translate(0, 0.625, 0), 0x392041);
+  part(new ConeGeometry(0.8, 1.1, 12).translate(0, 1.8, 0), 0x613666);
   for (const [y, r] of [
-    [0.16, 2.12],
-    [3.28, 1.5],
+    [0.1, 1],
+    [1.23, 0.73],
   ] as const) {
-    part(
-      new CylinderGeometry(r - 0.02, r + 0.02, 0.19, 12, 1, true, start + Math.PI, span).translate(0, y, 0),
-      0x9d5843,
-    );
+    part(new CylinderGeometry(r - 0.015, r, 0.105, 12, 1, true, start, span).translate(0, y, 0), 0xa46e45);
   }
   for (let i = 0; i <= 12; i += 2) {
-    const a = start + Math.PI + (span * i) / 12;
-    part(new CylinderGeometry(0.055, 0.085, 3.5, 5).rotateX(-0.205).translate(0, 1.7, 1.78).rotateY(a), 0x442131);
+    const a = start + (span * i) / 12;
+    part(new CylinderGeometry(0.027, 0.045, 1.31, 5).rotateX(-0.235).translate(0, 0.63, 0.855).rotateY(a), 0x916042);
+    part(new CylinderGeometry(0.018, 0.037, 1.36, 5).rotateX(-0.62).translate(0, 1.8, 0.39).rotateY(a), 0x946373);
   }
-  part(new CylinderGeometry(0.045, 0.095, 5.6, 6).translate(0, 2.8, 0), 0xbd8750);
-  part(new TorusGeometry(0.37, 0.085, 5, 12, 1.55 * Math.PI).rotateZ(0.725 * Math.PI).translate(0, 5.75, 0), 0xe2c78c);
+  part(new CylinderGeometry(0.025, 0.06, 2.6, 6).translate(0, 1.3, 0), 0xbd8750);
+  part(new TorusGeometry(0.18, 0.04, 5, 12, 1.55 * Math.PI).rotateZ(0.725 * Math.PI).translate(0, 2.62, 0), 0xe2c78c);
 }
 
-function arcade({ add, rng }: Scenery) {
-  const stone = () => (rng() < 0.38 ? 0x877f71 : 0xafa993);
-  const step = 0.316;
-  for (let i = 0; i < 6; i++) {
-    const a = 2.98 + i * step;
-    const pier = (geo: BufferGeometry, y: number) => add(geo.translate(0, y, 22).rotateY(a), stone());
-    for (let n = 0; n < (i === 5 ? 3 : 8); n++) pier(new CylinderGeometry(0.77, 0.8, 0.59, 8), 0.3 + n * 0.61);
-    for (const y of i === 5 ? [0.28] : [0.28, 4.9]) pier(new BoxGeometry(2, 0.55, 2), y);
-    if (i === 5) break;
-    for (let j = i === 4 ? 11 : 0; j < 15; j++) {
-      const arch = new BoxGeometry(0.72, 1 + (j === 7 ? 0.38 : 0), 1.42);
-      arch
-        .translate(0, 3.42, 0)
-        .rotateZ(((j - 7) * Math.PI) / 15)
-        .translate(0, 5.1, 21.73)
-        .rotateY(a + step / 2);
-      add(arch, stone());
-    }
-  }
-}
-
-function pine({ add, rng }: Scenery, angle: number, radius: number) {
-  const h = 7 + rng() * 5,
-    x = radius * Math.sin(angle),
-    z = radius * Math.cos(angle);
-  add(new CylinderGeometry(0.08, 0.43, h, 7).translate(x, h / 2, z), 0x563b26);
-  for (let i = 0; i < 6; i++) {
-    const r = 2.3 - i * 0.3,
-      y = h * (0.31 + i * 0.12);
-    for (let j = 0; j < 8; j++) {
-      const a = ((j + i * 0.45) * Math.PI) / 4;
-      const branch = new IcosahedronGeometry(1).scale(r * 0.38, 0.57, r * 0.68).rotateX(0.38 + rng() * 0.34);
-      add(
-        branch
-          .translate(0, y + rng() * 0.5, r * 0.47)
-          .rotateY(a)
-          .translate(x, 0, z),
-        rng() < 0.45 ? 0x475a22 : 0x2d451b,
+function monument({ add }: Scenery) {
+  const stone = (geo: BufferGeometry, color = 0xb4b09b) => add(geo.translate(0.35, 0, -5.3), color);
+  for (let i = 0; i < 3; i++)
+    stone(
+      new BoxGeometry(3.3 - i * 0.37, 0.24, 4.1 - i * 0.37).translate(0, 0.12 + i * 0.24, 0),
+      i === 1 ? 0x817f6d : 0xbcbba7,
+    );
+  // The carved figure faces the small tent and the south gate.
+  stone(new CylinderGeometry(0.6, 1.15, 2.1, 10).translate(0, 1.73, 0), 0x959580);
+  stone(new IcosahedronGeometry(1, 1).scale(0.98, 1.16, 0.62).translate(0, 3, 0));
+  stone(new IcosahedronGeometry(0.53, 1).scale(0.9, 1.3, 1).translate(0, 4.19, 0.16), 0xd4d0bc);
+  for (const side of [-1, 1]) {
+    stone(new IcosahedronGeometry(0.66, 1).scale(1, 0.85, 1.1).translate(side * 0.89, 3.32, 0), 0x9a9984);
+    stone(
+      new CylinderGeometry(0.32, 0.25, 1.45, 8)
+        .rotateZ(-side * 0.45)
+        .rotateX(-0.54)
+        .translate(side * 0.78, 2.73, 0.55),
+    );
+    for (let i = 0; i < 4; i++)
+      stone(
+        new ConeGeometry(0.28, 2.3, 6)
+          .rotateZ(-side * (0.23 + i * 0.11))
+          .translate(side * (0.42 + i * 0.21), 3.57 - i * 0.23, -0.56),
+        0x838573,
       );
-    }
   }
-  add(new ConeGeometry(0.76, 2.6, 7).translate(x, h - 0.1, z), 0x5d7529);
+  stone(new CylinderGeometry(0.09, 0.12, 2.75, 6).translate(0, 2.07, 1.05), 0x827458);
+  stone(new BoxGeometry(1.46, 0.15, 0.23).translate(0, 2.49, 1.05), 0xaf9866);
 }
 
-export function battalion(kit: Scenery) {
-  const { floor, rng, add } = kit;
-  floor(0x38552a, 0x537036, 0x543627, (c) => {
-    road(
-      c,
-      rng,
-      [
-        [-8, -6],
-        [1, -9],
-        [13, -8],
-        [19, 1],
-        [15, 12],
-        [3, 17],
-        [-8, 12],
-        [-11, 4],
-      ],
-      true,
-    );
-    road(c, rng, [
-      [-25, -2],
-      [-17, -2],
-      [-11, -3],
-      [-7, -7],
-    ]);
-    road(c, rng, [
-      [-5, 14],
-      [-4, 20],
-      [-6, 26],
-    ]);
-  });
-  arcade(kit);
-  for (const a of [1.99, 2.28, 4.97]) tent(kit, a);
-  for (const a of [2.6, 2.8, 3.12, 3.43, 4.26, 5.34, 5.6, 0.43, 0.61]) pine(kit, a, 19 + rng() * 1.8);
-  for (let i = 0; i < 60; i++) {
-    const a = rng() * Math.PI * 2,
-      r = 18.7 + rng() * 4.3;
-    const rock = new IcosahedronGeometry(0.42 + rng() * 0.67)
-      .scale(1, 0.58 + rng(), 1)
-      .translate(0, 0.33, r)
-      .rotateY(a);
-    add(rock, i % 4 ? 0x66684d : 0xa77e28);
+function walls({ add, rng }: Scenery) {
+  function span(x: number, z: number, length: number, rotation: number) {
+    const part = (geo: BufferGeometry, color: number) => add(geo.rotateY(rotation).translate(x, 0, z), color);
+    const count = Math.round(length / 2.4),
+      width = length / count;
+    for (let i = 0; i < count; i++) {
+      const cx = (i + 0.5) * width - length / 2;
+      const h = 1.5 + rng() * 0.24;
+      part(new BoxGeometry(width - 0.025, h, 0.85).translate(cx, h / 2, 0), i % 2 ? 0x838575 : 0x757867);
+      part(new BoxGeometry(width - 0.035, 0.27, 1.08).translate(cx, h, 0), 0xb9b7a2);
+    }
+    for (let i = 0; i <= 4; i++) {
+      const cx = length * (i / 4 - 0.5);
+      part(new BoxGeometry(1.33, 2.25, 1.4).translate(cx, 1.125, 0), 0x979682);
+      part(new BoxGeometry(1.53, 0.29, 1.59).translate(cx, 2.26, 0), 0xcac5ad);
+    }
   }
-  for (let i = 0; i < 4; i++)
-    add(
-      new BoxGeometry(4.5 - i * 0.64, 0.43, 4.5 - i * 0.64).translate(20, i * 0.43 + 0.22, 1),
-      i % 2 ? 0x938a78 : 0xc0b799,
-    );
-  add(new CylinderGeometry(0.48, 1.2, 5.1, 6).translate(20, 4.25, 1), 0xbeb79c);
-  add(new TorusGeometry(1.04, 0.18, 7, 16).translate(20, 7.52, 1), 0xb89957);
+  // The south road ends at a broad stone threshold between two gateposts.
+  span(-12.8, 16.3, 16.4, 0);
+  span(13.2, 16.3, 17.2, 0);
+  for (let i = 0; i < 3; i++) {
+    add(new BoxGeometry(9.2, 0.22, 1.55 - i * 0.34).translate(0, 0.11 + i * 0.22, 16.5 + i * 0.17), 0x989886);
+  }
+  // Broken timber fence at the end of the eastern spur.
+  for (const z of [-7.3, -5.7, -4.1]) {
+    add(new CylinderGeometry(0.11, 0.16, 1.55, 6).translate(20 + (z + 5.7) * 0.56, 0.76, z), 0x54412d);
+  }
+  for (const y of [0.55, 1.08]) {
+    add(new BoxGeometry(0.15, 0.19, 4.8).rotateX(0.14).rotateY(0.51).translate(20, y, -5.7), 0x866545);
+  }
+  for (const x of [-21, 21.8]) {
+    span(x, -0.85, 34.3, Math.PI / 2);
+    for (const [r, y, h] of [
+      [3, 1.5, 3],
+      [3.24, 3, 0.38],
+      [2.86, 3.34, 0.38],
+      [2.58, 3.61, 0.2],
+    ] as const)
+      add(new CylinderGeometry(r, r, h, 16).translate(x, y, 16.3), y === 3 ? 0xc8c4ac : 0x92937f);
+    for (let i = 0; i < 5; i++)
+      add(new BoxGeometry(0.13, 0.11, 4.8).rotateY((i * Math.PI) / 5).translate(x, 3.74, 16.3), 0xcac5ad);
+    add(new CylinderGeometry(0.75, 1.1, 0.3, 10).translate(x, 3.9, 16.3), 0x737862);
+  }
+}
+
+function trees({ add, rng }: Scenery) {
+  for (const [x, z] of groves) {
+    const h = 4.3 + rng() * 3.6;
+    add(new CylinderGeometry(0.09, 0.34, h, 7).translate(x, h / 2, z), 0x543720);
+    const autumn = (x < -9 && z > 0) || z < -12;
+    for (let i = 0; i < 5; i++) {
+      const r = 2.36 - i * 0.36,
+        y = h * (0.35 + i * 0.14);
+      for (let j = 0; j < 7; j++) {
+        const a = ((j + i * 0.45) * Math.PI * 2) / 7;
+        const branch = new IcosahedronGeometry(1).scale(r * 0.4, 0.54, r * 0.72).rotateX(0.26 + rng() * 0.4);
+        add(
+          branch
+            .translate(0, y + rng() * 0.42, r * 0.47)
+            .rotateY(a)
+            .translate(x, 0, z),
+          autumn ? (rng() < 0.5 ? 0x927321 : 0x696127) : rng() < 0.5 ? 0x305926 : 0x1a4626,
+        );
+      }
+    }
+    add(new ConeGeometry(0.78, 2.26, 7).translate(x, h, z), autumn ? 0xaa882b : 0x54782b);
+  }
+}
+
+export function battalion(group: Group, rng: () => number, plan: CampPlan) {
+  const map = new CanvasTexture(plan.image);
+  map.colorSpace = SRGBColorSpace;
+  group.add(
+    new Mesh(
+      new PlaneGeometry(CAMP_WIDTH, CAMP_DEPTH).rotateX(-Math.PI / 2),
+      new MeshStandardMaterial({ map, roughness: 1 }),
+    ),
+    new Mesh(
+      new BoxGeometry(CAMP_WIDTH, 1.8, CAMP_DEPTH).translate(0, -0.92, 0),
+      new MeshStandardMaterial({ color: 0x463622 }),
+    ),
+  );
+  scenery(group, rng, true, (kit) => {
+    walls(kit);
+    monument(kit);
+    for (const [x, z, angle, r] of tents) tent(kit, x, z, angle, r);
+    trees(kit);
+  });
 }

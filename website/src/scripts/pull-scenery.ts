@@ -209,12 +209,13 @@ export function cutaway(group: Group) {
         child.material = Array.isArray(child.material) ? child.material.map(fade) : fade(child.material);
     });
   });
-  let lastYaw: number | undefined;
-  return (yaw: number) => {
-    if (yaw === lastYaw) return;
+  let lastYaw: number | undefined, lastFade: number | undefined;
+  return (yaw: number, fade = 1) => {
+    if (yaw === lastYaw && fade === lastFade) return;
     lastYaw = yaw;
+    lastFade = fade;
     for (const { material, bearing } of foreground) {
-      const near = Math.min(1, Math.max(0, (Math.cos(bearing - yaw) - 0.36) / 0.4));
+      const near = fade * Math.min(1, Math.max(0, (Math.cos(bearing - yaw) - 0.36) / 0.4));
       material.opacity = 1 - near * 0.95;
       material.depthWrite = !near;
     }

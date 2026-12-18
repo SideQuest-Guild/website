@@ -701,6 +701,7 @@ import "../../../styles/room-pulls.css";
             match?.boss.npc_id ?? null,
             detail.summary,
             request.signal,
+            replay.camp,
           );
           if (!loaded) return;
           scene = loaded;
@@ -1249,6 +1250,12 @@ import "../../../styles/room-pulls.css";
           },
           replayMap,
         );
+        if (replay.camp) {
+          const note =
+            "Battalion camp reconstructed from overhead views. Positions relative to landmarks are approximate.";
+          if (replayMap) mapNote.prepend(`${note} Whole map: `);
+          else mapNote.textContent = note;
+        }
         renderPlayers();
         if (match && window.matchMedia("(min-width: 760px)").matches) void setView(true);
         mapToggleBtn.hidden = !replay.hasMap;

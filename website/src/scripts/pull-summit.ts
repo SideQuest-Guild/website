@@ -12,7 +12,6 @@ import {
   SphereGeometry,
   TorusGeometry,
 } from "three";
-import { battalion } from "./pull-camp";
 import type { Scenery } from "./pull-scenery";
 
 const TAU = Math.PI * 2;
@@ -466,7 +465,6 @@ function dressWildKing(kit: Scenery): void {
 const DRESSERS: Record<string, (kit: Scenery) => void> = {
   Bandalar: dressBandalar,
   "Ancient of Decay": dressAncientOfDecay,
-  "Time-Lost Battalion": battalion,
   "Sylvestris Dusksong": dressSylvestrisDusksong,
   "Old Gloomlurker": dressOldGloomlurker,
   "Gharalis the Abyssal": dressGharalisAbyssal,
