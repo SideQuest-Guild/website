@@ -32,8 +32,12 @@ import "../../../styles/room-items.css";
 
   <p class="status" id="item-detail-status" role="status" aria-live="polite"></p>
   <div class="auction-links" id="auction-links" hidden>
-    <a id="item-chart" class="btn-quiet terminal-only">Price chart in <span data-terminal-nav hidden></span></a>
-    <a href="/market/" class="ref-link">Market report</a>
+    <a id="item-chart" class="btn-quiet terminal-only">
+      Price chart in <span data-terminal-nav hidden></span>
+    </a>
+    <a href="/market/" class="ref-link">
+      Market report
+    </a>
   </div>
 
   <section class="chamber" id="item-summary" aria-labelledby="h-item" hidden>
@@ -509,7 +513,9 @@ import "../../../styles/room-items.css";
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
           try {
-            statusEl.textContent = (await showRaidDrop(Number(id), signal)) ? "" : "Battle.net has no details for this item.";
+            statusEl.textContent = (await showRaidDrop(Number(id), signal))
+              ? ""
+              : "Battle.net has no details for this item.";
           } catch (lookupError) {
             statusEl.textContent = statusMessage(lookupError);
           }
