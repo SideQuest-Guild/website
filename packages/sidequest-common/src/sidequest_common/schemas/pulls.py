@@ -9,7 +9,7 @@ from datetime import datetime  # pydantic needs it at runtime
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
 MAX_GZIP_BYTES = 2 * 1024 * 1024
 MAX_DECODED_BYTES = 16 * 1024 * 1024
@@ -25,6 +25,7 @@ MAX_INTERRUPT_ROWS = 2000
 MAX_DISPEL_ROWS = 2000
 MAX_TOTALS_ROWS = 500
 MAX_BOSS_HP_ROWS = 50_000
+MAX_DAMAGE_HITS = 4096
 MAX_NEXT_PULL_ITEMS = 3
 MAX_CALLOUTS = 40
 MAX_PULL_LIST_LIMIT = 200
@@ -245,6 +246,44 @@ class PullUnitTotals(BaseModel):
     damage_taken: int = Field(ge=0)
 
 
+class PullDamageHit(BaseModel):
+    """One entry in ``damage_hits.hits``: one individual positive incoming hit on a player.
+
+    Kept so the pull review page can show per-hit drill-down for survivors, not just aggregates. ``source`` is
+    ``null`` when the hit's source unit couldn't be identified.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    t: int = Field(ge=0)
+    unit: int = Field(ge=0)
+    source: int | None = Field(default=None, ge=0)
+    spell_id: int
+    spell: str = Field(max_length=100)
+    amount: int = Field(gt=0)
+
+
+class PullDamageHits(BaseModel):
+    """``damage_hits``: individual incoming player hits, absent/``null`` on uploads from before this feature.
+
+    ``total`` counts every positive incoming player hit recorded before Companion's own truncation; ``hits``
+    retains up to ``MAX_DAMAGE_HITS`` of the hardest such hits, in chronological order. Never changes any other
+    aggregate (``damage_taken``, ``totals``) already derived from the full hit stream.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    total: int = Field(ge=0)
+    hits: list[PullDamageHit] = Field(default_factory=list, max_length=MAX_DAMAGE_HITS)
+
+    @model_validator(mode="after")
+    def _validate_total(self) -> PullDamageHits:
+        if self.total < len(self.hits):
+            msg = f"damage_hits.total ({self.total}) must be >= the number of hits recorded ({len(self.hits)})"
+            raise ValueError(msg)
+        return self
+
+
 class PullSummary(BaseModel):
     """``PullSummary`` v1, Companion -> API (``POST /api/pulls``) and API -> page (nested in ``PullDetail``)."""
 
@@ -267,6 +306,23 @@ class PullSummary(BaseModel):
     totals: list[PullUnitTotals] = Field(default_factory=list, max_length=MAX_TOTALS_ROWS)
     boss_hp: list[list[float]] = Field(default_factory=list, max_length=MAX_BOSS_HP_ROWS)
     events_parsed: int = Field(default=0, ge=0)
+    damage_hits: PullDamageHits | None = None
+
+    @field_validator("damage_hits")
+    @classmethod
+    def _validate_damage_hits_indices(cls, value: PullDamageHits | None, info: ValidationInfo) -> PullDamageHits | None:
+        if value is None:
+            return value
+        units: list[PullUnit] = info.data.get("units", [])
+        n_units = len(units)
+        for hit in value.hits:
+            if hit.unit >= n_units:
+                msg = f"damage_hits hit unit index {hit.unit} is out of range (units has {n_units} entries)"
+                raise ValueError(msg)
+            if hit.source is not None and hit.source >= n_units:
+                msg = f"damage_hits hit source index {hit.source} is out of range (units has {n_units} entries)"
+                raise ValueError(msg)
+        return value
 
 
 # --- Review (bot -> API -> page) ----------------------------------------------------------------------------

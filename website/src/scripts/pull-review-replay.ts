@@ -1,6 +1,7 @@
 // One orthographic camera for the floor, actors, picking and deaths. Only camera changes redraw the terrain.
 import type { PullDeath, PullSummary, PullTrack, PullUnit } from "./api";
 import type { Bounds, ReplayMap } from "./pull-review-arena";
+import { after, type Moment } from "./pull-events";
 import {
   convexHull,
   playerOwner,
@@ -91,6 +92,8 @@ type ReplayHandlers = {
 
 export class PullReplay {
   readonly durationMs: number;
+  readonly events: Moment[];
+  private readonly reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly units: PreparedUnit[];
@@ -115,6 +118,7 @@ export class PullReplay {
   private timeMs = 0;
   private speed: 1 | 2 | 4 = 1;
   private playing = false;
+  private stopAt = 0;
   private rafId: number | null = null;
   private lastFrameAt = 0;
   private hoveredUnit: number | null = null;
@@ -124,7 +128,13 @@ export class PullReplay {
   private readonly map: ReplayMap | null;
   private viewMode: "fit" | "whole" = "fit";
 
-  constructor(canvas: HTMLCanvasElement, summary: PullSummary, handlers: ReplayHandlers, map: ReplayMap | null = null) {
+  constructor(
+    canvas: HTMLCanvasElement,
+    summary: PullSummary,
+    events: Moment[],
+    handlers: ReplayHandlers,
+    map: ReplayMap | null = null,
+  ) {
     this.canvas = canvas;
     const ctx = canvas.getContext("2d");
     if (!ctx) {
@@ -132,7 +142,9 @@ export class PullReplay {
     }
     this.ctx = ctx;
     this.handlers = handlers;
-    this.durationMs = summary.encounter.fight_ms;
+    this.events = events;
+    // Companion keeps a two-second tail for events logged just after ENCOUNTER_END.
+    this.durationMs = Math.max(summary.encounter.fight_ms, events.at(-1)?.t ?? 0);
     this.dpr = Math.min(window.devicePixelRatio || 1, 3);
     this.map = map;
 
@@ -325,7 +337,8 @@ export class PullReplay {
     this.speed = speed;
   }
 
-  play(): void {
+  play(until = this.durationMs): void {
+    this.stopAt = until;
     if (this.timeMs >= this.durationMs) {
       this.timeMs = 0;
     }
@@ -360,8 +373,8 @@ export class PullReplay {
     const deltaMs = (now - this.lastFrameAt) * this.speed;
     this.lastFrameAt = now;
     this.timeMs += deltaMs;
-    if (this.timeMs >= this.durationMs) {
-      this.timeMs = this.durationMs;
+    if (this.timeMs >= this.stopAt) {
+      this.timeMs = this.stopAt;
       this.playing = false;
       this.rafId = null;
       this.draw();
@@ -445,6 +458,28 @@ export class PullReplay {
     ctx.drawImage(this.floor, 0, 0, this.cssWidth, this.cssHeight);
     this.drawDeathMarkers(ctx);
     this.drawUnits(ctx);
+    this.drawImpacts(ctx);
+  }
+
+  private drawImpacts(ctx: CanvasRenderingContext2D): void {
+    // Drive the effect from fight time, so pauses freeze it and scrubbing backwards is deterministic.
+    for (let i = after(this.events, this.timeMs) - 1; i >= 0; i--) {
+      const e = this.events[i]!;
+      const age = (this.timeMs - e.t) / 750;
+      if (age >= 1) break;
+      if (e.kind !== "hit" || e.unit == null) continue;
+      const actor = this.units[e.unit];
+      if (!actor || !this.visible.includes(actor)) continue;
+      const radius = 17 + (this.reducedMotion.matches ? 0 : 12 * (1 - (1 - age) ** 3));
+      ctx.save();
+      ctx.globalAlpha = 1 - age;
+      ctx.strokeStyle = "#ff9378";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(actor.x, actor.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   private drawFloor(ctx: CanvasRenderingContext2D): void {

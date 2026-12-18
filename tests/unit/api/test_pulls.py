@@ -11,6 +11,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
+import pytest
 from sqlalchemy import select, update
 
 from sidequest_common.models import Member, PullUploadAttempt
@@ -49,6 +50,18 @@ def _tracks(sample_count: int, *, step_ms: int = 500) -> dict:
     return {
         "step_ms": step_ms,
         "units": {"0": [[i * step_ms, 100.0, -200.0, max(0.0, 100.0 - i)] for i in range(sample_count)]},
+    }
+
+
+def _damage_hits(total: int, *, hit_count: int | None = None) -> dict:
+    """A ``damage_hits`` block with ``hit_count`` recorded hits (defaults to ``total``) and the given ``total``."""
+    hit_count = total if hit_count is None else hit_count
+    return {
+        "total": total,
+        "hits": [
+            {"t": i * 100, "unit": 0, "source": 1, "spell_id": 12345, "spell": "Rot Cloud", "amount": 100 + i}
+            for i in range(hit_count)
+        ],
     }
 
 
@@ -256,6 +269,174 @@ async def test_outside_dedupe_window_creates_a_new_pull(member_client: AsyncTest
     )
     assert second.status_code == 201, second.text
     assert second.json()["id"] != first.json()["id"]
+
+
+async def test_dedupe_prefers_more_damage_hits_when_track_samples_tie(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    """Equal track-sample counts: the upload with more actually-retained ``damage_hits.hits`` wins the tie."""
+    await login_as(member_client, discord_state, discord_id=7023, roles=[])
+    first = await _upload(
+        member_client,
+        _pull_payload(encounter_id=3303, sample_count=5, events_parsed=100, damage_hits=_damage_hits(3)),
+    )
+    assert first.status_code == 201, first.text
+    pull_id = first.json()["id"]
+
+    second = await _upload(
+        member_client,
+        _pull_payload(
+            encounter_id=3303,
+            started_at=BASE_START + timedelta(seconds=5),
+            sample_count=5,
+            events_parsed=999,
+            damage_hits=_damage_hits(7),
+        ),
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["id"] == pull_id
+
+    detail = await member_client.get(f"{PULLS_PATH}/{pull_id}")
+    body = detail.json()["summary"]
+    assert body["events_parsed"] == 999
+    assert body["damage_hits"]["total"] == 7
+
+
+async def test_dedupe_keeps_payload_when_fewer_damage_hits_at_same_track_samples(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7024, roles=[])
+    first = await _upload(
+        member_client,
+        _pull_payload(encounter_id=3304, sample_count=5, events_parsed=100, damage_hits=_damage_hits(7)),
+    )
+    assert first.status_code == 201, first.text
+    pull_id = first.json()["id"]
+
+    second = await _upload(
+        member_client,
+        _pull_payload(
+            encounter_id=3304,
+            started_at=BASE_START + timedelta(seconds=5),
+            sample_count=5,
+            events_parsed=999,
+            damage_hits=_damage_hits(3),
+        ),
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["id"] == pull_id
+
+    detail = await member_client.get(f"{PULLS_PATH}/{pull_id}")
+    body = detail.json()["summary"]
+    assert body["events_parsed"] == 100
+    assert body["damage_hits"]["total"] == 7
+
+
+async def test_dedupe_more_track_samples_wins_even_with_fewer_damage_hits(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    """Track-sample richness still takes priority over ``damage_hits``, not the other way around."""
+    await login_as(member_client, discord_state, discord_id=7025, roles=[])
+    first = await _upload(
+        member_client,
+        _pull_payload(encounter_id=3305, sample_count=2, events_parsed=100, damage_hits=_damage_hits(50)),
+    )
+    assert first.status_code == 201, first.text
+    pull_id = first.json()["id"]
+
+    second = await _upload(
+        member_client,
+        _pull_payload(
+            encounter_id=3305,
+            started_at=BASE_START + timedelta(seconds=5),
+            sample_count=10,
+            events_parsed=999,
+            damage_hits=_damage_hits(1),
+        ),
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["id"] == pull_id
+
+    detail = await member_client.get(f"{PULLS_PATH}/{pull_id}")
+    body = detail.json()["summary"]
+    assert body["events_parsed"] == 999
+    assert body["damage_hits"]["total"] == 1
+
+
+# --- damage_hits: optional field, bounds and persistence --------------------------------------------------------
+
+
+async def test_upload_without_damage_hits_is_backward_compatible(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7026, roles=[])
+    response = await _upload(member_client, _pull_payload(encounter_id=3310))
+    assert response.status_code == 201, response.text
+    detail = await member_client.get(f"{PULLS_PATH}/{response.json()['id']}")
+    assert detail.json()["summary"]["damage_hits"] is None
+
+
+async def test_upload_with_damage_hits_persists_and_is_publicly_readable(
+    client: AsyncTestClient, member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7027, roles=[])
+    payload = _pull_payload(
+        encounter_id=3311,
+        damage_hits={
+            "total": 2,
+            "hits": [
+                {"t": 1000, "unit": 0, "source": 1, "spell_id": 111, "spell": "Claw", "amount": 500},
+                {"t": 2000, "unit": 0, "source": None, "spell_id": 222, "spell": "Bite", "amount": 300},
+            ],
+        },
+    )
+    response = await _upload(member_client, payload)
+    assert response.status_code == 201, response.text
+    detail = await client.get(f"{PULLS_PATH}/{response.json()['id']}")
+    assert detail.status_code == 200, detail.text
+    hits = detail.json()["summary"]["damage_hits"]
+    assert hits["total"] == 2
+    assert [h["amount"] for h in hits["hits"]] == [500, 300]
+    assert hits["hits"][1]["source"] is None
+
+
+@pytest.mark.parametrize(
+    "damage_hits",
+    [
+        pytest.param(_damage_hits(4097), id="hits_over_cap"),
+        pytest.param(
+            {"total": 1, "hits": [{"t": 0, "unit": 0, "source": 1, "spell_id": 111, "spell": "Claw", "amount": 0}]},
+            id="non_positive_amount",
+        ),
+        pytest.param(
+            {"total": 0, "hits": [{"t": 0, "unit": 0, "source": 1, "spell_id": 111, "spell": "Claw", "amount": 5}]},
+            id="total_below_hit_count",
+        ),
+        pytest.param(
+            {"total": 1, "hits": [{"t": 0, "unit": 99, "source": 1, "spell_id": 111, "spell": "Claw", "amount": 5}]},
+            id="unit_index_out_of_range",
+        ),
+        pytest.param(
+            {"total": 1, "hits": [{"t": 0, "unit": 0, "source": 99, "spell_id": 111, "spell": "Claw", "amount": 5}]},
+            id="source_index_out_of_range",
+        ),
+        pytest.param(
+            {"total": 1, "hits": [{"t": 0, "unit": -1, "source": 1, "spell_id": 111, "spell": "Claw", "amount": 5}]},
+            id="negative_unit",
+        ),
+        pytest.param(
+            {"total": 1, "hits": [{"t": 0, "unit": 0, "source": -1, "spell_id": 111, "spell": "Claw", "amount": 5}]},
+            id="negative_source",
+        ),
+    ],
+)
+async def test_upload_rejects_invalid_damage_hits(
+    member_client: AsyncTestClient, discord_state: dict, damage_hits: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7028, roles=[])
+    payload = _pull_payload(encounter_id=3312, damage_hits=damage_hits)
+    response = await _upload(member_client, payload)
+    assert response.status_code == 400, response.text
 
 
 # --- attempt / night / prev / next --------------------------------------------------------------------------

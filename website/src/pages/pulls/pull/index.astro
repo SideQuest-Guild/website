@@ -66,7 +66,9 @@ import "../../../styles/room-pulls.css";
       <p class="status" id="pull-coach-pending" role="status" aria-live="polite" data-tone="loading"></p>
       <div id="pull-coach-done" hidden>
         <p class="pull-coach-headline" id="pull-coach-headline"></p>
-        <h3 class="sub-title pull-coach-next-title" id="pull-coach-next-title">For the next pull</h3>
+        <h3 class="sub-title pull-coach-next-title" id="pull-coach-next-title">
+          For the next pull
+        </h3>
         <ul class="pull-coach-next" id="pull-coach-next"></ul>
         <div class="pull-coach-notes" id="pull-coach-notes"></div>
       </div>
@@ -122,63 +124,132 @@ import "../../../styles/room-pulls.css";
           <option value="">All players</option>
         </select>
       </div>
-      <div class="pull-replay-wrap">
-        <canvas
-          id="pull-replay-canvas"
-          class="pull-replay-canvas"
-          aria-label="Fight positions"
-          aria-describedby="pull-map-note pull-class-key"
-        ></canvas>
-        <p class="pull-replay-label" id="pull-replay-label" aria-live="polite"></p>
-      </div>
-      <p class="aside pull-map-note" id="pull-map-note"></p>
-      <div class="pull-class-key" id="pull-class-key" aria-label="Player roles and classes"></div>
-      <div class="pull-controls">
-        <button type="button" class="btn-quiet pull-play-btn" id="pull-play-btn" aria-label="Play">
-          <span id="pull-play-icon">▶</span>
-        </button>
-        <div class="pull-speed-group" role="group" aria-label="Playback speed">
-          <button type="button" class="pull-speed-btn is-active" data-speed="1">
-            1×
+      <div class="pull-director" inert>
+        <div class="pull-replay-wrap">
+          <canvas
+            id="pull-replay-canvas"
+            class="pull-replay-canvas"
+            aria-label="Fight positions"
+            aria-describedby="pull-map-note pull-class-key"
+          ></canvas>
+          <p class="pull-replay-label" id="pull-replay-label" aria-live="polite"></p>
+        </div>
+        <div class="pull-controls">
+          <button type="button" id="pull-event-prev" aria-label="Previous event" title="Previous event">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 3v14M16 4 7 10l9 6Z" />
+            </svg>
           </button>
-          <button type="button" class="pull-speed-btn" data-speed="2">
-            2×
+          <button type="button" class="pull-play-btn" id="pull-play-btn" aria-label="Play">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path id="pull-play-icon" d="M5 3v14l12-7Z" fill="currentColor" />
+            </svg>
           </button>
-          <button type="button" class="pull-speed-btn" data-speed="4">
-            4×
+          <button type="button" id="pull-event-next" aria-label="Next event" title="Next event">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M16 3v14M4 4l9 6-9 6Z" />
+            </svg>
+          </button>
+          <span class="pull-time" id="pull-time">
+            0:00 / 0:00
+          </span>
+          <div class="pull-speed-group" role="group" aria-label="Playback speed">
+            <button type="button" class="pull-speed-btn is-active" data-speed="1">
+              1×
+            </button>
+            <button type="button" class="pull-speed-btn" data-speed="2">
+              2×
+            </button>
+            <button type="button" class="pull-speed-btn" data-speed="4">
+              4×
+            </button>
+          </div>
+          <button type="button" class="pull-map-toggle-btn" id="pull-map-toggle-btn" aria-pressed="false" hidden>
+            Whole map
           </button>
         </div>
-        <button
-          type="button"
-          class="btn-quiet pull-map-toggle-btn"
-          id="pull-map-toggle-btn"
-          aria-pressed="false"
-          hidden
-        >
-          Whole map
-        </button>
-        <span class="pull-time" id="pull-time">
-          0:00 / 0:00
-        </span>
+        <div class="pull-console">
+          <div class="pull-readout">
+            <span id="pull-moment"></span>
+            <button type="button" id="pull-lead" title="Play from three seconds before this event">
+              Watch lead-up
+            </button>
+          </div>
+          <div class="pull-score">
+            <div class="pull-lanes" aria-hidden="true">
+              <span>
+                Boss HP <strong id="pull-boss-health"></strong>
+              </span>
+              <span>Hits</span>
+              <span>Casts</span>
+              <span>Utility</span>
+              <span>Deaths</span>
+            </div>
+            <div class="pull-plot" id="pull-plot">
+              <canvas id="pull-wave" aria-hidden="true"></canvas>
+              <input
+                type="range"
+                id="pull-scrubber"
+                min="0"
+                max="1000"
+                value="0"
+                aria-label="Replay position"
+                aria-describedby="pull-coverage"
+              />
+              <div id="pull-scrubber-ticks"></div>
+              <span id="pull-playhead" aria-hidden="true"></span>
+              <span id="pull-preview" hidden></span>
+            </div>
+          </div>
+        </div>
+        <section class="pull-feed" aria-label="Combat events">
+          <div class="tabs" role="group" aria-label="Event order">
+            <button type="button" id="pull-chronological" aria-pressed="true">
+              Timeline
+            </button>
+            <button type="button" id="pull-ranked" aria-pressed="false">
+              Biggest hits
+            </button>
+          </div>
+          <div class="pull-filters">
+            <input type="search" id="pull-find" placeholder="Player or spell" aria-label="Find player or spell" />
+            <select id="pull-kind" aria-label="Event type">
+              <option value="">All events</option>
+              <option value="hit">Hits</option>
+              <option value="cast">Casts</option>
+              <option value="death">Deaths</option>
+              <option value="interrupt">Interrupts</option>
+              <option value="dispel">Dispels</option>
+              <option value="heal">Recap heals</option>
+            </select>
+          </div>
+          <ol id="pull-timeline" aria-label="Recorded events"></ol>
+          <div class="pull-event-pages">
+            <button type="button" id="pull-earlier" aria-label="Previous page">
+              Prev
+            </button>
+            <span id="pull-event-count" role="status"></span>
+            <button type="button" id="pull-later" aria-label="Next page">
+              Next
+            </button>
+          </div>
+        </section>
       </div>
-      <div class="pull-scrubber-wrap">
-        <canvas id="pull-scrubber-sparkline" class="pull-scrubber-sparkline" aria-hidden="true"></canvas>
-        <input
-          type="range"
-          id="pull-scrubber"
-          class="pull-scrubber"
-          min="0"
-          max="1000"
-          value="0"
-          aria-label="Replay position"
-        />
-        <div class="pull-scrubber-ticks" id="pull-scrubber-ticks"></div>
-      </div>
-      <p class="aside pull-replay-hint">
-        Drag to turn and tilt in 3D, or pan in 2D. Select a player to follow their marker. Space to play or pause, arrow
-        keys to step, [ and ] to change speed. Click a death below, or its mark on the timeline, to jump to 3 seconds
-        before it.
-      </p>
+      <p class="aside" id="pull-coverage"></p>
+      <div class="pull-class-key" id="pull-class-key" aria-label="Player roles and classes"></div>
+      <p class="aside pull-map-note" id="pull-map-note"></p>
+      <details class="pull-replay-hint">
+        <summary>Replay controls</summary>
+        <p>
+          Drag across the tracks to scrub. Select a spike or an event for the exact time, or a death marker for the
+          three seconds before it. Hit height shows the largest recorded hit at each point. Utility marks interrupts,
+          dispels and heals from death recaps.
+        </p>
+        <p>
+          Drag the map to rotate in 3D or pan in 2D. Select a player to highlight them. Space plays or pauses, arrows
+          step one second, and [ and ] change speed.
+        </p>
+      </details>
     </section>
 
     <div class="pull-panels">
@@ -239,7 +310,7 @@ import "../../../styles/room-pulls.css";
         <ul class="pull-bar-list" id="pull-damage-by-ability"></ul>
       </section>
 
-      <section class="chamber pull-panel" aria-labelledby="h-pull-utility">
+      <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-utility">
         <h2 class="chamber-title" id="h-pull-utility">
           Interrupts &amp; dispels
         </h2>
@@ -248,13 +319,6 @@ import "../../../styles/room-pulls.css";
         <p class="aside" id="pull-utility-empty" hidden>
           Nothing interrupted or dispelled.
         </p>
-      </section>
-
-      <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-timeline">
-        <h2 class="chamber-title" id="h-pull-timeline">
-          Boss ability timeline
-        </h2>
-        <ol class="pull-timeline" id="pull-timeline"></ol>
       </section>
     </div>
   </div>
@@ -274,7 +338,6 @@ import "../../../styles/room-pulls.css";
     statusMessage,
     type PlayerThroughput,
     type PullDetail,
-    type PullEnemyCast,
     classLabel,
     type RaidGuideData,
     type RaidGuideDataRaid,
@@ -292,6 +355,8 @@ import "../../../styles/room-pulls.css";
   import { PullReplay, ROLE_PATHS } from "../../../scripts/pull-review-replay";
   import { loadReplayMap } from "../../../scripts/pull-review-arena";
   import { setupBreakdowns } from "../../../scripts/pull-review-breakdowns";
+  import { setupTimeline } from "../../../scripts/pull-review-timeline";
+  import { combatEvents, timestamp } from "../../../scripts/pull-events";
   import { onPage } from "../../../scripts/page";
 
   const PLAYBACK_SPEEDS = [1, 2, 4] as const;
@@ -365,9 +430,7 @@ import "../../../styles/room-pulls.css";
     const playIconEl = requireElement("pull-play-icon");
     const speedButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".pull-speed-btn"));
     const timeEl = requireElement("pull-time");
-    const scrubberEl = requireElement<HTMLInputElement>("pull-scrubber");
-    const sparklineCanvas = requireElement<HTMLCanvasElement>("pull-scrubber-sparkline");
-    const ticksEl = requireElement("pull-scrubber-ticks");
+    let timeline: ReturnType<typeof setupTimeline> | undefined;
 
     const avoidableNoteEl = requireElement("pull-avoidable-note");
     const avoidableEl = requireElement("pull-avoidable");
@@ -375,7 +438,6 @@ import "../../../styles/room-pulls.css";
     const interruptsEl = requireElement("pull-interrupts");
     const dispelsEl = requireElement("pull-dispels");
     const utilityEmptyEl = requireElement("pull-utility-empty");
-    const timelineEl = requireElement("pull-timeline");
 
     const coachChamberEl = requireElement("pull-coach-chamber");
     const coachTitleEl = requireElement("h-pull-coach");
@@ -578,76 +640,6 @@ import "../../../styles/room-pulls.css";
       utilityEmptyEl.hidden = detail.summary.interrupts.length > 0 || detail.summary.dispels.length > 0;
     }
 
-    function renderTimeline(): void {
-      if (!detail) {
-        return;
-      }
-      const starts = detail.summary.enemy_casts.filter((c: PullEnemyCast) => c.event === "start");
-      timelineEl.innerHTML = starts
-        .map(
-          (cast) =>
-            `<li>${formatDuration(cast.t)} — ${escapeHtml(unitName(cast.source))} casts ${escapeHtml(cast.spell)}${cast.target != null ? ` on ${escapeHtml(unitName(cast.target))}` : ""}</li>`,
-        )
-        .join("");
-    }
-
-    function renderScrubberTicks(): void {
-      if (!detail) {
-        return;
-      }
-      const duration = detail.fight_ms;
-      const deathTicks = detail.summary.deaths.map(
-        (d) =>
-          `<button type="button" class="pull-tick pull-tick-death" style="left:${(d.t / duration) * 100}%" data-jump-death="${d.t}" aria-label="Death: ${escapeHtml(unitName(d.unit))} at ${formatDuration(d.t)}"></button>`,
-      );
-      const castTicks = detail.summary.enemy_casts
-        .filter((c: PullEnemyCast) => c.event === "start")
-        .map(
-          (c) =>
-            `<button type="button" class="pull-tick pull-tick-cast" style="left:${(c.t / duration) * 100}%" data-jump="${c.t}" aria-label="${escapeHtml(c.spell)} at ${formatDuration(c.t)}"></button>`,
-        );
-      ticksEl.innerHTML = deathTicks.join("") + castTicks.join("");
-      for (const btn of ticksEl.querySelectorAll<HTMLButtonElement>("[data-jump-death]")) {
-        btn.addEventListener("click", () => jumpToDeath(Number(btn.dataset.jumpDeath)), { signal });
-      }
-      for (const btn of ticksEl.querySelectorAll<HTMLButtonElement>("[data-jump]")) {
-        btn.addEventListener("click", () => setTime(Number(btn.dataset.jump)), { signal });
-      }
-    }
-
-    function drawSparkline(): void {
-      if (!detail) {
-        return;
-      }
-      const rect = sparklineCanvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      sparklineCanvas.width = Math.max(rect.width, 1) * dpr;
-      sparklineCanvas.height = Math.max(rect.height, 1) * dpr;
-      const ctx = sparklineCanvas.getContext("2d");
-      if (!ctx) {
-        return;
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const points = detail.summary.boss_hp;
-      if (points.length === 0) {
-        return;
-      }
-      const duration = detail.fight_ms;
-      ctx.beginPath();
-      for (const [t, hp] of points) {
-        const x = (t / duration) * rect.width;
-        const y = rect.height - (hp / 100) * rect.height;
-        if (t === points[0]![0]) {
-          ctx.moveTo(x, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
-      }
-      ctx.strokeStyle = "#e24b4b";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
-
     function setTime(ms: number): void {
       if (!replay || !detail) {
         return;
@@ -665,10 +657,18 @@ import "../../../styles/room-pulls.css";
       if (!replay || !detail) {
         return;
       }
-      playIconEl.textContent = replay.isPlaying ? "❚❚" : "▶";
-      playBtn.setAttribute("aria-label", replay.isPlaying ? "Pause" : "Play");
-      timeEl.textContent = `${formatDuration(replay.time)} / ${formatDuration(detail.fight_ms)}`;
-      scrubberEl.value = String(Math.round((replay.time / detail.fight_ms) * 1000));
+      const action = replay.isPlaying ? "Pause" : "Play";
+      if (playBtn.getAttribute("aria-label") !== action) {
+        playIconEl.setAttribute("d", replay.isPlaying ? "M5 4h3v12H5ZM12 4h3v12h-3Z" : "M5 3v14l12-7Z");
+        playBtn.setAttribute("aria-label", action);
+      }
+      const elapsed =
+        !replay.isPlaying && timeline?.atSelection() && replay.time % 1000
+          ? timestamp(replay.time)
+          : formatDuration(replay.time);
+      const clock = `${elapsed} / ${formatDuration(replay.durationMs)}`;
+      if (timeEl.textContent !== clock) timeEl.textContent = clock;
+      timeline?.update(replay.time);
       if (replay.isPlaying && rafTimer === null) {
         rafTimer = requestAnimationFrame(playbackTick);
       }
@@ -862,26 +862,20 @@ import "../../../styles/room-pulls.css";
       replay?.setSpeed(next);
       for (const btn of speedButtons) {
         btn.classList.toggle("is-active", Number(btn.dataset.speed) === next);
+        btn.setAttribute("aria-pressed", String(Number(btn.dataset.speed) === next));
       }
     }
-
-    scrubberEl.addEventListener(
-      "input",
-      () => {
-        if (!detail) {
-          return;
-        }
-        const fraction = Number(scrubberEl.value) / 1000;
-        setTime(fraction * detail.fight_ms);
-      },
-      { signal },
-    );
 
     document.addEventListener(
       "keydown",
       (event) => {
         const target = event.target as HTMLElement | null;
-        if (target && /^(input|textarea|select|button)$/i.test(target.tagName)) {
+        if (
+          event.defaultPrevented ||
+          (target &&
+            target.id !== "pull-scrubber" &&
+            /^(input|textarea|select|button|summary|a)$/i.test(target.tagName))
+        ) {
           return;
         }
         if (!replay || !detail) {
@@ -967,9 +961,6 @@ import "../../../styles/room-pulls.css";
         renderAvoidable();
         renderDamageByAbility();
         renderUtility();
-        renderTimeline();
-        renderScrubberTicks();
-        drawSparkline();
 
         const replayMap = await loadReplayMap({ raids: guides, arenas }, detail.summary);
         if (signal.aborted) return;
@@ -983,6 +974,7 @@ import "../../../styles/room-pulls.css";
         replay = new PullReplay(
           canvas,
           detail.summary,
+          combatEvents(detail.summary, unitName),
           {
             onFocus: (index) => {
               replayLabelEl.textContent = index == null ? "" : actorLabel(index);
@@ -999,8 +991,23 @@ import "../../../styles/room-pulls.css";
         mapToggleBtn.hidden = !replay.hasMap;
         mapToggleBtn.setAttribute("aria-pressed", "false");
         mapToggleBtn.textContent = "Whole map";
+        timeline = setupTimeline(detail.summary, replay, setTime, updatePlaybackUi, signal);
+        const director = canvas.closest<HTMLElement>(".pull-director")!;
+        director.inert = false;
+        // The floating shortcut otherwise covers the end of the tracks on phones.
+        const toTop = document.querySelector<HTMLElement>("[data-to-top]");
+        if (toTop) {
+          const observer = new IntersectionObserver(([entry]) => {
+            if (entry && !signal.aborted) toTop.hidden = entry.isIntersecting;
+          });
+          observer.observe(director);
+          signal.addEventListener("abort", () => {
+            observer.disconnect();
+            toTop.hidden = false;
+          });
+        }
+        setSpeed(speed);
         updatePlaybackUi();
-        window.addEventListener("resize", drawSparkline, { signal });
         signal.addEventListener("abort", () => {
           replay?.destroy();
           if (rafTimer != null) cancelAnimationFrame(rafTimer);

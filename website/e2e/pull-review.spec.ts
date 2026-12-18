@@ -35,6 +35,97 @@ test.describe("pull review replay", () => {
     await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
   });
 
+  test("ranked hits seek to the survivor, step through simultaneous hits and replay the lead-up", async ({
+    page,
+    site,
+  }, testInfo) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL);
+    const hit = { unit: 1, source: 2, spell_id: 1302987, spell: "Stalagmite Upheaval", amount: 650 };
+    pull.summary.damage_hits = {
+      total: 53,
+      hits: [
+        ...Array.from({ length: 48 }, (_, i) => ({
+          ...hit,
+          t: i * 120,
+          spell: "Rime Slam",
+          amount: 20 + ((i * 101) % 410),
+        })),
+        { ...hit, t: 6725, amount: 975 },
+        { ...hit, t: 6725, unit: 0 },
+        { ...hit, t: 7000, unit: 0, amount: 220, spell: "Rime Slam" },
+        { ...hit, t: 8000, unit: 0, amount: 900 },
+        { ...hit, t: 11000, source: null },
+      ],
+    };
+    await page.route(`**/api/pulls/${pull.id}`, (r) => r.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await page.locator("#pull-ranked").click();
+    const rows = page.locator("#pull-timeline button");
+    await expect(rows.first()).toContainText("Nox Zul");
+    await expect(rows.first()).toContainText("975");
+    await expect(page.locator("#pull-event-count")).toHaveText("1–40 of 53");
+    await rows.first().click();
+    await expect(page.locator("#pull-focus")).toHaveValue("1");
+    const moment = page.locator("#pull-moment");
+    await expect(moment).toContainText("0:06.725");
+    await expect(moment).toContainText("83% of max HP");
+    await expect(page.locator("#pull-scrubber")).toHaveAttribute("aria-valuetext", "0:06.725 of 0:12.000");
+    await expect(page.locator("#pull-time")).toHaveText("0:06.725 / 0:12");
+    const director = page.locator(".pull-director");
+    await expect.poll(() => director.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    if (process.env.PULL_SHOTS) {
+      await page.evaluate(() => document.fonts.ready);
+      await page
+        .locator(".pull-replay-chamber")
+        .screenshot({ path: `${process.env.PULL_SHOTS}/${testInfo.project.name}.png` });
+    }
+    await page.locator("#pull-event-next").click();
+    await expect(moment).toContainText("Coffee");
+    await expect(moment).toContainText("0:06.725");
+    await page.locator("#pull-event-prev").click();
+    await expect(moment).toContainText("Nox Zul");
+    await page.locator("#pull-lead").click();
+    await expect(page.locator("#pull-play-btn")).toHaveAttribute("aria-label", "Pause");
+    await expect(page.locator("#pull-time")).toHaveText("0:04 / 0:12");
+    await page.locator('[data-speed="4"]').click();
+    await expect(page.locator("#pull-play-btn")).toHaveAttribute("aria-label", "Play");
+    await expect(moment).toContainText("0:06.725");
+    await expect(moment).toContainText("Nox Zul");
+    await page.locator("#pull-later").click();
+    await expect(page.locator("#pull-event-count")).toHaveText("41–53 of 53");
+    await page.locator("#pull-find").fill("coffee");
+    await expect(rows).toHaveCount(3);
+    await page.locator("#pull-find").fill("missing spell");
+    await expect(page.locator("#pull-timeline")).toContainText("No matching events");
+    await expect(page.locator("#pull-event-next")).toBeDisabled();
+  });
+
+  test("older uploads: snap to recap spikes, filter utility and drag across the HP track", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    await expect(page.locator("#pull-coverage")).toContainText("only records individual hits in death recaps");
+    const range = page.locator("#pull-wave");
+    const width = await range.evaluate((el) => el.clientWidth);
+    await range.click({ position: { x: (width * 7) / 12, y: 76 } });
+    await expect(page.locator("#pull-moment")).toContainText("Rime Slam");
+    await expect(page.locator("#pull-moment")).toContainText("220");
+    await range.dragTo(range, {
+      sourcePosition: { x: width * 0.75, y: 20 },
+      targetPosition: { x: width * 0.25, y: 20 },
+    });
+    await expect(page.locator("#pull-scrubber")).toHaveAttribute("aria-valuetext", /^0:0(?:2\.9|3\.0)/);
+    await page.locator("#pull-scrubber").press("ArrowRight");
+    await expect(page.locator("#pull-scrubber")).toHaveAttribute("aria-valuetext", /^0:0(?:3\.9|4\.0)/);
+    await page.locator("#pull-kind").selectOption("interrupt");
+    await expect(page.locator("#pull-timeline button")).toHaveCount(1);
+    await page.locator("#pull-timeline button").click();
+    await expect(page.locator("#pull-moment")).toContainText("Nox Zul interrupts Stalagmite Upheaval");
+    await expect(page.locator("#pull-focus")).toHaveValue("1");
+    await page.locator("#pull-ranked").click();
+    await expect(page.locator("#pull-timeline button")).toHaveCount(2);
+  });
+
   test("guide pins give the fight context without claiming calibration", async ({ page, site }) => {
     site.signIn(null);
     await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);

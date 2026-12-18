@@ -2114,6 +2114,16 @@ export type PullDeath = {
   recap: PullDeathRecapRow[];
 };
 
+/** Individual incoming damage, not a per-ability total. Source may be absent for environmental hits. */
+export type PullHit = {
+  t: number;
+  unit: number;
+  source: number | null;
+  spell_id: number;
+  spell: string;
+  amount: number;
+};
+
 /** One (unit, ability) row of damage a group member took from outside the group over the whole pull. */
 export type PullDamageTaken = {
   unit: number;
@@ -2180,6 +2190,8 @@ export type PullSummary = {
   units: PullUnit[];
   tracks: PullTracks;
   deaths: PullDeath[];
+  /** Older uploads only have timed damage in death recaps. Long fights keep the hardest hits. */
+  damage_hits?: { total: number; hits: PullHit[] } | null;
   damage_taken: PullDamageTaken[];
   debuffs: PullDebuff[];
   enemy_casts: PullEnemyCast[];

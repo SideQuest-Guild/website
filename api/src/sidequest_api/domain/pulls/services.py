@@ -174,7 +174,16 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         existing = await self._find_duplicate(guild_id, payload.encounter.id, payload.started_at)
         if existing is not None:
             duplicate = True
-            if sample_count > existing.track_sample_count:
+            richer = sample_count > existing.track_sample_count
+            tied_on_samples = sample_count == existing.track_sample_count
+            incoming_hits = payload.damage_hits.hits if payload.damage_hits else []
+            if not richer and tied_on_samples and incoming_hits:
+                # Tied on track samples: fall back to actual retained hit counts, not the self-reported `total`,
+                # which can exceed what a payload actually kept after its own truncation.
+                existing_summary = self._decode_payload(existing)
+                existing_hits = len(existing_summary.damage_hits.hits) if existing_summary.damage_hits else 0
+                richer = len(incoming_hits) > existing_hits
+            if richer:
                 self._apply_payload(existing, payload, gz_bytes, death_count=death_count, sample_count=sample_count)
                 await session.commit()
             elif existing.zone != (zone := _pull_zone(payload.encounter)):
