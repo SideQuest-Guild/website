@@ -1215,7 +1215,8 @@ export const test = base.extend<{ site: Site }>({
         }
         const body = JSON.parse(request.postData() ?? "{}") as { name: string; surname: string; class?: string };
         const existing = epgpCharacters.find(
-          (c) => c.name.toLowerCase() === body.name.toLowerCase() && c.surname?.toLowerCase() === body.surname.toLowerCase(),
+          (c) =>
+            c.name.toLowerCase() === body.name.toLowerCase() && c.surname?.toLowerCase() === body.surname.toLowerCase(),
         );
         if (existing && existing.member_id !== null && existing.member_id !== me.id) {
           return json(route, { detail: "Another member already has that character." }, 409);
