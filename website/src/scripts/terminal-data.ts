@@ -68,6 +68,17 @@ export function proceeds(price: number, cut: number): number {
   return price - Math.ceil((price * Math.round(cut * 100)) / 100);
 }
 
+// Use the market report's 5s floor and 10 sales/day, plus the flip list's minimum listing depth.
+// Check both ends: a copper listing yesterday can manufacture a huge gain at a normal price today.
+function dailyMove(quote: Quote): number | null {
+  const [ask, market, , listings, sold, sale, dayAgo] = quote;
+  if (!ask || listings < 3 || sold < 10 || !sale) return null;
+  const floor = Math.max(500, sale / 2);
+  const ceiling = sale * 2;
+  if (market < floor || market > ceiling || dayAgo < floor || dayAgo > ceiling) return null;
+  return change(market, dayAgo);
+}
+
 export function scan(items: Catalog["items"], house: House, gathering: Material[]): Book {
   const stocks = new Map<number, Stock>();
   const gainers: Stock[] = [],
@@ -79,8 +90,8 @@ export function scan(items: Catalog["items"], house: House, gathering: Material[
     const id = Number(key);
     const [name, quality, vendor] = items[id]!;
     const quote = house.quotes[id] ?? noQuote;
-    const [ask, market, , listings, sold, sale, dayAgo] = quote;
-    const move = ask ? change(market, dayAgo) : null;
+    const [ask, market, , listings, sold, sale] = quote;
+    const move = dailyMove(quote);
     const target = Math.min(sale, market);
     const profit = target && ask ? proceeds(target, house.cut) - ask : 0;
     const stock = {

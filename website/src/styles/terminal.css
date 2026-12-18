@@ -455,6 +455,60 @@
   font-variant-numeric: tabular-nums;
   fill: var(--quiet);
 }
+.tm-event,
+.tm [data-events] button {
+  color: var(--gold);
+  fill: currentColor;
+}
+.tm [data-mark] {
+  cursor: pointer;
+}
+.tm .tm-reset,
+.tm [data-events] button.tm-reset {
+  color: var(--quiet);
+}
+.tm [data-events]:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-top: 6px;
+}
+.tm [data-events] :is(button, select) {
+  font-size: 12px;
+  background-color: transparent;
+  border-color: transparent;
+  padding-inline: 5px;
+}
+.tm [data-events] button::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  transform: rotate(45deg);
+  background: currentColor;
+  vertical-align: 1px;
+}
+.tm [data-events] button.tm-reset::before {
+  border-radius: 50%;
+}
+.tm [data-events] button[aria-pressed="true"] {
+  border-color: var(--gold-2);
+  background: var(--strip);
+}
+.tm [data-events] select {
+  background-color: var(--well);
+  color: var(--quiet);
+  border-color: var(--stone);
+}
+.tm [data-event-info] {
+  padding: 4px 5px 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--mist);
+  max-width: 74ch;
+}
 .tm-grid {
   stroke: var(--stone-2);
   fill: none;

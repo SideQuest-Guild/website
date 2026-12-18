@@ -104,6 +104,8 @@ import "../../styles/terminal.css";
             <div id="tm-graph">
               <div data-readout></div>
               <div data-plot aria-label="History. Use left and right arrows to inspect observations."></div>
+              <div data-events role="group" aria-label="Game events" hidden></div>
+              <div data-event-info hidden></div>
             </div>
             <div id="tm-stats"></div>
             <details class="tm-guide">
@@ -116,6 +118,10 @@ import "../../styles/terminal.css";
                 The index starts at 1,000 and tracks a basket weighted by estimated sales value. Sales and turnover are
                 inferred from changes in listings, not confirmed trades. Gaps mean missing observations. The 24-hour and
                 7-day item charts use snapshots; longer ranges use UTC days.
+              </p>
+              <p>
+                Diamonds mark game launches and holidays. Dots mark weekly US raid resets. Select an event below the
+                chart to compare prices around it. The timing alone doesn’t tell us why prices changed.
               </p>
             </details>
           </div>

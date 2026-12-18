@@ -1,10 +1,12 @@
-import { copperToGoldCompact } from "./api";
+import { copperToGoldCompact, escapeHtml } from "./api";
 import { formatMarketMoney } from "./market";
 import { DAY } from "./terminal-data";
+import { gameEvents, type GameEvent } from "./terminal-events";
 
 export type Sample = { at: number; value: number | null; volume: number | null };
 export type Chart = {
   samples: Sample[];
+  asOf: number;
   label: string;
   unit: "price" | "gold" | "number";
   volumeLabel: string;
@@ -34,6 +36,12 @@ export function chartValue(value: number | null, unit: Chart["unit"], short = fa
 export function mountChart(root: HTMLElement, signal: AbortSignal) {
   const readout = root.querySelector<HTMLElement>("[data-readout]")!;
   const plot = root.querySelector<HTMLElement>("[data-plot]")!;
+  const legend = root.querySelector<HTMLElement>("[data-events]")!;
+  const eventInfo = root.querySelector<HTMLElement>("[data-event-info]")!;
+  let events: GameEvent[] = [];
+  let selected = -1;
+  let showing = "";
+  let eventNotes: string[] = [];
   let chart: Chart | null = null;
   let focus = 0;
   let xs: number[] = [],
@@ -41,7 +49,28 @@ export function mountChart(root: HTMLElement, signal: AbortSignal) {
   let cursor: SVGGElement | null = null;
   let averages: (number | null)[] = [];
 
-  function scrub(index: number) {
+  function eventTime(at: number) {
+    return chart?.daily ? Math.floor(at / DAY) * DAY : at;
+  }
+
+  function showEvents(at: number) {
+    let notes = "";
+    for (let i = 0; i < events.length; i++) {
+      const event = events[i]!;
+      const matches =
+        chart?.daily || event.kind === "holiday"
+          ? Math.floor(event.at / DAY) === Math.floor(at / DAY)
+          : Math.abs(event.at - at) <= 1800;
+      if (matches) notes += eventNotes[i];
+    }
+    if (notes !== showing) {
+      showing = notes;
+      eventInfo.hidden = !notes;
+      eventInfo.innerHTML = notes;
+    }
+  }
+
+  function scrub(index: number, event?: GameEvent) {
     const sample = chart?.samples[index];
     if (!chart || !sample || !cursor) return;
     focus = index;
@@ -51,7 +80,8 @@ export function mountChart(root: HTMLElement, signal: AbortSignal) {
     const info = `${timestamp(sample.at, daily)} · ${label} ${chartValue(sample.value, unit)} · ${volumeLabel} ${chartValue(sample.volume, "number")}${average ? ` · MA7 ${chartValue(averages[index] ?? null, unit)}` : ""}`;
     readout.textContent = info;
     plot.setAttribute("aria-valuenow", String(index));
-    plot.setAttribute("aria-valuetext", info);
+    showEvents(event?.at ?? sample.at);
+    plot.setAttribute("aria-valuetext", showing ? `${info} · ${eventInfo.textContent}` : info);
   }
 
   function draw() {
@@ -86,6 +116,23 @@ export function mountChart(root: HTMLElement, signal: AbortSignal) {
       end === start ? (left + right) / 2 : left + ((at - start) / (end - start)) * (right - left);
     xs = samples.map((p) => x(p.at));
     ys = samples.map((p) => (p.value === null ? -30 : y(p.value)));
+    const marks = new Map<number, string>();
+    for (const [index, event] of events.entries()) {
+      const at = Math.max(start, eventTime(event.at));
+      // A launch and a reset on one daily bucket share a single marker and readout.
+      if (event.kind === "reset" && marks.has(at)) continue;
+      const reset = event.kind === "reset";
+      const shape = reset ? '<circle r="3" cy="7"/>' : '<path d="M0 2L5 7L0 12L-5 7Z"/>';
+      const band = !daily && event.kind === "holiday";
+      const until = band ? x(Math.min(end, event.at + DAY)) : x(at);
+      const line = band
+        ? `<rect y="${top}" width="${until - x(at)}" height="${bottom - top}" opacity=".08"/>`
+        : `<path d="M0 ${top}V${bottom}" stroke="currentColor" stroke-dasharray="2 4" opacity=".65"/>`;
+      marks.set(
+        at,
+        `<g class="tm-event${reset ? " tm-reset" : ""}" transform="translate(${x(at)} 0)">${shape}${line}<rect data-mark="${index}" x="-6" width="12" height="14" fill="transparent"/></g>`,
+      );
+    }
     const peak = Math.max(...samples.map((p) => p.volume ?? 0));
     const barWidth = Math.max(1, Math.min(12, ((right - left) / samples.length) * 0.7));
     const gap = daily ? DAY * 1.5 : 90 * 60;
@@ -105,6 +152,7 @@ export function mountChart(root: HTMLElement, signal: AbortSignal) {
       const stamp = at * 1000;
       markup += `<path class="tm-grid" d="M${x(at)} ${top}V${bottom}"/><text text-anchor="${i === 0 ? "start" : i === steps ? "end" : "middle"}" x="${x(at)}" y="${height - 4}">${end - start > DAY ? date.format(stamp) : time.format(stamp)}</text>`;
     }
+    for (const mark of marks.values()) markup += mark;
     if (peak) markup += `<text x="${right + 9}" y="${bottom - bars + 9}">${compact.format(peak)}</text>`;
     averages = [];
     let trace = "",
@@ -148,10 +196,50 @@ export function mountChart(root: HTMLElement, signal: AbortSignal) {
     plot.setAttribute("role", "slider");
     plot.setAttribute("aria-valuemin", "0");
     plot.setAttribute("aria-valuemax", String(samples.length - 1));
-    scrub(focus);
+    if (selected >= 0) selectEvent(selected);
+    else scrub(focus);
   }
+  function selectEvent(index: number, pin = true) {
+    const event = events[index];
+    if (pin && selected !== index) {
+      selected = index;
+      for (const button of legend.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.event) === index));
+      }
+      const resets = legend.querySelector("select");
+      if (resets) resets.value = event?.kind === "reset" ? String(index) : "";
+    }
+    if (!event || !chart || !cursor) return;
+    const at = eventTime(event.at);
+    const samples = chart.samples;
+    let closest = samples.findIndex((s) => s.at >= at);
+    if (closest < 0) closest = samples.length - 1;
+    else if (closest > 0 && event.kind !== "holiday" && at - samples[closest - 1]!.at < samples[closest]!.at - at)
+      closest--;
+    // Keep the actual observation timestamp in the readout even when the unlock fell in a gap.
+    scrub(closest, event);
+  }
+  legend.addEventListener(
+    "click",
+    (e) => {
+      const button = (e.target as Element).closest("button");
+      if (button) selectEvent(Number(button.dataset.event));
+    },
+    { signal },
+  );
+  legend.addEventListener(
+    "change",
+    (e) => {
+      if (e.target instanceof HTMLSelectElement) selectEvent(Number(e.target.value));
+    },
+    { signal },
+  );
   function inspectPointer(event: PointerEvent) {
     if (!cursor) return;
+    if (event.target instanceof SVGElement && event.target.dataset.mark !== undefined) {
+      selectEvent(Number(event.target.dataset.mark), event.type === "pointerdown");
+      return;
+    }
     const pos = event.clientX - plot.getBoundingClientRect().left;
     const next = xs.findIndex((x) => x >= pos);
     scrub(next < 0 ? xs.length - 1 : next > 0 && pos - xs[next - 1]! < xs[next]! - pos ? next - 1 : next);
@@ -161,7 +249,9 @@ export function mountChart(root: HTMLElement, signal: AbortSignal) {
   plot.addEventListener(
     "pointerleave",
     (e) => {
-      if (e.pointerType === "mouse") scrub(xs.length - 1);
+      if (e.pointerType !== "mouse") return;
+      if (selected >= 0) selectEvent(selected);
+      else scrub(xs.length - 1);
     },
     { signal },
   );
@@ -171,6 +261,7 @@ export function mountChart(root: HTMLElement, signal: AbortSignal) {
       const keys: Record<string, number> = { ArrowLeft: focus - 1, ArrowRight: focus + 1, Home: 0, End: xs.length - 1 };
       if (keys[e.key] !== undefined) {
         e.preventDefault();
+        selectEvent(-1);
         scrub(keys[e.key]!);
       }
     },
@@ -182,6 +273,31 @@ export function mountChart(root: HTMLElement, signal: AbortSignal) {
   return (data: Chart) => {
     chart = data;
     focus = data.samples.length - 1;
+    selected = -1;
+    showing = "";
+    eventInfo.hidden = true;
+    eventInfo.replaceChildren();
+    events = data.samples.some((p) => p.value !== null)
+      ? gameEvents(data.samples[0]!.at, data.samples[focus]!.at, data.daily, data.asOf)
+      : [];
+    legend.hidden = !events.length;
+    eventNotes = events.map((e) => {
+      const when = e.kind === "holiday" ? date.format(e.at * 1000) : timestamp(e.at);
+      return `<div><a href="${e.source}" target="_blank" rel="noopener noreferrer">${when} · ${escapeHtml(e.title)}</a> — ${escapeHtml(e.detail)}</div>`;
+    });
+    const multipleResets = events.filter((e) => e.kind === "reset").length > 1;
+    let buttons = "";
+    let options = "";
+    events.forEach((event, index) => {
+      const day = date.format(event.at * 1000);
+      const reset = event.kind === "reset";
+      if (reset && multipleResets) options += `<option value="${index}">${day} · US raid reset</option>`;
+      else
+        buttons += `<button data-event="${index}" class="${reset ? "tm-reset" : ""}" aria-pressed="false">${day} · ${escapeHtml(event.title)}</button>`;
+    });
+    if (options)
+      buttons += `<select aria-label="US raid resets"><option value="" disabled selected>US raid resets</option>${options}</select>`;
+    legend.innerHTML = buttons;
     draw();
   };
 }

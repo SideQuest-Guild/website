@@ -83,6 +83,7 @@ function marketOverview(book: Book, house: House, profession: string) {
   el("tm-lower").innerHTML =
     `<div class="tm-breadth"><h3>Market breadth · 24h</h3><div><span class="tm-up">${count.format(gainers.length)} up</span><span>${count.format(steady)} flat</span><span class="tm-down">${count.format(losers.length)} down</span></div></div>
   ${total ? `<div class="tm-ratio"><i style="width:${(gainers.length / total) * 100}%"></i><i style="width:${(losers.length / total) * 100}%"></i></div>` : ""}
+  <details><summary>Which items count?</summary><p>We count items with at least 3 listings and 10 estimated sales per day. Both the current market price and the price 24 hours ago must be at least 5s and between half and twice the estimated sale price over the last 15 days. You can still search for other items and see their price history.</p></details>
   <div class="tm-movers">${moverList("Top gainers", gainers, "gainers")}${moverList("Top losers", losers, "losers")}</div>`;
   const picks = profession ? (farms.get(profession) ?? []) : [...farms.values()].flatMap((rows) => rows.slice(0, 1));
   el("tm-side").innerHTML =
@@ -275,6 +276,7 @@ export function setupTerminal(signal: AbortSignal) {
         ? 4
         : 3;
     const chart: Chart = {
+      asOf: house.at,
       unit,
       daily,
       average,
@@ -315,7 +317,7 @@ export function setupTerminal(signal: AbortSignal) {
     cache.clear();
     for (const id of ["tm-results", "tm-title", "tm-facts", "tm-side", "tm-lower", "tm-stats", "tm-house", "tm-time"])
       el(id).replaceChildren();
-    graph({ samples: [], unit: "number", daily: false, average: false, label: "", volumeLabel: "" });
+    graph({ samples: [], asOf: 0, unit: "number", daily: false, average: false, label: "", volumeLabel: "" });
     exportRows = [];
     document.title = "Auction terminal · SideQuest";
   }

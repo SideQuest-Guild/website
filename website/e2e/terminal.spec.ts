@@ -236,6 +236,109 @@ test("Discord links open the requested house, chart, pulse and flip list", async
   await expect(page.locator("#tm-gate a").first()).toHaveAttribute("href", "/items/detail/?id=999");
 });
 
+test("game events follow the chart range and show overlapping unlocks without changing prices", async ({
+  page,
+  site,
+}, info) => {
+  site.signIn({ ...MEMBER, terminal_name: "Exchange" });
+  await page.route("**/api/terminal", (route) =>
+    route.fulfill({ json: { name: "Exchange", member_id: MEMBER.id, gathering } }),
+  );
+  await page.route("**/api/terminal/terminal.json.gz", (route) => route.fulfill({ json: catalog }));
+  await page.route("**/api/terminal/terminal-1.json.gz", (route) =>
+    route.fulfill({ json: { series: { 1: { 11: { hourly, daily } } } } }),
+  );
+  await page.goto("/terminal/?house=11");
+  const events = page.getByRole("group", { name: "Game events" });
+  const notes = page.locator("[data-event-info]");
+  const slider = page.getByRole("slider");
+  await events.getByRole("button", { name: "US raid reset" }).click();
+  await expect(slider).toHaveAttribute("aria-valuetext", /Dec 15, 15:00 UTC.*US raid reset/);
+  await expect(notes).toContainText("Winter Veil begins");
+  await expect(events).not.toContainText("Raids open");
+  await page.locator('.tm-movers [data-stock="1"]').click();
+  await page.getByRole("button", { name: "30D" }).click();
+  await expect(page.locator("[data-mark]")).toHaveCount(2);
+  const stats = await page.locator("#tm-stats").innerText();
+  await events.getByRole("button", { name: "Dec 9 · Raids open" }).click();
+  await expect(page.locator("[data-readout]")).toContainText("Dec 9 UTC");
+  await expect(notes).toContainText("Barrow Deeps, Hyjal Summit and Onyxia’s Lair");
+  await expect(notes.getByRole("link")).toHaveAttribute("href", /news.blizzard.com.*24320506/);
+  await expect(slider).toHaveAttribute("aria-valuetext", /Dec 9, 23:00 UTC/);
+  await expect(page.locator("#tm-stats")).toHaveText(stats, { useInnerText: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  if (process.env.TERMINAL_SHOTS)
+    await page.locator("#tm-graph").screenshot({
+      path: `${process.env.TERMINAL_SHOTS}/${info.project.name}-events.png`,
+      scale: "css",
+    });
+  await slider.press("ArrowRight");
+  await expect(notes).toBeHidden();
+  await slider.press("ArrowLeft");
+  await expect(notes).toContainText("Hyjal Summit");
+  await page.locator("[data-mark]").last().click();
+  await expect(notes).toContainText("Winter Veil");
+  await expect(notes).toContainText("US raid reset");
+  await page.getByRole("button", { name: "90D" }).click();
+  await expect(events).toContainText("Forever launch");
+  await page.locator("[data-mark]").first().hover();
+  await expect(notes).toContainText("went live worldwide");
+  await page.getByRole("button", { name: "24H" }).click();
+  await expect(events).toBeHidden();
+  await expect(notes).toBeHidden();
+  await expect(page.locator("[data-mark]")).toHaveCount(0);
+});
+
+test("reset picker shows the nearest recorded date across a price gap", async ({ page, site }) => {
+  site.signIn({ ...MEMBER, terminal_name: "Exchange" });
+  const day = 86400;
+  const last = Date.parse("2026-12-30T00:00Z") / 1000;
+  const series = [14, 9, 7, 1, 0].map((ago) => [last - ago * day, 20000, 19000, 10, 5, null]);
+  await page.route("**/api/terminal", (route) =>
+    route.fulfill({ json: { name: "Exchange", member_id: MEMBER.id, gathering } }),
+  );
+  await page.route("**/api/terminal/terminal.json.gz", (route) =>
+    route.fulfill({ json: { ...catalog, houses: [{ ...catalog.houses[0], at: last }] } }),
+  );
+  await page.route("**/api/terminal/terminal-1.json.gz", (route) =>
+    route.fulfill({ json: { series: { 1: { 11: { hourly: [], daily: series } } } } }),
+  );
+  await page.goto("/terminal/?house=11&item=1");
+  await page.getByRole("button", { name: "30D" }).click();
+  const resets = page.getByRole("combobox", { name: "US raid resets" });
+  await resets.selectOption({ label: "Dec 22 · US raid reset" });
+  await expect(page.locator("[data-event-info]")).toContainText("Dec 22, 15:00 UTC");
+  await expect(page.locator("[data-readout]")).toContainText("Dec 23 UTC");
+  await resets.selectOption({ label: "Dec 29 · US raid reset" });
+  await expect(page.locator("[data-readout]")).toContainText("Dec 29 UTC");
+});
+
+test("a speculative listing stays in search but not in the overview or full gainers list", async ({ page, site }) => {
+  site.signIn({ ...MEMBER, terminal_name: "Exchange" });
+  await page.route("**/api/terminal", (route) =>
+    route.fulfill({ json: { name: "Exchange", member_id: MEMBER.id, gathering } }),
+  );
+  await page.route("**/api/terminal/terminal.json.gz", (route) =>
+    route.fulfill({
+      json: {
+        ...catalog,
+        items: { ...items, 4102: ["Torn Note", "POOR", 0] },
+        houses: [{ ...catalog.houses[0], quotes: { ...quotes, 4102: [950100, 950100, 2, 2, 0.96, 87, 97] } }],
+      },
+    }),
+  );
+  await page.goto("/terminal/?house=11");
+  await expect(page.locator(".tm-movers")).toContainText("Black Lotus");
+  await expect(page.locator(".tm-movers")).not.toContainText("Torn Note");
+  await page.locator('[data-sort="gainers"]').click();
+  await expect(page.locator("#tm-results")).toContainText("Black Lotus");
+  await expect(page.locator("#tm-results")).not.toContainText("Torn Note");
+  await page.locator("#tm-search").fill("Torn Note");
+  const row = page.locator('#tm-results [data-stock="4102"]');
+  await expect(row).toContainText("95g");
+  await expect(row).not.toContainText("%");
+});
+
 test("overview, profession ranking, search, history, watch, house switch and revoked role", async ({
   page,
   site,
