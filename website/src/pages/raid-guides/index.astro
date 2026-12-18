@@ -2,6 +2,7 @@
 import Room from "../../layouts/Room.astro";
 import raidHall from "../../../assets/rooms/raid-hall.webp";
 import { RAID_GUIDES } from "../../data/raids";
+import { explainerUrl } from "../../scripts/raid-explainers";
 import "../../styles/room-dungeons.css";
 ---
 
@@ -21,6 +22,7 @@ import "../../styles/room-dungeons.css";
     <ul class="quest-log guide-list">
       {RAID_GUIDES.map((guide) => {
         const bosses = guide.stops.filter((stop) => stop.kind === "boss").length;
+        const url = explainerUrl(guide.slug);
         return (
           <li>
             <a class="quest" href={`/raid-guides/${guide.slug}/`}>
@@ -35,11 +37,34 @@ import "../../styles/room-dungeons.css";
               </span>
               <span class="quest-when">{guide.players} players</span>
             </a>
+            {url && (
+              <p class="quest-explainer">
+                Narrated 3D guides at{" "}
+                <a href={url} rel="noopener noreferrer" target="_blank">
+                  WoWF Guides
+                </a>
+              </p>
+            )}
           </li>
         );
       })}
     </ul>
   </section>
+  <style>
+    .quest-explainer {
+      margin: -4px 0 10px 54px;
+      font-size: 14px;
+      color: var(--mist-2);
+    }
+    .quest-explainer a {
+      color: var(--mist);
+      text-decoration: underline;
+    }
+    .quest-explainer a:hover,
+    .quest-explainer a:focus-visible {
+      color: var(--gold);
+    }
+  </style>
   <p class="chamber-note aside">
     Each raid also has a post in #dungeons-and-raids on the Discord, where Blizzard's hotfixes for it land. After a
     pull, see what happened at <a href="/pulls/">pull reviews</a>.

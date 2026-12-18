@@ -13,7 +13,7 @@ export type ReplayMap = {
   bounds: Bounds;
   caption: string;
   credit?: GuideArena["credit"];
-  rim?: ScreenPoint[];
+  minSpan?: number;
 };
 
 async function texture(src: string): Promise<HTMLImageElement | null> {
@@ -86,14 +86,12 @@ function lair(first?: PullTrack): ReplayMap {
   ctx.setTransform(10, 0, 0, 10, 640, 600);
   let seed = 73;
   const noise = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const rim: ScreenPoint[] = [];
   const room = new Path2D();
   room.moveTo(-10, 80);
   for (let i = 0; i <= 64; i++) {
     const a = Math.PI / 2 + 0.22 + ((Math.PI * 2 - 0.44) * i) / 64;
     const x = Math.cos(a) * (42 + noise() * 4);
     const y = Math.sin(a) * (51 + noise() * 4);
-    rim.push({ x: x + origin.x, y: y + origin.y });
     room.lineTo(x, y);
   }
   room.lineTo(10, 80);
@@ -168,7 +166,7 @@ function lair(first?: PullTrack): ReplayMap {
   }
   return {
     image,
-    rim,
+    minSpan: 120,
     bounds: { minX: origin.x - 64, maxX: origin.x + 64, minY: origin.y - 60, maxY: origin.y + 80 },
     caption: "Onyxia’s Lair · Approximate chamber, egg caves and south entrance",
   };

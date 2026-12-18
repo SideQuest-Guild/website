@@ -39,6 +39,7 @@ import "../../../styles/room-pulls.css";
           <a class="btn-quiet" id="pull-guide-link" href="#" hidden>
             Raid guide
           </a>
+          <a class="btn-quiet" id="pull-explainer" target="_blank" rel="noopener noreferrer" hidden></a>
           <a class="btn-quiet" id="pull-softres-link" href="#" hidden>
             Soft reserve sheet
           </a>
@@ -120,19 +121,28 @@ import "../../../styles/room-pulls.css";
             Reset view
           </button>
         </div>
+        <button type="button" id="pull-expand" hidden>
+          Full screen
+        </button>
         <select id="pull-focus" aria-label="Highlight player">
           <option value="">All players</option>
         </select>
+        <button type="button" id="pull-follow" aria-pressed="false" hidden disabled>
+          Follow player
+        </button>
       </div>
       <div class="pull-director" inert>
         <div class="pull-replay-wrap">
+          <canvas id="pull-scene" aria-hidden="true" hidden></canvas>
           <canvas
             id="pull-replay-canvas"
             class="pull-replay-canvas"
-            aria-label="Fight positions"
-            aria-describedby="pull-map-note pull-class-key"
+            aria-label="Fight positions. Use W, A, S and D to move the camera."
+            aria-describedby="pull-scene-note pull-map-note pull-class-key"
+            tabindex="0"
           ></canvas>
           <p class="pull-replay-label" id="pull-replay-label" aria-live="polite"></p>
+          <p class="pull-scene-note" id="pull-scene-note" role="status"></p>
         </div>
         <div class="pull-controls">
           <button type="button" id="pull-event-prev" aria-label="Previous event" title="Previous event">
@@ -246,8 +256,13 @@ import "../../../styles/room-pulls.css";
           dispels and heals from death recaps.
         </p>
         <p>
-          Drag the map to rotate in 3D or pan in 2D. Select a player to highlight them. Space plays or pauses, arrows
-          step one second, and [ and ] change speed.
+          Drag to orbit in 3D or pan in 2D. Shift-drag to pan in 3D. Select a player to see their last four seconds of
+          movement, then choose Follow player to move the camera with them. Dashed lines connect casts to recorded
+          targets. The log records positions, not scenery, facing or elevation. Whole map opens the 2D floor plan.
+        </p>
+        <p>
+          Tab to the arena and use W, A, S and D to move the camera. Space plays or pauses, arrows step one second, and
+          [ and ] change speed.
         </p>
       </details>
     </section>
@@ -354,6 +369,8 @@ import "../../../styles/room-pulls.css";
   } from "../../../scripts/pull-review-helpers";
   import { PullReplay, ROLE_PATHS } from "../../../scripts/pull-review-replay";
   import { loadReplayMap } from "../../../scripts/pull-review-arena";
+  import type { PullScene } from "../../../scripts/pull-scene";
+  import { explainerUrl } from "../../../scripts/raid-explainers";
   import { setupBreakdowns } from "../../../scripts/pull-review-breakdowns";
   import { setupTimeline } from "../../../scripts/pull-review-timeline";
   import { combatEvents, timestamp } from "../../../scripts/pull-events";
@@ -426,6 +443,31 @@ import "../../../styles/room-pulls.css";
     const focus = requireElement<HTMLSelectElement>("pull-focus");
     const viewButtons = document.querySelectorAll<HTMLButtonElement>(".pull-view-controls [data-view]");
     const mapToggleBtn = requireElement<HTMLButtonElement>("pull-map-toggle-btn");
+    const sceneCanvas = requireElement<HTMLCanvasElement>("pull-scene");
+    const sceneNote = requireElement("pull-scene-note");
+    const follow = requireElement<HTMLButtonElement>("pull-follow");
+    const expand = requireElement<HTMLButtonElement>("pull-expand");
+    const chamber = expand.closest<HTMLElement>(".pull-replay-chamber")!;
+    expand.hidden = !document.fullscreenEnabled;
+    expand.addEventListener(
+      "click",
+      async () => {
+        try {
+          if (document.fullscreenElement === chamber) await document.exitFullscreen();
+          else await chamber.requestFullscreen();
+        } catch {
+          sceneNote.textContent = "Full screen unavailable. You can still zoom and move the camera.";
+        }
+      },
+      { signal },
+    );
+    document.addEventListener(
+      "fullscreenchange",
+      () => {
+        expand.textContent = document.fullscreenElement === chamber ? "Exit full screen" : "Full screen";
+      },
+      { signal },
+    );
     const playBtn = requireElement<HTMLButtonElement>("pull-play-btn");
     const playIconEl = requireElement("pull-play-icon");
     const speedButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".pull-speed-btn"));
@@ -525,19 +567,97 @@ import "../../../styles/room-pulls.css";
       replay?.setRoles(roles);
     }
 
-    function setView(threeD: boolean): void {
-      replay?.set3D(threeD);
+    let scene: PullScene | null = null;
+    let requested3D = false;
+    let loading = false;
+
+    function showView(active: PullScene | null, note = "") {
+      sceneCanvas.hidden = !active;
+      follow.hidden = !active;
+      follow.setAttribute("aria-pressed", "false");
+      sceneNote.textContent = note;
       for (const button of viewButtons) {
-        button.setAttribute("aria-pressed", String((button.dataset.view === "3d") === threeD));
+        button.setAttribute("aria-pressed", String((button.dataset.view === "3d") === !!active));
       }
+      replay?.setScene(active);
+      replay?.setViewMode("fit");
+      mapToggleBtn.setAttribute("aria-pressed", "false");
+      mapToggleBtn.textContent = "Whole map";
     }
 
-    for (const button of viewButtons) {
-      button.addEventListener("click", () => setView(button.dataset.view === "3d"), { signal });
+    function unavailable(message: string) {
+      requested3D = false;
+      showView(null, message);
+      scene?.destroy();
+      scene = null;
     }
+
+    async function setView(threeD: boolean) {
+      if (!replay || !detail) return;
+      if (threeD && !sceneCanvas.hidden) return;
+      requested3D = threeD;
+      if (!threeD) {
+        showView(null);
+        return;
+      }
+      if (loading) return;
+      if (!scene) {
+        const context = sceneCanvas.getContext("webgl2", { antialias: true, alpha: false });
+        if (!context) {
+          unavailable("3D needs WebGL 2. Showing the 2D replay.");
+          return;
+        }
+        loading = true;
+        sceneNote.textContent = "Loading 3D room…";
+        try {
+          const { PullScene } = await import("../../../scripts/pull-scene");
+          if (signal.aborted || !requested3D) return;
+          scene = new PullScene(context, match?.raid.slug ?? "", match?.boss.name ?? detail.encounter_name);
+        } catch {
+          if (!signal.aborted && requested3D) unavailable("Couldn’t load the room. Select 3D to retry.");
+          return;
+        } finally {
+          loading = false;
+        }
+      }
+      showView(scene, `${match ? "Illustrative room" : "Practice arena"} · Drag to orbit`);
+    }
+
+    sceneCanvas.addEventListener(
+      "webglcontextlost",
+      (event) => {
+        event.preventDefault();
+        if (requested3D) unavailable("3D interrupted. Showing the 2D replay.");
+        else {
+          scene?.destroy();
+          scene = null;
+        }
+      },
+      { signal },
+    );
+    signal.addEventListener("abort", () => scene?.destroy());
+    for (const button of viewButtons) {
+      button.addEventListener("click", () => void setView(button.dataset.view === "3d"), { signal });
+    }
+    follow.addEventListener(
+      "click",
+      () => {
+        const enabled = follow.getAttribute("aria-pressed") !== "true";
+        follow.setAttribute("aria-pressed", String(enabled));
+        replay?.follow(enabled);
+      },
+      { signal },
+    );
     requireElement("pull-zoom-out").addEventListener("click", () => replay?.zoomBy(0.8), { signal });
     requireElement("pull-zoom-in").addEventListener("click", () => replay?.zoomBy(1.25), { signal });
-    requireElement("pull-reset").addEventListener("click", () => replay?.resetCamera(), { signal });
+    requireElement("pull-reset").addEventListener(
+      "click",
+      () => {
+        follow.setAttribute("aria-pressed", "false");
+        replay?.resetCamera();
+      },
+      { signal },
+    );
     focus.addEventListener("change", () => replay?.select(focus.value === "" ? null : Number(focus.value)), { signal });
 
     function renderHead(): void {
@@ -570,6 +690,13 @@ import "../../../styles/room-pulls.css";
       }
       guideLinkEl.href = match.boss.url;
       guideLinkEl.hidden = false;
+      const url = explainerUrl(match.raid.slug, match.boss.name);
+      if (url) {
+        const link = requireElement<HTMLAnchorElement>("pull-explainer");
+        link.href = url;
+        link.textContent = link.hash ? "3D guide at WoWF Guides" : "Browse WoWF Guides";
+        link.hidden = false;
+      }
     }
 
     function renderAvoidable(): void {
@@ -919,6 +1046,7 @@ import "../../../styles/room-pulls.css";
       "click",
       () => {
         const whole = mapToggleBtn.getAttribute("aria-pressed") === "true";
+        if (requested3D) void setView(false);
         replay?.setViewMode(whole ? "fit" : "whole");
         mapToggleBtn.setAttribute("aria-pressed", String(!whole));
         mapToggleBtn.textContent = whole ? "Whole map" : "Fit to pull";
@@ -964,7 +1092,7 @@ import "../../../styles/room-pulls.css";
 
         const replayMap = await loadReplayMap({ raids: guides, arenas }, detail.summary);
         if (signal.aborted) return;
-        mapNote.textContent = replayMap?.caption ?? "No room map available. Showing recorded positions.";
+        mapNote.textContent = replayMap?.caption ?? "No room map available. Positions come from the combat log.";
         if (replayMap?.credit) {
           const link = document.createElement("a");
           link.href = replayMap.credit.url;
@@ -982,12 +1110,17 @@ import "../../../styles/room-pulls.css";
             onSelect: (index) => {
               const player = index == null ? null : playerOwner(detail!.summary.units, index);
               focus.value = player == null ? "" : String(player);
+              follow.disabled = index == null || player == null || !detail!.summary.tracks.units[index]?.length;
+              if (follow.disabled && follow.getAttribute("aria-pressed") === "true") {
+                follow.setAttribute("aria-pressed", "false");
+                replay?.follow(false);
+              }
             },
           },
           replayMap,
         );
         renderPlayers();
-        setView(window.matchMedia("(min-width: 760px)").matches);
+        if (match && window.matchMedia("(min-width: 760px)").matches) void setView(true);
         mapToggleBtn.hidden = !replay.hasMap;
         mapToggleBtn.setAttribute("aria-pressed", "false");
         mapToggleBtn.textContent = "Whole map";

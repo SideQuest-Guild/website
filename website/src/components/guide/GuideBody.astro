@@ -7,6 +7,7 @@
 import FloorMap from "../dungeon/FloorMap.astro";
 import LinkedText from "../dungeon/LinkedText.astro";
 import LootList from "./LootList.astro";
+import { explainerUrl } from "../../scripts/raid-explainers";
 import {
   type Answer,
   type Guide,
@@ -70,6 +71,9 @@ const ANSWERS: Record<Answer, { label: string; icon: string }> = {
 const KIND: Record<Guide["stops"][number]["kind"], string> = { boss: "Boss", pull: "Pull", event: "Event" };
 const wowhead = (wowheadKind: "item" | "quest" | "npc" | "spell", id: number) =>
   `https://www.wowhead.com/forever/${wowheadKind}=${id}`;
+// WoWF Guides only covers bosses, and only Forever's three raids; a dungeon page or a trash pull gets no link.
+const explainerLink = (stop: Guide["stops"][number]) =>
+  kind === "raid" && stop.kind === "boss" ? explainerUrl(guide.slug, stop.name) : null;
 
 /** The guide video's slice for this stop: from its own `video_at` to the next stop's `video_at` anywhere in the
  * guide (stops aren't necessarily filmed in route order), so the clip plays only this stop's part. The last
@@ -418,6 +422,19 @@ const clipLabel = (clip: VideoClip): string =>
                   </a>
                 </>
               )}
+              {(() => {
+                const url = explainerLink(stop);
+                return (
+                  url && (
+                    <>
+                      {" · "}
+                      <a href={url} rel="noopener noreferrer" target="_blank">
+                        {url.includes("#") ? "WoWF Guides: 3D positioning" : "WoWF Guides"}
+                      </a>
+                    </>
+                  )
+                );
+              })()}
             </p>
             <p class="stat-summary">
               <LinkedText parts={linkSpells(stop.summary)} />

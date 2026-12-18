@@ -186,12 +186,21 @@ test.describe("pull review replay", () => {
     await page.locator('[data-view="2d"]').click();
     const flat = await pixels();
     await page.locator('[data-view="3d"]').click();
-    const raised = await pixels();
-    expect(raised !== flat).toBe(true);
-    await canvas.dragTo(canvas, { sourcePosition: { x: 20, y: 30 }, targetPosition: { x: 110, y: 85 } });
-    expect((await pixels()) !== raised).toBe(true);
-    await page.locator("#pull-reset").click();
-    expect((await pixels()) === raised).toBe(true);
+    const supported = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+    if (supported) {
+      await expect(page.locator("#pull-scene")).toBeVisible();
+      const raised = await pixels();
+      expect(raised !== flat).toBe(true);
+      await canvas.dragTo(canvas, { sourcePosition: { x: 20, y: 30 }, targetPosition: { x: 110, y: 85 } });
+      expect((await pixels()) !== raised).toBe(true);
+      await page.locator("#pull-reset").click();
+      expect((await pixels()) === raised).toBe(true);
+      await canvas.press("d");
+      expect((await pixels()) !== raised).toBe(true);
+    } else {
+      await expect(page.locator("#pull-scene-note")).toContainText("WebGL 2");
+      await expect(page.locator('[data-view="2d"]')).toHaveAttribute("aria-pressed", "true");
+    }
     await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
     await page.getByRole("tab", { name: "All", exact: true }).click();
     const rows = page.locator("#pull-totals li");
@@ -199,6 +208,132 @@ test.describe("pull review replay", () => {
     const shaman = rows.filter({ hasText: "Nox Zul" });
     await expect(shaman).toContainText("40,500");
     await expect(shaman).toContainText("15,500");
+  });
+
+  test("Del'lynar opens the positioning guide and follows a tracked player without losing the timeline", async ({
+    page,
+    site,
+  }, info) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL);
+    pull.encounter_name = pull.summary.encounter.name = pull.summary.units[2]!.name = "Del'lynar Songwood";
+    delete pull.summary.units[2]!.npc_id;
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await expect(page.locator("#pull-explainer")).toHaveAttribute(
+      "href",
+      "https://wowfguides.com/barrow-deeps/#dellynar-step-pos",
+    );
+    await page.locator("#pull-scrubber").fill("500");
+    await page.locator("#pull-focus").selectOption("1");
+    await page.locator('[data-view="3d"]').click();
+    if (!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2")))) {
+      await expect(page.locator("#pull-scene-note")).toContainText("WebGL 2");
+      return;
+    }
+    const room = page.locator("#pull-scene");
+    await expect(room).toBeVisible();
+    await expect(page.locator("#pull-scene-note")).toContainText("Illustrative");
+    // The overlay alone isn't evidence of a rendered room. Read the GL frame synchronously before compositing.
+    const rendered = await room.evaluate((canvas: HTMLCanvasElement) => {
+      const gl = canvas.getContext("webgl2")!;
+      document.getElementById("pull-reset")!.click();
+      const pixel = new Uint8Array(4);
+      const colors = new Set<number>();
+      for (let i = 1; i <= 12; i++) {
+        gl.readPixels(
+          Math.floor((canvas.width * i) / 13),
+          Math.floor(canvas.height / 2),
+          1,
+          1,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          pixel,
+        );
+        colors.add(pixel[0]! * 65536 + pixel[1]! * 256 + pixel[2]!);
+      }
+      return colors.size;
+    });
+    expect(rendered).toBeGreaterThan(3);
+    const frame = page.locator(".pull-replay-wrap");
+    const overview = await frame.screenshot();
+    const expand = page.locator("#pull-expand");
+    if (info.project.name === "desktop" && (await expand.isVisible())) {
+      const height = (await frame.boundingBox())!.height;
+      await expand.click();
+      await expect(expand).toHaveText("Exit full screen");
+      await expect.poll(async () => (await frame.boundingBox())!.height).toBeGreaterThan(height);
+      if (process.env.PULL_SHOTS) await page.screenshot({ path: `${process.env.PULL_SHOTS}/full.png` });
+      await expand.click();
+      await expect(expand).toHaveText("Full screen");
+      await expect.poll(async () => (await frame.boundingBox())!.height).toBe(height);
+    }
+    const follow = page.locator("#pull-follow");
+    await follow.click();
+    await expect(follow).toHaveAttribute("aria-pressed", "true");
+    expect((await frame.screenshot()).equals(overview)).toBe(false);
+    if (process.env.PULL_SHOTS) {
+      await frame.screenshot({ path: `${process.env.PULL_SHOTS}/${info.project.name}-follow.png` });
+      await follow.click();
+      await page
+        .locator(".pull-replay-chamber")
+        .screenshot({ path: `${process.env.PULL_SHOTS}/${info.project.name}-room.png` });
+    }
+    await page.locator('[data-view="2d"]').click();
+    await expect(room).toBeHidden();
+    await expect(page.locator("#pull-focus")).toHaveValue("1");
+    await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
+  });
+
+  test("Hyjal keeps the selected moment on graphics context loss", async ({ page, site }, info) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL);
+    pull.encounter_name = pull.summary.encounter.name = pull.summary.units[2]!.name = "The Wild King";
+    delete pull.summary.units[2]!.npc_id;
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await expect(page.locator("#pull-explainer")).toHaveAttribute("href", "https://wowfguides.com/");
+    await page.locator("#pull-scrubber").fill("500");
+    await page.locator("#pull-focus").selectOption("1");
+    await page.locator('[data-view="3d"]').click();
+    if (!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2")))) {
+      await expect(page.locator("#pull-scene-note")).toContainText("WebGL 2");
+      return;
+    }
+    const room = page.locator("#pull-scene");
+    await expect(room).toBeVisible();
+    if (process.env.PULL_SHOTS) {
+      await page
+        .locator(".pull-replay-wrap")
+        .screenshot({ path: `${process.env.PULL_SHOTS}/${info.project.name}-hyjal.png` });
+    }
+    await room.dispatchEvent("webglcontextlost");
+    await expect(room).toBeHidden();
+    await expect(page.locator("#pull-scene-note")).toContainText("3D interrupted");
+    await expect(page.locator('[data-view="2d"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#pull-focus")).toHaveValue("1");
+    await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
+  });
+
+  test("WebGL unavailable leaves the floor, player selection and scrubber usable", async ({ page, site }) => {
+    site.signIn(null);
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
+        apply(target, canvas, args) {
+          return args[0] === "webgl2" ? null : Reflect.apply(target, canvas, args);
+        },
+      });
+    });
+    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    await page.locator("#pull-focus").selectOption("1");
+    await page.locator('[data-view="3d"]').click();
+    await expect(page.locator("#pull-scene-note")).toContainText("WebGL 2");
+    await expect(page.locator("#pull-scene")).toBeHidden();
+    await expect(page.locator("#pull-replay-label")).toContainText("Nox Zul");
+    await page.locator("#pull-scrubber").fill("500");
+    await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
+    await page.locator("#pull-map-toggle-btn").click();
+    await expect(page.locator("#pull-map-toggle-btn")).toHaveText("Fit to pull");
   });
 
   test("raid rankings switch metrics and keep late deaths reachable", async ({ page, site }) => {

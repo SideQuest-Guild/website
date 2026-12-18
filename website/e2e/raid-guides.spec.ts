@@ -151,6 +151,74 @@ test.describe("raid guide boss model", () => {
   });
 });
 
+test.describe("WoWF Guides explainer links", () => {
+  test("the raid guides index links each raid's narrated walkthroughs: a confirmed index for Barrow Deeps, the WoWF Guides homepage for the other two", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(null);
+    await page.goto("/raid-guides/");
+
+    const barrowDeeps = page.locator("li", { has: page.getByRole("link", { name: "Barrow Deeps" }) });
+    const barrowLink = barrowDeeps.getByRole("link", { name: "WoWF Guides" });
+    await expect(barrowLink).toHaveAttribute("href", "https://wowfguides.com/barrow-deeps/");
+    await expect(barrowLink).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(barrowLink).toHaveAttribute("target", "_blank");
+
+    const hyjalSummit = page.locator("li", { has: page.getByRole("link", { name: "Hyjal Summit" }) });
+    await expect(hyjalSummit.getByRole("link", { name: "WoWF Guides" })).toHaveAttribute(
+      "href",
+      "https://wowfguides.com/",
+    );
+  });
+
+  test("a boss with a confirmed WoWF Guides anchor gets a fight-specific link", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto("/raid-guides/barrow-deeps/");
+    for (const [heading, fragment] of [
+      ["Deepscar Matriarch", "chillhowl"],
+      ["Elder Tangleclaw", "tangleclaw"],
+      ["Khalith the Dreadspinner", "khalith"],
+      ["Well of Sorrow", "well"],
+      ["Amethrax", "amethrax"],
+      ["Del'lynar Songwood", "dellynar-step-pos"],
+    ] as const) {
+      const spread = page.locator("article[data-spread]").filter({ has: page.getByRole("heading", { name: heading }) });
+      const link = spread.getByRole("link", { name: "WoWF Guides: 3D positioning" });
+      await expect(link).toHaveAttribute("href", `https://wowfguides.com/barrow-deeps/#${fragment}`);
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
+  });
+
+  test("a boss without a confirmed anchor falls back to the raid-level link instead, labeled honestly", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(null);
+    await page.goto("/raid-guides/onyxias-lair/");
+    const onyxia = page.locator("article[data-spread]").filter({ has: page.getByRole("heading", { name: /Onyxia$/ }) });
+    const link = onyxia.getByRole("link", { name: "WoWF Guides" });
+    await expect(link).toHaveAttribute("href", "https://wowfguides.com/");
+  });
+
+  test("a non-boss stop gets no WoWF Guides link", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto("/raid-guides/onyxias-lair/");
+    const warders = page
+      .locator("article[data-spread]")
+      .filter({ has: page.getByRole("heading", { name: "Onyxian Warders" }) });
+    await expect(warders).toHaveCount(1);
+    await expect(warders.getByRole("link", { name: /WoWF Guides/ })).toHaveCount(0);
+  });
+
+  test("a dungeon guide gets no WoWF Guides link, since the site only covers raids", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto("/dungeons/deadmines/");
+    await expect(page.getByRole("link", { name: /WoWF Guides/ })).toHaveCount(0);
+  });
+});
+
 test.describe("soft-reserve sheet boss links", () => {
   test("a matched boss gets a quiet Guide link (and a Video link deep-linking to its clip when its stop has one)", async ({
     page,

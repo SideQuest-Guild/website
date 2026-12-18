@@ -3,6 +3,7 @@ import type { PullHit, PullSummary } from "./api";
 export type Moment = {
   t: number;
   kind: "cast" | "hit" | "heal" | "interrupt" | "dispel" | "death";
+  caster?: number;
   unit: number | null;
   title: string;
   detail: string;
@@ -38,6 +39,7 @@ export function combatEvents(summary: PullSummary, name: (unit: number) => strin
     events.push({
       t: c.t,
       kind: "cast",
+      caster: c.source,
       unit: c.target,
       title: c.spell,
       detail: `${name(c.source)} ${c.event === "start" ? "starts casting" : "casts"}${target}`,

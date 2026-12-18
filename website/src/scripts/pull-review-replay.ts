@@ -1,4 +1,5 @@
-// One orthographic camera for the floor, actors, picking and deaths. Only camera changes redraw the terrain.
+// Both cameras use the same sampled positions, event clock and canvas for labels and hit testing.
+import type { PullScene } from "./pull-scene";
 import type { PullDeath, PullSummary, PullTrack, PullUnit } from "./api";
 import type { Bounds, ReplayMap } from "./pull-review-arena";
 import { after, type Moment } from "./pull-events";
@@ -36,10 +37,13 @@ type PreparedUnit = {
   color: string;
   unknown: boolean;
   badge: Badge | undefined;
+  role?: Role;
+  position: ScreenPoint;
   cursor: number;
   x: number;
   y: number;
   ground: number;
+  body: number;
   hp: number;
   /** When this unit died, ascending; a unit is drawn as dead from each death until it moves again (a res). */
   deathTimes: number[];
@@ -105,7 +109,8 @@ export class PullReplay {
   private readonly listeners = new AbortController();
   private readonly plane = new DOMMatrix();
   private readonly badges: Record<Role, Badge>;
-  private threeD = false;
+  private scene: PullScene | null = null;
+  private following = false;
   private yaw = 0;
   private tilt = 0;
   private zoom = 1;
@@ -172,10 +177,12 @@ export class PullReplay {
         color: klass ? styles.getPropertyValue(`--c-${klass}`).trim() : KIND_STYLE[unit.kind].fallbackColor,
         unknown: unit.kind === "player" && !klass,
         badge: undefined,
+        position: { x: 0, y: 0 },
         cursor: 0,
         x: 0,
         y: 0,
         ground: 0,
+        body: 0,
         hp: 0,
         deathTimes: (deathTimesByUnit.get(index) ?? []).toSorted((a, b) => a - b),
       };
@@ -200,8 +207,21 @@ export class PullReplay {
           x: event.clientX,
           y: event.clientY,
           moved: false,
-          pan: !this.threeD || event.shiftKey,
+          pan: !this.scene || event.shiftKey,
         };
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
+        const key = event.key.toLowerCase();
+        const dx = Number(key === "d") - Number(key === "a");
+        const dy = Number(key === "s") - Number(key === "w");
+        if (!dx && !dy) return;
+        event.preventDefault();
+        this.moveCamera(dx * 24, dy * 24, !this.scene || event.shiftKey);
       },
       { signal },
     );
@@ -246,21 +266,31 @@ export class PullReplay {
   setRoles(roles: ReadonlyMap<number, Role>): void {
     for (const u of this.units) {
       const role = roles.get(u.index);
-      u.badge = role && u.unit.kind === "player" ? this.badges[role] : undefined;
+      u.role = u.unit.kind === "player" ? role : undefined;
+      u.badge = u.role && this.badges[u.role];
     }
     this.handlers.onFocus(this.hoveredUnit ?? this.selectedUnit);
     this.draw();
   }
 
-  set3D(enabled: boolean): void {
-    if (this.threeD === enabled) return;
-    this.threeD = enabled;
+  setScene(scene: PullScene | null): void {
+    if (this.scene === scene) return;
+    this.scene = scene;
+    this.viewMode = "fit";
     this.resetCamera();
+  }
+
+  follow(enabled: boolean): void {
+    this.following = enabled;
+    this.zoom = 1;
+    this.panX = this.panY = 0;
+    this.updateCamera();
   }
 
   resetCamera(): void {
     this.yaw = 0;
-    this.tilt = this.threeD ? Math.PI / 4 : 0;
+    this.tilt = Math.PI / 5;
+    this.following = false;
     this.zoom = 1;
     this.panX = this.panY = 0;
     this.updateCamera();
@@ -286,25 +316,32 @@ export class PullReplay {
   }
 
   private updateCamera(): void {
+    if (this.scene) {
+      this.scene.frame(
+        this.bounds,
+        this.cssWidth,
+        this.cssHeight,
+        this.yaw,
+        this.tilt,
+        this.zoom,
+        this.panX,
+        this.panY,
+      );
+      this.draw();
+      return;
+    }
     const whole = this.viewMode === "whole" && this.map;
     const b = whole ? whole.bounds : this.bounds;
-    const min = whole ? 1 : this.map?.rim ? 120 : this.map ? 75 : 24;
+    const min = whole ? 1 : (this.map?.minSpan ?? (this.map ? 75 : 24));
     const w = Math.max(min, b.maxX - b.minX);
     const h = Math.max(min, b.maxY - b.minY);
-    const cos = Math.abs(Math.cos(this.yaw)),
-      sin = Math.abs(Math.sin(this.yaw));
     const margin = whole ? 34 : this.cssWidth < 450 ? 36 : 70;
     const scale =
-      this.zoom *
-      Math.min(
-        Math.max(1, this.cssWidth - margin) / (w * cos + h * sin),
-        Math.max(1, this.cssHeight - margin) / ((h * cos + w * sin) * Math.cos(this.tilt)),
-      );
+      this.zoom * Math.min(Math.max(1, this.cssWidth - margin) / w, Math.max(1, this.cssHeight - margin) / h);
     this.plane
       .setMatrixValue("matrix(1,0,0,1,0,0)")
       .translateSelf(this.cssWidth / 2 + this.panX, this.cssHeight / 2 + this.panY)
-      .scaleSelf(scale, scale * Math.cos(this.tilt))
-      .rotateSelf((this.yaw * 180) / Math.PI)
+      .scaleSelf(scale)
       .translateSelf(-(b.minX + b.maxX) / 2, -(b.minY + b.maxY) / 2);
     this.renderFloor();
     this.draw();
@@ -385,8 +422,9 @@ export class PullReplay {
   }
 
   private toCanvas(p: ScreenPoint): ScreenPoint {
+    if (this.scene) return this.scene.project(p);
     const m = this.plane;
-    return { x: m.a * p.x + m.c * p.y + m.e, y: m.b * p.x + m.d * p.y + m.f };
+    return { x: m.a * p.x + m.e, y: m.d * p.y + m.f };
   }
 
   /** Where `prepared` is at the current time, or `null` when it isn't on the field (dead, or an add not spawned
@@ -410,7 +448,8 @@ export class PullReplay {
     let best = 14,
       index = null;
     for (const u of this.visible) {
-      const dist = Math.hypot(u.x - event.clientX + rect.left, u.y - event.clientY + rect.top);
+      const y = event.clientY - rect.top;
+      const dist = Math.hypot(u.x - event.clientX + rect.left, Math.max(u.y - y, y - u.ground, 0));
       if (dist <= best) {
         best = dist;
         index = u.index;
@@ -432,13 +471,17 @@ export class PullReplay {
     drag.moved = true;
     drag.x = event.clientX;
     drag.y = event.clientY;
+    this.moveCamera(dx, dy, drag.pan);
+  }
+
+  private moveCamera(dx: number, dy: number, pan: boolean) {
     this.setHover(null);
-    if (drag.pan) {
+    if (pan) {
       this.panX += dx;
       this.panY += dy;
     } else {
       this.yaw += dx / 130;
-      this.tilt = Math.min(1.22, Math.max(0.15, this.tilt + dy / 160));
+      this.tilt = Math.min(1.48, Math.max(0.28, this.tilt + dy / 160));
     }
     this.updateCamera();
   }
@@ -455,10 +498,39 @@ export class PullReplay {
   private draw(): void {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.cssWidth, this.cssHeight);
-    ctx.drawImage(this.floor, 0, 0, this.cssWidth, this.cssHeight);
+    this.visible.length = 0;
+    for (const u of this.units) {
+      const sample = this.sampleNow(u);
+      if (!sample) continue;
+      u.position = projectPosition(sample.x, sample.y);
+      u.hp = sample.hpPct;
+      this.visible.push(u);
+    }
+    if (this.scene) {
+      const subject = this.selectedUnit;
+      const lastDeath =
+        this.following && subject != null && !this.visible.includes(this.units[subject]!)
+          ? this.deaths.findLast((d) => d.unit === subject && d.t <= this.timeMs)?.screen
+          : undefined;
+      this.scene.render(this.visible, this.timeMs, subject, this.following, lastDeath);
+    } else {
+      ctx.drawImage(this.floor, 0, 0, this.cssWidth, this.cssHeight);
+    }
+    for (const u of this.visible) {
+      const ground = this.toCanvas(u.position);
+      const head = this.scene?.project(u.position, u.unit.kind);
+      u.x = head?.x ?? ground.x;
+      u.ground = ground.y;
+      u.y = head ? head.y - (u.badge || u.unit.kind === "boss" ? 17 : 10) : ground.y;
+      u.body = head ? (head.y + ground.y) / 2 : ground.y;
+    }
     this.drawDeathMarkers(ctx);
     this.drawUnits(ctx);
     this.drawImpacts(ctx);
+    if (this.scene) {
+      this.drawCompass(ctx);
+      if (this.cssWidth >= 540) this.drawInset(ctx);
+    }
   }
 
   private drawImpacts(ctx: CanvasRenderingContext2D): void {
@@ -467,16 +539,31 @@ export class PullReplay {
       const e = this.events[i]!;
       const age = (this.timeMs - e.t) / 750;
       if (age >= 1) break;
-      if (e.kind !== "hit" || e.unit == null) continue;
+      if (e.unit == null) continue;
       const actor = this.units[e.unit];
       if (!actor || !this.visible.includes(actor)) continue;
+      if (this.scene && e.caster != null) {
+        const caster = this.units[e.caster];
+        if (!caster || caster === actor || !this.visible.includes(caster)) continue;
+        ctx.save();
+        ctx.globalAlpha = 1 - age;
+        ctx.strokeStyle = "#a4d9ff";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(caster.x, caster.body);
+        ctx.quadraticCurveTo((actor.x + caster.x) / 2, Math.min(actor.y, caster.y) - 32, actor.x, actor.body);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (e.kind !== "hit") continue;
       const radius = 17 + (this.reducedMotion.matches ? 0 : 12 * (1 - (1 - age) ** 3));
       ctx.save();
       ctx.globalAlpha = 1 - age;
       ctx.strokeStyle = "#ff9378";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(actor.x, actor.y, radius, 0, Math.PI * 2);
+      ctx.arc(actor.x, actor.body, radius, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -488,7 +575,7 @@ export class PullReplay {
     ctx.transform(m.a, m.b, m.c, m.d, m.e, m.f);
     if (this.map) {
       const { bounds: b, image } = this.map;
-      ctx.globalAlpha = this.map.rim ? 1 : 0.77;
+      ctx.globalAlpha = this.map.image instanceof HTMLCanvasElement ? 1 : 0.77;
       ctx.drawImage(image, b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
     } else {
       ctx.beginPath();
@@ -513,50 +600,89 @@ export class PullReplay {
       ctx.stroke();
     }
     ctx.restore();
-    const rim = this.map?.rim;
-    if (rim) {
-      const lift = Math.sin(this.tilt) * Math.hypot(m.a, m.c);
-      for (let i = 1; i < rim.length; i++) {
-        const a = this.toCanvas(rim[i - 1]!),
-          b = this.toCanvas(rim[i]!);
-        // Leave passages to the two side chambers.
-        const sideY = rim[i]!.y - this.map!.bounds.minY;
-        if (sideY > 57 && sideY < 86) continue;
-        // Cut away the near wall to keep actors visible when looking across the chamber.
-        const z = b.x > a.x ? lift : lift * 0.2;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.lineTo(b.x, b.y - z * (5 + (i % 3)));
-        ctx.lineTo(a.x, a.y - z * (5 + ((i - 1) % 3)));
-        ctx.closePath();
-        ctx.fillStyle = i % 2 ? "#574136" : "#392d29";
-        ctx.fill();
-        ctx.strokeStyle = "#97745a";
-        ctx.stroke();
-      }
+  }
+
+  // North-up context stays put when orbiting or following a player. Reuse the guide image when it has a pin.
+  private drawInset(ctx: CanvasRenderingContext2D): void {
+    const b = this.bounds;
+    const size = Math.min(116, this.cssHeight / 3);
+    const scale = (size - 20) / Math.max(40, b.maxX - b.minX, b.maxY - b.minY);
+    const x = (b.minX + b.maxX) / 2;
+    const y = (b.minY + b.maxY) / 2;
+    ctx.save();
+    ctx.translate(this.cssWidth - size / 2 - 12, this.cssHeight - size / 2 - 12);
+    ctx.beginPath();
+    ctx.rect(-size / 2, -size / 2, size, size);
+    ctx.fillStyle = "#07101eef";
+    ctx.fill();
+    ctx.clip();
+    if (this.map) {
+      const { image, bounds } = this.map;
+      ctx.globalAlpha = 0.66;
+      ctx.drawImage(
+        image,
+        (bounds.minX - x) * scale,
+        (bounds.minY - y) * scale,
+        (bounds.maxX - bounds.minX) * scale,
+        (bounds.maxY - bounds.minY) * scale,
+      );
+      ctx.globalAlpha = 1;
     }
-    if (this.threeD) {
-      ctx.save();
-      ctx.translate(this.cssWidth - 28, 32);
-      ctx.rotate(Math.atan2(m.c, m.d) * -1);
-      ctx.strokeStyle = "#101622";
-      ctx.lineWidth = 3;
-      ctx.fillStyle = "#f2efe9";
-      ctx.textAlign = "center";
-      ctx.font = "bold 13px serif";
-      ctx.strokeText("N", 0, -8);
-      ctx.fillText("N", 0, -8);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#d8ab5c";
+    ctx.stroke();
+    if (!this.map) {
+      ctx.strokeStyle = "#96acd234";
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(0, -6);
-      ctx.lineTo(5, 9);
-      ctx.lineTo(0, 5);
-      ctx.lineTo(-5, 9);
-      ctx.closePath();
+      for (let i = -2; i <= 2; i++) {
+        const pos = (i * size) / 6;
+        ctx.moveTo(-size / 2, pos);
+        ctx.lineTo(size / 2, pos);
+        ctx.moveTo(pos, -size / 2);
+        ctx.lineTo(pos, size / 2);
+      }
       ctx.stroke();
-      ctx.fill();
-      ctx.restore();
     }
+    for (const u of this.visible) {
+      const active = u.index === this.selectedUnit;
+      ctx.beginPath();
+      ctx.arc(
+        (u.position.x - x) * scale,
+        (u.position.y - y) * scale,
+        u.unit.kind === "boss" || active ? 4 : 2.5,
+        0,
+        Math.PI * 2,
+      );
+      ctx.lineWidth = active ? 3 : 2;
+      ctx.strokeStyle = active ? "#fff" : "#060a12";
+      ctx.stroke();
+      ctx.fillStyle = u.color;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  private drawCompass(ctx: CanvasRenderingContext2D): void {
+    ctx.save();
+    ctx.translate(this.cssWidth - 28, 32);
+    ctx.rotate(this.yaw);
+    ctx.strokeStyle = "#101622";
+    ctx.lineWidth = 3;
+    ctx.fillStyle = "#f2efe9";
+    ctx.textAlign = "center";
+    ctx.font = "bold 13px serif";
+    ctx.strokeText("N", 0, -8);
+    ctx.fillText("N", 0, -8);
+    ctx.beginPath();
+    ctx.moveTo(0, -6);
+    ctx.lineTo(5, 9);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-5, 9);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
   }
 
   private drawDeathMarkers(ctx: CanvasRenderingContext2D): void {
@@ -580,19 +706,7 @@ export class PullReplay {
   }
 
   private drawUnits(ctx: CanvasRenderingContext2D): void {
-    this.visible.length = 0;
-    const elevation = Math.sin(this.tilt);
     const focus = this.hoveredUnit ?? this.selectedUnit;
-    for (const u of this.units) {
-      const sample = this.sampleNow(u);
-      if (!sample) continue;
-      const p = this.toCanvas(projectPosition(sample.x, sample.y));
-      u.x = p.x;
-      u.ground = p.y;
-      u.y = p.y - elevation * KIND_STYLE[u.unit.kind].radius * 2.6;
-      u.hp = sample.hpPct;
-      this.visible.push(u);
-    }
     // Keep role badges legible when the raid stacks. Explicit focus always wins.
     this.visible.sort(
       (a, b) =>
@@ -602,24 +716,20 @@ export class PullReplay {
     );
     for (const u of this.visible) {
       const boss = u.unit.kind === "boss";
-      const r = u.badge ? 9 : KIND_STYLE[u.unit.kind].radius + (boss ? 3 : 1);
+      if (u.x < -16 || u.x > this.cssWidth + 16 || u.ground < 0 || u.y > this.cssHeight + 16) continue;
       const active = u.index === focus;
+      const r = u.badge
+        ? 9
+        : this.scene
+          ? boss
+            ? 8
+            : active
+              ? 5
+              : 3
+          : KIND_STYLE[u.unit.kind].radius + (boss ? 3 : 1);
       ctx.save();
       ctx.translate(u.x, u.y);
       if (u.track[0]![0] > this.timeMs) ctx.globalAlpha = 0.55;
-      if (this.threeD) {
-        const foot = u.ground - u.y;
-        ctx.beginPath();
-        ctx.ellipse(0, foot, r + 2, (r + 2) * Math.cos(this.tilt), 0, 0, Math.PI * 2);
-        ctx.fillStyle = "#030508aa";
-        ctx.fill();
-        ctx.strokeStyle = u.color;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, foot);
-        ctx.lineTo(0, 0);
-        ctx.stroke();
-      }
       ctx.beginPath();
       if (boss) {
         ctx.moveTo(0, -r);
@@ -658,7 +768,7 @@ export class PullReplay {
         ctx.lineWidth = 2;
         ctx.stroke();
       }
-      if (boss) {
+      if (boss && !this.scene) {
         ctx.fillStyle = "#300e13";
         ctx.beginPath();
         ctx.moveTo(-6, -4);
