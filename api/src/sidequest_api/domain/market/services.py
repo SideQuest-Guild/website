@@ -126,7 +126,13 @@ class MarketService:
         items = {row.item_id: _item_numbers(row) for row in item_rows}
         recipes = [_recipe_numbers(row) for row in recipe_rows]
         report = build_report(
-            kind, house_name=state.house_name, data_at=state.snapshot_at, items=items, recipes=recipes, now=moment
+            kind,
+            house_id=state.house_id,
+            house_name=state.house_name,
+            data_at=state.snapshot_at,
+            items=items,
+            recipes=recipes,
+            now=moment,
         )
         _cache[key] = (state.received_at, report)
         return report

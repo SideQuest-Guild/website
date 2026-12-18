@@ -270,6 +270,7 @@ def test_movers_and_staleness() -> None:
     ]
     report = build_report(
         "daily",
+        house_id=111,
         house_name="Alliance Auction House 111",
         data_at=DATA_AT,
         items=items,
@@ -380,6 +381,7 @@ async def test_report_is_for_guild_members_and_the_bot(market_client: AsyncTestC
 
     report = (await market_client.get(REPORT, params={"kind": "weekly"})).json()
     assert report["kind"] == "weekly"
+    assert report["house_id"] == 111
     assert report["house_name"] == "Alliance Auction House 111"
     herbs = next(section for section in report["gathering"] if section["profession"] == "Herbalism")
     assert [pick["item"]["name"] for pick in herbs["picks"]] == ["Kingsblood", "Peacebloom"]

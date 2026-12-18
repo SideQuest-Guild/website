@@ -15,7 +15,10 @@ import "../../styles/room-market.css";
   current="market"
 >
   <p class="status" id="market-status" role="status" aria-live="polite"></p>
-  <a class="btn-quiet" href="/terminal/" data-terminal-nav hidden></a>
+  <div class="market-terminal terminal-only">
+    <a class="btn-quiet" id="market-terminal" href="/terminal/" data-terminal-nav hidden></a>
+    <a class="terminal-chart" id="market-flips" href="/terminal/?view=flips">Top flips</a>
+  </div>
 
   <div id="market-gate" hidden>
     <section class="chamber" aria-labelledby="h-market-gate">
@@ -178,6 +181,7 @@ import "../../styles/room-market.css";
     type MarketCraftSection,
     type MarketGatherPick,
     type MarketGatherSection,
+    type MarketItemRef,
     type MarketMover,
     type MarketReagentLine,
     type MarketReport,
@@ -194,7 +198,7 @@ import "../../styles/room-market.css";
     marketSparkline,
     zoneLine,
   } from "../../scripts/market";
-  import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../scripts/items";
+  import { loadWowheadTooltips, marketItemLink, refreshWowheadLinks } from "../../scripts/items";
   import { onPage } from "../../scripts/page";
   import { setupTablist } from "../../scripts/tablist";
 
@@ -203,8 +207,8 @@ import "../../styles/room-market.css";
     return name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   }
 
-  function itemLinkFor(item: { item_id: number; name: string; quality: string | null }): string {
-    return itemLink(item.item_id, item.name, item.quality ? qualityClass(item.quality) : undefined);
+  function itemLinkFor(item: MarketItemRef, houseId: number): string {
+    return marketItemLink(item.item_id, item.name, item.quality ? qualityClass(item.quality) : undefined, houseId);
   }
 
   function changeCell(changePct: number | null): string {
@@ -212,16 +216,16 @@ import "../../styles/room-market.css";
     return `<span class="market-change market-change--${change.direction}"><span aria-hidden="true">${change.symbol}</span> ${escapeHtml(change.text)}</span>`;
   }
 
-  function moverRow(mover: MarketMover): string {
+  function moverRow(mover: MarketMover, houseId: number): string {
     return `
       <li class="market-mover-row">
-        <span class="market-row-item">${itemLinkFor(mover.item)}</span>
+        <span class="market-row-item">${itemLinkFor(mover.item, houseId)}</span>
         <span class="market-row-price">${formatMarketMoney(mover.price)}</span>
         ${changeCell(mover.change_pct)}
       </li>`;
   }
 
-  function gatherRow(pick: MarketGatherPick, isHero: boolean): string {
+  function gatherRow(pick: MarketGatherPick, isHero: boolean, houseId: number): string {
     const stack = pick.stack_size > 1 ? `\u00d7${pick.stack_size} = ${formatMarketMoney(pick.stack_price)}` : "";
     const skillLabel = pick.skill > 0 ? `Skill ${pick.skill}` : "Any character";
     const zoneFull = escapeHtml(zoneLine(pick.zones));
@@ -229,7 +233,7 @@ import "../../styles/room-market.css";
     const metaMobile = `${formatCount(pick.sold_per_day)} sold a day \u00b7 ${zoneDisplay} \u00b7 ${escapeHtml(skillLabel)}`;
     return `
       <tr class="${isHero ? "is-hero" : ""}">
-        <td class="c-item">${itemLinkFor(pick.item)}</td>
+        <td class="c-item">${itemLinkFor(pick.item, houseId)}</td>
         <td class="c-price num">
           <span class="market-figure">${formatMarketMoney(pick.price)}</span>
           ${stack ? `<span class="market-row-stack aside">${escapeHtml(stack)}</span>` : ""}
@@ -243,23 +247,23 @@ import "../../styles/room-market.css";
       </tr>`;
   }
 
-  function reagentLine(line: MarketReagentLine): string {
+  function reagentLine(line: MarketReagentLine, houseId: number): string {
     const vendorTag = line.from_vendor ? `<span class="vendor-tag">vendor</span>` : "";
     return `
       <li>
-        ${line.quantity} \u00d7 ${itemLinkFor(line.item)}
+        ${line.quantity} \u00d7 ${itemLinkFor(line.item, houseId)}
         ${formatMarketMoney(line.unit_price)} each ${vendorTag}
       </li>`;
   }
 
-  function craftRow(pick: MarketCraftPick, isHero: boolean): string {
+  function craftRow(pick: MarketCraftPick, isHero: boolean, houseId: number): string {
     const reagentsId = `craft-reagents-${pick.recipe_id}`;
     const cooldown = cooldownLabel(pick.cooldown_hours);
     const metaMobile = `Sells for ${formatMarketMoney(pick.price)} \u00b7 ${pick.margin_pct.toFixed(0)}% margin`;
     return `
       <tr class="${isHero ? "is-hero" : ""}">
         <td class="c-item">
-          ${itemLinkFor(pick.item)}
+          ${itemLinkFor(pick.item, houseId)}
           ${cooldown ? `<span class="market-cooldown-chip aside">${escapeHtml(cooldown)}</span>` : ""}
         </td>
         <td class="c-profit num"><span class="market-figure market-profit">${formatMarketMoney(pick.profit)}</span></td>
@@ -276,7 +280,7 @@ import "../../styles/room-market.css";
       </tr>
       <tr class="market-reagent-row" id="${reagentsId}" hidden>
         <td colspan="7">
-          <ul class="market-reagents">${pick.reagents.map(reagentLine).join("")}</ul>
+          <ul class="market-reagents">${pick.reagents.map((line) => reagentLine(line, houseId)).join("")}</ul>
         </td>
       </tr>`;
   }
@@ -305,7 +309,7 @@ import "../../styles/room-market.css";
     const craftTabsEl = requireElement("craft-tabs");
     const craftRowsEl = requireElement("craft-rows");
 
-    let report: MarketReport | null = null;
+    let houseId: number;
     let activeView: MarketReportKind = new URLSearchParams(location.search).get("view") === "week" ? "weekly" : "daily";
     let gatherSections: MarketGatherSection[] = [];
     let craftSections: MarketCraftSection[] = [];
@@ -323,7 +327,7 @@ import "../../styles/room-market.css";
         : [];
       gatherRowsEl.innerHTML =
         picks.length > 0
-          ? picks.map((pick, i) => gatherRow(pick, i === 0)).join("")
+          ? picks.map((pick, i) => gatherRow(pick, i === 0, houseId)).join("")
           : `<tr><td colspan="7" class="aside market-empty">Nothing worth it today.</td></tr>`;
       refreshWowheadLinks();
     }
@@ -364,7 +368,7 @@ import "../../styles/room-market.css";
       const picks = section?.picks ?? [];
       craftRowsEl.innerHTML =
         picks.length > 0
-          ? picks.map((pick, i) => craftRow(pick, i === 0)).join("")
+          ? picks.map((pick, i) => craftRow(pick, i === 0, houseId)).join("")
           : `<tr><td colspan="7" class="aside market-empty">Nothing worth it today.</td></tr>`;
       refreshWowheadLinks();
     }
@@ -402,19 +406,25 @@ import "../../styles/room-market.css";
     function renderMovers(risers: MarketMover[], fallers: MarketMover[]): void {
       riserListEl.innerHTML =
         risers.length > 0
-          ? risers.slice(0, 5).map(moverRow).join("")
+          ? risers
+              .slice(0, 5)
+              .map((mover) => moverRow(mover, houseId))
+              .join("")
           : `<li class="ledger-empty">No big risers right now.</li>`;
       fallerListEl.innerHTML =
         fallers.length > 0
-          ? fallers.slice(0, 5).map(moverRow).join("")
+          ? fallers
+              .slice(0, 5)
+              .map((mover) => moverRow(mover, houseId))
+              .join("")
           : `<li class="ledger-empty">No big fallers right now.</li>`;
       refreshWowheadLinks();
     }
 
-    function renderReport(): void {
-      if (!report) {
-        return;
-      }
+    function renderReport(report: MarketReport): void {
+      houseId = report.house_id;
+      requireElement<HTMLAnchorElement>("market-terminal").href = `/terminal/?house=${houseId}`;
+      requireElement<HTMLAnchorElement>("market-flips").href = `/terminal/?house=${houseId}&view=flips`;
       dataLineEl.textContent = `${report.house_name}. Data from ${relativeTime(report.data_at)}.`;
       staleWarningEl.hidden = !report.stale;
       renderGatherTabs(report.gathering);
@@ -440,14 +450,13 @@ import "../../styles/room-market.css";
         showSkeleton();
       }
       try {
-        report = await apiFetch<MarketReport>(`/api/market/report?kind=${kind}`, { signal });
-        renderReport();
+        const report = await apiFetch<MarketReport>(`/api/market/report?kind=${kind}`, { signal });
+        renderReport(report);
         bodyEl.hidden = false;
         statusEl.dataset.tone = "";
         statusEl.textContent = "";
         retryEl.hidden = true;
       } catch (err) {
-        report = null;
         bodyEl.hidden = true;
         if (err instanceof ApiError && err.status === 401) {
           gateEl.hidden = false;

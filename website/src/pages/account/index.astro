@@ -372,7 +372,7 @@ import "../../styles/room-account.css";
     type PrivateApp,
     type PrivateAppRelease,
   } from "../../scripts/api";
-  import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../scripts/items";
+  import { loadWowheadTooltips, marketItemLink, refreshWowheadLinks } from "../../scripts/items";
   import { onPage } from "../../scripts/page";
   import { setupTablist } from "../../scripts/tablist";
   import { renderAdventurersLog, requireLogElement } from "../../scripts/adventurers-log";
@@ -401,11 +401,11 @@ import "../../styles/room-account.css";
   }
 
   function wishRow(wish: ItemWish): string {
-    const link = itemLink(wish.item_id, wish.name, qualityClass(wish.quality));
+    const link = marketItemLink(wish.item_id, wish.name, qualityClass(wish.quality));
     return `
       <li class="wish-item" data-item-id="${wish.item_id}">
         <span class="wish-main">
-          ${link}
+          <span>${link}</span>
           <span class="item-meta">${escapeHtml(wish.inventory_type_name)}</span>
           <span class="wish-ah" data-item-id="${wish.item_id}"></span>
         </span>
@@ -422,13 +422,13 @@ import "../../styles/room-account.css";
   }
 
   function alertRow(watch: AuctionWatch): string {
-    const link = itemLink(watch.item_id, watch.item_name ?? `Item ${watch.item_id}`);
+    const link = marketItemLink(watch.item_id, watch.item_name ?? `Item ${watch.item_id}`);
     const current = watch.current_unit_price !== null ? copperToGold(watch.current_unit_price) : "Not listed";
     const lastAlerted = watch.last_alerted_at ? new Date(watch.last_alerted_at).toLocaleDateString() : "Never";
     return `
       <li class="alert-item" data-item-id="${watch.item_id}">
         <span class="alert-main">
-          ${link}
+          <span>${link}</span>
           <span class="item-meta">Current: ${current} \u00b7 Last alerted: ${lastAlerted}</span>
         </span>
         <form class="alert-edit-form" data-item-id="${watch.item_id}">

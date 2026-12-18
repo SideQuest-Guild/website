@@ -100,7 +100,7 @@ function itemDetails(stock: Stock, catalog: Catalog, house: House, saved: boolea
   const [ask, market, qty, listings, sold, sale] = stock.quote;
   const source = access.gathering.find((m) => m.item_id === stock.id);
   el("tm-title").innerHTML =
-    `<h2 id="tm-heading">${itemName(stock)}</h2><span>${delta(stock.change)} · 24h</span><button id="tm-save" aria-pressed="${saved}">${saved ? "Watching" : "Watch"}</button><a href="/items/detail/?id=${stock.id}">Item #${stock.id}</a>`;
+    `<h2 id="tm-heading">${itemName(stock)}</h2><span>${delta(stock.change)} · 24h</span><button id="tm-save" aria-pressed="${saved}">${saved ? "Watching" : "Watch"}</button><a href="/items/detail/?id=${stock.id}&amp;house=${house.id}">Item details</a>`;
   el("tm-facts").innerHTML =
     fact(ask ? "Market" : "Last market", money(market)) +
     fact("Lowest ask", money(ask)) +
@@ -333,6 +333,16 @@ export function setupTerminal(signal: AbortSignal) {
     }
     return false;
   }
+  function snapshotIsStale() {
+    return Date.now() / 1000 - house.at > 2 * 3600;
+  }
+  function updateSnapshotTime(unchanged = false) {
+    const stale = snapshotIsStale();
+    const time = el("tm-time");
+    const note = stale && unchanged ? "Stale · No newer snapshot" : stale ? "Stale" : "Snapshot";
+    time.textContent = `${note} · ${timestamp(house.at)}`;
+    time.classList.toggle("tm-down", stale);
+  }
   async function show() {
     pending?.abort();
     const request = new AbortController();
@@ -350,9 +360,6 @@ export function setupTerminal(signal: AbortSignal) {
       `?house=${house.id}${itemId ? `&item=${itemId}` : view ? `&view=${view}` : ""}`,
     );
     houseSelect.value = String(house.id);
-    const stale = Date.now() / 1000 - house.at > 7200;
-    el("tm-time").textContent = `${stale ? "Stale · " : ""}${timestamp(house.at)}`;
-    el("tm-time").classList.toggle("tm-down", stale);
     el("tm-home").setAttribute("aria-pressed", String(!itemId));
     metric.innerHTML = (stock ? itemMetrics : marketMetrics).map((label) => `<option>${label}</option>`).join("");
     el("tm-loading").hidden = true;
@@ -394,7 +401,7 @@ export function setupTerminal(signal: AbortSignal) {
     } else marketOverview(book, house, profession);
     renderChart();
   }
-  function changeHouse() {
+  function changeHouse(previous?: House) {
     resetLookup();
     const requested = catalog.houses.find((row) => row.id === houseId);
     if (houseId && !requested) {
@@ -410,11 +417,13 @@ export function setupTerminal(signal: AbortSignal) {
       }
     }
     houseId = house.id;
+    updateSnapshotTime(previous?.id === house.id && previous.at === house.at);
     book = scan(catalog.items, house, access.gathering);
     page = 0;
     void show();
   }
-  async function load() {
+  async function load(refresh = false) {
+    const previous = refresh ? house : undefined;
     snapshot?.abort();
     pending?.abort();
     const controller = new AbortController();
@@ -452,7 +461,7 @@ export function setupTerminal(signal: AbortSignal) {
       houseSelect.innerHTML = catalog.houses.map((h) => `<option value="${h.id}">${houseName(h)}</option>`).join("");
       workspace.hidden = actions.hidden = false;
       gate.hidden = true;
-      changeHouse();
+      changeHouse(previous);
     } catch (error) {
       if (options.signal.aborted) return;
       if (entitled && error instanceof ApiError && error.status === 404)
@@ -463,6 +472,7 @@ export function setupTerminal(signal: AbortSignal) {
   }
   async function checkAccess() {
     if (signal.aborted || workspace.hidden || document.hidden) return;
+    if (!el("tm-time").classList.contains("tm-down") && snapshotIsStale()) updateSnapshotTime();
     try {
       const current = await apiFetch<Access>("/api/terminal", { signal, cache: "no-store" });
       if (!signal.aborted && (current.member_id !== access.member_id || current.name !== access.name)) void load();
@@ -534,7 +544,7 @@ export function setupTerminal(signal: AbortSignal) {
     if (!button) return;
     const data = button.dataset;
     if (button.id === "tm-refresh" || "retry" in data) {
-      void load();
+      void load(button.id === "tm-refresh");
       return;
     }
     if (data.catalog) {

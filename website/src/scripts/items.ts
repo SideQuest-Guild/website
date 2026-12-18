@@ -16,9 +16,20 @@ declare global {
  * the text (`qualityClass` from `scripts/api.ts`); omit it where the caller's data has no quality (guild bank,
  * market and crafter rows).
  */
-export function itemLink(itemId: number, name: string, qualityClass?: string): string {
+export function itemLink(itemId: number, name: string, qualityClass?: string, houseId?: number): string {
   const cls = qualityClass ? ` q-${qualityClass}` : "";
-  return `<a class="item-link${cls}" href="/items/detail/?id=${itemId}" data-wowhead="item=${itemId}&domain=forever">${escapeHtml(name)}</a>`;
+  const house = houseId ? `&amp;house=${houseId}` : "";
+  return `<a class="item-link${cls}" href="/items/detail/?id=${itemId}${house}" data-wowhead="item=${itemId}&domain=forever">${escapeHtml(name)}</a>`;
+}
+
+export function chartUrl(itemId: number, houseId?: number): string {
+  return `/terminal/?${houseId ? `house=${houseId}&` : ""}item=${itemId}`;
+}
+
+/** Keep item details and their Wowhead tooltip separate from the role-only auction chart. */
+export function marketItemLink(itemId: number, name: string, qualityClass?: string, houseId?: number): string {
+  const item = itemLink(itemId, name, qualityClass, houseId);
+  return `${item} <a class="terminal-chart" href="${escapeHtml(chartUrl(itemId, houseId))}" aria-label="Chart for ${escapeHtml(name)}">Chart</a>`;
 }
 
 /**

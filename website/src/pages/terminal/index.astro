@@ -16,14 +16,15 @@ import "../../styles/terminal.css";
   <main id="top" class="tm">
     <header class="tm-head">
       <Image class="tm-paint" src={chamber} width={1800} alt="" loading="eager" />
-      <a href="/market/" class="tm-back" aria-label="Back to guild market" title="Guild market">
+      <a href="/market/" class="tm-back">
         <Image src={crest} width={48} alt="" loading="eager" />
+        Market report
       </a>
       <h1 id="tm-name">Auction terminal</h1>
       <div id="tm-actions" hidden>
         <button id="tm-home">Market overview</button>
         <select id="tm-house" aria-label="Auction house"></select>
-        <span id="tm-time"></span>
+        <span id="tm-time" role="status"></span>
         <button id="tm-refresh" aria-label="Refresh market" title="Refresh market">
           <svg viewBox="0 0 24 24">
             <path d="M20 10A8 8 0 1 0 19 16M20 4v6h-6" />

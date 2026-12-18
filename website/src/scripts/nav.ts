@@ -63,6 +63,7 @@ async function syncAccount(root: ParentNode): Promise<void> {
   }
   document.documentElement.classList.toggle("member", Boolean(me));
   document.documentElement.classList.toggle("officer", Boolean(me?.is_officer));
+  document.documentElement.classList.toggle("terminal-access", Boolean(me?.terminal_name));
   cacheMe(me);
 
   for (const el of root.querySelectorAll<HTMLElement>("[data-account-signed-out]")) {

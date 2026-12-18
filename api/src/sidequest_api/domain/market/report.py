@@ -323,6 +323,7 @@ def is_stale(data_at: datetime, now: datetime) -> bool:
 def build_report(
     kind: MarketReportKind,
     *,
+    house_id: int,
     house_name: str,
     data_at: datetime,
     items: Mapping[int, ItemNumbers],
@@ -337,6 +338,7 @@ def build_report(
     risers, fallers = movers(items, recipes, kind, end)
     return MarketReport(
         kind=kind,
+        house_id=house_id,
         house_name=house_name,
         data_at=data_at,
         stale=is_stale(data_at, now),

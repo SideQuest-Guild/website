@@ -361,6 +361,23 @@ textarea {
 .item-link:focus-visible {
   text-decoration: underline;
 }
+/* Rows can render before /api/me returns, or after a filter change. Never pre-paint terminal access. */
+html:not(.terminal-access) .terminal-only,
+html:not(.terminal-access) .terminal-chart {
+  display: none;
+}
+.terminal-chart {
+  display: inline-block;
+  padding: 4px;
+  color: var(--gold);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.terminal-chart:hover,
+.terminal-chart:focus-visible {
+  color: var(--ink);
+}
 /* A quest or achievement name linking to its detail page (scripts/reference.ts), same undecorated-until-hover
    look as .item-link above, without a quality color. */
 .ref-link {

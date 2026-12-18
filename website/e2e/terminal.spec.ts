@@ -1,4 +1,4 @@
-import { MEMBER } from "./data";
+import { ITEMS, MEMBER, marketReport } from "./data";
 import { expect, test } from "./fixtures";
 import type { Catalog, MarketPoint, Point, Quote } from "../src/scripts/terminal-data";
 
@@ -85,6 +85,115 @@ test("signed out and wrong-role visits never request a snapshot", async ({ page,
   await expect(page.locator("#tm-workspace")).toBeHidden();
   await page.goto("/market/");
   await expect(page.locator("[data-terminal-nav]:visible")).toHaveCount(0);
+  await expect(page.locator("#gather-rows .item-link").first()).toBeVisible();
+  await expect(page.locator('main a[href^="/terminal/"]:visible')).toHaveCount(0);
+  await page.goto(`/items/detail/?id=${ITEMS[0]!.item_id}`);
+  await expect(page.locator("#auction-summary")).toContainText("listed");
+  await expect(page.locator('main a[href^="/terminal/"]:visible')).toHaveCount(0);
+});
+
+test("market picks and item pages keep the report house on the way to a chart and back", async ({
+  page,
+  site,
+}, info) => {
+  site.signIn({ ...MEMBER, terminal_name: "Exchange" });
+  const report = marketReport("weekly");
+  const pick = report.gathering[0]!.picks[0]!;
+  const item = ITEMS[0]!;
+  site.marketReport({
+    ...report,
+    house_id: 11,
+    house_name: "Alliance Auction House",
+    gathering: [{ ...report.gathering[0]!, picks: [{ ...pick, item }] }],
+  });
+  await page.route("**/api/terminal", (route) =>
+    route.fulfill({ json: { name: "Exchange", member_id: MEMBER.id, gathering } }),
+  );
+  await page.route("**/api/terminal/terminal.json.gz", (route) =>
+    route.fulfill({
+      json: { ...catalog, items: { ...items, [item.item_id]: [item.name, item.quality, 0] } },
+    }),
+  );
+  await page.route("**/api/terminal/terminal-*.json.gz", (route) =>
+    route.fulfill({ json: { series: { [item.item_id]: { 11: { hourly, daily } } } } }),
+  );
+  await page.goto("/market/?view=week");
+  await expect(page.locator("#market-flips")).toHaveAttribute("href", "/terminal/?house=11&view=flips");
+  const chart = `/terminal/?house=11&item=${item.item_id}`;
+  await expect(page.locator("#gather-rows .terminal-chart")).toHaveAttribute("href", chart);
+  await expect(page.locator("#craft-rows .c-item .terminal-chart").first()).toHaveAttribute(
+    "href",
+    "/terminal/?house=11&item=12360",
+  );
+  await page.locator(".market-reagents-toggle").first().click();
+  await expect(page.getByRole("link", { name: "Chart for Arcane Crystal" }).first()).toHaveAttribute(
+    "href",
+    "/terminal/?house=11&item=12363",
+  );
+  await expect(page.locator("#movers-risers .terminal-chart").first()).toHaveAttribute(
+    "href",
+    "/terminal/?house=11&item=279959",
+  );
+  if (process.env.TERMINAL_SHOTS)
+    await page.locator("#gather-panel").screenshot({
+      path: `${process.env.TERMINAL_SHOTS}/${info.project.name}-gather.png`,
+      scale: "css",
+    });
+  await page.locator("#gather-rows .item-link").click();
+  await expect(page.locator("#item-chart")).toHaveAttribute("href", chart);
+  await expect(page.locator("#auction-house-rows a").first()).toHaveAttribute(
+    "href",
+    `/terminal/?house=110&item=${item.item_id}`,
+  );
+  if (process.env.TERMINAL_SHOTS)
+    await page.locator("#auction-links").screenshot({
+      path: `${process.env.TERMINAL_SHOTS}/${info.project.name}-actions.png`,
+      scale: "css",
+    });
+  await page.getByRole("link", { name: "Price chart in Exchange" }).click();
+  await expect(page.locator("#tm-heading")).toHaveText(item.name);
+  await expect(page.locator("#tm-house")).toHaveValue("11");
+  await page.getByRole("link", { name: "Item details" }).click();
+  await expect(page.locator("#item-chart")).toHaveAttribute("href", chart);
+  await page.locator("#auction-links").getByText("Market report").click();
+  await expect(page).toHaveURL("/market/");
+});
+
+test("refresh distinguishes an unchanged stale dump from a newer snapshot and reloads history", async ({
+  page,
+  site,
+}) => {
+  site.signIn({ ...MEMBER, terminal_name: "Exchange" });
+  const now = Math.floor(Date.now() / 1000);
+  let snapshot = now - 3 * 3600;
+  let price = 10000;
+  await page.route("**/api/terminal", (route) =>
+    route.fulfill({ json: { name: "Exchange", member_id: MEMBER.id, gathering } }),
+  );
+  await page.route("**/api/terminal/terminal.json.gz", (route) =>
+    route.fulfill({
+      json: { ...catalog, items: { 647: ["Destiny", null, 0] }, houses: [{ ...catalog.houses[0], at: snapshot }] },
+    }),
+  );
+  await page.route("**/api/terminal/terminal-7.json.gz", (route) =>
+    route.fulfill({ json: { series: { 647: { 11: { hourly: [[snapshot, price, price, 1, 1, 0]], daily: [] } } } } }),
+  );
+  await page.goto("/terminal/?house=11&item=647");
+  await expect(page.locator("#tm-heading")).toHaveText("Destiny");
+  await expect(page.locator("#tm-time")).toContainText("Stale");
+  await expect(page.locator("#tm-lower tbody")).toContainText("1g");
+  await page.locator("#tm-refresh").click();
+  await expect(page.locator("#tm-time")).toContainText("No newer snapshot");
+  await expect(page.locator("#tm-lower tbody")).toContainText("1g");
+  snapshot = now;
+  price = 20000;
+  await page.locator("#tm-refresh").click();
+  await expect(page.locator("#tm-lower tbody")).toContainText("2g");
+  await expect(page.locator("#tm-time")).not.toContainText("Stale");
+  await expect(page.locator("#tm-heading")).toHaveText("Destiny");
+  await page.getByRole("link", { name: "Item details" }).click();
+  await expect(page.locator("#item-detail-status")).toContainText("Battle.net has no details");
+  await expect(page.locator("#item-chart")).toHaveAttribute("href", "/terminal/?house=11&item=647");
 });
 
 test("Discord links open the requested house, chart, pulse and flip list", async ({ page, site }, info) => {
@@ -132,6 +241,7 @@ test("overview, profession ranking, search, history, watch, house switch and rev
   site,
 }, info) => {
   site.signIn({ ...MEMBER, terminal_name: "Exchange" });
+  site.marketReport({ ...marketReport("daily"), house_id: 11, house_name: "Alliance Auction House" });
   let allowed = true;
   await page.route("**/api/terminal", (route) =>
     route.fulfill(
@@ -146,6 +256,7 @@ test("overview, profession ranking, search, history, watch, house switch and rev
     }),
   );
   await page.goto("/market/");
+  await expect(page.locator("#market-terminal")).toHaveAttribute("href", "/terminal/?house=11");
   await page.getByRole("link", { name: "Exchange", exact: true }).click();
   await expect(page.locator("#tm-heading")).toHaveText("Market overview");
   await expect(page.getByRole("slider")).toBeVisible();

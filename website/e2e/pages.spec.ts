@@ -460,9 +460,10 @@ test.describe("account", () => {
     page,
     site,
   }) => {
-    site.signIn(MEMBER);
+    site.signIn({ ...MEMBER, terminal_name: "Exchange" });
     await page.goto(`/items/detail/?id=${ITEMS[0]!.item_id}`);
     await expect(page.locator("#wishlist-member")).toBeVisible();
+    await expect(page.locator("#item-chart")).toHaveAttribute("href", `/terminal/?item=${ITEMS[0]!.item_id}`);
     await page.locator("#wishlist-note").fill("For my hunter off-spec");
     await page.locator("#wishlist-save-btn").click();
     await expect(page.locator("#wishlist-status")).toContainText("Added to your wishlist.");
@@ -474,6 +475,7 @@ test.describe("account", () => {
     await expect(item).toContainText("Glory of the Defender");
     await expect(item).toContainText("For my hunter off-spec");
     await expect(item.locator(".wish-ah")).toContainText("AH 1g 50s");
+    await expect(item.locator(".terminal-chart")).toHaveAttribute("href", `/terminal/?item=${ITEMS[0]!.item_id}`);
 
     await item.locator(".wish-delete-btn").click();
     await expect(page.locator(".wish-item")).toHaveCount(0);
@@ -484,12 +486,13 @@ test.describe("account", () => {
     page,
     site,
   }) => {
-    site.signIn(MEMBER);
+    site.signIn({ ...MEMBER, terminal_name: "Exchange" });
     await page.goto("/account/#alerts");
     const item = page.locator(".alert-item");
     await expect(item).toHaveCount(1);
     await expect(item).toContainText(AUCTION_WATCHES[0]!.item_name!);
     await expect(item).toContainText("Current: 1g 50s");
+    await expect(item.locator(".terminal-chart")).toHaveAttribute("href", `/terminal/?item=${ITEMS[0]!.item_id}`);
     await expect(item.locator(".alert-price-input")).toHaveValue("2g 0s 0c");
 
     await item.locator(".alert-price-input").fill("1g");
@@ -758,6 +761,7 @@ test.describe("items", () => {
     await page.locator("#item-search-form button[type=submit]").click();
     const result = page.locator("#item-results .item-row a.item-link");
     await expect(result).toHaveText("Glory of the Defender");
+    await expect(page.locator("#item-results .terminal-chart")).toBeHidden();
     await expect(result).toHaveAttribute("href", `/items/detail/?id=${ITEMS[0]!.item_id}`);
     await result.click();
     await expect(page).toHaveURL(`/items/detail/?id=${ITEMS[0]!.item_id}`);
@@ -813,7 +817,7 @@ test.describe("items", () => {
   test("an unknown item says so plainly", async ({ page, site }) => {
     site.signIn(null);
     await page.goto("/items/detail/?id=999999999");
-    await expect(page.locator("#item-detail-status")).toContainText("no such item");
+    await expect(page.locator("#item-detail-status")).toContainText("Battle.net has no details");
     await expect(page.locator("#item-detail-content")).toBeHidden();
   });
 
@@ -871,10 +875,12 @@ test.describe("items", () => {
     await expect(page.locator("#auction-watch-remove-btn")).toBeHidden();
   });
 
-  test("says Not listed right now when nobody is selling it on the auction house", async ({ page, site }) => {
-    site.signIn(null);
+  test("an unlisted item still links to its price history", async ({ page, site }) => {
+    site.signIn({ ...MEMBER, terminal_name: "Exchange" });
     await page.goto(`/items/detail/?id=${ITEMS[1]!.item_id}`);
     await expect(page.locator("#auction-empty")).toContainText("Not listed right now.");
+    await expect(page.locator("#item-chart")).toBeVisible();
+    await expect(page.locator("#item-chart")).toHaveAttribute("href", `/terminal/?item=${ITEMS[1]!.item_id}`);
     await expect(page.locator("#auction-listed")).toBeHidden();
   });
 });
@@ -985,8 +991,13 @@ test.describe("recipe page", () => {
     page,
     site,
   }) => {
-    site.signIn(null);
+    site.signIn({ ...MEMBER, terminal_name: "Exchange" });
     await page.goto(`/recipes/detail/?id=${RECIPES[0]!.recipe_id}`);
+    await expect(page.locator("#recipe-meta .terminal-chart")).toHaveAttribute("href", "/terminal/?item=2852");
+    await expect(page.getByRole("link", { name: "Chart for Copper Bar" })).toHaveAttribute(
+      "href",
+      "/terminal/?item=2840",
+    );
     const body = page.locator("#crafting-cost-body");
     await expect(body).toContainText("Reagent cost: 0g 9s");
     await expect(body).toContainText("Crafted value (\u00d71): 0g 20s");
@@ -1254,10 +1265,11 @@ test.describe("guild hall", () => {
   });
 
   test("market rows show the auction house price next to the member's own price", async ({ page, site }) => {
-    site.signIn(MEMBER);
+    site.signIn({ ...MEMBER, terminal_name: "Exchange" });
     await page.goto("/guild/#market");
     const sellRow = page.locator(".guild-market-row", { hasText: GUILD_MARKET.sell[0]!.item_name! });
     await expect(sellRow.locator(".guild-market-ah")).toContainText("AH 5g");
+    await expect(sellRow.locator(".terminal-chart")).toHaveAttribute("href", "/terminal/?item=13510");
     const buyRow = page.locator(".guild-market-row", { hasText: GUILD_MARKET.buy[0]!.item_name! });
     await expect(buyRow.locator(".guild-market-ah")).toContainText("AH 0g 20s");
   });

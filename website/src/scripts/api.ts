@@ -1834,6 +1834,7 @@ export const MARKET_STALE_HOURS = 36;
 /** `GET /api/market/report?kind=daily|weekly` (member). 404 before the first feed; 403 signed in but not a member. */
 export type MarketReport = {
   kind: MarketReportKind;
+  house_id: number;
   house_name: string;
   data_at: string;
   stale: boolean;

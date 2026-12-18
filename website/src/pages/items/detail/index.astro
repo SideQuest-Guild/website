@@ -31,6 +31,10 @@ import "../../../styles/room-items.css";
   </script>
 
   <p class="status" id="item-detail-status" role="status" aria-live="polite"></p>
+  <div class="auction-links" id="auction-links" hidden>
+    <a id="item-chart" class="btn-quiet terminal-only">Price chart in <span data-terminal-nav hidden></span></a>
+    <a href="/market/" class="ref-link">Market report</a>
+  </div>
 
   <section class="chamber" id="item-summary" aria-labelledby="h-item" hidden>
     <h2 class="chamber-title" id="h-item">
@@ -158,7 +162,7 @@ import "../../../styles/room-items.css";
     type ItemWisher,
     type Me,
   } from "../../../scripts/api";
-  import { loadWowheadTooltips, priceTrendSvg, refreshWowheadLinks } from "../../../scripts/items";
+  import { chartUrl, loadWowheadTooltips, priceTrendSvg, refreshWowheadLinks } from "../../../scripts/items";
   import { onPage } from "../../../scripts/page";
   import type { SoftresRaid } from "../../../scripts/softres";
 
@@ -269,10 +273,12 @@ import "../../../styles/room-items.css";
         : `<li class="ledger-empty">Nobody has wished for this yet.</li>`;
   }
 
-  function auctionHouseRow(house: ItemAuctionPrice["houses"][number]): string {
+  function auctionHouseRow(house: ItemAuctionPrice["houses"][number], itemId: number): string {
     return `
       <tr>
-        <td>${escapeHtml(house.house_name)}</td>
+        <td>${escapeHtml(house.house_name)}
+          <a class="terminal-chart" href="${escapeHtml(chartUrl(itemId, house.house_id))}">Chart #${house.house_id}</a>
+        </td>
         <td>${copperToGold(house.unit_price)}</td>
         <td>${house.quantity}</td>
         <td>${new Date(house.updated_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</td>
@@ -293,7 +299,9 @@ import "../../../styles/room-items.css";
     requireElement("auction-summary").innerHTML =
       `Lowest ${copperToGold(data.unit_price)}${lowestHouse ? ` at ${escapeHtml(lowestHouse.house_name)}` : ""} \u00b7 ${data.quantity_total} listed`;
     requireElement("auction-trend").innerHTML = priceTrendSvg(data.trend);
-    requireElement("auction-house-rows").innerHTML = data.houses.map(auctionHouseRow).join("");
+    requireElement("auction-house-rows").innerHTML = data.houses
+      .map((house) => auctionHouseRow(house, data.item_id))
+      .join("");
   }
 
   onPage("#item-detail-status", (signal) => {
@@ -475,12 +483,22 @@ import "../../../styles/room-items.css";
     });
 
     async function init(): Promise<void> {
-      const id = new URLSearchParams(location.search).get("id");
+      const params = new URLSearchParams(location.search);
+      const id = params.get("id");
       if (!id) {
         statusEl.textContent = "No item was given.";
         return;
       }
       itemId = id;
+      // Auction listings can precede Battle.net's item page. Keep the chart reachable even on a catalog 404.
+      const house = Number(params.get("house"));
+      const chart = requireElement<HTMLAnchorElement>("item-chart");
+      chart.href = chartUrl(Number(id), Number.isSafeInteger(house) && house > 0 ? house : undefined);
+      const links = requireElement("auction-links");
+      const account = fetchMe().catch(() => null);
+      void account.then((me) => {
+        links.hidden = !me?.is_guild_member || !Number.isSafeInteger(Number(id)) || Number(id) <= 0;
+      });
       statusEl.textContent = "Loading\u2026";
       void loadWowheadTooltips();
       try {
@@ -491,7 +509,7 @@ import "../../../styles/room-items.css";
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
           try {
-            statusEl.textContent = (await showRaidDrop(Number(id), signal)) ? "" : "There's no such item.";
+            statusEl.textContent = (await showRaidDrop(Number(id), signal)) ? "" : "Battle.net has no details for this item.";
           } catch (lookupError) {
             statusEl.textContent = statusMessage(lookupError);
           }
@@ -516,7 +534,7 @@ import "../../../styles/room-items.css";
       } finally {
         auctionContentEl.hidden = false;
       }
-      const me = await fetchMe().catch(() => null);
+      const me = await account;
       await initWishlist(me);
       await initWishers(me);
       await initAuctionWatch(me);

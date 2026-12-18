@@ -245,7 +245,7 @@ import "../../styles/room-guild.css";
     type GuildStock,
     type Me,
   } from "../../scripts/api";
-  import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../scripts/items";
+  import { itemLink, loadWowheadTooltips, marketItemLink, refreshWowheadLinks } from "../../scripts/items";
   import { onPage } from "../../scripts/page";
   import { setupTablist } from "../../scripts/tablist";
 
@@ -514,7 +514,7 @@ import "../../styles/room-guild.css";
         </div>`;
   }
   function marketSellRow(row: GuildMarketSellRow): string {
-    const label = row.item_name ? itemLink(row.item_id, row.item_name) : `Item ${row.item_id}`;
+    const label = marketItemLink(row.item_id, row.item_name ?? `Item ${row.item_id}`);
     const price = row.price !== null ? copperToGold(row.price) : "Whisper me";
     return `
         <li class="guild-market-row">
@@ -525,7 +525,7 @@ import "../../styles/room-guild.css";
         </li>`;
   }
   function marketBuyRow(row: GuildMarketBuyRow): string {
-    const label = row.item_name ? itemLink(row.item_id, row.item_name) : `Item ${row.item_id}`;
+    const label = marketItemLink(row.item_id, row.item_name ?? `Item ${row.item_id}`);
     const price = row.price !== null ? copperToGold(row.price) : "Whisper me";
     return `
         <li class="guild-market-row">
@@ -536,7 +536,7 @@ import "../../styles/room-guild.css";
         </li>`;
   }
   function marketRequestRow(row: GuildMarketRequestRow): string {
-    const label = row.item_name ? itemLink(row.item_id, row.item_name) : `Item ${row.item_id}`;
+    const label = marketItemLink(row.item_id, row.item_name ?? `Item ${row.item_id}`);
     const price = row.price !== null ? copperToGold(row.price) : "Whisper me";
     return `
         <li class="guild-market-row">

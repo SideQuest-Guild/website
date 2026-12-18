@@ -185,6 +185,7 @@ class MarketReport(BaseModel):
     """``GET /api/market/report``: what to gather and craft for gold on the guild's auction house."""
 
     kind: MarketReportKind = Field(description="`daily` compares with the week before; `weekly` with last week.")
+    house_id: int = Field(gt=0, description="The auction house's Battle.net ID.")
     house_name: str = Field(description="The auction house the numbers come from.")
     data_at: datetime = Field(description="When the auction house data was taken.")
     stale: bool = Field(description=f"Whether the data is more than {MARKET_STALE_HOURS} hours old.")

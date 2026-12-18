@@ -75,6 +75,19 @@
 }
 
 /* ——— Item detail card ——— */
+.auction-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+}
+.auction-links .ref-link {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .item-detail-head {
   display: grid;
   grid-template-columns: 56px minmax(0, 1fr);

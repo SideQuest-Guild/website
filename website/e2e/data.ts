@@ -3939,6 +3939,7 @@ const MARKET_FALLERS: MarketMover[] = [
 export function marketReport(kind: MarketReportKind): MarketReport {
   return {
     kind,
+    house_id: 111,
     house_name: "Alliance Auction House 111",
     data_at: new Date(Date.now() - 2 * 3_600_000).toISOString(),
     stale: false,

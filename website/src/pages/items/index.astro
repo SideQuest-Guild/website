@@ -90,14 +90,14 @@ import "../../styles/room-items.css";
     type ItemSearch,
     type ItemSummary,
   } from "../../scripts/api";
-  import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../scripts/items";
+  import { loadWowheadTooltips, marketItemLink, refreshWowheadLinks } from "../../scripts/items";
   import { onPage } from "../../scripts/page";
 
   function itemRow(item: ItemSummary): string {
     const requires = item.required_level > 0 ? ` \u00b7 Requires level ${item.required_level}` : "";
     return `
       <li class="item-row">
-        <span class="item-row-name">${itemLink(item.item_id, item.name, qualityClass(item.quality))}</span>
+        <span class="item-row-name">${marketItemLink(item.item_id, item.name, qualityClass(item.quality))}</span>
         <span class="item-row-meta">${escapeHtml(item.inventory_type_name)} \u00b7 Item level ${item.item_level}${requires}</span>
       </li>`;
   }
