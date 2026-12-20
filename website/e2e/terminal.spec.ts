@@ -70,6 +70,41 @@ const daily = Array.from({ length: 90 }, (_, i): Point => [
   null,
 ]);
 
+test("a Discord chart link restores the selection and posts only its selectors", async ({ page, site }, info) => {
+  site.signIn({ ...MEMBER, terminal_name: "Exchange" });
+  await page.route("**/api/terminal", (route) =>
+    route.fulfill({ json: { name: "Exchange", member_id: MEMBER.id, gathering } }),
+  );
+  await page.route("**/api/terminal/terminal.json.gz", (route) => route.fulfill({ json: catalog }));
+  await page.route("**/api/terminal/terminal-1.json.gz", (route) =>
+    route.fulfill({ json: { series: { 1: { 11: { hourly, daily } } } } }),
+  );
+  const url = "https://discord.com/channels/1/2/3";
+  let attempts = 0;
+  await page.route("**/api/terminal/share", (route) => {
+    expect(route.request().method()).toBe("POST");
+    expect(route.request().postDataJSON()).toEqual({ house: 11, item: 1, at, days: 30, metric: 2, average: true });
+    return ++attempts === 1
+      ? route.fulfill({ status: 429, json: { detail: "Two posts per second. Try again shortly." } })
+      : route.fulfill({ status: 201, json: { url } });
+  });
+  await page.goto("/terminal/?house=11&item=1&days=30&metric=2&ma7=1");
+  await expect(page.locator("#tm-metric")).toHaveValue("Lowest ask");
+  await expect(page.locator("#tm-average")).toHaveAttribute("aria-pressed", "true");
+  const post = page.getByRole("button", { name: "Post to Discord" });
+  await post.click();
+  await expect(page.locator("#tm-post-status")).toContainText("Two posts");
+  // Browsers also log the deliberately rate-limited fetch as a resource error.
+  if (site.errors.length) expect(site.errors.shift()).toMatch(/Failed to load resource: .*status of 429/);
+  await post.click();
+  await expect(page.getByRole("link", { name: "View post" })).toHaveAttribute("href", url);
+  if (process.env.TERMINAL_SHOTS)
+    await page.screenshot({ path: `${process.env.TERMINAL_SHOTS}/${info.project.name}-share.png`, scale: "css" });
+  await page.locator("#tm-metric").selectOption({ label: "Est. sold" });
+  await expect(post).toBeDisabled();
+  await expect(page.getByRole("link", { name: "View post" })).toHaveCount(0);
+});
+
 test("signed out and wrong-role visits never request a snapshot", async ({ page, site }) => {
   let status = 401;
   await page.route("**/api/terminal", (route) => route.fulfill({ status, json: {} }));

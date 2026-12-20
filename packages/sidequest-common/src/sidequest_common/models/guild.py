@@ -64,6 +64,8 @@ class GuildConfig(UUIDAuditBase):
 
     # Market report
     market_report_channel_id: Mapped[int | None] = mapped_column(BigInteger, default=None)
+    terminal_posts: Mapped[list[float] | None] = mapped_column(JsonB, default=None)
+    """At most two admission timestamps for the guild's rolling one-second chart posting limit."""
     market_report_last_day: Mapped[str | None] = mapped_column(String(10), default=None)
     """ISO date (``YYYY-MM-DD``, Central) of the last day the market report was posted; prevents double-posting."""
 

@@ -4,13 +4,21 @@ names, and that the generic private-apps shared ``GET`` can never serve a reserv
 
 import gzip
 import hashlib
+import json
+from email import policy
+from email.parser import BytesParser
+from io import BytesIO
 from typing import TYPE_CHECKING
 
+import httpx
 import pytest
 from litestar.testing import AsyncTestClient
+from PIL import Image
 
 from sidequest_api.domain.market.gathering import GATHER_PROFESSIONS, GATHERED
-from sidequest_common.models import Member
+from sidequest_api.domain.terminal import sharing
+from sidequest_api.lib.discord import DISCORD_TRANSPORT_STATE_KEY
+from sidequest_common.models import GuildConfig, Member
 from sidequest_common.settings import APISettings, DatabaseSettings, PrivateAppConfig, WebSettings
 from tests.conftest import GUILD_ID, TEST_API_KEY
 from tests.unit.api.conftest import MEMBER_SESSION_SECRET, _discord_transport, login_as
@@ -153,6 +161,125 @@ async def test_entitled_session_returns_identity_and_gathering(
         assert pick["skill"] == gathered.skill
         assert pick["zones"] == list(gathered.zones)
         assert pick["profession"] in GATHER_PROFESSIONS
+
+
+SHARE = {"house": 110, "item": 11370, "at": 1797548400, "days": 7, "metric": 1, "average": True}
+
+
+@pytest.fixture
+async def poster(database_url, discord_state, db_sessionmaker, monkeypatch):
+    monkeypatch.setenv("DISCORD_TOKEN", "terminal-test-token")
+    async with await _make_client(database_url, [TERMINAL_APP], discord_state) as client:
+        async with db_sessionmaker() as session:
+            session.add(GuildConfig(guild_id=GUILD_ID, market_report_channel_id=456))
+            await session.commit()
+        at = SHARE["at"]
+        catalog = {
+            "version": 1,
+            "shards": 16,
+            "items": {"11370": ["Dark Iron Ore", "COMMON", 10]},
+            "houses": [
+                {
+                    "id": 110,
+                    "name": "Alliance Auction House",
+                    "at": at,
+                    "quotes": {"11370": [5009, 5145, 5434, 282, 8832, 4720, 4100]},
+                    "history": [[at, 1050, 9200, 80, 277, 12000]],
+                }
+            ],
+        }
+        hourly = [[at - (10 - i) * 3600, 4145 + 100 * i, 4000, 30, 8, i] for i in range(11)]
+        daily = [[at - 20 * 86400, 1000, 900, 20, 1, None], [at - 86400, 1500, 1200, 10, 2, None]]
+        history = {"series": {"11370": {"110": {"hourly": hourly, "daily": daily}}}}
+        for name, payload in [("terminal", catalog), ("terminal-10", history)]:
+            response = await client.put(
+                f"/api/private-apps/{TERMINAL_SLUG}/shared/{name}.json.gz",
+                content=gzip.compress(json.dumps(payload).encode()),
+                headers=PUBLISHER_HEADERS,
+            )
+            assert response.status_code == 200
+        await login_as(client, discord_state, discord_id=98, username="Coffee", roles=[TERMINAL_ROLE_ID])
+        posts = []
+
+        def send(request):
+            assert request.url.path == "/api/v10/channels/456/messages"
+            assert request.headers["Authorization"] == "Bot terminal-test-token"
+            body = b"Content-Type: " + request.headers["Content-Type"].encode() + b"\r\n\r\n" + request.content
+            multipart = BytesParser(policy=policy.default).parsebytes(body)
+            parts = {part.get_param("name", header="content-disposition"): part for part in multipart.iter_parts()}
+            raw = parts["payload_json"].get_payload(decode=True)
+            assert isinstance(raw, bytes)
+            payload = json.loads(raw)
+            assert payload["allowed_mentions"] == {"parse": []}
+            png = parts["files[0]"]
+            assert png.get_filename() == "chart.png"
+            chart = png.get_payload(decode=True)
+            assert isinstance(chart, bytes)
+            with Image.open(BytesIO(chart)) as image:
+                assert image.format == "PNG"
+                assert image.width > image.height
+                image.verify()
+            posts.append(payload["embeds"][0])
+            return httpx.Response(discord_state.get("post_status", 200), json={"id": "789"})
+
+        client.app.state[DISCORD_TRANSPORT_STATE_KEY] = httpx.MockTransport(send)
+        yield client, posts
+
+
+async def test_chart_post_and_rolling_limit(poster, monkeypatch):
+    client, posts = poster
+    now = SHARE["at"] + 0.8
+    monkeypatch.setattr(sharing, "time", lambda: now)
+    first = await client.post("/api/terminal/share", json=SHARE)
+    assert first.status_code == 201, first.text
+    assert first.json()["url"] == f"https://discord.com/channels/{GUILD_ID}/456/789"
+    embed = posts[0]
+    assert embed["footer"]["text"] == "Posted by Coffee"
+    assert embed["title"] == "Dark Iron Ore · Alliance #110"
+    assert embed["image"]["url"] == "attachment://chart.png"
+    assert "Low 41s 45c" in embed["description"]
+    assert {"name": "Lowest ask", "value": "50s 9c", "inline": True} in embed["fields"]
+    assert "ma7=1" in embed["url"]
+    assert "item=11370" in embed["url"]
+    now += 0.3
+    second = await client.post("/api/terminal/share", json={**SHARE, "days": 30, "metric": 2})
+    assert second.status_code == 201
+    assert "Lowest ask · 30d" in posts[1]["description"]
+    assert "Low 9s" in posts[1]["description"]
+    overview = {**SHARE, "item": None}
+    limited = await client.post("/api/terminal/share", json=overview)
+    assert limited.status_code == 429
+    assert limited.headers["Retry-After"] == "1"
+    assert len(posts) == 2
+    now += 0.71
+    assert (await client.post("/api/terminal/share", json=overview)).status_code == 201
+    assert "Market overview" in posts[-1]["title"]
+    assert (await client.post("/api/terminal/share", json=overview)).status_code == 429
+
+
+async def test_share_requires_entitlement(terminal_client, discord_state):
+    assert (await terminal_client.post("/api/terminal/share", json=SHARE)).status_code == 401
+    await _login(terminal_client, discord_state, discord_id=99, roles=[OTHER_ROLE_ID])
+    assert (await terminal_client.post("/api/terminal/share", json=SHARE)).status_code == 404
+
+
+async def test_share_rejects_spoofing_changed_snapshot_and_missing_values(poster):
+    client, posts = poster
+    spoofed = {**SHARE, "author": "Someone else", "channel": 111}
+    assert (await client.post("/api/terminal/share", json=spoofed)).status_code == 400
+    assert (await client.post("/api/terminal/share", json={**SHARE, "at": 1})).status_code == 409
+    missing = {**SHARE, "metric": 5, "days": 30}
+    assert (await client.post("/api/terminal/share", json=missing)).status_code == 422
+    assert not posts
+
+
+async def test_discord_refusal_is_not_reported_as_success(poster, discord_state):
+    client, posts = poster
+    discord_state["post_status"] = 403
+    response = await client.post("/api/terminal/share", json=SHARE)
+    assert response.status_code == 502
+    assert "permissions" in response.json()["detail"]
+    assert len(posts) == 1
 
 
 # ——— Role grant / revocation ———

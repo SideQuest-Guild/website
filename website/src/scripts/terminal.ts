@@ -167,10 +167,58 @@ export function setupTerminal(signal: AbortSignal) {
   let watch = new Set<number>(),
     onlyWatch = false,
     page = 0,
-    days = params.get("view") === "pulse" && !itemId ? 1 : 7,
-    average = false,
+    days = (itemId ? [1, 7, 30, 90] : [1, 7]).includes(Number(params.get("days")))
+      ? Number(params.get("days"))
+      : params.get("view") === "pulse" && !itemId
+        ? 1
+        : 7,
+    average = params.get("ma7") === "1",
     profession = "";
   let series: Series | undefined;
+  let initialMetric = Number(params.get("metric"));
+  const post = el<HTMLButtonElement>("tm-post");
+  const postStatus = el("tm-post-status");
+  let posting = false;
+  let canPost = false;
+  let chartVersion = 0;
+  post.addEventListener("click", async () => {
+    if (posting || !canPost) return;
+    posting = post.disabled = true;
+    const version = chartVersion;
+    postStatus.classList.remove("tm-down");
+    postStatus.textContent = "Posting chart…";
+    try {
+      const result = await apiFetch<{ url: string }>("/api/terminal/share", {
+        method: "POST",
+        signal,
+        body: JSON.stringify({
+          house: house.id,
+          item: itemId || null,
+          at: house.at,
+          days,
+          metric: metric.selectedIndex + 1,
+          average,
+        }),
+      });
+      if (signal.aborted || version !== chartVersion) return;
+      const link = document.createElement("a");
+      link.href = result.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "View post";
+      postStatus.replaceChildren("Posted to Discord. ", link);
+    } catch (error) {
+      if (signal.aborted || version !== chartVersion || denied(error)) return;
+      postStatus.classList.add("tm-down");
+      postStatus.textContent =
+        error instanceof ApiError && error.status
+          ? error.detail
+          : "No confirmation. Check Discord before posting again.";
+    } finally {
+      posting = false;
+      post.disabled = !canPost;
+    }
+  });
   if (params.get("view") === "flips" && !itemId) {
     sort.value = "flips";
     workspace.classList.add("tm-open");
@@ -303,6 +351,11 @@ export function setupTerminal(signal: AbortSignal) {
       : "";
     el("tm-graph").classList.toggle("tm-negative", (stats?.move ?? 0) < 0);
     graph(chart);
+    chartVersion++;
+    canPost = Boolean(stats);
+    post.disabled = posting || !canPost;
+    postStatus.classList.remove("tm-down");
+    postStatus.textContent = canPost ? "" : "No chart to post for this selection.";
     el<HTMLButtonElement>("tm-export").disabled = !rows.length;
     exportRows = rows;
     if (isItem) el("tm-lower").innerHTML = historyTable(points, daily);
@@ -364,6 +417,9 @@ export function setupTerminal(signal: AbortSignal) {
     houseSelect.value = String(house.id);
     el("tm-home").setAttribute("aria-pressed", String(!itemId));
     metric.innerHTML = (stock ? itemMetrics : marketMetrics).map((label) => `<option>${label}</option>`).join("");
+    if (Number.isInteger(initialMetric) && initialMetric >= 1 && initialMetric <= metric.length)
+      metric.selectedIndex = initialMetric - 1;
+    initialMetric = 0;
     el("tm-loading").hidden = true;
     el("tm-chart").hidden = false;
     el("tm-lower").replaceChildren();

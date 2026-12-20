@@ -6,17 +6,19 @@ role-intersection rule as every other private app (``sidequest_api.domain.privat
 names (``terminal.json.gz``, ``terminal-<n>.json.gz``) are published through the existing private-apps
 shared-file ``PUT``, but read only here: the generic ``GET /api/private-apps/{slug}/shared/{name}`` always 404s
 for these names, even with a sync token or the publisher key (see
-``private_apps.services.RESERVED_SHARD_NAME_PATTERN``). The server never parses a shard's bytes.
+``private_apps.services.RESERVED_SHARD_NAME_PATTERN``). Only the explicit share action decodes chart data.
 """
 
 from typing import Annotated
 
-from litestar import Controller, Request, Response, get
+import httpx
+from litestar import Controller, Request, Response, get, post
 from litestar.di import NamedDependency, Provide
 from litestar.exceptions import HTTPException
 from litestar.openapi.datastructures import ResponseSpec
-from litestar.params import Parameter
+from litestar.params import JSONBody, Parameter
 from litestar.status_codes import HTTP_304_NOT_MODIFIED, HTTP_422_UNPROCESSABLE_ENTITY
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from sidequest_api.domain.market.gathering import GATHERED
 from sidequest_api.domain.private_apps.dependencies import provide_private_apps_service
@@ -27,9 +29,12 @@ from sidequest_api.domain.private_apps.services import (
     if_none_match_hit,
 )
 from sidequest_api.domain.terminal.dependencies import require_terminal_access
+from sidequest_api.domain.terminal.sharing import share_chart
+from sidequest_api.lib.discord import provide_discord_client
 from sidequest_api.lib.openapi import NOT_A_MEMBER, NOT_SIGNED_IN, SECURITY_SESSION
 from sidequest_common.models import Member
 from sidequest_common.schemas import TerminalGatherPick, TerminalIdentity
+from sidequest_common.schemas.terminal import TerminalPost, TerminalShare
 from sidequest_common.settings import WebSettings
 
 TAG = "Terminal"
@@ -76,6 +81,52 @@ class TerminalController(Controller):
     ) -> TerminalIdentity:
         app = require_terminal_access(current_member, web_settings)
         return TerminalIdentity(name=app.name, member_id=current_member.id, gathering=_gathering())
+
+    @post(
+        "/share",
+        operation_id="ShareTerminalChart",
+        dependencies={"discord_client": Provide(provide_discord_client)},
+        summary="Post a terminal chart to Discord",
+        description=(
+            "Post the selected chart as a PNG with market data and member attribution in the configured "
+            "market report channel. Requires the terminal role. Limited to two requests per second per guild."
+        ),
+        response_description="A link to the posted Discord message.",
+        responses={
+            401: NOT_SIGNED_IN,
+            403: NOT_A_MEMBER,
+            404: _NO_SUCH_TERMINAL,
+            409: ResponseSpec(None, description="The selected snapshot is no longer available."),
+            422: ResponseSpec(None, description="The chart has no matching observations."),
+            429: ResponseSpec(None, description="The guild or Discord posting limit was reached."),
+            502: ResponseSpec(None, description="Invalid published data or Discord delivery failure."),
+            503: ResponseSpec(None, description="No bot or market channel is configured."),
+        },
+    )
+    async def share(
+        self,
+        *,
+        data: JSONBody[TerminalShare],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+        private_apps_service: NamedDependency[PrivateAppsService],
+        db_session: NamedDependency[AsyncSession],
+        discord_client: NamedDependency[httpx.AsyncClient],
+        discord_bot_token: NamedDependency[str | None],
+    ) -> TerminalPost:
+        app = require_terminal_access(current_member, web_settings)
+        author = current_member.guild_nick or current_member.global_name or current_member.username
+        url = await share_chart(
+            db_session,
+            private_apps_service,
+            discord_client,
+            web_settings,
+            token=discord_bot_token,
+            slug=app.slug,
+            author=author,
+            data=data,
+        )
+        return TerminalPost(url=url)
 
     @get(
         "/{name:str}",

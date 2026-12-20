@@ -233,13 +233,19 @@ at what skill, and in which zones, from `domain/market/gathering.py`, the same t
 the terminal's own gzip-compressed JSON history shards. It's one entry in `WEB_PRIVATE_APPS` (see `.env.example`)
 marked `"terminal": true`; at most one app may set that. `GET /api/terminal` returns the identity and overview;
 `GET /api/terminal/{name}` serves only its two reserved shard names, `terminal.json.gz` and
-`terminal-<integer>.json.gz` (history shards), gzip-encoded and never decoded server-side. Both routes need a
+`terminal-<integer>.json.gz` (history shards), gzip-encoded. Both routes need a
 signed-in session holding the app's configured Discord role; unlike the rest of `/api/private-apps/*`, no sync
 token or publisher key reads them, and the generic `/api/private-apps/{slug}/shared/{name}` route refuses to
 serve those two reserved names to anyone, so they're only ever read through `/api/terminal/{name}`. `Me.terminal_name`
 carries the app's display name (or `null`) so the nav can show or hide the terminal link without a separate request.
 Discord links use `/terminal/?house=110&item=123` for a chart, `&view=pulse` instead of the item for the 24-hour
 overview, or `&view=flips` for resale candidates. An item link without a house opens the lowest tracked ask.
+
+**Post to Discord** shares the selected item or market overview in the guild's `/marketreport channel`.
+The bot needs `DISCORD_TOKEN` on the API and permission to send messages, embed links and attach files in
+that channel. Anyone there can read the shared image and figures, even without terminal access. The link
+opens the same house, metric, range and moving average for authorized members. Posts show the member's
+Discord name. The guild can submit two posts per rolling second.
 
 **Soft reserves.** A signed-in guild member makes an SR sheet for one of the three Forever raids at `/softres/`, for
 a PUG raid, and shares its link. Players pick their reserves from that raid's loot table, identifying with Discord,

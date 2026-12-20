@@ -423,6 +423,30 @@
 #tm-average[aria-pressed="true"] {
   color: var(--flavor);
 }
+#tm-share {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  margin: 10px 20px 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+#tm-post {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  border-color: var(--gold-2);
+}
+#tm-post .i-discord {
+  width: 17px;
+  height: 17px;
+  color: var(--gold);
+}
+#tm-post-status:empty::before {
+  content: "Guild market report channel";
+}
 #tm-graph {
   margin: 0 14px 0 18px;
 }
@@ -760,6 +784,9 @@
   }
   #tm-metric {
     flex: 1;
+  }
+  #tm-share {
+    margin-inline: 12px;
   }
   .tm [data-plot] {
     height: 210px;

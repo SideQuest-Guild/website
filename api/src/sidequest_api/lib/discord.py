@@ -6,6 +6,7 @@ inject ``httpx.MockTransport`` instead of calling the real Discord API (``create
 below authenticate as the guild bot (``DiscordSettings.TOKEN``), used by MCP tools to read/write Discord directly.
 """
 
+import json
 from collections.abc import AsyncIterator  # noqa: TC003 - provide_discord_client is a Litestar DI target
 from typing import Any
 from urllib.parse import urlencode
@@ -195,6 +196,7 @@ async def bot_send_channel_message(
     *,
     content: str | None = None,
     embed: dict[str, Any] | None = None,
+    chart: bytes | None = None,
 ) -> dict[str, Any]:
     """``POST /channels/{channel_id}/messages`` (bot auth).
 
@@ -206,7 +208,20 @@ async def bot_send_channel_message(
         payload["content"] = content
     if embed is not None:
         payload["embeds"] = [embed]
-    response = await _bot_request(client, bot_token, "POST", f"/channels/{channel_id}/messages", json=payload)
+    path = f"/channels/{channel_id}/messages"
+    if chart is None:
+        response = await _bot_request(client, bot_token, "POST", path, json=payload)
+    else:
+        payload["allowed_mentions"] = {"parse": []}
+        payload["attachments"] = [{"id": 0, "filename": "chart.png"}]
+        response = await _bot_request(
+            client,
+            bot_token,
+            "POST",
+            path,
+            data={"payload_json": json.dumps(payload)},
+            files={"files[0]": ("chart.png", chart, "image/png")},
+        )
     result: dict[str, Any] = response.json()
     return result
 

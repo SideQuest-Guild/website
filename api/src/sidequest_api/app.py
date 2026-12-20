@@ -130,6 +130,7 @@ def create_app(
         before_send=[prevent_private_download_caching],
         dependencies={
             "web_settings": Provide(lambda: web_settings, sync_to_thread=False),
+            "discord_bot_token": Provide(lambda: bot_token, sync_to_thread=False),
             "wowsims_dir": Provide(lambda: wowsims_dir, sync_to_thread=False),
             "authenticated_member": Provide(provide_authenticated_member),
             "current_member": Provide(provide_current_member),
