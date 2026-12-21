@@ -18,11 +18,12 @@ from wow import AsyncClient
 
 from sidequest_api.domain.characters.dependencies import provide_characters_service
 from sidequest_api.domain.characters.services import CharactersService
+from sidequest_api.domain.sims import engine
 from sidequest_api.domain.sims.dependencies import provide_sims_service
 from sidequest_api.domain.sims.services import SimsService
 from sidequest_api.lib.game_data import provide_game_data
 from sidequest_api.lib.openapi import GuildIdPath
-from sidequest_common.schemas import SimJobSchema, SimRequest
+from sidequest_common.schemas import ItemRef, SimJobSchema, SimRequest
 
 _NOT_FOUND = ResponseSpec(None, description="No sim job with this id.")
 
@@ -37,6 +38,22 @@ class SimsController(Controller):
         "characters_service": Provide(provide_characters_service),
         "game_data": Provide(provide_game_data),
     }
+
+    @get(
+        "/items",
+        operation_id="SearchSimItems",
+        summary="Find items supported by the simulator",
+        description="Search the same WoWSims catalog used to validate swaps and wearing overrides by name or item id.",
+        response_description="Up to 25 matches, with the exact item ids to use in a sim request.",
+    )
+    async def search_sim_items(
+        self,
+        guild_id: GuildIdPath,  # noqa: ARG002 - guild-scoped bot route; all guilds use the same catalog
+        q: Annotated[str, Parameter(description="Item name fragment or numeric id.", min_length=2, max_length=100)],
+        wowsims_dir: NamedDependency[Path],
+    ) -> list[ItemRef]:
+        catalog = engine.item_db(wowsims_dir)
+        return [ItemRef(id=key, name=catalog.db()[key]["name"]) for key in catalog.search_items(q)]
 
     @post(
         "/",

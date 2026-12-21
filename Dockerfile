@@ -25,7 +25,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git protobuf-co
 # Pinned so a game-data change upstream can't silently change sim results; bump deliberately after checking
 # `siml fmt -check ui/specs` and a known build still passes (mirrors the wow-forever-sim skill's `setup`).
 # The full commit id, fetched alone: a full clone of the repo is over a gigabyte and the build needs no history.
-ARG WOWSIMS_COMMIT=d0ab8659ea4c638e9f1a09710e77bb7655ac3399
+ARG WOWSIMS_COMMIT=d500f7ebbf2848242ab567c536bcdccb9748d1ee
 WORKDIR /src
 RUN git init -q . \
     && git fetch -q --depth 1 https://github.com/wowsims/forever ${WOWSIMS_COMMIT} \

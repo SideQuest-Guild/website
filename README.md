@@ -209,13 +209,15 @@ its raid is starting. The Discord side is `plugins/group_finder.py` in the bot r
 
 **Sims.** In the Discord **Gear sims** post in `#class-halls`, a member writes a message naming a character and up
 to 6 items to try (a Wowhead link, item id, or item name; `slot:` in front picks the slot, `+enchant` after adds an
-enchant). The bot queues it
-through the API, which takes the character's gear from its Battle.net sheet, runs
+enchant). For swaps and `wearing:` lines, the sim corrects a single typo when only one item matches and notes
+the correction in the result. For ambiguous names, use the item id or Wowhead link instead.
+The bot queues it through the API, which takes the character's gear from its Battle.net sheet, runs
 [wowsims/forever](https://github.com/wowsims/forever)'s CLI in the web process (one sim at a time per pod, 5,000
 runs per scenario), and the bot replies with threat and damage-taken changes for tanks or DPS changes for everyone
 else, per target count and mob type, with differences inside two standard errors marked as noise. The sim models
-level 60 against generic mobs, not real encounters, so only characters level 55 and up can be simmed. Healers,
-enhancement shamans and warlocks can't be simmed yet: wowsims has no healing rotation, and the other two rotations
+level 60 against generic mobs, not real encounters. Lower-level characters keep their gear but use level-60 stats
+and spell ranks. The `/sim` command searches the same catalog as the runner via `GET /api/guilds/{guild_id}/sims/items`.
+Healers, enhancement shamans and warlocks can't be simmed yet: wowsims has no healing rotation, and the other two rotations
 are only built by the wowsims website. Battle.net doesn't publish talent ranks, so a sim uses the spec's default
 talents unless the post gives a talent string. The CLI and its data come from a pinned wowsims/forever commit in the
 Dockerfile (`WOWSIMS_DIR`, default `/opt/wowsims`); the API side is `api/src/sidequest_api/domain/sims/`.

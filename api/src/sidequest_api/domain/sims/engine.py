@@ -10,7 +10,7 @@ Each spec's talents come from its ``defaults.siml`` (else the first ``talentsStr
 rotation from the file ``defaults.siml`` uses, the rotation written inline there, or ``apls/`` (JSON presets printed
 as SIML with ``wowsimcli siml print``); see :func:`load_spec_preset`. :data:`UNSUPPORTED_SPECS` lists the specs with no
 rotation this service can run (healers, and the specs whose rotation only the wowsims website builds), and
-:func:`check_simmable` turns those and too-low levels into a 400 before a job is queued.
+:func:`check_simmable` rejects those specs before a job is queued. All characters are modeled at level 60.
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ import re
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from string import ascii_lowercase
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -227,20 +228,14 @@ def spec_line(class_name: str, spec: str) -> str:
         raise SimEngineError(msg) from None
 
 
-# wowsims/forever models a level-60 character only. A few levels short still compares gear sensibly (the sim was used
-# that way at 57); far below, the spell ranks and stats differ too much for the numbers to mean anything.
 SIM_LEVEL = 60
-MIN_LEVEL = 55
 
 
-def check_simmable(class_name: str, spec: str, level: int) -> None:
-    """Raise if (class, spec) or ``level`` is one this service can't sim, with the reason in the member's words."""
+def check_simmable(class_name: str, spec: str) -> None:
+    """Raise if the service can't run this spec, with the reason in the member's words."""
     spec_line(class_name, spec)
     if reason := UNSUPPORTED_SPECS.get((class_name, spec)):
         msg = f"{class_name.title()} {spec} can't be simmed: {reason}"
-        raise SimEngineError(msg)
-    if level < MIN_LEVEL:
-        msg = f"the sim only models level {SIM_LEVEL} characters; level {MIN_LEVEL}+ is close enough, {level} isn't"
         raise SimEngineError(msg)
 
 
@@ -316,6 +311,35 @@ class ResolvedSwap:
     notes: list[str] = field(default_factory=list)
 
 
+# Only correct full names, not short fragments or numeric variants. Bound the work on untrusted input.
+_MIN_TYPO_LENGTH = 6
+_MAX_TYPO_LENGTH = 64
+
+
+def _item_typo_matches(name: str, items: dict[str, int]) -> list[str]:
+    """Look up single edits directly in the SIML table rather than scoring every item in the catalog."""
+    if not _MIN_TYPO_LENGTH <= len(name) <= _MAX_TYPO_LENGTH or not name.replace("_", "").isalpha():
+        return []
+
+    matches: set[str] = set()
+
+    def consider(candidate: str) -> None:
+        if candidate in items:
+            matches.add(candidate)
+
+    for i in range(len(name) + 1):
+        left, right = name[:i], name[i:]
+        if right:
+            consider(left + right[1:])
+        if len(right) > 1:
+            consider(left + right[1] + right[0] + right[2:])
+        for letter in ascii_lowercase + "_":
+            consider(left + letter + right)
+            if right:
+                consider(left + letter + right[1:])
+    return sorted(matches)
+
+
 class ItemDB:
     """The wowsims checkout's item/suffix/enchant name tables and item database, loaded once per checkout.
 
@@ -355,6 +379,30 @@ class ItemDB:
                 self._name_by_id.setdefault(candidate_id, name)
         return self._name_by_id.get(item_id)
 
+    @functools.cached_property
+    def _search_names(self) -> list[tuple[str, int]]:
+        """One entry per usable item id, even when several items share a display name or SIML aliases."""
+        return [
+            (snake(item["name"]), item_id)
+            for item_id, item in self.db().items()
+            if self.item_name_by_id(item_id) is not None
+        ]
+
+    def search_items(self, query: str) -> list[int]:
+        """Discord's first 25 matches: exact name, prefix, then substring, with typo matches on a miss."""
+        text = snake(query)
+        if not text:
+            return []
+        if text.isdigit():
+            item_id = int(text)
+            return [item_id] if item_id in self.db() and self.item_name_by_id(item_id) else []
+        matches = [(name, item_id) for name, item_id in self._search_names if text in name]
+        if not matches:
+            items = self.names()["items"]
+            return [items[name] for name in _item_typo_matches(text, items) if items[name] in self.db()][:25]
+        matches.sort(key=lambda pair: (pair[0] != text, not pair[0].startswith(text), pair))
+        return [item_id for _, item_id in matches[:25]]
+
     def item_slots(self, item_id: int, *, dual_wield: bool) -> tuple[SimSlot, ...]:
         """The sim slot(s) ``item_id`` can go in, from its ``ItemType``/``HandType``/``WeaponType`` proto enum numbers.
 
@@ -374,8 +422,8 @@ class ItemDB:
             return _ITEM_TYPE_SLOT.get(item_type, ())
         return ()
 
-    def resolve_item(self, ref: str) -> tuple[int, str]:
-        """``ref`` (a numeric id, a wowhead URL, or a name) -> ``(item_id, siml_name)``, or raise with suggestions."""
+    def resolve_item(self, ref: str, *, notes: list[str] | None = None) -> tuple[int, str]:
+        """Resolve an id, Wowhead URL or name, reporting any unambiguous spelling correction in ``notes``."""
         match = _WOWHEAD_ITEM_RE.search(ref)
         candidate = match.group(1) if match else ref
         if candidate.isdigit():
@@ -386,14 +434,23 @@ class ItemDB:
                 raise SimEngineError(msg)
             return item_id, name
         snaked = snake(ref)
-        if snaked in self.names()["items"]:
-            return self.names()["items"][snaked], snaked
+        items = self.names()["items"]
+        if snaked in items:
+            return items[snaked], snaked
         item_id = self._by_name().get(ref.strip().casefold())
         if item_id is not None:
             name = self.item_name_by_id(item_id)
             if name:
                 return item_id, name
-        suggestions = [name for name in self.names()["items"] if snaked in name][:5]
+        matches = _item_typo_matches(snaked, items)
+        if len(matches) == 1:
+            name = matches[0]
+            item_id = items[name]
+            if notes is not None:
+                display = self.db().get(item_id, {}).get("name", name)
+                notes.append(f"Interpreted {ref!r} as {display}.")
+            return item_id, name
+        suggestions = matches[:5] or [name for name in items if snaked in name][:5]
         msg = f"unknown item {ref!r}"
         if suggestions:
             msg += f"; close matches: {', '.join(suggestions)}"
@@ -467,8 +524,8 @@ def _gear_entry_from_api(piece: CharacterGear, db: ItemDB, notes: list[str]) -> 
 
 def resolve_sim_item(item: SimItem, db: ItemDB, *, dual_wield: bool) -> ResolvedSwap:
     """A requested :class:`SimItem` resolved to a :class:`GearEntry` and the slot(s) it can go in for this spec."""
-    item_id, name = db.resolve_item(item.item)
     notes: list[str] = []
+    item_id, name = db.resolve_item(item.item, notes=notes)
     suffix = None
     if item.suffix:
         suffix = db.resolve_suffix(item.suffix)

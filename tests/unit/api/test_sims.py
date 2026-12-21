@@ -55,6 +55,12 @@ def wowsims_dir(tmp_path: Path) -> Path:
             "test_mace": 2003,
             "test_shield": 2004,
             "test_off_hand_dagger": 2005,
+            "draconian_deflector": 12602,
+            "bulwark_of_lost_seasons": 278216,
+            "the_immovable_object": 19321,
+            "test_wing": 3002,
+            "dreamweave_vest": 10021,
+            "vestments_of_the_atalai_prophet": 10806,
         },
         "suffixes": {"of_the_bear": "of_the_bear"},
         "enchants": {"minor_spell_power": "minor_spell_power"},
@@ -70,6 +76,12 @@ def wowsims_dir(tmp_path: Path) -> Path:
             {"id": 2003, "name": "Test Mace", "type": 13, "handType": 2, "weaponType": 4},
             {"id": 2004, "name": "Test Shield", "type": 13, "handType": 3, "weaponType": 7},
             {"id": 2005, "name": "Test Off Hand Dagger", "type": 13, "handType": 3, "weaponType": 2},
+            {"id": 12602, "name": "Draconian Deflector", "type": 13, "handType": 3, "weaponType": 7},
+            {"id": 278216, "name": "Bulwark of Lost Seasons", "type": 13, "handType": 3, "weaponType": 7},
+            {"id": 19321, "name": "The Immovable Object", "type": 13, "handType": 3, "weaponType": 7},
+            {"id": 3002, "name": "Test Wing", "type": 11},
+            {"id": 10021, "name": "Dreamweave Vest", "type": 5},
+            {"id": 10806, "name": "Vestments of the Atal'ai Prophet", "type": 5},
         ]
     }
     (root / "assets" / "database" / "db.json").write_text(json.dumps(db))
@@ -181,6 +193,28 @@ def test_unknown_item_raises_with_suggestions(wowsims_dir: Path) -> None:
         engine.ItemDB(wowsims_dir).resolve_item("nonexistent gizmo")
 
 
+@pytest.mark.parametrize(
+    "typo", ["Draconian Reflector", "Draconian Deflectr", "Draconian Deflectorr", "Draconian Defelctor"]
+)
+def test_corrects_one_item_typo_and_reports_it(wowsims_dir: Path, typo: str) -> None:
+    resolved = engine.resolve_sim_item(SimItem(item=typo), engine.ItemDB(wowsims_dir), dual_wield=False)
+    assert resolved.entry.item_id == 12602
+    assert resolved.notes == [f"Interpreted {typo!r} as Draconian Deflector."]
+
+
+def test_ambiguous_typo_suggests_both_items_instead_of_guessing(wowsims_dir: Path) -> None:
+    db = engine.ItemDB(wowsims_dir)
+    with pytest.raises(engine.SimEngineError, match="test_ring, test_wing"):
+        db.resolve_item("Test Sing")
+    assert db.resolve_item("Test Wing") == (3002, "test_wing")
+
+
+@pytest.mark.parametrize("ref", ["12603", "https://www.wowhead.com/forever/item=12603/draconian-deflector"])
+def test_never_corrects_unknown_ids(wowsims_dir: Path, ref: str) -> None:
+    with pytest.raises(engine.SimEngineError, match="item id 12603 is not in the sim database"):
+        engine.ItemDB(wowsims_dir).resolve_item(ref)
+
+
 def test_ambiguous_slot_item_needs_a_slot_unless_single_slot(wowsims_dir: Path) -> None:
     db = engine.ItemDB(wowsims_dir)
     resolved = engine.resolve_sim_item(SimItem(item="test_ring"), db, dual_wield=False)
@@ -271,22 +305,12 @@ def test_inline_rotation_is_none_without_a_priority_list() -> None:
 
 
 @pytest.mark.parametrize(
-    ("class_name", "spec", "level", "match"),
-    [
-        ("priest", "healer", 60, "no healing rotation"),
-        ("warlock", "dps", 60, "wowsims website"),
-        ("paladin", "protection", 54, "only models level 60"),
-    ],
+    ("class_name", "spec", "match"),
+    [("priest", "healer", "no healing rotation"), ("warlock", "dps", "wowsims website")],
 )
-def test_check_simmable_refuses_unsupported_specs_and_low_levels(
-    class_name: str, spec: str, level: int, match: str
-) -> None:
+def test_check_simmable_refuses_unsupported_specs(class_name: str, spec: str, match: str) -> None:
     with pytest.raises(engine.SimEngineError, match=match):
-        engine.check_simmable(class_name, spec, level)
-
-
-def test_check_simmable_accepts_a_level_55_tank() -> None:
-    engine.check_simmable("paladin", "protection", 55)
+        engine.check_simmable(class_name, spec)
 
 
 _TALENT_TREE_INDEX = Path(__file__).parent / "fixtures" / "battlenet" / "static" / "talent-tree" / "index.json"
@@ -340,6 +364,21 @@ def test_delta_pct_and_noise() -> None:
 
 
 # ---------- request validation (400s) ----------
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("lost sea", [{"id": 278216, "name": "Bulwark of Lost Seasons"}]),
+        ("Draconian Reflector", [{"id": 12602, "name": "Draconian Deflector"}]),
+        ("10806", [{"id": 10806, "name": "Vestments of the Atal'ai Prophet"}]),
+        ("zzzzz", []),
+    ],
+)
+async def test_search_sim_catalog(sim_client: AsyncTestClient, query: str, expected: list[dict]) -> None:
+    response = await sim_client.get(f"{SIMS_PATH}/items", params={"q": query})
+    assert response.status_code == 200
+    assert response.json() == expected
 
 
 async def test_queue_sim_rejects_unknown_character(sim_client: AsyncTestClient) -> None:
@@ -437,6 +476,29 @@ def _fake_game_data(battlenet: dict) -> AsyncClient:
     )
 
 
+async def test_leveling_mage_keeps_gear_and_gets_level_60_notice(
+    wowsims_dir: Path, battlenet: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    async with db_sessionmaker() as session:
+        mage = await _store_character(session, slug="hank-stank", name="Hank", surname="Stank")
+        mage.level, mage.wow_class, mage.spec = 53, "mage", "Frost"
+        await session.commit()
+        prepared = await prepare_sim(
+            SimRequest(
+                character="Hank Stank",
+                swaps=[SimItem(item="Vestments of the Atal'ai Prophet")],
+                wearing=[SimItem(item="Dreamweave Vest")],
+            ),
+            characters_service=CharactersService(session=session),
+            game_data=_fake_game_data(battlenet),
+            wowsims_dir=wowsims_dir,
+        )
+    assert prepared.level == 53
+    assert any("Level 53 character simulated at level 60" in note for note in prepared.notes)
+    assert prepared.baseline["chest"].item_id == 10021
+    assert prepared.comparisons[0].gear["chest"].item_id == 10806
+
+
 async def test_prepare_sim_builds_one_comparison_for_a_single_slot_swap(
     wowsims_dir: Path, battlenet: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
@@ -453,6 +515,36 @@ async def test_prepare_sim_builds_one_comparison_for_a_single_slot_swap(
         assert prepared.role == "tank"
         assert prepared.comparisons[0].gear["main_hand"].name == "new_sword"
         assert prepared.baseline["main_hand"].name == "old_sword"
+
+
+@pytest.mark.parametrize(
+    ("wearing", "expected_id"),
+    [("Bulwark of Lost Seasons", 278216), ("The Immovable Object", 19321), ("Bulwark of Lost Sesons", 278216)],
+)
+async def test_shield_comparison_resolves_both_item_lines(
+    wowsims_dir: Path,
+    battlenet: dict,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    wearing: str,
+    expected_id: int,
+) -> None:
+    async with db_sessionmaker() as session:
+        await _store_character(session)
+        prepared = await prepare_sim(
+            SimRequest(
+                character="Legs Behindhead",
+                swaps=[SimItem(item="Draconian Reflector")],
+                wearing=[SimItem(item=wearing)],
+            ),
+            characters_service=CharactersService(session=session),
+            game_data=_fake_game_data(battlenet),
+            wowsims_dir=wowsims_dir,
+        )
+    (comparison,) = prepared.comparisons
+    assert prepared.baseline["off_hand"].item_id == expected_id
+    assert comparison.gear["off_hand"].item_id == 12602
+    assert any("Draconian Deflector" in note for note in prepared.notes)
+    assert any("Bulwark of Lost Seasons" in note for note in prepared.notes) == ("Sesons" in wearing)
 
 
 async def test_wearing_drops_notes_about_the_sheet_piece_it_replaces(

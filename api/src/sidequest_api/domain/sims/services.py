@@ -178,7 +178,7 @@ async def prepare_sim(
     )
     spec = engine.normalize_spec(class_name, battlenet_spec, request.spec)
     role = engine.role_for(class_name, spec)
-    engine.check_simmable(class_name, spec, level)
+    engine.check_simmable(class_name, spec)
 
     item_db = engine.item_db(wowsims_dir)
     dual_wield = (class_name, spec) in engine.DUAL_WIELD_SPECS
@@ -191,7 +191,7 @@ async def prepare_sim(
     if not request.talents:
         notes.append(f"Talents: the sim's default {spec} build; Battle.net doesn't publish your talent ranks")
     if level < engine.SIM_LEVEL:
-        notes.append(f"Simmed as level {engine.SIM_LEVEL}; at {level}, read the changes as relative, not exact")
+        notes.append(f"Level {level} character simulated at level {engine.SIM_LEVEL} (stats and spell ranks).")
 
     return PreparedSim(
         character_name=display_name,
