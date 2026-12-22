@@ -851,6 +851,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     }
 
     let savingBoss = false;
+    const expandedKills = new Set<string>();
 
     function bossControl(boss: SoftresBoss): string {
       if (!sheet || !isEncounter(boss)) {
@@ -883,6 +884,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           signal,
         });
         sheet.downed_bosses = updated.downed_bosses;
+        expandedKills.delete(name);
         picksStatusEl.dataset.tone = "";
         picksStatusEl.textContent = "";
       } catch (err) {
@@ -906,13 +908,19 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         return "";
       }
       const links = raid ? bossGuideLinksHtml(raid.slug, boss.name) : "";
+      const name = escapeHtml(boss.name);
+      const down = sheet?.downed_bosses.includes(boss.name);
+      const expanded = !down || expandedKills.has(boss.name);
+      const heading = down
+        ? `<button type="button" class="boss-disclosure" data-kill="${name}" aria-expanded="${expanded}">${name}</button>`
+        : name;
       return `
       <div class="softres-boss-group">
         <div class="softres-boss-heading">
-          <h3 class="sub-title">${escapeHtml(boss.name)}</h3>
+          <h3 class="sub-title">${heading}</h3>
           ${links}${bossControl(boss)}
         </div>
-        <ul class="softres-item-grid">${items.map(itemRowHtml).join("")}</ul>
+        <ul class="softres-item-grid" ${expanded ? "" : "hidden"}>${items.map(itemRowHtml).join("")}</ul>
       </div>`;
     }
 
@@ -944,6 +952,26 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       }
       for (const button of bossesEl.querySelectorAll<HTMLButtonElement>(".boss-toggle")) {
         button.addEventListener("click", () => void markBoss(button), { signal });
+      }
+      for (const button of bossesEl.querySelectorAll<HTMLButtonElement>(".boss-disclosure")) {
+        button.addEventListener(
+          "click",
+          () => {
+            const name = button.dataset.kill;
+            const grid = button.closest(".softres-boss-group")?.querySelector<HTMLElement>(".softres-item-grid");
+            if (!name || !grid) {
+              return;
+            }
+            if (grid.hidden) {
+              expandedKills.add(name);
+            } else {
+              expandedKills.delete(name);
+            }
+            button.setAttribute("aria-expanded", String(grid.hidden));
+            grid.hidden = !grid.hidden;
+          },
+          { signal },
+        );
       }
       for (const toggle of bossesEl.querySelectorAll<HTMLButtonElement>(".hard-reserve-toggle")) {
         toggle.addEventListener(

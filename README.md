@@ -253,7 +253,8 @@ Discord name. The guild can submit two posts per rolling second.
 a PUG raid, and shares its link. Players pick their reserves from that raid's loot table, identifying with Discord,
 Battle.net, both, or just a typed character name. Members who linked Battle.net through the guild don't need a second
 sign-in. The leader and officers can mark bosses down or undo a kill beside the guide and video links, even after
-locking the sheet. Everyone can see progress, and existing picks stay intact. The leader can fix a name or class, see
+locking the sheet. Defeated bosses collapse without losing picks. Anyone can select a boss's name to see the loot
+again without changing the kill status. The leader can fix a name or class, see
 the full change history, and copy either the `SQS1:` string for the SideQuest addon (shows reservations against the
 live raid roster and announces reservers when loot drops) or a CSV. `make softres-loot` refreshes the raid guides
 and reserve lists together from OneForAll and [wowtbc.gg](https://wowtbc.gg/warcraftforever/loot-tables/raids/).

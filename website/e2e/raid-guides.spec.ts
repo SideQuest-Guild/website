@@ -229,13 +229,23 @@ test.describe("soft-reserve sheet boss links", () => {
     await expect(page.locator("#identity-signed-in")).toContainText("Wanderer#1234");
     await expect(page.getByRole("link", { name: "Sign in with Battle.net" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Not you?" })).toHaveCount(0);
-    await page.locator('.softres-item-btn[data-item-id="278202"]').click();
+    const item = page.locator('.softres-item-btn[data-item-id="278202"]');
+    const disclosure = page.getByRole("button", { name: "Bandalar", exact: true });
+    await item.click();
     await page.getByRole("button", { name: "Mark Bandalar down" }).click();
     await expect(page.locator("#boss-progress")).toHaveText("1 of 2 bosses down");
     await expect(page.locator("#picks-chips")).toContainText("Dreampiercer");
+    await expect(item).toBeHidden();
+    await expect(page.locator('.softres-item-btn[data-item-id="278271"]')).toBeVisible();
+    await disclosure.click();
+    await expect(item).toBeVisible();
+    await expect(page.locator("#boss-progress")).toHaveText("1 of 2 bosses down");
     await page.reload();
+    await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    await expect(item).toBeHidden();
     await page.getByRole("button", { name: "Undo Bandalar kill" }).click();
     await expect(page.locator("#boss-progress")).toHaveText("0 of 2 bosses down");
+    await expect(item).toBeVisible();
   });
 
   test("a matched boss gets a Guide link and a Video link when its stop has a clip", async ({ page, site }) => {
