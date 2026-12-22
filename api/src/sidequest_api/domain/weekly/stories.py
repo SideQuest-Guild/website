@@ -8,11 +8,13 @@ left out, except "Coming Up", which always carries at least the standing links.
 from __future__ import annotations
 
 from datetime import date, timedelta
+from statistics import median
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
 
+from sidequest_api.domain.market.report import MOVER_MIN_CHANGE, MOVER_MIN_PRICE, MOVER_MIN_SOLD
 from sidequest_api.domain.weekly.schemas import Line, Section
 from sidequest_common.models import (
     CharacterMilestone,
@@ -31,17 +33,16 @@ if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
 QUALITY_NAMES: dict[int, str] = {1: "Common", 2: "Uncommon", 3: "Rare", 4: "Epic", 5: "Legendary"}
-MOVER_MIN_PRICE = 500
-"""5 silver: a copper item's swing is noise below this."""
-MOVER_MIN_CHANGE = 10.0
-MOVER_MIN_SOLD = 10.0
+MIN_PRICED_DAYS = 5
+MARKET_LIMIT = 3
 SECTION_LINE_LIMIT = 4
 
 
 def _gold(copper: int) -> str:
     gold, remainder = divmod(copper, 10000)
-    silver = remainder // 100
-    return f"{gold}g{silver:02d}s" if gold else f"{silver}s"
+    silver, coins = divmod(remainder, 100)
+    price = f"{gold}g{silver:02d}s" if gold else f"{silver}s"
+    return f"{price}{coins:02d}c" if coins else price
 
 
 async def _milestones(session: AsyncSession, start: datetime, end: datetime) -> Section | None:
@@ -210,52 +211,55 @@ async def _standout_loot(session: AsyncSession, start: datetime, end: datetime) 
     return Section(title="Standout Loot", lines=lines)
 
 
-_MIN_PRICED_DAYS = 2
-
-
-def _window_change_pct(days: list, start_day: date, end_day: date) -> float | None:
-    """Percent change between the first and last priced day of ``days`` inside ``[start_day, end_day)``."""
-    priced = sorted(
-        (parsed, market)
-        for day, _low, market in days
-        if market > 0 and start_day <= (parsed := date.fromisoformat(day)) < end_day
-    )
-    if len(priced) < _MIN_PRICED_DAYS:
+def _weekly_lows(days: list, end: date) -> tuple[int, int] | None:
+    """Compare the medians of daily low asks in the two weeks before the UTC cutoff."""
+    recent = end - timedelta(days=7)
+    before = recent - timedelta(days=7)
+    lows = {d: low for day, low, _ in days if low > 0 and before <= (d := date.fromisoformat(day)) < end}
+    old = [p for d, p in lows.items() if d < recent]
+    new = [p for d, p in lows.items() if d >= recent]
+    if min(len(old), len(new)) < MIN_PRICED_DAYS:
         return None
-    base, now = priced[0][1], priced[-1][1]
-    if base <= 0:
-        return None
-    return (now - base) / base * 100
+    return round(median(old)), round(median(new))
 
 
-async def _market_movement(session: AsyncSession, start: datetime, end: datetime) -> Section | None:
+async def _market_movement(session: AsyncSession, end: datetime) -> Section | None:
     items = await session.stream_scalars(
         select(MarketItem)
-        .where(MarketItem.market >= MOVER_MIN_PRICE, MarketItem.sold_per_day >= MOVER_MIN_SOLD)
+        .where(
+            MarketItem.stack_size > 1,
+            MarketItem.vendor_buy == 0,
+            MarketItem.sale_price >= MOVER_MIN_PRICE,
+            MarketItem.sold_per_day >= MOVER_MIN_SOLD,
+        )
+        .order_by(MarketItem.house_id, MarketItem.item_id)
         .execution_options(yield_per=200)
     )
-    start_day, end_day = start.date(), end.date()
-    movers: list[tuple[float, float, MarketItem]] = []
+    movers: list[tuple[float, Line]] = []
+    cutoff = end.date()
     async for item in items:
-        change = _window_change_pct(item.days, start_day, end_day)
-        if change is None or abs(change) < MOVER_MIN_CHANGE:
+        prices = _weekly_lows(item.days, cutoff)
+        if not prices or min(prices) < MOVER_MIN_PRICE:
             continue
-        movers.append((abs(change), change, item))
+        old, new = prices
+        # Require actual sales in the same price range as both weeks of listings.
+        if not max(prices) / 2 <= item.sale_price <= min(prices) * 2:
+            continue
+        change = abs(new - old) / old * 100
+        if change < MOVER_MIN_CHANGE or (len(movers) == MARKET_LIMIT and change <= movers[-1][0]):
+            continue
+        direction = "up" if new > old else "down"
+        line = Line(
+            text=f"{item.name} {direction} {change:.0f}% · Median daily low: {_gold(old)} to {_gold(new)} "
+            f"week over week · House #{item.house_id}",
+            url=f"/items/detail/?id={item.item_id}&house={item.house_id}",
+        )
+        movers.append((change, line))
         movers.sort(key=lambda row: row[0], reverse=True)
-        del movers[3:]
+        del movers[MARKET_LIMIT:]
     if not movers:
         return None
-    lines = []
-    for _, change, item in movers[:3]:
-        direction = "up" if change > 0 else "down"
-        lines.append(
-            Line(
-                text=f"{item.name} {direction} {abs(change):.0f}% · House #{item.house_id} · "
-                f"typical price {_gold(item.market)}",
-                url=f"/items/detail/?id={item.item_id}&house={item.house_id}",
-            )
-        )
-    return Section(title="Berkshire Market", lines=lines)
+    return Section(title="Berkshire Market", lines=[line for _, line in movers])
 
 
 async def _coming_up(session: AsyncSession, end: datetime) -> Section:
@@ -296,7 +300,7 @@ async def stories(session: AsyncSession, start: datetime, end: datetime, guild_i
         await _boss_kills(session, start, end, guild_id),
         await _closest_wipe(session, start, end, guild_id),
         await _standout_loot(session, start, end),
-        await _market_movement(session, start, end),
+        await _market_movement(session, end),
     ]
     sections = [section for section in results if section is not None]
     sections.append(await _coming_up(session, end))

@@ -261,41 +261,44 @@ async def test_standout_loot_ranks_by_quality(db_sessionmaker: async_sessionmake
     assert loot.lines[0].text == "Legs-Behindhead won Thunderfury (Epic)"
 
 
-async def test_market_movement_flags_big_risers(db_sessionmaker: async_sessionmaker[AsyncSession]) -> None:
-    async with db_sessionmaker() as session:
-        session.add(
-            MarketItem(
-                house_id=1,
-                item_id=4340,
-                name="Arcanite Bar",
-                quality="RARE",
-                market=20_000,
-                sold_per_day=15.0,
-                days=[
-                    ["2026-12-14", 9_000, 10_000],
-                    ["2026-12-20", 18_000, 20_000],
-                ],
-            )
+async def test_market_movement_uses_two_weeks_of_daily_lows(db_sessionmaker: async_sessionmaker[AsyncSession]) -> None:
+    def item(key, name, lows, **kwargs):
+        days = [
+            [(END - timedelta(days=14 - i)).date().isoformat(), low, 52_400 if i == 13 else 380]
+            for i, low in enumerate(lows)
+        ]
+        return MarketItem(
+            house_id=111,
+            item_id=key,
+            name=name,
+            market=52_400,
+            sold_per_day=15,
+            days=days,
+            **{"sale_price": 15_000, "stack_size": 20, **kwargs},
         )
-        # Too small a move to matter.
-        session.add(
-            MarketItem(
-                house_id=1,
-                item_id=4341,
-                name="Linen Cloth",
-                quality="COMMON",
-                market=1_000,
-                sold_per_day=20.0,
-                days=[
-                    ["2026-12-14", 950, 1_000],
-                    ["2026-12-20", 970, 1_020],
-                ],
-            )
+
+    up = [10_000] * 7 + [20_000] * 7
+    async with db_sessionmaker() as session:
+        session.add_all(
+            [
+                item(1, "Arcanite Bar", [10_000] * 7 + [20_000] * 6 + [999_999, 1]),
+                item(2, "Runecloth", [20_000] * 7 + [10_001] * 7),
+                item(3, "Blank Parchment", up, vendor_buy=125),
+                item(4, "Dig Rat", [10_000] * 7 + [0] * 3 + [20_000] * 4),
+                item(5, "Twice-Spiced Raptor Slice", [10_000] * 13 + [52_400]),
+                item(6, "Gear", up, stack_size=1),
+                item(7, "Inflated", [10_000] * 7 + [1_300_000] * 7),
+                item(8, "No sales", up, sale_price=0),
+            ]
         )
         await session.commit()
         sections = await stories(session, START, END, 1)
     market = _section(sections, "Berkshire Market")
-    assert market.lines[0].text.startswith("Arcanite Bar up 100%")
+    assert [line.text for line in market.lines] == [
+        "Arcanite Bar up 100% · Median daily low: 1g00s to 2g00s week over week · House #111",
+        "Runecloth down 50% · Median daily low: 2g00s to 1g00s01c week over week · House #111",
+    ]
+    assert market.lines[0].url == "/items/detail/?id=1&house=111"
 
 
 async def test_coming_up_lists_next_weeks_scheduled_events(db_sessionmaker: async_sessionmaker[AsyncSession]) -> None:

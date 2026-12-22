@@ -28,7 +28,7 @@ type Newspaper = {
 type Results = { entered: string[]; correct: string[]; titles: string[] };
 type Desk = {
   preview: Issue;
-  draft: Record<string, string | number | null>;
+  draft: Record<string, string | number | number[] | null> & { quip_ids: number[] };
   lessons: string[];
   contributions: { kind: string; id: number; author: string; value: string }[];
 };
@@ -93,10 +93,11 @@ function readers(issue: Issue, open: boolean, signedIn: boolean) {
   const actions = open && signedIn;
   const form = (kind: string, fields: string, label: string) =>
     `<form data-kind="${kind}">${fields}${actions ? `<button>${label}</button>` : ""}<p role="status"></p></form>`;
-  const login = `/auth/discord/login?next=${encodeURIComponent(`/weekly/?week=${issue.week}#readers`)}`;
+  const login = (section: string) =>
+    `/auth/discord/login?next=${encodeURIComponent(`/weekly/?week=${issue.week}#${section}`)}`;
   const invite = !open
     ? "Entries have closed for this issue."
-    : `${signedIn ? "" : `<a href="${login}">Sign in as a guild member</a> to enter. `}One entry per activity. Entries close Sunday at 11:59 pm Central. We publish the winner’s name next Monday.`;
+    : `${signedIn ? "" : `<a href="${login("readers")}">Sign in as a guild member</a> to enter. `}One entry per activity. Entries close Sunday at 11:59 pm Central.${issue.prize ? " We publish the winner’s name next Monday." : ""}`;
   const prize =
     open && issue.prize
       ? `<p><strong>${issue.hunt ? "Treasure hunt prize" : "Prize draw"}: ${esc(issue.prize)}</strong></p>${!issue.hunt && actions ? form("giveaway", "", "Enter the draw") : ""}`
@@ -106,14 +107,20 @@ function readers(issue: Issue, open: boolean, signedIn: boolean) {
     `<fieldset ${actions ? "" : "disabled"}><legend>${esc(issue.quiz.question)}</legend>${issue.quiz.choices.map((v, i) => `<label class="answer"><input type="radio" name="value" value="${i}" required>${esc(v)}</label>`).join("")}</fieldset>`,
     "Check my answer",
   );
+  const tavern = open
+    ? `<section id="tavern"><h3>Overheard at the Tavern</h3>
+      <p>What happened this week, in game or out? “Our tank went AFK to put the kids to bed. They’re both raiding with us now.”</p>
+      <p>Ask before naming someone. Officers pick up to four stories for Monday’s public issue, with your Discord name.</p>
+      ${actions ? form("quip", '<label>Your one-liner (160 characters max)<textarea name="value" rows="2" maxlength="160" required></textarea></label>', "Send to the Tavern") : `<a href="${login("tavern")}">Sign in to send a story</a>`}</section>`
+    : "";
   const hunt = issue.hunt
     ? `<div><h3>Lost in Azeroth</h3><figure><img loading="lazy" referrerpolicy="no-referrer" src="${esc(issue.hunt.image)}" alt="Mystery location"><figcaption>${esc(issue.hunt.clue)}</figcaption></figure>${actions ? form("hunt", '<label>Location<input name="value" maxlength="90" required></label>', "Submit location") : ""}</div>`
     : "";
-  return `<section class="letters" id="readers"><h2>Readers’ corner</h2><p>${invite}</p>${prize}<div class="columns"><div><h3>Weekly trivia</h3>${quiz}</div>${hunt || `<div><h3>In the next issue</h3><p>Who helped you this week? Tell us what they did. We pick a letter and a guild photo for the next issue.</p></div>`}</div>
+  return `<section class="letters" id="readers"><h2>Readers’ corner</h2><p>${invite}</p>${prize}<div class="columns"><div><h3>Weekly trivia</h3>${quiz}${hunt}</div>${tavern}</div>
     ${
       actions
         ? `<details><summary>Send a letter or a screenshot</summary><p>Officers review submissions. If they select yours, we publish it with your Discord display name.</p>${form("spotlight", '<label>Nominate a guildmate<textarea name="value" required maxlength="240"></textarea></label>', "Send letter")}${form("photo", '<label>Public screenshot link<input name="value" type="url" required maxlength="600" pattern="https://.*"></label>', "Send screenshot")}</details>
-    <div class="press">${form("read", "", "Mark as read")}<span id="titles"></span></div><details><summary>How to earn Discord titles</summary><p>Mark 3 issues as read for Subscriber, 10 for Regular Reader and 25 for Loremaster. Answer 5 questions correctly for Scholar.</p><p>Win a hunt for Cartographer. A published letter earns Correspondent. A cover photo earns Guild Photographer.</p></details>`
+    <div class="press">${form("read", "", "Mark as read")}<span id="titles"></span></div><details><summary>How to earn Discord titles</summary><p>Mark 3 issues as read for Subscriber, 10 for Regular Reader and 25 for Loremaster. Answer 5 questions correctly for Scholar.</p><p>Win a hunt for Cartographer. A published letter or Tavern story earns Correspondent. A cover photo earns Guild Photographer.</p></details>`
         : ""
     }</section>`;
 }
@@ -173,6 +180,7 @@ function editor(desk: Desk) {
     `<label>${label} <select name="${key}"><option value="">Automatic</option>${options.map((o) => `<option value="${o.id}" ${draft[key] === o.id ? "selected" : ""}>${esc(o.value)}</option>`).join("")}</select></label>`;
   const entries = (kind: string) =>
     contributions.filter((c) => c.kind === kind).map((c) => ({ id: c.id, value: `${c.author}: ${c.value}` }));
+  const quips = entries("quip");
   return `<form id="edit-paper"><input type="hidden" name="week" value="${preview.week}"><p>Next issue: ${dateText(preview.week)}, 6 pm Central. Leave fields empty to use the weekly report.</p><div class="fields">
   ${field("headline", "Headline", 95)}${field("intro", "Opening note", 320)}${field("cover", "Cover image (HTTPS)", 600, "url")}${field("caption", "Photo caption", 120)}
   ${menu(
@@ -181,6 +189,17 @@ function editor(desk: Desk) {
     lessons.map((value, id) => ({ id, value })),
   )}${menu("spotlight_id", "Publish a letter", entries("spotlight"))}${menu("photo_id", "Feature a photo instead of the cover", entries("photo"))}
   ${field("prize", "Prize for the hunt, or a separate draw without a hunt", 100)}</div>
+  <fieldset class="tavern-picks"><legend>Overheard at the Tavern</legend>
+  ${
+    quips.length
+      ? `<p>Pick up to four for Monday. Leave all unchecked to skip the column.</p>${quips
+          .map(
+            ({ id, value }) =>
+              `<label class="answer"><input type="checkbox" name="quip_ids" value="${id}" ${draft.quip_ids.includes(id) ? "checked" : ""}>${esc(value)}</label>`,
+          )
+          .join("")}`
+      : "<p>No stories yet.</p>"
+  }</fieldset>
   ${contributions
     .filter((c) => c.kind === "photo")
     .map((c) => `<p><a target="_blank" rel="noreferrer" href="${esc(c.value)}">Review ${esc(c.author)}’s photo</a></p>`)
@@ -220,6 +239,13 @@ export function initHerald() {
       try {
         if (form.id === "edit-paper") {
           const fields: Record<string, unknown> = Object.fromEntries(data);
+          const picks = data.getAll("quip_ids").map(Number);
+          if (picks.length > 4) {
+            status.textContent = "Pick up to four Tavern stories.";
+            button.disabled = false;
+            return;
+          }
+          fields.quip_ids = picks;
           for (const name of ["lesson_index", "spotlight_id", "photo_id"])
             fields[name] = fields[name] === "" ? null : Number(fields[name]);
           const saved = await apiFetch<Desk>("/api/weekly/desk", {
@@ -263,7 +289,7 @@ export function initHerald() {
         byId("edition-date").textContent = dateText(current);
         byId("contents").hidden = false;
         byId("contents").innerHTML =
-          `<a href="#lesson">Handbook</a>${issue.sections.some((s) => changes[s.title]) ? '<a href="#changes">This week in Azeroth</a>' : ""}<a href="#readers">${news.open_for_entries && issue.prize ? `Win ${esc(issue.prize)}` : issue.hunt ? "Treasure hunt" : "Weekly trivia"}</a><a href="#library">Macro library</a><a href="/events/">Raid signups</a>`;
+          `<a href="#lesson">Handbook</a>${issue.sections.some((s) => changes[s.title]) ? '<a href="#changes">This week in Azeroth</a>' : ""}<a href="#readers">${news.open_for_entries && issue.prize ? `Win ${esc(issue.prize)}` : issue.hunt ? "Treasure hunt" : "Weekly trivia"}</a>${news.open_for_entries ? '<a href="#tavern">Send a story</a>' : ""}<a href="#library">Macro library</a><a href="/events/">Raid signups</a>`;
         paper.innerHTML =
           report(issue, JSON.parse(root.dataset.plates!)) +
           readers(issue, news.open_for_entries, !!me?.is_guild_member);

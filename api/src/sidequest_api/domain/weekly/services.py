@@ -41,7 +41,7 @@ CENTRAL = ZoneInfo("America/Chicago")
 WEEK = timedelta(days=7)
 MAX_HEADLINE = 95
 MAX_LOCATION = 90
-MAX_LETTER = 240
+SUBMISSION_LIMITS = {"spotlight": 240, "quip": 160}
 
 
 def now() -> datetime:
@@ -153,7 +153,7 @@ async def _contributions(session: AsyncSession, week: date) -> list[Contribution
         .join(Member)
         .where(
             HeraldEntry.week == week - WEEK,
-            HeraldEntry.kind.in_(["photo", "spotlight"]),
+            HeraldEntry.kind.in_(["photo", "spotlight", "quip"]),
             Member.is_guild_member.is_(True),
         )
         .order_by(HeraldEntry.id)
@@ -225,17 +225,24 @@ async def _compose(
     macros = [general[(number - 1) % len(general)], classes[(number - 1) % len(classes)]]
     cover, caption = draft.cover, draft.caption
     letters = await _results(session, week) if publish else []
+    quips = []
     for item in submissions:
         if item.kind == "photo" and draft.photo_id == item.id:
             cover, caption = item.value, f"Photo by {item.author}"
         elif item.kind == "spotlight" and draft.spotlight_id == item.id:
             letters.append(Line(text=f"{item.author} writes: {item.value}"))
+        elif item.kind == "quip" and item.id in draft.quip_ids:
+            # Plain text in all three readers, including WoW's pipe markup.
+            text = f"{item.value} — {item.author}".replace("|", "¦").replace("@", "@\u200b")
+            quips.append(Line(text=text))
         else:
             continue
         if publish:
             row = await session.get(HeraldEntry, item.id)
             if row:
                 row.featured = True
+    if quips:
+        sections.insert(0, Section(title="Overheard at the Tavern", lines=quips))
     if letters:
         sections.append(Section(title="Readers' corner", lines=letters))
     lead = next(
@@ -272,10 +279,12 @@ async def desk(session: AsyncSession, guild_id: int, edit: Editorial | None = No
         raise ClientException(msg)
     submissions = await _contributions(session, week)
     if edit:
-        for kind, key in (("photo", edit.photo_id), ("spotlight", edit.spotlight_id)):
-            if key is not None and not any(s.id == key and s.kind == kind for s in submissions):
-                msg = "That entry is no longer available."
-                raise ClientException(msg)
+        available = {s.id: s.kind for s in submissions}
+        selected = [("photo", edit.photo_id), ("spotlight", edit.spotlight_id)]
+        selected.extend(("quip", key) for key in edit.quip_ids)
+        if any(key is not None and available.get(key) != kind for kind, key in selected):
+            msg = "That entry is no longer available."
+            raise ClientException(msg)
         row = await _edition(session, week)
         if row.solution is not None:
             msg = "This paper has already gone to press."
@@ -338,7 +347,11 @@ def _titles(counts: dict[str, int]) -> list[str]:
         ("spotlight", 1, "Correspondent"),
         ("photo", 1, "Guild Photographer"),
     )
-    return [name for key, minimum, name in thresholds if counts.get(key, 0) >= minimum]
+    return [
+        name
+        for key, minimum, name in thresholds
+        if counts.get(key, 0) >= minimum or (key == "spotlight" and counts.get("quip"))
+    ]
 
 
 async def _rewards(session: AsyncSession) -> list[Reward]:
@@ -404,8 +417,8 @@ async def enter(session: AsyncSession, member_id: int, entry: Entry) -> Particip
         if not value:
             msg = "Include a photo link."
             raise ClientException(msg)
-    elif kind == "spotlight" and not 1 <= len(value) <= MAX_LETTER:
-        msg = "Write up to 240 characters."
+    elif kind in SUBMISSION_LIMITS and not 1 <= len(value) <= SUBMISSION_LIMITS[kind]:
+        msg = f"Write 1 to {SUBMISSION_LIMITS[kind]} characters."
         raise ClientException(msg)
     await session.execute(
         _insert(session, HeraldEntry).values(

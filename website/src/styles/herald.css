@@ -208,7 +208,7 @@
     monospace;
   user-select: all;
 }
-.herald :is(input:not([type="radio"]), button, select, textarea) {
+.herald :is(input, button, select, textarea):where(:not([type="radio"], [type="checkbox"])) {
   font: inherit;
   max-width: 100%;
   border: 1px solid var(--rule);
@@ -218,7 +218,7 @@
   padding: 7px 12px;
   min-height: 42px;
 }
-.herald :is(input:not([type="radio"]), textarea) {
+.herald :is(input:not([type="radio"], [type="checkbox"]), textarea) {
   display: block;
   width: 100%;
   margin: 5px 0 10px;
@@ -258,7 +258,14 @@
   display: block;
   padding: 8px 0;
 }
-.herald input[type="radio"] {
+.herald .tavern-picks {
+  margin-block: 24px;
+}
+.herald .tavern-picks legend {
+  font-size: 1.25em;
+  color: var(--red);
+}
+.herald input:is([type="radio"], [type="checkbox"]) {
   width: 17px;
   height: 17px;
   vertical-align: middle;

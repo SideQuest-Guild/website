@@ -56,6 +56,7 @@ class Issue(BaseModel):
 
     week: date
     number: int
+    revision: int = 1
     headline: str
     intro: str
     sections: list[Section]
@@ -146,6 +147,7 @@ class Editorial(BaseModel, str_strip_whitespace=True):
     prize: str = Field(default="", max_length=100)
     spotlight_id: int | None = None
     photo_id: int | None = None
+    quip_ids: list[int] = Field(default_factory=list, max_length=4)
 
     @field_validator("cover", "image")
     @classmethod
@@ -168,7 +170,7 @@ class Entry(BaseModel, str_strip_whitespace=True):
     """A member's answer, contribution or read receipt."""
 
     week: date
-    kind: Literal["read", "quiz", "hunt", "spotlight", "photo", "giveaway"]
+    kind: Literal["read", "quiz", "hunt", "spotlight", "photo", "giveaway", "quip"]
     value: str = Field(default="", max_length=600)
 
     @field_validator("value")

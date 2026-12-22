@@ -118,3 +118,45 @@ async def test_reader_and_officer_boundaries(member_client, discord_state, monke
     assert "Rook won 5 gold" in str(queue["issue"])
     assert queue["rewards"] == [{"discord_id": "12", "title": "Cartographer"}]
     assert "A letter for officer review" not in str(queue)
+
+
+async def test_tavern_publishes_only_the_officers_picks(member_client, discord_state, monkeypatch):
+    client = member_client
+    monkeypatch.setattr(services, "now", lambda: MONDAY)
+    headers = {"X-API-Key": TEST_API_KEY}
+    week = (await client.post(f"{BOT}/dispatch", headers=headers)).json()["issue"]["week"]
+
+    async def send(value, kind="quip"):
+        return await client.post(f"{NEWS}/entries", json={"week": week, "kind": kind, "value": value})
+
+    await login_as(client, discord_state, discord_id=31, username="Rook")
+    assert (await send(" ")).status_code == 400
+    assert (await send("x" * 161)).status_code == 400
+    assert (await send("The tree  won.\n@everyone |T")).status_code == 201
+    await send("A duplicate")
+    await send("Private letter", "spotlight")
+    await login_as(client, discord_state, discord_id=32, username="Pip")
+    await send("Not for print")
+    assert "The tree" not in (await client.get(NEWS)).text
+    await login_as(client, discord_state, discord_id=33, roles=[OFFICER_ROLE_ID])
+    desk = (await client.get(f"{NEWS}/desk")).json()
+    quip, letter, other = desk["contributions"]
+    assert quip["value"] == "The tree won. @everyone |T"
+    draft = desk["draft"]
+    for ids in ([letter["id"]], [other["id"]] * 5):
+        assert (await client.put(f"{NEWS}/desk", json={**draft, "quip_ids": ids})).status_code == 400
+    draft["quip_ids"] = [quip["id"]]
+    saved = (await client.put(f"{NEWS}/desk", json=draft)).json()
+    assert "Not for print" not in str(saved["preview"])
+    assert "The tree" not in (await client.get(NEWS)).text
+    monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=7))
+    result = (await client.post(f"{BOT}/dispatch", headers=headers)).json()
+    column = result["issue"]["sections"][0]
+    assert column == saved["preview"]["sections"][0]
+    assert column["title"] == "Overheard at the Tavern"
+    assert [line["text"] for line in column["lines"]] == ["The tree won. @\u200beveryone ¦T — Rook"]
+    assert result["rewards"] == [{"discord_id": "31", "title": "Correspondent"}]
+    assert "Not for print" not in str(result)
+    assert (await client.get(NEWS)).json()["issue"] == result["issue"]
+    export = (await client.get("/api/epgp/game-import")).json()["payload"]
+    assert json.loads(base64.b64decode(export.removeprefix("SQI1:")))["herald"] == result["issue"]
