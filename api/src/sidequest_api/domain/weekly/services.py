@@ -155,6 +155,7 @@ async def _contributions(session: AsyncSession, week: date) -> list[Contribution
         .join(Member)
         .where(
             HeraldEntry.week == week - WEEK,
+            HeraldEntry.featured.is_(False),
             HeraldEntry.kind.in_(["photo", "spotlight", "quip"]),
             Member.is_guild_member.is_(True),
         )

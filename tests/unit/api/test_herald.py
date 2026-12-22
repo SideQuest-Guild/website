@@ -34,6 +34,51 @@ async def test_tavern_runs_without_an_editor_and_only_rewards_published_writers(
     assert {r["discord_id"] for r in result["rewards"] if r["title"] == "Correspondent"} == {"50", "51", "52", "53"}
 
 
+async def test_early_tavern_print_keeps_credit_without_reprinting_next_week(db_sessionmaker, monkeypatch):
+    from importlib import import_module
+
+    from sidequest_common.models import HeraldEntry, Member
+
+    launch = datetime(2026, 12, 21, 18, tzinfo=services.CENTRAL)
+    monkeypatch.setattr(services, "now", lambda: launch)
+    migration = import_module("sidequest_api.lib.migrations.versions.64b37a2c6c8e_print_launch_tavern_note")
+
+    def print_note(conn):
+        monkeypatch.setattr(migration.op, "get_bind", lambda: conn)
+        migration.upgrade()
+        migration.upgrade()
+
+    async with db_sessionmaker() as session:
+        first = (await services.dispatch(session, GUILD_ID)).issue
+        editor = 489485360645275650
+        session.add_all(
+            [
+                Member(id=1, discord_id=editor, username="Coffee (Legs)", is_guild_member=True),
+                Member(id=2, discord_id=43, username="Other", is_guild_member=True),
+            ]
+        )
+        await session.flush()
+        session.add_all(
+            [
+                HeraldEntry(week=first.week, member_id=1, kind="quip", value="Shoes @home |T"),
+                HeraldEntry(week=first.week, member_id=1, kind="spotlight", value="Private letter"),
+                HeraldEntry(week=first.week, member_id=2, kind="quip", value="Next Monday"),
+            ]
+        )
+        await session.flush()
+        await (await session.connection()).run_sync(print_note)
+        session.expire_all()
+        current = await services.latest_issue(session)
+        assert current["revision"] == first.revision + 1
+        assert current["sections"][0]["lines"] == [{"text": "Shoes @\u200bhome ¦T — Coffee (Legs)", "url": ""}]
+        assert "Private letter" not in str(current)
+        monkeypatch.setattr(services, "now", lambda: launch + timedelta(days=7))
+        second = await services.dispatch(session, GUILD_ID)
+        assert "Shoes" not in second.issue.model_dump_json()
+        assert "Next Monday" in second.issue.model_dump_json()
+        assert {r.discord_id for r in second.rewards if r.title == "Correspondent"} == {str(editor), "43"}
+
+
 async def test_midweek_launch_posts_once_and_stays_on_monday_schedule(client, monkeypatch):
     monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(hours=20))
     launch = (await client.post(f"{BOT}/dispatch")).json()["issue"]
