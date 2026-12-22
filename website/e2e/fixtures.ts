@@ -1516,6 +1516,7 @@ export const test = base.extend<{ site: Site }>({
           locked_at: null,
           note: body.note ?? "",
           hard_reserves: [],
+          downed_bosses: [],
           extra_items: [],
           leader_name: me.display_name,
           can_manage: true,
@@ -1586,6 +1587,13 @@ export const test = base.extend<{ site: Site }>({
         if (body.note !== undefined) {
           softresSheet.note = body.note;
         }
+        if (body.boss_status) {
+          const { name, down } = body.boss_status;
+          softresSheet.downed_bosses = softresSheet.downed_bosses.filter((boss) => boss !== name);
+          if (down) {
+            softresSheet.downed_bosses.push(name);
+          }
+        }
         if (body.hard_reserves !== undefined) {
           softresSheet.hard_reserves = body.hard_reserves;
         }
@@ -1625,7 +1633,7 @@ export const test = base.extend<{ site: Site }>({
         let entry = softresMine(softresToken);
         if (entry) {
           entry.character = body.character;
-          entry.wow_class = body.wow_class ?? null;
+          entry.class = body.wow_class ?? null;
           entry.items = body.items;
           entry.note = body.note ?? "";
           entry.updated_at = new Date().toISOString();
@@ -1633,7 +1641,7 @@ export const test = base.extend<{ site: Site }>({
           entry = {
             id: nextSoftresEntryId++,
             character: body.character,
-            wow_class: body.wow_class ?? null,
+            class: body.wow_class ?? null,
             items: body.items,
             note: body.note ?? "",
             discord: Boolean(me),
@@ -1676,7 +1684,7 @@ export const test = base.extend<{ site: Site }>({
         const entry: SoftresEntry = {
           id: nextSoftresEntryId++,
           character: body.character,
-          wow_class: body.wow_class ?? null,
+          class: body.wow_class ?? null,
           items: body.items,
           note: body.note ?? "",
           discord: false,
@@ -1705,7 +1713,7 @@ export const test = base.extend<{ site: Site }>({
         }
         const body = JSON.parse(request.postData() ?? "{}") as SoftresEntryBody;
         existing.character = body.character;
-        existing.wow_class = body.wow_class ?? null;
+        existing.class = body.wow_class ?? null;
         existing.items = body.items;
         existing.note = body.note ?? "";
         existing.updated_at = new Date().toISOString();

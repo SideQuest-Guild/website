@@ -565,6 +565,8 @@ async def test_identity_lists_linked_battlenet_characters_and_prefers_battlenet_
     async with db_sessionmaker() as session:
         member = await session.get(Member, member_id)
         assert member is not None
+        member.battlenet_id = 123456
+        member.battletag = "Nox#1234"
         member.battlenet_character_ids = [777]
         session.add(
             BattlenetCharacter(
@@ -578,9 +580,43 @@ async def test_identity_lists_linked_battlenet_characters_and_prefers_battlenet_
     by_name = {f"{c['name']} {c['surname']}": c for c in body["characters"]}
     assert by_name["Nox Zul"]["source"] == "battlenet"
     assert by_name["Nox Zul"]["class"] == "warrior"
+    assert body["battlenet"] == {"battletag": "Nox#1234", "guild_linked": True}
+    sheet = (await softres_client.post("/api/softres", json=SHEET_BODY)).json()
+    path = f"/api/softres/{sheet['code']}/entry"
+    verified = (await softres_client.put(path, json={"character": "Nox Zul", "items": [DREAMPIERCER]})).json()
+    assert verified["entry"]["battlenet"] is True
+    assert verified["entry"]["class"] == "warrior"
+    typed = (await softres_client.put(path, json={"character": "Different Player", "items": [DREAMPIERCER]})).json()
+    assert typed["entry"]["battlenet"] is False
 
 
 # --- Manager permissions -----------------------------------------------------------------------------------------
+
+
+async def test_boss_progress_is_shared_reversible_and_does_not_change_locked_reserves(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9111)
+    path = f"/api/softres/{sheet['code']}"
+    await softres_client.put(f"{path}/entry", json={"character": "Raid Lead", "items": [DREAMPIERCER]})
+    await softres_client.patch(path, json={"locked": True})
+    mark = {"boss_status": {"name": "Bandalar", "down": True}}
+    for name in ("Onyxia", "Trash", "Unassigned", "Added by the leader"):
+        invalid = await softres_client.patch(path, json={"boss_status": {"name": name, "down": True}})
+        assert invalid.status_code == 400
+    for _ in range(2):
+        marked = await softres_client.patch(path, json=mark)
+        assert marked.json()["downed_bosses"] == ["Bandalar"]
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        view = (await visitor.get(path)).json()
+        assert view["downed_bosses"] == ["Bandalar"]
+        assert view["entries"][0]["items"] == [DREAMPIERCER]
+        await login_as(visitor, discord_state, discord_id=9112)
+        assert (await visitor.patch(path, json=mark)).status_code == 403
+    await softres_client.patch(path, json={"boss_status": {"name": "Ancient of Decay", "down": True}})
+    undo = await softres_client.patch(path, json={"boss_status": {"name": "Bandalar", "down": False}})
+    assert undo.json()["downed_bosses"] == ["Ancient of Decay"]
+    assert undo.json()["locked"] is True
 
 
 async def test_manager_route_is_401_when_signed_out(
@@ -847,7 +883,7 @@ async def test_softres_callback_stores_session_and_redirects_to_next(
 
     identity = await softres_client.get("/api/softres/me")
     body = identity.json()
-    assert body["battlenet"] == {"battletag": "PugPlayer#5555"}
+    assert body["battlenet"] == {"battletag": "PugPlayer#5555", "guild_linked": False}
     assert any(c["name"] == "Pug" and c["surname"] == "Player" for c in body["characters"])
 
 

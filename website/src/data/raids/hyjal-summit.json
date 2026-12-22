@@ -1754,13 +1754,6 @@
           "note": ""
         },
         {
-          "item_id": 278411,
-          "name": "Legplates of Predatory Instinct",
-          "quality": "epic",
-          "slot": "Legs, Plate",
-          "note": ""
-        },
-        {
           "item_id": 278393,
           "name": "Primeval Beast Girdle",
           "quality": "epic",
@@ -1955,6 +1948,13 @@
           "quality": "epic",
           "slot": "Feet, Leather",
           "note": ""
+        },
+        {
+          "item_id": 278411,
+          "name": "Legplates of Predatory Instinct",
+          "quality": "epic",
+          "slot": "Legs, Plate",
+          "note": ""
         }
       ],
       "optional": false,
@@ -2078,13 +2078,6 @@
           "note": ""
         },
         {
-          "item_id": 278441,
-          "name": "Dreamless Sky Epaulets",
-          "quality": "epic",
-          "slot": "Shoulder, Cloth",
-          "note": ""
-        },
-        {
           "item_id": 278444,
           "name": "Boots of Emerald Lightning",
           "quality": "epic",
@@ -2117,6 +2110,20 @@
           "name": "Twisted Bough of the World Tree",
           "quality": "epic",
           "slot": "Two-Hand, Staff",
+          "note": ""
+        },
+        {
+          "item_id": 278441,
+          "name": "Dreamless Sky Epaulets",
+          "quality": "epic",
+          "slot": "Shoulder, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278452,
+          "name": "Warplate of Burden",
+          "quality": "epic",
+          "slot": "Chest, Plate",
           "note": ""
         }
       ],
@@ -2283,6 +2290,13 @@
           "note": ""
         },
         {
+          "item_id": 280212,
+          "name": "Band of Fallen Ambition",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
           "item_id": 291869,
           "name": "Wild God's Blessing",
           "quality": "epic",
@@ -2444,15 +2458,6 @@
     "author_url": "https://www.youtube.com/@shindigg672"
   },
   "other_loot": {
-    "Unassigned": [
-      {
-        "item_id": 278452,
-        "name": "Warplate of Burden",
-        "quality": "epic",
-        "slot": "Chest, Plate",
-        "note": ""
-      }
-    ],
     "Trash": [
       {
         "item_id": 279514,

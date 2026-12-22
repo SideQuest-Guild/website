@@ -4005,14 +4005,18 @@ export const SOFTRES_RAIDS: SoftresRaid[] = [
 export const SOFTRES_IDENTITY_SIGNED_OUT: SoftresIdentity = { discord: null, battlenet: null, characters: [] };
 
 export function softresIdentitySignedIn(me: Me): SoftresIdentity {
-  return { discord: { name: me.display_name, is_guild_member: me.is_guild_member }, battlenet: null, characters: [] };
+  return {
+    discord: { name: me.display_name, is_guild_member: me.is_guild_member },
+    battlenet: me.battletag ? { battletag: me.battletag, guild_linked: true } : null,
+    characters: [],
+  };
 }
 
 export const SOFTRES_ENTRIES: SoftresEntry[] = [
   {
     id: 1,
     character: "Legs Behindhead",
-    wow_class: "paladin",
+    class: "paladin",
     items: [278202, 278217],
     note: "",
     discord: true,
@@ -4024,7 +4028,7 @@ export const SOFTRES_ENTRIES: SoftresEntry[] = [
   {
     id: 2,
     character: "Zoe Dawnfeather",
-    wow_class: "priest",
+    class: "priest",
     items: [278271, 278271],
     note: "Can split if someone else wants it",
     discord: false,
@@ -4036,7 +4040,7 @@ export const SOFTRES_ENTRIES: SoftresEntry[] = [
   {
     id: 3,
     character: "Nox Zul",
-    wow_class: "warrior",
+    class: "warrior",
     items: [278202],
     note: "",
     discord: false,
@@ -4078,6 +4082,7 @@ export const SOFTRES_SHEET: SoftresSheet = {
   locked_at: null,
   note: "Bring flasks and be on time.",
   hard_reserves: [278208],
+  downed_bosses: [],
   extra_items: [],
   leader_name: "Wanderer",
   can_manage: false,

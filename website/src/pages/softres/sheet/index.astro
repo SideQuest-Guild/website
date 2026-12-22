@@ -8,7 +8,7 @@ import "../../../styles/addon-tooltip.css";
 import "../../../styles/room-softres.css";
 
 // A boss's anchor and video timestamp on its raid guide, keyed by raid slug then lowercased boss name (or alias),
-// for the loot table's quiet "Guide"/"Video" links. Built at build time from RAID_GUIDES so the sheet's client
+// for the loot table's Guide and Video links. Built at build time from RAID_GUIDES so the sheet's client
 // script (which never imports Astro data modules) only needs this small embedded lookup, not the full guides.
 interface RaidGuideBossInfo {
   anchor: string;
@@ -79,6 +79,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           <span class="softres-state" id="sheet-lock-state"></span>
           <span class="softres-countdown" id="sheet-countdown"></span>
           <span id="sheet-entry-count"></span>
+          <span id="boss-progress" aria-live="polite"></span>
         </div>
       </div>
       <div class="softres-join-discord" id="join-discord-cta" hidden>
@@ -394,6 +395,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         <span>Another character</span>
       </label>`;
   }
+  function isEncounter(boss: SoftresBoss): boolean {
+    return boss.name !== "Trash" && boss.name !== "Unassigned" && boss.name !== "Added by the leader";
+  }
   function matchesFilters(item: SoftresItem, query: string, slot: string, qualities: Set<string>): boolean {
     if (query && !item.name.toLowerCase().includes(query)) {
       return false;
@@ -486,6 +490,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const qualityOptionsEl = requireElement("loot-quality-options");
     const picksStatusEl = requireElement("picks-status");
     const bossesEl = requireElement("loot-bosses");
+    const bossProgressEl = requireElement("boss-progress");
     const raidGuideLookupEl = document.getElementById("raid-guide-lookup");
     const raidGuideLookup: Record<
       string,
@@ -633,8 +638,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       }
       if (identity.battlenet) {
         lines.push(
-          `Battle.net: <strong>${escapeHtml(identity.battlenet.battletag)}</strong> ` +
-            `<button type="button" class="btn-quiet" id="forget-bnet-btn">Not you?</button>`,
+          `Battle.net: <strong>${escapeHtml(identity.battlenet.battletag)}</strong>` +
+            (identity.battlenet.guild_linked
+              ? ""
+              : ` <button type="button" class="btn-quiet" id="forget-bnet-btn">Not you?</button>`),
         );
       }
       identitySignedInEl.hidden = lines.length === 0;
@@ -673,24 +680,25 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         const otherChecked = mineChar !== null && !matchesKnown;
         characterPickOptionsEl.innerHTML =
           identity.characters
-            .map((c) => characterPickHtml(c.name, c.surname, c.wow_class, `${c.name} ${c.surname}` === mineChar))
+            .map((c, index) =>
+              characterPickHtml(
+                c.name,
+                c.surname,
+                c.class,
+                mineChar === null ? index === 0 : `${c.name} ${c.surname}` === mineChar,
+              ),
+            )
             .join("") + otherCharacterPickHtml(otherChecked);
         const checked = characterPickOptionsEl.querySelector<HTMLInputElement>("input:checked");
         if (checked && checked.value === OTHER_CHARACTER_VALUE) {
           typedNameWrap.hidden = false;
           if (sheet?.mine) {
             characterInput.value = sheet.mine.character;
-            classSelect.value = sheet.mine.wow_class ?? "";
+            classSelect.value = sheet.mine.class ?? "";
           }
         } else if (checked) {
           typedNameWrap.hidden = true;
           applyIdentitySelection(checked.value, normalizeClass(checked.dataset.class));
-        } else {
-          typedNameWrap.hidden = true;
-          const first = identity.characters[0];
-          if (first) {
-            applyIdentitySelection(`${first.name} ${first.surname}`, first.wow_class);
-          }
         }
         for (const input of characterPickOptionsEl.querySelectorAll<HTMLInputElement>("input")) {
           input.addEventListener(
@@ -711,7 +719,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         typedNameWrap.hidden = false;
         if (sheet?.mine) {
           characterInput.value = sheet.mine.character;
-          classSelect.value = sheet.mine.wow_class ?? "";
+          classSelect.value = sheet.mine.class ?? "";
         }
       }
       if (sheet?.mine) {
@@ -804,7 +812,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       </li>`;
     }
 
-    /** The boss's quiet "Guide" link to its raid guide stop, and a "Video · m:ss" link to the same stop when it has
+    /** The boss's Guide link to its raid guide stop, and a "Video · m:ss" link to the same stop when it has
      * a video clip (deep-linking there, not to YouTube: the clip itself lives on the guide page now); empty for a
      * boss with no match (including "Trash" and leader-added items, which are never stops in a raid guide). */
     function bossGuideLinksHtml(raidSlug: string, bossName: string): string {
@@ -842,6 +850,56 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       return [...matched.map((m) => m.boss), ...unmatched, ...trash];
     }
 
+    let savingBoss = false;
+
+    function bossControl(boss: SoftresBoss): string {
+      if (!sheet || !isEncounter(boss)) {
+        return "";
+      }
+      const down = sheet.downed_bosses.includes(boss.name);
+      if (!sheet.can_manage) {
+        return down ? '<span class="boss-down">Down</span>' : "";
+      }
+      const name = escapeHtml(boss.name);
+      return `<button type="button" class="btn-quiet boss-toggle" data-boss="${name}" aria-pressed="${down}"
+        aria-label="${down ? `Undo ${name} kill` : `Mark ${name} down`}" ${savingBoss ? "disabled" : ""}>${down ? "Down · Undo" : "Mark down"}</button>`;
+    }
+
+    async function markBoss(button: HTMLButtonElement): Promise<void> {
+      const name = button.dataset.boss;
+      if (!name || !sheet?.can_manage || savingBoss) {
+        return;
+      }
+      const down = !sheet.downed_bosses.includes(name);
+      savingBoss = true;
+      for (const control of bossesEl.querySelectorAll<HTMLButtonElement>(".boss-toggle")) {
+        control.disabled = true;
+      }
+      button.textContent = "Saving…";
+      try {
+        const updated = await apiFetch<SoftresSheet>(`/api/softres/${code}`, {
+          method: "PATCH",
+          body: JSON.stringify({ boss_status: { name, down } }),
+          signal,
+        });
+        sheet.downed_bosses = updated.downed_bosses;
+        picksStatusEl.dataset.tone = "";
+        picksStatusEl.textContent = "";
+      } catch (err) {
+        picksStatusEl.dataset.tone = "error";
+        picksStatusEl.textContent = `Couldn't update ${name}. ${statusMessage(err)}`;
+        picksStatusEl.scrollIntoView({ block: "nearest" });
+      } finally {
+        savingBoss = false;
+        if (!signal.aborted) {
+          renderLoot();
+          bossesEl
+            .querySelector<HTMLButtonElement>(`[data-boss="${CSS.escape(name)}"]`)
+            ?.focus({ preventScroll: true });
+        }
+      }
+    }
+
     function bossGroupHtml(boss: SoftresBoss, query: string, slot: string, qualities: Set<string>): string {
       const items = boss.loot.filter((item) => matchesFilters(item, query, slot, qualities));
       if (items.length === 0) {
@@ -850,7 +908,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       const links = raid ? bossGuideLinksHtml(raid.slug, boss.name) : "";
       return `
       <div class="softres-boss-group">
-        <h3 class="sub-title">${escapeHtml(boss.name)}${links}</h3>
+        <div class="softres-boss-heading">
+          <h3 class="sub-title">${escapeHtml(boss.name)}</h3>
+          ${links}${bossControl(boss)}
+        </div>
         <ul class="softres-item-grid">${items.map(itemRowHtml).join("")}</ul>
       </div>`;
     }
@@ -860,6 +921,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         return;
       }
       lootHiddenNoteEl.hidden = !sheet.hidden;
+      const count = raid.bosses.filter(isEncounter).length;
+      bossProgressEl.textContent = count ? `${sheet.downed_bosses.length} of ${count} bosses down` : "";
       const query = searchInput.value.trim().toLowerCase();
       const slot = slotSelect.value;
       const qualities = new Set(
@@ -878,6 +941,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       bossesEl.innerHTML = groups.length > 0 ? groups.join("") : '<p class="aside">No items match those filters.</p>';
       for (const button of bossesEl.querySelectorAll<HTMLButtonElement>(".softres-item-btn:not([disabled])")) {
         button.addEventListener("click", () => togglePick(Number(button.dataset.itemId)), { signal });
+      }
+      for (const button of bossesEl.querySelectorAll<HTMLButtonElement>(".boss-toggle")) {
+        button.addEventListener("click", () => void markBoss(button), { signal });
       }
       for (const toggle of bossesEl.querySelectorAll<HTMLButtonElement>(".hard-reserve-toggle")) {
         toggle.addEventListener(
@@ -1034,7 +1100,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     // ——— Everyone list ———
 
     function everyoneRowHtml(entry: SoftresEntry): string {
-      const cls = entry.wow_class ? ` cls-${entry.wow_class}` : "";
+      const cls = entry.class ? ` cls-${entry.class}` : "";
       const marks: string[] = [];
       if (entry.battlenet) {
         marks.push("Verified");
@@ -1124,7 +1190,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         try {
           await apiFetch(`/api/softres/${code}/entries/${id}`, {
             method: "PUT",
-            body: JSON.stringify({ character: character.trim(), wow_class: entry.wow_class, items, note: entry.note }),
+            body: JSON.stringify({ character: character.trim(), wow_class: entry.class, items, note: entry.note }),
             signal,
           });
           await refresh();

@@ -17,7 +17,7 @@ export type SoftresRaid = { slug: string; name: string; size: number; bosses: So
 export type SoftresEntry = {
   id: number;
   character: string;
-  wow_class: CharClass | null;
+  class: CharClass | null;
   items: number[];
   note: string;
   discord: boolean;
@@ -56,6 +56,7 @@ export type SoftresSheet = {
   locked_at: string | null;
   note: string;
   hard_reserves: number[];
+  downed_bosses: string[];
   extra_items: SoftresItem[];
   leader_name: string;
   can_manage: boolean;
@@ -78,7 +79,7 @@ export type SoftresSheetSummary = Pick<
 export type SoftresCharacter = {
   name: string;
   surname: string;
-  wow_class: CharClass | null;
+  class: CharClass | null;
   level: number | null;
   source: "battlenet" | "guild";
 };
@@ -86,7 +87,7 @@ export type SoftresCharacter = {
 /** `GET /api/softres/me` (anyone): what the viewer can identify as, before they've typed or picked anything. */
 export type SoftresIdentity = {
   discord: { name: string; is_guild_member: boolean } | null;
-  battlenet: { battletag: string } | null;
+  battlenet: { battletag: string; guild_linked: boolean } | null;
   characters: SoftresCharacter[];
 };
 
@@ -124,6 +125,7 @@ export type SoftresSettingsBody = {
   hide_reserves?: boolean;
   note?: string;
   hard_reserves?: number[];
+  boss_status?: { name: string; down: boolean };
   extra_items?: number[];
   /** PATCH only: `true` sets `locked_at` now, `false` clears `locked_at` AND `locks_at`. */
   locked?: boolean;

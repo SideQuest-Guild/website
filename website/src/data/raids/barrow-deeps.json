@@ -766,6 +766,27 @@
       "kicks_cc": "",
       "loot": [
         {
+          "item_id": 279499,
+          "name": "Paradox Band",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278665,
+          "name": "Riftbite",
+          "quality": "epic",
+          "slot": "One-Hand, Axe",
+          "note": ""
+        },
+        {
+          "item_id": 278671,
+          "name": "Parallax",
+          "quality": "epic",
+          "slot": "Two-Hand, Staff",
+          "note": ""
+        },
+        {
           "item_id": 278937,
           "name": "Flickerstep Treads",
           "quality": "epic",
@@ -773,10 +794,38 @@
           "note": ""
         },
         {
+          "item_id": 278940,
+          "name": "Circlet of Preserved Moments",
+          "quality": "epic",
+          "slot": "Head, Cloth",
+          "note": ""
+        },
+        {
           "item_id": 278941,
           "name": "Songwood Grasps",
           "quality": "epic",
           "slot": "Hands, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278943,
+          "name": "Bracers of Elsewhere",
+          "quality": "epic",
+          "slot": "Wrist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278945,
+          "name": "The Uncertain Circle",
+          "quality": "epic",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "item_id": 278971,
+          "name": "Gloves of Distant Self",
+          "quality": "epic",
+          "slot": "Hands, Cloth",
           "note": ""
         },
         {
@@ -848,6 +897,20 @@
           "name": "Locket of Forbidden Love",
           "quality": "epic",
           "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278556,
+          "name": "Sayaadstep Sandals",
+          "quality": "epic",
+          "slot": "Feet, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278670,
+          "name": "Edge of Obsession",
+          "quality": "epic",
+          "slot": "One-Hand, Dagger",
           "note": ""
         },
         {
@@ -978,10 +1041,52 @@
       "kicks_cc": "",
       "loot": [
         {
+          "item_id": 279503,
+          "name": "Talons of the Iron Raven",
+          "quality": "epic",
+          "slot": "Hands, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278944,
+          "name": "Waistguard of the Inexorable",
+          "quality": "epic",
+          "slot": "Waist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278976,
+          "name": "Footpads of Final Judgment",
+          "quality": "epic",
+          "slot": "Feet, Cloth",
+          "note": ""
+        },
+        {
           "item_id": 278977,
           "name": "Nightwarden Bindings",
           "quality": "epic",
           "slot": "Wrist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278978,
+          "name": "Bracers of Unending Watch",
+          "quality": "epic",
+          "slot": "Wrist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278979,
+          "name": "Warden's Resolve",
+          "quality": "epic",
+          "slot": "Chest, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278980,
+          "name": "Hunter's Trophy",
+          "quality": "epic",
+          "slot": "Neck",
           "note": ""
         },
         {
@@ -1020,10 +1125,24 @@
           "note": ""
         },
         {
-          "item_id": 278943,
-          "name": "Bracers of Elsewhere",
+          "item_id": 276786,
+          "name": "Quel'Shalla, the Perfect Darkness",
           "quality": "epic",
-          "slot": "Wrist, Mail",
+          "slot": "One-Hand, Sword",
+          "note": ""
+        },
+        {
+          "item_id": 278987,
+          "name": "Doomwarden Spaulders",
+          "quality": "epic",
+          "slot": "Shoulder, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278957,
+          "name": "Buriza-Do Kyanon",
+          "quality": "epic",
+          "slot": "Ranged, Crossbow",
           "note": ""
         }
       ],
@@ -1071,10 +1190,38 @@
       "kicks_cc": "",
       "loot": [
         {
+          "item_id": 278613,
+          "name": "Pit Lord Pauldrons",
+          "quality": "epic",
+          "slot": "Shoulder, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278655,
+          "name": "Felclaw Gauntlets",
+          "quality": "epic",
+          "slot": "Hands, Mail",
+          "note": ""
+        },
+        {
           "item_id": 278913,
           "name": "Umbrinoth's Heart",
           "quality": "epic",
           "slot": "Neck",
+          "note": ""
+        },
+        {
+          "item_id": 278924,
+          "name": "Mooncrusher Handguards",
+          "quality": "epic",
+          "slot": "Hands, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278925,
+          "name": "Skullforged Pauldrons",
+          "quality": "epic",
+          "slot": "Shoulder, Mail",
           "note": ""
         },
         {
@@ -1085,10 +1232,115 @@
           "note": ""
         },
         {
+          "item_id": 278951,
+          "name": "Darklash Girdle",
+          "quality": "epic",
+          "slot": "Waist, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278956,
+          "name": "Doomseer Breastplate",
+          "quality": "epic",
+          "slot": "Chest, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278970,
+          "name": "Legwraps of Gathering Flame",
+          "quality": "epic",
+          "slot": "Legs, Cloth",
+          "note": ""
+        },
+        {
           "item_id": 278988,
           "name": "Legionmaster's Handgrips",
           "quality": "epic",
           "slot": "Hands, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278678,
+          "name": "Drazhuul, Harvester of Empires",
+          "quality": "epic",
+          "slot": "Two-Hand, Polearm",
+          "note": ""
+        },
+        {
+          "item_id": 278985,
+          "name": "Felbrand",
+          "quality": "epic",
+          "slot": "Main Hand, Sword",
+          "note": ""
+        },
+        {
+          "item_id": 278608,
+          "name": "Demonhide Harness",
+          "quality": "epic",
+          "slot": "Chest, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278917,
+          "name": "Drape of the Black March",
+          "quality": "epic",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "item_id": 278922,
+          "name": "Legion Commander Mantle",
+          "quality": "epic",
+          "slot": "Shoulder, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278923,
+          "name": "Grips of Tortured Worlds",
+          "quality": "epic",
+          "slot": "Hands, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278926,
+          "name": "Fallen World Girdle",
+          "quality": "epic",
+          "slot": "Waist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278986,
+          "name": "Defiance Waistcord",
+          "quality": "epic",
+          "slot": "Waist, Cloth",
+          "note": ""
+        },
+        {
+          "item_id": 278990,
+          "name": "Left Tusk of Umbrinoth",
+          "quality": "epic",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "item_id": 280573,
+          "name": "Right Tusk of Umbrinoth",
+          "quality": "epic",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "item_id": 278973,
+          "name": "Warhide Vest",
+          "quality": "epic",
+          "slot": "Chest, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278989,
+          "name": "Worldbreaker Belt",
+          "quality": "epic",
+          "slot": "Waist, Plate",
           "note": ""
         }
       ],
@@ -1163,122 +1415,31 @@
   "other_loot": {
     "Unassigned": [
       {
-        "item_id": 279499,
-        "name": "Paradox Band",
+        "item_id": 278915,
+        "name": "Pauldrons of Shattered Summits",
         "quality": "epic",
-        "slot": "Finger",
+        "slot": "Shoulder, Plate",
         "note": ""
       },
       {
-        "item_id": 279503,
-        "name": "Talons of the Iron Raven",
+        "item_id": 278948,
+        "name": "Destructive Bindings",
         "quality": "epic",
-        "slot": "Hands, Leather",
+        "slot": "Wrist, Leather",
         "note": ""
       },
       {
-        "item_id": 278925,
-        "name": "Skullforged Pauldrons",
+        "item_id": 278972,
+        "name": "Hood of Fractured Halls",
         "quality": "epic",
-        "slot": "Shoulder, Mail",
+        "slot": "Head, Leather",
         "note": ""
       },
       {
-        "item_id": 278944,
-        "name": "Waistguard of the Inexorable",
+        "item_id": 278974,
+        "name": "Dreadbound Sabatons",
         "quality": "epic",
-        "slot": "Waist, Plate",
-        "note": ""
-      },
-      {
-        "item_id": 278970,
-        "name": "Legwraps of Gathering Flame",
-        "quality": "epic",
-        "slot": "Legs, Cloth",
-        "note": ""
-      },
-      {
-        "item_id": 278976,
-        "name": "Footpads of Final Judgment",
-        "quality": "epic",
-        "slot": "Feet, Cloth",
-        "note": ""
-      },
-      {
-        "item_id": 278978,
-        "name": "Bracers of Unending Watch",
-        "quality": "epic",
-        "slot": "Wrist, Mail",
-        "note": ""
-      },
-      {
-        "item_id": 278979,
-        "name": "Warden's Resolve",
-        "quality": "epic",
-        "slot": "Chest, Plate",
-        "note": ""
-      },
-      {
-        "item_id": 278980,
-        "name": "Hunter's Trophy",
-        "quality": "epic",
-        "slot": "Neck",
-        "note": ""
-      },
-      {
-        "item_id": 278665,
-        "name": "Riftbite",
-        "quality": "epic",
-        "slot": "One-Hand, Axe",
-        "note": ""
-      },
-      {
-        "item_id": 278670,
-        "name": "Edge of Obsession",
-        "quality": "epic",
-        "slot": "One-Hand, Dagger",
-        "note": ""
-      },
-      {
-        "item_id": 278671,
-        "name": "Parallax",
-        "quality": "epic",
-        "slot": "Two-Hand, Staff",
-        "note": ""
-      },
-      {
-        "item_id": 278678,
-        "name": "Drazhuul, Harvester of Empires",
-        "quality": "epic",
-        "slot": "Two-Hand, Polearm",
-        "note": ""
-      },
-      {
-        "item_id": 278940,
-        "name": "Circlet of Preserved Moments",
-        "quality": "epic",
-        "slot": "Head, Cloth",
-        "note": ""
-      },
-      {
-        "item_id": 278945,
-        "name": "The Uncertain Circle",
-        "quality": "epic",
-        "slot": "Finger",
-        "note": ""
-      },
-      {
-        "item_id": 278957,
-        "name": "Buriza-Do Kyanon",
-        "quality": "epic",
-        "slot": "Ranged, Crossbow",
-        "note": ""
-      },
-      {
-        "item_id": 278971,
-        "name": "Gloves of Distant Self",
-        "quality": "epic",
-        "slot": "Hands, Cloth",
+        "slot": "Feet, Plate",
         "note": ""
       }
     ],
@@ -1302,6 +1463,13 @@
         "name": "Ring of Feral Hunger",
         "quality": "epic",
         "slot": "Finger",
+        "note": ""
+      },
+      {
+        "item_id": 278991,
+        "name": "Ancient Verdict",
+        "quality": "epic",
+        "slot": "Two-Hand, Mace",
         "note": ""
       }
     ]

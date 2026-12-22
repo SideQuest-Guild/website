@@ -1,7 +1,7 @@
 // The raid guides' click-to-load video player (the whole guide, and a clip per stop with its own timestamps), the
-// click-to-load boss model viewer, and the soft-reserve sheet's quiet "Guide"/"Video" links from each boss to its
+// click-to-load boss model viewer, and the soft-reserve sheet's Guide and Video links from each boss to its
 // raid guide stop.
-import { SOFTRES_SHEET } from "./data";
+import { OFFICER, SOFTRES_SHEET } from "./data";
 import { expect, test } from "./fixtures";
 
 test("Well of Sorrow lists Purified Loop as a ring with its own item page", async ({ page, site }) => {
@@ -220,15 +220,32 @@ test.describe("WoWF Guides explainer links", () => {
 });
 
 test.describe("soft-reserve sheet boss links", () => {
-  test("a matched boss gets a quiet Guide link (and a Video link deep-linking to its clip when its stop has one)", async ({
+  test("a linked officer can mark and undo a kill without losing draft picks or signing in again", async ({
     page,
     site,
   }) => {
+    site.signIn(OFFICER);
+    await page.goto(`/softres/sheet/?id=${SOFTRES_SHEET.code}`);
+    await expect(page.locator("#identity-signed-in")).toContainText("Wanderer#1234");
+    await expect(page.getByRole("link", { name: "Sign in with Battle.net" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Not you?" })).toHaveCount(0);
+    await page.locator('.softres-item-btn[data-item-id="278202"]').click();
+    await page.getByRole("button", { name: "Mark Bandalar down" }).click();
+    await expect(page.locator("#boss-progress")).toHaveText("1 of 2 bosses down");
+    await expect(page.locator("#picks-chips")).toContainText("Dreampiercer");
+    await page.reload();
+    await page.getByRole("button", { name: "Undo Bandalar kill" }).click();
+    await expect(page.locator("#boss-progress")).toHaveText("0 of 2 bosses down");
+  });
+
+  test("a matched boss gets a Guide link and a Video link when its stop has a clip", async ({ page, site }) => {
     site.signIn(null);
     await page.goto(`/softres/sheet/?id=${SOFTRES_SHEET.code}`);
     await page.waitForLoadState("networkidle");
 
     const bandalarGroup = page.locator(".softres-boss-group", { has: page.getByRole("heading", { name: "Bandalar" }) });
+    await expect(page.getByRole("link", { name: "Sign in with Battle.net" })).toBeVisible();
+    await expect(page.locator(".boss-toggle")).toHaveCount(0);
     const guideLink = bandalarGroup.getByRole("link", { name: "Guide" });
     await expect(guideLink).toHaveAttribute("href", "/raid-guides/hyjal-summit/#stop-1");
 

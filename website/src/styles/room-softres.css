@@ -195,23 +195,59 @@
 .softres-boss-group:last-child {
   margin-bottom: 0;
 }
-/* A boss heading's quiet "Guide"/"Video" links to its raid guide stop, beside the sub-title's tracked caps. */
-.boss-guide-link {
-  flex: none;
-  font-family: var(--serif);
-  font-size: 12px;
-  font-weight: 400;
+.softres-boss-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+.softres-boss-heading h3 {
+  flex: 1 1 240px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.boss-guide-link,
+.boss-toggle,
+.boss-down {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 500 18px/1.2 var(--serif);
   letter-spacing: normal;
   text-transform: none;
-  color: var(--mist-2);
+  white-space: nowrap;
+}
+.boss-guide-link {
+  padding: 0 4px;
+  color: var(--gold);
   text-decoration: underline;
-  text-decoration-color: var(--gold-2);
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
+  font-variant-numeric: tabular-nums;
 }
 .boss-guide-link:hover,
 .boss-guide-link:focus-visible {
+  color: var(--ink);
+}
+.boss-toggle {
+  padding: 0 14px;
+}
+.boss-down,
+.boss-toggle[aria-pressed="true"] {
   color: var(--gold);
-  text-decoration-color: var(--gold);
+  border-color: var(--gold-2);
+}
+@media (max-width: 640px) {
+  .softres-boss-heading h3 {
+    flex-basis: 100%;
+  }
+  .softres-boss-heading {
+    column-gap: 8px;
+  }
+  .boss-toggle {
+    margin-left: auto;
+    padding: 0 8px;
+  }
 }
 .softres-item-grid {
   display: grid;

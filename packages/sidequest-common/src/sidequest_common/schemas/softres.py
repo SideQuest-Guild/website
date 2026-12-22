@@ -99,9 +99,10 @@ class SoftresDiscordIdentity(BaseModel):
 
 
 class SoftresBattlenetIdentity(BaseModel):
-    """The viewer's softres Battle.net session, for ``SoftresIdentity``."""
+    """A guild link or a separate, forgettable Battle.net session."""
 
     battletag: str
+    guild_linked: bool
 
 
 class SoftresIdentity(BaseModel):
@@ -145,6 +146,7 @@ class SoftresSheet(BaseModel):
     locked_at: datetime | None
     note: str
     hard_reserves: list[int]
+    downed_bosses: list[str]
     extra_items: list[SoftresItem]
     leader_name: str
     can_manage: bool = Field(description="Whether the viewer is the sheet's creator or an officer.")
@@ -205,6 +207,13 @@ class SoftresSheetCreate(BaseModel):
         return self
 
 
+class SoftresBossStatus(BaseModel):
+    """Change one encounter without overwriting other managers' progress."""
+
+    name: str
+    down: bool
+
+
 class SoftresSheetUpdate(BaseModel):
     """Body for `PATCH /api/softres/{code}` (manager). Only present fields change; `raid` may not be changed.
 
@@ -219,6 +228,7 @@ class SoftresSheetUpdate(BaseModel):
     hide_reserves: bool | None = None
     note: str | None = Field(default=None, max_length=SOFTRES_SHEET_NOTE_MAX_LENGTH)
     hard_reserves: list[int] | None = None
+    boss_status: SoftresBossStatus | None = None
     extra_items: list[int] | None = Field(default=None, max_length=MAX_EXTRA_ITEMS)
     locked: bool | None = None
 

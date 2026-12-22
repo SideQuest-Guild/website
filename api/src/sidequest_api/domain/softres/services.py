@@ -291,6 +291,33 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             return False
         return sheet.created_by == member.id or is_officer(member, officer_role_ids)
 
+    async def _set_boss_status(self, sheet: SoftresSheetRow, name: str, *, down: bool) -> None:
+        bosses = _raid_catalog()[sheet.raid]["bosses"]
+        if name in {"Trash", "Unassigned"} or not any(boss["name"] == name for boss in bosses):
+            msg = "Choose a boss from this raid."
+            raise ValidationException(msg)
+        # Two officers can mark different kills from stale copies of the same sheet.
+        await self.repository.session.refresh(sheet, attribute_names=["downed_bosses"], with_for_update=True)
+        marked = set(sheet.downed_bosses)
+        if down:
+            marked.add(name)
+        else:
+            marked.discard(name)
+        sheet.downed_bosses = [boss["name"] for boss in bosses if boss["name"] in marked]
+
+    @staticmethod
+    def _apply_lock(sheet: SoftresSheetRow, data: SoftresSheetUpdate, now: datetime) -> str:
+        if data.locked is None:
+            if "locks_at" in data.model_fields_set:
+                sheet.locks_at = data.locks_at
+            return "settings"
+        if data.locked:
+            sheet.locked_at = now
+            return "locked"
+        sheet.locked_at = None
+        sheet.locks_at = None
+        return "unlocked"
+
     async def update_sheet(
         self,
         sheet: SoftresSheetRow,
@@ -302,6 +329,8 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
     ) -> SoftresSheetRow:
         """Applies the present fields of ``data`` to ``sheet``, logging a `settings`/`locked`/`unlocked` change."""
         now = datetime.now(UTC)
+        if data.boss_status is not None:
+            await self._set_boss_status(sheet, data.boss_status.name, down=data.boss_status.down)
         if data.title is not None:
             sheet.title = data.title
         if "starts_at" in data.model_fields_set:
@@ -320,17 +349,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             sheet.extra_items = await self._resolve_extra_items(
                 data.extra_items, items_service=items_service, game_data=game_data
             )
-        if "locks_at" in data.model_fields_set and data.locked is None:
-            sheet.locks_at = data.locks_at
-        action = "settings"
-        if data.locked is not None:
-            if data.locked:
-                sheet.locked_at = now
-                action = "locked"
-            else:
-                sheet.locked_at = None
-                sheet.locks_at = None
-                action = "unlocked"
+        action = self._apply_lock(sheet, data, now)
         await self.update(sheet, auto_commit=True)
         await self._log(sheet.id, action=action, character=None, before=[], after=[], actor=actor.display_name, at=now)
         return sheet
@@ -638,8 +657,9 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             found = await self._find_by_member(sheet.id, member.id)
             if found is not None:
                 return found
-        if battlenet is not None:
-            found = await self._find_by_battlenet(sheet.id, battlenet.account_id)
+        account_id = battlenet.account_id if battlenet else member.battlenet_id if member else None
+        if account_id is not None:
+            found = await self._find_by_battlenet(sheet.id, account_id)
             if found is not None:
                 return found
         if token:
@@ -722,6 +742,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             raise HTTPException(status_code=HTTP_409_CONFLICT, detail=msg)
         self._validate_entry_items(sheet, data.items)
         key = character_key(data.character)
+        battlenet = battlenet or await self._guild_battlenet(member)
         member_id, battlenet_account_id, wow_class, is_battlenet = self._resolve_put_identity(
             data, member=member, battlenet=battlenet
         )
@@ -757,11 +778,11 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
 
         if existing_by_identity is not None:
             before = list(existing_by_identity.items)
-            self._apply_entry_fields(existing_by_identity, data, key=key, wow_class=wow_class)
             if member_id is not None:
                 existing_by_identity.member_id = member_id
-            if battlenet_account_id is not None:
+            if battlenet_account_id is not None or existing_by_identity.character_key != key:
                 existing_by_identity.battlenet_account_id = battlenet_account_id
+            self._apply_entry_fields(existing_by_identity, data, key=key, wow_class=wow_class)
             await self._update_or_taken(existing_by_identity)
             await self._log(
                 sheet.id,
@@ -1020,6 +1041,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             locked_at=sheet.locked_at,
             note=sheet.note,
             hard_reserves=list(sheet.hard_reserves),
+            downed_bosses=sheet.downed_bosses,
             extra_items=[
                 SoftresItem(id=item["id"], name=item["name"], slot=item["slot"], quality=item["quality"], boss=None)
                 for item in sheet.extra_items
@@ -1037,12 +1059,29 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
 
     # --- Identity ----------------------------------------------------------------------------------------------
 
+    async def _guild_battlenet(self, member: Member | None) -> SoftresBattlenetSession | None:
+        if member is None or member.battlenet_id is None or not member.battletag:
+            return None
+        account = SoftresBattlenetSession(account_id=member.battlenet_id, battletag=member.battletag)
+        if member.battlenet_character_ids:
+            statement = select(
+                BattlenetCharacter.name,
+                BattlenetCharacter.surname,
+                BattlenetCharacter.wow_class,
+                BattlenetCharacter.level,
+            ).where(BattlenetCharacter.blizzard_id.in_(member.battlenet_character_ids))
+            rows = await self.repository.session.execute(statement)
+            account.characters = [SoftresBattlenetCharacter.model_validate(row, from_attributes=True) for row in rows]
+        return account
+
     async def identity(self, member: Member | None, battlenet: SoftresBattlenetSession | None) -> SoftresIdentity:
         """How the viewer may identify a soft reserve: their Discord/Battle.net identity, and pickable characters."""
         discord = (
             SoftresDiscordIdentity(name=member.display_name, is_guild_member=member.is_guild_member) if member else None
         )
-        bnet = SoftresBattlenetIdentity(battletag=battlenet.battletag) if battlenet else None
+        guild_linked = battlenet is None
+        battlenet = battlenet or await self._guild_battlenet(member)
+        bnet = SoftresBattlenetIdentity(battletag=battlenet.battletag, guild_linked=guild_linked) if battlenet else None
         characters: dict[str, SoftresCharacter] = {}
         if member is not None:
             session = self.repository.session
@@ -1058,19 +1097,6 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                     level=None,
                     source="guild",
                 )
-            if member.battlenet_character_ids:
-                linked_statement = select(BattlenetCharacter).where(
-                    BattlenetCharacter.blizzard_id.in_(member.battlenet_character_ids)
-                )
-                linked_rows = (await session.execute(linked_statement)).scalars()
-                for linked in linked_rows:
-                    characters[character_key(f"{linked.name} {linked.surname}")] = SoftresCharacter(
-                        name=linked.name,
-                        surname=linked.surname,
-                        wow_class=_safe_wow_class(linked.wow_class),
-                        level=linked.level,
-                        source="battlenet",
-                    )
         if battlenet is not None:
             for char in battlenet.characters:
                 characters[character_key(f"{char.name} {char.surname}")] = SoftresCharacter(
