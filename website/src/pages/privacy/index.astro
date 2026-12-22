@@ -20,6 +20,7 @@ const articles = [
   { id: "who-else", title: "Who else handles it" },
   { id: "deleting", title: "Deleting your data" },
   { id: "softres", title: "Soft reserves" },
+  { id: "pull-reviews", title: "Pull reviews" },
   { id: "changes", title: "Changes" },
 ];
 ---
@@ -29,7 +30,7 @@ const articles = [
   description="What SideQuest's site and Discord bot keep about you, and how to delete it."
   heading="PRIVACY"
   lede="What this site and the guild's Discord bot keep about you, who else touches it, and how to make it go away."
-  effective="November 5, 2026"
+  effective="December 22, 2026"
   artPosition="12% 50%"
   articles={articles}
 >
@@ -577,9 +578,11 @@ const articles = [
   <Article id="pull-reviews" n={17} title="Pull reviews">
     <p>
       A <a href="/pulls/">pull review</a> keeps what the SideQuest Companion app read from a raid's combat log for one
-      boss attempt — who was there, their positions, deaths, damage and healing — plus AI coaching notes generated from
-      it; anyone with its link can view it, and it's visible in the guild's pull list to signed-in members only.
+      boss attempt. That includes player names, positions, deaths, damage, healing and, when logged, spell casts, talent
+      ranks and equipped items. The review also includes AI coaching notes. Guild members can compare builds in a
+      simulator using the recorded gear and talents.
     </p>
+    <p>Anyone with the link can read the review. Only signed-in guild members can browse the guild's pull list.</p>
   </Article>
 
   <Article id="changes" n={18} title="Changes">

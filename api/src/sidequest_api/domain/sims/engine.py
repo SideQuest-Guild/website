@@ -566,6 +566,7 @@ class SpecPreset:
 
     talents: str
     rotation: Path
+    rotation_settings: tuple[str, ...] = ()
 
 
 def _default_apl_file(directory: Path) -> Path | None:
@@ -581,7 +582,8 @@ def _default_apl_file(directory: Path) -> Path | None:
 
 # Sections and lines of a setup file that make up its rotation; everything else (gear, buffs, encounter…) is the
 # preset's own scenario, which the generated setup replaces.
-_ROTATION_SECTION_RE = re.compile(r'^(apl|prepull|priority|cooldowns|group "[^"]*"):')
+# cooldowns: belongs to the player setup; the CLI rejects it in a standalone .apl.siml.
+_ROTATION_SECTION_RE = re.compile(r'^(apl|prepull|priority|group "[^"]*"):')
 _TOP_LEVEL_LINE_RE = re.compile(r"^\S")
 
 
@@ -640,6 +642,23 @@ def _talents_from_presets_ts(directory: Path) -> str | None:
     return match.group(1) if match else None
 
 
+async def convert_apl(
+    wowsims_dir: Path, wowsimcli: Path, class_name: str, spec: str, name: str, *, source: Path | dict
+) -> Path:
+    """Print a bundled JSON priority list without exposing a partially written file to other sim jobs."""
+    rotation = _rotation_cache_file(class_name, f"{spec}_{name}")
+    with tempfile.TemporaryDirectory(dir=rotation.parent) as tmp:
+        if isinstance(source, dict):
+            data = source
+            source = Path(tmp) / "rotation.apl.json"
+            source.write_text(json.dumps(data))
+        text = await _print_json_apl(wowsimcli, source, spec_line(class_name, spec), wowsims_dir)
+        output = Path(tmp) / rotation.name
+        output.write_text(text)
+        output.replace(rotation)
+    return rotation
+
+
 async def load_spec_preset(wowsims_dir: Path, wowsimcli: Path, class_name: str, spec: str) -> SpecPreset:
     """The spec's default talents and a rotation file the generated setup can ``use``.
 
@@ -667,8 +686,7 @@ async def load_spec_preset(wowsims_dir: Path, wowsimcli: Path, class_name: str, 
         raise SimEngineError(msg)
     if apl_file.suffix == ".siml":
         return SpecPreset(talents=talents, rotation=apl_file.resolve())
-    rotation = _rotation_cache_file(class_name, spec)
-    rotation.write_text(await _print_json_apl(wowsimcli, apl_file, line, wowsims_dir))
+    rotation = await convert_apl(wowsims_dir, wowsimcli, class_name, spec, apl_file.stem, source=apl_file)
     return SpecPreset(talents=talents, rotation=rotation)
 
 
@@ -685,6 +703,7 @@ def build_siml(
     duration: int,
     role: str,
     iterations: int = SIM_ITERATIONS,
+    rotation_settings: tuple[str, ...] = (),
 ) -> str:
     """The full ``.siml`` setup text for one (targets, mob) scenario."""
     race_name = RACE_SIML_NAME.get(race, "human")
@@ -704,6 +723,7 @@ def build_siml(
     settings_lines = [
         f"  race {race_name}",
         "  reaction_time 100ms",
+        *(f"  {line}" for line in rotation_settings),
     ]
     if role == "tank":
         settings_lines += ["  in_front_of_target", "  distance_from_target 5", "  tanks player1"]

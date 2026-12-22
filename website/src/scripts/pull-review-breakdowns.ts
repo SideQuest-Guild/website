@@ -1,6 +1,7 @@
 import { classLabel, escapeHtml, requireElement, type GameClass, type PullDetail } from "./api";
 import { classIconHtml, loadGameArt } from "./art";
 import { formatDuration, formatPercent, playerTotals, specClass } from "./pull-review-helpers";
+import { rotationButton } from "./pull-rotation";
 import { setupTablist } from "./tablist";
 
 const TOP = 8;
@@ -18,11 +19,12 @@ function meter(amount: number, max: number): string {
 }
 
 export function setupBreakdowns(
-  { summary, fight_ms: duration }: PullDetail,
+  detail: PullDetail,
   unitName: (index: number) => string,
   jump: (ms: number) => void,
   signal: AbortSignal,
 ): void {
+  const { summary, fight_ms: duration } = detail;
   const ranking = requireElement("pull-ranking");
   const list = requireElement("pull-totals");
   const columns = requireElement("pull-columns");
@@ -42,7 +44,7 @@ export function setupBreakdowns(
   let expanded = false;
   let expandedDeaths = false;
 
-  function player(index: number | null, summons = 0): string {
+  function player(index: number | null, summons = 0, withRotation = false): string {
     const klass = index == null ? null : specClass(summary.units[index]?.spec_id);
     const name = index == null ? "Unattributed summons" : unitName(index);
     const label = klass ? classLabel(klass) : "";
@@ -50,7 +52,15 @@ export function setupBreakdowns(
     const extra = summons && index != null ? ` · ${summons} summon${summons === 1 ? "" : "s"}` : "";
     return `<span class="pull-player cls-${klass ?? "unrecorded"}">
       <span class="pull-portrait" data-class="${klass ?? ""}" title="${label}">${icon || label.slice(0, 2)}</span>
-      <span>${escapeHtml(name)}<small>${label}${extra}</small></span></span>`;
+      <span>${escapeHtml(name)}<small>${label}${extra}</small>${
+        withRotation && index != null
+          ? rotationButton(
+              index,
+              name,
+              detail.review?.analysis?.players.some((p) => p.unit === index && p.verdict === "short") ?? false,
+            )
+          : ""
+      }</span></span>`;
   }
 
   function renderRanking(): void {
@@ -79,7 +89,7 @@ export function setupBreakdowns(
             : `
         <span class="pull-share">${meter(amount, heals ? maxHeal : maxDmg)}<span>${((100 * amount) / sum).toFixed(1)}%</span></span>
         <span class="pull-amount">${numbers.format(amount)}</span><strong>${rate(amount)}</strong>`;
-          return `<li class="pull-board-line cls-${klass ?? "unrecorded"}"><span class="pull-rank">${i + 1}</span>${player(p.unit, p.summons)}${values}</li>`;
+          return `<li class="pull-board-line cls-${klass ?? "unrecorded"}"><span class="pull-rank">${i + 1}</span>${player(p.unit, p.summons, true)}${values}</li>`;
         })
         .join("") || `<li class="aside">No ${all ? "totals" : heals ? "healing" : "damage"} recorded.</li>`;
     disclosure(more, expanded, entries.length, TOP, "entries");

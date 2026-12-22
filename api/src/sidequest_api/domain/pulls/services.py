@@ -110,6 +110,16 @@ def _raid_names() -> dict[str, str]:
     return {raid.slug: raid.name for raid in list_raids()}
 
 
+def _retained_detail(summary: PullSummary) -> tuple[int, int, int, int]:
+    """Break sample-count ties by actual retained evidence, never self-reported totals."""
+    return (
+        len(summary.damage_hits.hits) if summary.damage_hits else 0,
+        len(summary.debuff_windows or ()),
+        len(summary.player_casts or ()),
+        sum(len(unit.talents or ()) + len(unit.gear or ()) for unit in summary.units),
+    )
+
+
 def _pull_zone(encounter: PullEncounter) -> str:
     """The zone stored for a pull: the raid catalog's name when its instance id is a known raid, else as logged."""
     slug = _RAID_INSTANCE_IDS.get(encounter.instance_id)
@@ -175,19 +185,9 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         if existing is not None:
             duplicate = True
             richer = sample_count > existing.track_sample_count
-            tied_on_samples = sample_count == existing.track_sample_count
-            incoming_hits = payload.damage_hits.hits if payload.damage_hits else []
-            incoming_windows = payload.debuff_windows or []
-            if not richer and tied_on_samples and (incoming_hits or incoming_windows):
-                # Tied on track samples: fall back to actual retained hit counts, not the self-reported `total`,
-                # which can exceed what a payload actually kept after its own truncation. Tied on hits too: fall
-                # back further to retained timed debuff windows.
-                existing_summary = self._decode_payload(existing)
-                existing_hits = len(existing_summary.damage_hits.hits) if existing_summary.damage_hits else 0
-                richer = len(incoming_hits) > existing_hits
-                if not richer and len(incoming_hits) == existing_hits:
-                    existing_windows = existing_summary.debuff_windows or []
-                    richer = len(incoming_windows) > len(existing_windows)
+            if sample_count == existing.track_sample_count:
+                retained = _retained_detail(payload)
+                richer = any(retained) and retained > _retained_detail(self._decode_payload(existing))
             if richer:
                 self._apply_payload(existing, payload, gz_bytes, death_count=death_count, sample_count=sample_count)
                 await session.commit()

@@ -41,7 +41,7 @@ RUN mkdir -p /opt/wowsims/bin /opt/wowsims/sim/siml /opt/wowsims/assets/database
     && cp bin/wowsimcli /opt/wowsims/bin/wowsimcli \
     && cp sim/siml/names.json /opt/wowsims/sim/siml/names.json \
     && cp assets/database/db.json /opt/wowsims/assets/database/db.json \
-    && find ui/specs \( -name '*.siml' -o -name '*.apl.json' -o -name 'presets.ts' \) \
+    && find ui/specs \( -name '*.siml' -o -name '*.apl.json' -o -name '*.build.json' -o -name 'presets.ts' \) \
         -exec install -D {} /opt/wowsims/{} \;
 
 # --- Stage 3: Python runtime -------------------------------------------------------------------

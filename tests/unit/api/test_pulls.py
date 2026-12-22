@@ -222,6 +222,47 @@ async def test_upload_pull_rate_limited(
     assert response.status_code == 429, response.text
 
 
+async def test_reupload_adds_rotation_evidence_without_losing_it_to_an_older_client(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7020, roles=[])
+    original = _pull_payload()
+    pull_id = (await _upload(member_client, original)).json()["id"]
+    url = f"{PULLS_PATH}/{pull_id}"
+    assert (await member_client.get(url)).json()["summary"]["player_casts"] is None
+    casts = [{"t": 600, "unit": 0, "spell_id": 1752, "spell": "Sinister Strike"}]
+    updated = _pull_payload(player_casts=casts)
+    updated["units"][0].update(talents=[[104938, 129598, 5]], gear=[[16, 6505, 0]])
+    assert (await _upload(member_client, updated, gzip_body=True)).json()["id"] == pull_id
+    await _upload(member_client, original)
+    summary = (await member_client.get(url)).json()["summary"]
+    assert summary["player_casts"] == casts
+    assert summary["units"][0]["gear"] == [[16, 6505, 0]]
+    assert summary["units"][0]["talents"] == [[104938, 129598, 5]]
+
+
+@pytest.mark.parametrize("unit", [1, 2, -1])
+async def test_player_cast_cannot_impersonate_another_actor_kind_or_missing_unit(
+    member_client: AsyncTestClient, discord_state: dict, unit: int
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7020, roles=[])
+    payload = _pull_payload(player_casts=[{"t": 300, "unit": unit, "spell_id": 1752, "spell": "Sinister Strike"}])
+    assert (await _upload(member_client, payload)).status_code == 400
+
+
+@pytest.mark.parametrize(
+    "snapshot",
+    [{"gear": [[16, 12, 0], [16, 14, 0]]}, {"talents": [[123, 5, 0]]}, {"gear": [[20, 12, 0]]}],
+)
+async def test_reject_ambiguous_or_invalid_build(
+    member_client: AsyncTestClient, discord_state: dict, snapshot: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7020, roles=[])
+    payload = _pull_payload()
+    payload["units"][0].update(snapshot)
+    assert (await _upload(member_client, payload)).status_code == 400
+
+
 # --- dedupe -----------------------------------------------------------------------------------------------------
 
 

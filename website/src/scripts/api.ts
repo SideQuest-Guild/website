@@ -2077,6 +2077,9 @@ export type PullUnit = {
   spec_id?: number;
   /** Set on players only. */
   ilvl?: number;
+  /** Pull-time COMBATANT_INFO. A missing snapshot is not an empty build. */
+  talents?: [node: number, entry: number, rank: number][] | null;
+  gear?: [slot: number, item: number, enchant: number][] | null;
   max_hp: number;
   /** Set on pets: the index of the owning player/group member. */
   owner?: number;
@@ -2199,6 +2202,8 @@ export type PullSummary = {
   /** Older uploads only have totals. A null end means the aura was still up at encounter close. */
   debuff_windows?: PullDebuffWindow[] | null;
   enemy_casts: PullEnemyCast[];
+  player_casts?: { t: number; unit: number; spell_id: number; spell: string }[] | null;
+  player_casts_truncated?: boolean;
   interrupts: PullInterrupt[];
   dispels: PullDispel[];
   totals: PullTotal[];

@@ -6,7 +6,7 @@ import "../../../styles/room-pulls.css";
 
 <Room
   title="Pull review · SideQuest"
-  description="A boss pull's replay: positions, deaths, avoidable damage and AI coaching notes."
+  description="Replay a boss pull, check damage and healing, and compare each player's casts and talents with rotation guides."
   heading="PULL REVIEW"
   art={raidHall}
   artPosition="50% 55%"
@@ -97,7 +97,11 @@ import "../../../styles/room-pulls.css";
         <h3 class="sub-title">Healers</h3>
         <ul class="pull-analysis-rows" id="pull-analysis-healers"></ul>
       </div>
-      <p class="aside" id="pull-analysis-tanks"></p>
+      <div class="pull-analysis-group" id="pull-analysis-tanks-group" hidden>
+        <h3 class="sub-title">Tanks</h3>
+        <p class="aside">No DPS/HPS target. Expected frontal hits aren’t called out.</p>
+        <ul class="pull-analysis-rows" id="pull-analysis-tanks"></ul>
+      </div>
     </section>
 
     <section class="chamber pull-replay-chamber" aria-labelledby="h-pull-replay">
@@ -393,6 +397,7 @@ import "../../../styles/room-pulls.css";
   import type { PullScene } from "../../../scripts/pull-scene";
   import { explainerUrl } from "../../../scripts/raid-explainers";
   import { setupBreakdowns } from "../../../scripts/pull-review-breakdowns";
+  import { rotationButton, setupRotationHelper } from "../../../scripts/pull-rotation";
   import { setupTimeline } from "../../../scripts/pull-review-timeline";
   import { combatEvents, timestamp } from "../../../scripts/pull-events";
   import { onPage } from "../../../scripts/page";
@@ -438,6 +443,7 @@ import "../../../styles/room-pulls.css";
               : ""
           }</span>
           <span class="pull-analysis-verdict">${escapeHtml(capitalize(verdict))}</span>
+          ${rotationButton(p.unit, p.name, verdict === "short")}
         </li>`;
       })
       .join("");
@@ -521,6 +527,7 @@ import "../../../styles/room-pulls.css";
     const analysisDpsEl = requireElement("pull-analysis-dps");
     const analysisHealersGroupEl = requireElement("pull-analysis-healers-group");
     const analysisHealersEl = requireElement("pull-analysis-healers");
+    const analysisTanksGroupEl = requireElement("pull-analysis-tanks-group");
     const analysisTanksEl = requireElement("pull-analysis-tanks");
 
     if (!pullId) {
@@ -536,6 +543,15 @@ import "../../../styles/room-pulls.css";
     let speed: Speed = 1;
     let coachPollTimer: ReturnType<typeof setInterval> | null = null;
     let rafTimer: number | null = null;
+    const refreshRotationChecks = setupRotationHelper(
+      contentEl,
+      () => detail,
+      (ms) => {
+        setTime(ms);
+        canvas.scrollIntoView({ block: "center" });
+      },
+      signal,
+    );
 
     function unitName(index: number): string {
       const unit = detail?.summary.units[index];
@@ -980,6 +996,7 @@ import "../../../styles/room-pulls.css";
       analysisEmptyEl.hidden = true;
       analysisDpsGroupEl.hidden = true;
       analysisHealersGroupEl.hidden = true;
+      analysisTanksGroupEl.hidden = true;
       analysisChamberEl.hidden = false;
 
       if (detail.review_status === "pending") {
@@ -1018,10 +1035,10 @@ import "../../../styles/room-pulls.css";
         analysisHealersGroupEl.hidden = false;
         renderAnalysisRows(analysisHealersEl, healers, "HPS");
       }
-      analysisTanksEl.textContent =
-        tanks.length > 0
-          ? `Tanks: ${tanks.map((t) => t.name).join(", ")} — no DPS/HPS target; expected front-ability hits on them aren't called out.`
-          : "";
+      if (tanks.length > 0) {
+        analysisTanksGroupEl.hidden = false;
+        renderAnalysisRows(analysisTanksEl, tanks, "DPS");
+      }
     }
 
     function stopCoachPoll(): void {
@@ -1046,7 +1063,11 @@ import "../../../styles/room-pulls.css";
       try {
         const fresh = await apiFetch<PullDetail>(`/api/pulls/${pullId}`, { signal });
         if (fresh.review_status !== "pending") {
-          detail = fresh;
+          if (detail) {
+            detail.review = fresh.review;
+            detail.review_status = fresh.review_status;
+            refreshRotationChecks(detail);
+          }
           renderPlayers();
           renderCoach();
           renderAnalysis();

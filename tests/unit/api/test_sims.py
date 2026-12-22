@@ -289,14 +289,15 @@ def test_build_siml_omits_tank_settings_for_dps_role() -> None:
 def test_inline_rotation_keeps_only_the_rotation_of_a_defaults_file() -> None:
     defaults = (
         'siml 1\nspec balance_druid\ntalents "1-2-3"\n\nsettings:\n  race tauren\n\ngear:\n  head some_cap\n\n'
-        "var ${Use Hurricane} = true\n\nbuffs:\n  arcane_brilliance\n\napl:\n  x 1\n\nprepull:\n  -1s cast wrath\n\n"
+        "var ${Use Hurricane} = true\n\nbuffs:\n  arcane_brilliance\n\napl:\n  x 1\n\ncooldowns:\n\n"
+        "prepull:\n  -1s cast wrath\n\n"
         'priority:\n  cast moonfire\n  group "Filler"\n\ngroup "Filler":\n  cast wrath\n\nencounter:\n  duration 90\n'
     )
     rotation = engine._inline_rotation(defaults)
     assert rotation is not None
     for kept in ("var ${Use Hurricane}", "apl:", "prepull:", "priority:", "  cast moonfire", 'group "Filler":'):
         assert kept in rotation
-    for dropped in ("settings:", "race tauren", "gear:", "some_cap", "buffs:", "encounter:", "talents"):
+    for dropped in ("settings:", "race tauren", "gear:", "some_cap", "buffs:", "cooldowns:", "encounter:", "talents"):
         assert dropped not in rotation
 
 

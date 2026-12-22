@@ -6,18 +6,24 @@ See ``local://pull-review-contract.md``.
 
 import hashlib
 from datetime import datetime
+from pathlib import Path
 from typing import Annotated
 
 from litestar import Controller, Request, get, post, put
 from litestar.di import NamedDependency, Provide
-from litestar.exceptions import NotFoundException
+from litestar.exceptions import HTTPException, NotFoundException
 from litestar.openapi.datastructures import ResponseSpec
-from litestar.params import JSONBody, Parameter, QueryParameter
+from litestar.params import FromPath, JSONBody, Parameter, QueryParameter
 from litestar.response import Response
 from litestar.status_codes import HTTP_204_NO_CONTENT
+from wow import AsyncClient
 
 from sidequest_api.domain.pulls.dependencies import provide_pulls_service
+from sidequest_api.domain.pulls.rotation_sim import RotationSimResult, run_rotation_sim
 from sidequest_api.domain.pulls.services import PullsService
+from sidequest_api.domain.talents.dependencies import provide_talent_builds_service
+from sidequest_api.domain.talents.services import TalentBuildsService
+from sidequest_api.lib.game_data import provide_game_data
 from sidequest_api.lib.openapi import (
     BAD_SYNC_OR_SESSION,
     NOT_A_MEMBER,
@@ -47,6 +53,9 @@ _BEARER_PREFIX = "Bearer "
 _TOO_LARGE = ResponseSpec(None, description="The upload isn't valid gzip/JSON, or exceeds the size limit.")
 _TOO_MANY = ResponseSpec(None, description="This token uploaded more than 240 pulls in the last hour.")
 _PULL_NOT_FOUND = ResponseSpec(None, description="Unknown pull id.")
+_ROTATION_RATE_LIMITED = ResponseSpec(
+    None, description="Too many rotation sims from this member, or the sim backend is busy."
+)
 _PublicIdPath = Annotated[str, Parameter(description="The pull's public, url-safe id.", max_length=32)]
 
 
@@ -149,6 +158,58 @@ class PullsController(Controller):
         del current_member
         return await pulls_service.list_for_guild(
             web_settings.GUILD_ID, limit=limit, before=before, base_url=web_settings.BASE_URL
+        )
+
+    @post(
+        "/{public_id:str}/rotation/{unit:int}",
+        operation_id="SimPullRotation",
+        summary="Sim a logged player's build against alternatives",
+        description=(
+            "Runs the player's captured talents and gear (from the pull's PullUnit.talents/.gear) through "
+            "wowsims/forever, the same engine the gear-swap sims use. Compares the captured build against the "
+            "spec's preset default talents, any officer-pinned talent builds for the same spec, and an alternate "
+            "rotation preset, all under the same gear and an encounter length matched to this pull. Healer specs "
+            "and specs with no runnable rotation are refused. Signed-in members only; rate limited per member."
+        ),
+        response_description="The captured build's DPS, and each alternative's DPS/noise/talent-rotation changes.",
+        responses={
+            400: ResponseSpec(None, description="This pull/unit can't be sim'd (missing data or unsupported spec)."),
+            401: NOT_SIGNED_IN,
+            403: NOT_A_MEMBER,
+            404: _PULL_NOT_FOUND,
+            429: _ROTATION_RATE_LIMITED,
+        },
+        security=SECURITY_SESSION,
+        dependencies={
+            "game_data": Provide(provide_game_data),
+            "talent_builds_service": Provide(provide_talent_builds_service),
+        },
+    )
+    async def sim_pull_rotation(
+        self,
+        public_id: _PublicIdPath,
+        unit: FromPath[int],
+        *,
+        current_member: NamedDependency[Member],
+        pulls_service: NamedDependency[PullsService],
+        game_data: NamedDependency[AsyncClient],
+        talent_builds_service: NamedDependency[TalentBuildsService],
+        wowsims_dir: NamedDependency[Path],
+        web_settings: NamedDependency[WebSettings],
+    ) -> RotationSimResult:
+        detail = await pulls_service.get_detail(public_id, base_url=web_settings.BASE_URL)
+        if detail.review and detail.review.analysis:
+            player = next((p for p in detail.review.analysis.players if p.unit == unit), None)
+            if player and player.role != "dps":
+                raise HTTPException(status_code=400, detail="Only DPS roles can compare damage builds.")
+        return await run_rotation_sim(
+            detail.summary,
+            unit,
+            public_id=public_id,
+            member_id=current_member.id,
+            game_data=game_data,
+            talent_builds_service=talent_builds_service,
+            wowsims_dir=wowsims_dir,
         )
 
 

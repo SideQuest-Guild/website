@@ -1075,6 +1075,195 @@
   padding-left: 18px;
 }
 
+/* One disclosure in both the checklist and totals, without adding a column to the narrow meter. */
+.rotation-trigger,
+.pull-rotation [data-rotation-jump] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mist);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rotation-trigger::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+  flex-shrink: 0;
+}
+.rotation-trigger[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.rotation-short,
+.rotation-trigger:is(:hover, :focus-visible, [aria-expanded="true"]),
+.pull-rotation [data-rotation-jump],
+.pull-rotation a {
+  color: var(--gold);
+  text-underline-offset: 3px;
+}
+.rotation-short {
+  font-weight: 600;
+  text-decoration-thickness: 2px;
+}
+.pull-analysis-row > .rotation-short {
+  border: 1px solid currentColor;
+  padding: 5px 10px;
+  text-decoration: none;
+}
+.pull-analysis-row > .rotation-trigger {
+  justify-self: end;
+  min-height: 36px;
+}
+.rotation-trigger:focus-visible,
+.pull-rotation :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.pull-rotation:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 22px);
+  border-block: 1px solid var(--stone);
+  text-align: left;
+  background: var(--night-2);
+  color: var(--mist);
+  line-height: 1.45;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.pull-analysis-row,
+.pull-board-line:not(.pull-columns) {
+  container-type: inline-size;
+}
+.pull-rotation :is(.rotation-log, .rotation-build, .rotation-advice, .rotation-sim) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+@container (min-width: 820px) {
+  .pull-rotation:not([hidden]) {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    gap: 32px;
+  }
+}
+.pull-rotation .rotation-advice:empty,
+.pull-rotation .rotation-log:empty {
+  display: none;
+}
+.pull-rotation p {
+  margin: 0;
+  max-width: 78ch;
+}
+.pull-rotation :is(strong, b) {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: inherit;
+}
+.pull-rotation .rotation-loadout {
+  padding-top: 10px;
+  border-top: 1px solid var(--stone);
+}
+.pull-rotation summary {
+  cursor: pointer;
+  color: var(--gold);
+  width: fit-content;
+}
+.pull-rotation label,
+.rotation-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+}
+.pull-rotation select {
+  background: var(--night);
+  border: 1px solid var(--stone);
+  color: var(--ink);
+  font: inherit;
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px;
+  min-height: 40px;
+}
+.pull-rotation .rotation-note,
+.rotation-loadout {
+  font-size: 14px;
+}
+.pull-rotation .rotation-sim {
+  border-top: 1px solid var(--stone);
+  padding-top: 14px;
+}
+.rotation-sim button {
+  justify-self: start;
+}
+.rotation-sequence {
+  display: grid;
+  justify-items: start;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-top: 10px;
+  border-top: 1px solid var(--stone);
+}
+.rotation-sequence [data-rotation-jump] {
+  text-align: left;
+  justify-content: start;
+  width: 100%;
+  min-height: 36px;
+  gap: 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.rotation-sequence [data-rotation-jump]:hover {
+  background: var(--stone-2);
+}
+.rotation-sequence time {
+  min-width: 5ch;
+  color: var(--gold);
+  text-decoration: underline;
+}
+.rotation-scenario {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 4px 16px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--stone-2);
+}
+.rotation-scenario details {
+  grid-column: 1 / -1;
+}
+@media (max-width: 600px) {
+  .rotation-scenario {
+    grid-template-columns: 1fr auto;
+  }
+  .rotation-scenario > :first-child {
+    grid-column: 1 / -1;
+  }
+  .pull-player .rotation-trigger {
+    max-width: 100%;
+    gap: 5px;
+    font-size: 13px;
+    text-align: left;
+    min-height: 36px;
+  }
+}
+
 /* ——— DPS and healing ——— */
 .pull-analysis-group + .pull-analysis-group {
   margin-top: 20px;
@@ -1088,7 +1277,7 @@
 }
 .pull-analysis-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(90px, 140px) minmax(140px, 220px) 80px;
+  grid-template-columns: minmax(0, 1fr) minmax(90px, 140px) minmax(140px, 220px) 92px 142px;
   align-items: center;
   gap: 10px;
   padding: 6px 10px;
@@ -1133,7 +1322,7 @@
 @media (max-width: 900px) {
   .pull-analysis-row {
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "name verdict" "value value" "need need";
+    grid-template-areas: "name verdict" "value helper" "need need";
     row-gap: 2px;
   }
   .pull-analysis-name {
@@ -1147,6 +1336,9 @@
   }
   .pull-analysis-need {
     grid-area: need;
+  }
+  .pull-analysis-row > .rotation-trigger {
+    grid-area: helper;
   }
   .pull-panels {
     grid-template-columns: 1fr;

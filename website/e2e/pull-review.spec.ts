@@ -44,6 +44,118 @@ function castModel(external = false) {
   ]);
 }
 
+test.describe("rotation helper", () => {
+  test("a missed healing check has a direct route to advice even before the Companion upgrade", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(null);
+    await page.route("**/api/characters/nox-zul", (route) =>
+      route.fulfill({
+        json: {
+          slug: "nox-zul",
+          class: "shaman",
+          sheet: { talents: [{ name: "Restoration", points: 40 }], gear: [] },
+        },
+      }),
+    );
+    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    const heal = page.locator("#pull-analysis-healers");
+    const button = heal.getByRole("button", { name: "Rotation helper for Nox Zul" });
+    await expect(button).toHaveClass(/rotation-short/);
+    await button.press("Enter");
+    await expect(heal).toContainText("450 HPS below");
+    await expect(heal).toContainText("no player cast history");
+    await expect(heal).toContainText("Latest Battle.net profile, not this pull");
+    await expect(heal).toContainText("Chain Heal");
+    await expect(heal.getByText("Sim DPS alternatives")).toHaveCount(0);
+    await button.click();
+    await expect(heal.locator(".pull-rotation")).toBeHidden();
+    await page.getByRole("tab", { name: "Heals" }).click();
+    const meter = page.locator("#pull-totals");
+    await meter.getByRole("button", { name: "Rotation helper for Nox Zul" }).click();
+    await expect(meter).toContainText("450 HPS below");
+    await expect(meter.locator("select option:checked")).toContainText("Restoration healer");
+    expect(await meter.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  });
+
+  test("logged player casts, missing talents and DPS comparisons stay separate from other players", async ({
+    page,
+    site,
+  }, info) => {
+    site.signIn(MEMBER);
+    const pull = structuredClone(PULL_DETAIL);
+    const player = pull.summary.units[0]!;
+    player.gear = [[16, 1234, 0]];
+    const ranks = [5, 5, 5, 5, 5, 5, 1, 5, 5, 5, 5];
+    player.talents = ranks.map((rank, i) => [i + 1, 101 + i, rank]);
+    const nodes = ranks.map((rank, i) => ({ id: i + 1, name: `Talent ${i}`, row: 1, requires: null, max_rank: rank }));
+    const trees = [
+      {
+        name: "Combat",
+        nodes: [...nodes.slice(0, 7), { id: 20, name: "Aggression", row: 1, requires: null, max_rank: 3 }],
+      },
+      { name: "Assassination", nodes: nodes.slice(7) },
+      { name: "Subtlety", nodes: [] },
+    ];
+    pull.summary.player_casts = [
+      { t: 1000, unit: 0, spell_id: 1, spell: "Sinister Strike" },
+      { t: 1500, unit: 1, spell_id: 2, spell: "Chain Heal" },
+      { t: 7000, unit: 0, spell_id: 1, spell: "Sinister Strike" },
+    ];
+    const dps = pull.review!.analysis!.players[0]!;
+    dps.dps = 300;
+    dps.verdict = "short";
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.route("**/api/talents/rogue", (route) => route.fulfill({ json: { class: "rogue", trees } }));
+    await page.route("**/api/items/1234", (route) =>
+      route.fulfill({ json: { name: "Blade of Testing", item_subclass: "Sword" } }),
+    );
+    let runs = 0;
+    await page.route(`**/api/pulls/${pull.id}/rotation/0`, (route) => {
+      expect(route.request().method()).toBe("POST");
+      runs++;
+      return route.fulfill({
+        json: {
+          baseline: 350,
+          label: "As logged",
+          duration: 120,
+          iterations: 500,
+          notes: [],
+          alternatives: [
+            { label: "Combat swords", dps: 411.5, changes: ["Aggression 0 → 3"], noise: false },
+            { label: "Swap opener", dps: 351, changes: [], noise: true },
+          ],
+        },
+      });
+    });
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    const chart = page.locator("#pull-analysis-dps");
+    await chart.getByRole("button", { name: "Rotation helper for Coffee" }).click();
+    await expect(chart).toContainText("150 DPS below");
+    await expect(chart).toContainText("Sinister Strike ×2");
+    await expect(chart).not.toContainText("Chain Heal");
+    await expect(chart).toContainText("Aggression (0/3)");
+    await expect(chart).toContainText("Blade of Testing");
+    expect(runs).toBe(0);
+    await chart.getByRole("button", { name: "Sim DPS alternatives" }).click();
+    await expect(chart).toContainText("+61.5 DPS");
+    await expect(chart).toContainText("Within noise");
+    await chart.getByText("Changes", { exact: true }).click();
+    await expect(chart.getByText("Aggression 0 → 3")).toBeVisible();
+    expect(await chart.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await info.attach("Expanded comparison", { body: await chart.screenshot(), contentType: "image/png" });
+    await chart.getByRole("button", { name: "Replay 0:01" }).click();
+    await expect(page.locator("#pull-time")).toHaveText("0:01 / 0:12");
+    await chart.getByText("2 recorded casts").click();
+    await chart.getByRole("button", { name: /0:07.*Sinister Strike/ }).click();
+    await expect(page.locator("#pull-time")).toHaveText("0:07 / 0:12");
+    await page.locator("#pull-totals").getByRole("button", { name: "Rotation helper for Coffee" }).click();
+    await expect(page.locator("#pull-totals")).toContainText("+61.5 DPS");
+    expect(runs).toBe(1);
+  });
+});
+
 test.describe("pull review replay", () => {
   test("the canvas draws a non-blank floor and dots, and scrubbing moves the clock", async ({ page, site }) => {
     site.signIn(null); // a pull review is public, shareable to PUGs
@@ -759,6 +871,9 @@ test.describe("AI coach notes", () => {
   test("shows a calm pending state, then the headline once a poll finds it done", async ({ page, site }) => {
     site.signIn(null);
     const pendingDetail = { ...PULL_DETAIL, review_status: "pending" as const, review: null };
+    await page.route("**/api/characters/nox-zul", (route) =>
+      route.fulfill({ status: 404, json: { detail: "No profile" } }),
+    );
     // Keep the response pending through preload and player selection, regardless of browser speed.
     let ready = false;
     await page.route(`**/api/pulls/${PULL_DETAIL.id}`, (route) =>
@@ -771,8 +886,13 @@ test.describe("AI coach notes", () => {
     await expect(page.locator("#pull-coach-done")).toBeHidden();
     await page.locator("#pull-focus").selectOption("1");
     await expect(page.locator("#pull-replay-label")).toHaveText("Nox Zul · Shaman");
+    await page.getByRole("tab", { name: "Heals" }).click();
+    const meter = page.locator("#pull-totals");
+    await meter.getByRole("button", { name: "Rotation helper for Nox Zul" }).click();
+    await expect(meter).not.toContainText("450 HPS below");
 
     ready = true;
+    await expect(meter).toContainText("450 HPS below", { timeout: 6000 });
     await expect(page.locator("#pull-coach-done")).toBeVisible({ timeout: 6000 });
     await expect(page.locator("#pull-coach-headline")).toHaveText(PULL_DETAIL.review!.headline);
     await expect(page.locator("#pull-coach-pending")).toBeEmpty();

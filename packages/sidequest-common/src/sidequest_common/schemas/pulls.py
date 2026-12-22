@@ -7,7 +7,7 @@ browsing and reviewing pulls. See ``local://pull-review-contract.md``. All ``t``
 
 from datetime import datetime  # pydantic needs it at runtime
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
@@ -17,6 +17,7 @@ UPLOAD_RATE_LIMIT_PER_HOUR = 240
 DEDUPE_WINDOW_SECONDS = 10
 MAX_RECAP_ROWS = 15
 MAX_ENEMY_CAST_ROWS = 2000
+MAX_PLAYER_CAST_ROWS = 16_384
 MAX_UNITS = 500
 MAX_DEATHS = 500
 MAX_DAMAGE_TAKEN_ROWS = 5000
@@ -86,6 +87,13 @@ class PullEncounter(BaseModel):
     fight_ms: int = Field(ge=0)
 
 
+_GameId = Annotated[int, Field(strict=True, gt=0, le=2**31 - 1)]
+_OptionalId = Annotated[int, Field(strict=True, ge=0, le=2**31 - 1)]
+# COMBATANT_INFO triples: node, entry, rank; inventory slot, equipped item, permanent enchant.
+_Talent = tuple[_GameId, _OptionalId, Annotated[int, Field(strict=True, ge=1, le=5)]]
+_Equipped = tuple[Annotated[int, Field(strict=True, ge=1, le=19)], _GameId, _OptionalId]
+
+
 class PullUnit(BaseModel):
     """One entry in ``units``: a player, a player's pet, the boss, or another hostile NPC."""
 
@@ -99,6 +107,20 @@ class PullUnit(BaseModel):
     max_hp: int | None = Field(default=None, ge=0)
     owner: int | None = None
     npc_id: int | None = None
+    talents: list[_Talent] | None = Field(default=None, max_length=64)
+    gear: list[_Equipped] | None = Field(default=None, max_length=19)
+
+    @model_validator(mode="after")
+    def _check_snapshot(self) -> PullUnit:
+        if self.gear is not None or self.talents is not None:
+            if self.kind != "player":
+                msg = "Only players can have logged gear or talents"
+                raise ValueError(msg)
+            for rows in (self.gear, self.talents):
+                if rows and len({row[0] for row in rows}) != len(rows):
+                    msg = "Duplicate inventory slot or talent node"
+                    raise ValueError(msg)
+        return self
 
 
 class PullTracks(BaseModel):
@@ -192,6 +214,17 @@ class PullDebuff(BaseModel):
     spell: str = Field(max_length=100)
     count: int = Field(ge=0)
     uptime_ms: int = Field(ge=0)
+
+
+class PullPlayerCast(BaseModel):
+    """A player's successful cast, not a cast start, periodic tick or pet attack."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    t: int = Field(ge=0)
+    unit: int = Field(ge=0)
+    spell_id: _GameId
+    spell: str = Field(min_length=1, max_length=100)
 
 
 class PullEnemyCast(BaseModel):
@@ -326,6 +359,8 @@ class PullSummary(BaseModel):
     damage_taken: list[PullDamageTaken] = Field(default_factory=list, max_length=MAX_DAMAGE_TAKEN_ROWS)
     debuffs: list[PullDebuff] = Field(default_factory=list, max_length=MAX_DEBUFF_ROWS)
     enemy_casts: list[PullEnemyCast] = Field(default_factory=list, max_length=MAX_ENEMY_CAST_ROWS)
+    player_casts: list[PullPlayerCast] | None = Field(default=None, max_length=MAX_PLAYER_CAST_ROWS)
+    player_casts_truncated: bool = False
     interrupts: list[PullInterrupt] = Field(default_factory=list, max_length=MAX_INTERRUPT_ROWS)
     dispels: list[PullDispel] = Field(default_factory=list, max_length=MAX_DISPEL_ROWS)
     totals: list[PullUnitTotals] = Field(default_factory=list, max_length=MAX_TOTALS_ROWS)
@@ -333,6 +368,23 @@ class PullSummary(BaseModel):
     events_parsed: int = Field(default=0, ge=0)
     damage_hits: PullDamageHits | None = None
     debuff_windows: list[PullDebuffWindow] | None = Field(default=None, max_length=MAX_DEBUFF_WINDOWS)
+
+    @field_validator("player_casts")
+    @classmethod
+    def _check_player_casts(
+        cls, casts: list[PullPlayerCast] | None, info: ValidationInfo
+    ) -> list[PullPlayerCast] | None:
+        units: list[PullUnit] = info.data.get("units", [])
+        previous = 0
+        for cast in casts or ():
+            if cast.unit >= len(units) or units[cast.unit].kind != "player":
+                msg = "player_casts must refer to a player in units"
+                raise ValueError(msg)
+            if cast.t < previous:
+                msg = "player_casts must be in chronological order"
+                raise ValueError(msg)
+            previous = cast.t
+        return casts
 
     @field_validator("damage_hits")
     @classmethod
