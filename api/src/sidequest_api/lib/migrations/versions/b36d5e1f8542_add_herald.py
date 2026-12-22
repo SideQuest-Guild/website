@@ -33,7 +33,9 @@ def upgrade() -> None:
         "herald_entry",
         *_identity(),
         sa.Column("week", sa.Date, sa.ForeignKey("herald_edition.week"), nullable=False),
-        sa.Column("member_id", sa.BigInteger, sa.ForeignKey("member.id", ondelete="CASCADE"), nullable=False, index=True),
+        sa.Column(
+            "member_id", sa.BigInteger, sa.ForeignKey("member.id", ondelete="CASCADE"), nullable=False, index=True
+        ),
         sa.Column("kind", sa.String(20), nullable=False),
         sa.Column("value", sa.Text, nullable=False),
         sa.Column("correct", sa.Boolean, nullable=False),
