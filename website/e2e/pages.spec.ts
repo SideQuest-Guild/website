@@ -504,6 +504,35 @@ test.describe("account", () => {
     await expect(page.locator("#alert-list")).toContainText("No price alerts yet.");
   });
 
+  test("Apps offers the addon ZIP alongside the preferred desktop installer", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    await page.route("**/api/private-apps", (route) =>
+      route.fulfill({ json: [{ slug: "example", name: "Example", summary: "Desktop app and addon" }] }),
+    );
+    await page.route("**/api/private-apps/example/release", (route) =>
+      route.fulfill({
+        json: {
+          version: "1.2.0",
+          assets: [
+            { name: "example-addon-1.1.0.zip" },
+            { name: "example-app-1.2.0-windows-x86_64.zip" },
+            { name: "example-app-1.2.0-windows-x86_64-setup.exe" },
+            { name: "example-app-1.2.0-linux-x86_64.tar.gz" },
+            { name: "example-app-1.2.0-macos-universal.zip" },
+          ],
+        },
+      }),
+    );
+    await page.goto("/account/#apps");
+    const apps = page.locator("#private-app-list");
+    await expect(apps.getByRole("link")).toHaveCount(4);
+    const addon = apps.getByRole("link", { name: "Addon ZIP" });
+    await addon.scrollIntoViewIfNeeded();
+    await expect(addon).toBeInViewport({ ratio: 1 });
+    await expect(addon).toHaveAttribute("href", "/api/private-apps/example/release/assets/example-addon-1.1.0.zip");
+    await expect(apps.getByRole("link", { name: "Windows" })).toHaveAttribute("href", /-setup\.exe$/);
+  });
+
   test("lists Companion sign-ins and revoking one calls the API and updates the list", async ({ page, site }) => {
     site.signIn(MEMBER);
     await page.goto("/account/#companion");

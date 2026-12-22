@@ -701,12 +701,15 @@ import "../../styles/room-account.css";
       try {
         const release = await apiFetch<PrivateAppRelease>(`/api/private-apps/${app.slug}/release`);
         versionEl.textContent = `v${release.version}`;
-        downloadsEl.innerHTML = pickPrivateAppBuilds(release.assets)
-          .map(
-            ({ label, asset }) =>
-              `<a class="btn-quiet btn-small" href="/api/private-apps/${app.slug}/release/assets/${encodeURIComponent(asset.name)}">${label}</a>`,
-          )
-          .join(" ");
+        const download = (name: string, label: string) =>
+          `<a class="btn-quiet btn-small" href="/api/private-apps/${app.slug}/release/assets/${encodeURIComponent(name)}">${label}</a>`;
+        const links = pickPrivateAppBuilds(release.assets).map(({ label, asset }) => download(asset.name, label));
+        // The addon ships separately from the desktop builds and can have its own version.
+        const addon = release.assets.find(({ name }) => /-addon-\d[^/]*\.zip$/i.test(name));
+        if (addon) {
+          links.push(download(addon.name, "Addon ZIP"));
+        }
+        downloadsEl.innerHTML = links.join(" ");
       } catch {
         versionEl.textContent = "No release yet.";
       }

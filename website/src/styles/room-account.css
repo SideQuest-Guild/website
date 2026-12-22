@@ -154,6 +154,14 @@
 .companion-row [data-revoke-companion-token] {
   margin-left: auto;
 }
+#private-app-list {
+  padding-inline-start: 0;
+}
+[data-private-app-downloads] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 
 /* ——— Away: a tidy list of ranges, then a one-row add form ——— */
 .away-list {
@@ -421,6 +429,10 @@
   }
   .companion-row [data-revoke-companion-token] {
     margin-left: 0;
+  }
+  #private-app-list .companion-row-main {
+    flex-basis: auto;
+    margin-bottom: 8px;
   }
   .away-item {
     flex-direction: column;
