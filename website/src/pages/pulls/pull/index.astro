@@ -539,6 +539,7 @@ import "../../../styles/room-pulls.css";
     let detail: PullDetail | null = null;
     let match: GuideMatch | null = null;
     let replay: PullReplay | null = null;
+    let pendingSeek: number | null = null;
     const roles = new Map<number, keyof typeof ROLE_PATHS>();
     let speed: Speed = 1;
     let coachPollTimer: ReturnType<typeof setInterval> | null = null;
@@ -884,7 +885,9 @@ import "../../../styles/room-pulls.css";
     }
 
     function setTime(ms: number): void {
-      if (!replay || !detail) {
+      // The charts are interactive while the raid guide and floor map are still loading.
+      if (!replay) {
+        pendingSeek = ms;
         return;
       }
       replay.pause();
@@ -1298,7 +1301,12 @@ import "../../../styles/room-pulls.css";
           });
         }
         setSpeed(speed);
-        updatePlaybackUi();
+        if (pendingSeek !== null) {
+          setTime(pendingSeek);
+          pendingSeek = null;
+        } else {
+          updatePlaybackUi();
+        }
         signal.addEventListener("abort", () => {
           replay?.destroy();
           if (rafTimer != null) cancelAnimationFrame(rafTimer);

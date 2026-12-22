@@ -13,7 +13,7 @@ from litestar import Controller, Request, get, post, put
 from litestar.di import NamedDependency, Provide
 from litestar.exceptions import HTTPException, NotFoundException
 from litestar.openapi.datastructures import ResponseSpec
-from litestar.params import FromPath, JSONBody, Parameter, QueryParameter
+from litestar.params import JSONBody, Parameter, PathParameter, QueryParameter
 from litestar.response import Response
 from litestar.status_codes import HTTP_204_NO_CONTENT
 from wow import AsyncClient
@@ -188,7 +188,7 @@ class PullsController(Controller):
     async def sim_pull_rotation(
         self,
         public_id: _PublicIdPath,
-        unit: FromPath[int],
+        unit: Annotated[int, PathParameter(description="The player's zero-based index in the pull's units list.")],
         *,
         current_member: NamedDependency[Member],
         pulls_service: NamedDependency[PullsService],

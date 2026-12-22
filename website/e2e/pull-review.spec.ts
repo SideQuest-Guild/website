@@ -129,6 +129,12 @@ test.describe("rotation helper", () => {
         },
       });
     });
+    // A cast can be clicked before the floor map and replay are ready, especially on the live site.
+    const { promise: guideReady, resolve: releaseGuide } = Promise.withResolvers<void>();
+    await page.route("**/raid-guides/data.json", async (route) => {
+      await guideReady;
+      await route.fallback();
+    });
     await page.goto(`/pulls/pull/?id=${pull.id}`);
     const chart = page.locator("#pull-analysis-dps");
     await chart.getByRole("button", { name: "Rotation helper for Coffee" }).click();
@@ -146,6 +152,7 @@ test.describe("rotation helper", () => {
     expect(await chart.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await info.attach("Expanded comparison", { body: await chart.screenshot(), contentType: "image/png" });
     await chart.getByRole("button", { name: "Replay 0:01" }).click();
+    releaseGuide();
     await expect(page.locator("#pull-time")).toHaveText("0:01 / 0:12");
     await chart.getByText("2 recorded casts").click();
     await chart.getByRole("button", { name: /0:07.*Sinister Strike/ }).click();
@@ -211,6 +218,7 @@ test.describe("pull review replay", () => {
       ],
     };
     await page.route(`**/api/pulls/${pull.id}`, (r) => r.fulfill({ json: pull }));
+    await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
     await page.goto(`/pulls/pull/?id=${pull.id}`);
     await page.locator("#pull-ranked").click();
     const rows = page.locator("#pull-timeline button");
@@ -237,10 +245,13 @@ test.describe("pull review replay", () => {
     await expect(moment).toContainText("0:06.725");
     await page.locator("#pull-event-prev").click();
     await expect(moment).toContainText("Nox Zul");
+    // Sample the start of the lead-up before a slow WebGL frame can advance the clock.
+    await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
     await page.locator("#pull-lead").click();
     await expect(page.locator("#pull-play-btn")).toHaveAttribute("aria-label", "Pause");
     await expect(page.locator("#pull-time")).toHaveText("0:04 / 0:12");
     await page.locator('[data-speed="4"]').click();
+    await page.clock.resume();
     await expect(page.locator("#pull-play-btn")).toHaveAttribute("aria-label", "Play");
     await expect(moment).toContainText("0:06.725");
     await expect(moment).toContainText("Nox Zul");
