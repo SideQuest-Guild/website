@@ -50,6 +50,7 @@ async def test_early_tavern_print_keeps_credit_without_reprinting_next_week(db_s
 
     async with db_sessionmaker() as session:
         first = (await services.dispatch(session, GUILD_ID)).issue
+        assert first is not None
         editor = 489485360645275650
         session.add_all(
             [
@@ -69,11 +70,13 @@ async def test_early_tavern_print_keeps_credit_without_reprinting_next_week(db_s
         await (await session.connection()).run_sync(print_note)
         session.expire_all()
         current = await services.latest_issue(session)
+        assert current is not None
         assert current["revision"] == first.revision + 1
         assert current["sections"][0]["lines"] == [{"text": "Shoes @\u200bhome ¦T — Coffee (Legs)", "url": ""}]
         assert "Private letter" not in str(current)
         monkeypatch.setattr(services, "now", lambda: launch + timedelta(days=7))
         second = await services.dispatch(session, GUILD_ID)
+        assert second.issue is not None
         assert "Shoes" not in second.issue.model_dump_json()
         assert "Next Monday" in second.issue.model_dump_json()
         assert {r.discord_id for r in second.rewards if r.title == "Correspondent"} == {str(editor), "43"}
