@@ -1,0 +1,120 @@
+"""Herald publication, privacy, and contest boundaries through the real routes."""
+
+import base64
+import json
+from datetime import datetime, timedelta
+
+from sidequest_api.domain.weekly import services
+from sidequest_api.domain.weekly.handbook import LESSONS
+from tests.conftest import GUILD_ID, TEST_API_KEY
+from tests.unit.api.conftest import OFFICER_ROLE_ID, login_as
+
+BOT = f"/api/guilds/{GUILD_ID}/weekly"
+NEWS = "/api/weekly"
+MONDAY = datetime(2026, 3, 2, 18, tzinfo=services.CENTRAL)
+
+
+async def test_midweek_launch_posts_once_and_stays_on_monday_schedule(client, monkeypatch):
+    monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(hours=20))
+    launch = (await client.post(f"{BOT}/dispatch")).json()["issue"]
+    assert launch["number"] == 1
+    assert launch["week"] == "2026-03-02"
+    assert (await client.get(NEWS)).json()["issue"] == launch
+    assert (await client.post(f"{BOT}/dispatch")).json()["issue"] == launch
+    receipt = {"week": launch["week"], "message_id": "42", "preview": False}
+    assert (await client.post(f"{BOT}/ack", json=receipt)).status_code == 204
+    assert (await client.post(f"{BOT}/dispatch")).json() == {"issue": None, "preview": None, "rewards": []}
+    monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=7, minutes=-1))
+    assert (await client.post(f"{BOT}/dispatch")).json()["issue"] is None
+    monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=7))
+    next_issue = (await client.post(f"{BOT}/dispatch")).json()["issue"]
+    assert next_issue["number"] == 2
+    assert next_issue["week"] == "2026-03-09"
+
+
+async def test_paper_rolls_over_once_across_dst(client, monkeypatch):
+    monkeypatch.setattr(services, "now", lambda: MONDAY)
+    assert (await client.get(NEWS)).json()["issue"] is None
+    assert (await client.post(f"/api/guilds/{GUILD_ID + 1}/weekly/dispatch")).status_code == 404
+    source = {
+        "url": "https://example.org/update",
+        "published_at": MONDAY.isoformat(),
+        "text": "New cost",
+        "category": "Professions",
+    }
+    updates = [source, source] + [
+        dict(source, category=category, text=f"{category} update")
+        for category in ("Classes", "Dungeons", "Raids", "Blue posts")
+    ]
+    assert (await client.post(f"{BOT}/changes", json={"changes": updates})).status_code == 204
+    first = (await client.post(f"{BOT}/dispatch")).json()["issue"]
+    assert first["week"] == "2026-03-02"
+    assert first["number"] == 1
+    assert "New cost" not in str(first)
+    assert (await client.post(f"{BOT}/dispatch")).json()["issue"] == first
+    assert (
+        await client.post(f"{BOT}/ack", json={"week": first["week"], "message_id": "42", "preview": False})
+    ).status_code == 204
+    monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=6))
+    queue = (await client.post(f"{BOT}/dispatch")).json()
+    assert queue["issue"] is None
+    assert queue["preview"]["week"] == "2026-03-09"
+    assert (await client.get(f"{NEWS}?week=2026-03-09")).status_code == 404
+    receipt = {"week": "2026-03-09", "message_id": "41", "preview": True}
+    assert (await client.post(f"{BOT}/ack", json=receipt)).status_code == 204
+    assert (await client.post(f"{BOT}/dispatch")).json()["preview"] is None
+    monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=7))
+    second = (await client.post(f"{BOT}/dispatch")).json()["issue"]
+    assert second["number"] == 2
+    assert str(second).count("New cost") == 1
+    assert {entry["category"] for entry in updates} <= {s["title"] for s in second["sections"]}
+    assert (await client.get(f"{NEWS}?week=2026-03-02")).json()["issue"] == first
+    client.headers.pop("X-API-Key")
+    assert (await client.post(f"{BOT}/dispatch")).status_code == 401
+    assert (await client.get(NEWS)).json()["issue"] == second
+
+
+async def test_reader_and_officer_boundaries(member_client, discord_state, monkeypatch):
+    client = member_client
+    monkeypatch.setattr(services, "now", lambda: MONDAY)
+    assert (await client.get(f"{NEWS}/desk")).status_code == 401
+    await login_as(client, discord_state, discord_id=11, roles=[OFFICER_ROLE_ID])
+    draft = (await client.get(f"{NEWS}/desk")).json()["draft"]
+    draft.update(image="https://example.org/photo.jpg", answer="Stormwind", headline="Launch", prize="5 gold")
+    assert (await client.put(f"{NEWS}/desk", json=draft)).status_code == 400
+    draft["clue"] = "Name this city."
+    assert (await client.put(f"{NEWS}/desk", json=draft)).json()["preview"]["headline"] == "Launch"
+    monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=7))
+    headers = {"X-API-Key": TEST_API_KEY}
+    response = await client.post(f"{BOT}/dispatch", headers=headers)
+    assert response.status_code == 200, response.text
+    issue = response.json()["issue"]
+    assert issue["headline"] == "Launch"
+    export = (await client.get("/api/epgp/game-import")).json()["payload"]
+    imported = json.loads(base64.b64decode(export.removeprefix("SQI1:")))
+    assert imported["herald"] == issue
+    assert "Stormwind" not in (await client.get(NEWS)).text
+    assert (await client.put(f"{NEWS}/desk", json=draft)).status_code == 400
+    await login_as(client, discord_state, discord_id=12, username="Rook")
+    assert (await client.get(f"{NEWS}/desk")).status_code == 403
+
+    async def enter(kind, value):
+        return await client.post(f"{NEWS}/entries", json={"week": issue["week"], "kind": kind, "value": value})
+
+    assert (await enter("photo", "javascript:alert(1)")).status_code == 400
+    assert (await enter("giveaway", "")).status_code == 400
+    assert (await enter("spotlight", "A letter for officer review")).status_code == 201
+    assert "A letter for officer review" not in (await client.get(NEWS)).text
+    assert "hunt" in (await enter("hunt", "  stormWind ")).json()["correct"]
+    assert "hunt" in (await enter("hunt", "Darnassus")).json()["correct"]
+    _, quiz, solution = LESSONS[0]
+    answer = issue["quiz"]["choices"].index(quiz.choices[solution])
+    assert "quiz" not in (await enter("quiz", str((answer + 1) % 3))).json()["correct"]
+    assert "quiz" not in (await enter("quiz", str(answer))).json()["correct"]
+    monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=14, hours=-18))
+    assert (await enter("read", "")).status_code == 400
+    monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=14))
+    queue = (await client.post(f"{BOT}/dispatch", headers=headers)).json()
+    assert "Rook won 5 gold" in str(queue["issue"])
+    assert queue["rewards"] == [{"discord_id": "12", "title": "Cartographer"}]
+    assert "A letter for officer review" not in str(queue)

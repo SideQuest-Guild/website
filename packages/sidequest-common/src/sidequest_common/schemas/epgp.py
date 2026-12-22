@@ -427,6 +427,8 @@ class GameImportPayload(BaseModel):
     left out; additive, older addons ignore it."""
     members: list[GameImportMember] = Field(default_factory=list)
     news: list[GameImportNews] = Field(default_factory=list)
+    herald: dict | None = None
+    """Latest published issue, safe for the officer's addon to broadcast to guild members."""
     sheets: dict[str, GameImportSheet] = Field(default_factory=dict)
     crafters: list[GameImportCrafter] = Field(default_factory=list)
     recipe_names: dict[str, str] = Field(default_factory=dict)

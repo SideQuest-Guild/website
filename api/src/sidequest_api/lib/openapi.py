@@ -183,6 +183,7 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
             "signed in; the bot reads it with its key, and the price feed posts with its own key."
         ),
         "Hall of Heroes": "The guild's season leaderboard and member profiles. A member must be signed in.",
+        "Herald": "Public weekly editions, member entries, officer previews and Discord delivery.",
         "Guild hub": "Roster, crafters, and bank browsing for signed-in members. A member must be signed in.",
         "PvP": "Battleground match history and PvP boards from members' addon-recorded scoreboards. A member "
         "must be signed in.",
@@ -357,12 +358,13 @@ def _fill_missing_schema_descriptions(document: dict[str, Any]) -> None:
     docstring here, once, lets every schema file in ``sidequest_common.schemas`` just write a normal docstring.
     """
     import sidequest_common.schemas as schemas_module  # noqa: PLC0415 - optional, only used while rewriting docs
+    from sidequest_api.domain.weekly import schemas as herald_schemas  # noqa: PLC0415
 
     schemas = document.get("components", {}).get("schemas", {})
     for name, schema in schemas.items():
         if schema.get("description", "").strip():
             continue
-        model = getattr(schemas_module, name, None)
+        model = getattr(schemas_module, name, None) or getattr(herald_schemas, name, None)
         doc = getattr(model, "__doc__", None)
         if doc and doc.strip():
             schema["description"] = " ".join(line.strip() for line in doc.strip().splitlines() if line.strip())

@@ -82,6 +82,7 @@ from sidequest_api.domain.system.controllers import HealthController
 from sidequest_api.domain.talents.controllers import MyTalentBuildsController, TalentBuildsController, TalentsController
 from sidequest_api.domain.terminal.controllers import TerminalController
 from sidequest_api.domain.vault.controllers import VaultFileController, VaultFilesController
+from sidequest_api.domain.weekly.controllers import HeraldBotController, HeraldController
 from sidequest_api.domain.weekly_board.controllers import WeeklyBoardController
 
 GUILD_API_PATH = "/api/guilds/{guild_id:int}"
@@ -99,6 +100,7 @@ guild_controllers = [
     GuildRolesController,
     RoleResetsController,
     SignupNoticesController,
+    HeraldBotController,
     WeeklyBoardController,
     DiscordSignupsController,
     AwayNowController,
@@ -119,6 +121,7 @@ guild_controllers = [
 
 public_routes = [
     HealthController,
+    HeraldController,
     AuthController,
     BattleNetController,
     MembersController,

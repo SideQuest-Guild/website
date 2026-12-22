@@ -1,0 +1,66 @@
+---
+import { getImage, Image } from "astro:assets";
+import Site from "../../layouts/Site.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import emblem from "../../../assets/plates/emblem.png";
+import raid from "../../../assets/plates/panel-raid.png";
+import journey from "../../../assets/plates/panel-journey.png";
+import citadel from "../../../assets/plates/hero-art.png";
+import "../../styles/herald.css";
+
+const plates = await Promise.all([citadel, raid, journey].map((src) => getImage({ src, width: 1300, format: "webp" })));
+---
+
+<Site
+  title="The SideQuest Herald · Weekly guild newspaper"
+  description="Catch up on raid nights, meet guildmates, and try a new macro. A fresh edition every Monday at 6 pm Central."
+  ogArt={journey}
+>
+  <SiteNav current="weekly" />
+  <main id="top" class="herald" tabindex="-1" data-plates={JSON.stringify(plates.map((plate) => plate.src))}>
+    <header>
+      <div class="imprint">
+        <span id="edition-number">Weekly edition</span>
+        <time id="edition-date">Monday · 6 pm Central</time>
+        <a href="#archive">Past issues</a>
+      </div>
+      <h1>
+        <span>The SideQuest</span>
+        <Image src={emblem} width={280} alt="" loading="eager" />
+        Herald
+      </h1>
+      <nav aria-label="In this edition" id="contents" hidden></nav>
+    </header>
+    <p id="paper-state" role="status">
+      Opening the Herald…
+    </p>
+    <article id="paper"></article>
+    <section id="library" hidden>
+      <div class="library-head">
+        <h2>Macro library</h2>
+        <label>
+          Show <select id="macro-class"></select>
+        </label>
+      </div>
+      <div id="macro-pages"></div>
+    </section>
+    <section id="archive" hidden>
+      <h2>Past issues</h2>
+      <ol></ol>
+    </section>
+    <details id="desk" hidden>
+      <summary>Officer’s desk</summary>
+      <div id="editor"></div>
+    </details>
+    <footer>
+      <span>Published by SideQuest · Alliance</span>
+      <a href="#top">Back to the masthead</a>
+    </footer>
+  </main>
+  <SiteFooter />
+</Site>
+<script>
+  import { initHerald } from "../../scripts/herald";
+  initHerald();
+</script>

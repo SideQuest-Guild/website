@@ -17,6 +17,7 @@ interface Props {
     | "ledger"
     | "heroes"
     | "guild"
+    | "weekly"
     | "pvp"
     | "rules"
     | "items"
@@ -45,7 +46,12 @@ const raidsCurrent =
   current === "pulls" ||
   current === "softres";
 const guildCurrent =
-  current === "guild" || current === "heroes" || current === "rules" || current === "pvp" || current === "market";
+  current === "guild" ||
+  current === "weekly" ||
+  current === "heroes" ||
+  current === "rules" ||
+  current === "pvp" ||
+  current === "market";
 const libraryCurrent =
   current === "items" ||
   current === "characters" ||
@@ -99,6 +105,12 @@ const raidEntries: NavEntry[] = [
 ];
 
 const guildEntries: NavEntry[] = [
+  {
+    href: "/weekly/",
+    icon: "i-nav-ledger",
+    name: "The SideQuest Herald",
+    desc: "Guild news, weekly lessons, macros and trivia.",
+  },
   {
     href: "/heroes/",
     icon: "i-nav-heroes",

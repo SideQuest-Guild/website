@@ -8,7 +8,6 @@ from advanced_alchemy.extensions.litestar import (
     AsyncSessionConfig,
     EngineConfig,
     SQLAlchemyAsyncConfig,
-    async_autocommit_before_send_handler,
 )
 from sqlalchemy.pool import NullPool
 
@@ -31,7 +30,8 @@ def build_alchemy_config(settings: DatabaseSettings) -> SQLAlchemyAsyncConfig:
         engine_config=engine_config,
         session_config=AsyncSessionConfig(expire_on_commit=False),
         session_dependency_key=SESSION_DEPENDENCY_KEY,
-        before_send_handler=async_autocommit_before_send_handler,
+        # Let the plugin bind cleanup to this app's session key, including when several apps share a process.
+        before_send_handler="autocommit",
         alembic_config=AlembicAsyncConfig(
             script_location=str(MIGRATIONS_PATH),
             version_table_name="alembic_version",

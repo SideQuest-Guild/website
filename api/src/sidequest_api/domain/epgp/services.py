@@ -26,6 +26,7 @@ from sqlalchemy import delete, func, or_, select, union
 
 from sidequest_api.domain.characters.services import character_display_name, upsert_character_profession
 from sidequest_api.domain.recruitment.services import RecruitmentService, build_leaders, winning_groups
+from sidequest_api.domain.weekly.services import latest_issue
 from sidequest_api.lib.discord import avatar_url
 from sidequest_api.lib.member_auth import is_officer
 from sidequest_api.lib.officers import is_officer_character
@@ -2164,6 +2165,7 @@ class EpgpService:
             past_events=past_events,
             members=members,
             news=news,
+            herald=await latest_issue(self._session),
             sheets=sheets,
             crafters=crafters,
             recipe_names=recipe_names,
