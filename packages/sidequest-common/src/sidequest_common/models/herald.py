@@ -19,6 +19,7 @@ class HeraldEdition(BigIntAuditBase):
     issue: Mapped[dict[str, Any] | None] = mapped_column(JsonB)
     solution: Mapped[int | None]
     message_id: Mapped[str | None] = mapped_column(String(20))
+    news_revision: Mapped[int] = mapped_column(default=1, server_default="1")
     preview_id: Mapped[str | None] = mapped_column(String(20))
 
 

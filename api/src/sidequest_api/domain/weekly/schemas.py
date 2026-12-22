@@ -1,9 +1,11 @@
-"""The Herald's public edition never includes entry keys or unreviewed contributions."""
+"""The Herald's public edition never includes entry keys or unpublished contributions."""
 
 from datetime import date
 from typing import Literal, Self
 
 from pydantic import AwareDatetime, BaseModel, Field, HttpUrl, field_validator, model_validator
+
+TAVERN_LIMIT = 4
 
 
 class Line(BaseModel):
@@ -115,6 +117,7 @@ class Ack(BaseModel):
     week: date
     preview: bool
     message_id: str = Field(pattern=r"^\d{1,20}$")
+    revision: int = Field(default=1, ge=1)
 
 
 class Reward(BaseModel):
@@ -124,12 +127,20 @@ class Reward(BaseModel):
     title: str
 
 
+class Correction(BaseModel):
+    """Edit an existing announcement, never send a second copy."""
+
+    message_id: str
+    issue: Issue
+
+
 class Dispatch(BaseModel):
     """The pending News post, officer preview and reader titles."""
 
     issue: Issue | None
     preview: Issue | None
     rewards: list[Reward]
+    correction: Correction | None = None
 
 
 class Editorial(BaseModel, str_strip_whitespace=True):
@@ -147,7 +158,8 @@ class Editorial(BaseModel, str_strip_whitespace=True):
     prize: str = Field(default="", max_length=100)
     spotlight_id: int | None = None
     photo_id: int | None = None
-    quip_ids: list[int] = Field(default_factory=list, max_length=4)
+    quip_ids: list[int] = Field(default_factory=list, max_length=TAVERN_LIMIT)
+    skip_tavern: bool = False
 
     @field_validator("cover", "image")
     @classmethod

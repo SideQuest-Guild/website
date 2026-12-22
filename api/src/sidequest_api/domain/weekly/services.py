@@ -14,9 +14,11 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from sidequest_api.domain.weekly.handbook import LESSONS, MACROS
 from sidequest_api.domain.weekly.schemas import (
+    TAVERN_LIMIT,
     Ack,
     Change,
     Contribution,
+    Correction,
     Desk,
     Dispatch,
     Editorial,
@@ -231,7 +233,12 @@ async def _compose(
             cover, caption = item.value, f"Photo by {item.author}"
         elif item.kind == "spotlight" and draft.spotlight_id == item.id:
             letters.append(Line(text=f"{item.author} writes: {item.value}"))
-        elif item.kind == "quip" and item.id in draft.quip_ids:
+        elif (
+            item.kind == "quip"
+            and not draft.skip_tavern
+            and len(quips) < TAVERN_LIMIT
+            and (not draft.quip_ids or item.id in draft.quip_ids)
+        ):
             # Plain text in all three readers, including WoW's pipe markup.
             text = f"{item.value} — {item.author}".replace("|", "¦").replace("@", "@\u200b")
             quips.append(Line(text=text))
@@ -323,7 +330,19 @@ async def dispatch(session: AsyncSession, guild_id: int) -> Dispatch:
         upcoming = await _edition(session, week + WEEK)
         if not upcoming.preview_id:
             preview = (await desk(session, guild_id)).preview
-    return Dispatch(issue=issue, preview=preview, rewards=await _rewards(session))
+    pending = (
+        await session.execute(
+            select(HeraldEdition.message_id, HeraldEdition.issue)
+            .where(
+                HeraldEdition.message_id.is_not(None),
+                HeraldEdition.issue["revision"].as_integer() > HeraldEdition.news_revision,
+            )
+            .order_by(HeraldEdition.week.desc())
+            .limit(1)
+        )
+    ).first()
+    correction = Correction(message_id=pending[0], issue=Issue.model_validate(pending[1])) if pending else None
+    return Dispatch(issue=issue, preview=preview, rewards=await _rewards(session), correction=correction)
 
 
 async def ack(session: AsyncSession, data: Ack) -> None:
@@ -335,6 +354,8 @@ async def ack(session: AsyncSession, data: Ack) -> None:
         row.preview_id = row.preview_id or data.message_id
     else:
         row.message_id = row.message_id or data.message_id
+        if row.message_id == data.message_id and row.issue and data.revision == row.issue.get("revision", 1):
+            row.news_revision = data.revision
 
 
 def _titles(counts: dict[str, int]) -> list[str]:

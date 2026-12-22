@@ -4,7 +4,7 @@ import base64
 import json
 from datetime import datetime, timedelta
 
-from sidequest_api.domain.weekly import services
+from sidequest_api.domain.weekly import schemas, services
 from sidequest_api.domain.weekly.handbook import LESSONS
 from tests.conftest import GUILD_ID, TEST_API_KEY
 from tests.unit.api.conftest import OFFICER_ROLE_ID, login_as
@@ -12,6 +12,26 @@ from tests.unit.api.conftest import OFFICER_ROLE_ID, login_as
 BOT = f"/api/guilds/{GUILD_ID}/weekly"
 NEWS = "/api/weekly"
 MONDAY = datetime(2026, 3, 2, 18, tzinfo=services.CENTRAL)
+
+
+async def test_tavern_runs_without_an_editor_and_only_rewards_published_writers(
+    member_client, discord_state, monkeypatch
+):
+    monkeypatch.setattr(services, "now", lambda: MONDAY)
+    headers = {"X-API-Key": TEST_API_KEY}
+    week = (await member_client.post(f"{BOT}/dispatch", headers=headers)).json()["issue"]["week"]
+    for n in range(5):
+        await login_as(member_client, discord_state, discord_id=50 + n, username=f"Writer{n}")
+        response = await member_client.post(
+            f"{NEWS}/entries", json={"week": week, "kind": "quip", "value": f"Story {n}"}
+        )
+        assert response.status_code == 201
+    monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=7))
+    result = (await member_client.post(f"{BOT}/dispatch", headers=headers)).json()
+    column = result["issue"]["sections"][0]
+    assert column["title"] == "Overheard at the Tavern"
+    assert [line["text"] for line in column["lines"]] == [f"Story {n} — Writer{n}" for n in range(4)]
+    assert {r["discord_id"] for r in result["rewards"] if r["title"] == "Correspondent"} == {"50", "51", "52", "53"}
 
 
 async def test_midweek_launch_posts_once_and_stays_on_monday_schedule(client, monkeypatch):
@@ -23,7 +43,12 @@ async def test_midweek_launch_posts_once_and_stays_on_monday_schedule(client, mo
     assert (await client.post(f"{BOT}/dispatch")).json()["issue"] == launch
     receipt = {"week": launch["week"], "message_id": "42", "preview": False}
     assert (await client.post(f"{BOT}/ack", json=receipt)).status_code == 204
-    assert (await client.post(f"{BOT}/dispatch")).json() == {"issue": None, "preview": None, "rewards": []}
+    assert (await client.post(f"{BOT}/dispatch")).json() == {
+        "issue": None,
+        "preview": None,
+        "rewards": [],
+        "correction": None,
+    }
     monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=7, minutes=-1))
     assert (await client.post(f"{BOT}/dispatch")).json()["issue"] is None
     monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=7))
@@ -120,6 +145,29 @@ async def test_reader_and_officer_boundaries(member_client, discord_state, monke
     assert "A letter for officer review" not in str(queue)
 
 
+async def test_corrected_issue_targets_original_message_until_acknowledged(db_sessionmaker, monkeypatch):
+    monkeypatch.setattr(services, "now", lambda: MONDAY)
+    async with db_sessionmaker() as session:
+        first = (await services.dispatch(session, GUILD_ID)).issue
+        assert first is not None
+        ack = schemas.Ack(week=first.week, message_id="777", preview=False)
+        await services.ack(session, ack)
+        row = await services._edition(session, first.week)
+        assert row.issue is not None
+        row.issue = {**row.issue, "revision": 3, "headline": "Corrected"}
+        await session.flush()
+        for stale in [ack, ack.model_copy(update={"message_id": "888", "revision": 3})]:
+            await services.ack(session, stale)
+            queue = await services.dispatch(session, GUILD_ID)
+            assert queue.issue is None
+            assert queue.correction is not None
+            assert queue.correction.message_id == "777"
+            assert queue.correction.issue.headline == "Corrected"
+        await services.ack(session, ack.model_copy(update={"revision": 3}))
+        await session.flush()
+        assert (await services.dispatch(session, GUILD_ID)).correction is None
+
+
 async def test_tavern_publishes_only_the_officers_picks(member_client, discord_state, monkeypatch):
     client = member_client
     monkeypatch.setattr(services, "now", lambda: MONDAY)
@@ -145,6 +193,8 @@ async def test_tavern_publishes_only_the_officers_picks(member_client, discord_s
     draft = desk["draft"]
     for ids in ([letter["id"]], [other["id"]] * 5):
         assert (await client.put(f"{NEWS}/desk", json={**draft, "quip_ids": ids})).status_code == 400
+    skipped = (await client.put(f"{NEWS}/desk", json={**draft, "skip_tavern": True})).json()
+    assert "Overheard at the Tavern" not in str(skipped["preview"])
     draft["quip_ids"] = [quip["id"]]
     saved = (await client.put(f"{NEWS}/desk", json=draft)).json()
     assert "Not for print" not in str(saved["preview"])

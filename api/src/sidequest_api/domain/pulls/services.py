@@ -126,8 +126,8 @@ def _pull_zone(encounter: PullEncounter) -> str:
     return _raid_names()[slug] if slug else encounter.zone
 
 
-def _is_raid() -> ColumnElement[bool]:
-    # Filter before pagination: even a ten-player dungeon isn't a raid.
+def raid_filter() -> ColumnElement[bool]:
+    """Restrict combat logs to catalogued raids, excluding even ten-player dungeons."""
     return func.lower(func.trim(PullRow.zone)).in_(tuple(_raid_zones()))
 
 
@@ -371,7 +371,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         stmt = (
             select(PullRow)
             .options(defer(PullRow.payload_gz), defer(PullRow.review))
-            .where(PullRow.guild_id == guild_id, _is_raid())
+            .where(PullRow.guild_id == guild_id, raid_filter())
         )
         if before is not None:
             stmt = stmt.where(PullRow.started_at < before)
@@ -416,7 +416,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         that, pulls with no channel would sit in the queue forever and crowd out new ones.
         """
         post_cutoff = datetime.now(UTC) - timedelta(minutes=DISCORD_POST_WINDOW_MINUTES)
-        raid = _is_raid()
+        raid = raid_filter()
         stmt = (
             select(PullRow, raid)
             .where(

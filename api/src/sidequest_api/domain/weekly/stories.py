@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 
 from sidequest_api.domain.market.report import MOVER_MIN_CHANGE, MOVER_MIN_PRICE, MOVER_MIN_SOLD
+from sidequest_api.domain.weekly.raids import MIN_RAIDERS, raid_results
 from sidequest_api.domain.weekly.schemas import Line, Section
 from sidequest_common.models import (
     CharacterMilestone,
@@ -23,7 +24,7 @@ from sidequest_common.models import (
     LootAward,
     MarketItem,
     Member,
-    Pull,
+    SessionCharacterPresence,
     WowCharacter,
 )
 
@@ -87,116 +88,81 @@ async def _roster(session: AsyncSession, start: datetime, end: datetime) -> Sect
 
 
 async def _raid_nights(session: AsyncSession, start: datetime, end: datetime) -> Section | None:
-    events = (
-        (
-            await session.execute(
-                select(GuildEvent)
-                .where(
-                    GuildEvent.kind == "raid",
-                    GuildEvent.starts_at >= start,
-                    GuildEvent.starts_at < end,
-                    GuildEvent.status != "cancelled",
-                    (GuildEvent.status == "completed")
-                    | select(EventSignup.id)
-                    .where(EventSignup.event_id == GuildEvent.id, EventSignup.attended.is_(True))
-                    .exists(),
-                )
-                .order_by(GuildEvent.starts_at)
-            )
+    rows = await session.execute(
+        select(GuildEvent, EventSignup.member_id)
+        .join(EventSignup, EventSignup.event_id == GuildEvent.id)
+        .join(Member, Member.id == EventSignup.member_id)
+        .where(
+            GuildEvent.kind == "raid",
+            GuildEvent.starts_at >= start,
+            GuildEvent.starts_at < end,
+            GuildEvent.status != "cancelled",
+            EventSignup.attended.is_(True),
+            EventSignup.bench.is_(False),
+            Member.is_guild_member.is_(True),
+            Member.roster_removed_at.is_(None),
         )
-        .scalars()
-        .all()
+        .order_by(GuildEvent.starts_at)
     )
+    attendance: dict[GuildEvent, set[int]] = {}
+    for event, member_id in rows:
+        attendance.setdefault(event, set()).add(member_id)
+    events = [event for event, members in attendance.items() if len(members) >= MIN_RAIDERS]
     if not events:
         return None
-    event_ids = [event.id for event in events]
-    attended = (
-        await session.execute(
-            select(func.count(EventSignup.member_id.distinct()))
-            .select_from(EventSignup)
-            .where(EventSignup.event_id.in_(event_ids), EventSignup.attended.is_(True))
-        )
-    ).scalar_one()
+    attended = len({member for event in events for member in attendance[event]})
     count = "1 raid" if len(events) == 1 else f"{len(events)} raids"
-    attendance = f" · {attended} {'raider' if attended == 1 else 'raiders'}" if attended else ""
-    lines = [Line(text=f"{count}{attendance}", url="/events/")]
+    lines = [Line(text=f"{count} · {attended} raiders", url="/events/")]
     lines.extend(
         Line(text=f"{event.title} on {event.starts_at.astimezone(ZoneInfo('America/Chicago')):%A}")
         for event in events[: SECTION_LINE_LIMIT - 1]
     )
-    return Section(title="Raid Nights", lines=lines[:SECTION_LINE_LIMIT])
+    return Section(title="Raid Nights", lines=lines)
 
 
-async def _boss_kills(session: AsyncSession, start: datetime, end: datetime, guild_id: int) -> Section | None:
-    kills = (
-        await session.execute(
-            select(Pull.encounter_id, Pull.encounter_name, Pull.zone)
-            .where(Pull.guild_id == guild_id, Pull.success.is_(True), Pull.started_at >= start, Pull.started_at < end)
-            .order_by(Pull.started_at)
-        )
-    ).all()
+def _boss_kills(kills: dict[int, tuple[str, str]], prior: set[int]) -> Section | None:
     if not kills:
         return None
-    encounter_ids = {pull.encounter_id for pull in kills}
-    prior_ids = set(
-        (
-            await session.execute(
-                select(Pull.encounter_id)
-                .where(
-                    Pull.guild_id == guild_id,
-                    Pull.success.is_(True),
-                    Pull.started_at < start,
-                    Pull.encounter_id.in_(encounter_ids),
-                )
-                .distinct()
-            )
-        )
-        .scalars()
-        .all()
-    )
-    firsts = sorted({pull.encounter_name for pull in kills if pull.encounter_id not in prior_ids})
+    firsts = sorted({name for boss, (name, _) in kills.items() if boss not in prior})
     lines = []
     if firsts:
         word = "kill" if len(firsts) == 1 else "kills"
         lines.append(Line(text=f"First recorded {word}: {', '.join(firsts[:3])}", url="/pulls/"))
-    seen: set[str] = set()
-    for pull in kills:
-        if pull.encounter_name in seen or len(lines) >= SECTION_LINE_LIMIT:
-            continue
-        seen.add(pull.encounter_name)
-        lines.append(Line(text=f"Downed {pull.encounter_name} in {pull.zone}", url="/pulls/"))
-    return Section(title="Boss Kills", lines=lines[:SECTION_LINE_LIMIT])
+    for name, zone in kills.values():
+        if len(lines) >= SECTION_LINE_LIMIT:
+            break
+        lines.append(Line(text=f"Downed {name} in {zone}", url="/pulls/"))
+    return Section(title="Boss Kills", lines=lines)
 
 
-async def _closest_wipe(session: AsyncSession, start: datetime, end: datetime, guild_id: int) -> Section | None:
-    wipe = (
-        await session.execute(
-            select(Pull.encounter_name, Pull.boss_hp_pct_end)
-            .where(
-                Pull.guild_id == guild_id,
-                Pull.success.is_(False),
-                Pull.started_at >= start,
-                Pull.started_at < end,
-                Pull.boss_hp_pct_end.is_not(None),
-            )
-            .order_by(Pull.boss_hp_pct_end)
-            .limit(1)
-        )
-    ).one_or_none()
-    if wipe is None or wipe.boss_hp_pct_end is None:
+def _closest_wipe(wipe: tuple[str, float] | None) -> Section | None:
+    if wipe is None:
         return None
     return Section(
         title="Closest Wipe",
-        lines=[Line(text=f"{wipe.encounter_name} had {wipe.boss_hp_pct_end:.1f}% health left", url="/pulls/")],
+        lines=[Line(text=f"{wipe[0]} had {wipe[1]:.1f}% health left", url="/pulls/")],
     )
 
 
 async def _standout_loot(session: AsyncSession, start: datetime, end: datetime) -> Section | None:
+    guild_sessions = (
+        select(SessionCharacterPresence.session_id)
+        .join(WowCharacter, WowCharacter.id == SessionCharacterPresence.character_id)
+        .join(Member, Member.id == WowCharacter.member_id)
+        .where(
+            SessionCharacterPresence.standby.is_(False),
+            Member.is_guild_member.is_(True),
+            Member.roster_removed_at.is_(None),
+        )
+        .group_by(SessionCharacterPresence.session_id)
+        .having(func.count(Member.id.distinct()) >= MIN_RAIDERS)
+    )
     rows = (
         await session.execute(
             select(LootAward, WowCharacter.name, WowCharacter.surname)
             .outerjoin(WowCharacter, WowCharacter.id == LootAward.character_id)
             .where(LootAward.at >= start, LootAward.at < end, LootAward.voided_at.is_(None))
+            .where(LootAward.session_id.is_(None) | LootAward.session_id.in_(guild_sessions))
             .order_by(LootAward.quality.desc(), LootAward.at)
             .limit(3)
         )
@@ -293,12 +259,13 @@ async def _coming_up(session: AsyncSession, end: datetime) -> Section:
 
 async def stories(session: AsyncSession, start: datetime, end: datetime, guild_id: int) -> list[Section]:
     """Real guild highlights for ``[start, end)``: milestones, roster, raids, loot, market, and what's next."""
+    kills, prior, wipe = await raid_results(session, start, end, guild_id)
     results = [
         await _milestones(session, start, end),
         await _roster(session, start, end),
         await _raid_nights(session, start, end),
-        await _boss_kills(session, start, end, guild_id),
-        await _closest_wipe(session, start, end, guild_id),
+        _boss_kills(kills, prior),
+        _closest_wipe(wipe),
         await _standout_loot(session, start, end),
         await _market_movement(session, end),
     ]

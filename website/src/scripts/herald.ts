@@ -110,7 +110,7 @@ function readers(issue: Issue, open: boolean, signedIn: boolean) {
   const tavern = open
     ? `<section id="tavern"><h3>Overheard at the Tavern</h3>
       <p>What happened this week, in game or out? “Our tank went AFK to put the kids to bed. They’re both raiding with us now.”</p>
-      <p>Ask before naming someone. Officers pick up to four stories for Monday’s public issue, with your Discord name.</p>
+      <p>Monday’s public issue prints the first four stories with the writers’ Discord names unless an officer changes the picks. Ask before naming someone.</p>
       ${actions ? form("quip", '<label>Your one-liner (160 characters max)<textarea name="value" rows="2" maxlength="160" required></textarea></label>', "Send to the Tavern") : `<a href="${login("tavern")}">Sign in to send a story</a>`}</section>`
     : "";
   const hunt = issue.hunt
@@ -192,14 +192,14 @@ function editor(desk: Desk) {
   <fieldset class="tavern-picks"><legend>Overheard at the Tavern</legend>
   ${
     quips.length
-      ? `<p>Pick up to four for Monday. Leave all unchecked to skip the column.</p>${quips
+      ? `<p>Leave all unchecked to print the first four. Pick up to four to print only those stories.</p>${quips
           .map(
             ({ id, value }) =>
               `<label class="answer"><input type="checkbox" name="quip_ids" value="${id}" ${draft.quip_ids.includes(id) ? "checked" : ""}>${esc(value)}</label>`,
           )
           .join("")}`
       : "<p>No stories yet.</p>"
-  }</fieldset>
+  }  <label class="answer"><input type="checkbox" name="skip_tavern" ${draft.skip_tavern ? "checked" : ""}>Skip the column this week</label></fieldset>
   ${contributions
     .filter((c) => c.kind === "photo")
     .map((c) => `<p><a target="_blank" rel="noreferrer" href="${esc(c.value)}">Review ${esc(c.author)}’s photo</a></p>`)
@@ -246,6 +246,7 @@ export function initHerald() {
             return;
           }
           fields.quip_ids = picks;
+          fields.skip_tavern = data.has("skip_tavern");
           for (const name of ["lesson_index", "spotlight_id", "photo_id"])
             fields[name] = fields[name] === "" ? null : Number(fields[name]);
           const saved = await apiFetch<Desk>("/api/weekly/desk", {

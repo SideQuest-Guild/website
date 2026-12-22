@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import gzip
+import json
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from sidequest_api.domain.weekly.stories import stories
+from sidequest_common import models
 from sidequest_common.models import (
     CharacterMilestone,
     EventSignup,
@@ -106,120 +109,92 @@ async def test_raid_nights_counts_events_and_attendance(db_sessionmaker: async_s
         event = GuildEvent(kind="raid", title="Molten Core", location="MC", starts_at=INSIDE, status="completed")
         session.add(event)
         await session.flush()
-        member = Member(discord_id=9002, username="Raider", is_guild_member=True)
-        session.add(member)
+        members = [Member(discord_id=i, username=f"Raider{i}", is_guild_member=i != 3) for i in range(1, 4)]
+        session.add_all(members)
         await session.flush()
-        session.add(EventSignup(event_id=event.id, member_id=member.id, status="signed", attended=True))
-        await session.commit()
-        sections = await stories(session, START, END, 1)
-    raid_nights = _section(sections, "Raid Nights")
-    assert raid_nights.lines[0].text == "1 raid · 1 raider"
+        session.add_all(
+            [EventSignup(event_id=event.id, member_id=m.id, attended=True, bench=m == members[1]) for m in members]
+        )
+        await session.flush()
+        assert "Raid Nights" not in _titles(await stories(session, START, END, 1))
+        second = GuildEvent(kind="raid", title="Hyjal", location="Hyjal", starts_at=INSIDE, status="completed")
+        session.add(second)
+        await session.flush()
+        session.add_all([EventSignup(event_id=second.id, member_id=m.id, attended=True) for m in members])
+        await session.flush()
+        raid_nights = _section(await stories(session, START, END, 1), "Raid Nights")
+        assert raid_nights.lines[0].text == "1 raid · 2 raiders"
+        assert raid_nights.lines[1].text.startswith("Hyjal on ")
 
 
-async def test_boss_kills_flags_first_kill_and_lists_downed_bosses(
-    db_sessionmaker: async_sessionmaker[AsyncSession],
-) -> None:
+def _pull(
+    key: str, boss: int, *names: str, at: datetime = INSIDE, hp: float | None = None, zone: str = "Hyjal Summit"
+) -> Pull:
+    units = [{"guid": f"Player-1-{i}", "name": name, "kind": "player"} for i, name in enumerate(names)]
+    units.append({"guid": "Pet-1", "name": "Pip Fox", "kind": "pet"})
+    return Pull(
+        public_id=key,
+        guild_id=1,
+        encounter_id=boss,
+        encounter_name=f"Boss {boss}",
+        zone=zone,
+        difficulty_id=1,
+        group_size=40,
+        success=hp is None,
+        boss_hp_pct_end=hp,
+        fight_ms=90000,
+        started_at=at,
+        ended_at=at + timedelta(seconds=90),
+        payload_gz=gzip.compress(json.dumps({"units": units}).encode()),
+    )
+
+
+async def test_solo_pugs_do_not_earn_or_preempt_guild_credit(db_sessionmaker: async_sessionmaker[AsyncSession]) -> None:
     async with db_sessionmaker() as session:
-        session.add(
-            Pull(
-                public_id="firstkill1",
-                guild_id=1,
-                encounter_id=101,
-                encounter_name="Onyxia",
-                zone="Onyxia's Lair",
-                difficulty_id=1,
-                group_size=40,
-                success=True,
-                fight_ms=120_000,
-                started_at=INSIDE,
-                ended_at=INSIDE + timedelta(minutes=2),
-                payload_gz=b"",
+        owner = Member(discord_id=9002, username="Raider", is_guild_member=True)
+        session.add(owner)
+        await session.flush()
+        for i, name in enumerate(("Rook", "Pip", "Alt", "Former"), 1):
+            slug = f"{name.lower()}-fox"
+            session.add(
+                models.BattlenetCharacter(
+                    slug=slug, name=name, surname="Fox", level=60, blizzard_id=i, in_roster=name != "Former"
+                )
             )
+            if name in {"Rook", "Alt"}:
+                session.add(WowCharacter(name=name, surname="Fox", realm="Forever", key=slug, member_id=owner.id))
+        solo = ("Rook Fox", "ROOK-Fox", "Alt Fox", "Former Fox", "Pip", "Guest Fox")
+        guild = ("Rook Fox-Realm", "Pip-Fox", "Guest Fox")
+        session.add_all(
+            [
+                _pull("pug", 1, *solo),
+                _pull("different", 1, "Pip Fox", "Guest Fox"),
+                _pull("pugwipe", 1, *solo, hp=0.1),
+                _pull("empty", 2),
+                _pull("dungeon", 3, *guild, zone="Scholomance"),
+            ]
         )
-        # Already killed before the window: not a first.
-        session.add(
-            Pull(
-                public_id="priorkill1",
-                guild_id=1,
-                encounter_id=202,
-                encounter_name="Ragnaros",
-                zone="Molten Core",
-                difficulty_id=1,
-                group_size=40,
-                success=True,
-                fight_ms=120_000,
-                started_at=BEFORE - timedelta(days=30),
-                ended_at=BEFORE - timedelta(days=30) + timedelta(minutes=2),
-                payload_gz=b"",
-            )
-        )
-        session.add(
-            Pull(
-                public_id="rekill1",
-                guild_id=1,
-                encounter_id=202,
-                encounter_name="Ragnaros",
-                zone="Molten Core",
-                difficulty_id=1,
-                group_size=40,
-                success=True,
-                fight_ms=90_000,
-                started_at=INSIDE,
-                ended_at=INSIDE + timedelta(minutes=1, seconds=30),
-                payload_gz=b"",
-            )
-        )
-        await session.commit()
+        await session.flush()
         sections = await stories(session, START, END, 1)
-    boss_kills = _section(sections, "Boss Kills")
-    texts = [line.text for line in boss_kills.lines]
-    async with db_sessionmaker() as other:
-        assert "Boss Kills" not in _titles(await stories(other, START, END, 2))
-    assert texts[0] == "First recorded kill: Onyxia"
-    assert any("Downed Onyxia in Onyxia's Lair" in text for text in texts)
-    assert any("Downed Ragnaros in Molten Core" in text for text in texts)
-
-
-async def test_closest_wipe_picks_lowest_boss_health(db_sessionmaker: async_sessionmaker[AsyncSession]) -> None:
-    async with db_sessionmaker() as session:
-        session.add(
-            Pull(
-                public_id="wipeclose1",
-                guild_id=1,
-                encounter_id=303,
-                encounter_name="Nefarian",
-                zone="Blackwing Lair",
-                difficulty_id=1,
-                group_size=40,
-                success=False,
-                boss_hp_pct_end=2.5,
-                fight_ms=300_000,
-                started_at=INSIDE,
-                ended_at=INSIDE + timedelta(minutes=5),
-                payload_gz=b"",
-            )
+        assert {"Boss Kills", "Closest Wipe"}.isdisjoint(_titles(sections))
+        session.add_all(
+            [
+                _pull("oldpug", 1, *solo, at=BEFORE),
+                _pull("prior", 2, *guild, at=BEFORE),
+                _pull("first", 1, *guild),
+                _pull("repeat", 2, *guild),
+                _pull("zero", 1, *guild, hp=0),
+                _pull("close", 2, *guild, hp=2.5),
+                _pull("far", 1, *guild, hp=40),
+            ]
         )
-        session.add(
-            Pull(
-                public_id="wipefar1",
-                guild_id=1,
-                encounter_id=303,
-                encounter_name="Nefarian",
-                zone="Blackwing Lair",
-                difficulty_id=1,
-                group_size=40,
-                success=False,
-                boss_hp_pct_end=40.0,
-                fight_ms=60_000,
-                started_at=INSIDE,
-                ended_at=INSIDE + timedelta(minutes=1),
-                payload_gz=b"",
-            )
-        )
-        await session.commit()
+        await session.flush()
         sections = await stories(session, START, END, 1)
-    closest = _section(sections, "Closest Wipe")
-    assert closest.lines[0].text == "Nefarian had 2.5% health left"
+        assert "Boss Kills" not in _titles(await stories(session, START, END, 2))
+        lines = _section(sections, "Boss Kills").lines
+        assert lines[0].text == "First recorded kill: Boss 1"
+        assert {line.text for line in lines[1:]} == {"Downed Boss 1 in Hyjal Summit", "Downed Boss 2 in Hyjal Summit"}
+        assert _section(sections, "Closest Wipe").lines[0].text == "Boss 2 had 2.5% health left"
 
 
 async def test_standout_loot_ranks_by_quality(db_sessionmaker: async_sessionmaker[AsyncSession]) -> None:
