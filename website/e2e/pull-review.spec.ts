@@ -79,6 +79,34 @@ test.describe("rotation helper", () => {
     expect(await meter.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   });
 
+  test("no column in a DPS, healing or ranking row covers another at any window size", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    await expect(page.locator("#pull-analysis-dps .rotation-trigger").first()).toBeVisible();
+    await expect(page.locator("#pull-totals > li").first()).toBeVisible();
+    // The rows change layout by the content column's width, so step through every breakpoint.
+    for (let width = 340; width <= 1540; width += 20) {
+      await page.setViewportSize({ width, height: 900 });
+      const covered = await page.evaluate(() =>
+        [...document.querySelectorAll(".pull-analysis-row, #pull-totals > li")].flatMap((row) => {
+          const cells = [...row.children].map((cell) => cell.getBoundingClientRect()).filter((box) => box.width > 0);
+          return cells.some((a, i) =>
+            cells
+              .slice(i + 1)
+              .some(
+                (b) =>
+                  Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+                  Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1,
+              ),
+          )
+            ? [row.textContent?.replace(/\s+/g, " ").trim()]
+            : [];
+        }),
+      );
+      expect(covered, `at ${width}px`).toEqual([]);
+    }
+  });
+
   test("logged player casts, missing talents and DPS comparisons stay separate from other players", async ({
     page,
     site,

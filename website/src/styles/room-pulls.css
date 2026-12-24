@@ -1209,10 +1209,6 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.pull-analysis-row,
-.pull-board-line:not(.pull-columns) {
-  container-type: inline-size;
-}
 .pull-rotation :is(.rotation-log, .rotation-build, .rotation-advice, .rotation-sim) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1220,7 +1216,9 @@
   gap: 10px;
   min-width: 0;
 }
-@container (min-width: 820px) {
+/* Never make a row a container for this: its cells would then answer the queries below at a different width
+   than the row does, and stack on top of each other. */
+@container (min-width: 900px) {
   .pull-rotation:not([hidden]) {
     grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
     gap: 32px;
