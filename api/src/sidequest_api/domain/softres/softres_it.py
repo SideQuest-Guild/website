@@ -115,7 +115,7 @@ async def fetch_raid(link: str, *, transport: httpx.AsyncBaseTransport | None = 
     trailing slash or a query string). The page is always fetched from Softres.it's own origin over HTTPS,
     following no redirects, with a bounded body size and timeout: the link only ever selects which raid to read.
 
-    Raises :class:`ValidationException` (400) for an unparseable link, or a raid SideQuest can't import
+    Raises :class:`ValidationException` (400) for an invalid link or a raid SideQuest can't import
     faithfully: not a Forever raid, not exactly one of the three supported single-instance raids, reserves hidden
     from the public, more entries or a longer name/note than SideQuest allows, or an ambiguous duplicate
     character. Raises :class:`HTTPException` (502) if Softres.it could not be reached, or answered with
