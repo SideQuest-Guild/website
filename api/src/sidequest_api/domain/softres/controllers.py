@@ -3,26 +3,31 @@
 See ``local://softres-contract.md`` for the full HTTP contract.
 """
 
+from contextlib import suppress
 from email.message import Message
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
 from litestar import Controller, Request, delete, get, patch, post, put
 from litestar.datastructures import ResponseHeader
 from litestar.di import NamedDependency, Provide
-from litestar.exceptions import NotAuthorizedException, NotFoundException, PermissionDeniedException
+from litestar.exceptions import HTTPException, NotAuthorizedException, NotFoundException, PermissionDeniedException
 from litestar.openapi.datastructures import ResponseSpec
 from litestar.params import HeaderParameter, JSONBody, Parameter
 from litestar.response import Response
 from wow import AsyncClient
 
+from sidequest_api.domain.characters.dependencies import provide_characters_service
+from sidequest_api.domain.characters.services import CharactersService, to_page
 from sidequest_api.domain.items.dependencies import provide_items_service
 from sidequest_api.domain.items.services import ItemsService
 from sidequest_api.domain.members.dependencies import provide_members_service
 from sidequest_api.domain.members.services import MembersService
 from sidequest_api.domain.softres.dependencies import provide_softres_battlenet, provide_softres_service
-from sidequest_api.domain.softres.services import SoftresBattlenetSession, SoftresService, list_raids
+from sidequest_api.domain.softres.services import SoftresBattlenetSession, SoftresService, list_raids, raid_loot
 from sidequest_api.domain.softres.softres_it import fetch_raid
+from sidequest_api.domain.softres.suggestions import close_names, suggest
 from sidequest_api.lib.battlenet import SOFTRES_BATTLENET_SESSION_KEY
 from sidequest_api.lib.game_data import provide_optional_game_data
 from sidequest_api.lib.member_auth import is_officer, provide_optional_member
@@ -32,6 +37,8 @@ from sidequest_api.lib.website import EDGE_CACHE_HEADER, SKIP_SESSION
 from sidequest_common.models import Member
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
 from sidequest_common.schemas import (
+    CHARACTER_SLUG_MAX_LENGTH,
+    CHARACTER_SLUG_PATTERN,
     SoftresAddonApplyResult,
     SoftresAddonExport,
     SoftresAddonUpload,
@@ -46,6 +53,7 @@ from sidequest_common.schemas import (
     SoftresEntryResult,
     SoftresIdentity,
     SoftresImport,
+    SoftresNameMatch,
     SoftresRaid,
     SoftresRecap,
     SoftresSheet,
@@ -53,6 +61,8 @@ from sidequest_common.schemas import (
     SoftresSheetFromDiscord,
     SoftresSheetSummary,
     SoftresSheetUpdate,
+    SoftresSuggestions,
+    WowClass,
 )
 from sidequest_common.settings import WebSettings
 
@@ -142,6 +152,7 @@ class SoftresController(Controller):
     tags = ["Soft reserves"]
     dependencies = {
         "softres_service": Provide(provide_softres_service),
+        "characters_service": Provide(provide_characters_service),
         "items_service": Provide(provide_items_service),
         "game_data": Provide(provide_optional_game_data),
         "optional_member": Provide(provide_optional_member),
@@ -162,6 +173,64 @@ class SoftresController(Controller):
     )
     async def list_raids(self) -> list[SoftresRaid]:
         return list_raids()
+
+    @get(
+        "/raids/{slug:str}/suggestions",
+        operation_id="ListSoftresSuggestions",
+        opt=SKIP_SESSION,
+        responses={404: ResponseSpec(None, description="Unknown raid.")},
+        summary="Suggest reserves for a class",
+        description=(
+            "Returns a raid's drops worth reserving for one class and spec, best first, scored with stat weights. With "
+            "`character`, drops are compared with the gear Battle.net last published for them, and only upgrades are "
+            "listed. Without `spec`, uses the character's Battle.net spec, else the class's first. Trinket procs, "
+            "on-use effects and set bonuses aren't scored."
+        ),
+        response_description="The suggestions, and every drop the class can use.",
+    )
+    async def list_suggestions(
+        self,
+        *,
+        characters_service: NamedDependency[CharactersService],
+        game_data: NamedDependency[AsyncClient | None],
+        wowsims_dir: NamedDependency[Path],
+        slug: Annotated[str, Parameter(description="The raid's slug, such as `hyjal-summit`.", max_length=40)],
+        wow_class: Annotated[WowClass, Parameter(description="The class to suggest for.")],
+        spec: Annotated[str | None, Parameter(description="A `specs` key.", max_length=20)] = None,
+        character: Annotated[
+            str | None,
+            Parameter(
+                description="A `name-surname` slug to compare gear with.",
+                max_length=CHARACTER_SLUG_MAX_LENGTH,
+                pattern=CHARACTER_SLUG_PATTERN,
+            ),
+        ] = None,
+    ) -> SoftresSuggestions:
+        page = None
+        if character is not None and game_data is not None:
+            # Unknown to Battle.net, or Battle.net is down: suggest from the class alone.
+            with suppress(HTTPException):
+                page = to_page(await characters_service.get_character(character.casefold(), game_data))
+        return suggest(raid_loot(slug), wow_class, spec, page, wowsims_dir)
+
+    @get(
+        "/characters",
+        operation_id="FindSoftresCharacters",
+        opt=SKIP_SESSION,
+        summary="Find a character by a mistyped name",
+        description=(
+            "Returns up to five characters whose name is close to `q`, closest first, for a player typing their name "
+            "on a sheet. Searches only the published Battle.net profiles the site has stored, the same ones Search "
+            "characters covers."
+        ),
+        response_description="The close matches.",
+    )
+    async def find_characters(
+        self,
+        softres_service: NamedDependency[SoftresService],
+        q: Annotated[str, Parameter(description="The name as typed.", min_length=3, max_length=60)],
+    ) -> list[SoftresNameMatch]:
+        return await close_names(softres_service.repository.session, q)
 
     @get(
         "/me",

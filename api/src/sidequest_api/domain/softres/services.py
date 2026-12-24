@@ -146,6 +146,15 @@ def list_raids() -> list[SoftresRaid]:
     return raids
 
 
+def raid_loot(slug: str) -> dict:
+    """The catalog's raid ``slug`` with its bosses and loot. 404 if there is no such raid."""
+    raid = _raid_catalog().get(slug)
+    if raid is None:
+        msg = f"No raid {slug}"
+        raise NotFoundException(msg)
+    return raid
+
+
 def raid_name_and_size(slug: str) -> tuple[str, int] | None:
     """``(name, size)`` for a known raid slug, or ``None`` if ``slug`` is unknown."""
     raid = _raid_catalog().get(slug)

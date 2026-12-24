@@ -75,6 +75,44 @@ class SoftresRaid(BaseModel):
     source: str = Field(description="Attribution line for the loot data (OneForAll version, license, its sources).")
 
 
+class SoftresSpec(BaseModel):
+    """A spec to pick suggestions for."""
+
+    key: str
+    label: str
+
+
+class SoftresSuggestedItem(BaseModel):
+    """One drop worth reserving. Points are in the spec's main stat, so they don't compare across specs."""
+
+    id: int
+    score: float = Field(description="Points over the best rare anyone can wear in that slot.")
+    gain: float | None = Field(description="Points over the worn piece it replaces; `null` with nothing to compare.")
+    replaces: str | None = Field(description="The worn piece `gain` is measured against.")
+    becomes: str | None = Field(description="The set piece a tier token turns into for this class and spec.")
+
+
+class SoftresSuggestions(BaseModel):
+    """A raid's drops for one class and spec. Trinket procs, on-use effects and set bonuses aren't scored."""
+
+    specs: list[SoftresSpec]
+    spec: str
+    character: str | None = Field(description="Whose worn gear was compared; `null` without any.")
+    items: list[SoftresSuggestedItem] = Field(description="Best first.")
+    usable: list[int] = Field(description="Every drop this class can equip or turn in, for any spec.")
+
+
+class SoftresNameMatch(BaseModel):
+    """A published Battle.net character with a name close to the one typed."""
+
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True, serialize_by_alias=True)
+
+    name: str
+    surname: str
+    wow_class: WowClass | None = Field(alias="class")
+    level: int
+
+
 class SoftresEntry(BaseModel):
     """One character's soft reserve on a sheet, as returned to a viewer who may see it."""
 
