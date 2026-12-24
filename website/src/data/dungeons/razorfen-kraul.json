@@ -112,6 +112,20 @@
       "y": 366,
       "where": "Beside the main way through the central trench, past the entrance corridor; the group continues on to Death Speaker Jargba's spur rather than this being a shared room.",
       "summary": "Aggem Thorncurse is a level 30 quilboar beast master who repeatedly summons a low-health boar spirit to fight beside him. Classic and Forever walkthroughs describe him and Death Speaker Jargba as separate spurs off the same trench, not a shared clearing, so the group returns to the trench between the two fights. It is a straightforward tank-and-spank once the spirits are handled.",
+      "positions": [
+        {
+          "name": "Tank and spank, kill spirits",
+          "plan": "Tank Aggem at the mouth of his spur off the trench; kill each summoned boar spirit as it appears instead of letting them pile up, since an ignored one lingers for several minutes.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "add": [360, 220],
+            "ranged": [390, 240],
+            "healer": [250, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Summon Boar Spirit",
@@ -159,6 +173,20 @@
       "y": 279,
       "where": "A separate spur further east off the same central trench, past Aggem Thorncurse's spot; the group backtracks toward Aggem's spot before continuing on toward Roogug and Overlord Ramtusk.",
       "summary": "Death Speaker Jargba is a level 30 shadow caster flanked by a Death's Head Acolyte and a Razorfen Groundshaker, in his own spur off the trench rather than sharing Aggem Thorncurse's room. He mind-controls a party member and spams Shadow Bolt at range if left alone, so keep him in melee and break the control fast.",
+      "positions": [
+        {
+          "name": "Stay in his face",
+          "plan": "Rush Jargba down in melee immediately so he can't kite and spam Shadow Bolt at range; dispel Dominate Mind off whoever it lands on right away, and kick the Death's Head Acolyte's Mana Burn.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [300, 205],
+            "add": [250, 200],
+            "healer": [260, 250],
+            "third": [390, 210]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Dominate Mind",
@@ -225,6 +253,20 @@
       "y": 283,
       "where": "A nook in the middle of the central loop room, just off the diagonal path back from Aggem Thorncurse and Death Speaker Jargba toward Overlord Ramtusk; a short detour south off that path, not a room near the entrance.",
       "summary": "Roogug is a level 28 quilboar shaman who instantly summons a Stone Rumbler earth elemental helper and fights alongside nearby Death's Head Adepts and a Razorfen Totemic. Warriors need him for a class-armor quest (the Vial of Phlogiston); it's a short, safe detour off the Aggem/Jargba-to-Ramtusk path that's worth taking for the loot and quest, but everyone else can walk straight past. This same loop room is worked by Razorfen Totemics (Earthgrab Totem roots the group), Razorfen Dustweavers (a long stun that loves landing on the healer) and Death's Head Adepts (freeze a target's feet) -- pull them one at a time and don't let a second pack's patrol catch the fight.",
+      "positions": [
+        {
+          "name": "One pack at a time",
+          "plan": "Pull Roogug and his elemental alone first, banishing the Stone Rumbler if you have a warlock; then clear the Razorfen Totemic, Dustweaver, and Adept packs working this loop room one at a time so a second patrol doesn't catch the fight, killing any totem immediately.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 205],
+            "add": [380, 200],
+            "ranged": [390, 240],
+            "healer": [240, 240]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Summon Earth Rumbler",
@@ -290,6 +332,21 @@
       "y": 201,
       "where": "A camp where the central trench bends and heads west, before the run of wooden bridges, flanked by two Razorfen Spearhides.",
       "summary": "Overlord Ramtusk is a level 32 quilboar warrior who hits the tank hard and buffs himself, with two Razorfen Spearhides whose Whirling Barrage throw can shred anyone standing near them.",
+      "positions": [
+        {
+          "name": "Spread from the Spearhides",
+          "plan": "Tank Ramtusk directly while the group kills the two Razorfen Spearhides first and spreads out around them, since Whirling Barrage hits everyone near the thrower, not just the tank.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [280, 200],
+            "add": [250, 230],
+            "third": [390, 230],
+            "ranged": [390, 190],
+            "healer": [260, 260]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Whirling Barrage",
@@ -362,6 +419,20 @@
       "y": 317,
       "where": "The first landing past the bridges, right where they meet solid ground; the fast route skips him entirely unless he happens to be up right on the way.",
       "summary": "A rare spawn, so he's not always up. A level 32 quilboar shaman with a Stone Rumbler helper and totems; the fast route skips him entirely unless he happens to be up right on the path.",
+      "positions": [
+        {
+          "name": "Tank and burn, kill totems",
+          "plan": "Tank Halmgar and his Stone Rumbler together; kill any totems he drops quickly so their effects don't stack up on the group.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "add": [380, 210],
+            "ranged": [390, 240],
+            "healer": [250, 240]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Lightning Bolt",
@@ -408,6 +479,31 @@
       "y": 487,
       "where": "A sealed pit guarded by a Death's Head Seer and two Ward Guardians, a dead-end spur at the far southwest corner of the warren, off the hub past the bridges.",
       "summary": "Agathelos is a level 33 descendant of the demigod boar Agamaggan, held behind a barrier by his guards. Kill the Seer and both Ward Guardians to drop the seal, then fight the boar itself: he hits very hard, charges anyone who isn't in melee range, and occasionally feigns death mid-fight.",
+      "positions": [
+        {
+          "name": "Drop the seal",
+          "plan": "Kill the Seer and both Ward Guardians holding the barrier first; keep the group together so the guards can be focused down one at a time before the seal drops.",
+          "spots": {
+            "add": [205, 138],
+            "third": [246, 173],
+            "fourth": [272, 208],
+            "tank": [228, 205],
+            "melee": [179, 173],
+            "healer": [133, 113]
+          }
+        },
+        {
+          "name": "After the seal",
+          "plan": "Once Agathelos is loose, everyone stays in melee range so Rushing Charge has no target to hit; keep attacking through his Feign Death instead of stopping, or he gets back up stronger.",
+          "spots": {
+            "boss": [188, 136],
+            "tank": [154, 111],
+            "melee": [225, 168],
+            "ranged": [260, 198],
+            "healer": [288, 233]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Rushing Charge",
@@ -551,6 +647,19 @@
       "y": 218,
       "where": "Her bramble-woven hut on raised ground at the far western end of the warren, reached by the ramp up from the bat caves; the end of the dungeon.",
       "summary": "Charlga Razorflank is the level 33 blind crone who rules the Kraul. She chain-lightnings clustered players, teleports back to her hut if she ever gets loose, and periodically turns immune while healing herself. Tank her down on the platform below the hut rather than letting the fight linger up top.",
+      "positions": [
+        {
+          "name": "Hold her on the lower platform",
+          "plan": "Tank Charlga down on the platform below her hut rather than letting the fight drift up top, since she teleports back to the hut if she gets loose; spread out to limit Chain Bolt's reach between clustered players, and stop reapplying DoTs while she's immune during Purity.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "melee": [280, 210],
+            "ranged": [390, 230],
+            "healer": [250, 240]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Chain Bolt",

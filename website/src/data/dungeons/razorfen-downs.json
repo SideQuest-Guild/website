@@ -66,6 +66,30 @@
       "y": 228,
       "where": "The Caller's Chamber, the round room with the gong; flanked by quilboar-skeleton trash packs on both sides",
       "summary": "Ring the gong to summon waves of elite spiders; the first two rings each spawn a wave you need to clear, and the third ring summons Tuten'kash himself. Mob groups flank the room on both sides before you even start.",
+      "positions": [
+        {
+          "name": "Ring and clear waves",
+          "plan": "Stand near the gong at the center of the room so incoming spider waves funnel in from both flanks rather than surrounding the group; clear each wave fully before ringing again.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "melee": [290, 200],
+            "ranged": [350, 230],
+            "healer": [320, 260]
+          }
+        },
+        {
+          "name": "Web Spray cone",
+          "plan": "Once Tuten'kash appears on the third ring, tank him facing away from the party so his frontal Web Spray cone only roots the tank, and keep ranged clear of his front arc.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [280, 205],
+            "ranged": [390, 230],
+            "healer": [250, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Web Spray",
@@ -118,6 +142,19 @@
       "y": 307,
       "where": "The Bone Pile, atop a mound of bones at the dungeon's dead end",
       "summary": "A caster skeleton boss surrounded by non-elite skeleton adds he's 'dancing' with. Don't pull early — attacking any of the skeletons around him starts the fight.",
+      "positions": [
+        {
+          "name": "Careful pull then burn",
+          "plan": "Approach without attacking any of the dancing skeletons until everyone is in position, then open on Mordresh directly; AoE down the skeleton adds together with him and avoid clumping on top of him for Fire Nova.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [280, 205],
+            "ranged": [390, 220],
+            "healer": [250, 240]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Fireball",
@@ -170,6 +207,19 @@
       "y": 305,
       "where": "Just inside the Spiral of Thorns, where the ring opens to the north. There's no drawn corridor from the Caller's Chamber branch to the ring on this map; backtrack to the entrance's fork and head down the south branch to reach it.",
       "summary": "A straightforward tank-and-spank abomination. As his health drops you'll see warnings that he's 'hungry' and then 'very hungry' — his attack speed is increasing each time.",
+      "positions": [
+        {
+          "name": "Tank and spank, watch the enrage",
+          "plan": "Tank holds Glutton in place while melee step out of his Disease Cloud rather than standing in it; the healer should expect two attack-speed ramps ('hungry', then 'very hungry') and plan extra healing cooldowns for the second one.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 215],
+            "ranged": [390, 220],
+            "healer": [250, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Disease Cloud",
@@ -222,6 +272,19 @@
       "y": 453,
       "where": "Roams the Spiral of Thorns (rare spawn, one of three possible spots, not always up)",
       "summary": "An optional rare quillboar. Only worth a detour if your group happens to run across him; don't go hunting for him on a fast clear.",
+      "positions": [
+        {
+          "name": "Interrupt the self-heal",
+          "plan": "Tank Ragglesnout normally and keep an interrupter on him to stop his self-heal cast; if Dominate Mind lands on someone, crowd control or wait it out rather than fighting the controlled ally.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "melee": [290, 210],
+            "ranged": [380, 220],
+            "healer": [250, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Dominate Mind",
@@ -281,6 +344,32 @@
       "y": 398,
       "where": "The pool at the centre of the Spiral of Thorns. Climb the ramp from the doorway at the foot of the ring up to the summit platform; this map doesn't trace that climb precisely.",
       "summary": "A lich servant of the Lich King and the dungeon's real final boss. He throws frost spells, knocks people back, and calls in Frost Spectre adds partway through the fight.",
+      "positions": [
+        {
+          "name": "Hold position near center",
+          "plan": "Tank Amnennar away from the room's edges so his knockback doesn't send anyone off the platform; stay clustered reasonably close since Frost Nova's reach shrinks the more people are stacked together.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 205],
+            "ranged": [360, 220],
+            "healer": [250, 230]
+          }
+        },
+        {
+          "name": "Frost Spectre adds",
+          "plan": "When spectres spawn around 60% and 30% health, switch focus to kill them quickly before returning to Amnennar, keeping the group clustered near the center of the icy room.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "add": [260, 160],
+            "melee": [300, 210],
+            "ranged": [360, 230],
+            "healer": [250, 240],
+            "third": [380, 160]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Frost Nova",
@@ -385,6 +474,19 @@
       "y": 143,
       "where": "The Quillboar Idol, in a chamber near the dungeon's entrance (not the Murder Pens) — only appears once the escort ends there",
       "summary": "A simple tank-and-spank once he's summoned at the end of the Extinguishing the Idol escort. The adds beforehand are the hard part, not the boss himself.",
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Once Plaguemaw is summoned at the end of the escort, tank him in place and spread melee slightly out of Putrid Stench; cleanse Withered Touch off the tank if it stacks up.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [390, 220],
+            "healer": [250, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Putrid Stench",

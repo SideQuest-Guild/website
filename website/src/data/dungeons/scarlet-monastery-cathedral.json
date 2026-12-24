@@ -141,6 +141,19 @@
       "n": 4,
       "kind": "boss",
       "name": "High Inquisitor Fairbanks",
+      "positions": [
+        {
+          "name": "Hidden chamber",
+          "plan": "Clear the hall before opening the wall. Face Fairbanks into the back of the room and keep the interrupt behind him for Heal. Leave the doorway clear in case of Fear.",
+          "spots": {
+            "boss": [322, 135],
+            "tank": [322, 99],
+            "melee": [324, 173],
+            "healer": [402, 162],
+            "ranged": [269, 143]
+          }
+        }
+      ],
       "npc_id": 4542,
       "floor": 0,
       "x": 559,
@@ -206,6 +219,31 @@
       "n": 5,
       "kind": "boss",
       "name": "Scarlet Commander Mograine",
+      "positions": [
+        {
+          "name": "Clear the chapel",
+          "plan": "Sweep both aisles before bringing the group up to the altar. A single remaining guard can join the fight.",
+          "spots": {
+            "boss": [315, 180],
+            "tank": [315, 282],
+            "ranged": [178, 257],
+            "melee": [237, 248],
+            "healer": [393, 248]
+          },
+          "moves": [[315, 282, 315, 220]]
+        },
+        {
+          "name": "At the altar",
+          "plan": "Hold him between the pillars with melee behind him. Stop attacking during Divine Shield and stay together for Whitemane when he drops.",
+          "spots": {
+            "boss": [315, 180],
+            "tank": [315, 140],
+            "melee": [315, 220],
+            "ranged": [196, 252],
+            "healer": [393, 248]
+          }
+        }
+      ],
       "npc_id": 3976,
       "floor": 0,
       "x": 496,
@@ -266,6 +304,33 @@
       "n": 6,
       "kind": "boss",
       "name": "High Inquisitor Whitemane",
+      "roomCenter": [495, 149],
+      "positions": [
+        {
+          "name": "From the altar",
+          "plan": "Pick Whitemane up as she comes down the narrow passage. Fight on the chapel side of the doorway so the healer can see you when Deep Sleep lands.",
+          "spots": {
+            "boss": [321, 199],
+            "tank": [317, 241],
+            "melee": [320, 159],
+            "ranged": [225, 274],
+            "healer": [424, 264]
+          },
+          "moves": [[321, 74, 321, 199]]
+        },
+        {
+          "name": "Resurrection",
+          "plan": "When you wake, collect Whitemane and the revived Mograine together. Keep both in front of the tank, move melee onto Whitemane and use a healing cooldown for the double hit.",
+          "spots": {
+            "boss": [304, 252],
+            "add": [347, 264],
+            "tank": [324, 298],
+            "melee": [276, 225],
+            "ranged": [201, 280],
+            "healer": [424, 264]
+          }
+        }
+      ],
       "npc_id": 3977,
       "floor": 0,
       "x": 495,

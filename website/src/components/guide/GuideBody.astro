@@ -2,7 +2,7 @@
 // Dungeons and raids share one briefing, route and encounter sequence. Stop IDs are also used by pull reviews.
 import ReadingOutline from "../ReadingOutline.astro";
 import RoleBriefing from "./RoleBriefing.astro";
-import RaidSwitcher from "./RaidSwitcher.astro";
+import GuideSwitcher from "./GuideSwitcher.astro";
 import Positions from "./Positions.astro";
 import FloorMap from "../dungeon/FloorMap.astro";
 import LinkedText from "../dungeon/LinkedText.astro";
@@ -111,10 +111,10 @@ const clipLabel = (clip: VideoClip): string =>
   </nav>
 )}
 
-<div class="reading-layout bestiary" data-bestiary data-role="all" data-raid-guide={kind === "raid" ? "" : undefined}>
+<div class="reading-layout bestiary" data-bestiary data-role="all">
   <ReadingOutline title={kind === "raid" ? "Raid guide" : "Dungeon guide"} entries={sections} />
   <div class="reading-content">
-    {kind === "raid" && <RaidSwitcher guide={guide} />}
+    <GuideSwitcher guide={guide} kind={kind} />
     <section class="chamber guide-briefing" id="briefing" aria-labelledby="h-tips">
       <h2 class="chamber-title" id="h-tips">
         Quick strategy
@@ -433,16 +433,19 @@ const clipLabel = (clip: VideoClip): string =>
               <p class="stat-where">{stop.where}</p>
             </div>
           </div>
-          {stop.positions && stop.arena && (
-            <Positions
-              id={`${stopId(stop)}-positions`}
-              boss={stop.name}
-              arena={stop.arena}
-              width={stop.arenaWidth}
-              positions={stop.positions}
-              linkSpells={linkSpells}
-            />
-          )}
+          {stop.positions &&
+            (stop.arena || isMapped(stop) ? (
+              <Positions id={`${stopId(stop)}-positions`} guide={guide} stop={stop} linkSpells={linkSpells} />
+            ) : (
+              <section id={`${stopId(stop)}-positions`} aria-labelledby={`${stopId(stop)}-positions-h`}>
+                <h3 id={`${stopId(stop)}-positions-h`}>Positioning</h3>
+                {stop.positions.map(({ name, plan }) => (
+                  <p>
+                    <strong>{name}.</strong> <LinkedText parts={linkSpells(plan)} />
+                  </p>
+                ))}
+              </section>
+            ))}
           <RoleBriefing id={`${stopId(stop)}-roles`} notes={stop} linkSpells={linkSpells} />
           {stop.abilities.length > 0 && (
             <section class="mechanics" id={`${stopId(stop)}-mechanics`} aria-labelledby={`${stopId(stop)}-mechanics-h`}>
@@ -570,7 +573,7 @@ const clipLabel = (clip: VideoClip): string =>
 <script>
   import { loadWowheadTooltips, refreshWowheadLinks } from "../../scripts/items";
   import { setupMapExpand } from "../../scripts/map-expand";
-  import { setupRaidSwitcher } from "../../scripts/raid-switcher";
+  import { setupGuideSwitcher } from "../../scripts/guide-switcher";
   import { onPage } from "../../scripts/page";
   import { setupTablist } from "../../scripts/tablist";
 
@@ -665,22 +668,8 @@ const clipLabel = (clip: VideoClip): string =>
           panel.hidden = Number(panel.dataset.runPanel) !== run;
         }
       };
-      const { select: selectRun } = setupTablist(runTabs, (tab) => showRun(Number(tab.dataset.run)));
-      const openFromHash = (): void => {
-        const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
-        const panel = target?.closest<HTMLElement>("[data-run-panel]");
-        if (!target || !panel) {
-          return;
-        }
-        const tab = runTabs.querySelector<HTMLButtonElement>(`[data-run="${panel.dataset.runPanel}"]`);
-        if (tab) {
-          selectRun(tab);
-          target.scrollIntoView();
-        }
-      };
+      setupTablist(runTabs, (tab) => showRun(Number(tab.dataset.run)));
       showRun(0);
-      openFromHash();
-      window.addEventListener("hashchange", openFromHash, { signal });
     }
 
     // The guide video and each stop's own clip of it: click-to-load players (no request to YouTube until clicked).
@@ -725,8 +714,7 @@ const clipLabel = (clip: VideoClip): string =>
         { signal },
       );
     };
-    const switcher = bestiary.querySelector<HTMLElement>("[data-raid-switcher]");
-    if (switcher) setupRaidSwitcher(switcher, signal, unloadOthers);
+    setupGuideSwitcher(bestiary.querySelector<HTMLElement>("[data-guide-switcher]")!, signal, unloadOthers);
     const videoWrap = document.querySelector<HTMLElement>("[data-guide-video]");
     if (videoWrap) {
       const youtubeId = videoWrap.dataset.youtubeId!;

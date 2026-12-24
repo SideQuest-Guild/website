@@ -100,7 +100,20 @@
           "note": "Any caster or healer."
         }
       ],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Face him away from the group toward open street so Flame Breath's cone misses everyone, and spread a little in case Smoke Bomb catches a straggler.",
+          "spots": {
+            "boss": [320, 175],
+            "tank": [320, 140],
+            "melee": [290, 205],
+            "ranged": [230, 190],
+            "healer": [400, 210]
+          }
+        }
+      ]
     },
     {
       "n": 2,
@@ -147,7 +160,20 @@
           "note": "Paladins."
         }
       ],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Straightforward tank-and-spank in the open yard; interrupt whatever he casts and nothing else special.",
+          "spots": {
+            "boss": [320, 165],
+            "tank": [320, 130],
+            "melee": [290, 195],
+            "ranged": [230, 180],
+            "healer": [400, 200]
+          }
+        }
+      ]
     },
     {
       "n": 3,
@@ -194,7 +220,31 @@
           "note": "Melee DPS."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Clear the adds",
+          "plan": "Top off before walking through the archway; she rises with a handful of weak non-elite ghosts, so kill those first while the tank holds her.",
+          "spots": {
+            "boss": [320, 160],
+            "tank": [320, 125],
+            "add": [370, 150],
+            "ranged": [250, 180],
+            "healer": [250, 230]
+          }
+        },
+        {
+          "name": "Finish the boss",
+          "plan": "Once the adds are down, switch fully onto The Unforgiven; nothing else special about her.",
+          "spots": {
+            "boss": [320, 160],
+            "tank": [320, 125],
+            "melee": [290, 195],
+            "ranged": [250, 180],
+            "healer": [250, 230]
+          }
+        }
+      ]
     },
     {
       "n": 4,
@@ -247,7 +297,20 @@
           "note": "Tanks/plate DPS."
         }
       ],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Spread out so Multi-Shot can't line up too many of you, and re-establish threat quickly if Enchanting Lullaby puts the tank to sleep.",
+          "spots": {
+            "boss": [320, 165],
+            "tank": [320, 130],
+            "melee": [260, 200],
+            "ranged": [400, 195],
+            "healer": [420, 240]
+          }
+        }
+      ]
     },
     {
       "n": 5,
@@ -353,7 +416,20 @@
           "note": "Hunters/shaman."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Enrage",
+          "plan": "Push damage hard since Ravenous Claw heals him back up, and have the tank hold a cooldown ready for the Enrage window.",
+          "spots": {
+            "boss": [320, 165],
+            "tank": [320, 130],
+            "melee": [290, 195],
+            "ranged": [230, 185],
+            "healer": [400, 200]
+          }
+        }
+      ]
     },
     {
       "n": 7,
@@ -400,7 +476,20 @@
           "note": "Tanks/plate DPS."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Hold standard positioning and push steady damage through Lay on Hands instead of saving cooldowns for a phase that never comes.",
+          "spots": {
+            "boss": [340, 175],
+            "tank": [340, 140],
+            "melee": [310, 205],
+            "ranged": [250, 195],
+            "healer": [420, 210]
+          }
+        }
+      ]
     },
     {
       "n": 8,
@@ -440,7 +529,20 @@
           "note": "Melee DPS."
         }
       ],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Plain melee boss with no special mechanics reported; hold him and burn him down.",
+          "spots": {
+            "boss": [190, 235],
+            "tank": [190, 200],
+            "melee": [160, 265],
+            "ranged": [260, 250],
+            "healer": [260, 300]
+          }
+        }
+      ]
     },
     {
       "n": 9,
@@ -487,7 +589,30 @@
           "note": "Healers."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Opening",
+          "plan": "Hold Willey between the room's two flanking cannons; keep ranged behind a pillar for cover against the first wave of Crimson Riflemen.",
+          "spots": {
+            "boss": [420, 255],
+            "tank": [420, 220],
+            "ranged": [340, 240],
+            "healer": [340, 290]
+          }
+        },
+        {
+          "name": "Rifleman waves",
+          "plan": "Clear each wave of Crimson Riflemen as it spawns without pulling Willey out of position; have someone hop on a cannon for extra burst if the group can spare them.",
+          "spots": {
+            "boss": [420, 255],
+            "tank": [420, 220],
+            "add": [500, 230],
+            "ranged": [340, 240],
+            "healer": [340, 290]
+          }
+        }
+      ]
     },
     {
       "n": 10,
@@ -534,7 +659,20 @@
           "note": "Hunters/shaman."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Spread the group out since Burning Winds can land on anyone, not just the tank; the tank re-establishes threat fast if it causes a target swap.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 135],
+            "melee": [290, 200],
+            "ranged": [250, 195],
+            "healer": [370, 220]
+          }
+        }
+      ]
     },
     {
       "n": 11,
@@ -594,7 +732,31 @@
           "note": "Healers."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Dathrohan",
+          "plan": "Tank him centrally in the round chamber so the group can spread for Psychic Scream; dispel Deep Sleep the instant it lands.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 130],
+            "melee": [280, 210],
+            "ranged": [230, 160],
+            "healer": [230, 230]
+          }
+        },
+        {
+          "name": "Balnazzar",
+          "plan": "Keep the same spread once he transforms mid-fight into the demon; the fears and sleeps keep coming, so stay at range where possible and dispel on sight.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 130],
+            "melee": [280, 210],
+            "ranged": [230, 160],
+            "healer": [230, 230]
+          }
+        }
+      ]
     },
     {
       "n": 12,
@@ -647,7 +809,21 @@
           "note": "Tanks/plate DPS."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Fight him in the center of the ziggurat platform, away from the edge, so an Encasing Webs snare can't leave the tank stuck near the drop. AoE down Crypt Scarabs fast; they're low health.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 135],
+            "add": [380, 160],
+            "melee": [290, 200],
+            "ranged": [250, 150],
+            "healer": [250, 210]
+          }
+        }
+      ]
     },
     {
       "n": 13,
@@ -706,7 +882,30 @@
           "note": "Hunters."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Dispel Banshee Curse on sight and watch for Silence; standard positioning otherwise.",
+          "spots": {
+            "boss": [330, 175],
+            "tank": [330, 140],
+            "melee": [300, 205],
+            "ranged": [250, 150],
+            "healer": [400, 220]
+          }
+        },
+        {
+          "name": "Possession",
+          "plan": "Carefully damage down whoever gets possessed to about half health to break it, without overkilling them, then re-taunt immediately since threat resets.",
+          "spots": {
+            "boss": [330, 175],
+            "tank": [330, 140],
+            "ally": [260, 200],
+            "healer": [400, 220]
+          }
+        }
+      ]
     },
     {
       "n": 14,
@@ -739,12 +938,32 @@
           "note": "Tanks; a Forever-added drop."
         }
       ],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Plain melee boss with no special mechanics reported; hold him and burn him down beside the ziggurat stairs.",
+          "spots": {
+            "boss": [300, 170],
+            "tank": [300, 135],
+            "melee": [270, 200],
+            "ranged": [230, 190],
+            "healer": [230, 240]
+          }
+        }
+      ]
     },
     {
       "n": 15,
       "kind": "boss",
       "name": "Stonespine",
+      "positions": [
+        {
+          "name": "Gauntlet patrol",
+          "plan": "Let Stonespine come past a cleared section of the ring road. Pull off the patrol line there and keep the tank in healing range for Vicious Rend.",
+          "spots": {}
+        }
+      ],
       "npc_id": 10809,
       "floor": null,
       "x": null,
@@ -838,7 +1057,20 @@
           "note": "Melee DPS."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Taunt back immediately once Ice Tomb breaks and he switches to second-highest threat; keep an interrupt ready for Drain Life and Frostbolt.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "ranged": [250, 160],
+            "healer": [400, 210],
+            "offtank": [280, 205]
+          }
+        }
+      ]
     },
     {
       "n": 17,
@@ -891,7 +1123,20 @@
           "note": "Tanks/plate DPS."
         }
       ],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Keep your back to the building wall so Mighty Blow's knockback doesn't send the tank flying into nearby mobs; don't stack on top of him or Crowd Pummel hits everyone.",
+          "spots": {
+            "boss": [320, 215],
+            "tank": [320, 180],
+            "melee": [280, 245],
+            "ranged": [230, 220],
+            "healer": [230, 270]
+          }
+        }
+      ]
     },
     {
       "n": 18,
@@ -938,7 +1183,20 @@
           "note": "Melee DPS."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Keep a taunt ready for Knockout; have a plate DPS or kiting ranged hold second-highest threat so the switch is safe to heal through.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 135],
+            "ranged": [230, 160],
+            "healer": [400, 210],
+            "offtank": [280, 195]
+          }
+        }
+      ]
     },
     {
       "n": 19,
@@ -1004,7 +1262,31 @@
           "note": "Paladins."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Opening",
+          "plan": "Pull him to a back corner of the circular hall with your back to the wall so melee avoid Cleave; save a cooldown for Mortal Strike.",
+          "spots": {
+            "boss": [320, 160],
+            "tank": [320, 125],
+            "melee": [290, 190],
+            "ranged": [230, 150],
+            "healer": [230, 210]
+          }
+        },
+        {
+          "name": "Skeleton adds",
+          "plan": "Clear skeleton adds quickly as they spawn without pulling the boss out of his corner; ranged stay out of Unholy Aura range the whole fight.",
+          "spots": {
+            "boss": [320, 160],
+            "tank": [320, 125],
+            "add": [380, 180],
+            "ranged": [230, 150],
+            "healer": [230, 210]
+          }
+        }
+      ]
     }
   ],
   "route_paths": [

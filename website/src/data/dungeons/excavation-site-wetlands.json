@@ -58,6 +58,19 @@
       "y": 295,
       "where": "Patrolling the open water of the Lost Marsh; pull it onto the small patch of land at the marsh's western edge, right before the crossing into Stalker's Thicket.",
       "summary": "A level 28 elite crocolisk. The marsh itself is mostly open water with a chain of small islands you can cross on; clear enough space on that last patch of land before the Stalker's Thicket crossing so Dust Storm doesn't also catch anyone still picking through the lake behind you.",
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Pull Saltspine onto the last patch of dry land before the Stalker's Thicket crossing, well clear of the open water behind you, so Dust Storm's 10-yard burst doesn't also tag stragglers still crossing the lake.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Dust Storm",
@@ -184,6 +197,35 @@
       "y": 300,
       "where": "Roaming the trail through Stalker's Thicket with two Thicket Hunters at its side.",
       "summary": "A level 29 elite raptor that patrols with its two Thicket Hunter escorts and is the toughest fight in the dungeon. Stay on the worn trail: walking into the tall grass on either side can spawn extra raptors and turn this into a wipe. Pull it back to the cleared crocolisk cove at the edge of the Lost Marsh crossing rather than fighting it out in the open grass — but don't drag it all the way back into the marsh itself, or the fight resets.",
+      "positions": [
+        {
+          "name": "Pull down the trail",
+          "plan": "Pull Shadetooth and its two Thicket Hunters down the worn trail to the cleared crocolisk cove rather than fighting among the tall grass, which can spawn extra raptors. Stay on the trail the whole way back; don't drag it into the marsh itself or the fight resets.",
+          "spots": {
+            "boss": [320, 180],
+            "add": [280, 160],
+            "third": [360, 160],
+            "tank": [320, 220],
+            "melee": [300, 240],
+            "healer": [400, 250]
+          },
+          "danger": [
+            [200, 180, 50],
+            [440, 180, 50]
+          ]
+        },
+        {
+          "name": "Tank and spank at the cove",
+          "plan": "In the cove, tank Shadetooth normally and watch for Enrage at 20% health - push through the extra damage and attack speed rather than backing off. Spread out for Terrifying Roar so it doesn't chain-pull anyone into the grass.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Enrage",
@@ -292,6 +334,19 @@
       "y": 280,
       "where": "North of the Lost Dig Site, beside a camp hut; ringed by Oil Slimes you can pull wide of.",
       "summary": "A level 28 elite bog beast and the dungeon's third named boss, but a purely optional one with no gear of its own: it only matters if someone in the group needs a Horrible Rootcore for the Alliance quest Horrors in the Highland. The Oil Slimes around it sit far enough away to pull it alone. Fast groups skip it entirely and head straight for Relic Guardian; it isn't on the critical path.",
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Pull Highland Horror alone, away from its Oil Slimes. Dispel Entangling Roots if it lands on anyone, and interrupt Wild Regeneration whenever it casts or it heals back whatever damage you've done.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Entangling Roots",
@@ -354,6 +409,20 @@
       "y": 448,
       "where": "The Site of the Guardian, at the back of the instance; the fight starts when you activate the Archival Panel to the golem's right.",
       "summary": "A level 31 elite golem, the dungeon's final boss, woken by the Archival Panel next to it rather than by patrolling or aggroing on sight. It's a long fight built around knockback/stun windows rather than burst, so pace cooldowns instead of popping everything on pull. There's a shortcut down the hill behind the Guardian's arena once it's dead, so you don't have to walk all the way back out.",
+      "positions": [
+        {
+          "name": "Pull it onto open ground",
+          "plan": "Activate the Archival Panel to wake the Guardian, then back it into the open platform rather than fighting next to the panel. Keep ranged outside melee range for Arcing Smash and spread wide so War Stomp and Thunderclap only clip whoever's in melee.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 260],
+            "healer": [400, 260]
+          },
+          "danger": [[320, 180, 35]]
+        }
+      ],
       "abilities": [
         {
           "name": "Arcing Smash",

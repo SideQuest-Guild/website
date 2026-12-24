@@ -67,6 +67,19 @@
       "n": 2,
       "kind": "boss",
       "name": "Interrogator Vishas",
+      "positions": [
+        {
+          "name": "Chamber of Atonement",
+          "plan": "Clear the Torturers before stepping into the alcove. Hold Vishas there with the healer back in the cleared passage to dispel Immolate and Shadow Word: Pain.",
+          "spots": {
+            "boss": [358, 203],
+            "tank": [395, 195],
+            "melee": [321, 218],
+            "healer": [182, 200],
+            "ranged": [243, 181]
+          }
+        }
+      ],
       "npc_id": 3983,
       "floor": 0,
       "x": 720,
@@ -151,6 +164,13 @@
       "n": 4,
       "kind": "boss",
       "name": "Azshir the Sleepless",
+      "positions": [
+        {
+          "name": "Terrify",
+          "plan": "Clear a patch of the cloister around the spawn. Pull Azshir to one side and fan out on cleared ground so a fear does not send you into the next pack. Keep an interrupt in range for Soul Siphon.",
+          "spots": {}
+        }
+      ],
       "npc_id": 6490,
       "floor": null,
       "x": null,
@@ -210,6 +230,13 @@
       "n": 5,
       "kind": "boss",
       "name": "Fallen Champion",
+      "positions": [
+        {
+          "name": "Cleave",
+          "plan": "Pull back into the cleared part of the cloister. The tank faces the Champion away from the group, with everyone else behind him and out of Cleave.",
+          "spots": {}
+        }
+      ],
       "npc_id": 6488,
       "floor": null,
       "x": null,
@@ -263,6 +290,18 @@
       "n": 6,
       "kind": "boss",
       "name": "Ironspine",
+      "positions": [
+        {
+          "name": "Before the cloud",
+          "plan": "Leave the tank a clear path across the courtyard, away from ranged and the next pack.",
+          "spots": {}
+        },
+        {
+          "name": "Poison Cloud",
+          "plan": "Lead Ironspine along that path when the cloud appears. Melee should circle the poison instead of following directly through it.",
+          "spots": {}
+        }
+      ],
       "npc_id": 6489,
       "floor": null,
       "x": null,
@@ -334,6 +373,32 @@
       "n": 8,
       "kind": "boss",
       "name": "Bloodmage Thalnos",
+      "positions": [
+        {
+          "name": "Fire Nova",
+          "plan": "Hold Thalnos at one end of the crypt passage. Ranged and healer stay farther down the hall, outside Fire Nova, while melee cover Shadow Bolt interrupts.",
+          "spots": {
+            "boss": [296, 213],
+            "tank": [254, 212],
+            "melee": [337, 219],
+            "healer": [450, 227],
+            "ranged": [424, 199]
+          }
+        },
+        {
+          "name": "Flame Spike",
+          "plan": "Step along the passage to clear the burning patch, then move back into interrupt range when it fades. Keep the healer at distance.",
+          "spots": {
+            "boss": [296, 213],
+            "tank": [254, 212],
+            "melee": [387, 224],
+            "healer": [450, 227],
+            "ranged": [424, 199]
+          },
+          "moves": [[338, 219, 387, 224]],
+          "danger": [[337, 219, 27]]
+        }
+      ],
       "npc_id": 4543,
       "floor": 0,
       "x": 246,

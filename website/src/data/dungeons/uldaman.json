@@ -87,6 +87,21 @@
       "floor": 0,
       "x": 546,
       "y": 486,
+      "positions": [
+        {
+          "name": "Kill through his guards",
+          "plan": "Pull the two guards toward the cleared tunnel. Control or kill them first, then move in behind Revelosh and interrupt Chain Lightning.",
+          "spots": {
+            "boss": [269, 169],
+            "tank": [267, 128],
+            "add": [234, 165],
+            "third": [299, 193],
+            "melee": [265, 224],
+            "healer": [140, 177],
+            "ranged": [191, 173]
+          }
+        }
+      ],
       "where": "A side room off the Hall of the Keepers, along the main corridor",
       "summary": "A humanoid elemental guarded by two non-elite troggs. He's right on the way through, so there's no detour cost - kill him even on a fast run.",
       "abilities": [
@@ -152,6 +167,32 @@
       "floor": 0,
       "x": 594,
       "y": 636,
+      "positions": [
+        {
+          "name": "Horde pull",
+          "plan": "Control Baelog on the side and pull Eric and Olaf together in Dig Two. Kill Eric first to stop the charges.",
+          "spots": {
+            "boss": [264, 130],
+            "add": [296, 139],
+            "third": [357, 101],
+            "tank": [279, 95],
+            "melee": [249, 169],
+            "healer": [208, 112]
+          }
+        },
+        {
+          "name": "Olaf, then Baelog",
+          "plan": "Move onto Olaf. Leave Baelog controlled across the room until Olaf falls, then close on him together.",
+          "spots": {
+            "boss": [296, 139],
+            "add": [357, 101],
+            "tank": [282, 100],
+            "melee": [295, 182],
+            "healer": [208, 112]
+          },
+          "moves": [[299, 180, 357, 101]]
+        }
+      ],
       "where": "Dig Two, a dead-end room south of the Hall of the Keepers",
       "summary": "Horde only - the three dwarves fight you together. Alliance find them friendly: Baelog takes The Lost Dwarves quest and hands back The Hidden Chamber, and his chest nearby holds the Gni'kiv Medallion. This is a full detour into a dead end, so the fast route skips it unless you're Horde farming the loot or need the medallion for the Ironaya staff.",
       "abilities": [
@@ -249,6 +290,31 @@
       "floor": 0,
       "x": 379,
       "y": 497,
+      "positions": [
+        {
+          "name": "Map Chamber",
+          "plan": "Turn Ironaya toward the back of the chamber. Keep ranged and healer in the passage outside War Stomp, with melee behind her.",
+          "spots": {
+            "boss": [284, 165],
+            "tank": [243, 165],
+            "melee": [321, 170],
+            "ranged": [375, 157],
+            "healer": [426, 157]
+          }
+        },
+        {
+          "name": "Knock Away",
+          "plan": "Taunt as soon as the knockback lands. Step back in from the same side so Arcing Smash stays away from the passage.",
+          "spots": {
+            "boss": [284, 165],
+            "tank": [227, 135],
+            "melee": [316, 190],
+            "ranged": [375, 157],
+            "healer": [426, 157]
+          },
+          "moves": [[227, 135, 248, 166]]
+        }
+      ],
       "where": "The Map Chamber itself - she's sealed behind a door in the chamber wall that opens when the keystone is used",
       "summary": "A giant that only appears if you use the Staff of Prehistoria at the keystone. Making the staff needs a Revelosh kill and a trip into Dig Two for Baelog's Chest, so the fast route skips her entirely - her loot is good but not worth the extra two stops unless someone in the group is already collecting pieces.",
       "abilities": [
@@ -329,6 +395,32 @@
       "floor": 0,
       "x": 290,
       "y": 416,
+      "positions": [
+        {
+          "name": "Main body",
+          "plan": "Keep the Sentinel in the wider part of the cavern. Keep casters in the approach passage and check for Reflection before casting into it.",
+          "spots": {
+            "boss": [317, 136],
+            "tank": [320, 97],
+            "melee": [313, 179],
+            "ranged": [305, 259],
+            "healer": [303, 305]
+          }
+        },
+        {
+          "name": "66% and 33%",
+          "plan": "Two shards split off each time. Collect them in the room, switch to the shards, then return to the main body.",
+          "spots": {
+            "boss": [317, 136],
+            "tank": [320, 97],
+            "melee": [273, 166],
+            "add": [272, 123],
+            "third": [358, 130],
+            "ranged": [305, 259],
+            "healer": [303, 305]
+          }
+        }
+      ],
       "where": "Echomok Cavern, a side trip from the tunnel fork toward the back door",
       "summary": "A construct that splits into weaker shards as it takes damage - the fight gets easier, not harder, as it goes. It's a real detour off the main route, so the fast run skips it unless a Mage needs the Obsidian Power Source for Power in Uldaman, or your group wants its gear (new in Forever - it had none in Classic).",
       "abilities": [
@@ -413,6 +505,32 @@
       "floor": 0,
       "x": 479,
       "y": 274,
+      "positions": [
+        {
+          "name": "Temple Hall",
+          "plan": "Clear the earthen and pull the Stewards separately. Fight between the pillars with an open lane to the side.",
+          "spots": {
+            "boss": [310, 253],
+            "tank": [308, 215],
+            "melee": [308, 289],
+            "healer": [218, 260],
+            "ranged": [389, 251]
+          }
+        },
+        {
+          "name": "Sand Storm",
+          "plan": "Move sideways out of the moving storm before the silence lands. Stay in the gap between the pillars so the healer can follow.",
+          "spots": {
+            "boss": [353, 249],
+            "tank": [335, 216],
+            "melee": [381, 270],
+            "healer": [318, 322],
+            "ranged": [393, 221]
+          },
+          "moves": [[299, 261, 360, 260]],
+          "danger": [[264, 250, 47]]
+        }
+      ],
       "where": "Temple Hall, down the stairs from the tunnel fork",
       "summary": "Guarded by two groups of non-elite earthen and two patrolling Stone Stewards. This room sits on the only way deeper into the dungeon, so there's no skipping it - clear the adds, then the boss.",
       "abilities": [
@@ -489,6 +607,20 @@
       "floor": 0,
       "x": 260,
       "y": 243,
+      "positions": [
+        {
+          "name": "Kill the Geologists first",
+          "plan": "Take Galgann and one Geologist together. Have a second player hold the other one off to the side. Kill both Geologists first and keep the healer out of Fire Nova.",
+          "spots": {
+            "boss": [347, 79],
+            "tank": [318, 101],
+            "add": [369, 108],
+            "third": [290, 76],
+            "melee": [396, 128],
+            "healer": [473, 142]
+          }
+        }
+      ],
       "where": "Dig Three, a dead end off the north tunnels",
       "summary": "A Dark Iron dwarf with two Shadowforge Geologist adds. The Tablet of Will for The Lost Tablets of Will sits beside him, and the Shadowforge Cache nearby holds the necklace Ruby. Worth the short detour for the quest items and loot even on a fast run.",
       "abilities": [
@@ -573,6 +705,20 @@
       "floor": 0,
       "x": 214,
       "y": 167,
+      "positions": [
+        {
+          "name": "CC the basilisk first",
+          "plan": "Control the basilisk away from the group. Keep an interrupt close to the Geomancer and remove Shrink from the tank. Break the Tremor Totem if you rely on fear.",
+          "spots": {
+            "boss": [343, 202],
+            "tank": [321, 171],
+            "melee": [366, 227],
+            "add": [388, 141],
+            "ranged": [418, 229],
+            "healer": [462, 185]
+          }
+        }
+      ],
       "where": "The Stone Vault, a dead end off the north tunnels",
       "summary": "A trogg chieftain with a Jadespine Basilisk, a Stonevault Brawler and a Stonevault Geomancer. Drops the Shattered Necklace Sapphire. Worth the detour alongside Galgann since they're on the same stretch of tunnel.",
       "abilities": [
@@ -695,6 +841,37 @@
       "floor": 1,
       "x": 559,
       "y": 341,
+      "positions": [
+        {
+          "name": "Wake Archaedas",
+          "plan": "Clear the room before three players use the altar. Bring each small earthen to the boss and kill it as it wakes. Keep ranged outside Ground Tremor.",
+          "spots": {
+            "boss": [300, 161],
+            "tank": [299, 117],
+            "melee": [313, 206],
+            "ranged": [195, 254],
+            "healer": [419, 208],
+            "add": [342, 142]
+          }
+        },
+        {
+          "name": "Guardians and Warders",
+          "plan": "At roughly two-thirds and one-third health, send a ranged kiter or second tank toward the rim with the larger adds. Everyone else finishes Archaedas. The big adds die with him.",
+          "spots": {
+            "boss": [300, 161],
+            "tank": [299, 117],
+            "melee": [313, 206],
+            "ranged": [197, 95],
+            "healer": [419, 208],
+            "add": [155, 152],
+            "third": [143, 199]
+          },
+          "moves": [
+            [191, 258, 147, 170],
+            [147, 170, 197, 95]
+          ]
+        }
+      ],
       "where": "Khaz'goroth's Seat, the round chamber reached by the ramps down from the pedestal room - the map doesn't draw a corridor between the two floors, so follow the ramps down rather than a marked line.",
       "summary": "The final boss, and the one everyone in the dungeon leads to. Statues stand around the room - clear every one of them before anyone touches the altar, or they'll gang up mid-fight. Several players use the altar together to wake him.",
       "abilities": [

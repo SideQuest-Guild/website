@@ -56,6 +56,25 @@
       "floor": 0,
       "x": 379,
       "y": 562,
+      "positions": [
+        {
+          "name": "Quarry pull",
+          "plan": "Clear the quarry before pulling Grox off his patrol. Keep the healer on the cleared approach under the bridge.",
+          "spots": { "boss": [329, 183], "tank": [283, 189], "melee": [367, 190], "healer": [150, 184] },
+          "moves": [[329, 183, 237, 184]]
+        },
+        {
+          "name": "Force Compliance",
+          "plan": "Bring the Redridge Prisoners to the tank. Kill them before returning to Grox and purge Bloodlust when he uses it.",
+          "spots": {
+            "boss": [237, 184],
+            "tank": [205, 178],
+            "add": [225, 219],
+            "melee": [268, 210],
+            "healer": [150, 184]
+          }
+        }
+      ],
       "where": "Patrols a quarry down a short spur off the main road, just past the entrance.",
       "summary": "The road forks almost immediately past the entrance; take the right-and-down branch into the quarry, where Grox patrols. Let his long patrol pass and clear the quarry before pulling him. Afterward, leave the quarry and get back on the main road, which loops north uphill to Zarmok.",
       "abilities": [
@@ -115,6 +134,31 @@
       "floor": 0,
       "x": 402,
       "y": 475,
+      "positions": [
+        {
+          "name": "Gate pull",
+          "plan": "Clear the Grunts first and pull Zarmok off the road toward the cleared wall. Keep the party spread for Rending Whirl.",
+          "spots": {
+            "boss": [322, 177],
+            "tank": [347, 145],
+            "melee": [292, 213],
+            "ranged": [277, 314],
+            "healer": [407, 257]
+          }
+        },
+        {
+          "name": "After Charge",
+          "plan": "Let the tank reconnect and return him to the wall. The charge target stays out of the group until the boss turns back.",
+          "spots": {
+            "boss": [285, 276],
+            "tank": [315, 252],
+            "melee": [250, 248],
+            "ranged": [277, 314],
+            "healer": [407, 257]
+          },
+          "moves": [[288, 270, 322, 177]]
+        }
+      ],
       "where": "At the top of the first climb past Grox's quarry, where the road loops back north into a walled compound.",
       "summary": "Zarmok trains Twilight Grunts at the gate into the ogre city proper; clear the guards around him before pulling, since he patrols and can be pulled into the group by accident. Killing him opens the big gate behind him. Past the gate, the road continues southeast to War Handler Ashka's wolf-pen camp and Tunk's forge, where it forks left uphill to Nar'gurk.",
       "abilities": [
@@ -174,6 +218,25 @@
       "floor": 0,
       "x": 492,
       "y": 400,
+      "positions": [
+        {
+          "name": "Wolves",
+          "plan": "Hold Ashka beside the road while the party stuns and kills Snarlfang and Terrorhowl. A fixated player should bring the wolf toward the stun, not toward the next pack.",
+          "spots": {
+            "boss": [325, 178],
+            "tank": [337, 135],
+            "add": [308, 216],
+            "third": [357, 211],
+            "melee": [329, 252],
+            "healer": [233, 132]
+          }
+        },
+        {
+          "name": "Ashka",
+          "plan": "Once the wolves are down, move in behind Ashka. Keep the fight out of the fork leading uphill.",
+          "spots": { "boss": [325, 178], "tank": [337, 135], "melee": [319, 215], "healer": [233, 132] }
+        }
+      ],
       "where": "Along the road past Zarmok's gate, in a wolf camp near Tunk's forge, before the road forks left uphill to Nar'gurk.",
       "summary": "An ogre war handler fighting alongside her two wolves, Snarlfang and Terrorhowl. Kill the wolves before she does serious damage, or they'll keep fixating random players. Tunk's forge is in the same camp — worth a stop for the Krol'dok Moulding before continuing uphill, taking the left fork, to Nar'gurk.",
       "abilities": [
@@ -252,6 +315,30 @@
       "floor": 0,
       "x": 487,
       "y": 357,
+      "positions": [
+        {
+          "name": "Ritual circle",
+          "plan": "Clear or control the cultists and gnolls around the circle before pulling Nar’gurk. Work from the road so the healer can stay back.",
+          "spots": {
+            "boss": [389, 201],
+            "tank": [339, 179],
+            "add": [304, 190],
+            "melee": [305, 225],
+            "healer": [224, 229]
+          }
+        },
+        {
+          "name": "Convert",
+          "plan": "Keep the tank on Nar’gurk. Turn on the converted player where they stand and stop damaging them around half health when the control breaks.",
+          "spots": {
+            "boss": [389, 201],
+            "tank": [356, 183],
+            "target": [317, 225],
+            "melee": [353, 233],
+            "healer": [224, 229]
+          }
+        }
+      ],
       "where": "Uphill past Tunk's forge, down the left fork, to a summoning circle at the end of the road.",
       "summary": "An ogre magi on a ritual platform, surrounded by Twilight's Hammer cultists and Shadowhide Gnolls casting a lot of magic damage. Clear or CC the adds, then deal with his mind-control mechanic on the boss himself. Any adds killed here won't respawn on a wipe, so a second attempt is easier. Drops the Tome of Twilight quest item. Past him, the road backtracks to the main road and climbs up onto the same bridge you walked under near Tunk's forge, the only way to Toof and Mugg without the Compound Key shortcut.",
       "abilities": [
@@ -305,6 +392,33 @@
       "floor": 0,
       "x": 552,
       "y": 252,
+      "roomCenter": [589, 306],
+      "positions": [
+        {
+          "name": "Bridge waves",
+          "plan": "Start with the two Centurions, then advance along the middle of the planks. Stop for each pair of Brutes and finish the wave before pushing ahead.",
+          "spots": {
+            "add": [362, 205],
+            "third": [389, 175],
+            "tank": [336, 235],
+            "melee": [311, 268],
+            "healer": [274, 302]
+          },
+          "moves": [[268, 298, 428, 150]]
+        },
+        {
+          "name": "Toof and Shamans",
+          "plan": "Clear the last Brutes before turning toward the gatehouse. Control or kill the two shamans first to stop Bloodlust, then finish Toof.",
+          "spots": {
+            "boss": [207, 58],
+            "tank": [244, 90],
+            "melee": [170, 65],
+            "add": [161, 104],
+            "third": [246, 46],
+            "healer": [248, 152]
+          }
+        }
+      ],
       "where": "At the far end of the long wooden bridge above Nar'gurk, before the climb up to Mugg's keep.",
       "summary": "One of the dungeon's six named bosses — not a bonus pull — and the most dangerous stretch in the run. The fight starts when you engage two Krol'dok Centurions at the start of the bridge; Toof then sends waves of two Krol'dok Brutes at you as you cross. Cross down the middle of the bridge — side packs join if you drift left, and drifting too far can drop you through a hole, costing a climb back up. At the far end, two Krol'dok Shamans fight alongside Toof himself. A group that already holds the Krol'dok Compound Key from a prior clear can take the shortcut instead and skip Ashka, Nar'gurk, and this fight entirely; otherwise let one more Brute wave land before pulling Toof so you aren't fighting both at once.",
       "abilities": [
@@ -376,6 +490,32 @@
       "floor": 0,
       "x": 683,
       "y": 121,
+      "positions": [
+        {
+          "name": "Centurions",
+          "plan": "Clear the doorway before pulling. Control one Centurion and focus the other while the tank holds Mugg in the upper hall.",
+          "spots": {
+            "boss": [365, 131],
+            "tank": [351, 100],
+            "add": [331, 148],
+            "third": [402, 130],
+            "melee": [358, 174],
+            "healer": [293, 183]
+          }
+        },
+        {
+          "name": "Crushing Slam",
+          "plan": "Spread into the cleared space once both guards are dead. Give the landing target room for the knockback. Keep healing on the tank as Mugg switches to mauls.",
+          "spots": {
+            "boss": [365, 131],
+            "tank": [351, 100],
+            "melee": [405, 136],
+            "healer": [285, 183],
+            "ranged": [398, 226]
+          },
+          "danger": [[398, 226, 42]]
+        }
+      ],
       "where": "The upper hall at the top of the hill, northeast corner of the fortress, past Toof's bridge. The final stretch from Toof's gatehouse up to the hall isn't clearly traceable on this fan map (only a chain of grey wall towers connects them, with no visible road), so the route line ends at Toof; continue uphill past the fortress wall to the keep.",
       "summary": "The final boss, backed by two Krol'dok Centurion adds. Clear the doorway and nearby packs, deal with the Centurions first, then spread out for the rest of the fight. Drops the Eye of Mugg quest item and the Krol'dok Ogre Key.",
       "abilities": [
@@ -438,6 +578,13 @@
       "n": 8,
       "kind": "boss",
       "name": "Kroog",
+      "positions": [
+        {
+          "name": "Rare patrol",
+          "plan": "If you find Kroog, pull him back along the route you already cleared. Keep the rest of the group on that side rather than moving deeper into the stronghold.",
+          "spots": {}
+        }
+      ],
       "npc_id": null,
       "floor": null,
       "x": null,

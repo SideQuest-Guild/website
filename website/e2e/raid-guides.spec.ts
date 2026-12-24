@@ -29,16 +29,68 @@ test("boss search and role changes keep a deep-linked encounter in view", async 
   await expect(page.locator("#stop-2 [data-role-pick=tank]")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#stop-2 h2")).toBeInViewport({ ratio: 1 });
   await expect(outline.locator("[aria-current=location]")).toContainText("Miner Johnson");
-  const jump = outline.getByRole("button");
-  if (await jump.isVisible()) {
-    await jump.click();
-    await page.keyboard.press("Escape");
-    await expect(jump).toHaveAttribute("aria-expanded", "false");
-    await jump.click();
+  if (await outline.isVisible()) {
+    await outline.getByRole("link", { name: /Mr. Smite/ }).click();
+  } else {
+    await page.getByRole("combobox", { name: "Choose an encounter" }).selectOption("stop-5");
   }
-  await outline.getByRole("link", { name: /Mr. Smite/ }).click();
   await expect(outline.locator("[aria-current=location]")).toContainText("Mr. Smite");
   await expect(page.locator("#stop-5 h2")).toBeInViewport({ ratio: 1 });
+});
+
+test("dungeon phases move on the ship map and survive a trip to another boss", async ({ page, site }) => {
+  site.signIn(null);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/dungeons/deadmines/#stop-5-positions");
+  const current = page.locator("article.is-boss:visible");
+  await expect(current).toHaveId("stop-5");
+  const formation = current.getByRole("tabpanel");
+  const map = formation.locator("img");
+  await map.scrollIntoViewIfNeeded();
+  await expect(map).toHaveAttribute("alt", /Ironclad Cove/);
+  await expect.poll(() => map.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  const tank = formation.locator("[data-unit=tank]");
+  const origin = await tank.getAttribute("transform");
+  await current.getByRole("tab", { name: "Fall back" }).click();
+  await expect(tank).not.toHaveAttribute("transform", origin!);
+  await current.getByRole("button", { name: "Replay movement" }).click();
+  expect(await tank.evaluate((el) => el.getAnimations().some((a) => a.playState === "running"))).toBe(true);
+  await page.getByRole("button", { name: "Next: Cookie" }).click();
+  await expect(current).toHaveId("stop-6");
+  await page.goBack();
+  await expect(current).toHaveId("stop-5");
+  await expect(formation).toContainText("Back down the ramp");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await current.getByRole("tab", { name: "Weapon swaps" }).click();
+  await expect(formation).toContainText("66% and 33%");
+  await expect(current.getByRole("button", { name: "Replay movement" })).toBeHidden();
+  expect(await formation.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+test("dungeon navigation keeps run steps, events and floor pins reachable", async ({ page, site }) => {
+  site.signIn(null);
+  await page.goto("/dungeons/blackrock-depths/#run-arena-1");
+  const picker = page.getByRole("combobox", { name: "Choose an encounter" });
+  await expect(picker).toHaveValue("runs");
+  await expect(page.locator("#run-arena-1")).toBeVisible();
+  await picker.selectOption("stop-4");
+  await expect(page.locator("article[data-spread]:visible")).toHaveId("stop-4");
+  await page.getByRole("button", { name: /Next: Theldren/ }).click();
+  await expect(page.locator("article[data-spread]:visible")).toHaveId("stop-5");
+  await page.goto("/dungeons/deadmines/#floor-1");
+  await expect(page.locator("#floor-1")).toBeVisible();
+  await page.locator('#floor-1 .route-hit[href="#stop-8"]').click();
+  await expect(picker).toHaveValue("stop-8");
+  await expect(page.locator("article.is-boss:visible")).toContainText("Edwin VanCleef");
+});
+
+test("an uncharted dungeon room gives movement instructions without a made-up map", async ({ page, site }) => {
+  site.signIn(null);
+  await page.goto("/dungeons/blackmaw-hold/#stop-8-positions");
+  const notes = page.locator("#stop-8-positions");
+  await expect(notes).toContainText("Crimson Wrest");
+  await expect(notes).toContainText("fresh ground");
+  await expect(notes.locator("img, svg.board")).toHaveCount(0);
 });
 
 test("raid pages switch without reload and preserve the selected formation through history", async ({ page, site }) => {

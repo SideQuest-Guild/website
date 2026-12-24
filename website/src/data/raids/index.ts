@@ -11,20 +11,8 @@ export const RAID_GUIDES: Guide[] = Object.values(files).toSorted(
 for (const guide of RAID_GUIDES) {
   validateGuide(guide);
   for (const stop of guide.stops) {
-    if (stop.kind === "boss" && (!stop.arena || !stop.positions?.length)) {
-      throw new Error(`${guide.slug}: missing positioning for ${stop.name}`);
-    }
-    const halfWidth = (stop.arenaWidth ?? 640) / 2;
-    for (const phase of stop.positions ?? []) {
-      const where = `${guide.slug}: ${stop.name}, ${phase.name}`;
-      for (const [role, [x, y]] of Object.entries(phase.spots)) {
-        if (Math.abs(x - 320) > halfWidth - 14 || y < 14 || y > 346) {
-          throw new Error(`${where}: ${role} outside arena view`);
-        }
-      }
-      for (const [x, y, x2, y2] of phase.moves ?? []) {
-        if (x === x2 && y === y2) throw new Error(`${where}: empty movement arrow`);
-      }
+    if (stop.kind === "boss" && !stop.arena) {
+      throw new Error(`${guide.slug}: missing raid arena for ${stop.name}`);
     }
   }
 }

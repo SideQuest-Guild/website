@@ -94,6 +94,19 @@
       "y": 327,
       "where": "At the bottom of the sunken pit, reached by dropping through the hole in the middle of its rim — well below the basement rim you walk in on, and completely separate from the main floor above.",
       "summary": "Summoned by clicking the six serpent statues ringing the pit in order: South, North, Southwest, Southeast, Northwest, Northeast. Get the order wrong and the puzzle resets. He isn't required for anything further in the dungeon, so a fast group skips him and the statue clicking entirely and just passes through the pit.",
+      "positions": [
+        {
+          "name": "After the statues",
+          "plan": "Only relevant if you click the six serpent statues in the correct order (S, N, SW, SE, NW, NE) to summon him. Tank him at the pit's edge; just watch for Knock-up launching a random player, since the fall damage can catch a low-health healer off guard.",
+          "spots": {
+            "boss": [325, 138],
+            "tank": [362, 106],
+            "melee": [299, 180],
+            "ranged": [221, 249],
+            "healer": [445, 189]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Sweeping Slam",
@@ -233,6 +246,31 @@
       "y": 248,
       "where": "In the Lair of the Chosen, the east wing, alongside Ogom the Wretched.",
       "summary": "The force field drops once the six defenders are dead, opening the Lair of the Chosen. Clear the Atal'ai trash inside before pulling; Jammal'an and Ogom fight together, and Ogom dies much faster so he's worth burning down first.",
+      "positions": [
+        {
+          "name": "Ogom first",
+          "plan": "Clear the Atal'ai trash in the Lair before pulling. Ogom dies much faster than Jammal'an, so focus him down first while dispelling Shadow Word: Pain and Curse of Weakness as they land.",
+          "spots": {
+            "boss": [304, 189],
+            "add": [371, 203],
+            "tank": [295, 148],
+            "melee": [410, 222],
+            "ranged": [246, 275],
+            "healer": [341, 307]
+          }
+        },
+        {
+          "name": "Flamestrike",
+          "plan": "With Ogom dead, burn Jammal'an down; move out of Flamestrike patches immediately instead of trying to heal through them, and CC anyone hit by Hex of Jammal'an before they can swing on the group.",
+          "spots": {
+            "boss": [304, 189],
+            "tank": [295, 148],
+            "melee": [338, 224],
+            "ranged": [205, 215],
+            "healer": [417, 284]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Flamestrike",
@@ -319,6 +357,19 @@
       "y": 292,
       "where": "Patrolling the Pit of Sacrifice, spawning once Jammal'an is dead.",
       "summary": "Two green drakes that patrol the same loop; only pull one at a time or they'll both come. A fast group can often slip past them instead of fighting, since the loot is minor, but anyone left alive can run to help the Shade of Eranikus later if you're not careful about pulling them away from his room first.",
+      "positions": [
+        {
+          "name": "Pull one at a time",
+          "plan": "They patrol the same loop together, so pull carefully to engage only one drake; fighting both at once roughly doubles the frontal breath and knockback damage the group has to deal with.",
+          "spots": {
+            "boss": [299, 152],
+            "tank": [338, 125],
+            "melee": [262, 180],
+            "ranged": [175, 203],
+            "healer": [246, 272]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Frontal breath",
@@ -393,6 +444,20 @@
       "y": 599,
       "where": "In the corridor south of the Pit of Sacrifice, on the way to the Chamber of the Dreamer. They spawn once Weaver and Dreamscythe are dead.",
       "summary": "The second drake pair; same fight as Weaver and Dreamscythe, and they can't be split up — expect to fight both together. If you're planning to skip them, clear this corridor carefully so neither one is left patrolling into the Shade of Eranikus's room.",
+      "positions": [
+        {
+          "name": "Fight both together",
+          "plan": "This pair can't be split, so expect to tank both drakes at once. Keep them angled away from the group so their frontal breath attacks only hit the tank, and clear this corridor fully so neither one is left to run and help the Shade of Eranikus.",
+          "spots": {
+            "boss": [269, 138],
+            "add": [334, 134],
+            "tank": [304, 97],
+            "melee": [292, 185],
+            "ranged": [179, 173],
+            "healer": [431, 159]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Frontal breath",
@@ -424,6 +489,31 @@
       "y": 586,
       "where": "In the Chamber of the Dreamer, southeast of the Pit of Sacrifice.",
       "summary": "A long, healing-intensive fight and the real test of the dungeon. Make sure every dragonkin elsewhere in the instance is dead first — any left alive will run in and join the fight, which can wipe a group.",
+      "positions": [
+        {
+          "name": "Dragonkin clear",
+          "plan": "Confirm every dragonkin elsewhere in the instance is dead before pulling; any left alive runs in and joins this fight. Tank him away from the group and keep steady healing up for Corrosive Acid Breath.",
+          "spots": {
+            "boss": [285, 178],
+            "tank": [283, 125],
+            "melee": [265, 228],
+            "ranged": [385, 254],
+            "healer": [188, 235]
+          }
+        },
+        {
+          "name": "Deep Slumber",
+          "plan": "Have a second tank or pet pick up Eranikus from the same side while the tank sleeps. Keep ranged out of War Stomp and the frontal breath.",
+          "spots": {
+            "boss": [285, 178],
+            "tank": [283, 125],
+            "offtank": [320, 141],
+            "melee": [265, 228],
+            "ranged": [385, 254],
+            "healer": [188, 235]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Corrosive Acid Breath",
@@ -511,6 +601,30 @@
       "y": 300,
       "where": "In the Sanctum of the Fallen God, the west wing of the Pit of Sacrifice.",
       "summary": "Optional, and most groups skip it: someone needs an Egg of Hakkar or Yeh'kinya's Scroll to summon him. Using the egg spawns waves of adds, including Hakkari Bloodkeepers; collect their Hakkari Blood and use it to put out all four braziers around the room, then the Avatar appears. A recent Forever hotfix fixed a bug where he could fail to spawn after the braziers went out.",
+      "positions": [
+        {
+          "name": "Blood and braziers",
+          "plan": "Only relevant if someone has an Egg of Hakkar or Yeh'kinya's Scroll. Kill the Hakkari Bloodkeeper adds as they spawn and carry their Hakkari Blood to put out all four braziers around the room before the Avatar appears.",
+          "spots": {
+            "add": [334, 210],
+            "tank": [368, 217],
+            "melee": [299, 189],
+            "ranged": [246, 238],
+            "healer": [251, 150]
+          }
+        },
+        {
+          "name": "Avatar",
+          "plan": "Once he spawns, dispel Shadow Word: Pain and Curse of Tongues as they land and CC whoever gets hit by Cause Insanity before they can swing on the healer.",
+          "spots": {
+            "boss": [318, 185],
+            "tank": [327, 132],
+            "melee": [315, 240],
+            "ranged": [214, 247],
+            "healer": [417, 217]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Cause Insanity",

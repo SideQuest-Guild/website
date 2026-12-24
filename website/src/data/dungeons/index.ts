@@ -54,9 +54,11 @@ export interface Stop {
   y: number | null;
   where: string;
   summary: string;
-  /** Arena asset stem. Position coordinates refer to the full 640 × 360 overhead, not the route map. */
+  /** Raid overhead asset. Dungeons instead show a window of the route map in the same 640 × 360 space. */
   arena?: string;
   arenaWidth?: number;
+  /** Override the center in floor pixels when the fight moves away from the spawn (e.g. a doorway pull). */
+  roomCenter?: [number, number];
   positions?: {
     name: string;
     plan: string;
@@ -100,6 +102,11 @@ export interface Stop {
   /** How fast a kill of this boss should go, for the pull review's throughput checks. Only set where the guide
    * gives a real target (e.g. Onyxia); other bosses' targets are derived from the boss's health instead. */
   kill_targets?: KillTargets;
+}
+
+/** A dungeon formation spans 120 × 90 floor pixels at four board units per pixel. */
+export function positionWidth(stop: Stop): number {
+  return stop.arena ? (stop.arenaWidth ?? 640) : 480;
 }
 
 /** A stop placed on one of its guide's maps. */
@@ -351,6 +358,24 @@ export function validateGuide(guide: Guide): void {
     }
   }
   for (const stop of guide.stops) {
+    if (stop.kind === "boss" && !stop.positions?.length) {
+      throw new Error(`${guide.slug}: missing positioning for ${stop.name}`);
+    }
+    const halfWidth = positionWidth(stop) / 2;
+    for (const phase of stop.positions ?? []) {
+      const where = `${guide.slug}: ${stop.name}, ${phase.name}`;
+      if (!phase.plan || Boolean(stop.arena || isMapped(stop)) !== Boolean(Object.keys(phase.spots).length)) {
+        throw new Error(`${where}: expected a plan with markers only on mapped encounters`);
+      }
+      for (const [role, [x, y]] of Object.entries(phase.spots)) {
+        if (Math.abs(x - 320) > halfWidth - 14 || y < 14 || y > 346) {
+          throw new Error(`${where}: ${role} outside arena view`);
+        }
+      }
+      for (const [x, y, x2, y2] of phase.moves ?? []) {
+        if (x === x2 && y === y2) throw new Error(`${where}: empty movement arrow`);
+      }
+    }
     if (guide.floors.length === 0) {
       if (stop.floor !== null || stop.x !== null || stop.y !== null) {
         throw new Error(`Guide ${guide.slug}: stop ${stop.n} has a position, but the guide has no maps`);

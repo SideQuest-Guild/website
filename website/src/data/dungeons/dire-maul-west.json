@@ -157,6 +157,20 @@
       "y": 547,
       "where": "The southwest corner of the upper balcony, past the third pylon, with her bear Ferra (npc 14308).",
       "summary": "An undead hunter fighting alongside her bear. Her ranged kit is heavily healing-intensive at range; fighting her in melee range avoids most of it. Optional on a speed run — skip her entirely if you don't want the loot.",
+      "positions": [
+        {
+          "name": "Melee range to shut down her kit",
+          "plan": "Rush Illyanna and her bear down in melee range immediately; most of her ranged kit (Aimed Shot, Volley) is far weaker if she never gets distance to use it.",
+          "spots": {
+            "boss": [345, 168],
+            "tank": [387, 132],
+            "add": [398, 185],
+            "melee": [320, 208],
+            "ranged": [297, 157],
+            "healer": [265, 235]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Aimed Shot",
@@ -229,6 +243,19 @@
       "y": 355,
       "where": "The sunken courtyard in the middle of the Court of the Highborne. From the bridge, drop down onto the ramp that leads into his courtyard.",
       "summary": "A corrupted ancient treant that tramples anyone in melee range and roots ranged attackers. Clear every wandering Ancient in the courtyard first or they add on his pull.",
+      "positions": [
+        {
+          "name": "Clear the Ancients",
+          "plan": "Clear every wandering Ancient in the courtyard before pulling Tendris, or they'll add to the fight. Tank him away from ranged since Entangle can't be dispelled and Grasping Vines punishes anyone caught at range.",
+          "spots": {
+            "boss": [315, 175],
+            "tank": [315, 122],
+            "melee": [315, 219],
+            "ranged": [207, 275],
+            "healer": [438, 228]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Trample",
@@ -301,6 +328,19 @@
       "y": 96,
       "where": "At the top of the stairs on the upper gallery, where a trash pack stands when she hasn't spawned.",
       "summary": "A rare rogue-type spawn. Only shows up sometimes in place of a trash pack; worth a quick kill if she's up.",
+      "positions": [
+        {
+          "name": "Quick kill if she's up",
+          "plan": "She's only a rare spawn in place of trash. Dispel Blind if it lands and burn her down fast in melee; nothing else about the fight is special.",
+          "spots": {
+            "boss": [306, 182],
+            "tank": [311, 134],
+            "melee": [334, 226],
+            "ranged": [216, 249],
+            "healer": [412, 173]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Backstab",
@@ -366,6 +406,19 @@
       "y": 294,
       "where": "The Court of the Highborne's halls on the level of the gardens. Leave Tendris's courtyard by its north doorway, keep to the northeast corner and climb the ramp. He isn't needed for Immol'thar.",
       "summary": "An undead shadow priest. He can mind control a party member and dispels their own buffs; dispel his DoT and interrupt his casts.",
+      "positions": [
+        {
+          "name": "Interrupt and dispel",
+          "plan": "Keep an interrupt on Mind Blast and Mind Flay, and dispel Shadow Word: Pain on sight. If Dominate Mind lands on a player, let the tank reset threat on them once it ends rather than fighting it.",
+          "spots": {
+            "boss": [461, 173],
+            "tank": [482, 136],
+            "melee": [424, 198],
+            "ranged": [366, 83],
+            "healer": [371, 240]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Mind Blast",
@@ -514,6 +567,31 @@
       "y": 388,
       "where": "Center of the ringed Prison of Immol'thar chamber.",
       "summary": "The imprisoned demon behind the dungeon's gate. He enrages early at 50% health and spawns eye adds that must be killed fast.",
+      "positions": [
+        {
+          "name": "Center of the pit",
+          "plan": "Tank Immol'thar in the pit center; the only debuff here is his own Infected Bite proc on the tank, so position is mostly about keeping the group loosely spread for Trample.",
+          "spots": {
+            "boss": [311, 175],
+            "tank": [299, 125],
+            "melee": [327, 226],
+            "ranged": [228, 185],
+            "healer": [380, 231]
+          }
+        },
+        {
+          "name": "Eyes at 50%",
+          "plan": "At half health he enrages hard and starts spawning Eye of Immol'thar adds; kill each eye the instant it spawns before its stacking slow debuff cripples whoever it's channeling on.",
+          "spots": {
+            "boss": [311, 175],
+            "tank": [299, 125],
+            "melee": [265, 219],
+            "add": [230, 215],
+            "ranged": [188, 178],
+            "healer": [380, 231]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Enrage",
@@ -634,6 +712,19 @@
       "y": 158,
       "where": "The Athenaeum, up the short passage from the northeast side of the prison. He only appears once Immol'thar is dead.",
       "summary": "The Highborne prince who held Immol'thar prisoner. His Arcane Blast knocks the tank back and wipes the threat table, so the group has to pause and let the tank reset aggro.",
+      "positions": [
+        {
+          "name": "Threat reset",
+          "plan": "Fight him in open floor; every time Arcane Blast knocks the tank back and wipes threat, pause ranged damage for a second so the tank can re-establish aggro before the group resumes.",
+          "spots": {
+            "boss": [378, 148],
+            "tank": [412, 120],
+            "melee": [348, 178],
+            "ranged": [260, 78],
+            "healer": [297, 217]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Arcane Blast",

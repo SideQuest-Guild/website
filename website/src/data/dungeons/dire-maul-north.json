@@ -102,6 +102,26 @@
       "y": 506,
       "where": "Patrolling the first courtyard you land in after the entrance.",
       "summary": "A hard-hitting ogre guard; the first named target on a full clear. On a Tribute run, hug the north wall and sneak past instead of fighting him.",
+      "positions": [
+        {
+          "name": "Full clear",
+          "plan": "Standard tank-and-spank; rotate him away from the group so Shield Charge can't catch a ranged player out of position, and keep a healer dispel-free since his kit has no debuffs to clear.",
+          "spots": {
+            "boss": [276, 178],
+            "tank": [237, 141],
+            "melee": [313, 217],
+            "ranged": [415, 288],
+            "healer": [214, 286]
+          }
+        },
+        {
+          "name": "Tribute",
+          "plan": "Skip the fight entirely. Hug the north wall well outside his aggro radius and file the group past single-file to the far side of the room.",
+          "spots": { "boss": [276, 178], "stack": [458, 118] },
+          "moves": [[433, 301, 450, 119]],
+          "danger": [[276, 178, 68]]
+        }
+      ],
       "abilities": [
         {
           "name": "Enrage",
@@ -160,6 +180,26 @@
       "y": 442,
       "where": "Patrolling the recessed landing at the top of the first courtyard, by the doorway through to Mol'dar's courtyard.",
       "summary": "A drunk ogre brewer. His Booze Spit is the signature annoyance here: it tanks your whole group's hit chance for a while. On a Tribute run he also must be left alive: skirt around his pool area rather than engaging.",
+      "positions": [
+        {
+          "name": "Full clear",
+          "plan": "Tank him with his back to the group; dispel is not needed here, just spread slightly so Whirlwind only tags melee and keep ranged clear of War Stomp's radius.",
+          "spots": {
+            "boss": [292, 242],
+            "tank": [334, 242],
+            "melee": [251, 247],
+            "ranged": [394, 252],
+            "healer": [315, 302]
+          }
+        },
+        {
+          "name": "Tribute",
+          "plan": "He must be left alive on a Tribute run. Stay well clear of his pool area and walk the group around its edge rather than engaging.",
+          "spots": { "boss": [290, 222], "stack": [161, 302] },
+          "moves": [[110, 293, 164, 300]],
+          "danger": [[290, 222, 61]]
+        }
+      ],
       "abilities": [
         {
           "name": "Booze Spit",
@@ -211,6 +251,26 @@
       "y": 549,
       "where": "Patrolling the second courtyard (west of the first), near the golden dais.",
       "summary": "Another Gordok guard with the same kit as Mol'dar. On a Tribute run, hug the right side of the room and use the north ramp to sneak past him to his chest.",
+      "positions": [
+        {
+          "name": "Full clear",
+          "plan": "Same kit as Mol'dar: tank him facing away from the group, dispel nothing, just watch for Shield Charge on your furthest ranged player.",
+          "spots": {
+            "boss": [299, 104],
+            "tank": [336, 85],
+            "melee": [267, 134],
+            "ranged": [207, 205],
+            "healer": [410, 192]
+          }
+        },
+        {
+          "name": "Tribute",
+          "plan": "Hug the right side of this round room and take the north ramp up and over to reach his chest without ever pulling him.",
+          "spots": { "boss": [235, 185], "stack": [403, 69] },
+          "moves": [[410, 280, 408, 87]],
+          "danger": [[235, 184, 70]]
+        }
+      ],
       "abilities": [
         {
           "name": "Enrage",
@@ -316,6 +376,25 @@
       "y": 396,
       "where": "Patrolling inside the Halls of Destruction room, close to Knot Thimblejack's chained spot (a few yards south of it, not necessarily past it).",
       "summary": "Third of the generic Gordok guards. On a Tribute run he is never fought: repair the nearby Broken Trap and let his patrol walk into it to freeze him in place.",
+      "positions": [
+        {
+          "name": "Full clear",
+          "plan": "Identical kit to the other Gordok guards; tank-and-spank with the tank angled away from the group.",
+          "spots": {
+            "boss": [295, 125],
+            "tank": [297, 78],
+            "melee": [283, 175],
+            "ranged": [230, 171],
+            "healer": [242, 118]
+          }
+        },
+        {
+          "name": "Tribute trap",
+          "plan": "Repair the nearby Broken Trap first, then let his patrol walk into it to freeze him in place instead of fighting him.",
+          "spots": { "boss": [290, 164], "stack": [228, 254] },
+          "moves": [[290, 164, 293, 96]]
+        }
+      ],
       "abilities": [
         {
           "name": "Enrage",
@@ -367,6 +446,37 @@
       "y": 334,
       "where": "Guarding the upper corridor of the Halls of Destruction, on the approach to Gordok's Seat.",
       "summary": "The hardest-hitting guard before the throne room; he calls in adds partway through the fight. On a Tribute run, equip the Gordok Ogre Suit in front of him and use the disguise dialogue to make him leave without a fight.",
+      "positions": [
+        {
+          "name": "Full clear",
+          "plan": "Tank him in the corridor junction so Intimidating Shout and Mortal Cleave don't scatter the group into the side halls.",
+          "spots": {
+            "boss": [311, 166],
+            "tank": [322, 120],
+            "melee": [308, 215],
+            "ranged": [302, 277],
+            "healer": [304, 323]
+          }
+        },
+        {
+          "name": "Reavers at 50%",
+          "plan": "At roughly half health he calls two Gordok Reavers; CC one immediately so the group isn't tanking three bodies at once, then finish Kromcrush.",
+          "spots": {
+            "boss": [311, 166],
+            "tank": [322, 120],
+            "melee": [308, 215],
+            "add": [274, 127],
+            "third": [355, 136],
+            "ranged": [302, 277],
+            "healer": [304, 323]
+          }
+        },
+        {
+          "name": "Tribute disguise",
+          "plan": "Equip the Gordok Ogre Suit before approaching and use the disguise dialogue option on him; he lets the disguised player through without a fight.",
+          "spots": { "boss": [311, 166], "stack": [302, 254] }
+        }
+      ],
       "abilities": [
         {
           "name": "Call Reavers",
@@ -438,6 +548,33 @@
       "y": 171,
       "where": "Inside Gordok's Seat, alongside King Gordok's throne.",
       "summary": "Ogre mage who backs up King Gordok. On a full clear he must be kept alive and never looted on a Tribute run; instead he is off-tanked and kept busy while King Gordok dies.",
+      "positions": [
+        {
+          "name": "Full clear",
+          "plan": "Hold King Gordok on one side of the throne while the party focuses Cho’Rush. Interrupt his Heal.",
+          "spots": {
+            "boss": [253, 168],
+            "tank": [398, 150],
+            "add": [357, 182],
+            "melee": [281, 201],
+            "ranged": [355, 270],
+            "healer": [292, 295]
+          }
+        },
+        {
+          "name": "Tribute",
+          "plan": "Keep Cho’Rush occupied away from the king. Switch all damage to Gordok so the observer survives for tribute.",
+          "spots": {
+            "boss": [239, 166],
+            "offtank": [205, 145],
+            "tank": [398, 150],
+            "add": [357, 182],
+            "melee": [334, 217],
+            "ranged": [417, 275],
+            "healer": [297, 295]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Mind Blast",
@@ -489,6 +626,20 @@
       "y": 176,
       "where": "On his throne in Gordok's Seat, the round room at the top of the wing.",
       "summary": "Final boss of the wing on both a full clear and a Tribute run. Hits hard and needs his own Heal interrupted; killing him ends the instance objective either way.",
+      "positions": [
+        {
+          "name": "King and observer",
+          "plan": "For tribute, keep Cho’Rush to one side while the party attacks from behind the king. Interrupt Heal and watch the tank as Sunder Armor stacks.",
+          "spots": {
+            "boss": [341, 182],
+            "add": [235, 157],
+            "tank": [375, 138],
+            "melee": [315, 222],
+            "ranged": [422, 256],
+            "healer": [260, 291]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Berserker Charge",

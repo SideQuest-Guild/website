@@ -77,6 +77,19 @@
       "floor": 0,
       "x": 302,
       "y": 258,
+      "positions": [
+        {
+          "name": "Along the platform",
+          "plan": "Turn Velratha along the length of the platform, not across its narrow edge. Keep the healer and damage dealers out of the line of Crashing Wave. Interrupt Healing Wave.",
+          "spots": {
+            "boss": [366, 239],
+            "tank": [389, 267],
+            "melee": [341, 211],
+            "healer": [319, 186],
+            "ranged": [384, 215]
+          }
+        }
+      ],
       "where": "The Sacred Pool, in an alcove just off the entrance canyon's west side.",
       "summary": "Tucked around the corner from the canyon entrance, close enough that groups stumble into her earlier than expected. Easy to accidentally pull alongside nearby trash, so clear the area around the pool first.",
       "abilities": [
@@ -136,6 +149,19 @@
       "floor": 0,
       "x": 296,
       "y": 248,
+      "positions": [
+        {
+          "name": "Fight pinned against a wall",
+          "plan": "Clear the pool before sounding the gong. Fight in the shallows rather than on the raised platform so Slam sends you into cleared water.",
+          "spots": {
+            "boss": [257, 193],
+            "tank": [205, 194],
+            "melee": [291, 168],
+            "healer": [302, 91],
+            "ranged": [306, 294]
+          }
+        }
+      ],
       "where": "Summoned at the Gong of Zul'Farrak, in the same Sacred Pool room as Hydromancer Velratha.",
       "summary": "Only fightable if someone in the group has the Mallet of Zul'Farrak to strike the gong; skip this stop entirely if nobody has it. Her knockback can throw players into uncleared trash or off ledges, so fight her near a wall or in the water.",
       "abilities": [
@@ -275,6 +301,20 @@
       "floor": 0,
       "x": 222,
       "y": 103,
+      "positions": [
+        {
+          "name": "Away from the stairs",
+          "plan": "Keep the fight on the landing away from the stairs. Put an interrupter on the priest to stop heals on Nekrum. Clear space around the party before Psychic Scream.",
+          "spots": {
+            "boss": [376, 209],
+            "tank": [345, 186],
+            "melee": [400, 232],
+            "add": [341, 227],
+            "ranged": [397, 133],
+            "healer": [311, 252]
+          }
+        }
+      ],
       "where": "The landing at the top of the stairs, in the dungeon's northwest corner.",
       "summary": "Co-leads the pyramid assault with Nekrum and keeps him topped up with heals. Interrupt her as much as possible, and keep the group spread so her fear doesn't send anyone tumbling back down the stairs into trash.",
       "abilities": [
@@ -334,6 +374,33 @@
       "floor": 0,
       "x": 238,
       "y": 123,
+      "positions": [
+        {
+          "name": "Healer and caster",
+          "plan": "Start only if someone needs the Divino-matic Rod. Keep Bly away from the stairs while damage dealers take his healer first and caster second.",
+          "spots": {
+            "boss": [282, 167],
+            "tank": [247, 142],
+            "add": [353, 166],
+            "third": [371, 227],
+            "melee": [318, 184],
+            "ranged": [294, 243],
+            "healer": [231, 215]
+          }
+        },
+        {
+          "name": "Bly last",
+          "plan": "Bring the melee fighter to the tank. Finish him before turning back to Bly, staying on the cleared landing.",
+          "spots": {
+            "boss": [282, 167],
+            "tank": [247, 142],
+            "add": [245, 185],
+            "melee": [274, 209],
+            "ranged": [323, 252],
+            "healer": [222, 236]
+          }
+        }
+      ],
       "where": "With his rescued crew, in the same walled camp, a few steps from where the cages stood.",
       "summary": "Bly and his crew (a healer, a caster, and a melee fighter) only turn hostile if you talk to him and ask to duel for the Divino-matic Rod. Skip the conversation entirely if nobody needs it; talk to Weegli Blastfuse in the group first either way, since he's the one who blasts open the door to Chief Ukorz Sandscalp.",
       "abilities": [
@@ -387,6 +454,31 @@
       "floor": 0,
       "x": 558,
       "y": 200,
+      "positions": [
+        {
+          "name": "Move off the mound",
+          "plan": "Draw Theka down the path away from the scarabs. Use single-target attacks until the mound is well clear.",
+          "spots": {
+            "boss": [311, 170],
+            "tank": [346, 203],
+            "melee": [274, 137],
+            "ranged": [381, 250],
+            "healer": [406, 301]
+          },
+          "moves": [[311, 170, 386, 251]]
+        },
+        {
+          "name": "Theka Transform",
+          "plan": "Around 25–30%, physical and Shadow attacks stop working. Bring any scarabs chasing the lowest-health player to the tank and switch to other damage schools.",
+          "spots": {
+            "boss": [386, 251],
+            "tank": [414, 285],
+            "melee": [355, 224],
+            "healer": [450, 328],
+            "add": [386, 294]
+          }
+        }
+      ],
       "where": "His mound, in the hub reached by climbing the canyon's east walkway.",
       "summary": "An undead sand troll who patrols a room full of neutral scarabs. The scarabs won't aggro unless you hit them with AoE, so pull Theka away from the mound before using any area effects.",
       "abilities": [
@@ -440,6 +532,32 @@
       "floor": 0,
       "x": 696,
       "y": 172,
+      "roomCenter": [642, 172],
+      "positions": [
+        {
+          "name": "Cave mouth",
+          "plan": "Clear the patrols before moving up. Let the tank approach first as Antu’sul can engage well before melee range. Keep an interrupt on his heal.",
+          "spots": {
+            "boss": [338, 219],
+            "tank": [299, 215],
+            "melee": [317, 264],
+            "ranged": [238, 146],
+            "healer": [247, 290]
+          }
+        },
+        {
+          "name": "Wards and basilisks",
+          "plan": "Destroy Healing Ward and Earthgrab Totem on sight. Gather the basilisks at the mouth and have melee switch to each one before Petrify lands.",
+          "spots": {
+            "boss": [316, 217],
+            "tank": [270, 219],
+            "melee": [271, 290],
+            "add": [251, 253],
+            "ranged": [221, 148],
+            "healer": [192, 270]
+          }
+        }
+      ],
       "where": "A cave through the cracked wall to the right as you enter Theka's room.",
       "summary": "A spirit troll shaman who aggroes very easily, sometimes before you're even in his melee range, and immediately starts healing himself and his adds. Clear any patrols near the cave mouth before engaging so you aren't fighting extra mobs on top of him.",
       "abilities": [
@@ -505,6 +623,20 @@
       "floor": 0,
       "x": 444,
       "y": 102,
+      "positions": [
+        {
+          "name": "Clear the graveyard first",
+          "plan": "Pull away from unopened graves. Break Ward of Zum’rah as soon as it appears, then bring any skeletons to the tank. Keep an interrupt on Healing Wave.",
+          "spots": {
+            "boss": [310, 225],
+            "tank": [349, 244],
+            "melee": [273, 202],
+            "add": [352, 197],
+            "ranged": [392, 286],
+            "healer": [268, 293]
+          }
+        }
+      ],
       "where": "The graveyard, the next room past Theka's mound, back down and up the canyon's east walkway.",
       "summary": "Zum'rah stays neutral until you approach, and can raise zombies from the surrounding graves throughout the fight. Clear the graveyard (or at least the nearby camps) before pulling him and this is an easy fight; skip the pre-clear and zombie waves can make it much harder.",
       "abilities": [
@@ -610,6 +742,30 @@
       "floor": 0,
       "x": 443,
       "y": 237,
+      "positions": [
+        {
+          "name": "Ruuzlu",
+          "plan": "Fight Ruuzlu first on the approach to the audience chamber. Finish the kill before pushing up to Ukorz.",
+          "spots": {
+            "boss": [242, 131],
+            "add": [240, 219],
+            "tank": [246, 254],
+            "melee": [203, 193],
+            "healer": [228, 315]
+          }
+        },
+        {
+          "name": "Ukorz",
+          "plan": "Turn Ukorz toward the back of the room and put melee behind him, opposite the tank. Hold that facing through enrage for Cleave and Wide Slash.",
+          "spots": {
+            "boss": [242, 131],
+            "tank": [262, 91],
+            "melee": [220, 165],
+            "ranged": [169, 138],
+            "healer": [242, 220]
+          }
+        }
+      ],
       "where": "His audience chamber, behind the door Weegli Blastfuse blasts open off the Theka/Zum'rah hub.",
       "summary": "Leader of the Sandfury tribe and the final boss. A straightforward warrior fight once Ruuzlu is dead, but he hits noticeably harder once he enrages partway through.",
       "abilities": [

@@ -60,6 +60,25 @@
       "n": 1,
       "kind": "boss",
       "name": "Targorr the Dread",
+      "positions": [
+        {
+          "name": "Cellmates",
+          "plan": "Pick up the two Defias inside the cell and kill them before turning to Targorr. Keep the healer near the door and out of the pile.",
+          "spots": {
+            "boss": [320, 116],
+            "tank": [321, 160],
+            "add": [277, 165],
+            "third": [364, 162],
+            "melee": [274, 203],
+            "healer": [322, 284]
+          }
+        },
+        {
+          "name": "Enrage",
+          "plan": "Turn Targorr toward the back wall and give melee his back. Keep the tank in sight from the doorway when Thrash and enrage overlap.",
+          "spots": { "boss": [320, 116], "tank": [320, 75], "melee": [318, 157], "healer": [322, 284] }
+        }
+      ],
       "npc_id": 1696,
       "floor": 0,
       "x": 503,
@@ -113,6 +132,25 @@
       "n": 2,
       "kind": "boss",
       "name": "Kam Deepfury",
+      "positions": [
+        {
+          "name": "Defias escort",
+          "plan": "Stop inside the doorway. Pull the Defias down the cell so the party can clear them without pushing back into the corridor.",
+          "spots": {
+            "boss": [347, 112],
+            "tank": [311, 219],
+            "add": [300, 181],
+            "third": [345, 203],
+            "melee": [272, 158],
+            "healer": [292, 282]
+          }
+        },
+        {
+          "name": "Blocking",
+          "plan": "Move in behind Kam while the tank holds him through the stun. Save damage cooldowns until Improved Blocking ends.",
+          "spots": { "boss": [347, 144], "tank": [338, 184], "melee": [366, 108], "healer": [292, 282] }
+        }
+      ],
       "npc_id": 1666,
       "floor": 0,
       "x": 698,
@@ -166,6 +204,32 @@
       "n": 3,
       "kind": "boss",
       "name": "Hamhock",
+      "positions": [
+        {
+          "name": "Separate the pull",
+          "plan": "Bring Hamhock toward the near side of the round room if you can leave the Defias behind. Fan out before the first Chain Lightning.",
+          "spots": {
+            "boss": [336, 172],
+            "tank": [295, 196],
+            "add": [353, 87],
+            "third": [422, 165],
+            "ranged": [316, 309],
+            "healer": [210, 127]
+          },
+          "moves": [[336, 172, 252, 223]]
+        },
+        {
+          "name": "Chain Lightning",
+          "plan": "Stop the pull with space on both sides. Interrupt Chain Lightning, keep ranged and healer apart and purge Bloodlust.",
+          "spots": {
+            "boss": [252, 223],
+            "tank": [211, 238],
+            "melee": [293, 199],
+            "ranged": [385, 298],
+            "healer": [210, 127]
+          }
+        }
+      ],
       "npc_id": 1717,
       "floor": 0,
       "x": 789,
@@ -219,6 +283,19 @@
       "n": 4,
       "kind": "boss",
       "name": "Bazil Thredd",
+      "positions": [
+        {
+          "name": "Smoke Bomb",
+          "plan": "Clear the inmates and tank Bazil inside the side room. Keep the healer and ranged on different sides, with sight of the tank and room to react if Bazil changes targets during Smoke Bomb.",
+          "spots": {
+            "boss": [314, 179],
+            "tank": [352, 198],
+            "melee": [271, 162],
+            "ranged": [395, 135],
+            "healer": [190, 188]
+          }
+        }
+      ],
       "npc_id": 1716,
       "floor": 0,
       "x": 872,
@@ -280,6 +357,13 @@
       "n": 5,
       "kind": "boss",
       "name": "Bruegal Ironknuckle",
+      "positions": [
+        {
+          "name": "Rare cell",
+          "plan": "Take the cellmates at the opening first. If Bruegal is up, hold him inside with his back to the party so the healer can stay by the door.",
+          "spots": { "boss": [316, 173], "tank": [321, 131], "melee": [316, 215], "healer": [279, 286] }
+        }
+      ],
       "npc_id": 1720,
       "floor": 0,
       "x": 385,
@@ -327,6 +411,34 @@
       "n": 6,
       "kind": "boss",
       "name": "Dextren Ward",
+      "positions": [
+        {
+          "name": "Before the shout",
+          "plan": "Clear the adjoining cells before you pull. Stay inside the room with the healer in sight of the doorway in case Intimidating Shout sends someone through it.",
+          "spots": {
+            "boss": [326, 186],
+            "tank": [365, 203],
+            "melee": [288, 164],
+            "healer": [257, 236],
+            "ranged": [401, 137]
+          }
+        },
+        {
+          "name": "Regroup",
+          "plan": "As fear ends, return to the cleared room rather than chasing Ward down a corridor. Let the tank reconnect first and get back in sight of heals.",
+          "spots": {
+            "boss": [326, 186],
+            "tank": [350, 151],
+            "melee": [300, 216],
+            "healer": [213, 201],
+            "ranged": [372, 274]
+          },
+          "moves": [
+            [446, 195, 350, 151],
+            [212, 149, 300, 216]
+          ]
+        }
+      ],
       "npc_id": 1663,
       "floor": 0,
       "x": 147,

@@ -82,6 +82,19 @@
       "y": 280,
       "where": "King's Alley, just south-east of the entrance.",
       "summary": "A giant spider patrolling with two smaller spiderlings. She currently doesn't call her patrol in on a ranged pull, so you can often fight her alone. Fast route: from the entrance, ignore the large web-covered gate and jump through the window to its right to skip the first spider packs entirely, then clear only what stands directly in Witherfang's path.",
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Tank Witherfang in the King's Hall corridor she patrols. Dispel Leech Poison off the tank as soon as it lands so she can't heal from it; the fight is otherwise a straight burn.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Leech Poison",
@@ -154,6 +167,20 @@
       "y": 460,
       "where": "Blocking a gap in the wall at the south end of King's Alley.",
       "summary": "An oversized Flesh Golem-type abomination with a strong knockback and a cone/melee-range AoE. From here you can already see Rath'mael's fenced-off summoning circle across the courtyard to the south-west; you'll loop all the way around to reach it later. Fast route: after looting The Baron, jump the broken pillar behind him onto the low wall to skip back-tracking through his room (Hunters and Warlocks should dismiss pets first).",
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Tank The Baron away from the rubble so Knockout's knockback has open ground to land in rather than throwing the tank off a ledge. Ranged spread out in case he switches targets and drags someone into his melee cone.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 230],
+            "melee": [300, 150],
+            "ranged": [230, 110],
+            "healer": [400, 120]
+          },
+          "danger": [[320, 250, 40]]
+        }
+      ],
       "abilities": [
         {
           "name": "Knockout",
@@ -313,6 +340,19 @@
       "y": 300,
       "where": "Patrolling Market Street, the corridor along the west wall.",
       "summary": "A simple tank-and-spank patrol boss whose only trick is a short Anti-Magic Shield. Fast route: from The Abandoned's courtyard, go through the area with the narrow staircase, out the other end, turn right and jump through the large window to reach Market Street and skip more trash on the way to Bjork. Stone Watcher gargoyles up here pose as statues until you get close, then turn back to stone mid-fight (immune to physical, regenerating) -- switch to spells during that phase.",
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Catch Bjork on his patrol along Market Street and tank him there. Switch to spells while Anti-Magic Shield is up, or just hold physical attacks until it drops.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Anti-Magic Shield",
@@ -354,6 +394,13 @@
       "n": 7,
       "kind": "boss",
       "name": "Lordaeron Captain",
+      "positions": [
+        {
+          "name": "West patrol",
+          "plan": "Horde groups can wait for the Captain to pass a cleared stretch on the west side. Pull him back off the patrol route before another pack reaches you. Alliance groups should pass him by.",
+          "spots": {}
+        }
+      ],
       "npc_id": null,
       "floor": null,
       "x": null,
@@ -385,6 +432,20 @@
       "y": 490,
       "where": "Lordaeron Graveyard, a fenced summoning circle south of Market Street and Bjork.",
       "summary": "The final boss: from Bjork, head straight south back down Market Street to reach him (you'll have already glimpsed this fenced graveyard from The Baron's room much earlier in the run). He's a skeleton mage who is mostly bark: one interruptible Flamestrike and nothing else. Edward Heartweaver's body and the Blood-Stained Letter are nearby in the same graveyard once he's dead.",
+      "positions": [
+        {
+          "name": "Interrupt Flamestrike",
+          "plan": "Fight Rath'mael inside the fenced graveyard. Interrupt Flamestrike whenever you can; if it goes off, step off the fire patch under the tank and reposition the boss once the cast finishes rather than fighting through it.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          },
+          "danger": [[320, 140, 25]]
+        }
+      ],
       "abilities": [
         {
           "name": "Flamestrike",

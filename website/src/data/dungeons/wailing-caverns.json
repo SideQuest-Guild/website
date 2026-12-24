@@ -66,6 +66,19 @@
       "y": 214,
       "where": "The first large chamber past the portal, on the stream where Kresh also patrols.",
       "summary": "The first boss. She spawns randomly at one of several ritual torch circles on the upper ledges of this room, usually with a Druid of the Fang and a Deviate Guardian nearby. Clear the patrols before you pull her.",
+      "positions": [
+        {
+          "name": "Clear the patrol, then pull",
+          "plan": "Clear the nearby Druid of the Fang and Deviate Guardian patrolling her torch circle before engaging Anacondra; keep melee spread since her Thorns Aura can't be purged, and dispel Sleep immediately since a second application can wipe the group.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [390, 220],
+            "healer": [250, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Sleep",
@@ -138,6 +151,31 @@
       "y": 394,
       "where": "West side, up the climbing tunnel into the Pit of Fangs, past where Lord Pythas camps.",
       "summary": "The second boss, waiting at the end of the corridor with three non-elite Deviate Pythons. He shifts into Cobrahn Serpent Form partway through the fight, hitting harder and faster but losing his caster abilities.",
+      "positions": [
+        {
+          "name": "Caster phase",
+          "plan": "Clear the three non-elite pythons quickly, then focus Cobrahn while he's still casting; dispel Druid's Slumber fast and interrupt Healing Touch.",
+          "spots": {
+            "boss": [302, 168],
+            "tank": [290, 120],
+            "add": [253, 203],
+            "melee": [295, 240],
+            "ranged": [260, 284],
+            "healer": [315, 305]
+          }
+        },
+        {
+          "name": "Serpent Form transition",
+          "plan": "Around half health he shifts into a faster, harder-hitting serpent and stops casting entirely; the healer should expect a damage spike on the tank right at the transition.",
+          "spots": {
+            "boss": [304, 192],
+            "tank": [306, 143],
+            "melee": [272, 231],
+            "ranged": [253, 279],
+            "healer": [313, 298]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Druid's Slumber",
@@ -197,6 +235,18 @@
       "n": 3,
       "kind": "boss",
       "name": "Lord Pythas",
+      "positions": [
+        {
+          "name": "At the camp",
+          "plan": "Clear the nearby patrols and control the Druid of the Fang away from the kill target. Bring the Shambler to the tank and kill it first.",
+          "spots": {}
+        },
+        {
+          "name": "Pythas",
+          "plan": "Leave the healer outside Thunderclap. Keep an interrupter beside Pythas for Sleep and Healing Touch, away from the controlled druid.",
+          "spots": {}
+        }
+      ],
       "npc_id": 3670,
       "floor": null,
       "x": null,
@@ -262,6 +312,19 @@
       "y": 300,
       "where": "Patrolling the stream junction just outside the Pit of Fangs, where the passage down to Cobrahn and Pythas splits off from the entrance chamber.",
       "summary": "A neutral turtle that only fights if pulled. High armor and a slow, grindy tank-and-spank; the fast route just walks past him since his loot is shield-only and not worth the time for most groups.",
+      "positions": [
+        {
+          "name": "Optional tank and spank",
+          "plan": "If you choose to pull Kresh, tank him normally; the fight is just a slow grind against his high armor with no real mechanic to play around.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 205],
+            "ranged": [380, 220],
+            "healer": [250, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Daze",
@@ -309,6 +372,19 @@
       "y": 319,
       "where": "Where the stream opens into the Crag of the Everliving, the first boss in that wing.",
       "summary": "A tough elemental with a much bigger health pool than the Fang lords; DPS needs to be solid or the healer runs out of mana.",
+      "positions": [
+        {
+          "name": "Sustain through the roots",
+          "plan": "Keep the group stacked close enough for efficient healing since Grasping Vines roots and stuns everyone nearby every time it lands and can't be stopped; pace DPS cooldowns for the longer fight instead of burning them all early.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [295, 210],
+            "ranged": [350, 215],
+            "healer": [260, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Grasping Vines",
@@ -356,6 +432,19 @@
       "y": 360,
       "where": "Deeper into the Crag of the Everliving, past Verdan.",
       "summary": "The fourth and final Lord of the Fang. He pulls alone with no adds, the simplest of the four fights.",
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "The simplest of the four Lords of the Fang: tank him alone, dispel Sleep quickly, and interrupt Healing Touch.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 205],
+            "ranged": [390, 220],
+            "healer": [250, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Sleep",
@@ -456,6 +545,13 @@
       "n": 8,
       "kind": "boss",
       "name": "Skum",
+      "positions": [
+        {
+          "name": "At the pen",
+          "plan": "Pull the two guards separately. Keep Skum facing away from the party and spread around his flanks to limit Chained Bolt. Leave the drop into the pool for after the kill.",
+          "spots": {}
+        }
+      ],
       "npc_id": 3674,
       "floor": null,
       "x": null,
@@ -534,6 +630,19 @@
       "y": 106,
       "where": "Dreamer's Rock, the small chamber up the north tunnel from Screaming Gully, where Naralex sleeps. Emerges from the water here once the ritual's add waves are cleared.",
       "summary": "The final boss and the only requirement for the Legacy objective (Novice Spelunker). A composition check: ranged damage and interrupts matter more here than raw gear.",
+      "positions": [
+        {
+          "name": "Interrupt the Sleep",
+          "plan": "Spread out so Thundercrack and a random Terrify fear don't chain people into each other; keep an interrupt ready for Naralex's Nightmare since hitting a slept ally wakes them early.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [280, 210],
+            "ranged": [390, 220],
+            "healer": [250, 235]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Thundercrack",

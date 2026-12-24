@@ -59,6 +59,32 @@
       "y": 72,
       "where": "In The Noxious Hollow, the room at the north end of Foulspore Cavern, reached first from the entrance (the Zygor Foulspore Cavern guide kills Noxxion before Razorlash in its step order, and Icy Veins' orange-wing guide places Noxxion \"midway through the dungeon\" with Razorlash \"at the end of this wing's area\"). Backtrack from here to Razorlash, further into the cavern.",
       "summary": "A slime elemental and the first boss of the orange wing; periodically splits into several weaker copies of itself and vanishes until they're all dead.",
+      "positions": [
+        {
+          "name": "Before the split",
+          "plan": "Hold Noxxion inside the open chamber. Keep the party close enough for group healing during Toxic Volley.",
+          "spots": {
+            "boss": [366, 185],
+            "tank": [359, 138],
+            "melee": [380, 226],
+            "ranged": [433, 238],
+            "healer": [456, 173]
+          }
+        },
+        {
+          "name": "Split phase",
+          "plan": "When Noxxion vanishes and spawns his lower-HP copies, switch everyone to AoE and kill all the spawns quickly; he can't be damaged again until the last one dies.",
+          "spots": {
+            "add": [334, 168],
+            "third": [405, 164],
+            "fourth": [362, 224],
+            "tank": [375, 185],
+            "melee": [426, 210],
+            "ranged": [417, 254],
+            "healer": [465, 180]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Toxic Volley",
@@ -111,6 +137,19 @@
       "y": 229,
       "where": "In his own orange-tinted lake in Foulspore Cavern, near the end of this wing's path (Icy Veins: found \"at the end of this wing's area... inside a small cave\", just before the shared part with Celebras). Past him the floor opens south into Poison Falls, where the route continues to Meshlok's patrol and on toward Celebras the Cursed.",
       "summary": "A plant elemental and the second boss of the orange wing. Mostly a tank-and-spank with a nasty cleave.",
+      "positions": [
+        {
+          "name": "Cleave",
+          "plan": "Simple tank-and-spank; keep the tank facing Razorlash away from the group so Cleave only hits the tank, and watch for the Puncture bleed needing extra healing.",
+          "spots": {
+            "boss": [325, 189],
+            "tank": [368, 175],
+            "melee": [288, 210],
+            "ranged": [410, 228],
+            "healer": [311, 145]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Cleave",
@@ -163,6 +202,19 @@
       "y": 446,
       "where": "Patrolling the brown shoreline on the south side of Poison Falls' green lake, roughly midway along the path between Razorlash and Vyletongue Seat (server spawn coordinate; the earlier text's \"top of Poison Falls, near the entrance\" placement was off by about 80px). Not guaranteed to be up.",
       "summary": "A rare spawn that looks like surrounding trash and is easy to walk past without noticing. Not guaranteed to be up.",
+      "positions": [
+        {
+          "name": "Rare patrol",
+          "plan": "He blends into the surrounding trash, so confirm he's actually up before pulling. Watch for ranged players getting caught by War Stomp and pull them back into melee range once the fight starts.",
+          "spots": {
+            "boss": [348, 196],
+            "tank": [405, 189],
+            "melee": [318, 240],
+            "ranged": [417, 256],
+            "healer": [267, 265]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "War Stomp",
@@ -203,6 +255,19 @@
       "y": 461,
       "where": "In a spiral side-chamber off the winding passage that climbs north from Rotgrip's hydra-guarded pool, in Earth Song Falls — not in the outer Wicked Grotto lake chamber near Vyletongue Seat. That floor-1 chamber is where his Blizzard journal skull and the wowforever.be pin place him, but both are keyed to the retail revamp's boss positions, not this NPC's; his server spawn coordinate instead lands on floor-2.jpg, matching the alternate approach a Wowhead zone comment (Sandbylur) described reaching from the Earth Song Falls side by Rotgrip's pool. This is an optional detour off the inner dungeon's main path; backtrack from here to continue past Rotgrip toward Theradras's chamber.",
       "summary": "A goblin engineer holed up in a lake chamber in the Wicked Grotto. Good loot but an optional detour; fast groups skip him.",
+      "positions": [
+        {
+          "name": "Dragon Gun",
+          "plan": "Keep Gizlock on dry ground and turn Goblin Dragon Gun away from the party. Everyone but the tank should close in behind him.",
+          "spots": {
+            "boss": [230, 189],
+            "tank": [244, 148],
+            "melee": [221, 231],
+            "ranged": [179, 196],
+            "healer": [202, 272]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Goblin Dragon Gun",
@@ -255,6 +320,33 @@
       "y": 467,
       "where": "Vyletongue Seat, the throne room at the end of the purple wing's main path, reached from Foulspore Cavern/Noxious Hollow by way of the shared Poison Falls lake area to the south (exact turn-by-turn connection not confirmed by any source; follow signage/terrain in game).",
       "summary": "A satyr demon with two permanent stealthed adds and a nasty ranged kit if the group lets him get distance.",
+      "positions": [
+        {
+          "name": "Stealthed guards",
+          "plan": "His two stealthed adds are up every pull; have the group stack tight on Vyletongue from the start so Multi-Shot can't catch anyone spread out, and burn the adds down fast once he reveals them.",
+          "spots": {
+            "boss": [313, 194],
+            "tank": [325, 155],
+            "add": [276, 180],
+            "third": [350, 203],
+            "melee": [288, 224],
+            "ranged": [318, 261],
+            "healer": [357, 238]
+          }
+        },
+        {
+          "name": "Blink",
+          "plan": "When he blinks away to re-range with Multi-Shot, close the distance immediately rather than trading ranged damage back at him from across the room.",
+          "spots": {
+            "boss": [311, 279],
+            "tank": [315, 318],
+            "melee": [313, 240],
+            "ranged": [267, 203],
+            "healer": [368, 196]
+          },
+          "moves": [[313, 193, 311, 279]]
+        }
+      ],
       "abilities": [
         {
           "name": "Smoke Bomb",
@@ -313,6 +405,20 @@
       "y": 97,
       "where": "At the top of Earth Song Falls, right where Poison Falls opens into the inner dungeon. Past him the Earth Song Falls lake opens up toward Landslide's ramp and Rotgrip; no source gives an exact turn-by-turn path down into/around the lake from here, so follow the shoreline/terrain in game rather than a straight map line.",
       "summary": "A corrupted keeper of the grove who keeps summoning treant adds. Killing him spawns Celebras the Redeemed, who starts the Scepter of Celebras quest.",
+      "positions": [
+        {
+          "name": "Treant pickup",
+          "plan": "Dispel Entangling Roots the moment it lands so the rooted player can keep contributing, and kill any treant adds he summons quickly rather than letting them stack up.",
+          "spots": {
+            "boss": [320, 164],
+            "tank": [329, 111],
+            "add": [288, 201],
+            "melee": [329, 235],
+            "ranged": [278, 284],
+            "healer": [375, 282]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Entangling Roots",
@@ -371,6 +477,19 @@
       "y": 325,
       "where": "Up a spiral ramp off Earth Song Falls, a right-hand branch off the main path down to Zaetar's Grave (the left/straight branch continues on toward Theradras). The branch point itself is partway down the lakeshore from Celebras; exact footing through that stretch isn't confirmed by any source, so follow the shoreline/terrain in game.",
       "summary": "A giant earth elemental off the direct path to Theradras. Optional: good plate/mail loot but no quest tie-in, so fast groups skip him.",
+      "positions": [
+        {
+          "name": "Knock Away",
+          "plan": "Shardling adds despawn the instant Landslide dies, so ignore them and focus the boss; just watch for Knock Away shoving the tank out of position.",
+          "spots": {
+            "boss": [348, 219],
+            "tank": [352, 166],
+            "melee": [345, 263],
+            "ranged": [297, 307],
+            "healer": [366, 312]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Knock Away",
@@ -424,6 +543,19 @@
       "y": 519,
       "where": "In a shallow lake partway between Celebras' side of Earth Song Falls and Theradras's grave — closer to Theradras than to Landslide's spiral ramp — guarded by a pack of hydras (server spawn coordinate; the earlier text's position, further east toward the Gizlock loop, was off by about 90px).",
       "summary": "An albino crocolisk boss. Another optional side fight, heavy on healing if fought in the water.",
+      "positions": [
+        {
+          "name": "Dry ground",
+          "plan": "Pull Rotgrip out of the water onto the nearest dry patch before engaging; fighting him in the lake massively increases the healing needed for his bite and bleed.",
+          "spots": {
+            "boss": [348, 175],
+            "tank": [403, 178],
+            "melee": [308, 182],
+            "ranged": [232, 175],
+            "healer": [472, 194]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Puncture",
@@ -470,6 +602,30 @@
       "y": 527,
       "where": "On her platform at the back of Zaetar's Grave, the final chamber of the dungeon.",
       "summary": "The final boss and the whole reason most groups do this full run: a fear, a knockback field, and solid plate/leather/rare loot, including a pre-raid best-in-slot ring.",
+      "positions": [
+        {
+          "name": "Dust Field",
+          "plan": "Hold Theradras near the back of the island. Spread out with dry ground behind you. Melee should run back after each knockback.",
+          "spots": {
+            "boss": [412, 150],
+            "tank": [447, 134],
+            "melee": [382, 182],
+            "ranged": [311, 129],
+            "healer": [338, 247]
+          }
+        },
+        {
+          "name": "Repulsive Gaze",
+          "plan": "Let the tank reconnect after the fear. Return to the island and spread back out before the next Dust Field.",
+          "spots": {
+            "boss": [412, 150],
+            "tank": [438, 180],
+            "melee": [364, 145],
+            "ranged": [343, 231],
+            "healer": [302, 159]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Repulsive Gaze",

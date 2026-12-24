@@ -92,6 +92,19 @@
       "floor": 0,
       "x": 125,
       "y": 444,
+      "positions": [
+        {
+          "name": "Clear the elementals first",
+          "plan": "Clear the fire patrols first. Pull Cinder away from the panel onto the open patch and leave the approach clear for the group.",
+          "spots": {
+            "boss": [278, 120],
+            "tank": [266, 83],
+            "melee": [249, 151],
+            "ranged": [178, 98],
+            "healer": [172, 163]
+          }
+        }
+      ],
       "where": "The Red Archival Panel on the hill at Ruby Spring, left (west) of the entrance: climb over the ridge from the entrance ledge and down its west side, through a patch of fire elementals.",
       "summary": "Clear the fire elementals around the panel before feeding it 15 Red Power Crystals; they'll keep interrupting the fight otherwise. Once they're down, Cinder himself is a straightforward fight.",
       "abilities": [
@@ -125,6 +138,19 @@
       "floor": 0,
       "x": 76,
       "y": 283,
+      "positions": [
+        {
+          "name": "Fight away from nearby packs",
+          "plan": "Wait for the patrol to reach the open grass. Leave room for Fear to scatter the group away from the next pack, or drop Tremor Totem.",
+          "spots": {
+            "boss": [314, 173],
+            "tank": [314, 133],
+            "melee": [315, 212],
+            "ranged": [424, 199],
+            "healer": [178, 216]
+          }
+        }
+      ],
       "where": "Patrols the Highlands' Causeway at the west edge of the crater, by the gate there; you meet him walking north from Cinder.",
       "summary": "A giant devilsaur that fears the party periodically; the danger is running into other packs while feared. Not required to finish the dungeon, so a fast group can just avoid his patrol route entirely.",
       "abilities": [
@@ -165,6 +191,31 @@
       "floor": 0,
       "x": 95,
       "y": 121,
+      "positions": [
+        {
+          "name": "Cave mouth",
+          "plan": "Face Snowtalon away from the party as the tank draws him past the waterfall. Stay clear of the front while he turns.",
+          "spots": {
+            "boss": [322, 182],
+            "tank": [317, 224],
+            "melee": [363, 157],
+            "healer": [261, 284],
+            "ranged": [340, 300]
+          },
+          "moves": [[317, 221, 341, 301]]
+        },
+        {
+          "name": "Open ground",
+          "plan": "Fan out beyond the cave. Give the tank the front and stay on separate flanks so Frost Nova cannot trap everyone in Cone of Cold.",
+          "spots": {
+            "boss": [345, 288],
+            "tank": [378, 314],
+            "melee": [321, 250],
+            "healer": [230, 218],
+            "ranged": [240, 310]
+          }
+        }
+      ],
       "where": "The Blue Archival Panel in a cave behind the left waterfall at the Hidden Wash, below the Tribunal of Ages in the north-west corner. Come back south the same way.",
       "summary": "Pull Snowtalon out of the small panel cave before fighting; it's cramped and easy to get cornered in there.",
       "abilities": [
@@ -211,6 +262,19 @@
       "floor": 0,
       "x": 420,
       "y": 430,
+      "positions": [
+        {
+          "name": "Heal or dispel through the poison",
+          "plan": "Stay close enough to share Poison Cleansing Totem. Without a shaman, keep the group in healing range for the recurring poison.",
+          "spots": {
+            "boss": [303, 181],
+            "tank": [305, 142],
+            "melee": [308, 225],
+            "ranged": [202, 168],
+            "healer": [230, 230]
+          }
+        }
+      ],
       "where": "South of Loris' Tar Pits and the Achromatic Crystal: back past the entrance ridge and east along the south side to the yellow crystals, where he patrols beside the Yellow Archival Panel.",
       "summary": "Periodically poisons the whole party. A Shaman's Poison Cleansing Totem makes this trivial; otherwise dispel it or just heal through it. Needed for the Alliance quest Panic at the Digsite.",
       "abilities": [
@@ -258,6 +322,19 @@
       "floor": 0,
       "x": 432,
       "y": 480,
+      "positions": [
+        {
+          "name": "Spread for Chain Lightning",
+          "plan": "Spread across the grass before feeding the panel 15 Yellow Power Crystals. Keep healer and ranged on opposite sides so Chain Lightning cannot travel down a line of players.",
+          "spots": {
+            "boss": [316, 140],
+            "tank": [314, 99],
+            "melee": [350, 165],
+            "ranged": [146, 109],
+            "healer": [480, 93]
+          }
+        }
+      ],
       "where": "The Yellow Archival Panel on the south edge, right beside Venomridge's patrol.",
       "summary": "Feed the panel 15 Yellow Power Crystals to summon Bolt. The fight is mostly about spreading out so his lightning doesn't jump between clustered players.",
       "abilities": [
@@ -298,6 +375,19 @@
       "floor": 0,
       "x": 606,
       "y": 446,
+      "positions": [
+        {
+          "name": "Kick everything",
+          "plan": "Turn Thunderhoof away from the party. Keep two interrupters close to alternate kicks on his lightning casts.",
+          "spots": {
+            "boss": [315, 184],
+            "tank": [360, 178],
+            "melee": [271, 188],
+            "ranged": [192, 251],
+            "healer": [244, 106]
+          }
+        }
+      ],
       "where": "On the grass at the west shore of the Pillar of Assimilation's lake, east of the yellow panel.",
       "summary": "A thunder lizard that spams lightning casts. Interrupting them is the whole fight; without interrupts, nature resistance takes the edge off.",
       "abilities": [
@@ -338,6 +428,34 @@
       "floor": 0,
       "x": 680,
       "y": 252,
+      "positions": [
+        {
+          "name": "Fire first",
+          "plan": "Hold both raptors on the open grass. Start behind Tor’Rel and stay off Izha’Rel to avoid the melee slow from Frost Armor.",
+          "spots": {
+            "boss": [276, 171],
+            "add": [326, 157],
+            "tank": [293, 130],
+            "melee": [264, 211],
+            "healer": [390, 196],
+            "ranged": [147, 198]
+          }
+        },
+        {
+          "name": "Stalkers",
+          "plan": "When either raptor gets low, bring the Stalkers toward the tank. After Tor’Rel falls, move behind the ice raptor rather than through the pair.",
+          "spots": {
+            "boss": [276, 171],
+            "add": [326, 157],
+            "tank": [293, 130],
+            "melee": [327, 200],
+            "third": [249, 125],
+            "healer": [390, 196],
+            "ranged": [147, 198]
+          },
+          "moves": [[185, 129, 249, 125]]
+        }
+      ],
       "where": "The pair patrols east to west along the north side, between the Regrowth Vestibule and the path down to the Pillar of Assimilation; the pin is where the map's author met them, twice.",
       "summary": "A fire raptor (Tor'Rel) and an ice raptor (Izha'Rel) fought together. Izha'Rel carries Frost Armor, so hitting it first slows your melee down; kill Tor'Rel first. At low health both summon Ravasaur Stalker adds. Optional for completion, but a common stop on a full loot run.",
       "abilities": [
@@ -391,6 +509,19 @@
       "floor": 0,
       "x": 518,
       "y": 180,
+      "positions": [
+        {
+          "name": "Green panel",
+          "plan": "Have one player bring 15 Green Power Crystals to the panel below the tree. Keep the rest of the party back toward the eastern approach.",
+          "spots": { "boss": [316, 176], "target": [355, 179], "stack": [463, 148] }
+        },
+        {
+          "name": "Leave together",
+          "plan": "Retreat east as soon as the panel accepts the crystals. You do not need a kill, and lingering in Poison Shock can wipe the group.",
+          "spots": { "boss": [316, 176], "stack": [507, 141] },
+          "moves": [[355, 179, 507, 141]]
+        }
+      ],
       "where": "The Green Archival Panel in the Regrowth Vestibule, the cave under the big tree on the north wall; come back east the same way.",
       "summary": "Feeding the panel 15 Green Power Crystals is enough on its own to progress the dungeon; you do not have to kill Vitrix. Reports say it hits hard enough to one-shot an undergeared party, so most groups deposit the crystals and immediately back off instead of fighting it.",
       "abilities": [
@@ -431,6 +562,20 @@
       "floor": 0,
       "x": 857,
       "y": 432,
+      "positions": [
+        {
+          "name": "Clump up in front",
+          "plan": "Clear the nearby adds. Stand close on the front flank, beside the tank rather than behind the tail. This keeps Charge short and avoids Tail Swipe.",
+          "spots": {
+            "boss": [312, 184],
+            "tank": [277, 176],
+            "melee": [298, 144],
+            "ranged": [257, 139],
+            "healer": [235, 171]
+          },
+          "danger": [[240, 230, 35]]
+        }
+      ],
       "where": "Isiz's Pillar, at the far east of the crater, reached east along the north side of the lake.",
       "summary": "Clear the adds around her first, same as the other overworld bosses. She hits everyone behind her with a tail attack and charges random players, so the group should clump up in front of her rather than spreading out.",
       "abilities": [
@@ -480,6 +625,13 @@
       "n": 10,
       "kind": "boss",
       "name": "King Op",
+      "positions": [
+        {
+          "name": "If spotted",
+          "plan": "Fight the gorilla where the group has already cleared a path. Pull it toward you rather than dragging the party through other packs to reach it.",
+          "spots": {}
+        }
+      ],
       "npc_id": 261993,
       "floor": null,
       "x": null,
@@ -517,6 +669,19 @@
       "floor": 0,
       "x": 736,
       "y": 392,
+      "positions": [
+        {
+          "name": "Clear the guardians, feed the panel",
+          "plan": "Clear the Stone Guardians before using the Titan Panel. Keep ranged and healer outside Powerful Slam and hold the formation through the element changes.",
+          "spots": {
+            "boss": [323, 202],
+            "tank": [320, 166],
+            "melee": [331, 242],
+            "ranged": [221, 258],
+            "healer": [420, 265]
+          }
+        }
+      ],
       "where": "The Pillar of Assimilation in the middle of the lake: from the north side, take the path south over the water to the Titan Panel.",
       "summary": "Clear the Stone Guardians at the entrance, then activate the Titan Panel. This only works once all four Archival Panels have been fed their crystals (Vitrix's console counts even if you never killed it). Nanaya periodically draws power from the surrounding crystal formations, switching her damage type and abilities as she does, and occasionally stuns everyone nearby. None of it is especially dangerous; it's more a spectacle than a hard check.",
       "abilities": [

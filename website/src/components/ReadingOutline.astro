@@ -37,7 +37,7 @@ const { title, entries } = Astro.props;
     const toggle = nav.querySelector("button")!;
     const current = nav.querySelector<HTMLElement>("[data-current-section]")!;
     const list = nav.querySelector("ol")!;
-    const paged = nav.closest("[data-raid-guide]") !== null;
+    const paged = nav.closest("[data-bestiary]") !== null;
     const entries = Array.from(list.querySelectorAll("a"), (link) => ({
       link,
       target: document.getElementById(link.hash.slice(1))!,

@@ -83,6 +83,18 @@
       "n": 2,
       "kind": "boss",
       "name": "Atrexis the Grave Knight",
+      "positions": [
+        {
+          "name": "Ritual circle",
+          "plan": "Remove at least two of the three nearby Necromancers. Pull back toward the cleared side of the purple circle, away from the remaining caster.",
+          "spots": {}
+        },
+        {
+          "name": "Skeletons",
+          "plan": "Bring loose skeletons to the tank, not toward the uncleared side of the room. Stay in healing range through the disarm and purge Unholy Frenzy.",
+          "spots": {}
+        }
+      ],
       "npc_id": 247126,
       "floor": null,
       "x": null,
@@ -142,6 +154,18 @@
       "n": 3,
       "kind": "boss",
       "name": "Lyn the Ignored",
+      "positions": [
+        {
+          "name": "Tome of Dalaran",
+          "plan": "Clear the side chamber and put the tank at the summoning circle before using the tome. Leave the passage behind the healer clear.",
+          "spots": {}
+        },
+        {
+          "name": "Skeletons",
+          "plan": "Collapse loose skeletons onto the tank at the circle and kill each wave there. Keep the tank in range for Curse of Thorns removal.",
+          "spots": {}
+        }
+      ],
       "npc_id": 247032,
       "floor": null,
       "x": null,
@@ -207,6 +231,19 @@
       "y": 560,
       "where": "The pool garden in front of the Violet Hold, reached by turning left (southwest) from the sewer exit.",
       "summary": "A mana serpent that is immune to Arcane damage and mostly a healer/mana check. Clear every monster in the garden first - anything left alive joins the fight the moment you pull the boss.",
+      "positions": [
+        {
+          "name": "Clear the garden, then tank and spank",
+          "plan": "Clear every monster in the garden before pulling - anything left standing joins the fight the moment Mana Devourer engages. Tank him with his back to the lake edge; the healer just needs mana and HoTs for the Drain Vitality tick.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 240],
+            "healer": [400, 240]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Drain Vitality",
@@ -260,6 +297,19 @@
       "y": 508,
       "where": "The round landing pad just east of the ramp where you climb out of the sewers onto the streets, in the area old-Dalaran players would remember as Krasus' Landing.",
       "summary": "A large arcane elemental that hits hard and fires off a sweeping beam. Easiest if the whole group stays close behind it.",
+      "positions": [
+        {
+          "name": "Stack in close",
+          "plan": "Focal Blast sweeps wide at range but is easy to dodge from melee range, so pull everyone - ranged included - in tight behind the elemental instead of spreading out.",
+          "spots": {
+            "boss": [320, 171],
+            "tank": [304, 138],
+            "melee": [343, 196],
+            "ranged": [304, 205],
+            "healer": [278, 178]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Arcane Bolt",
@@ -313,6 +363,23 @@
       "y": 355,
       "where": "Runeweaver Square, the city's central plaza, approached from the east on the way from Krasus' Landing. Talk to Magus Fansy Goodbringer to drop the mana barrier protecting the boss.",
       "summary": "A corrupted ancient surrounded by Suffused Treants. Its Entangle-plus-Fel Timbers combo can be deadly if you don't move out of the pools quickly.",
+      "positions": [
+        {
+          "name": "Spread for Fel Timbers",
+          "plan": "Keep ranged spread out among the treants so Fel Timbers can only hit one person's area, and move off the green pool it leaves the instant it lands. Dispel or wait out Entangle roots.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 200],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          },
+          "danger": [
+            [250, 220, 25],
+            [390, 220, 25]
+          ]
+        }
+      ],
       "abilities": [
         {
           "name": "Entangle",
@@ -366,6 +433,31 @@
       "y": 300,
       "where": "The market on the Path of Renewal, northeast of Runeweaver Square and just south of the Magus Commerce Exchange - one of the two bosses here that groups moving straight for the Citadel can easily walk past.",
       "summary": "Fought alongside two Mana Phantoms that must die first. The boss itself polymorphs random players, silences everyone nearby, and spawns small Arcane Manaling adds.",
+      "positions": [
+        {
+          "name": "Kill the Phantoms",
+          "plan": "Interrupt or stun the two Mana Phantoms and kill them before they mana-burn the healer dry; keep the group between the towers and the boss so both Phantoms are reachable.",
+          "spots": {
+            "boss": [322, 182],
+            "tank": [334, 145],
+            "add": [262, 178],
+            "third": [378, 173],
+            "melee": [278, 224],
+            "healer": [209, 254]
+          }
+        },
+        {
+          "name": "Burn the boss",
+          "plan": "With both Phantoms down, healer and ranged stay well away from the boss so Silence can't reach them, and dispel Manamorph off whoever it lands on. Keep killing Arcane Manalings as they spawn.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [220, 260],
+            "healer": [400, 270]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Mana Burn (Mana Phantom)",
@@ -431,6 +523,19 @@
       "y": 242,
       "where": "The Magus Commerce Exchange, tucked in the backstreets to the northeast - one of the two bosses here that groups moving straight for the Citadel can easily walk past.",
       "summary": "A malfunctioning golem guarded by Angry Tomes that spawn out of the nearby buildings. Its only dangerous move is a heavy point-blank AoE.",
+      "positions": [
+        {
+          "name": "Tank on the road",
+          "plan": "Fight on the open road rather than near the buildings so Angry Tomes have further to run in. Stun Malfunction's 2-second windup to cancel it outright; otherwise back off to 25 yards when it starts.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Arcing Smash",
@@ -484,6 +589,30 @@
       "y": 110,
       "where": "The Violet Chamber atop the Violet Citadel at the city's north end. Talk to Archmage Modera on the steps outside to be teleported up; the Shade appears as soon as you enter.",
       "summary": "The final boss, fought in a cramped room. Must be killed last no matter what order you take the other bosses in. If anyone leaves the room mid-fight the boss resets to full health.",
+      "positions": [
+        {
+          "name": "Sustained damage",
+          "plan": "Nobody leaves the room or the boss resets to full. Stay out of Bounding Mana's path between the boss and its target, and spread so Arcane Explosion's 20-yard radius can't catch everyone at once.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        },
+        {
+          "name": "Mass Polymorph",
+          "plan": "When the boss runs dry it polymorphs everyone and evocates. Break free as soon as you can, or back everyone toward the wall behind the group so nobody wanders while sheeped; nobody needs to do anything else until he resumes casting.",
+          "spots": {
+            "boss": [320, 182],
+            "tank": [359, 164],
+            "melee": [290, 212],
+            "ranged": [265, 298],
+            "healer": [398, 261]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Arcane Bolt",

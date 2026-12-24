@@ -1,7 +1,7 @@
 import { navigate } from "astro:transitions/client";
 
 /** Keep the existing #stop-N URLs used by the map, pull reviews and reserve sheets. Without JS every stop is readable. */
-export function setupRaidSwitcher(nav: HTMLElement, signal: AbortSignal, stopMedia: () => void): void {
+export function setupGuideSwitcher(nav: HTMLElement, signal: AbortSignal, stopMedia: () => void): void {
   const picker = nav.querySelector("select")!;
   const previous = nav.querySelector<HTMLButtonElement>("[data-previous]")!;
   const next = nav.querySelector<HTMLButtonElement>("[data-next]")!;
@@ -10,8 +10,8 @@ export function setupRaidSwitcher(nav: HTMLElement, signal: AbortSignal, stopMed
   const pages = new Map<HTMLElement, string>();
   let page = "briefing";
   for (const chamber of chambers) {
-    // The approach and map belong to the overview. Phase events (Onyxia) stay with their boss.
-    if (chamber.matches(".is-boss, .is-pull, #other-drops")) page = chamber.id;
+    // Sections belong to the preceding page: routes to the overview, Onyxia's phases to her fight.
+    if (destinations.some((option) => option.value === chamber.id)) page = chamber.id;
     pages.set(chamber, page);
   }
 
@@ -25,9 +25,13 @@ export function setupRaidSwitcher(nav: HTMLElement, signal: AbortSignal, stopMed
 
   let currentIndex = -1;
   function show(id: string): void {
-    const chamber = document.getElementById(id)?.closest<HTMLElement>(".chamber");
+    const target = document.getElementById(id);
+    const chamber = target?.closest<HTMLElement>(".chamber");
     const selected = (chamber && pages.get(chamber)) ?? "briefing";
-    picker.value = chamber && chamber.matches("#video, #route, .is-event") ? chamber.id : selected;
+    picker.value = chamber?.id ?? selected;
+    // Deep links to a run step or a floor must reveal the owning tab even on same-page navigation.
+    const tabPanel = target?.closest<HTMLElement>("[data-run-panel], [data-floor-panel]");
+    if (tabPanel?.hidden) document.getElementById(tabPanel.getAttribute("aria-labelledby")!)!.click();
     if (destinations[currentIndex]?.value === selected) return;
     currentIndex = destinations.findIndex((option) => option.value === selected);
     stopMedia();

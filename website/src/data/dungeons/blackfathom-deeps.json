@@ -64,6 +64,19 @@
       "y": 405,
       "where": "In the open water at the center of the Pool of Ask'ar, the first chamber past the entrance tunnel.",
       "summary": "A giant tortoise with naturally heavy armor. Straightforward tank-and-spank once you're past his damage reduction; the only real mechanic is his trample hitting everyone clustered nearby.",
+      "positions": [
+        {
+          "name": "Tank and spread",
+          "plan": "Tank holds Ghamoo-ra still in the open floor of his chamber; melee bunches to one side of him instead of ringing him so Trample only catches part of the group, while ranged and healer stand off at range.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 135],
+            "melee": [280, 220],
+            "ranged": [320, 290],
+            "healer": [400, 270]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Trample",
@@ -111,6 +124,31 @@
       "y": 242,
       "where": "A hidden cave to the northwest of Ghamoo-ra's room in the Pool of Ask'ar - the murky green side-pool reached by swimming through the connecting underwater channel.",
       "summary": "A naga spellcaster who patrols with two naga bodyguards. Her Forked Lightning is a chaining frontal cone, and interrupting it carelessly can trigger an automatic root on the group.",
+      "positions": [
+        {
+          "name": "Patrol in the channel",
+          "plan": "Catch Sarevess's two naga bodyguards in the narrow channel north of her basin before engaging her, so the pull stays contained instead of dragging the whole patrol in at once.",
+          "spots": {
+            "add": [322, 196],
+            "third": [355, 233],
+            "tank": [375, 265],
+            "melee": [401, 298],
+            "ranged": [458, 332],
+            "healer": [417, 335]
+          }
+        },
+        {
+          "name": "Spread for Forked Lightning",
+          "plan": "Tank her facing away from the party in the open basin below; everyone else spreads out instead of stacking so her frontal lightning cone can't chain between targets, and be ready to shake off Frost Nova if an interrupt triggers it.",
+          "spots": {
+            "boss": [355, 261],
+            "tank": [334, 228],
+            "melee": [380, 291],
+            "ranged": [422, 332],
+            "healer": [368, 337]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Forked Lightning",
@@ -176,6 +214,19 @@
       "y": 371,
       "where": "An optional side trip, not on the route lines: a small round pool full of murlocs east of Ghamoo-ra's room. From the main path bend near the base of his corridor (about (588,485) on this map), follow the narrow tail passage north into the pool; it's also reachable from above via the passage through the Drowned Sacellum.",
       "summary": "An optional murloc boss. His Net roots a random player and drops their threat, so the tank has to re-engage fast. An altar just behind him grants the Blessing of Blackfathom buff after he dies.",
+      "positions": [
+        {
+          "name": "Tank near the shore",
+          "plan": "Tank engages Gelihast right at the water's edge so a Net on him doesn't immediately drag him into the deep pool; if Net catches someone else instead, the tank moves back in fast to reclaim threat before he reaches a different target.",
+          "spots": {
+            "boss": [382, 203],
+            "tank": [438, 203],
+            "melee": [338, 196],
+            "ranged": [285, 134],
+            "healer": [332, 286]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Net",
@@ -223,6 +274,19 @@
       "y": 325,
       "where": "A small nook off the main corridor right where it opens into the Moonshrine Ruins courtyard, on the western side of the ruin - his AzerothCore server spawn point, matching the Zygor Horde quest guide's description of him patrolling 'one of the small nooks on the western side of the map.' He's a patroller, so he may not always be found exactly here.",
       "summary": "An optional Twilight's Hammer shaman and the target of a Horde quest chain. He wraps himself in a shield that strikes back at anyone hitting him in melee.",
+      "positions": [
+        {
+          "name": "Burn him down, watch the shield",
+          "plan": "Tank holds Lorgus while melee keep attacking through his Lightning Shield charges rather than backing off, since the reflect damage is manageable; interrupt Lightning Bolt whenever he casts it at range.",
+          "spots": {
+            "boss": [341, 164],
+            "tank": [357, 127],
+            "melee": [313, 203],
+            "healer": [371, 247],
+            "ranged": [332, 300]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Lightning Shield",
@@ -276,6 +340,19 @@
       "y": 495,
       "where": "He doesn't exist until summoned: a Horde player loots the Fathom Core from the underwater Fathom Stone beneath the walkway in the Moonshrine Ruins, just before the Sanctum. He has no AzerothCore server spawn to check this against - he's created on the fly, not a static world spawn - so this position is an approximate read of that description, not server data.",
       "summary": "Optional, Horde-quest-only encounter. Frost Nova roots everyone near him, so ranged and healers should keep their distance.",
+      "positions": [
+        {
+          "name": "Tank forward, ranged stay back",
+          "plan": "Tank engages Baron Aquanis alone near the front of the room; ranged damage and the healer hang back out of Frost Nova's range so only the tank and melee risk getting rooted.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [320, 300],
+            "healer": [400, 300]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Frost Nova",
@@ -307,6 +384,19 @@
       "y": 210,
       "where": "The Forgotten Pool, a separate flooded cave reached by an underwater swim from the Pool of Ask'ar.",
       "summary": "An optional rare murloc in a fully submerged room. He has no real special abilities; the fight is really a race against your own breath meter.",
+      "positions": [
+        {
+          "name": "Quick kill before breath runs out",
+          "plan": "Everyone stacks in close and burns Old Serra'kis down fast since the room is fully flooded and the real threat is drowning, not his attacks; keep melee and ranged tight around him to end the fight before breath meters run out.",
+          "spots": {
+            "boss": [318, 180],
+            "tank": [368, 180],
+            "melee": [276, 180],
+            "ranged": [225, 284],
+            "healer": [410, 300]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Leech Pulse",
@@ -354,6 +444,19 @@
       "y": 549,
       "where": "The Moonshrine Sanctum, the cult's inner chamber just before Aku'mai's Lair.",
       "summary": "The Twilight's Hammer cult leader. His Sleep effect cannot be interrupted and needs a dispel to wake sleeping players before they get chain-hit, and threat passes off if the tank gets slept.",
+      "positions": [
+        {
+          "name": "Dispel sleepers fast",
+          "plan": "Tank holds Kelris in the center of his chamber among the support pillars; keep a dispel ready the instant Sleep lands so sleeping players don't get chain-hit, since it can't be interrupted, and watch the healer closely during Mind Blast.",
+          "spots": {
+            "boss": [320, 175],
+            "tank": [320, 140],
+            "melee": [280, 205],
+            "ranged": [370, 205],
+            "healer": [320, 260]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Sleep",
@@ -439,6 +542,19 @@
       "y": 583,
       "where": "Aku'mai's Lair, the flooded final chamber beyond the Moonshrine Sanctum.",
       "summary": "A hydra favored by the Old Gods and the dungeon's final boss. His Frenzied Rage spikes his attack speed hard on the tank, and his Poison Cloud ticks nature damage on the group but can be interrupted.",
+      "positions": [
+        {
+          "name": "Stay centered, kick the cloud",
+          "plan": "Keep the whole group clustered in the clear center of Aku'mai's lair away from the acid-stained edges of the room; interrupt Poison Cloud whenever he casts it, and have the healer ready to top the tank through Frenzied Rage's attack-speed spikes.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [360, 220],
+            "healer": [320, 260]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Frenzied Rage",

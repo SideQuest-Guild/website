@@ -74,6 +74,19 @@
       "y": 479,
       "where": "A chamber at the far side of the Entrance Halls, past the stable, at his AzerothCore spawn. The first boss, right past the entrance.",
       "summary": "The first boss and a plain fight. He has one ability worth knowing and dying frees the prisoner who opens the rest of the keep.",
+      "positions": [
+        {
+          "name": "Kick Soul Drain",
+          "plan": "Tank Rethilgore normally and interrupt Soul Drain whenever he channels it, since it immobilizes his target and heals him back.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [390, 220],
+            "healer": [250, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Soul Drain",
@@ -154,6 +167,19 @@
       "y": 195,
       "where": "The kitchen partway down the Dining Hall corridor, before Baron Silverlaine's room, at his AzerothCore spawn, which lands almost exactly on wowforever.be's pin for him here.",
       "summary": "A straightforward fight for most tanks. He drains mana from whoever is tanking him, which only really matters if that's a Paladin.",
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Tank Razorclaw as normal; if the tank is a mana class like a Paladin, keep an eye on mana since his steady drain can run it dry over a long fight.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [390, 220],
+            "healer": [250, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Mana drain",
@@ -201,6 +227,19 @@
       "y": 541,
       "where": "The dining hall at the bottom of the long corridor on the Dining Hall map, at his AzerothCore spawn near the room's south wall.",
       "summary": "The keep's original owner, now undead. His curse cuts healing on its target by three quarters, so it needs to come off fast. wowforever.be lists him as optional.",
+      "positions": [
+        {
+          "name": "Dispel the healing curse fast",
+          "plan": "Tank Silverlaine in the open and dispel Veil of Shadow the moment it lands on anyone, since the 75% healing reduction can snowball into a death if it's left up.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [390, 220],
+            "healer": [250, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Veil of Shadow",
@@ -248,6 +287,21 @@
       "y": 394,
       "where": "A room in the upper hall, past the dining hall, at her AzerothCore spawn. The room is reached much later in the run via a corridor none of our maps draw (see unverified).",
       "summary": "Starts the fight with two adds, a Haunted Servitor and a Wailing Guardsman. Kill the Servitor first; let a pet or off-tank hold the Guardsman if you have one.",
+      "positions": [
+        {
+          "name": "Kill the Servitor first",
+          "plan": "Focus down the Haunted Servitor immediately while a pet or off-tank peels the Wailing Guardsman away from the group; once both adds are down, interrupt Springvale's Holy Light self-heal.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "add": [260, 170],
+            "melee": [300, 210],
+            "ranged": [390, 230],
+            "healer": [250, 230],
+            "third": [380, 170]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Holy Light",
@@ -295,6 +349,19 @@
       "y": 307,
       "where": "In the upper hall area, at his single AzerothCore spawn row - the same section where wowforever.be's route text places him as a rare patrol ('the rare Deathsworn Captain does not always spawn'). No route line is drawn to him since nothing confirms the corridor he patrols.",
       "summary": "A rare spawn that may not be up. If he is, he's an easy bonus kill as long as the tank keeps him away from the group.",
+      "positions": [
+        {
+          "name": "Keep him away from the group",
+          "plan": "If the Deathsworn Captain is up, tank keeps him pulled off to the side away from the rest of the party so his area silence doesn't shut down healing or interrupts.",
+          "spots": {
+            "boss": [313, 192],
+            "tank": [274, 168],
+            "melee": [352, 219],
+            "ranged": [394, 217],
+            "healer": [435, 240]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Silencing shout",
@@ -335,6 +402,21 @@
       "y": 519,
       "where": "The small chamber at the end of the Wall Walk, at his AzerothCore spawn near the room's west side.",
       "summary": "A blind beast that fights alongside several bats. Kill the bats first and keep them facing away from the group.",
+      "positions": [
+        {
+          "name": "Kill bats facing away",
+          "plan": "Kill Odo's bats first, keeping them turned to face away from the party so Sonic Screech's cone doesn't hit the group; then finish off Odo himself.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "add": [260, 200],
+            "melee": [300, 210],
+            "ranged": [390, 230],
+            "healer": [250, 230],
+            "third": [380, 200]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Sonic screech",
@@ -382,6 +464,19 @@
       "y": 434,
       "where": "A room past the Wall Walk (the Observatory), at his AzerothCore spawn - with the Book of Ur on a shelf here. A larger room adjoins behind it, but no other boss's spawn projects into it and no source says what's there, so it's left undrawn (see unverified).",
       "summary": "A big wolf with a draining bite. Simple fight for most tanks, but watch for trash that spawns right after he dies.",
+      "positions": [
+        {
+          "name": "Tank and spank, watch for trash",
+          "plan": "Tank Fenrus normally; be ready for trash to spawn immediately after he dies instead of relaxing right at the kill.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [390, 220],
+            "healer": [250, 230]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Toxic Saliva",
@@ -429,6 +524,21 @@
       "y": 193,
       "where": "Not in a room off the Wall Walk at all: his AzerothCore spawn lands on the ringed stone stairway leading up into Arugal's tower, right where the walkway opens into that circular chamber - matching 'guards the stairs up to Arugal's tower' far better than the Observatory room his skull mark had suggested. His height (z=156) also matches Arugal's exactly, 27 units above Fenrus's room.",
       "summary": "Four worg adds stand in his room; clear them before pulling him, and kill the extra worgs he summons mid-fight quickly.",
+      "positions": [
+        {
+          "name": "Clear the pack, then burn adds fast",
+          "plan": "Clear the four worgs standing in his room before pulling Nandos; when he summons more worgs mid-fight, kill them quickly rather than letting them stack up on the healer.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "add": [260, 170],
+            "melee": [300, 210],
+            "ranged": [390, 230],
+            "healer": [250, 230],
+            "third": [380, 170]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Summon Worg",
@@ -470,6 +580,18 @@
       "n": 10,
       "kind": "boss",
       "name": "Archmage Arugal",
+      "positions": [
+        {
+          "name": "Tower platforms",
+          "plan": "Spread across the upper chamber with a clear sightline from the healer to the tank. Keep ranged away from the melee stuns.",
+          "spots": {}
+        },
+        {
+          "name": "Teleport",
+          "plan": "Locate Arugal before crossing to the next platform. The tank follows, but stops short of breaking line of sight until the healer has moved. If the healer turns hostile, have a hybrid cover Void Bolt.",
+          "spots": {}
+        }
+      ],
       "npc_id": 4275,
       "floor": null,
       "x": null,

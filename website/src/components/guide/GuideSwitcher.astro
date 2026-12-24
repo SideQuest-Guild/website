@@ -3,11 +3,13 @@ import { type Guide, stopId } from "../../data/dungeons";
 
 interface Props {
   guide: Guide;
+  kind: "dungeon" | "raid";
 }
-const { guide } = Astro.props;
+const { guide, kind } = Astro.props;
+const label = kind === "raid" ? "Raid" : "Dungeon";
 ---
 
-<nav aria-label="Raid encounters" data-raid-switcher hidden>
+<nav aria-label={`${label} encounters`} data-guide-switcher hidden>
   <button type="button" data-previous>
     <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
       <path d="m13 3-7 7 7 7" />
@@ -16,7 +18,7 @@ const { guide } = Astro.props;
   </button>
   <label>
     <select aria-label="Choose an encounter">
-      <option value="briefing">Raid overview</option>
+      <option value="briefing">{label} overview</option>
       {guide.video && (
         <option value="video" data-section>
           Video guide
@@ -25,8 +27,13 @@ const { guide } = Astro.props;
       <option value="route" data-section>
         {guide.floors.length ? "Map and route" : "Getting in"}
       </option>
+      {!!guide.special_runs?.length && (
+        <option value="runs" data-section>
+          Special runs
+        </option>
+      )}
       {guide.stops.map((stop) => (
-        <option value={stopId(stop)} data-section={stop.kind === "event" ? "" : undefined}>
+        <option value={stopId(stop)} data-section={kind === "raid" && stop.kind === "event" ? "" : undefined}>
           {stop.n}. {stop.name}
         </option>
       ))}

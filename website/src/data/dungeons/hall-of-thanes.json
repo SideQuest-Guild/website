@@ -89,6 +89,19 @@
       "y": 450,
       "where": "The central tomb chamber, reached by snaking west along the bottom corridor and through the alcove-lined western hall.",
       "summary": "The Ghostly Attendant (An Ancient Grudge) waits in the room just before the western hall. Clear the western hall's alcoves, then fight Faldrim as he patrols the central tomb chamber; killing him completes An Ancient Grudge.",
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Catch Faldrim as he patrols into the central tomb chamber. Dispel Anvilmar's Curse off the tank so it doesn't choke off threat, and kick his shadow bolt-style cast where you can.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Anvilmar's Curse",
@@ -142,6 +155,30 @@
       "y": 315,
       "where": "Up in the natural cavern of the Dark Iron Ingress, reached out the south-east corridor from the tomb chamber through the eastern hall.",
       "summary": "A large fire elemental, heavily guarded by Dark Iron Looters, Bloodhound Runts, Engineers with blasting-powder kegs, and Summoners in the eastern hall and cave approach. A second Dark Iron Summoner patrols the cave by itself; kill it before pulling Magmatus so it can't join the fight. Pull the casters out with line-of-sight and crowd-control the engineers before engaging Magmatus himself; some beta client data also labels this encounter Infurnus, but it's one boss under both names.",
+      "positions": [
+        {
+          "name": "Clear the approach",
+          "plan": "Kill the lone Dark Iron Summoner patrolling the cave first so it can't join later. Pull the casters and engineers out with line-of-sight around the cave corner, crowd-controlling the Engineers' kegs before they can detonate near the group.",
+          "spots": {
+            "boss": [320, 180],
+            "add": [260, 220],
+            "third": [380, 220],
+            "ranged": [320, 260],
+            "healer": [400, 280]
+          }
+        },
+        {
+          "name": "Burn Magmatus",
+          "plan": "With the approach clear, tank Magmatus and spread the group so Combust and Fire Nova's bursts don't stack damage on anyone standing too close together.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 160],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Combust",
@@ -226,6 +263,19 @@
       "y": 305,
       "where": "Patrolling the hallway at the north end of the braziered central hall, just before the bridge.",
       "summary": "A golem that throws the group around with knockbacks and charges. Catch him on his patrol and pull him away from the Dark Iron pack behind you before the bridge north.",
+      "positions": [
+        {
+          "name": "Pull away from the pack",
+          "plan": "Catch Plunder on his patrol and tank him away from the Dark Iron pack behind you before the bridge north, so Knock-up's aerial scatter doesn't land anyone near the pack. Watch the group's health if Charge stuns the healer.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Knock-up",
@@ -279,6 +329,31 @@
       "y": 115,
       "where": "Across the bridge north, in the round, vault-lined Reliquary of Kings.",
       "summary": "The final boss, fought in the round Reliquary of Kings alongside two Lesser Stone Golems met crossing the bridge and two more in the room itself. Kill the golems quickly, loot Durgen's head for Old Ironforge Incursion, and check the vault doors in the room for the Treaty of Understanding tablet before leaving; the doors south back to the entrance open once the dungeon is cleared.",
+      "positions": [
+        {
+          "name": "Kill the golems",
+          "plan": "The two Lesser Stone Golems in the room hit harder than they look - kill them quickly alongside the two carried over from the bridge crossing before committing fully to Durgen.",
+          "spots": {
+            "boss": [320, 180],
+            "add": [250, 150],
+            "third": [390, 150],
+            "tank": [320, 220],
+            "melee": [300, 240],
+            "healer": [400, 250]
+          }
+        },
+        {
+          "name": "Burn Durgen",
+          "plan": "With the golems down, tank and spank. Use a stun on Durgen when you can to interrupt Fear before it scatters the group across the round chamber.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Bleed",

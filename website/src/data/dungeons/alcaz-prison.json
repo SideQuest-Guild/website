@@ -98,6 +98,33 @@
       "y": 460,
       "where": "In a central hall at the end of the main corridor, near the entrance.",
       "summary": "The dungeon's first boss, a naga sea witch fought alongside two Strashaz Enchantresses. CC or burst the adds down fast; their Polymorph is the main danger in the fight.",
+      "positions": [
+        {
+          "name": "CC the adds",
+          "plan": "Pull Ca'zass into the hall and have one DPS lock down an Enchantress while the group focuses the other. Keep melee tight on Ca'zass so her Frost Nova roots are easy to dispel.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "add": [260, 170],
+            "third": [380, 170],
+            "melee": [300, 210],
+            "ranged": [230, 240],
+            "healer": [400, 250]
+          }
+        },
+        {
+          "name": "Blizzard",
+          "plan": "Once both Enchantresses are dead, burn Ca'zass straight down. Step out of Blizzard patches the moment they drop instead of healing through them.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [220, 250],
+            "healer": [400, 240]
+          },
+          "danger": [[280, 220, 30]]
+        }
+      ],
       "abilities": [
         {
           "name": "Frostbolt Volley",
@@ -188,6 +215,19 @@
       "y": 220,
       "where": "The circular room at the heart of the three cells east of the Main Unit block, the map's 'Matarius Cell' cross.",
       "summary": "A Defias overseer whose Overseer's Keyring unlocks the way down to the Maximum Security level (Katerina, Zarla Ober). Required to progress; not skippable.",
+      "positions": [
+        {
+          "name": "Clear the cells first",
+          "plan": "Clear all three cells before engaging Wrex, or his Battle Shout pulls every survivor into the fight. Tank him against the wall away from the cell mouths so stragglers can't flank the healer.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Battle Shout",
@@ -259,6 +299,32 @@
       "y": 480,
       "where": "In the round cell at the end of the main corridor on the Maximum Security Unit map (floor 2), with Commander Folkar chained behind her. Warcraft Tavern: 'After the door, turn right and head into a larger open room. Katerina the Cleaner will be the next boss there ... Behind Katerina, you'll see Commander Folkar.'",
       "summary": "A rogue backed by two Alcaz Chaplains. Her Grievous Garrote keeps ticking damage until the target is healed back above 90% health, so go into the pull topped off. Horde can speak to Commander Folkar afterward for The Honor of the Kor'kron.",
+      "positions": [
+        {
+          "name": "Burst the Chaplains",
+          "plan": "Go in topped off. Kick the Chaplains' heal casts and kill both before they can keep Katerina's health up; Katerina herself can be tanked anywhere in the cell.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "add": [260, 160],
+            "third": [380, 160],
+            "melee": [300, 210],
+            "ranged": [230, 240],
+            "healer": [400, 250]
+          }
+        },
+        {
+          "name": "Finish Katerina",
+          "plan": "With the Chaplains dead, heal whoever Grievous Garrote teleports behind back above 90% right away so the DoT clears, and dispel Deadly Poison off the tank on cooldown.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [290, 210],
+            "ranged": [220, 250],
+            "healer": [400, 240]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Grievous Garrote",
@@ -343,6 +409,31 @@
       "y": 480,
       "where": "The largest chamber on the Maximum Security Unit map (floor 2), reached past Katerina's cell and the mob pack. Warcraft Tavern calls it 'the largest chamber of the dungeon'; the Horde RXP route: 'continue left toward Commander Folkar ... head left again until you see Zarla Ober.'",
       "summary": "The dungeon's final boss. Zarla Ober opens as a spellcaster (Fireball, Flamestrike) and transforms into the dragon Blazeroar at roughly 30% health, healing back to full. Both forms are immune to fire damage, so fire mages and destruction warlocks need another damage source for this fight. Alliance loot Zarla's Journal here for The Dragon's Journal; Horde complete The Honor of the Kor'kron nearby. Mason Connery only offers The Man in the Iron Chains after this kill, and only if The Questioner is still alive.",
+      "positions": [
+        {
+          "name": "Zarla Ober, caster phase",
+          "plan": "Kick every Fireball and step out of Flamestrike patches the instant they land. Spread casters out so one patch can't tag two people.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "melee": [300, 210],
+            "ranged": [230, 250],
+            "healer": [400, 250]
+          },
+          "danger": [[260, 230, 30]]
+        },
+        {
+          "name": "Blazeroar transform",
+          "plan": "The instant she becomes Blazeroar at 30%, the tank turns her away from the group so Flame Breath's cone misses everyone else. Stop any fire damage, give melee extra healing for Searing Scales, and keep ranged far enough back that Terrifying Roar can't fear them into her.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 230],
+            "melee": [300, 150],
+            "ranged": [220, 110],
+            "healer": [400, 120]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Fireball",
@@ -414,6 +505,13 @@
       "n": 9,
       "kind": "boss",
       "name": "The Questioner",
+      "positions": [
+        {
+          "name": "Behind the locked door",
+          "plan": "Let the tank enter first and collect both Truthfinders. Keep the doorway clear for heals and finish the pair before moving onto the Questioner. Stay in range to interrupt Drain Life.",
+          "spots": {}
+        }
+      ],
       "npc_id": 256236,
       "floor": null,
       "x": null,

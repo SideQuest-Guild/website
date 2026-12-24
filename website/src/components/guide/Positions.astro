@@ -1,21 +1,47 @@
 ---
 import type { ImageMetadata } from "astro";
 import LinkedText from "../dungeon/LinkedText.astro";
-import type { Stop, spellLinker } from "../../data/dungeons";
+import {
+  type Guide,
+  type Stop,
+  type spellLinker,
+  floorImage,
+  isMapped,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  positionWidth,
+} from "../../data/dungeons";
 
 interface Props {
   id: string;
-  boss: string;
-  arena: string;
-  width?: number;
-  positions: NonNullable<Stop["positions"]>;
+  guide: Guide;
+  stop: Stop;
   linkSpells: ReturnType<typeof spellLinker>;
 }
-const { id, boss, arena, width = 640, positions, linkSpells } = Astro.props;
+const { id, guide, stop, linkSpells } = Astro.props;
+const { name: boss, arena } = stop;
+const width = positionWidth(stop);
+const positions = stop.positions!;
 const overheads = import.meta.glob<ImageMetadata>("../../../assets/arenas/*.webp", { eager: true, import: "default" });
-const image = overheads[`../../../assets/arenas/${arena}.webp`];
+const floor = !arena && isMapped(stop) ? guide.floors[stop.floor] : undefined;
+const image = floor ? floorImage(guide, floor) : overheads[`../../../assets/arenas/${arena}.webp`];
 if (!image) throw new Error(`Missing arena for ${boss}: ${arena}`);
 const roundHall = arena === "sonya-round-hall";
+// Clamp the camera rather than clipping the room at the edge of the parchment.
+function offset(center: number, span: number, extent: number) {
+  return `${(-100 * Math.max(0, Math.min(extent - span, center - span / 2))) / span}%`;
+}
+const crop =
+  floor && isMapped(stop)
+    ? {
+        left: offset(stop.roomCenter?.[0] ?? stop.x, width / 4, MAP_WIDTH),
+        top: offset(stop.roomCenter?.[1] ?? stop.y, 90, MAP_HEIGHT),
+        width: `${(100 * MAP_WIDTH) / (width / 4)}%`,
+        height: `${(100 * MAP_HEIGHT) / 90}%`,
+        maxWidth: "none",
+        objectFit: "fill",
+      }
+    : undefined;
 const raidMarks = {
   star: ["Star", "#ffe34b", "M0 -14 4 -5 14 -4 6 3 9 13 0 7 -9 13 -6 3 -14 -4 -4 -5Z"],
   moon: ["Moon", "#b4deff", "M-5 -13A14 14 0 1 1 -13 5A12 12 0 0 0 -5 -13Z"],
@@ -34,7 +60,7 @@ const markers = {
   healer: ["Healer", "+", "var(--answer-healer)"],
   target: ["Marked player", "X", "var(--gold)"],
   second: ["Second mark", "Y", "var(--gold)"],
-  stack: ["Raid stack", "S", "var(--route)"],
+  stack: [floor ? "Group stack" : "Raid stack", "S", "var(--route)"],
 } as const;
 const hasTabs = positions.length > 1;
 ---
@@ -99,7 +125,9 @@ const hasTabs = positions.length > 1;
                 loading="lazy"
                 width={image.width}
                 height={image.height}
-                alt={`${boss} arena from above`}
+                class:list={{ parchment: floor }}
+                style={crop}
+                alt={floor ? `${boss} on the ${floor.title} floor map` : `${boss} arena from above`}
               />
               <svg
                 viewBox={`${(640 - width) / 2} 0 ${width} 360`}
@@ -196,7 +224,7 @@ const hasTabs = positions.length > 1;
           <figcaption>
             <div class="phase-title">
               <strong>{name}</strong>
-              {hasTabs && (
+              {(hasTabs || route.length > 0) && (
                 <button type="button" data-replay hidden aria-label="Replay movement">
                   <svg
                     width="17"
@@ -261,7 +289,18 @@ const hasTabs = positions.length > 1;
     })}
     <small>
       Suggested positions ·{" "}
-      {roundHall ? (
+      {floor ? (
+        <>
+          {floor.title} · Not to scale ·{" "}
+          {floor.credit ? (
+            <a href={floor.credit.url} target="_blank" rel="noopener">
+              {floor.credit.name}
+            </a>
+          ) : (
+            "In-game map"
+          )}
+        </>
+      ) : roundHall ? (
         <>
           <a href="https://umbralmarket.com/forever/raids/barrow-deeps/explore#7" target="_blank" rel="noopener">
             Umbral Market terrain
@@ -422,28 +461,31 @@ const hasTabs = positions.length > 1;
         viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
       }
       const tabs = plans.querySelector<HTMLElement>(".phase-tabs");
-      if (!tabs) continue;
-      const panels = [...plans.querySelectorAll<HTMLElement>("[role=tabpanel]")];
-      let current: HTMLElement;
+      const panels = [...plans.querySelectorAll<HTMLElement>("figure")];
+      let current = panels[0]!;
       let previous: HTMLElement | undefined;
-      const { select } = setupTablist(tabs, (tab) => {
-        const next = panels.find((panel) => panel.id === tab.getAttribute("aria-controls"))!;
-        if (next === current) return;
-        if (current) {
+      if (tabs) {
+        for (const panel of panels) panel.hidden = panel !== current;
+        setupTablist(tabs, (tab) => {
+          const next = panels.find((panel) => panel.id === tab.getAttribute("aria-controls"))!;
+          if (next === current) return;
           previous = current;
           if (!reducedMotion.matches) moveFormation(current, next);
-        }
-        for (const panel of panels) panel.hidden = panel !== next;
-        current = next;
-        const changed =
-          previous &&
-          [...current.querySelectorAll<SVGGElement>("[data-unit]")].some((unit) => {
+          current.hidden = true;
+          current = next;
+          current.hidden = false;
+          const changed = [...current.querySelectorAll<SVGGElement>("[data-unit]")].some((unit) => {
             const old = previous!.querySelector(`[data-unit="${unit.dataset.unit}"]`);
             return old?.getAttribute("transform") !== unit.getAttribute("transform");
           });
-        current.querySelector<HTMLButtonElement>("[data-replay]")!.hidden = !changed && !current.querySelector("line");
-        if (dialog.open) centerMap();
-      });
+          current.querySelector<HTMLButtonElement>("[data-replay]")!.hidden =
+            !changed && !current.querySelector("line");
+          if (dialog.open) centerMap();
+        });
+        tabs.hidden = false;
+      }
+      if (current.querySelector("line")) current.querySelector<HTMLButtonElement>("[data-replay]")!.hidden = false;
+      else if (!tabs) continue;
       plans.addEventListener(
         "click",
         (event) => {
@@ -454,8 +496,6 @@ const hasTabs = positions.length > 1;
         { signal },
       );
       reducedMotion.addEventListener("change", () => stopMotion(current), { signal });
-      tabs.hidden = false;
-      select(tabs.querySelector("button")!);
     }
   });
 </script>
@@ -571,6 +611,7 @@ const hasTabs = positions.length > 1;
   }
   .arena {
     position: relative;
+    overflow: hidden;
     margin-inline: auto;
     width: 100%;
     outline: 1px solid var(--stone);
@@ -583,6 +624,12 @@ const hasTabs = positions.length > 1;
     height: 100%;
     width: 100%;
     object-fit: cover;
+  }
+  .parchment {
+    opacity: 0.76;
+  }
+  .parchment + .board [data-unit] {
+    filter: drop-shadow(0 1px 2px #090e1b);
   }
   .hazard {
     fill: #ee29365e;

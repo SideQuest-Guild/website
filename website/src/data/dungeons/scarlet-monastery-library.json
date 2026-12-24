@@ -66,6 +66,26 @@
       "n": 2,
       "kind": "boss",
       "name": "Houndmaster Loksey",
+      "positions": [
+        {
+          "name": "Tracking Hounds",
+          "plan": "Catch the hounds as they cross the room. Control what you can and kill the loose ones first. Keep the tank in sight from the entrance.",
+          "spots": {
+            "boss": [266, 95],
+            "tank": [302, 145],
+            "add": [273, 158],
+            "third": [340, 155],
+            "fourth": [198, 133],
+            "melee": [240, 174],
+            "healer": [328, 56]
+          }
+        },
+        {
+          "name": "Loksey",
+          "plan": "Once the hounds are dead, move back to Loksey. Keep him in the cleared room while the healer catches up.",
+          "spots": { "boss": [266, 95], "tank": [300, 119], "melee": [228, 76], "healer": [328, 56] }
+        }
+      ],
       "npc_id": 3974,
       "floor": 0,
       "x": 311,
@@ -156,6 +176,45 @@
       "n": 5,
       "kind": "boss",
       "name": "Arcanist Doan",
+      "roomCenter": [849, 422],
+      "positions": [
+        {
+          "name": "Doorway",
+          "plan": "Bring Doan north out of the circular room. Tank him in the doorway with the healer and ranged spread across the cleared hall. Keep the left corner free for cover.",
+          "spots": {
+            "boss": [320, 184],
+            "tank": [320, 142],
+            "melee": [320, 224],
+            "ranged": [299, 49],
+            "healer": [369, 72]
+          }
+        },
+        {
+          "name": "Arcane Bubble",
+          "plan": "The shield near half health signals Detonation. Run through the doorway, turn left and break line of sight behind the wall. Wait until the blast lands.",
+          "spots": { "boss": [320, 184], "stack": [197, 103] },
+          "moves": [
+            [320, 225, 320, 104],
+            [320, 104, 197, 103]
+          ],
+          "danger": [[320, 184, 52]]
+        },
+        {
+          "name": "After Detonation",
+          "plan": "Send the tank back into the doorway first. Let melee pass through to the far side and spread the casters back out in the hall.",
+          "spots": {
+            "boss": [320, 184],
+            "tank": [320, 142],
+            "melee": [320, 224],
+            "ranged": [299, 49],
+            "healer": [369, 72]
+          },
+          "moves": [
+            [197, 103, 320, 103],
+            [320, 103, 320, 142]
+          ]
+        }
+      ],
       "npc_id": 6487,
       "floor": 0,
       "x": 845,

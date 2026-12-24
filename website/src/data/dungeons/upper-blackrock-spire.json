@@ -180,6 +180,13 @@
           "note": "Caster DPS ring."
         }
       ],
+      "positions": [
+        {
+          "name": "Tank and spank, soak Fire Nova",
+          "plan": "A straightforward captive fire elemental; keep melee tight on the tank only since Fire Nova and stacking Flame Buffet punish anyone else standing in melee range.",
+          "spots": { "boss": [320, 180], "tank": [320, 145], "ranged": [260, 220], "healer": [380, 225] }
+        }
+      ],
       "optional": false
     },
     {
@@ -231,6 +238,13 @@
           "quality": "rare",
           "slot": "Cloth shoulder",
           "note": "Healer shoulders."
+        }
+      ],
+      "positions": [
+        {
+          "name": "Pull him away from the eggs",
+          "plan": "Optional dragon fight summoned at Father Flame; drag him off to a clear corner away from the Rookery's dragon eggs so stray damage doesn't hatch whelp adds, and burn any Rookery Hatchers on sight.",
+          "spots": { "boss": [320, 180], "tank": [320, 145], "ranged": [260, 220], "healer": [380, 225] }
         }
       ],
       "optional": true
@@ -286,6 +300,13 @@
           "note": "Melee weapon."
         }
       ],
+      "positions": [
+        {
+          "name": "Tank and spank on the landing",
+          "plan": "A fast optional fight once the surrounding trash is clear; nothing more than steady tank healing through Backhand's stun and Head Crack's big hits.",
+          "spots": { "boss": [320, 180], "tank": [320, 145], "ranged": [260, 220], "healer": [380, 225] }
+        }
+      ],
       "optional": true
     },
     {
@@ -331,6 +352,13 @@
           "quality": "rare",
           "slot": "Libram",
           "note": "Paladin relic."
+        }
+      ],
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "A rare spawn with no special mechanics; just a standard tank-and-spank between the two side rooms where he's known to show up.",
+          "spots": { "boss": [320, 180], "tank": [320, 145], "ranged": [260, 220], "healer": [380, 225] }
         }
       ],
       "optional": true
@@ -443,6 +471,31 @@
           "note": "Tank/melee plate head."
         }
       ],
+      "positions": [
+        {
+          "name": "On the arena floor",
+          "plan": "Wait for Gyth to come down from the balcony. Turn the breath away from the raid and keep a second tank ready in case the first is frozen.",
+          "spots": {
+            "boss": [228, 185],
+            "tank": [267, 141],
+            "offtank": [198, 115],
+            "ranged": [186, 293],
+            "healer": [255, 328]
+          }
+        },
+        {
+          "name": "Rend dismounts",
+          "plan": "At about 20%, take Rend off Gyth with the second tank. Switch damage onto Rend and back out of Whirlwind.",
+          "spots": {
+            "boss": [228, 185],
+            "tank": [267, 141],
+            "add": [170, 157],
+            "offtank": [133, 125],
+            "ranged": [186, 293],
+            "healer": [255, 328]
+          }
+        }
+      ],
       "optional": false
     },
     {
@@ -503,6 +556,13 @@
           "note": "Melee DPS legs."
         }
       ],
+      "positions": [
+        {
+          "name": "Tank and spank, ranged stays back",
+          "plan": "A straightforward captive core hound in his pen; ranged should stand at max distance so Fear doesn't scatter them into Flamebreak's knockback.",
+          "spots": { "boss": [320, 185], "tank": [320, 150], "ranged": [320, 290], "healer": [260, 250] }
+        }
+      ],
       "optional": false
     },
     {
@@ -554,6 +614,19 @@
           "quality": "rare",
           "slot": "Back",
           "note": "Caster DPS back."
+        }
+      ],
+      "positions": [
+        {
+          "name": "Kick the channel, burn through 40%",
+          "plan": "Only summoned for the class quest; interrupt or kill the channeling adds the moment they spawn so the cast doesn't finish, and brace for raid-wide Shadow Bolt Volley once the adds stop below 40%.",
+          "spots": {
+            "boss": [320, 185],
+            "add": [260, 150],
+            "tank": [320, 150],
+            "ranged": [260, 230],
+            "healer": [380, 230]
+          }
         }
       ],
       "optional": true
@@ -671,6 +744,48 @@
           "quality": "rare",
           "slot": "Cloth head",
           "note": "Caster DPS head."
+        }
+      ],
+      "positions": [
+        {
+          "name": "Chromatic Guards",
+          "plan": "Assign one tank per guard. Kill the main tank’s guard first so that tank can pick up Drakkisath. Finish the other guard before switching to the boss.",
+          "spots": {
+            "boss": [362, 203],
+            "tank": [290, 178],
+            "offtank": [435, 242],
+            "add": [315, 222],
+            "third": [398, 256],
+            "melee": [320, 263],
+            "ranged": [205, 298],
+            "healer": [470, 305]
+          }
+        },
+        {
+          "name": "Conflagration",
+          "plan": "Keep both tanks on the same side for the Conflagration taunt swap. Melee attack from behind, and ranged stay clear of Thunderclap.",
+          "spots": {
+            "boss": [362, 203],
+            "tank": [359, 141],
+            "offtank": [415, 166],
+            "melee": [350, 247],
+            "ranged": [212, 268],
+            "healer": [465, 282]
+          }
+        },
+        {
+          "name": "Charge",
+          "plan": "Take the charge away from the group into the open side of the room. Leave the rest of the party behind Drakkisath.",
+          "spots": {
+            "boss": [362, 203],
+            "tank": [359, 141],
+            "offtank": [415, 166],
+            "melee": [350, 247],
+            "target": [170, 175],
+            "ranged": [242, 300],
+            "healer": [465, 282]
+          },
+          "moves": [[212, 268, 170, 174]]
         }
       ],
       "optional": false

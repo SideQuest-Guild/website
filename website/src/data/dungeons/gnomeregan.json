@@ -61,6 +61,24 @@
       "floor": 0,
       "x": 826,
       "y": 438,
+      "positions": [
+        {
+          "name": "Chomper",
+          "plan": "Start the cave-in event with Emi. Keep Chomper next to Grubbis so the tank can hold both. Stun and kill the basilisk first if it breaks loose.",
+          "spots": {
+            "boss": [311, 165],
+            "add": [308, 203],
+            "tank": [345, 178],
+            "melee": [266, 209],
+            "healer": [153, 213]
+          }
+        },
+        {
+          "name": "Grubbis",
+          "plan": "Once Chomper is down, turn back to Grubbis. Keep him at the far end of the flooded cave with the healer at the open end.",
+          "spots": { "boss": [311, 165], "tank": [345, 178], "melee": [272, 167], "healer": [153, 213] }
+        }
+      ],
       "where": "A flooded side-cave east of the Hall of Gears. Grubbis has no spawn of his own in the server data (AzerothCore scripts him as a summon off Blastmaster Emi Shortfuse's cave-in event), so this pin is Emi's own spawn point inside the cave, where the fight actually happens.",
       "summary": "Grubbis and his pet basilisk Chomper only spawn after Blastmaster Emi Shortfuse's cave-in event is triggered near the entrance. A fast group that never talks to her skips this fight entirely; a full clear gets an easy tank-and-spank with a pet to manage.",
       "abilities": [
@@ -114,6 +132,19 @@
       "floor": 0,
       "x": 581,
       "y": 381,
+      "positions": [
+        {
+          "name": "Clear, then tank-and-spank",
+          "plan": "Clear the junction before pulling. Hold the boss at the bend where the healer has a clear line of sight and use non-Frost damage.",
+          "spots": {
+            "boss": [314, 187],
+            "tank": [336, 145],
+            "melee": [280, 211],
+            "healer": [350, 297],
+            "ranged": [413, 324]
+          }
+        }
+      ],
       "where": "The passage leading east out of the Hall of Gears, on the way toward Grubbis's flooded cave.",
       "summary": "A mass of radioactive ooze formed from the city's contamination. Clear the room's trash before pulling; the fight itself is a straightforward tank-and-spank.",
       "abilities": [
@@ -200,6 +231,19 @@
       "floor": 1,
       "x": 248,
       "y": 461,
+      "positions": [
+        {
+          "name": "Position, don't kick",
+          "plan": "Turn Megavolt toward the edge of the platform. Spread the healer and ranged to opposite sides, keeping melee at maximum reach so Chain Bolt has fewer jumps.",
+          "spots": {
+            "boss": [301, 171],
+            "tank": [345, 155],
+            "melee": [261, 191],
+            "healer": [277, 267],
+            "ranged": [219, 94]
+          }
+        }
+      ],
       "where": "Center platform of the Launch Bay.",
       "summary": "A gnomish spider-tank mech piloted by a lieutenant. Megavolt and Chain Bolt can't be interrupted, so the fight is about positioning rather than kicks.",
       "abilities": [
@@ -259,6 +303,19 @@
       "floor": 2,
       "x": 442,
       "y": 582,
+      "positions": [
+        {
+          "name": "Spread, back into a corner",
+          "plan": "Put the tank against a corner and turn Arcing Smash away from the group. Keep casters out of Crowd Pummel and leave the passage clear.",
+          "spots": {
+            "boss": [310, 210],
+            "tank": [345, 181],
+            "melee": [282, 238],
+            "healer": [189, 215],
+            "ranged": [390, 262]
+          }
+        }
+      ],
       "where": "The room at the bottom of the ring-shaped Engineering Labs.",
       "summary": "A gnomish mech that hits everyone close to it. Keep the group spread and backed into a corner so its cone and pummel can't catch the whole party at once.",
       "abilities": [
@@ -349,6 +406,31 @@
       "floor": 3,
       "x": 438,
       "y": 419,
+      "positions": [
+        {
+          "name": "Tunnel pull",
+          "plan": "Clear the tunnel and keep a melee interrupt beside the Ambassador for Fireball.",
+          "spots": {
+            "boss": [352, 150],
+            "tank": [363, 114],
+            "melee": [340, 189],
+            "healer": [294, 297],
+            "ranged": [335, 254]
+          }
+        },
+        {
+          "name": "Burning Servant",
+          "plan": "Intercept the Servant before it reaches the healer. Focus it down, then go back to interrupting the Ambassador.",
+          "spots": {
+            "boss": [352, 150],
+            "tank": [348, 188],
+            "add": [323, 218],
+            "melee": [360, 236],
+            "healer": [294, 297],
+            "ranged": [298, 268]
+          }
+        }
+      ],
       "where": "Patrolling the Dark Iron Agent tunnel itself, close to stop 6's packs near the Engineering Labs end of the approach, not in an alcove by Thermaplugg's door.",
       "summary": "A rare spawn that is not always up. Skip him if he isn't there; if he is, he summons a Burning Servant add and throws fire.",
       "abilities": [
@@ -408,6 +490,32 @@
       "floor": 3,
       "x": 316,
       "y": 202,
+      "positions": [
+        {
+          "name": "Center",
+          "plan": "Tank Thermaplugg in the center of Tinkers’ Court. Re-taunt after Knock Away and kill Walking Bombs while they are still crossing the room.",
+          "spots": {
+            "boss": [302, 166],
+            "tank": [308, 127],
+            "melee": [303, 207],
+            "ranged": [207, 238],
+            "healer": [420, 168]
+          }
+        },
+        {
+          "name": "50% and 20%",
+          "plan": "As the waves speed up, send a ranged player to the button beside the active dispenser. Everyone else intercepts loose bombs before they reach the center.",
+          "spots": {
+            "boss": [302, 166],
+            "tank": [308, 127],
+            "melee": [255, 190],
+            "ranged": [146, 290],
+            "healer": [420, 168],
+            "add": [195, 216]
+          },
+          "moves": [[207, 238, 146, 290]]
+        }
+      ],
       "where": "His round throne room, Tinkers' Court, six bomb dispensers built into the walls around it.",
       "summary": "The final boss and the architect of Gnomeregan's fall. He periodically activates the dispensers to release Walking Bombs that must be killed or defused before they reach the party, and this happens faster as his health drops.",
       "abilities": [

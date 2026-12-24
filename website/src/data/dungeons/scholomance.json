@@ -131,7 +131,20 @@
       "dps": "Remove Curse of Weakness or Curse of Impotence where you can.",
       "kicks_cc": "Dispel Curse of Weakness and Curse of Impotence; Paralyzing Poison can't be removed.",
       "loot": [],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Hallway",
+          "plan": "Pull her into the open floor east of the chamber's furniture wall; nothing about the fight calls for special positioning, so just hold her in place and dispel her curses as they land.",
+          "spots": {
+            "boss": [265, 208],
+            "tank": [223, 198],
+            "melee": [308, 205],
+            "ranged": [182, 219],
+            "healer": [142, 201]
+          }
+        }
+      ]
     },
     {
       "n": 3,
@@ -189,7 +202,31 @@
           "note": "Caster DPS."
         }
       ],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Porch formation",
+          "plan": "Face him into the solid wall north of the brazier so Wing Flap's knockback can't throw anyone out a side window. Stay out of his frontal cone and dispel Curse of Tongues.",
+          "spots": {
+            "boss": [320, 165],
+            "tank": [320, 128],
+            "melee": [295, 205],
+            "ranged": [350, 215],
+            "healer": [320, 245]
+          }
+        },
+        {
+          "name": "Dominate Mind",
+          "plan": "When he mind-controls an ally, peel off and control them without killing them, then fall back into formation once it ends.",
+          "spots": {
+            "boss": [320, 165],
+            "tank": [320, 128],
+            "ally": [250, 170],
+            "melee": [295, 205],
+            "healer": [320, 245]
+          }
+        }
+      ]
     },
     {
       "n": 4,
@@ -241,7 +278,31 @@
           "note": "Druid or rogue."
         }
       ],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Opening",
+          "plan": "Engage her in the center of the Hall of Illusions, away from the furniture dividers, so copies don't spawn out of sight when she splits.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 135],
+            "melee": [290, 200],
+            "ranged": [360, 210],
+            "healer": [260, 225]
+          }
+        },
+        {
+          "name": "Summon Illusions",
+          "plan": "When she splits, pick up every attacking copy with the tank while the group looks for the one with already-depleted health and refocuses it instead of a fresh copy. Spread healing until the real Jandice is found.",
+          "spots": {
+            "boss": [320, 171],
+            "tank": [311, 122],
+            "add": [221, 157],
+            "target": [274, 217],
+            "healer": [387, 247]
+          }
+        }
+      ]
     },
     {
       "n": 5,
@@ -325,7 +386,20 @@
           "note": "Warrior/paladin DPS."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Fight him with your back against the dead-end wall south of the entrance so Knock Away sends you into stone, not back into the cleared Great Ossuary packs. Healer stays outside War Stomp range.",
+          "spots": {
+            "boss": [320, 200],
+            "tank": [320, 235],
+            "melee": [290, 165],
+            "ranged": [320, 120],
+            "healer": [320, 90]
+          }
+        }
+      ]
     },
     {
       "n": 7,
@@ -377,7 +451,20 @@
           "note": "Tanks or plate DPS."
         }
       ],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Hold him away from the ranged players so they avoid Defiling Aura, and keep melee spread so Cleave only ever catches one extra person.",
+          "spots": {
+            "boss": [300, 175],
+            "tank": [300, 140],
+            "melee": [270, 205],
+            "ranged": [400, 190],
+            "healer": [410, 230]
+          }
+        }
+      ]
     },
     {
       "n": 8,
@@ -423,7 +510,20 @@
           "note": "Casters."
         }
       ],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Keep him on the raised dais but reposition off Flamestrike patches the instant they drop; stay outside Blast Wave range rather than healing through the slow.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 135],
+            "melee": [290, 200],
+            "ranged": [380, 205],
+            "healer": [400, 240]
+          }
+        }
+      ]
     },
     {
       "n": 9,
@@ -481,7 +581,31 @@
           "note": "Rogue or warrior DPS."
         }
       ],
-      "optional": true
+      "optional": true,
+      "positions": [
+        {
+          "name": "Add control",
+          "plan": "Keep Kormok controlled centrally while the tank collects summoned Bone Minions before they reach the healer; interrupt or burn down Bone Mages immediately.",
+          "spots": {
+            "boss": [242, 198],
+            "tank": [200, 201],
+            "add": [283, 175],
+            "third": [302, 222],
+            "healer": [306, 279]
+          }
+        },
+        {
+          "name": "Enrage",
+          "plan": "Once he enrages, pop a tank defensive and burn remaining health; stop trickling heals and start topping off ahead of the melee pressure spike.",
+          "spots": {
+            "boss": [242, 198],
+            "tank": [200, 201],
+            "melee": [285, 192],
+            "ranged": [311, 235],
+            "healer": [304, 300]
+          }
+        }
+      ]
     },
     {
       "n": 10,
@@ -539,7 +663,20 @@
           "note": "Tanks."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Inside the laboratory",
+          "plan": "Fight against a cleared wall to limit Chill Nova's knockback distance, and keep an interrupt ready for Frostbolt Volley with a backup in case the caller gets Frozen or Feared.",
+          "spots": {
+            "boss": [355, 247],
+            "tank": [394, 247],
+            "melee": [308, 240],
+            "ranged": [251, 284],
+            "healer": [244, 175]
+          }
+        }
+      ]
     },
     {
       "n": 11,
@@ -597,7 +734,20 @@
           "note": "Part of the Necropile Raiment set; caster DPS."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Interrupt rotation",
+          "plan": "Hold her in the middle of the classroom and coordinate interrupts between Heal and Flash Heal; dispel Renew and Corruption whenever they land.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "melee": [290, 210],
+            "ranged": [230, 195],
+            "healer": [400, 200]
+          }
+        }
+      ]
     },
     {
       "n": 12,
@@ -649,7 +799,31 @@
           "note": "Part of the Bloodmail Regalia set; hunters or shaman."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Keep the tank's health topped through Rend's bleed and Backhand stuns in the Hall of the Damned's open office.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "melee": [290, 210],
+            "ranged": [380, 205],
+            "healer": [320, 250]
+          }
+        },
+        {
+          "name": "Enrage",
+          "plan": "Save a tank cooldown for Enrage and ramp healing immediately once it starts; burn remaining health hard to shorten the window.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "melee": [290, 210],
+            "ranged": [380, 205],
+            "healer": [320, 250]
+          }
+        }
+      ]
     },
     {
       "n": 13,
@@ -701,7 +875,21 @@
           "note": "Part of the Cadaverous Garb set; druid or rogue."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Disease spread",
+          "plan": "Hold him in the center of the carpeted hall and spread the group out; whoever gets Volatile Infection steps away from everyone else immediately until it's cured, since standing near an infected ally spreads the damage.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "melee": [290, 210],
+            "ranged": [380, 150],
+            "healer": [230, 200],
+            "ally": [400, 260]
+          }
+        }
+      ]
     },
     {
       "n": 14,
@@ -753,7 +941,20 @@
           "note": "Druid or rogue."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Use the long north-south carpeted strip to fight with your back against the far wall, containing Knock Away; stay out of Sundering Cleave and Trample range as his armor stacks fall off.",
+          "spots": {
+            "boss": [320, 200],
+            "tank": [320, 240],
+            "melee": [290, 160],
+            "ranged": [320, 100],
+            "healer": [320, 60]
+          }
+        }
+      ]
     },
     {
       "n": 15,
@@ -805,7 +1006,31 @@
           "note": "Tanks or plate DPS."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "CC the guards",
+          "plan": "Lock down his linked guards with crowd control before the pull so they don't join the fight; call out the moment anyone eats Veil of Shadow.",
+          "spots": {
+            "boss": [239, 157],
+            "tank": [195, 143],
+            "add": [276, 118],
+            "third": [295, 168],
+            "ranged": [230, 231]
+          }
+        },
+        {
+          "name": "Boss fight",
+          "plan": "With the guards locked down, burn the boss while staying out of Unholy Aura; hold off on big heals until Veil of Shadow is dispelled.",
+          "spots": {
+            "boss": [239, 157],
+            "tank": [195, 143],
+            "melee": [276, 180],
+            "ranged": [232, 247],
+            "healer": [170, 212]
+          }
+        }
+      ]
     },
     {
       "n": 16,
@@ -863,7 +1088,20 @@
           "note": "Part of the Bloodmail Regalia set; hunters or shaman."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Pull her away from the dividing wall so a feared player can't run into another pack; keep the healer outside Silence range and top off Curse of Agony before a Fear removes control.",
+          "spots": {
+            "boss": [280, 180],
+            "tank": [280, 145],
+            "melee": [250, 210],
+            "ranged": [180, 200],
+            "healer": [160, 260]
+          }
+        }
+      ]
     },
     {
       "n": 17,
@@ -928,7 +1166,34 @@
           "note": "Warrior/paladin DPS."
         }
       ],
-      "optional": false
+      "optional": false,
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Keep him near the center of the antechamber so a teleported player can rejoin quickly; interrupt Arcane Missiles and dispel Shadow Shield and Curse of the Darkmaster where you can.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 135],
+            "melee": [290, 205],
+            "ranged": [230, 195],
+            "healer": [400, 210]
+          }
+        },
+        {
+          "name": "Shadow Portal",
+          "plan": "Whoever gets teleported clears the weak undead guards in their side room and runs straight back to the group instead of lingering.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 135],
+            "target": [150, 170],
+            "healer": [400, 210]
+          },
+          "moves": [
+            [320, 170, 150, 170],
+            [150, 170, 320, 170]
+          ]
+        }
+      ]
     }
   ],
   "route_paths": [

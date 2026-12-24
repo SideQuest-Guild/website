@@ -91,6 +91,21 @@
       "y": 256,
       "where": "A small round chamber at the end of the western side passage: from the trogg cave, take the passage that runs back north beside the ramp you came down, fighting more troggs, and it ends at his chamber. Maur Grimtotem's corpse (the Lost Satchel quest) lies at its door. Groups that skip him take the other ramp.",
       "summary": "An elite Trogg guarded by two more Troggs. Easy fight, and skippable if you've already got his loot or no quest need: worth the short detour if you're still on Searching for the Lost Satchel (his cave holds the corpse) or need more Ragefire Trogg/Shaman kills for Testing an Enemy's Strength.",
+      "positions": [
+        {
+          "name": "Tank and spank",
+          "plan": "Tank Oggleflint and his two trogg guards together in his cave; spread melee slightly since Cleave also hits whoever stands next to the tank's target.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "add": [260, 200],
+            "melee": [300, 210],
+            "ranged": [390, 230],
+            "healer": [250, 230],
+            "third": [380, 200]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Cleave",
@@ -138,6 +153,19 @@
       "y": 389,
       "where": "The crossing at the middle of the lava cavern, a pit split into lava-filled corners with stone bridges between them. You reach the cavern up the second ramp from the trogg cave, through the green chamber of Earthborers and Molten Elementals.",
       "summary": "A fire elemental standing where the bridges cross. Clear the trash packs in the four corners and watch for a patrol before pulling; his knockback can send people into the lava if you fight too close to the edge.",
+      "positions": [
+        {
+          "name": "Bridge junction",
+          "plan": "Clear the trash packs in the four corners before pulling; tank Taragaman well back from the bridge edges so his knockback can't send anyone into the lava, and spread out slightly for Fire Nova.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [318, 141],
+            "melee": [318, 219],
+            "healer": [315, 314],
+            "ranged": [412, 224]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Uppercut",
@@ -191,6 +219,20 @@
       "y": 568,
       "where": "The blue-floored room at the bottom of the chasm, down the passage from the lava cavern's south-west corner.",
       "summary": "An orc warlock with two Searing Blade guards. His curse and burn are an annoyance more than a threat, but they do make the fight a bit of a healing and threat check for a new tank.",
+      "positions": [
+        {
+          "name": "Cave pull",
+          "plan": "Tank Jergosh and his two Searing Blade guards together; dispel Curse of Weakness off the tank so threat generation doesn't fall too far behind, and keep healing steady through Immolate's burn.",
+          "spots": {
+            "boss": [348, 150],
+            "add": [385, 111],
+            "tank": [320, 115],
+            "melee": [313, 189],
+            "ranged": [262, 145],
+            "healer": [278, 88]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Immolate",
@@ -244,6 +286,21 @@
       "y": 580,
       "where": "On the walkway that runs along the back of Jergosh's room, a level above it: hop onto the low wall behind where Jergosh stood and follow the walkway east. The long way round is the path out of the bottom of the lava cavern.",
       "summary": "A satyr with two Searing Blade Cultist guards, reached by a short climb behind Jergosh rather than any backtrack. Required alongside Jergosh for Hidden Enemies, and the Searing Blade orcs guarding the walkway up can finish The Power to Destroy... if you still need those drops; the long way back through the lava cavern's lower path also reaches him if your group would rather clear more trash, but the climb behind Jergosh is faster.",
+      "positions": [
+        {
+          "name": "Tank and spank, dispel poison",
+          "plan": "Tank Bazzalan and his two cultist guards together after the climb up; dispel or cleanse Deadly Poison off his melee target so it doesn't stack up over the fight.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "add": [260, 200],
+            "melee": [300, 210],
+            "ranged": [390, 230],
+            "healer": [250, 230],
+            "third": [380, 200]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Sinister Strike",

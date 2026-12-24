@@ -110,6 +110,49 @@
       "n": 3,
       "kind": "boss",
       "name": "Herod",
+      "positions": [
+        {
+          "name": "Center",
+          "plan": "Plant Herod in the middle of the circle. Keep the tank in melee range to prevent a charge and give the rest of the party his back.",
+          "spots": {
+            "boss": [340, 180],
+            "tank": [340, 135],
+            "melee": [336, 222],
+            "healer": [230, 205],
+            "ranged": [438, 232]
+          }
+        },
+        {
+          "name": "Whirlwind",
+          "plan": "As the spin begins, tank and melee both step out toward the rim. Wait there until Whirlwind ends, then return to the middle.",
+          "spots": {
+            "boss": [340, 180],
+            "tank": [340, 65],
+            "melee": [336, 292],
+            "healer": [230, 205],
+            "ranged": [438, 232]
+          },
+          "moves": [
+            [340, 135, 340, 65],
+            [336, 222, 336, 292]
+          ],
+          "danger": [[340, 180, 83]]
+        },
+        {
+          "name": "Trainees",
+          "plan": "When Herod falls, regroup in the circle. Funnel the incoming trainees onto the tank so one wave of area damage hits the pack.",
+          "spots": {
+            "tank": [338, 202],
+            "melee": [305, 211],
+            "healer": [238, 178],
+            "ranged": [415, 184],
+            "add": [337, 242],
+            "third": [369, 225],
+            "fourth": [305, 252]
+          },
+          "moves": [[337, 322, 337, 242]]
+        }
+      ],
       "npc_id": 3975,
       "floor": 0,
       "x": 794,

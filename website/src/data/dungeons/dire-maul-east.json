@@ -120,6 +120,31 @@
       "y": 324,
       "where": "On the upper platform in the middle structure between the entrance hall and the Hidden Reach, reached by the ramp going up from the room to the south.",
       "summary": "Blood elf mage boss accompanied by her fire imp, Pimgib. Kill the imp first, then burn Lethtendris down.",
+      "positions": [
+        {
+          "name": "Pimgib",
+          "plan": "Focus the imp Pimgib down before touching Lethtendris; its Immolate and Shadow Bolt Volley add up fast if left alive. Keep the tank between the pair and the room entrance.",
+          "spots": {
+            "boss": [368, 155],
+            "tank": [403, 111],
+            "add": [315, 173],
+            "melee": [281, 192],
+            "ranged": [403, 249],
+            "healer": [325, 279]
+          }
+        },
+        {
+          "name": "Lethtendris",
+          "plan": "With the imp dead, stack damage on Lethtendris and dispel Curse of Thorns or Curse of Tongues the instant they land so melee isn't punished for swinging.",
+          "spots": {
+            "boss": [368, 155],
+            "tank": [403, 111],
+            "melee": [338, 189],
+            "ranged": [403, 249],
+            "healer": [325, 279]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Void Bolt",
@@ -169,6 +194,19 @@
       "y": 502,
       "where": "A satyr's ritual altar in a small room south of the Conservatory, reached via a branch off the main corridor; he holds Old Ironbark captive nearby. Required: Old Ironbark will not break down the sealed door blocking the way to Alzzin's Shrine until Zevrim is dead.",
       "summary": "Periodically teleports a random party member to his altar for a heavy channel, and throws out an AoE Shadow DoT. Killing him is mandatory progression, not just a loot stop — it's the only way to free Old Ironbark, who then smashes the door to Alzzin.",
+      "positions": [
+        {
+          "name": "Tank and dispel",
+          "plan": "Tank Zevrim away from the group so his teleported Sacrifice victim has a clean path back. Dispel Intense Pain immediately and have the healer top whoever gets yanked to the altar.",
+          "spots": {
+            "boss": [315, 150],
+            "tank": [315, 99],
+            "melee": [318, 194],
+            "healer": [412, 90],
+            "ranged": [396, 194]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Sacrifice",
@@ -229,6 +267,20 @@
       "y": 461,
       "where": "In the same room as Zevrim Thornhoof, in the pool covering its northern half -- not the empty narrow nook to its west that the map decorates with its own altar mark. Unlike Zevrim, his pool doesn't block the door to Alzzin, so a fast run can skip him.",
       "summary": "A water elemental that can summon Hydroling adds. Either burn the boss down while ignoring the adds, or AoE the adds first and then finish the boss.",
+      "positions": [
+        {
+          "name": "Burn through, ignore adds",
+          "plan": "Focus Hydrospawn down and let the Hydroling adds tick in the background rather than splitting damage; the fight ends before they become a real problem. Spread slightly so Massive Geyser puddles don't stack damage on one player.",
+          "spots": {
+            "boss": [334, 212],
+            "tank": [371, 182],
+            "add": [308, 270],
+            "melee": [302, 196],
+            "ranged": [272, 138],
+            "healer": [415, 295]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Submersion",
@@ -322,6 +374,31 @@
       "y": 181,
       "where": "In the Shrine of Eldretharr, the round grove room at the north end of the wing.",
       "summary": "The last boss. Shapeshifts between Satyr, Tree and Dire Wolf forms (dropping aggro each time) and calls in a wave of imp adds partway through the fight.",
+      "positions": [
+        {
+          "name": "Shapeshifts",
+          "plan": "Keep Alzzin tanked near the arena wall; dispel Enervate and Wither in Satyr form, and just keep attacking through his Tree and Dire Wolf transitions since aggro drops with every shift.",
+          "spots": {
+            "boss": [262, 201],
+            "tank": [230, 162],
+            "melee": [304, 217],
+            "ranged": [419, 141],
+            "healer": [445, 261]
+          }
+        },
+        {
+          "name": "Imp wave",
+          "plan": "When Alzzin calls in his pack of imps mid-fight, AoE them down fast before they overwhelm the healer; keep the tank's attention split so the imps don't walk through the group to the healer.",
+          "spots": {
+            "boss": [262, 201],
+            "tank": [230, 162],
+            "melee": [343, 224],
+            "add": [325, 189],
+            "ranged": [419, 141],
+            "healer": [445, 261]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Enervate",
@@ -404,6 +481,31 @@
       "y": 228,
       "where": "Summoned in Alzzin's room using the reliquary item from the Lord Valthalak's Amulet quest chain.",
       "summary": "Optional extra kill tied to the Valthalak's Amulet questline. Straightforward if you interrupt her self-heal and kill her pet first.",
+      "positions": [
+        {
+          "name": "Empyrean",
+          "plan": "Burn down Isalien's Empyrean pet before it can keep healing her through Regrowth. Keep an interrupt ready for her own Regrowth and Starshards.",
+          "spots": {
+            "boss": [299, 152],
+            "tank": [338, 129],
+            "melee": [230, 155],
+            "add": [260, 125],
+            "ranged": [461, 111],
+            "healer": [368, 192]
+          }
+        },
+        {
+          "name": "Finish Isalien",
+          "plan": "With the pet dead, burn Isalien down while keeping Regrowth and Starshards on interrupt cooldown so she can't stabilize.",
+          "spots": {
+            "boss": [299, 152],
+            "tank": [338, 129],
+            "melee": [267, 180],
+            "ranged": [461, 111],
+            "healer": [368, 192]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Call Pet",
