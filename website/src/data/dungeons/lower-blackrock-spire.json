@@ -538,10 +538,10 @@
       "kind": "pull",
       "name": "Bannok Grimaxe",
       "npc_id": 9596,
-      "floor": 0,
-      "x": 590,
-      "y": 440,
-      "where": "In the orc camp before Mother Smolderweb's lair; he may be seated or sleeping among the tents.",
+      "floor": 2,
+      "x": 473,
+      "y": 431,
+      "where": "The long corridor of Hordemar City that leads south to the spider tunnels, on the lowest level. He has a second spot a little further up the same corridor.",
       "summary": "A rare orc spawn, easy to miss among the tents. Tank-and-spank once spotted.",
       "abilities": [],
       "tank": "Tank and spank.",
@@ -652,9 +652,9 @@
       "name": "Crystal Fang",
       "npc_id": 10376,
       "floor": 0,
-      "x": 632,
-      "y": 497,
-      "where": "Just past Mother Smolderweb's web.",
+      "x": 546,
+      "y": 504,
+      "where": "The collapsed west end of the Skitterweb Tunnels, on the other side of the cave from Mother Smolderweb.",
       "summary": "A rare spider, straightforward tank-and-spank. A handful of non-elite adds spawn when it dies.",
       "abilities": [],
       "tank": "Tank and spank.",
@@ -930,10 +930,10 @@
       "kind": "pull",
       "name": "Ghok Bashguud",
       "npc_id": 9718,
-      "floor": 5,
-      "x": 480,
-      "y": 400,
-      "where": "In the room before the bridge to Overlord Wyrmthalak's chamber, up the stairs from Halycon's Lair.",
+      "floor": 4,
+      "x": 399,
+      "y": 455,
+      "where": "The orc hall up the stairs from Halycon's Lair, before the bridge to Overlord Wyrmthalak. He has three spots in that hall and can be asleep in a corner.",
       "summary": "A rare orc spawn accompanied by two elite adds, easy to walk past if you don't want the pull.",
       "abilities": [],
       "tank": "Pick up the boss and hold him while the adds are handled.",
@@ -1104,19 +1104,49 @@
     {
       "floor": 2,
       "points": [
-        [522, 330],
-        [528, 348],
+        [592, 427],
+        [575, 426],
+        [543, 411],
+        [539, 394],
+        [529, 379],
         [534, 366]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [534, 366],
+        [530, 396],
+        [541, 409],
+        [547, 409],
+        [585, 380],
+        [600, 376],
+        [642, 350],
+        [661, 341],
+        [659, 332],
+        [633, 311],
+        [585, 316],
+        [572, 323],
+        [538, 329],
+        [508, 354],
+        [473, 431]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [473, 431],
+        [509, 437],
+        [542, 464],
+        [584, 473]
       ]
     },
     {
       "floor": 0,
       "points": [
-        [561, 484],
-        [575, 460],
-        [590, 440],
-        [605, 455],
-        [648, 479],
+        [584, 473],
+        [628, 475],
+        [645, 483],
         [656, 501]
       ]
     },
@@ -1124,7 +1154,10 @@
       "floor": 0,
       "points": [
         [656, 501],
-        [632, 497]
+        [644, 495],
+        [579, 494],
+        [562, 504],
+        [546, 504]
       ]
     },
     {
@@ -1148,6 +1181,19 @@
         [397, 567],
         [393, 553],
         [390, 540]
+      ]
+    },
+    {
+      "floor": 4,
+      "points": [
+        [390, 540],
+        [402, 526],
+        [402, 503],
+        [391, 489],
+        [373, 483],
+        [368, 476],
+        [380, 463],
+        [399, 455]
       ]
     },
     {
@@ -1228,7 +1274,7 @@
   ],
   "unverified": [
     "Stop positions come from Classic-era server spawn coordinates (AzerothCore creature table, map 229) projected onto each floor's parchment map, not from the retail Adventure Guide's skull markers, which mark different NPCs for several of these fights. Highlord Omokk, the Spirestone rare pack, Shadow Hunter Vosh'gajin, War Master Voone, Mother Smolderweb, Quartermaster Zigris, Halycon and Overlord Wyrmthalak all snapped within a few pixels of their server spawn once projected; the Spirestone rare pack moved noticeably east, into the corridor between Mok'Doom and the Hordemar City fork, matching Spirestone Lord Magus's own wiki-listed location of Mok'Doom.",
-    "Burning Felguard, Bannok Grimaxe, Crystal Fang and Ghok Bashguud are each one of several names that can replace a regular trash pack, and each has only one spawn row recorded - for Ghok Bashguud it's explicitly documented as a pooled point shared with a regular Bloodaxe Raider pack. All four of those rows land far from the room independent community sources (Warcraft Wiki, legacyofwarcraft, mmonster) give for the named rare: Burning Felguard and Bannok Grimaxe both read as deep in the Mok'Doom approach instead of Hordemar City, Crystal Fang reads nowhere near Mother Smolderweb's web instead of Skitterweb Tunnels, and Ghok Bashguud reads near Mok'Doom instead of the room before Wyrmthalak's bridge. Rather than move these four onto a pooled trash-pack point, their stops keep the community-sourced room and position; only the four boss/event rooms and the un-pooled rares above were repositioned from spawn data. Crystal Fang's community-sourced spot sits back toward the web's entrance rather than further along it, so the route to it is now drawn as its own short spur off Mother Smolderweb's position instead of a single leg that would have doubled back on itself.",
+    "Bannok Grimaxe, Crystal Fang and Ghok Bashguud are pinned on their Classic server spawns, and the game's own room names at those points match where Warcraft Wiki puts them. They replace regular trash, so most runs won't have all three. Burning Felguard comes out of a portal at random, so his spot is only the area.",
     "Mor Grayhoof has no spawn row of his own (he's a Tier 0.5 class-quest summon, conjured on the Brazier of Beckoning); his position instead uses the 'Mor Grayhoof Trigger' NPC's spawn, which sits almost exactly on War Master Voone's own spot, confirming the existing text that he's summoned in Voone's room. Whether the summon still exists in Forever is unconfirmed by community sources as of this writing; included as optional/Classic-sourced since his loot does appear in Forever's item database.",
     "Urok Doomhowl and Gizrul the Slavener have no spawn rows at all - both are purely event-summoned (the Tribute Pile waves and Urok himself; Gizrul running in moments after Halycon dies) with no static placement in the creature table, so their positions are kept at the existing, text-consistent spot (the Tribute Pile room, and right at Halycon's position) rather than snapped to any spawn.",
     "Every fast and safer route leg follows the corridor centres and trash spawn chains between the corrected stop positions; where a leg passes from one room into the next it goes through the opening the map draws, so the exact in-room line is our reading of the map art rather than a walkthrough citation.",
