@@ -15,7 +15,7 @@
     {
       "map": "floor-1.webp",
       "title": "Hyjal Summit",
-      "note": "The whole raid on one map: the Rootspire at the west end where you come in, the Verdant Labyrinth to the east, and the Southern Peaks to the south. The Undergrove, further north, has its own detailed map; boss spots are placed from room labels and path order in the art, not an addon scan, and may still be a room off.",
+      "note": "The whole raid on one map. You come in at the west end. Bandalar is on the stone circle at the crossroads: the Undergrove is north, the Verdant Labyrinth east and the Southern Peaks south. The Council of Thorns and Nythus are underground in the Rootspire, so their pins sit over the gatehouse above them. The nine path bosses' and Bandalar's spots come from our own raid logs.",
       "credit": {
         "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
         "url": "https://www.reddit.com/r/classicwow/comments/1yj4gmv/oc_i_made_maps_for_hyjal_summit_for_world_of/"
@@ -25,7 +25,7 @@
     {
       "map": "floor-2.webp",
       "title": "The Undergrove",
-      "note": "A closer look at the Undergrove wing: the Sunken Monolith lake (Old Gloomlurker, then Gharalis the Abyssal deeper in), the passage through Hyjal Caverns, and the Burial Chamber (Kathris the Haunted) to the southeast.",
+      "note": "Below Old Gloomlurker's lake: the Sunken Monolith (Gharalis the Abyssal), the passage through Hyjal Caverns, and the Burial Chamber (Kathris the Haunted) to the southeast. Both spots come from our own raid logs.",
       "credit": {
         "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
         "url": "https://www.reddit.com/r/classicwow/comments/1yj4gmv/oc_i_made_maps_for_hyjal_summit_for_world_of/"
@@ -35,7 +35,7 @@
     {
       "map": "floor-3.webp",
       "title": "Dreambound Pinnacle",
-      "note": "The raid's final chamber, past all nine path bosses: a circular sanctum with no drawn sub-rooms, so Council of Thorns, Nythus the Dreambound and The Wild King share one pin at its center.",
+      "note": "The raid's last room, a round sanctum where you fight The Wild King.",
       "credit": {
         "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
         "url": "https://www.reddit.com/r/classicwow/comments/1yj4gmv/oc_i_made_maps_for_hyjal_summit_for_world_of/"
@@ -51,9 +51,9 @@
       "npc_id": 249790,
       "model_id": 136071,
       "floor": 0,
-      "x": 248,
-      "y": 339,
-      "where": "The Rootspire, a round stone platform right at the raid's entrance; every attempt starts here and the paths deeper into the mountain stay shut until he's dead.",
+      "x": 410,
+      "y": 335,
+      "where": "The round stone circle at the crossroads, a short walk east of the raid entrance. The paths deeper into the raid stay shut until he's dead.",
       "summary": "A centaur guardian with roughly 1.9 million health. The whole fight loops: he wakes Treants, roots players, marks three of them for a delayed explosion, and slashes whoever's tanking him with a frontal cone. Bring 2 tanks, 4-5 healers and magic dispels.",
       "abilities": [
         {
@@ -261,9 +261,9 @@
       "npc_id": 250076,
       "model_id": 137771,
       "floor": 0,
-      "x": 562,
-      "y": 313,
-      "where": "The Verdant Labyrinth, the first stop on the raid's eastern path.",
+      "x": 612,
+      "y": 339,
+      "where": "The ruins in the middle of the Verdant Labyrinth, the first stop on the raid's eastern path.",
       "summary": "A rotting tree ancient. The fight is a debuff-removal and positioning check with hard tank swaps between 2-3 tanks; his disease Mycosis alone accounts for roughly 45% of all raid damage taken in the fastest reported kills.",
       "abilities": [
         {
@@ -450,9 +450,9 @@
       "name": "Time-Lost Battalion",
       "npc_id": null,
       "floor": 0,
-      "x": 733,
-      "y": 296,
-      "where": "Second stop on the eastern path, past Ancient of Decay.",
+      "x": 756,
+      "y": 338,
+      "where": "The looped path around the shrine, just across the river. Second stop on the eastern path.",
       "summary": "Fight Vaelorian, Basaltus and Astraea in order, twice. On the first pass, the next commander joins at 50% and the current one retreats at 40%. On the second pass the overlap starts at 10%. Finish the current commander before switching.",
       "abilities": [
         {
@@ -502,7 +502,7 @@
       "positions": [
         {
           "name": "Vaelorian",
-          "plan": "Use the grass below the central monument. Leave 10 yards between players and drag Chaos Brand away from the road. Pick up the wave from the southwest. Taunt as soon as Metamorphosis ends: threat resets.",
+          "plan": "Use the grass below the central monument. Leave 10 yards between players and drag Chaos Brand away from the road. Pick up the wave from the bottom left of this picture (northwest in game). Taunt as soon as Metamorphosis ends: threat resets.",
           "spots": {
             "boss": [319, 204],
             "tank": [281, 173],
@@ -703,9 +703,9 @@
       "npc_id": 257638,
       "model_id": 140306,
       "floor": 0,
-      "x": 775,
-      "y": 337,
-      "where": "Third stop on the eastern path, the last boss of the Verdant Labyrinth wing.",
+      "x": 921,
+      "y": 338,
+      "where": "The snowy ledge beside Avuuna's Nest, at the far east end. Third and last stop on the eastern path.",
       "summary": "A night elf huntress who fights alongside her storm hippogryph, Stormwraith. The two share one health pool (the game files call it Everlasting Bond), so damage on either one brings them both down together.",
       "abilities": [
         {
@@ -889,10 +889,10 @@
       "kind": "boss",
       "name": "Old Gloomlurker",
       "npc_id": null,
-      "floor": 1,
-      "x": 417,
-      "y": 262,
-      "where": "The lake in the Undergrove, the first stop on the raid's northern path.",
+      "floor": 0,
+      "x": 523,
+      "y": 172,
+      "where": "The swampy lake at the end of the northern path, above ground. First stop on the way into the Undergrove.",
       "summary": "An elemental wild god with roughly 1.4 million health, fought in thick fog that cuts visibility to about 30 yards. He himself is simple; what kills raids is the Mist-Forgotten Horrors he summons, which channel ongoing raid damage and heal rapidly if left near him.",
       "abilities": [
         {
@@ -1096,9 +1096,9 @@
       "npc_id": 250075,
       "model_id": 138177,
       "floor": 1,
-      "x": 291,
-      "y": 288,
-      "where": "The Sunken Monolith, deeper in the Undergrove past Old Gloomlurker.",
+      "x": 412,
+      "y": 265,
+      "where": "The Sunken Monolith, the flooded cavern below Old Gloomlurker's lake. The fight is on the round stone platform.",
       "summary": "Collect four Pearls of Elune underwater. Each time Gharalis falls, you have 30 seconds to damage Kathris before she revives him. Bring Kathris to 40% to end the fight.",
       "abilities": [
         {
@@ -1332,8 +1332,8 @@
       "name": "Kathris the Haunted",
       "npc_id": null,
       "floor": 1,
-      "x": 797,
-      "y": 515,
+      "x": 796,
+      "y": 511,
       "where": "The Burial Chamber, the last boss of the Undergrove wing.",
       "summary": "An undead caster and the wing's DPS check. She starts the pull at 40% health and rips souls out of the raid with Soul Tether; the souls walk back toward her as hostile copies of players, and every wave is bigger than the last.",
       "abilities": [
@@ -1500,9 +1500,9 @@
       "npc_id": 249787,
       "model_id": 136065,
       "floor": 0,
-      "x": 335,
-      "y": 466,
-      "where": "Priestess of the Eclipse; the first boss of the raid's southern path.",
+      "x": 340,
+      "y": 473,
+      "where": "The stone ring in the round pool, the first boss of the raid's southern path.",
       "summary": "A two-phase fight that plays the same way in both forms: Arcane damage in her Lunar phase, Shadow in her Umbral phase. Marked players burn until dispelled, and dispelling the mark leaves a hazard behind - a slowing Collapsing Star in Lunar, a lethal Umbral Void in Umbral.",
       "abilities": [
         {
@@ -1730,9 +1730,9 @@
       "npc_id": 253861,
       "model_id": 138023,
       "floor": 0,
-      "x": 299,
-      "y": 468,
-      "where": "Second stop on the southern path, past Anara Chillwind.",
+      "x": 267,
+      "y": 639,
+      "where": "The icy south shore of the Southern Peaks' lake. Second stop on the southern path, past Anara Chillwind.",
       "summary": "Fought alongside a friendly bear, Ala'ro, who must be healed to full while tanks hold Druid of the Claw and Huntress adds. Minderel's Thorns Aura heavily reduces damage to him and reflects it back until Ala'ro is topped off and the boss phase starts.",
       "abilities": [
         {
@@ -1957,9 +1957,9 @@
       "npc_id": 250074,
       "model_id": 136167,
       "floor": 0,
-      "x": 271,
-      "y": 469,
-      "where": "Third stop on the southern path, the last boss before the final encounters.",
+      "x": 165,
+      "y": 602,
+      "where": "The snowy plateau west of Elder Minderel. Last stop on the southern path.",
       "summary": "A hunter-type boss on an open plateau with edges players can fall from. Freezing Arrow traps the ground while Multi-Shot and Howling Wind punish standing still or bunching up.",
       "abilities": [
         {
@@ -2121,10 +2121,10 @@
       "kind": "boss",
       "name": "Council of Thorns",
       "npc_id": null,
-      "floor": 2,
-      "x": 517,
-      "y": 357,
-      "where": "The first of the raid's three final encounters, past all nine path bosses.",
+      "floor": 0,
+      "x": 351,
+      "y": 336,
+      "where": "Underground in the Rootspire, on the stone walk west of Bandalar's circle. The way down opens beneath his circle once all nine path bosses are dead.",
       "summary": "Fight four druids at once. Tank them apart, control the Treants, interrupt Tranquility, dispel Mass Insect Swarm and leave Hurricane immediately.",
       "abilities": [
         {
@@ -2336,10 +2336,10 @@
       "name": "Nythus the Dreambound",
       "npc_id": 250078,
       "model_id": 137726,
-      "floor": 2,
-      "x": 517,
-      "y": 357,
-      "where": "Second of the final encounters.",
+      "floor": 0,
+      "x": 318,
+      "y": 335,
+      "where": "Underground at the back of the Rootspire, by the great roots just past the Council of Thorns.",
       "summary": "Nature damage hits the raid throughout the fight. Waves of adds trap players, and the boss periodically becomes stunned.",
       "abilities": [
         {
@@ -2534,7 +2534,7 @@
       "floor": 2,
       "x": 517,
       "y": 357,
-      "where": "The raid's final encounter, at the very top of the summit.",
+      "where": "The Dreambound Pinnacle, the raid's last room.",
       "summary": "Valdrus cycles through Spider, Thunder Lizard and Dread Raven. Dreamfall starts at 85% and Wild Spirits join at 65%. At 45%, Wild Form combines abilities from all three animals and adds pools that heal him.",
       "abilities": [
         {
@@ -2888,19 +2888,21 @@
     "https://www.theclick.gg/wow-forever-hyjal-summit/",
     "https://epiccarry.com/blogs/mount-hyjal-wow-forever/",
     "https://wowcampfire.com/guides/raid-hyjal-summit",
-    "https://www.youtube.com/watch?v=itCVJvogAM0 (Shindigg, \"Hyjal Summit Raid Guide and Walkthrough | WoW Forever\", full-raid walkthrough with chaptered timestamps)"
+    "https://www.youtube.com/watch?v=itCVJvogAM0 (Shindigg, \"Hyjal Summit Raid Guide and Walkthrough | WoW Forever\", full-raid walkthrough with chaptered timestamps)",
+    "https://forever-hub.com/en/guides/hyjal-summit",
+    "https://classicwowforever.com/raids/hyjal-summit",
+    "https://bytetavern.com/wow-forever-hyjal-summit-raid-guide"
   ],
   "unverified": [
     "Entrance coordinates differ slightly between sources (about 89, 32 per Wowhead-derived and wowforever.gg atlas pages; 89.5, 32.5 per the Forever wiki; 84.9, 33.2 per theclick.gg); used the figure that appears most often.",
     "The catalog (website/api/.../raid_loot.json, from OneForAll) lists the final three bosses as Council of Thorns, The Wild King, Nythus the Dreambound - but every other source agrees, including the game client's own 'Conqueror of the Wilds' Legacy achievement criteria (reproduced by Wowhead and by TheForeverEra's reading of the client) and a full-raid walkthrough video, that the order is Council of Thorns, Nythus the Dreambound, then The Wild King, the raid's confirmed end boss. The catalog's order looks like a mistake; this guide lists Nythus the Dreambound before The Wild King instead.",
-    "Whether all three middle wings (9 bosses) must be cleared before the final three bosses open, or just one, isn't stated outright anywhere found; assumed 'all nine' because 1 opener + 3 wings of 3 + 3 finishers adds up to exactly the raid's 13 bosses and because sources describe the paths as parallel rather than alternative.",
     "Gharalis the Abyssal is called 'the crocodile' in casual references and in the walkthrough video's own chapter titles; matched to the catalog's Gharalis the Abyssal by position (second boss of the Undergrove wing, right before Kathris the Haunted) and by every written guide's description of an undead diemetradon lured with Pearls of Elune - but no single source both names it 'crocodile' and calls it Gharalis the Abyssal in the same place.",
     "The walkthrough video's own chapter list labels the final boss 'Wild God' rather than 'The Wild King'; kept as an alias since every other source, including the game client's achievement list, uses 'The Wild King'.",
     "Council of Thorns is described by multiple sources as four druids that 'share a health pool' (switch targets off whichever has Barkskin); this framing wasn't independently confirmed against a parse or combat log, just repeated from the guides.",
     "No Wowhead Forever spell ids were found confirmed for any named ability, so every ability's spell_id is left null; npc_id is filled in only for the bosses whose own Wowhead NPC page was found (Bandalar, Ancient of Decay, Sylvestris Dusksong, Gharalis the Abyssal, Anara Chillwind, Elder Minderel, Tracker Stillwind, Nythus the Dreambound) and left null for the rest.",
     "Duration ('about 3 to 4 hours for a first clear') is this guide's own estimate, not sourced directly; the cited walkthrough video runs 53 minutes, but it's an experienced raid team's efficient clear with little trash and no wipes shown.",
     "Most tactics here come from guides written in the two days after the raid opened, based on a handful of logged kills each; exact numbers (health totals, hit sizes, cast times) and some mechanic framing may still change as more kills come in.",
-    "The three floor maps are Santiago Reyes's fan illustrations (Atlas de Azeroth: Forever, used with credit, not official Blizzard art), replacing Kushen's ForeverDungeonScout addon scan. Boss spots on the general and Undergrove floors are placed from the art's own room labels and path order, not a positional scan, so a marker can sit a room off; the Burial Chamber trash pull still has no marker. The Dreambound Pinnacle floor draws as a single symmetrical sanctum with no distinguishable sub-rooms, so Council of Thorns, Nythus the Dreambound and The Wild King have no pin at all rather than a guessed one. No pull yet carries a non-zero uiMapID in its tracks (checked against real Companion 0.12.1 uploads), so the pull review replay can't calibrate world_bounds for any floor yet and falls back to its approximate per-boss pinned-room view."
+    "The three maps are drawn by a fan illustrator (Santiago Reyes, Atlas de Azeroth: Forever), not Blizzard. Spots for Bandalar and the nine path bosses come from positions in SideQuest's own combat logs, lined up with the raid's layout in the game's files. We have no logs of the last three yet: the Council of Thorns and Nythus the Dreambound are placed by matching their rooms to the game's files, and The Wild King by matching his room to the Dreambound Pinnacle map. The Burial Chamber trash has no pin. The pull review replay can't place players on these maps yet, because uploaded logs for this raid don't say which map they were on."
   ],
   "video": {
     "youtube_id": "itCVJvogAM0",
