@@ -21,6 +21,7 @@ import {
   type SoftresSheet,
 } from "./softres";
 import { characterMatches } from "./softres-matches";
+import { SKULL } from "./softres-plan";
 import { fillSpecs, specFromTree, specKey } from "./softres-spec";
 import { recommendLoot, type RaidSuggestions } from "./softres-gear";
 
@@ -203,11 +204,19 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
       : "Enter your name and class, or sign in with Battle.net to load your characters and compare gear.";
     const skipped = sheet.boss_plan?.skipped ?? [];
     const planned = bosses.filter((b) => !skipped.includes(b.name));
-    el("sr-plan-heading").textContent = `${planned.length} ${planned.length === 1 ? "boss" : "bosses"} planned`;
-    el("sr-route").innerHTML = planned
-      .map(({ name }) => `<li>${escapeHtml(name)}${sheet.downed_bosses.includes(name) ? " · Defeated" : ""}</li>`)
+    const dead = planned.filter((b) => sheet.downed_bosses.includes(b.name)).length;
+    el("sr-plan-heading").textContent =
+      `${planned.length} ${planned.length === 1 ? "boss" : "bosses"} planned${dead ? `, ${dead} down` : ""}`;
+    el("sr-route").innerHTML = bosses
+      .map(({ name }) => {
+        const label = escapeHtml(name);
+        if (skipped.includes(name))
+          return `<li class="skipped"><s>${label}</s><span class="sr-only"> (not this run)</span></li>`;
+        return sheet.downed_bosses.includes(name)
+          ? `<li class="down">${label}${SKULL}<span class="sr-only"> (dead)</span></li>`
+          : `<li>${label}</li>`;
+      })
       .join("");
-    el("sr-skipped").textContent = skipped.length ? `Not planned: ${skipped.join(", ")}.` : "";
     el("sr-extra").textContent =
       sheet.boss_plan?.extra_rule === "one_sr"
         ? "If we add a wing, you get one new soft reserve for it. Make that pick with the leader when the wing opens. It doesn’t use a pick here."

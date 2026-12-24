@@ -342,22 +342,19 @@
 }
 
 /* ——— Loot table ——— */
-.run-actions:not([hidden]),
-#run-rows li {
+.run-actions:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 6px 12px;
   flex-wrap: wrap;
 }
-.run-actions .aside {
+.run-actions .aside,
+.run-actions .status {
   margin: 0;
 }
 #boss-plan {
   margin-top: 16px;
   scroll-margin-block: 80px;
-}
-#run-rows button {
-  scroll-margin-block: 76px;
 }
 #run-rows {
   list-style: none;
@@ -366,20 +363,72 @@
   counter-reset: encounter;
 }
 #run-rows li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px 10px;
   padding: 4px 0;
   border-top: 1px solid var(--stone-2);
   counter-increment: encounter;
 }
-#run-rows span {
-  flex: 1 1 200px;
+#run-rows li.skipped {
+  counter-increment: none;
+}
+@media (hover: hover) {
+  #run-rows li {
+    cursor: grab;
+  }
+}
+#run-rows li.dragging {
+  z-index: 2;
+  background: #1a2947;
+  box-shadow: 0 6px 20px #080e1999;
+  cursor: grabbing;
+}
+.run-grip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-height: 40px;
+  color: var(--mist-2);
+  cursor: grab;
+  touch-action: none;
+}
+.run-name {
   overflow-wrap: anywhere;
 }
-#run-rows span::before {
+.run-name::before {
   content: counter(encounter, decimal-leading-zero);
   display: inline-block;
   width: 2em;
   font-variant-numeric: tabular-nums;
   color: var(--mist-2);
+}
+.skipped .run-name {
+  color: var(--mist-2);
+  text-decoration: line-through;
+}
+.skipped .run-name::before {
+  content: "–";
+}
+.down .run-name {
+  color: var(--mist);
+}
+.boss-skull {
+  display: inline-grid;
+  flex: none;
+  margin-inline: 0.35em;
+  vertical-align: -0.2em;
+  color: var(--gold);
+}
+#run-rows li:not(.down) .boss-skull {
+  display: none;
+}
+.run-moves {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
 }
 #boss-plan button {
   background: transparent;
@@ -390,12 +439,18 @@
   font: inherit;
   cursor: pointer;
 }
+#boss-plan .run-moves button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  padding: 0;
+}
 #boss-plan button[data-plan="skip"] {
   min-width: 126px;
 }
-#boss-plan button:disabled,
-#run-rows .skipped span {
+#boss-plan button:disabled {
   color: var(--mist-2);
+  opacity: 0.45;
   cursor: default;
 }
 #boss-plan button:enabled:is(:hover, :focus-visible),
@@ -404,20 +459,26 @@
   border-color: var(--gold-2);
 }
 @media (max-width: 640px) {
-  #run-rows span {
-    flex-basis: 100%;
-  }
   #run-rows li {
-    gap: 6px;
+    flex-wrap: wrap;
     padding: 10px 0;
   }
+  .run-name {
+    flex: 1 1 calc(100% - 90px);
+  }
+  .run-moves {
+    margin-left: 0;
+  }
   #boss-plan button {
-    padding: 6px 8px;
     min-height: 44px;
+  }
+  #boss-plan .run-moves button {
+    width: 44px;
   }
   #boss-plan button[data-plan="skip"] {
     min-width: 0;
     margin-left: auto;
+    padding-inline: 8px;
   }
 }
 .softres-filters {
@@ -660,58 +721,100 @@
 }
 
 /* ——— Your picks bar ——— */
-.softres-picks-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  margin: 18px 0 0;
-  padding: 10px 14px;
-  border: 1px solid var(--gold-2);
-  background: rgba(10, 16, 29, 0.7);
+/* ——— The viewer's picks: beside the loot table, or along the bottom of a narrow screen ——— */
+.loot-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
-.softres-picks-label {
-  font-size: var(--caps);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mist-2);
-  white-space: nowrap;
-}
-.softres-picks-chips {
-  display: flex;
-  flex-wrap: wrap;
+.reserve-cart:not([hidden]) {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: grid;
   gap: 8px;
+  padding: 14px 18px 18px;
+  background: #0d172b;
+  border: 1px solid var(--gold-2);
+}
+.reserve-cart > :is(h3, p, ul, button) {
   margin: 0;
+}
+.reserve-cart h3 {
+  font: 500 20px var(--display);
+}
+.reserve-cart .cart-who {
+  color: var(--mist);
+}
+.reserve-cart a,
+.reserve-cart .sr-link {
+  justify-self: start;
+}
+#picks-chips {
   padding: 0;
   list-style: none;
 }
-.softres-pick-chip {
-  display: inline-flex;
+#picks-chips li {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 6px 4px 10px;
-  border: 1px solid var(--stone);
-  background: rgba(46, 74, 133, 0.3);
-  font-size: 14px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--stone-2);
+}
+#picks-chips small {
+  display: block;
+  color: var(--mist-2);
 }
 .softres-pick-remove {
+  flex: none;
+  width: 40px;
+  height: 40px;
   border: none;
   background: none;
-  padding: 0 2px;
-  color: var(--mist-2);
+  color: var(--mist);
   cursor: pointer;
-  font-size: 16px;
+  font-size: 22px;
   line-height: 1;
 }
 .softres-pick-remove:hover,
 .softres-pick-remove:focus-visible {
   color: var(--error);
 }
-@media (max-width: 560px) {
-  .softres-picks-bar {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
+.reserve-cart[data-unsaved="true"] #save-picks-btn {
+  border-color: var(--gold);
+}
+.cart-links {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--stone-2);
+}
+@media (min-width: 1000px) {
+  .loot-layout:has(.reserve-cart:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 32px;
+  }
+  .reserve-cart:not([hidden]) {
+    align-self: start;
+    top: 24px;
+    bottom: auto;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+  }
+}
+/* A phone keeps the loot in view: one line per pick, and room for the back-to-top button. */
+@media (max-width: 999px) {
+  .reserve-cart:not([hidden]) {
+    margin: 20px -12px 0;
+    padding: 10px 76px 12px 14px;
+  }
+  .cart-links,
+  .cart-who,
+  #picks-chips small {
+    display: none;
+  }
+  #picks-chips li {
+    padding: 0;
   }
 }
 

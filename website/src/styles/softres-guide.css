@@ -115,9 +115,6 @@
 #sr-identity-help,
 #sr-advice,
 #sr-next,
-#sr-skipped {
-  color: var(--mist);
-}
 #sr-guide .identity-cta {
   flex-direction: row-reverse;
   justify-content: flex-end;
@@ -159,16 +156,34 @@
 #sr-route {
   columns: 2;
   margin: 18px 0;
-  padding-left: 26px;
+  padding: 0;
   column-gap: 48px;
+  list-style: none;
+  counter-reset: stop;
 }
 #sr-route li {
-  padding: 7px;
+  padding: 7px 7px 7px 34px;
   border-bottom: 1px solid var(--stone-2);
   break-inside: avoid;
+  counter-increment: stop;
 }
-#sr-route li::marker {
+#sr-route li::before {
+  content: counter(stop) ".";
+  display: inline-block;
+  width: 27px;
+  margin-left: -27px;
   color: var(--gold);
+}
+#sr-route .skipped {
+  counter-increment: none;
+  color: var(--mist-2);
+}
+#sr-route .skipped::before {
+  content: "–";
+  color: var(--mist-2);
+}
+#sr-route .down {
+  color: var(--mist);
 }
 .sr-filters {
   gap: 8px;

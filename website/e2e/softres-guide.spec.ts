@@ -96,7 +96,8 @@ test("the leader’s extra-wing policy and skipped bosses reach signed-out playe
   await page.getByRole("textbox", { name: "Character name" }).fill("Newcomer");
   await page.getByRole("button", { name: "See the boss plan" }).click();
   await expect(page.locator("#sr-extra")).toContainText("one new soft reserve");
-  await expect(page.locator("#sr-route")).toHaveText("Ancient of Decay");
+  await expect(page.locator("#sr-route li:not(.skipped)")).toHaveText("Ancient of Decay");
+  await expect(page.locator("#sr-route .skipped s")).toHaveText("Bandalar");
   await page.getByRole("button", { name: "Choose loot" }).click();
   await expect(page.locator("#sr-drops")).not.toContainText("Bandalar");
   await expect(page.locator("#sr-drops")).toContainText("Reserves hidden");

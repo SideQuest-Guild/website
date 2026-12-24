@@ -222,8 +222,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           Plan run & rules
         </button>
         <span id="run-summary" class="aside"></span>
+        <span class="status" id="plan-status" role="status"></span>
       </div>
-      <p class="status" id="plan-status" role="status"></p>
       <div id="boss-plan" hidden>
         <div class="run-actions">
           <button type="button" data-plan="all">
@@ -270,37 +270,51 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           </p>
         </fieldset>
       </div>
-      <div class="softres-filters">
-        <div class="field">
-          <label for="loot-search">Search</label>
-          <input id="loot-search" type="search" placeholder="Item name" />
+      <div class="loot-layout">
+        <div>
+          <div class="softres-filters">
+            <div class="field">
+              <label for="loot-search">Search</label>
+              <input id="loot-search" type="search" placeholder="Item name" />
+            </div>
+            <div class="field">
+              <label for="loot-slot">Slot</label>
+              <select id="loot-slot">
+                <option value="">Any slot</option>
+              </select>
+            </div>
+            <fieldset class="field softres-quality-filter">
+              <legend>Quality</legend>
+              <div class="softres-quality-options" id="loot-quality-options"></div>
+            </fieldset>
+          </div>
+          <div id="loot-bosses"></div>
         </div>
-        <div class="field">
-          <label for="loot-slot">Slot</label>
-          <select id="loot-slot">
-            <option value="">Any slot</option>
-          </select>
-        </div>
-        <fieldset class="field softres-quality-filter">
-          <legend>Quality</legend>
-          <div class="softres-quality-options" id="loot-quality-options"></div>
-        </fieldset>
+        <aside class="reserve-cart" id="picks-bar" aria-labelledby="picks-label" hidden>
+          <h3 id="picks-label"></h3>
+          <p class="cart-who" id="cart-who"></p>
+          <ul id="picks-chips"></ul>
+          <p class="status" id="picks-status" role="status" aria-live="polite"></p>
+          <button type="button" class="btn" id="save-picks-btn">
+            Save my reserves
+          </button>
+          <button type="button" class="sr-link" id="remove-picks-btn" hidden>
+            Remove my reserves
+          </button>
+          <nav class="cart-links" aria-label="More on this sheet">
+            <a class="sr-link" href="#h-everyone">
+              Everyone's reserves
+            </a>
+            <a class="sr-link" id="cart-guide" hidden>
+              Raid guide
+            </a>
+            <button type="button" class="sr-link" id="cart-copy">
+              Copy sheet link
+            </button>
+          </nav>
+        </aside>
       </div>
-      <p class="status" id="picks-status" role="status" aria-live="polite"></p>
-      <div id="loot-bosses"></div>
       <script type="application/json" id="raid-guide-lookup" set:html={JSON.stringify(RAID_GUIDE_LOOKUP)}></script>
-      <div class="softres-picks-bar" id="picks-bar" hidden>
-        <span class="softres-picks-label" id="picks-label"></span>
-        <ul class="softres-picks-chips" id="picks-chips"></ul>
-      </div>
-      <div class="form-actions">
-        <button type="button" class="btn" id="save-picks-btn">
-          Save my reserves
-        </button>
-        <button type="button" class="btn-quiet" id="remove-picks-btn" hidden>
-          Remove my reserves
-        </button>
-      </div>
     </section>
 
     <section class="chamber" aria-labelledby="h-everyone" id="everyone-chamber">
@@ -568,6 +582,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
   import { reserveGuide } from "../../../scripts/softres-guide";
   import { fillSpecs } from "../../../scripts/softres-spec";
   import { sheetHelpers } from "../../../scripts/softres-helpers";
+  import { bossOrder, SKULL } from "../../../scripts/softres-plan";
   import {
     applySoftresAddonPayload,
     clearSoftresToken,
@@ -583,6 +598,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     ruleLines,
     startSoftresDiscord,
     type SoftresBoss,
+    type SoftresBossPlan,
     type SoftresChange,
     type SoftresDiscord,
     type SoftresEntry,
@@ -621,6 +637,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         <span>Another character</span>
       </label>`;
   }
+  /** The link to share. Without the `#section` a shortcut leaves in the address, which would skip guided setup. */
+  const sheetUrl = () => `${location.origin}${location.pathname}${location.search}`;
+
   function isEncounter(boss: SoftresBoss): boolean {
     return boss.name !== "Trash" && boss.name !== "Unassigned" && boss.name !== "Added by the leader";
   }
@@ -958,6 +977,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const picksBarEl = requireElement("picks-bar");
     const picksLabelEl = requireElement("picks-label");
     const picksChipsEl = requireElement("picks-chips");
+    const cartWhoEl = requireElement("cart-who");
+    const cartGuideEl = requireElement<HTMLAnchorElement>("cart-guide");
     const savePicksBtn = requireElement<HTMLButtonElement>("save-picks-btn");
     const removePicksBtn = requireElement<HTMLButtonElement>("remove-picks-btn");
 
@@ -1137,7 +1158,6 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       const head = raidNameEl.closest("section");
       if (sheet.ended_at) head?.before(recapChamber);
       else head?.after(recapChamber);
-      savePicksBtn.hidden = sheet.locked || Boolean(sheet.ended_at);
       requireElement("start-guide").hidden = !raid || sheet.locked || Boolean(sheet.ended_at);
       emptySheetImport.hidden = !sheet.can_manage || sheet.entry_count !== 0;
       requireElement("sheet-shortcuts").hidden = !sheet.can_manage;
@@ -1231,6 +1251,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       characterInput.value = name;
       classSelect.value = wowClass ?? "";
       fillSpecs(classSelect, specSelect, mine ?? (same ? undefined : ""));
+      renderCart();
     }
 
     function renderIdentity(): void {
@@ -1416,6 +1437,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     }
 
     let savingPlan = false;
+    let planEdited = false;
+    let savedPlan: SoftresBossPlan | null = null;
     function togglePlan(open: boolean) {
       planPanel.hidden = !open;
       planButton.setAttribute("aria-expanded", String(open));
@@ -1452,18 +1475,13 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       const left = encounters.filter((boss) => !skipped.has(boss.name)).length;
       requireElement("run-summary").textContent =
         `${left} of ${encounters.length} included · Reorder or skip bosses without losing picks.`;
-      planRows.innerHTML = encounters
-        .map(({ name }, i) => {
-          const title = escapeHtml(name);
-          const omit = skipped.has(name);
-          return `<li data-name="${title}" class="${omit ? "skipped" : ""}">
-          <span>${title}</span>
-          <button type="button" data-plan="up" aria-label="Move ${title} up" ${i === 0 ? "disabled" : ""}>Up</button>
-          <button type="button" data-plan="down" aria-label="Move ${title} down" ${i === encounters.length - 1 ? "disabled" : ""}>Down</button>
-          <button type="button" data-plan="skip" aria-label="${omit ? `Include ${title}` : `${title}: Not this run`}">${omit ? "Include" : "Not this run"}</button>
-        </li>`;
-        })
-        .join("");
+      planList.render(
+        encounters.map(({ name }) => ({
+          name,
+          skipped: skipped.has(name),
+          down: Boolean(sheet?.downed_bosses.includes(name)),
+        })),
+      );
     }
 
     function renderRules() {
@@ -1479,75 +1497,105 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       for (const box of kindBoxes) box.checked = Boolean(plan?.hr_kinds?.includes(box.value as SoftresHardKind));
     }
 
-    async function updatePlan(button: HTMLButtonElement | HTMLSelectElement | HTMLInputElement) {
-      if (!sheet?.can_manage || !raid || savingPlan) return;
-      const action = button.dataset.plan;
-      const name = button.closest<HTMLElement>("[data-name]")?.dataset.name ?? "";
-      const standard = orderedBosses(raid).filter(isEncounter);
-      const order = (action === "reset" ? standard : runOrder(standard)).map((boss) => boss.name);
-      const skipped = new Set(sheet.boss_plan?.skipped);
-      const i = order.indexOf(name);
-      if (action === "all") skipped.clear();
-      else if (action === "none") order.forEach((boss) => skipped.add(boss));
-      else if (action === "skip") {
-        if (skipped.has(name)) skipped.delete(name);
-        else skipped.add(name);
-      } else if (action === "up" || action === "down") {
-        const next = i + (action === "up" ? -1 : 1);
-        if (i < 0 || !order[next]) return;
-        [order[i], order[next]] = [order[next], order[i]];
-      }
+    /** Every boss, in the leader's order. */
+    const planOrder = () => (raid ? runOrder(orderedBosses(raid).filter(isEncounter)).map((boss) => boss.name) : []);
+
+    /** Shows an edit at once and saves it behind the scenes, so a leader can keep clicking. */
+    function changePlan(edit: Partial<SoftresBossPlan>): void {
+      if (!sheet?.can_manage || !raid) return;
+      if (!savingPlan) savedPlan = sheet.boss_plan;
+      const next = {
+        extra_rule: "ms_os" as const,
+        late_rule: "full" as const,
+        hr_kinds: [],
+        skipped: [],
+        ...sheet.boss_plan,
+        order: planOrder(),
+        ...edit,
+      };
+      const skipped = new Set(next.skipped);
+      sheet.boss_plan = { ...next, skipped: next.order.filter((name) => skipped.has(name)) };
+      renderLoot();
+      renderRules();
+      void savePlan();
+    }
+
+    /** One save at a time. Edits made meanwhile go out together in the next one. */
+    async function savePlan(): Promise<void> {
+      planEdited = true;
+      if (savingPlan || !sheet) return;
       savingPlan = true;
+      planEdited = false;
       planStatus.dataset.tone = "loading";
-      planStatus.textContent = "Saving boss plan…";
-      planPanel.inert = true;
+      planStatus.textContent = "Saving…";
       try {
+        // No abort signal, and keepalive: leaving the page must not lose the last edit.
         const updated = await apiFetch<SoftresSheet>(`/api/softres/${code}`, {
           method: "PATCH",
-          body: JSON.stringify({
-            boss_plan: {
-              order,
-              skipped: order.filter((boss) => skipped.has(boss)),
-              extra_rule: extraRule.value,
-              late_rule: lateRule.value,
-              hr_kinds: kindBoxes.filter((box) => box.checked).map((box) => box.value),
-            },
-          }),
-          signal,
+          body: JSON.stringify({ boss_plan: sheet.boss_plan }),
+          keepalive: true,
         });
         if (!updated.boss_plan) throw new Error("The server did not save this plan.");
-        sheet.boss_plan = updated.boss_plan;
-        renderRules();
+        savedPlan = updated.boss_plan;
         planStatus.dataset.tone = "";
         planStatus.textContent = "Boss plan saved.";
-        renderLoot();
       } catch (err) {
-        planStatus.dataset.tone = "error";
-        planStatus.textContent = `Could not save the boss plan. ${statusMessage(err)}`;
-        showRules();
-      } finally {
-        savingPlan = false;
-        planPanel.inert = false;
-        if (!action) button.focus({ preventScroll: true });
-        const row = name ? `[data-name="${CSS.escape(name)}"] ` : "";
-        const focus =
-          action &&
-          (planPanel.querySelector<HTMLButtonElement>(`${row}[data-plan="${action}"]:enabled`) ??
-            planPanel.querySelector<HTMLButtonElement>(`${row}[data-plan="skip"]`));
-        if (focus) {
-          focus.focus({ preventScroll: true });
-          focus.scrollIntoView({ block: "nearest" });
+        if (!planEdited) {
+          sheet.boss_plan = savedPlan;
+          renderLoot();
+          renderRules();
+          planStatus.dataset.tone = "error";
+          planStatus.textContent = `Could not save the boss plan. ${statusMessage(err)}`;
         }
       }
+      savingPlan = false;
+      if (planEdited) await savePlan();
     }
-    for (const rule of [extraRule, lateRule, ...kindBoxes]) {
-      rule.addEventListener("change", () => void updatePlan(rule), { signal });
+
+    const planList = bossOrder({
+      list: planRows,
+      signal,
+      reorder: (order) => changePlan({ order }),
+      skip: (name) => {
+        const skipped = sheet?.boss_plan?.skipped ?? [];
+        changePlan({
+          skipped: skipped.includes(name) ? skipped.filter((other) => other !== name) : [...skipped, name],
+        });
+      },
+    });
+    extraRule.addEventListener(
+      "change",
+      () => changePlan({ extra_rule: extraRule.value as SoftresBossPlan["extra_rule"] }),
+      { signal },
+    );
+    lateRule.addEventListener(
+      "change",
+      () => changePlan({ late_rule: lateRule.value as SoftresBossPlan["late_rule"] }),
+      { signal },
+    );
+    for (const box of kindBoxes) {
+      box.addEventListener(
+        "change",
+        () =>
+          changePlan({
+            hr_kinds: kindBoxes.filter((kind) => kind.checked).map((kind) => kind.value as SoftresHardKind),
+          }),
+        { signal },
+      );
     }
     planPanel.addEventListener(
       "click",
       (event) => {
-        const button = (event.target as Element).closest<HTMLButtonElement>("button[data-plan]");
-        if (button) void updatePlan(button);
+        const action = (event.target as Element).closest<HTMLButtonElement>(".run-actions [data-plan]")?.dataset.plan;
+        if (action === "all") changePlan({ skipped: [] });
+        else if (action === "none") changePlan({ skipped: planOrder() });
+        else if (action === "reset" && raid) {
+          changePlan({
+            order: orderedBosses(raid)
+              .filter(isEncounter)
+              .map((boss) => boss.name),
+          });
+        }
       },
       { signal },
     );
@@ -1619,7 +1667,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       return `
       <div class="softres-boss-group">
         <div class="softres-boss-heading">
-          <h3 class="sub-title">${heading}</h3>
+          <h3 class="sub-title">${down ? SKULL : ""}${heading}</h3>
           ${links}${bossControl(boss)}
         </div>
         <ul class="softres-item-grid" ${expanded ? "" : "hidden"}>${items.map(itemRowHtml).join("")}</ul>
@@ -1643,84 +1691,111 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       const qualities = new Set(
         Array.from(qualityOptionsEl.querySelectorAll<HTMLInputElement>("input:checked")).map((el) => el.value),
       );
-      const groups = included.map((boss) => bossGroupHtml(boss, query, slot, qualities)).filter(Boolean);
+      const groups = included.map((boss) => [boss.name, bossGroupHtml(boss, query, slot, qualities)]);
       if (sheet.extra_items.length > 0) {
-        const addedBoss: SoftresBoss = { name: "Added by the leader", loot: sheet.extra_items };
-        const added = bossGroupHtml(addedBoss, query, slot, qualities);
-        if (added) {
-          groups.push(added);
-        }
+        const added: SoftresBoss = { name: "Added by the leader", loot: sheet.extra_items };
+        groups.push([added.name, bossGroupHtml(added, query, slot, qualities)]);
       }
-      bossesEl.innerHTML = groups.length > 0 ? groups.join("") : '<p class="aside">No items match those filters.</p>';
-      for (const button of bossesEl.querySelectorAll<HTMLButtonElement>(".softres-item-btn:not([disabled])")) {
-        button.addEventListener("click", () => togglePick(Number(button.dataset.itemId)), { signal });
-      }
-      for (const button of bossesEl.querySelectorAll<HTMLButtonElement>(".boss-toggle")) {
-        button.addEventListener("click", () => void markBoss(button), { signal });
-      }
-      for (const button of bossesEl.querySelectorAll<HTMLButtonElement>(".boss-disclosure")) {
-        button.addEventListener(
-          "click",
-          () => {
-            const name = button.dataset.kill;
-            const grid = button.closest(".softres-boss-group")?.querySelector<HTMLElement>(".softres-item-grid");
-            if (!name || !grid) {
-              return;
-            }
-            if (grid.hidden) {
-              expandedKills.add(name);
-            } else {
-              expandedKills.delete(name);
-            }
-            button.setAttribute("aria-expanded", String(grid.hidden));
-            grid.hidden = !grid.hidden;
-          },
-          { signal },
-        );
-      }
-      for (const toggle of bossesEl.querySelectorAll<HTMLButtonElement>(".hard-reserve-toggle")) {
-        toggle.addEventListener(
-          "click",
-          () => void toggleHardReserve(Number(toggle.dataset.itemId), toggle.getAttribute("aria-pressed") !== "true"),
-          { signal },
-        );
-      }
+      showGroups(groups.filter(([, html]) => html));
       refreshWowheadLinks();
-      renderPicksBar();
+      renderCart();
     }
 
-    function renderPicksBar(): void {
-      if (!sheet || myPicks.length === 0) {
-        picksBarEl.hidden = true;
-        picksChipsEl.innerHTML = "";
-        return;
-      }
-      picksBarEl.hidden = false;
-      const remaining = pickLimit(sheet) - myPicks.length;
-      picksLabelEl.textContent =
-        remaining > 0 ? `Your picks — ${remaining} ${remaining === 1 ? "pick" : "picks"} left:` : "Your picks:";
+    // Only what changed is rebuilt. An untouched boss keeps its element, so its icons don't reload and the page
+    // doesn't jump while the leader reorders or someone picks.
+    const groupEls = new Map<string, { html: string; el: Element }>();
+    function showGroups(groups: string[][]): void {
+      const wanted = groups.length ? groups : [["", '<p class="aside">No items match those filters.</p>']];
+      wanted.forEach(([name, html], i) => {
+        let group = groupEls.get(name);
+        if (group?.html !== html) {
+          const template = document.createElement("template");
+          template.innerHTML = html.trim();
+          const el = template.content.firstElementChild!;
+          group?.el.replaceWith(el);
+          group = { html, el };
+          groupEls.set(name, group);
+        }
+        if (bossesEl.children[i] !== group.el) bossesEl.insertBefore(group.el, bossesEl.children[i] ?? null);
+      });
+      while (bossesEl.children.length > wanted.length) bossesEl.lastElementChild!.remove();
+    }
+
+    bossesEl.addEventListener(
+      "click",
+      (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>("button");
+        if (!button) return;
+        const { itemId, kill } = button.dataset;
+        if (button.matches(".boss-toggle")) void markBoss(button);
+        else if (button.matches(".hard-reserve-toggle")) {
+          void toggleHardReserve(Number(itemId), button.getAttribute("aria-pressed") !== "true");
+        } else if (button.matches(".softres-item-btn")) {
+          togglePick(Number(itemId));
+          bossesEl
+            .querySelector<HTMLElement>(`.softres-item-btn[data-item-id="${itemId}"]`)
+            ?.focus({ preventScroll: true });
+        } else if (kill) {
+          if (!expandedKills.delete(kill)) expandedKills.add(kill);
+          renderLoot();
+          bossesEl.querySelector<HTMLElement>(`[data-kill="${CSS.escape(kill)}"]`)?.focus({ preventScroll: true });
+        }
+      },
+      { signal },
+    );
+
+    /** The viewer's picks, in a panel that stays in view beside the loot table (or along the bottom of a phone). */
+    function renderCart(): void {
+      if (!sheet) return;
+      const closed = sheet.locked || Boolean(sheet.ended_at);
+      const limit = pickLimit(sheet);
+      picksBarEl.hidden = closed && myPicks.length === 0;
+      picksLabelEl.textContent = closed
+        ? "Your reserves"
+        : limit
+          ? `${myPicks.length} of ${limit} picked`
+          : "No reserves for late players";
+      const character = characterInput.value.trim();
+      cartWhoEl.innerHTML = character
+        ? `For <strong class="${classSelect.value ? `cls-${classSelect.value}` : ""}">${escapeHtml(character)}</strong>${closed ? "" : ' <a href="#h-identity">Change</a>'}`
+        : '<a href="#h-identity">Choose your character</a>';
       picksChipsEl.innerHTML = myPicks
         .map((itemId, index) => {
           const item = itemsById.get(itemId);
-          const name = item ? escapeHtml(item.name) : `Item ${itemId}`;
-          return `
-          <li class="softres-pick-chip">
-            <span>${name}</span>
-            <button type="button" class="softres-pick-remove" data-index="${index}" aria-label="Remove ${name} from your picks">×</button>
-          </li>`;
+          const name = escapeHtml(item?.name ?? `Item ${itemId}`);
+          return `<li><div>${itemTileHtml(itemId, item)}<small>${escapeHtml(item?.boss ?? "")}</small></div>${closed ? "" : `<button type="button" class="softres-pick-remove" data-index="${index}" aria-label="Remove ${name} from your picks">×</button>`}</li>`;
         })
         .join("");
-      for (const button of picksChipsEl.querySelectorAll<HTMLButtonElement>(".softres-pick-remove")) {
-        button.addEventListener(
-          "click",
-          () => {
-            myPicks.splice(Number(button.dataset.index), 1);
-            renderLoot();
-          },
-          { signal },
-        );
-      }
+      const saved = (sheet.mine?.items ?? []).toSorted().join() === myPicks.toSorted().join();
+      picksBarEl.dataset.unsaved = String(!closed && myPicks.length > 0 && !saved);
+      savePicksBtn.hidden = closed || !limit;
+      const guideLink = raid ? raidGuideLookup[raid.slug] : undefined;
+      cartGuideEl.hidden = !guideLink;
+      if (raid && guideLink) cartGuideEl.href = `/raid-guides/${raid.slug}/`;
+      refreshWowheadLinks();
     }
+    picksChipsEl.addEventListener(
+      "click",
+      (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>(".softres-pick-remove");
+        if (!button) return;
+        myPicks.splice(Number(button.dataset.index), 1);
+        renderLoot();
+        (picksChipsEl.querySelector<HTMLElement>("button") ?? savePicksBtn).focus({ preventScroll: true });
+      },
+      { signal },
+    );
+    for (const field of [characterInput, classSelect]) field.addEventListener("input", renderCart, { signal });
+    requireElement("cart-copy").addEventListener(
+      "click",
+      () => {
+        void navigator.clipboard.writeText(sheetUrl()).then(() => {
+          picksStatusEl.dataset.tone = "";
+          picksStatusEl.textContent = "Copied the sheet link.";
+        });
+      },
+      { signal },
+    );
 
     function togglePick(itemId: number): void {
       if (!sheet || sheet.locked) {
@@ -1805,7 +1880,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         }
         if (myPicks.length === 0) {
           picksStatusEl.dataset.tone = "error";
-          picksStatusEl.textContent = "Pick at least one item from the table below.";
+          picksStatusEl.textContent = "Pick at least one item first.";
           return;
         }
         picksStatusEl.dataset.tone = "loading";
@@ -2236,7 +2311,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       }
       shareChamberEl.hidden = !sheet.can_manage;
       if (sheet.can_manage) {
-        shareLinkInput.value = location.href;
+        shareLinkInput.value = sheetUrl();
         discordPanelEl.innerHTML = discordPanelHtml(sheet.discord);
         discordPanelEl
           .querySelector<HTMLButtonElement>("#discord-action-btn")
@@ -2475,7 +2550,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     copyLinkBtn.addEventListener(
       "click",
       () => {
-        void navigator.clipboard.writeText(location.href).then(() => {
+        void navigator.clipboard.writeText(sheetUrl()).then(() => {
           shareStatusEl.dataset.tone = "";
           shareStatusEl.textContent = "Copied the share link.";
         });
@@ -2497,7 +2572,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           lines.push("Start time TBD");
         }
         lines.push(`${sheet.reserves_per_player} SR${sheet.reserves_per_player === 1 ? "" : "s"} each`);
-        lines.push(`Pick your reserves: ${location.href}`);
+        lines.push(`Pick your reserves: ${sheetUrl()}`);
         if (sheet.discord?.status === "ready" && sheet.discord.invite_url) {
           lines.push(`Discord: ${sheet.discord.invite_url}`);
         }
@@ -2576,7 +2651,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       if (!sheet) {
         return;
       }
-      sheet = await fetchSoftresSheet(code, { signal });
+      const fresh = await fetchSoftresSheet(code, { signal });
+      // Keep boss-order edits that are still on their way to the server.
+      sheet = savingPlan && sheet ? { ...fresh, boss_plan: sheet.boss_plan } : fresh;
       void loadRecap();
       if (raid) itemsById = raidItemMap(raid, sheet.extra_items);
       myPicks = [...(sheet.mine?.items ?? [])];

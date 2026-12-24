@@ -184,6 +184,7 @@ test("boss order and skipped bosses persist without changing reserves or kills",
   await plan.getByRole("button", { name: "Bandalar: Not this run" }).click();
   await expect(loot).toHaveCount(1);
   await expect(page.locator("#boss-progress")).toHaveText("0 of 1 bosses down");
+  await expect(page.locator("#plan-status")).toHaveText("Boss plan saved.");
   await page.reload();
   await expect(loot).toHaveCount(1);
   await expect(page.locator("#sheet-entry-count")).toContainText("3 soft reserves");
