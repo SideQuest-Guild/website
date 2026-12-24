@@ -37,6 +37,28 @@ test("a leader can fill an existing empty sheet without changing its link", asyn
   await expect(page.locator('.softres-item-btn[data-item-id="278202"]')).toContainText("Nox Zul ×2");
 });
 
+test("managers edit and remove the selected UUID without touching other reserves", async ({ page, site }) => {
+  site.signIn(OFFICER);
+  await page.goto("/softres/?softres=Pdy8KL6b");
+  await page.getByRole("button", { name: "Import sheet" }).click();
+  const search = page.getByRole("searchbox", { name: "Find a player or item" });
+  await search.fill("Nox");
+  const roster = page.locator("#everyone-list");
+  const nox = roster.locator("li").filter({ hasText: "Nox Zul" });
+  await nox.getByRole("button", { name: "Edit" }).click();
+  await expect(page.locator("#edit-character")).toHaveValue("Nox Zul");
+  await page.getByLabel("Reserve 1", { exact: true }).selectOption({ label: "Seed of Unreason" });
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(nox.locator(".everyone-picks")).toHaveText("Seed of Unreason, Dreampiercer");
+  await page.reload();
+  await expect(nox.locator(".everyone-picks")).toHaveText("Seed of Unreason, Dreampiercer");
+  page.once("dialog", (dialog) => dialog.accept());
+  await nox.getByRole("button", { name: "Remove" }).click();
+  await expect(nox).toHaveCount(0);
+  await expect(roster).toContainText("Zoe Dawnfeather");
+  await expect(page.locator("#sheet-entry-count")).toContainText("1 player · 1 soft reserve");
+});
+
 test("an unparsable link shows an error instead of submitting", async ({ page, site }) => {
   site.signIn(MEMBER);
   await page.goto("/softres/");

@@ -83,6 +83,20 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           <span id="boss-progress" aria-live="polite"></span>
         </div>
       </div>
+      <nav class="sheet-shortcuts" aria-label="Sheet sections" id="sheet-shortcuts" hidden>
+        <a href="#h-everyone">Everyone</a>
+        <a href="#h-share">Share</a>
+        <a href="#h-identity">My reserves</a>
+        <a href="#h-loot">Loot table</a>
+        <a href="#h-leader">Leader tools</a>
+        <button type="button" class="btn-quiet" id="copy-addon-btn">
+          Copy for addon
+        </button>
+        <button type="button" class="btn-quiet" id="download-csv-btn">
+          Download CSV
+        </button>
+      </nav>
+      <p class="status" id="export-status" role="status" aria-live="polite"></p>
       <div id="empty-sheet-import" hidden>
         <p class="chamber-intro">
           Already collected reserves on Softres.it? Import them here to keep this sheet's link. A locked raid will lock
@@ -196,11 +210,51 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       </div>
     </section>
 
-    <section class="chamber" aria-labelledby="h-everyone">
+    <section class="chamber" aria-labelledby="h-everyone" id="everyone-chamber">
       <h2 class="chamber-title" id="h-everyone">
         Everyone
       </h2>
+      <div class="field" id="roster-search-field">
+        <input
+          type="search"
+          id="roster-search"
+          placeholder="Find a player or item"
+          aria-label="Find a player or item"
+        />
+      </div>
+      <p class="status" id="roster-status" role="status"></p>
       <ul class="everyone-list" id="everyone-list"></ul>
+      <form class="form roster-editor" id="roster-editor" hidden>
+        <div class="form-row">
+          <div class="field">
+            <label for="edit-character">Character</label>
+            <input id="edit-character" type="text" maxlength="24" required />
+          </div>
+          <div class="field">
+            <label for="edit-class">Class</label>
+            <select id="edit-class">
+              <option value="">Unknown</option>
+              {CLASSES.map((c) => (
+                <option value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+              ))}
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-note">Note</label>
+            <input id="edit-note" type="text" maxlength="140" />
+          </div>
+        </div>
+        <div class="form-row" id="edit-reserves"></div>
+        <p class="status" id="edit-error" role="alert" data-tone="error"></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-small" id="edit-save">
+            Save changes
+          </button>
+          <button type="button" class="btn-quiet" id="edit-cancel">
+            Cancel
+          </button>
+        </div>
+      </form>
     </section>
 
     <section class="chamber" aria-labelledby="h-leader" id="leader-chamber" hidden>
@@ -303,17 +357,6 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         </div>
 
         <div>
-          <h3 class="sub-title">Export &amp; share</h3>
-          <div class="form-actions">
-            <button type="button" class="btn-quiet" id="copy-addon-btn">
-              Copy for addon
-            </button>
-            <button type="button" class="btn-quiet" id="download-csv-btn">
-              Download CSV
-            </button>
-          </div>
-          <p class="status" id="export-status" role="status" aria-live="polite"></p>
-
           <h3 class="sub-title">Pull reviews</h3>
           <p class="aside">
             <a href="/pulls/">Pull reviews for this raid</a> — replays, deaths and AI notes from the Companion app, as
@@ -514,6 +557,16 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const removePicksBtn = requireElement<HTMLButtonElement>("remove-picks-btn");
 
     const everyoneListEl = requireElement("everyone-list");
+    const everyone = requireElement("everyone-chamber");
+    const rosterSearch = requireElement<HTMLInputElement>("roster-search");
+    const rosterStatus = requireElement("roster-status");
+    const editor = requireElement<HTMLFormElement>("roster-editor");
+    const editCharacter = requireElement<HTMLInputElement>("edit-character");
+    const editClass = requireElement<HTMLSelectElement>("edit-class");
+    const editNote = requireElement<HTMLInputElement>("edit-note");
+    const editReserves = requireElement("edit-reserves");
+    const editError = requireElement("edit-error");
+    const editSave = requireElement<HTMLButtonElement>("edit-save");
 
     const shareChamberEl = requireElement("share-chamber");
     const shareLinkInput = requireElement<HTMLInputElement>("share-link-input");
@@ -614,6 +667,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       lockStateEl.dataset.locked = String(sheet.locked);
       lockStateEl.textContent = sheet.locked ? "Locked" : "Open";
       emptySheetImport.hidden = !sheet.can_manage || sheet.entry_count !== 0;
+      requireElement("sheet-shortcuts").hidden = !sheet.can_manage;
       const players = `${sheet.entry_count} ${sheet.entry_count === 1 ? "player" : "players"}`;
       const picks = sheet.entries.reduce((total, entry) => total + entry.items.length, 0);
       entryCountEl.textContent = sheet.hidden
@@ -1181,6 +1235,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       if (!sheet) {
         return;
       }
+      requireElement("roster-search-field").hidden = sheet.hidden || !sheet.entries.length;
+      if (!sheet.entries.length) rosterSearch.value = "";
+      rosterStatus.dataset.tone = "";
+      rosterStatus.textContent = "";
       if (sheet.hidden) {
         everyoneListEl.innerHTML =
           '<li class="aside">Reserves are hidden from other raiders until this sheet locks.</li>';
@@ -1190,58 +1248,126 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         sheet.entries.length > 0
           ? sheet.entries.map(everyoneRowHtml).join("")
           : '<li class="aside">Nobody has reserved yet.</li>';
-      for (const button of everyoneListEl.querySelectorAll<HTMLButtonElement>("[data-remove-entry]")) {
-        button.addEventListener("click", () => void removeEntry(Number(button.dataset.removeEntry)), { signal });
+      if (!editor.hidden) {
+        const row = editingButton()?.closest("li");
+        if (row) row.append(editor);
+        else editor.hidden = true;
       }
-      for (const button of everyoneListEl.querySelectorAll<HTMLButtonElement>("[data-edit-entry]")) {
-        button.addEventListener("click", () => editEntry(Number(button.dataset.editEntry)), { signal });
-      }
+      filterRoster();
       refreshWowheadLinks();
     }
 
-    async function removeEntry(id: number): Promise<void> {
-      if (!confirm("Remove this entry?")) {
-        return;
+    function filterRoster(): void {
+      const query = rosterSearch.value.trim().toLowerCase();
+      let matches = 0;
+      for (const row of everyoneListEl.querySelectorAll<HTMLElement>("li")) {
+        const text = row.querySelector(".everyone-row")?.textContent ?? "";
+        row.hidden = !text.toLowerCase().includes(query) && !row.contains(editor);
+        if (!row.hidden) matches++;
       }
-      try {
-        await apiFetch(`/api/softres/${code}/entries/${id}`, { method: "DELETE", signal });
-        await refresh();
-      } catch (err) {
-        picksStatusEl.dataset.tone = "error";
-        picksStatusEl.textContent = statusMessage(err);
-      }
+      rosterStatus.textContent = matches ? "" : "No matching player or item.";
     }
 
-    function editEntry(id: number): void {
-      const entry = sheet?.entries.find((e) => e.id === id);
-      if (!entry) {
-        return;
-      }
-      const character = prompt("Character name", entry.character);
-      if (character === null) {
-        return;
-      }
-      const itemsText = prompt("Item ids, comma separated", entry.items.join(", "));
-      if (itemsText === null) {
-        return;
-      }
-      const items = itemsText
-        .split(",")
-        .map((s) => Number(s.trim()))
-        .filter((n) => Number.isFinite(n) && n > 0);
-      void (async () => {
+    rosterSearch.addEventListener("input", filterRoster, { signal });
+
+    function editingButton(): HTMLButtonElement | null {
+      return everyoneListEl.querySelector(`[data-edit-entry="${editor.dataset.entry}"]`);
+    }
+
+    function closeEditor(): void {
+      editor.hidden = true;
+      everyone.append(editor);
+      filterRoster();
+      editingButton()?.focus({ preventScroll: true });
+    }
+
+    requireElement("edit-cancel").addEventListener("click", closeEditor, { signal });
+    everyoneListEl.addEventListener(
+      "click",
+      (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>("[data-edit-entry], [data-remove-entry]");
+        if (!button || !sheet?.can_manage || editSave.disabled) return;
+        const id = button.dataset.editEntry ?? button.dataset.removeEntry;
+        const entry = sheet.entries.find((e) => e.id === id);
+        if (!entry) return;
+        if (button.dataset.removeEntry) {
+          void removeEntry(entry);
+          return;
+        }
+        editor.dataset.entry = entry.id;
+        editCharacter.value = entry.character;
+        editClass.value = entry.class ?? "";
+        editNote.value = entry.note;
+        editError.textContent = "";
+        const hard = sheet.hard_reserves;
+        const options = [...itemsById.values()]
+          .filter((item) => !hard.includes(item.id))
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`)
+          .join("");
+        editReserves.innerHTML = Array.from(
+          { length: sheet.reserves_per_player },
+          (_, i) => `<div class="field"><label for="edit-sr-${i}">Reserve ${i + 1}</label>
+            <select id="edit-sr-${i}"><option value="">No pick</option>${options}</select></div>`,
+        ).join("");
+        editReserves.querySelectorAll("select").forEach((select, i) => {
+          select.value = String(entry.items[i] ?? "");
+        });
+        button.closest("li")?.append(editor);
+        editor.hidden = false;
+        editCharacter.focus({ preventScroll: true });
+        editor.scrollIntoView({ block: "nearest" });
+      },
+      { signal },
+    );
+
+    editor.addEventListener(
+      "submit",
+      async (event) => {
+        event.preventDefault();
+        if (editSave.disabled) return;
+        const items = Array.from(editReserves.querySelectorAll("select"), (s) => Number(s.value)).filter(Boolean);
+        if (!items.length || (!sheet?.allow_double && new Set(items).size !== items.length)) {
+          editError.textContent = !items.length ? "Pick at least one item." : "Pick different items on this sheet.";
+          return;
+        }
+        editSave.disabled = true;
+        editError.textContent = "";
+        const character = editCharacter.value.trim();
         try {
-          await apiFetch(`/api/softres/${code}/entries/${id}`, {
+          await apiFetch(`/api/softres/${code}/entries/${editor.dataset.entry}`, {
             method: "PUT",
-            body: JSON.stringify({ character: character.trim(), wow_class: entry.class, items, note: entry.note }),
+            body: JSON.stringify({
+              character,
+              wow_class: normalizeClass(editClass.value),
+              items,
+              note: editNote.value.trim(),
+            }),
             signal,
           });
           await refresh();
+          closeEditor();
+          rosterStatus.textContent = `Saved ${character}.`;
         } catch (err) {
-          picksStatusEl.dataset.tone = "error";
-          picksStatusEl.textContent = statusMessage(err);
+          editError.textContent =
+            err instanceof ApiError && err.status === 409 ? "That character already has an entry." : statusMessage(err);
+        } finally {
+          editSave.disabled = false;
         }
-      })();
+      },
+      { signal },
+    );
+
+    async function removeEntry(entry: SoftresEntry): Promise<void> {
+      if (!confirm(`Remove ${entry.character}'s reserves?`)) return;
+      try {
+        await apiFetch(`/api/softres/${code}/entries/${entry.id}`, { method: "DELETE", signal });
+        await refresh();
+        rosterStatus.textContent = `Removed ${entry.character}.`;
+      } catch (err) {
+        rosterStatus.dataset.tone = "error";
+        rosterStatus.textContent = statusMessage(err);
+      }
     }
 
     // ——— Leader tools ———
@@ -1590,6 +1716,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           apiFetch<SoftresIdentity>("/api/softres/me", { signal }),
         ]);
         sheet = loadedSheet;
+        if (sheet.can_manage) shareChamberEl.before(everyone);
         raid = raids.find((r) => r.slug === sheet?.raid) ?? null;
         identity = loadedIdentity;
         myPicks = sheet.mine?.items ?? [];

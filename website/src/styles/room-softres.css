@@ -470,6 +470,31 @@
 }
 
 /* ——— Everyone list ——— */
+.sheet-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 12px;
+}
+.sheet-shortcuts a,
+#sheet-entry-count {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#sheet-content .chamber-title {
+  scroll-margin-top: 90px;
+}
+.roster-editor {
+  padding: 12px 0 20px;
+}
+.roster-editor .field,
+.roster-editor select,
+.everyone-list > li {
+  min-width: 0;
+  max-width: 100%;
+}
 .everyone-list {
   display: grid;
   margin: 0;
@@ -480,11 +505,12 @@
   border-top: 1px solid var(--stone-2);
 }
 .everyone-row {
+  overflow-wrap: anywhere;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  align-items: baseline;
-  padding: 12px 4px;
+  align-items: center;
+  padding: 6px 4px;
 }
 .everyone-name {
   font-family: var(--display);
@@ -510,6 +536,23 @@
 .everyone-actions {
   display: flex;
   gap: 8px;
+}
+@media (min-width: 1000px) {
+  .everyone-name {
+    flex: 0 0 19%;
+  }
+  .everyone-picks {
+    order: 1;
+    flex: 1 1 0;
+  }
+  .everyone-marks,
+  .everyone-updated,
+  .everyone-actions {
+    order: 2;
+  }
+  .everyone-marks {
+    max-width: 18%;
+  }
 }
 
 /* ——— Leader tools ——— */

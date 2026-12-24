@@ -4014,7 +4014,7 @@ export function softresIdentitySignedIn(me: Me): SoftresIdentity {
 
 export const SOFTRES_ENTRIES: SoftresEntry[] = [
   {
-    id: 1,
+    id: "3cc08498-a751-49fb-b2a3-777df87c5c81",
     character: "Legs Behindhead",
     class: "paladin",
     items: [278202, 278217],
@@ -4026,7 +4026,7 @@ export const SOFTRES_ENTRIES: SoftresEntry[] = [
     updated_at: inDays(-3),
   },
   {
-    id: 2,
+    id: "1eebf9ed-3ef1-48dd-a971-fcfce906c924",
     character: "Zoe Dawnfeather",
     class: "priest",
     items: [278271, 278271],
@@ -4038,7 +4038,7 @@ export const SOFTRES_ENTRIES: SoftresEntry[] = [
     updated_at: inDays(-2),
   },
   {
-    id: 3,
+    id: "bbebbdc2-b659-4711-a09d-b9b77938e3d6",
     character: "Nox Zul",
     class: "warrior",
     items: [278202],

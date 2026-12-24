@@ -272,12 +272,10 @@ export const test = base.extend<{ site: Site }>({
     const unmocked: string[] = [];
     const errors: string[] = [];
     // Soft reserves: one mutable sheet (deep-cloned so a settings/entry mutation in one test never leaks into the
-    // next), the viewer's own token-identified entry (set by PUT /entry when they're not signed in), and the next
-    // entry id for POST/PUT handlers to hand out.
+    // next) and the viewer's token-identified entry (set by PUT /entry when they're not signed in).
     let softresSheet: SoftresSheet = JSON.parse(JSON.stringify(SOFTRES_SHEET));
-    let softresMyEntryId: number | null = null;
+    let softresMyEntryId: string | null = null;
     let softresMyToken: string | null = null;
-    let nextSoftresEntryId = softresSheet.entries.reduce((max, e) => Math.max(max, e.id), 0) + 1;
     // Resolves the viewer's own entry: a signed-in member always sees their tracked entry; an anonymous (typed-name)
     // viewer only sees it when their request carries the token this mock handed back on create.
     const softresMine = (token: string | null): SoftresEntry | null => {
@@ -1461,7 +1459,7 @@ export const test = base.extend<{ site: Site }>({
       const softresSheetMatch = /^\/api\/softres\/([^/]+)$/.exec(path);
       const softresEntryMatch = /^\/api\/softres\/([^/]+)\/entry$/.exec(path);
       const softresEntriesMatch = /^\/api\/softres\/([^/]+)\/entries$/.exec(path);
-      const softresEntryIdMatch = /^\/api\/softres\/([^/]+)\/entries\/(\d+)$/.exec(path);
+      const softresEntryIdMatch = /^\/api\/softres\/([^/]+)\/entries\/([a-f0-9-]{36})$/.exec(path);
       const softresHistoryMatch = /^\/api\/softres\/([^/]+)\/history$/.exec(path);
       const softresCsvMatch = /^\/api\/softres\/([^/]+)\/csv$/.exec(path);
       const softresAddonMatch = /^\/api\/softres\/([^/]+)\/addon$/.exec(path);
@@ -1538,7 +1536,6 @@ export const test = base.extend<{ site: Site }>({
         };
         softresMyEntryId = null;
         softresMyToken = null;
-        nextSoftresEntryId = 1;
         return json(route, softresSheet, 201);
       }
       if (path === "/api/softres/import/softres-it" && method === "POST") {
@@ -1573,7 +1570,6 @@ export const test = base.extend<{ site: Site }>({
         };
         softresMyEntryId = null;
         softresMyToken = null;
-        nextSoftresEntryId = 4;
         return json(route, softresSheet, 201);
       }
       if (softresSheetMatch && method === "GET") {
@@ -1674,7 +1670,7 @@ export const test = base.extend<{ site: Site }>({
           entry.updated_at = new Date().toISOString();
         } else {
           entry = {
-            id: nextSoftresEntryId++,
+            id: crypto.randomUUID(),
             character: body.character,
             class: body.wow_class ?? null,
             items: body.items,
@@ -1717,7 +1713,7 @@ export const test = base.extend<{ site: Site }>({
         }
         const body = JSON.parse(request.postData() ?? "{}") as SoftresEntryBody;
         const entry: SoftresEntry = {
-          id: nextSoftresEntryId++,
+          id: crypto.randomUUID(),
           character: body.character,
           class: body.wow_class ?? null,
           items: body.items,
@@ -1741,7 +1737,7 @@ export const test = base.extend<{ site: Site }>({
         if (!me.is_officer) {
           return json(route, { detail: "Officers only" }, 403);
         }
-        const id = Number(softresEntryIdMatch[2]);
+        const id = softresEntryIdMatch[2];
         const existing = softresSheet.entries.find((e) => e.id === id);
         if (!existing) {
           return json(route, { detail: "No such entry" }, 404);
@@ -1764,7 +1760,7 @@ export const test = base.extend<{ site: Site }>({
         if (!me.is_officer) {
           return json(route, { detail: "Officers only" }, 403);
         }
-        const id = Number(softresEntryIdMatch[2]);
+        const id = softresEntryIdMatch[2];
         softresSheet.entries = softresSheet.entries.filter((e) => e.id !== id);
         if (softresMyEntryId === id) {
           softresMyEntryId = null;

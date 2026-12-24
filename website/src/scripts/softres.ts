@@ -15,7 +15,7 @@ export type SoftresRaid = { slug: string; name: string; size: number; bosses: So
 
 /** One player's reservations on a sheet. `discord_name` is only filled for viewers who can manage the sheet. */
 export type SoftresEntry = {
-  id: number;
+  id: string;
   character: string;
   class: CharClass | null;
   items: number[];
