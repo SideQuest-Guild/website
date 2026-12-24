@@ -140,8 +140,8 @@ class PullsController(Controller):
         "/",
         operation_id="ListPulls",
         summary="List recent pulls",
-        description="The signed-in member's guild's recent pulls, newest first, without the full PullSummary.",
-        response_description="The guild's recent pulls.",
+        description="Lists guild pulls by default. Set pug=true to list only pickup runs you uploaded.",
+        response_description="Recent pulls in the selected collection, newest first, without the full PullSummary.",
         responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER},
         security=SECURITY_SESSION,
     )
@@ -171,6 +171,11 @@ class PullsController(Controller):
         "/{public_id:str}/parses",
         operation_id="GetPullParses",
         summary="Compare the players on this pull with earlier kills in the same log collection",
+        description=(
+            "Anyone with the pull link can see the players' performance through this attempt. Guild kills and the "
+            "uploader's pickup kills are compared separately. Wipes do not earn ranks."
+        ),
+        response_description="DPS, HPS, kill count and available personal records and percentiles for this pull.",
         responses={404: _PULL_NOT_FOUND},
         dependencies={"game_data": Provide(provide_optional_game_data)},
     )
@@ -187,6 +192,11 @@ class PullsController(Controller):
         "/{public_id:str}/leaderboard",
         operation_id="GetPullLeaderboard",
         summary="Personal bests for this boss, difficulty and group size across guild or personal PUG kills",
+        description=(
+            "Guild members can compare the best performances across matching kills. For a pickup run, only the "
+            "uploader can view the leaderboard, and it includes only their own pickup runs."
+        ),
+        response_description="Best performances by player and specialization, with histories and sample counts.",
         responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER, 404: _PULL_NOT_FOUND},
         security=SECURITY_SESSION,
         dependencies={"game_data": Provide(provide_optional_game_data)},
