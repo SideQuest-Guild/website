@@ -1,0 +1,79 @@
+---
+interface Props {
+  existing?: boolean;
+}
+const { existing = false } = Astro.props;
+---
+
+<form id="softres-import-form" class="form" data-existing={existing}>
+  <div class="form-row token-form">
+    <div class="field">
+      <label for="sr-import-link">Softres.it link</label>
+      <input
+        id="sr-import-link"
+        type="text"
+        inputmode="url"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="2048"
+        autocomplete="off"
+        placeholder="https://softres.it/raid/XXXXXXXX"
+        required
+      />
+    </div>
+    <button type="submit" class="btn btn-small" id="sr-import-submit">
+      {existing ? "Import reserves" : "Import sheet"}
+    </button>
+  </div>
+  <p class="status" id="softres-import-status" role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  import { apiFetch, requireElement, statusMessage } from "../scripts/api";
+  import { onPage } from "../scripts/page";
+  import { parseSoftresItLink, type SoftresSheet } from "../scripts/softres";
+
+  onPage("#softres-import-form", (signal) => {
+    const form = requireElement<HTMLFormElement>("softres-import-form");
+    const input = requireElement<HTMLInputElement>("sr-import-link");
+    const status = requireElement("softres-import-status");
+    const button = requireElement<HTMLButtonElement>("sr-import-submit");
+    const existing = form.dataset.existing === "true";
+    const code = new URLSearchParams(location.search).get("id");
+
+    form.addEventListener(
+      "submit",
+      async (event) => {
+        event.preventDefault();
+        if (button.disabled || (existing && !code)) return;
+        const link = parseSoftresItLink(input.value);
+        if (!link) {
+          status.dataset.tone = "error";
+          status.textContent = "Paste a softres.it raid link, like https://softres.it/raid/XXXXXXXX.";
+          return;
+        }
+        button.disabled = true;
+        status.dataset.tone = "loading";
+        status.textContent = "Importing reserves…";
+        try {
+          const sheet = await apiFetch<SoftresSheet>("/api/softres/import/softres-it", {
+            method: "POST",
+            body: JSON.stringify({ link, sheet_code: existing ? code : undefined }),
+            signal,
+          });
+          if (existing) {
+            location.reload();
+          } else {
+            const { navigate } = await import("astro:transitions/client");
+            await navigate(`/softres/sheet/?id=${encodeURIComponent(sheet.code)}`);
+          }
+        } catch (err) {
+          status.dataset.tone = "error";
+          status.textContent = statusMessage(err);
+          button.disabled = false;
+        }
+      },
+      { signal },
+    );
+  });
+</script>

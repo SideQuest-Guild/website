@@ -1541,6 +1541,41 @@ export const test = base.extend<{ site: Site }>({
         nextSoftresEntryId = 1;
         return json(route, softresSheet, 201);
       }
+      if (path === "/api/softres/import/softres-it" && method === "POST") {
+        if (!me?.is_guild_member) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        const body = JSON.parse(request.postData() ?? "{}") as { link: string; sheet_code?: string };
+        const match = /raid\/([^/?#]+)/.exec(body.link ?? "");
+        if (!match) {
+          return json(route, { detail: "That doesn't look like a softres.it raid link." }, 422);
+        }
+        if (match[1] === "DdwjyBmb") {
+          return json(route, { detail: "That raid isn't one this site tracks." }, 400);
+        }
+        softresSheet = {
+          ...softresSheet,
+          code: body.sheet_code ?? "AbCd0123",
+          title: body.sheet_code ? softresSheet.title : `Imported: ${match[1]}`,
+          leader_name: me.display_name,
+          can_manage: true,
+          entry_count: 2,
+          entries: [
+            { ...SOFTRES_SHEET.entries[2], items: [278202, 278202] },
+            { ...SOFTRES_SHEET.entries[1], items: [278202] },
+          ],
+          allow_double: true,
+          hard_reserves: [278208],
+          mine: null,
+          discord: null,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+        softresMyEntryId = null;
+        softresMyToken = null;
+        nextSoftresEntryId = 4;
+        return json(route, softresSheet, 201);
+      }
       if (softresSheetMatch && method === "GET") {
         if (softresSheetMatch[1] !== softresSheet.code) {
           return json(route, { detail: "No such soft reserve sheet" }, 404);

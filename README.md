@@ -249,8 +249,14 @@ that channel. Anyone there can read the shared image and figures, even without t
 opens the same house, metric, range and moving average for authorized members. Posts show the member's
 Discord name. The guild can submit two posts per rolling second.
 
-**Soft reserves.** A signed-in guild member makes an SR sheet for one of the three Forever raids at `/softres/`, for
-a PUG raid, and shares its link. Players pick their reserves from that raid's loot table, identifying with Discord,
+**Soft reserves.** A signed-in guild member can start a sheet at `/softres/` or paste a public Softres.it raid
+link for Barrow Deeps, Hyjal Summit or Onyxia's Lair. The import makes a separate copy of the visible picks and
+hard reserves. Changes do not sync. Import after locking the original if you want the final roster. Choose
+**Copy for addon** on the sheet to use it in game. If you already shared an empty sheet, open it and use
+**Import reserves** to keep its link. This won't overwrite anyone's picks. A raid with no visible picks or
+hard reserves won't create a blank sheet.
+
+Players pick their reserves from that raid's loot table, identifying with Discord,
 Battle.net, both, or just a typed character name. Members who linked Battle.net through the guild don't need a second
 sign-in. The leader and officers can mark bosses down or undo a kill beside the guide and video links, even after
 locking the sheet. Defeated bosses collapse without losing picks. Anyone can select a boss's name to see the loot

@@ -231,6 +231,12 @@ export async function downloadSoftresCsv(code: string, signal?: AbortSignal): Pr
   URL.revokeObjectURL(url);
 }
 
+/** Keep the case-sensitive raid ID, never a token or fragment from the clipboard. */
+export function parseSoftresItLink(value: string): string | null {
+  const match = /^(?:https:\/\/)?(?:www\.)?softres\.it\/raid\/([a-z0-9]{8})\/?(?:[?#].*)?$/i.exec(value.trim());
+  return match ? `https://softres.it/raid/${match[1]}` : null;
+}
+
 /** Pulls an item id out of a pasted Wowhead URL (`.../item=278202` or `?item=278202...`), or a bare numeric id. */
 export function parseItemIdInput(value: string): number | null {
   const trimmed = value.trim();

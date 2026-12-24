@@ -184,6 +184,13 @@ def _validate_raid_slug(value: str) -> str:
     return value
 
 
+class SoftresImport(BaseModel):
+    """Public Softres.it raid link and, optionally, an existing empty sheet to fill."""
+
+    link: str = Field(min_length=1, max_length=2048)
+    sheet_code: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9]{8}$")
+
+
 class SoftresSheetCreate(BaseModel):
     """Body for `POST /api/softres`."""
 

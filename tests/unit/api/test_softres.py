@@ -24,10 +24,17 @@ from sqlalchemy import select
 
 from sidequest_api.app import create_app
 from sidequest_api.domain.softres.services import SoftresService
+from sidequest_api.domain.softres.softres_it import ImportedRaid
 from sidequest_common.models import BattlenetCharacter, GroupSession, Member, WowCharacter
 from sidequest_common.models import SoftresEntry as SoftresEntryRow
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
-from sidequest_common.schemas import MAX_SOFTRES_ENTRIES, SOFTRES_DISCORD_TIMEOUT_MESSAGE
+from sidequest_common.schemas import (
+    MAX_SOFTRES_ENTRIES,
+    SOFTRES_DISCORD_TIMEOUT_MESSAGE,
+    SoftresEntryIn,
+    SoftresItem,
+    WowClass,
+)
 from sidequest_common.settings import APISettings, DatabaseSettings, WebSettings
 from tests.conftest import GUILD_ID, TEST_API_KEY
 from tests.unit.api.conftest import OFFICER_ROLE_ID, _battlenet_transport, _discord_transport, login_as
@@ -191,6 +198,66 @@ async def test_anonymous_create_sheet_is_401(softres_client: AsyncTestClient) ->
 async def test_non_guild_member_create_sheet_is_403(softres_client: AsyncTestClient, discord_state: dict) -> None:
     await login_as(softres_client, discord_state, discord_id=9001, is_guild_member=False)
     assert (await softres_client.post("/api/softres", json=SHEET_BODY)).status_code == 403
+
+
+async def test_public_raid_import_is_member_only_and_preserves_addon_picks(
+    softres_client: AsyncTestClient, discord_state: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    url = "/api/softres/import/softres-it"
+    body = {"link": "https://softres.it/raid/AbCx1234"}
+    loot = SoftresItem(id=UNKNOWN_ITEM, name="Extra helm", quality="RARE", slot="Head", boss=None)
+    snapshot = ImportedRaid(
+        code="AbCx1234",
+        raid="hyjal-summit",
+        locked=True,
+        reserves_per_player=3,
+        allow_double=True,
+        hard_reserves=[UNKNOWN_ITEM],
+        entries=[SoftresEntryIn(character="One Shoe", wow_class=WowClass.PALADIN, items=[DREAMPIERCER] * 3)],
+        items={UNKNOWN_ITEM: loot},
+    )
+    fetch = AsyncMock(return_value=snapshot)
+    monkeypatch.setattr("sidequest_api.domain.softres.controllers.fetch_raid", fetch)
+    assert (await softres_client.post(url, json=body)).status_code == 401
+    await login_as(softres_client, discord_state, discord_id=9098, is_guild_member=False)
+    assert (await softres_client.post(url, json=body)).status_code == 403
+    fetch.assert_not_awaited()
+
+    await login_as(softres_client, discord_state, discord_id=9099)
+    response = await softres_client.post(url, json=body)
+    assert response.status_code == 201, response.text
+    sheet = response.json()
+    assert sheet["locked"]
+    assert sheet["can_manage"]
+    assert sheet["allow_double"]
+    assert sheet["extra_items"] == [loot.model_dump()]
+    code = sheet["code"]
+    export = await softres_client.get(f"/api/softres/{code}/addon")
+    data = json.loads(base64.b64decode(export.json()["payload"].removeprefix("SQS1:")))
+    assert data["hard_reserves"] == [UNKNOWN_ITEM]
+    assert data["entries"] == [{"name": "One-Shoe", "class": "PALADIN", "items": [DREAMPIERCER] * 3, "verified": False}]
+    history = await softres_client.get(f"/api/softres/{code}/history")
+    assert {row["action"] for row in history.json()} == {"created", "leader_added"}
+
+    existing = await _create_sheet(softres_client, discord_state, discord_id=9099, hard_reserves=[SEED_OF_ETERNITY])
+    into = {**body, "sheet_code": existing["code"]}
+    response = await softres_client.post(url, json=into)
+    assert response.status_code == 201, response.text
+    filled = (await softres_client.get(f"/api/softres/{existing['code']}")).json()
+    assert filled["title"] == existing["title"]
+    assert filled["hard_reserves"] == [SEED_OF_ETERNITY, UNKNOWN_ITEM]
+    assert filled["entries"][0]["items"] == [DREAMPIERCER] * 3
+    assert filled["entries"][0]["character"] == "One Shoe"
+    assert (await softres_client.post(url, json=into)).status_code == 409
+
+    snapshot.hard_reserves.append(DREAMPIERCER)
+    assert (await softres_client.post(url, json=body)).status_code == 400
+    snapshot.entries.clear()
+    snapshot.hard_reserves.clear()
+    response = await softres_client.post(url, json=body)
+    assert response.status_code == 400
+    assert "no public reserves" in response.json()["detail"]
+    assert {row["code"] for row in (await softres_client.get("/api/softres")).json()} == {code, existing["code"]}
 
 
 # --- Entry validation --------------------------------------------------------------------------------------------

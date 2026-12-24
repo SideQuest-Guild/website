@@ -67,6 +67,7 @@ if TYPE_CHECKING:
     from wow import AsyncClient
 
     from sidequest_api.domain.items.services import ItemsService
+    from sidequest_api.domain.softres.softres_it import ImportedRaid
 
 _RAID_LOOT_PATH = Path(__file__).parent / "raid_loot.json"
 _CODE_ALPHABET = string.ascii_letters + string.digits
@@ -257,6 +258,83 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         )
         sheet = await self.create(sheet, auto_commit=True)
         await self._log(sheet.id, action="created", character=None, before=[], after=[], actor=creator.display_name)
+        return sheet
+
+    async def import_raid(
+        self, creator: Member, raid: ImportedRaid, *, target: SoftresSheetRow | None = None
+    ) -> SoftresSheetRow:
+        """Copy public picks atomically. Never replace players or claim their account identities."""
+        if not raid.entries and not raid.hard_reserves:
+            msg = "Softres.it returned no public reserves. Check the raid link and visibility. Nothing was imported."
+            raise ValidationException(msg)
+        session = self.repository.session
+        if target is not None:
+            # Recheck after the remote fetch, under the sheet lock, before changing any rules.
+            await session.refresh(target, with_for_update=True)
+            if target.raid != raid.raid:
+                msg = "That Softres.it link is for a different raid. Nothing was imported."
+                raise ValidationException(msg)
+            if await self._entry_count(target.id):
+                msg = "This sheet already has player picks. Import into a new sheet instead."
+                raise HTTPException(status_code=HTTP_409_CONFLICT, detail=msg)
+            sheet = target
+        else:
+            sheet = SoftresSheetRow(
+                code=await self._unique_code(),
+                raid=raid.raid,
+                title=f"{_raid_catalog()[raid.raid]['name']} · Softres.it {raid.code}",
+                note=f"Copied from https://softres.it/raid/{raid.code}. Changes do not sync.",
+                reserves_per_player=raid.reserves_per_player,
+                allow_double=raid.allow_double,
+                hard_reserves=[],
+                extra_items=[],
+                created_by=creator.id,
+            )
+        hard = list(dict.fromkeys([*sheet.hard_reserves, *raid.hard_reserves]))
+        wanted = {item for pick in raid.entries for item in pick.items}
+        if not wanted.isdisjoint(hard):
+            msg = "A player picked a hard-reserved item. Resolve the conflict before importing."
+            raise ValidationException(msg)
+        wanted.update(raid.hard_reserves)
+        extra_ids = wanted - self._all_item_ids(sheet)
+        if len(extra_ids) + len(sheet.extra_items) > MAX_EXTRA_ITEMS or not extra_ids.issubset(raid.items):
+            msg = "This raid has too many extra items or missing loot data. Nothing was imported."
+            raise ValidationException(msg)
+        now = datetime.now(UTC)
+        sheet.reserves_per_player = max(sheet.reserves_per_player, raid.reserves_per_player)
+        sheet.allow_double = sheet.allow_double or raid.allow_double
+        if raid.locked and not sheet.locked_at:
+            sheet.locked_at = now
+        sheet.hard_reserves = hard
+        if extra_ids:
+            extras = [raid.items[i].model_dump(exclude={"boss"}) for i in sorted(extra_ids)]
+            sheet.extra_items = [*sheet.extra_items, *extras]
+        session.add(sheet)
+        await session.flush()
+        await self._log(
+            sheet.id,
+            action="created" if target is None else "settings",
+            character=None,
+            before=[],
+            after=[],
+            actor=creator.display_name,
+            at=now,
+            commit=False,
+        )
+        for pick in raid.entries:
+            session.add(self._manager_entry(sheet, pick))
+            await self._log(
+                sheet.id,
+                action="leader_added",
+                character=pick.character,
+                before=[],
+                after=pick.items,
+                actor=creator.display_name,
+                at=now,
+                commit=False,
+            )
+        await session.commit()
+        await session.refresh(sheet)
         return sheet
 
     async def list_sheets(self, member: Member, *, officer_role_ids: list[int]) -> list[SoftresSheetSummary]:
@@ -854,23 +932,26 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         await self._delete_entry(entry)
         await self._log(sheet.id, action="removed", character=character, before=before, after=[], actor=actor_label)
 
+    @staticmethod
+    def _manager_entry(sheet: SoftresSheetRow, data: SoftresEntryIn) -> SoftresEntryRow:
+        return SoftresEntryRow(
+            sheet_id=sheet.id,
+            character=data.character,
+            character_key=character_key(data.character),
+            wow_class=data.wow_class.value if data.wow_class else None,
+            items=data.items,
+            note=data.note,
+        )
+
     async def add_entry_as_manager(
         self, sheet: SoftresSheetRow, data: SoftresEntryIn, *, actor: Member
     ) -> SoftresEntryRow:
         """Adds an entry for someone else (e.g. a whispered SR). Ignores locks. 409 ``taken``."""
         self._validate_entry_items(sheet, data.items)
-        key = character_key(data.character)
-        if await self._find_by_name(sheet.id, key) is not None:
+        entry = self._manager_entry(sheet, data)
+        if await self._find_by_name(sheet.id, entry.character_key) is not None:
             msg = "taken"
             raise HTTPException(status_code=HTTP_409_CONFLICT, detail=msg)
-        entry = SoftresEntryRow(
-            sheet_id=sheet.id,
-            character=data.character,
-            character_key=key,
-            wow_class=data.wow_class.value if data.wow_class else None,
-            items=data.items,
-            note=data.note,
-        )
         session = self.repository.session
         session.add(entry)
         try:
@@ -947,6 +1028,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         after: list[int],
         actor: str,
         at: datetime | None = None,
+        commit: bool = True,
     ) -> None:
         session = self.repository.session
         session.add(
@@ -960,7 +1042,8 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 at=at or datetime.now(UTC),
             )
         )
-        await session.commit()
+        if commit:
+            await session.commit()
 
     async def history(self, sheet: SoftresSheetRow) -> list[SoftresChange]:
         """``sheet``'s logged changes, newest first."""

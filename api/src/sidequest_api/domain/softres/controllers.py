@@ -22,6 +22,7 @@ from sidequest_api.domain.members.dependencies import provide_members_service
 from sidequest_api.domain.members.services import MembersService
 from sidequest_api.domain.softres.dependencies import provide_softres_battlenet, provide_softres_service
 from sidequest_api.domain.softres.services import SoftresBattlenetSession, SoftresService, list_raids
+from sidequest_api.domain.softres.softres_it import fetch_raid
 from sidequest_api.lib.battlenet import SOFTRES_BATTLENET_SESSION_KEY
 from sidequest_api.lib.game_data import provide_optional_game_data
 from sidequest_api.lib.member_auth import is_officer, provide_optional_member
@@ -41,6 +42,7 @@ from sidequest_common.schemas import (
     SoftresEntryIn,
     SoftresEntryResult,
     SoftresIdentity,
+    SoftresImport,
     SoftresRaid,
     SoftresSheet,
     SoftresSheetCreate,
@@ -228,6 +230,53 @@ class SoftresController(Controller):
         )
         if data.discord_group:
             await softres_service.request_discord(sheet, actor=current_member)
+        return await softres_service.sheet_schema(
+            sheet,
+            member=current_member,
+            officer_role_ids=web_settings.OFFICER_ROLE_IDS,
+            battlenet=None,
+            token=None,
+            guild_id=web_settings.GUILD_ID,
+        )
+
+    @post(
+        "/import/softres-it",
+        operation_id="ImportSoftresIt",
+        status_code=201,
+        security=SECURITY_SESSION,
+        responses={
+            400: ResponseSpec(None, description="Invalid link or unsupported, hidden or conflicting reserves."),
+            401: NOT_SIGNED_IN,
+            403: NOT_A_MANAGER,
+            404: SHEET_NOT_FOUND,
+            409: ResponseSpec(None, description="The destination already has player picks."),
+            502: ResponseSpec(None, description="Softres.it did not return a readable raid."),
+        },
+        summary="Import a public Softres.it raid",
+        description="Copies public reserves to a new sheet or an empty sheet you manage. No ongoing sync.",
+        response_description="The populated sheet, ready for addon export.",
+    )
+    async def import_softres_it(
+        self,
+        data: JSONBody[SoftresImport],
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresSheet:
+        target = None
+        if data.sheet_code:
+            target = await _require_manager(softres_service, data.sheet_code, current_member, web_settings)
+        raid = await fetch_raid(data.link)
+        sheet = await softres_service.import_raid(current_member, raid, target=target)
+        if target is not None:
+            await _audit_if_officer(
+                softres_service,
+                sheet,
+                actor=current_member,
+                web_settings=web_settings,
+                action="softres.import",
+                summary=f"Imported {len(raid.entries)} players from Softres.it {raid.code} into {sheet.code}",
+            )
         return await softres_service.sheet_schema(
             sheet,
             member=current_member,

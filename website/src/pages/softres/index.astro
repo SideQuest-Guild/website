@@ -1,5 +1,6 @@
 ---
 import Room from "../../layouts/Room.astro";
+import SoftresImport from "../../components/SoftresImport.astro";
 import raidHall from "../../../assets/rooms/raid-hall.webp";
 import "../../styles/room-softres.css";
 ---
@@ -43,10 +44,13 @@ import "../../styles/room-softres.css";
         link your picks to your account instead of a typed name.
       </p>
       <div class="ledger-cta">
-        <a class="btn" href="/auth/discord/login?next=/softres/">
+        <a class="btn" href="/auth/discord/login?next=/softres/" id="softres-signin-link">
           Sign in with Discord
         </a>
       </div>
+      <p class="aside" id="softres-signin-import-note" hidden>
+        Sign in and we'll bring you back here to import it.
+      </p>
     </section>
   </div>
 
@@ -56,13 +60,24 @@ import "../../styles/room-softres.css";
         Got a sheet link?
       </h2>
       <p class="chamber-intro">
-        Making a sheet is for signed-in guild members. If you're here to pick reserves, open the link a raid leader
-        shared in Discord or the raid group — you don't need an account for that.
+        Only guild members can create or import sheets. To pick reserves, open your raid leader's link. You don't need
+        an account.
       </p>
     </section>
   </div>
 
   <div id="softres-signed-in" hidden>
+    <section class="chamber" aria-labelledby="h-import">
+      <h2 class="chamber-title" id="h-import">
+        Import a softres.it sheet
+      </h2>
+      <p class="chamber-intro">
+        Copy public picks and hard reserves for Barrow Deeps, Hyjal Summit or Onyxia's Lair. The copy won't sync or
+        start a Discord group.
+      </p>
+      <SoftresImport />
+    </section>
+
     <section class="chamber" aria-labelledby="h-create">
       <h2 class="chamber-title" id="h-create">
         Make a sheet
@@ -146,6 +161,11 @@ import "../../styles/room-softres.css";
     type SoftresSheetSummary,
   } from "../../scripts/softres";
 
+  // Prefill-only: ?softres=<code> (case preserved) names a softres.it raid to import, e.g. shared from Discord. The
+  // import field is filled with its link but never auto-submitted, and the same code rides along through a
+  // sign-in redirect so it's still there once the visitor is back and signed in.
+  const IMPORT_QUERY_PARAM = "softres";
+
   function sheetRow(sheet: SoftresSheetSummary): string {
     const when = sheet.starts_at
       ? new Intl.DateTimeFormat(undefined, {
@@ -203,6 +223,16 @@ import "../../styles/room-softres.css";
     const noteInput = requireElement<HTMLTextAreaElement>("sr-note");
     const listStatusEl = requireElement("softres-list-status");
     const listEl = requireElement("softres-sheet-list");
+    const signinLink = requireElement<HTMLAnchorElement>("softres-signin-link");
+    const signinImportNoteEl = requireElement("softres-signin-import-note");
+    const importLinkInput = requireElement<HTMLInputElement>("sr-import-link");
+
+    const importCode = new URL(window.location.href).searchParams.get(IMPORT_QUERY_PARAM);
+    if (importCode && /^[a-zA-Z0-9]{8}$/.test(importCode)) {
+      importLinkInput.value = `https://softres.it/raid/${importCode}`;
+      signinLink.href = `/auth/discord/login?next=${encodeURIComponent(`/softres/?${IMPORT_QUERY_PARAM}=${importCode}`)}`;
+      signinImportNoteEl.hidden = false;
+    }
 
     let raids: SoftresRaid[] = [];
 
