@@ -1302,7 +1302,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         const hard = sheet.hard_reserves;
         const options = [...itemsById.values()]
           .filter((item) => !hard.includes(item.id))
-          .sort((a, b) => a.name.localeCompare(b.name))
+          .toSorted((a, b) => a.name.localeCompare(b.name))
           .map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`)
           .join("");
         editReserves.innerHTML = Array.from(
