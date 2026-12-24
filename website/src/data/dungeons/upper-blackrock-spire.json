@@ -178,6 +178,13 @@
           "quality": "rare",
           "slot": "Finger",
           "note": "Caster DPS ring."
+        },
+        {
+          "name": "Gauntlets of Elements",
+          "item_id": 16672,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": ""
         }
       ],
       "positions": [
@@ -243,6 +250,20 @@
           "quality": "rare",
           "slot": "Cloth shoulder",
           "note": "Healer shoulders."
+        },
+        {
+          "name": "Dustfeather Sash",
+          "item_id": 12589,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": ""
+        },
+        {
+          "name": "Crystallized Girdle",
+          "item_id": 12606,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": ""
         }
       ],
       "positions": [
@@ -308,6 +329,13 @@
           "quality": "rare",
           "slot": "Main-hand mace",
           "note": "Melee weapon."
+        },
+        {
+          "name": "Flame Walkers",
+          "item_id": 18047,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
         }
       ],
       "positions": [
@@ -365,8 +393,8 @@
           "name": "Serpentine Skuller",
           "item_id": 12605,
           "quality": "rare",
-          "slot": "Libram",
-          "note": "Paladin relic."
+          "slot": "Wand",
+          "note": ""
         }
       ],
       "positions": [
@@ -489,6 +517,90 @@
           "quality": "rare",
           "slot": "Plate head",
           "note": "Tank/melee plate head."
+        },
+        {
+          "name": "Dragoneye Coif",
+          "item_id": 12953,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": ""
+        },
+        {
+          "name": "Tribal War Feathers",
+          "item_id": 12960,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": ""
+        },
+        {
+          "name": "Pauldrons of Elements",
+          "item_id": 16669,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": ""
+        },
+        {
+          "name": "Dragonskin Cowl",
+          "item_id": 22225,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": ""
+        },
+        {
+          "name": "Eye of Rend",
+          "item_id": 12587,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": ""
+        },
+        {
+          "name": "Warmaster Legguards",
+          "item_id": 12935,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": ""
+        },
+        {
+          "name": "Battleborn Armbraces",
+          "item_id": 12936,
+          "quality": "rare",
+          "slot": "Plate wrist",
+          "note": ""
+        },
+        {
+          "name": "Dragonrider Boots",
+          "item_id": 18102,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
+        },
+        {
+          "name": "Band of Rumination",
+          "item_id": 18103,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Feralsurge Girdle",
+          "item_id": 18104,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": ""
+        },
+        {
+          "name": "Faith Healer's Boots",
+          "item_id": 22247,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
+        },
+        {
+          "name": "Spaulders of Valor",
+          "item_id": 16733,
+          "quality": "rare",
+          "slot": "Plate shoulder",
+          "note": ""
         }
       ],
       "positions": [
@@ -574,6 +686,48 @@
           "quality": "rare",
           "slot": "Leather legs",
           "note": "Melee DPS legs."
+        },
+        {
+          "name": "Tristam Legguards",
+          "item_id": 12964,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": ""
+        },
+        {
+          "name": "Spiritshroud Leggings",
+          "item_id": 12965,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": ""
+        },
+        {
+          "name": "Blackmist Armguards",
+          "item_id": 12966,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": ""
+        },
+        {
+          "name": "Frostweaver Cape",
+          "item_id": 12968,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "name": "Ironweave Boots",
+          "item_id": 22311,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
+        },
+        {
+          "name": "Lightforge Spaulders",
+          "item_id": 16729,
+          "quality": "rare",
+          "slot": "Plate shoulder",
+          "note": ""
         }
       ],
       "positions": [
@@ -639,6 +793,41 @@
           "quality": "rare",
           "slot": "Back",
           "note": "Caster DPS back."
+        },
+        {
+          "name": "Ironweave Cowl",
+          "item_id": 22302,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": ""
+        },
+        {
+          "name": "Rune Band of Wizardry",
+          "item_id": 22339,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Pendant of Celerity",
+          "item_id": 22340,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "name": "Leggings of Torment",
+          "item_id": 22342,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": ""
+        },
+        {
+          "name": "Handguards of Savagery",
+          "item_id": 22343,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": ""
         }
       ],
       "positions": [
@@ -769,6 +958,90 @@
           "quality": "rare",
           "slot": "Cloth head",
           "note": "Caster DPS head."
+        },
+        {
+          "name": "Painweaver Band",
+          "item_id": 13098,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Brigam Girdle",
+          "item_id": 13142,
+          "quality": "rare",
+          "slot": "Plate waist",
+          "note": ""
+        },
+        {
+          "name": "Vest of Elements",
+          "item_id": 16666,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": ""
+        },
+        {
+          "name": "Beaststalker's Tunic",
+          "item_id": 16674,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": ""
+        },
+        {
+          "name": "Devout Robe",
+          "item_id": 16690,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Dreadmist Robe",
+          "item_id": 16700,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Wildheart Vest",
+          "item_id": 16706,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": ""
+        },
+        {
+          "name": "Shadowcraft Tunic",
+          "item_id": 16721,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": ""
+        },
+        {
+          "name": "Breastplate of Valor",
+          "item_id": 16730,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": ""
+        },
+        {
+          "name": "Tome of the Lost",
+          "item_id": 22253,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": ""
+        },
+        {
+          "name": "Draconic Infused Emblem",
+          "item_id": 22268,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "name": "Shadow Prowler's Cloak",
+          "item_id": 22269,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
         }
       ],
       "positions": [
@@ -1005,7 +1278,8 @@
     "https://warcraft.wiki.gg/wiki/Rookery_(Blackrock_Spire)",
     "https://warcraft.wiki.gg/wiki/Furnace_(Blackrock_Spire)",
     "https://warcraft.wiki.gg/wiki/Spire_Throne",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 229)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 229)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/blackrock-spire-upper/"
   ],
   "unverified": [
     "Stop positions come from Classic-era server spawn and object coordinates (AzerothCore creature and gameobject tables, map 229) projected onto the game's map sheets, not from the sheets' own skull icons, which mark the retail Adventure Guide's bosses. Solakar Flamewreath sits at Father Flame and Lord Valthalak at the Brazier of Beckoning's spot, since both are summoned there.",
@@ -1016,6 +1290,6 @@
     "All boss abilities, the Dragonspire Hall/Stadium gauntlet/Spire Throne hall trash compositions, and the Seal of Ascension/Blackhand's Command quest chain are Classic-confirmed; whether Forever changed any ability tuning, pack composition, or added mechanics for this wing was not confirmed and should be treated as Classic-assumed.",
     "Jed Runewatcher is a rare patrol spawn; sources agree he's usually at the east end of Hall of Blackhand's upper level but can occasionally be found in The Furnace instead. His exact patrol path and spawn timer are not confirmed.",
     "Lord Valthalak's summoning quest is referred to here as 'Mea Culpa, Lord Valthalak' per community naming; its exact quest ID could not be confirmed and is left null.",
-    "Loot lists are the notable equippable rare/epic drops per Forever's item database, not the full drop table; trash and recipe/pattern drops are omitted."
+    "Trash drops, recipes and patterns are left out of the loot lists."
   ]
 }

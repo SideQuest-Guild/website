@@ -357,14 +357,14 @@
           "name": "Worn Turtle Shell Shield",
           "item_id": 6447,
           "quality": "rare",
-          "slot": "Off Hand",
+          "slot": "Shield",
           "note": "Shield, bonus armor."
         },
         {
           "name": "Kresh's Back",
           "item_id": 13245,
           "quality": "rare",
-          "slot": "Off Hand",
+          "slot": "Shield",
           "note": "Shield, +5 Defense."
         },
         {

@@ -126,6 +126,13 @@
           "quality": "rare",
           "slot": "Plate hands",
           "note": "Paladins; community reports say Vitrix can also drop this."
+        },
+        {
+          "name": "Cinderedge Crescent",
+          "item_id": 280029,
+          "quality": "rare",
+          "slot": "One-hand axe",
+          "note": ""
         }
       ],
       "optional": false
@@ -179,6 +186,13 @@
           "quality": "rare",
           "slot": "Plate wrist",
           "note": "Plate melee."
+        },
+        {
+          "name": "Deeproar Cord",
+          "item_id": 280011,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": ""
         }
       ],
       "optional": true
@@ -309,7 +323,7 @@
           "item_id": 280015,
           "quality": "rare",
           "slot": "Finger",
-          "note": "Good for anyone short on hit; community-reported, not yet in the authoritative item database."
+          "note": "Good for anyone short on hit."
         }
       ],
       "optional": true
@@ -354,8 +368,8 @@
           "name": "Sparklance Wand",
           "item_id": 280031,
           "quality": "rare",
-          "slot": "Libram",
-          "note": "Caster off-hand item; slot classification is odd in the source data, flagged here as reported."
+          "slot": "Wand",
+          "note": ""
         },
         {
           "name": "Bolt's Charged Eyeball",
@@ -416,6 +430,13 @@
           "quality": "rare",
           "slot": "Gun",
           "note": "Hunters."
+        },
+        {
+          "name": "Dinofrill Casque",
+          "item_id": 280019,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": ""
         }
       ],
       "optional": true
@@ -557,6 +578,34 @@
           "quality": "rare",
           "slot": "One-hand axe",
           "note": "Community reports say Cinder can also drop this."
+        },
+        {
+          "name": "Albinofur Grips",
+          "item_id": 280026,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": ""
+        },
+        {
+          "name": "Heartflame Gauntlets",
+          "item_id": 280028,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": ""
+        },
+        {
+          "name": "Sparklance Wand",
+          "item_id": 280031,
+          "quality": "rare",
+          "slot": "Wand",
+          "note": ""
+        },
+        {
+          "name": "Bolt's Charged Eyeball",
+          "item_id": 280032,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": ""
         }
       ],
       "optional": true
@@ -734,15 +783,22 @@
           "name": "Nanaya's Control Spire",
           "item_id": 280023,
           "quality": "rare",
-          "slot": "Trinket",
-          "note": "Casters; community-reported, not yet in the authoritative item database."
+          "slot": "Two-hand staff",
+          "note": "Casters."
         },
         {
           "name": "Maker's Spark",
           "item_id": 273128,
-          "quality": "rare",
-          "slot": "Trinket",
+          "quality": "uncommon",
+          "slot": "Crafting reagent",
           "note": "Community-reported Forever-new drop; slot/quality not independently confirmed."
+        },
+        {
+          "name": "Blueprint: Arcane Forge",
+          "item_id": 273116,
+          "quality": "uncommon",
+          "slot": "Blueprint",
+          "note": ""
         }
       ],
       "optional": false
@@ -893,7 +949,8 @@
     "https://news.blizzard.com/en-us/article/24301455/explore-the-new-dungeons-of-world-of-warcraft-forever",
     "https://www.reddit.com/r/classicwow/comments/1y0iols/shapers_terrace_map/",
     "https://www.youtube.com/watch?v=psH-OLIwSqk",
-    "https://www.curseforge.com/wow/addons/easydungeon-maps"
+    "https://www.curseforge.com/wow/addons/easydungeon-maps",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/shaper-s-terrace/"
   ],
   "unverified": [
     "Stop positions and the route line are our reading of a fan-made map; the in-game layout may differ in places.",
@@ -901,8 +958,7 @@
     "Sources agree on the first six bosses in this order (Thaemus; Uncas's video guide). After Thunderhoof, Uncas takes Direhorn Matriarch before the raptors and Vitrix, and Warcraft Tavern runs the same loop the other way round. Any order works as long as all four panels are fed before Nanaya.",
     "Vitrix's 'can one-shot the party, should be skipped' reputation comes from early WoW Forever reports; Blizzard's 9 November hotfix added loot to Vitrix, Snowtalon, and Cinder, and the 19 November hotfix lowered the damage of Vitrix's Poison Shock, so this may be easier than described by the time you run it.",
     "King Op's spot is unconfirmed. The EasyDungeon addon places him in the far south-east and marks the spot as an estimate; ForG repeats it and says so. In the game's own files that point sits over a crystal cave whose mouth is at the end of the south-east trail, so his picture shows that cave. We found no recorded sighting of him.",
-    "Several loot items (Talon of Tor'Rel, Frostfang Mail Vest, Raptorscale Bulwark, Venomvessel Ring, Dinofrill Casque, Nanaya's Control Spire, Maker's Spark, and King Op's drops) are not yet in Forever's item database used to confirm quality and slot for the rest of this guide; their quality/slot values here are a community-reported best guess, flagged individually in their loot notes.",
-    "Whether Cinder, Snowtalon, Bolt, and Vitrix share an overlapping loot table (several community sources list the same items dropping from more than one of them) isn't confirmed by the authoritative item database, which only lists one source per item; this guide notes the overlap where sources claim it.",
+    "Cinder, Snowtalon, Bolt and Vitrix share drops: Vitrix has been recorded dropping items from the other three.",
     "Sources differ on whether this is a '10-boss' or '11-boss' dungeon depending on whether Tor'Rel and Izha'Rel count as one encounter or two; this guide follows the common convention of listing them as a single stop since they're always fought together."
   ]
 }

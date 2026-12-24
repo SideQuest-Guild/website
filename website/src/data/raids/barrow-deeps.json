@@ -866,7 +866,12 @@
         {
           "name": "Pull - clear the door",
           "plan": "Stay near the archway under the glowing rune medallion for about 5 seconds while his four Arcane Images jump onto players there and burn 8 yards around them for 21 seconds, then move to the room's center together once it's clear.",
-          "spots": { "boss": [320, 290], "tank": [320, 255], "melee": [270, 280], "ranged": [370, 280] },
+          "spots": {
+            "boss": [320, 290],
+            "tank": [320, 255],
+            "melee": [270, 280],
+            "ranged": [370, 280]
+          },
           "danger": [[320, 290, 30]]
         },
         {
@@ -1228,7 +1233,11 @@
         {
           "name": "Pull",
           "plan": "With the entrance at the bottom, put Star on the right rim, Moon above it and Cross on the upper left. Tank Sonya just inside Star with your back to the wall. The off-tank taunts after Shadow Strike. Ranged and healers spread 10 yards apart around the pale center.",
-          "marks": { "star": [444, 197], "moon": [384, 71], "cross": [255, 72] },
+          "marks": {
+            "star": [444, 197],
+            "moon": [384, 71],
+            "cross": [255, 72]
+          },
           "spots": {
             "boss": [402, 160],
             "tank": [439, 151],
@@ -1241,18 +1250,24 @@
         {
           "name": "75% · Star",
           "plan": "Stack on Star on the dark outer stones during Enveloping Shadows. The instant Sonya blinks, run about 15 yards counterclockwise and stack again. Bait three casts of Shadow Barrage in 22 seconds. Dodge glowing runes on the way to Moon.",
-          "marks": { "star": [444, 197] },
+          "marks": {
+            "star": [444, 197]
+          },
           "drops": [
             [444, 197],
             [443, 155],
             [428, 115]
           ],
-          "spots": { "stack": [391, 78] }
+          "spots": {
+            "stack": [391, 78]
+          }
         },
         {
           "name": "One beam",
           "plan": "Set up beside Moon, clear of the three pools on the right. Spread back toward the center. If Mark of the Raven picks you, kite for 10 seconds on the open side. Keep the line from the statue to you off the raid.",
-          "marks": { "moon": [384, 71] },
+          "marks": {
+            "moon": [384, 71]
+          },
           "spots": {
             "boss": [345, 91],
             "tank": [349, 50],
@@ -1267,18 +1282,24 @@
         {
           "name": "50% · Moon",
           "plan": "Regroup at Moon before Sonya disappears. Run across the top of the dark ring toward Cross, stopping after each blink to bait the next one. Leave all three new pools outside the pale floor.",
-          "marks": { "moon": [384, 71] },
+          "marks": {
+            "moon": [384, 71]
+          },
           "drops": [
             [384, 71],
             [343, 55],
             [301, 55]
           ],
-          "spots": { "stack": [258, 72] }
+          "spots": {
+            "stack": [258, 72]
+          }
         },
         {
           "name": "Two beams",
           "plan": "Tank near Cross, just below the newest pools. Two Guardian Effigies can now mark players at once. Take separate paths through the open half of the room so neither beam crosses the group.",
-          "marks": { "cross": [255, 72] },
+          "marks": {
+            "cross": [255, 72]
+          },
           "spots": {
             "boss": [251, 117],
             "tank": [215, 99],
@@ -1297,13 +1318,17 @@
         {
           "name": "25% · Cross",
           "plan": "Stack on Cross and follow the left rim down. Move immediately on each blink, regroup between casts and keep the last pool away from the entrance. Cross the open floor to the lower right for the Avatar.",
-          "marks": { "cross": [255, 72] },
+          "marks": {
+            "cross": [255, 72]
+          },
           "drops": [
             [255, 72],
             [222, 99],
             [202, 137]
           ],
-          "spots": { "stack": [194, 181] }
+          "spots": {
+            "stack": [194, 181]
+          }
         },
         {
           "name": "Avatar",
@@ -1525,13 +1550,6 @@
           "note": ""
         },
         {
-          "item_id": 278987,
-          "name": "Doomwarden Spaulders",
-          "quality": "epic",
-          "slot": "Shoulder, Leather",
-          "note": ""
-        },
-        {
           "item_id": 278957,
           "name": "Buriza-Do Kyanon",
           "quality": "epic",
@@ -1557,12 +1575,21 @@
         {
           "name": "Stack for Infernal Slash",
           "plan": "Hold Umbrinoth in the center. Put the tank closest to him and stack the rest of the raid directly behind the tank. Everyone must be in the frontal cone to split Infernal Slash.",
-          "spots": { "boss": [320, 135], "tank": [320, 171], "stack": [320, 204] }
+          "spots": {
+            "boss": [320, 135],
+            "tank": [320, 171],
+            "stack": [320, 204]
+          }
         },
         {
           "name": "Marks of the Legion",
           "plan": "Step the tank with Mark of Doom at least 5 yards out of the stack and decurse immediately. The Mark of Chaos player runs alone to a wall before the dispel. Leave that spot clear for the Infernal.",
-          "spots": { "boss": [320, 135], "tank": [320, 171], "stack": [320, 204], "target": [181, 90] },
+          "spots": {
+            "boss": [320, 135],
+            "tank": [320, 171],
+            "stack": [320, 204],
+            "target": [181, 90]
+          },
           "moves": [
             [320, 171, 388, 172],
             [320, 204, 181, 90]
@@ -1753,10 +1780,52 @@
           "note": ""
         },
         {
+          "item_id": 278685,
+          "name": "Armplates of Dominion",
+          "quality": "epic",
+          "slot": "Wrist, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278915,
+          "name": "Pauldrons of Shattered Summits",
+          "quality": "epic",
+          "slot": "Shoulder, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278948,
+          "name": "Destructive Bindings",
+          "quality": "epic",
+          "slot": "Wrist, Leather",
+          "note": ""
+        },
+        {
+          "item_id": 278972,
+          "name": "Hood of Fractured Halls",
+          "quality": "epic",
+          "slot": "Head, Leather",
+          "note": ""
+        },
+        {
           "item_id": 278973,
           "name": "Warhide Vest",
           "quality": "epic",
           "slot": "Chest, Mail",
+          "note": ""
+        },
+        {
+          "item_id": 278974,
+          "name": "Dreadbound Sabatons",
+          "quality": "epic",
+          "slot": "Feet, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278987,
+          "name": "Doomwarden Spaulders",
+          "quality": "epic",
+          "slot": "Shoulder, Leather",
           "note": ""
         },
         {
@@ -1842,36 +1911,6 @@
     "author_url": "https://www.youtube.com/@CtrlAltFlex"
   },
   "other_loot": {
-    "Unassigned": [
-      {
-        "item_id": 278915,
-        "name": "Pauldrons of Shattered Summits",
-        "quality": "epic",
-        "slot": "Shoulder, Plate",
-        "note": ""
-      },
-      {
-        "item_id": 278948,
-        "name": "Destructive Bindings",
-        "quality": "epic",
-        "slot": "Wrist, Leather",
-        "note": ""
-      },
-      {
-        "item_id": 278972,
-        "name": "Hood of Fractured Halls",
-        "quality": "epic",
-        "slot": "Head, Leather",
-        "note": ""
-      },
-      {
-        "item_id": 278974,
-        "name": "Dreadbound Sabatons",
-        "quality": "epic",
-        "slot": "Feet, Plate",
-        "note": ""
-      }
-    ],
     "Trash": [
       {
         "item_id": 278992,

@@ -540,13 +540,6 @@
       "kicks_cc": "",
       "loot": [
         {
-          "name": "Templar Boots",
-          "item_id": 10167,
-          "quality": "uncommon",
-          "slot": "Plate feet",
-          "note": "Healers."
-        },
-        {
           "name": "Dire Nail",
           "item_id": 10828,
           "quality": "rare",
@@ -587,6 +580,13 @@
           "quality": "epic",
           "slot": "One-hand sword",
           "note": "Melee DPS, the best drop in the dungeon."
+        },
+        {
+          "name": "Rod of Corrosion",
+          "item_id": 10836,
+          "quality": "rare",
+          "slot": "Wand",
+          "note": ""
         }
       ],
       "optional": false
@@ -795,7 +795,8 @@
     "https://wythic.com/en/forever/dungeons/1417",
     "https://www.wowhead.com/classic/guide/temple-of-atalhakkar-sunken-temple-dungeon-strategy-wow-classic",
     "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 109)",
-    "https://warcraft.wiki.gg/wiki/Temple_of_Atal%27Hakkar_(Classic)"
+    "https://warcraft.wiki.gg/wiki/Temple_of_Atal%27Hakkar_(Classic)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/the-temple-of-atal-hakkar/"
   ],
   "unverified": [
     "Stop positions come from Classic-era server spawn coordinates (AzerothCore) projected onto this map, not from the skull icons printed on it; those skulls mark the later revamped dungeon's bosses. Positions for Spawn of Hakkar, Atal'alarion, Jammal'an, Weaver & Dreamscythe, Hazzas & Morphaz, and Shade of Eranikus are each within a few pixels of a server spawn row.",

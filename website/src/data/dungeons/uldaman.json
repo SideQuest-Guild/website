@@ -369,20 +369,6 @@
           "quality": "rare",
           "slot": "Two-hand axe",
           "note": ""
-        },
-        {
-          "name": "Embossed Plate Boots",
-          "item_id": 9973,
-          "quality": "uncommon",
-          "slot": "Plate feet",
-          "note": ""
-        },
-        {
-          "name": "Twilight Orb",
-          "item_id": 7556,
-          "quality": "uncommon",
-          "slot": "Held in off-hand",
-          "note": ""
         }
       ],
       "optional": true
@@ -687,13 +673,6 @@
           "quality": "rare",
           "slot": "Back",
           "note": "Fire Resistance cloak."
-        },
-        {
-          "name": "Imperial Leather Pants",
-          "item_id": 4062,
-          "quality": "uncommon",
-          "slot": "Leather legs",
-          "note": ""
         }
       ]
     },
@@ -784,13 +763,6 @@
           "quality": "rare",
           "slot": "Leather legs",
           "note": "Agility/spirit leggings."
-        },
-        {
-          "name": "Chromite Pauldrons",
-          "item_id": 8144,
-          "quality": "uncommon",
-          "slot": "Plate shoulder",
-          "note": ""
         }
       ]
     },
@@ -1052,7 +1024,8 @@
     "polestar-zygor-forever/guides/horde/dungeon/dungeon-quests-uldaman-quests.guide",
     "polestar-rxp-forever/guides/alliance/dungeon-quests/14-uldaman.guide",
     "polestar-rxp-forever/guides/alliance/dungeon/46-46-uldaman.guide",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 70)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 70)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/uldaman/"
   ],
   "unverified": [
     "Stop positions come from Classic-era server spawn coordinates (AzerothCore) projected onto the in-game maps, not the maps' own skull marks - floor 0 fits the drawn halls closely. Floor 1's only route leg (pedestal room down to Khaz'goroth's Seat) was dropped: the map doesn't draw a corridor there, only blank parchment and the round room's closed wall outline, so follow the ramps down rather than a marked line.",

@@ -107,7 +107,29 @@
       "healer": "Imps hit for Fire damage on the whole group briefly; a couple of group heals cover it.",
       "dps": "AoE the 4 Wildspawn Imps down first, then focus Pusillin. Avoid casting into him while Spirit of Runn Tum is up (reflect chance).",
       "kicks_cc": "Interrupt his Fire Blast/Fireball casts when you can; casters should watch for the reflect buff.",
-      "loot": [],
+      "loot": [
+        {
+          "name": "Obsidian Bauble",
+          "item_id": 18316,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": ""
+        },
+        {
+          "name": "Demondash Spaulders",
+          "item_id": 18320,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": ""
+        },
+        {
+          "name": "Pimgib's Collar",
+          "item_id": 18354,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": ""
+        }
+      ],
       "optional": false
     },
     {
@@ -181,7 +203,36 @@
       "healer": "Keep a decurse ready for Curse of Thorns/Tongues; they stack if left up.",
       "dps": "Kill Pimgib first (about a third of Lethtendris's health), then switch fully onto Lethtendris.",
       "kicks_cc": "Interrupt Void Bolt whenever it's up; it's a long cast for big Shadow damage. Mages/Druids decurse the group.",
-      "loot": [],
+      "loot": [
+        {
+          "name": "Lethtendris's Wand",
+          "item_id": 18301,
+          "quality": "rare",
+          "slot": "Wand",
+          "note": ""
+        },
+        {
+          "name": "Band of Vigor",
+          "item_id": 18302,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Quel'dorai Channeling Rod",
+          "item_id": 18311,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": ""
+        },
+        {
+          "name": "Felhide Cap",
+          "item_id": 18325,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": ""
+        }
+      ],
       "optional": false
     },
     {
@@ -236,14 +287,14 @@
         {
           "name": "Clever Hat",
           "item_id": 18308,
-          "quality": "uncommon",
+          "quality": "rare",
           "slot": "Leather head",
           "note": "Healer leather head with mana regen; druids/shaman."
         },
         {
           "name": "Gloves of Shadowy Mist",
           "item_id": 18306,
-          "quality": "uncommon",
+          "quality": "rare",
           "slot": "Cloth hands",
           "note": "Shadow damage hands for priests/warlocks."
         },
@@ -253,6 +304,13 @@
           "quality": "rare",
           "slot": "Bow",
           "note": "Ranged weapon with hit chance; hunters, and warriors/rogues who want a ranged pull option."
+        },
+        {
+          "name": "Fervent Helm",
+          "item_id": 18319,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": ""
         }
       ],
       "optional": false
@@ -324,6 +382,34 @@
           "quality": "rare",
           "slot": "Neck",
           "note": "Caster neck piece (Int/Spirit, spell crit); good for any spellcaster DPS or healer."
+        },
+        {
+          "name": "Breakwater Legguards",
+          "item_id": 18305,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": ""
+        },
+        {
+          "name": "Riptide Shoes",
+          "item_id": 18307,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
+        },
+        {
+          "name": "Waterspout Boots",
+          "item_id": 18322,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
+        },
+        {
+          "name": "Waveslicer",
+          "item_id": 18324,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": ""
         }
       ],
       "optional": true
@@ -467,6 +553,62 @@
           "quality": "rare",
           "slot": "Cloth waist",
           "note": "Healing power and mana regen cloth waist for priests/druids/shaman."
+        },
+        {
+          "name": "Fiendish Machete",
+          "item_id": 18310,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Energized Chestplate",
+          "item_id": 18312,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": ""
+        },
+        {
+          "name": "Ring of Demonic Guile",
+          "item_id": 18314,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Ring of Demonic Potency",
+          "item_id": 18315,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Merciful Greaves",
+          "item_id": 18318,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
+        },
+        {
+          "name": "Energetic Rod",
+          "item_id": 18321,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": ""
+        },
+        {
+          "name": "Razor Gauntlets",
+          "item_id": 18326,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": ""
+        },
+        {
+          "name": "Shadewood Cloak",
+          "item_id": 18328,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
         }
       ],
       "optional": false
@@ -548,7 +690,50 @@
       "healer": "Standard single-target healing; no big damage spikes.",
       "dps": "Kill her summoned pet first, then interrupt Regrowth and Starshards and burn her down.",
       "kicks_cc": "Interrupt Regrowth and Starshards; Net can be shaken off or just waited out.",
-      "loot": [],
+      "loot": [
+        {
+          "name": "Totem of Tides",
+          "item_id": 22345,
+          "quality": "rare",
+          "slot": "Relic totem",
+          "note": ""
+        },
+        {
+          "name": "Libram of Hope",
+          "item_id": 22401,
+          "quality": "rare",
+          "slot": "Relic libram",
+          "note": ""
+        },
+        {
+          "name": "Ironweave Gloves",
+          "item_id": 22304,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": ""
+        },
+        {
+          "name": "Huntsman's Harpoon",
+          "item_id": 22314,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": ""
+        },
+        {
+          "name": "Hammer of Revitalization",
+          "item_id": 22315,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": ""
+        },
+        {
+          "name": "Boots of Ferocity",
+          "item_id": 22472,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
+        }
+      ],
       "optional": true
     }
   ],
@@ -698,12 +883,12 @@
     "https://warcraft.wiki.gg/wiki/Zevrim_Thornhoof",
     "https://www.wow-pro.com/55-60-dusis-guide-to-dire-maul-east/",
     "https://www.wowhead.com/forever/guide/dire-maul-warpwood-quarter-east-dungeon-overview-location-rewards",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 429)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 429)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/dire-maul-east/"
   ],
   "unverified": [
     "Stop positions for Lethtendris, Zevrim Thornhoof, Hydrospawn, the Warpwood Crusher pull, Old Ironbark and Alzzin the Wildshaper come from Classic-era AzerothCore server spawn coordinates projected onto the map, not the map's own skull icons -- those mark the retail Adventure Guide's bosses, which sit in different spots for several revamped dungeons. Pusillin and Isalien have no server spawn at their pinned stop (see below), so those two stay approximate reads of the map art.",
     "Spell tooltip values (damage/duration numbers) are pulled from Classic WoW spell data; the Forever dungeon journal reuses the same spell IDs and only flagged two minor wording/number tweaks (Void Bolt, Hydrojet), so core mechanics should carry over, but exact Forever numbers were not independently confirmed.",
-    "Equipment loot for Zevrim Thornhoof, Hydrospawn and Alzzin the Wildshaper (Helm of Awareness, Clever Hat, Gloves of Shadowy Mist, Satyr's Bow, Tempest Talisman, Gloves of Restoration, Whipvine Cord) is sourced from Classic WoW loot tables; the Forever dungeon journal currently shows empty loot arrays for these three bosses, so Forever-specific drop availability/rates are unconfirmed.",
     "Pusillin has exactly one server spawn point, at the entrance where his chase begins (matching 'he starts just inside the entrance'); his final stand ('a small platform at the far east end of the Hidden Reach') has no spawn data of its own, since he's scripted to flee there rather than stand there from the start. The pin is our read of the map art, at the pillared alcove partway down the Hidden Reach hall, and may be off by a stall or two.",
     "Isalien is plotted near Alzzin the Wildshaper since both occupy the Shrine of Eldretharr chamber; she has no server spawn of her own (she's only ever summoned via the quest reliquary item), so her precise stance within that room is approximate."
   ]

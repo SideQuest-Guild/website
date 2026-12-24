@@ -64,7 +64,7 @@
     {
       "map": "floor-1.jpg",
       "title": "Ruins of Lordaeron overview",
-      "note": "The whole open-air ruin in one map. The entrance sits at the north-east; King's Alley runs south from there along the east wall to The Baron. The route then loops clockwise along the southern wall, up through Market Street on the west side to Bjork, then doubles back south to Rath'mael's fenced graveyard, which you can see across the courtyard from The Baron's room much earlier in the run.",
+      "note": "The whole open-air ruin in one map. You come out beside the throne hall's north-east building; King's Alley runs south from there along the east wall. At its south end the route turns back to The Baron's courtyard, crosses the southern ruins to Viktor's burned house, goes up past The Abandoned to Bjork in Market Street, then doubles back to Rath'mael's fenced graveyard. The map prints \"Lordaeron Graveyard\" a little south-west of the real one.",
       "credit": {
         "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
         "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
@@ -78,20 +78,20 @@
       "name": "Witherfang",
       "npc_id": 250483,
       "floor": 0,
-      "x": 700,
-      "y": 280,
-      "where": "King's Alley, just south-east of the entrance.",
+      "x": 709,
+      "y": 265,
+      "where": "Patrols King's Alley, the long lane along the east wall, south of the entrance.",
       "summary": "A giant spider patrolling with two smaller spiderlings. She currently doesn't call her patrol in on a ranged pull, so you can often fight her alone. Fast route: from the entrance, ignore the large web-covered gate and jump through the window to its right to skip the first spider packs entirely, then clear only what stands directly in Witherfang's path.",
       "positions": [
         {
           "name": "Tank and spank",
-          "plan": "Tank Witherfang in the King's Hall corridor she patrols. Dispel Leech Poison off the tank as soon as it lands so she can't heal from it; the fight is otherwise a straight burn.",
+          "plan": "Tank Witherfang in King's Alley, the long lane she patrols. Dispel Leech Poison off the tank as soon as it lands so she can't heal from it; the fight is otherwise a straight burn.",
           "spots": {
-            "boss": [320, 180],
-            "tank": [320, 140],
-            "melee": [290, 210],
-            "ranged": [230, 250],
-            "healer": [400, 250]
+            "boss": [301, 170],
+            "tank": [310, 218],
+            "melee": [349, 142],
+            "ranged": [368, 266],
+            "healer": [310, 314]
           }
         }
       ],
@@ -138,9 +138,9 @@
       "name": "Ghostly Citizens turn",
       "npc_id": null,
       "floor": 0,
-      "x": 710,
-      "y": 420,
-      "where": "South end of King's Alley, where a side passage turns west toward The Baron.",
+      "x": 628,
+      "y": 525,
+      "where": "The south end of King's Alley, where a passage through the slanted building turns back north-west to The Baron.",
       "summary": "Stick to the left wall heading south to limit how much trash you pull. At the spot with three Ghostly Citizens, turn west into the side passage; that's the way to The Baron's room. Skeletal Soldiers and Skeletal Mages also guard this approach in packs of three.",
       "abilities": [
         {
@@ -163,22 +163,22 @@
       "name": "The Baron",
       "npc_id": 250660,
       "floor": 0,
-      "x": 670,
+      "x": 611,
       "y": 460,
-      "where": "Blocking a gap in the wall at the south end of King's Alley.",
-      "summary": "An oversized Flesh Golem-type abomination with a strong knockback and a cone/melee-range AoE. From here you can already see Rath'mael's fenced-off summoning circle across the courtyard to the south-west; you'll loop all the way around to reach it later. Fast route: after looting The Baron, jump the broken pillar behind him onto the low wall to skip back-tracking through his room (Hunters and Warlocks should dismiss pets first).",
+      "where": "The grassy courtyard west of the slanted building, by the round domed ruin.",
+      "summary": "An oversized Flesh Golem-type abomination with a strong knockback and a cone/melee-range AoE. From here you can already see Rath'mael's fenced-off summoning circle across the ruins to the west; you'll loop all the way around to reach it later. Fast route: after looting The Baron, jump the broken pillar behind him onto the low wall to skip back-tracking through his room (Hunters and Warlocks should dismiss pets first).",
       "positions": [
         {
           "name": "Tank and spank",
-          "plan": "Tank The Baron away from the rubble so Knockout's knockback has open ground to land in rather than throwing the tank off a ledge. Ranged spread out in case he switches targets and drags someone into his melee cone.",
+          "plan": "Tank The Baron out in the open courtyard, with clear ground behind you so Knockout doesn't throw you into another pack. Ranged spread out in case he switches targets and drags someone into his melee cone.",
           "spots": {
-            "boss": [320, 180],
-            "tank": [320, 230],
-            "melee": [300, 150],
-            "ranged": [230, 110],
-            "healer": [400, 120]
+            "boss": [330, 180],
+            "tank": [320, 228],
+            "melee": [368, 142],
+            "ranged": [243, 94],
+            "healer": [214, 161]
           },
-          "danger": [[320, 250, 40]]
+          "danger": [[310, 276, 34]]
         }
       ],
       "abilities": [
@@ -230,9 +230,9 @@
       "name": "Viktor the Vile",
       "npc_id": 256035,
       "floor": 0,
-      "x": 460,
-      "y": 565,
-      "where": "A burned-down house next to a round tower, along the southern road west of The Baron, just before Market Street.",
+      "x": 377,
+      "y": 442,
+      "where": "The burned-down house next to a round tower in the south-west corner, across the courtyards from The Baron.",
       "summary": "An optional wave gauntlet: interacting with the fireplace (reads 'Warm Kindling') spawns five waves of undead, then Viktor appears on the sixth. He doesn't always spawn reliably. No quest needs him and his loot is skippable, so a fast run leaves the fireplace alone.",
       "abilities": [
         {
@@ -277,9 +277,9 @@
       "name": "The Abandoned",
       "npc_id": 250631,
       "floor": 0,
-      "x": 340,
-      "y": 400,
-      "where": "Just inside Market Street's southern archway; a glowing-eyed statue to the right of the courtyard triggers the fight.",
+      "x": 416,
+      "y": 362,
+      "where": "The statue in the courtyard just north-east of the L-shaped building, on the way up to Bjork.",
       "summary": "Entering through the archway lights a lantern and starts three waves of undead that can come from corridors on both sides (watch for stragglers getting stuck mid-corridor and stalling the event). After the waves, The Abandoned emerges from the statue. No quest needs this fight and the loot is skippable, so a fast run walks past the statue without touching it.",
       "abilities": [
         {
@@ -336,20 +336,20 @@
       "name": "Bjork",
       "npc_id": 256097,
       "floor": 0,
-      "x": 380,
-      "y": 300,
-      "where": "Patrolling Market Street, the corridor along the west wall.",
+      "x": 398,
+      "y": 245,
+      "where": "Patrols the north half of Market Street, between the long west building and the throne hall.",
       "summary": "A simple tank-and-spank patrol boss whose only trick is a short Anti-Magic Shield. Fast route: from The Abandoned's courtyard, go through the area with the narrow staircase, out the other end, turn right and jump through the large window to reach Market Street and skip more trash on the way to Bjork. Stone Watcher gargoyles up here pose as statues until you get close, then turn back to stone mid-fight (immune to physical, regenerating) -- switch to spells during that phase.",
       "positions": [
         {
           "name": "Tank and spank",
           "plan": "Catch Bjork on his patrol along Market Street and tank him there. Switch to spells while Anti-Magic Shield is up, or just hold physical attacks until it drops.",
           "spots": {
-            "boss": [320, 180],
-            "tank": [320, 140],
-            "melee": [290, 210],
-            "ranged": [230, 250],
-            "healer": [400, 250]
+            "boss": [334, 153],
+            "tank": [334, 102],
+            "melee": [370, 189],
+            "ranged": [430, 212],
+            "healer": [439, 153]
           }
         }
       ],
@@ -426,7 +426,22 @@
       "healer": "Standard healing, nothing special.",
       "dps": "Nothing special; just don't pull extra adds alongside him.",
       "kicks_cc": "",
-      "loot": [],
+      "loot": [
+        {
+          "name": "Haunting Blade",
+          "item_id": 6641,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Phantom Armor",
+          "item_id": 6642,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": ""
+        }
+      ],
       "optional": true
     },
     {
@@ -435,22 +450,22 @@
       "name": "Rath'mael",
       "npc_id": 250657,
       "floor": 0,
-      "x": 385,
-      "y": 490,
-      "where": "Lordaeron Graveyard, a fenced summoning circle south of Market Street and Bjork.",
+      "x": 460,
+      "y": 420,
+      "where": "The ritual circle in the fenced graveyard, between the L-shaped building and the south end of the throne hall.",
       "summary": "The final boss: from Bjork, head straight south back down Market Street to reach him (you'll have already glimpsed this fenced graveyard from The Baron's room much earlier in the run). He's a skeleton mage who is mostly bark: one interruptible Flamestrike and nothing else. Edward Heartweaver's body and the Blood-Stained Letter are nearby in the same graveyard once he's dead.",
       "positions": [
         {
           "name": "Interrupt Flamestrike",
           "plan": "Fight Rath'mael inside the fenced graveyard. Interrupt Flamestrike whenever you can; if it goes off, step off the fire patch under the tank and reposition the boss once the cast finishes rather than fighting through it.",
           "spots": {
-            "boss": [320, 180],
-            "tank": [320, 140],
-            "melee": [290, 210],
-            "ranged": [230, 250],
-            "healer": [400, 250]
+            "boss": [325, 175],
+            "tank": [325, 121],
+            "melee": [368, 212],
+            "ranged": [256, 223],
+            "healer": [331, 265]
           },
-          "danger": [[320, 140, 25]]
+          "danger": [[325, 121, 25]]
         }
       ],
       "abilities": [
@@ -495,60 +510,54 @@
     {
       "floor": 0,
       "points": [
-        [700, 130],
-        [705, 165],
-        [702, 210],
-        [700, 280],
-        [698, 350],
-        [693, 395],
-        [710, 420],
-        [670, 460],
-        [650, 500],
-        [590, 545],
-        [520, 552],
-        [460, 558],
-        [400, 548],
-        [380, 505],
-        [370, 460],
-        [360, 415],
-        [350, 370],
-        [345, 320],
-        [375, 312],
-        [380, 300],
-        [375, 312],
-        [345, 320],
-        [350, 370],
-        [360, 415],
-        [370, 460],
-        [385, 490]
+        [637, 108],
+        [646, 112],
+        [650, 118],
+        [656, 139],
+        [665, 156],
+        [672, 180],
+        [691, 207],
+        [698, 225],
+        [699, 243],
+        [708, 265],
+        [709, 350],
+        [697, 370],
+        [694, 431],
+        [680, 455],
+        [628, 525],
+        [630, 514],
+        [625, 502],
+        [624, 489],
+        [611, 459],
+        [585, 489],
+        [576, 495],
+        [556, 490],
+        [527, 492],
+        [507, 482],
+        [468, 479],
+        [451, 467],
+        [420, 462],
+        [396, 443],
+        [377, 441],
+        [396, 427],
+        [427, 411],
+        [428, 384],
+        [424, 370],
+        [416, 361],
+        [398, 335],
+        [398, 244],
+        [403, 267],
+        [445, 319],
+        [455, 387],
+        [461, 399],
+        [460, 420]
       ]
     }
   ],
   "safer_route": {
     "when": "Under-geared or at the bottom of the 15-22 level range",
     "how": "Fight Viktor the Vile and The Abandoned instead of skipping them; the extra kills and gear help before Bjork and Rath'mael, and both wave events are manageable as long as the group has full mana before triggering the fireplace or statue. Clear the Skeletal Soldier/Mage packs guarding The Baron's approach and the Ghostly Citizens fully instead of skip-pulling past them, and skip the window/pillar movement shortcuts if anyone in the group can't make the jumps safely. During The Abandoned's wave event, actively chase down any undead that get stuck in the side corridors so the event doesn't stall out with the group split.",
-    "route_paths": [
-      {
-        "floor": 0,
-        "points": [
-          [510, 560],
-          [480, 562],
-          [460, 565],
-          [480, 562],
-          [510, 560]
-        ]
-      },
-      {
-        "floor": 0,
-        "points": [
-          [380, 390],
-          [360, 395],
-          [340, 400],
-          [360, 395],
-          [380, 390]
-        ]
-      }
-    ]
+    "route_paths": []
   },
   "tips": {
     "tank": [
@@ -587,10 +596,11 @@
     "https://wowforever.be/guides/dungeons/ruins-of-lordaeron/guide/",
     "https://hearthproof.com/dungeons/ruins-of-lordaeron/",
     "https://www.wowhead.com/forever/npc=255699/lordaeron-captain",
-    "https://www.mspaintwow.com/wow-forever/ruins-of-lordaeron/lordaeron-captain"
+    "https://www.mspaintwow.com/wow-forever/ruins-of-lordaeron/lordaeron-captain",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/ruins-of-lordaeron/"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of a fan-made map (Santiago Reyes's Atlas de Azeroth: Forever) cross-checked against GameSpot's and Warcraft Tavern's written walkthroughs; the in-game layout may differ in exact pixel placement, especially for Viktor the Vile and The Abandoned, whose precise rooms aren't separately labeled on the map.",
+    "Pins are placed from player-uploaded sightings on Wowhead (55 for Witherfang, 58 for Bjork, 18 for The Baron, 8 for Rath'mael and 4 each for Viktor and The Abandoned). The route line was traced over walkable ground in the game's own files, then fitted to this hand-drawn map by its buildings. Witherfang and Bjork patrol, so their pins mark the middle of where they've been seen.",
     "Boss order is fixed for Witherfang, The Baron, Bjork and Rath'mael per the confirmed clockwise U-shaped route (entrance north-east, around the south wall, up Market Street, double back south to the graveyard); Viktor the Vile and The Abandoned are genuinely optional side encounters per GameSpot, Warcraft Tavern and Dlonem, and the dungeon's open layout still lets a group deviate.",
     "Two different community sources give different Forever spell IDs for the same abilities (method.gg's larger Forever-specific IDs used here for Frost Nova/Life Drain/Flamestrike/Anti-Magic Shield, versus wowforever.be's lower classic-style IDs for what may be the same spells); we couldn't verify tooltip numbers or the exact IDs in-game ourselves.",
     "Viktor the Vile reportedly doesn't always spawn reliably per Wowhead's Forever beta coverage; whether that's been fixed since launch isn't confirmed.",

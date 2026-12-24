@@ -376,20 +376,6 @@
           "quality": "rare",
           "slot": "Main-hand mace",
           "note": "Healing mainhand for priests, druids, paladins, shaman."
-        },
-        {
-          "name": "Captain's Buckler",
-          "item_id": 7495,
-          "quality": "uncommon",
-          "slot": "Shield",
-          "note": "Early tanking shield."
-        },
-        {
-          "name": "Jouster's Chestplate",
-          "item_id": 8157,
-          "quality": "uncommon",
-          "slot": "Plate chest",
-          "note": "Warrior or paladin."
         }
       ],
       "optional": false
@@ -468,7 +454,8 @@
     "https://warcraft.wiki.gg/wiki/High_Inquisitor_Whitemane_(Classic)",
     "https://warcraft.wiki.gg/wiki/Scarlet_Monastery_Cathedral",
     "https://almarsguides.com/wow/instances/classic/SMCathedral/",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 189)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 189)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/scarlet-monastery-cathedral/"
   ],
   "unverified": [
     "Stop positions for the three named bosses (Fairbanks, Mograine, Whitemane) come from Classic-era server spawn coordinates (AzerothCore), projected onto floor-4.jpg; they land within a few pixels of where the old by-eye reading already had them. The map's skull icons belong to the later revamped dungeon's bosses, not these three, and are not used for positioning. The three unnamed trash stops (courtyard and nave pulls) have no single NPC spawn to pin on, so they stay on the trash cluster/chokepoint the route text describes.",
@@ -476,7 +463,6 @@
     "Courtyard and nave trash composition is now sourced to Hearthproof's pull-by-pull route and trash table (Scarlet Champion, Wizard, Sorcerer, Centurion, Abbot) and Wowhead Forever's and wowcalc.net's trash notes; no Forever-specific database gives spell ids for these, so ids stay null.",
     "Hearthproof confirms the Forever Chapel Gardens as two separate courts, each with its own fountain, and its own route instructs clearing one half of each court and staying off the fountain/middle; our fast route follows that but our specific choice of the west side over the east in each court is our call, since sources say \"whichever side you enter on\" rather than naming one.",
     "Hearts of Zeal (quest 1113) was previously left out on a mistaken note that it was Graveyard-only; the local RXP dungeon-quests file (112-scarlet-monastery.guide) has its Heart of Zeal collection spanning the whole Scarlet Monastery run, and Hearthproof's Cathedral page states the hearts drop \"here, the Crusade trash and Whitemane\"; added to keys_and_quests.",
-    "Loot quality/slot tags come from Forever's item database rather than a reconfirmed Forever-specific web page per item, though item ids match community Forever loot tables for this wing.",
     "The route line from the entrance into the lower court previously cut straight across the tunnel's drawn rock wall and across the gap between the tunnel and the courtyard gate; corrected by eye against floor-4.jpg to hug the tunnel's inner path and pass through the actual gate at x≈495 (wallcheck now clean)."
   ]
 }

@@ -40,7 +40,7 @@
     {
       "map": "floor-1.jpg",
       "title": "The City of Dalaran",
-      "note": "The walled city above the sewers: The Violet Hold (SW) where the Underbelly ramp lets out, Presage Plaza directly east of the entrance, The Eventide and The Atrium of Fortune along the west side, Runeweaver Square in the center, the Magus Commerce Exchange to the northeast, and The Violet Citadel at the north end.",
+      "note": "The walled city above the sewers. You come up beside the Violet Hold's garden, west of the round pavilion. Mana Devourer is in that garden, Krasus' Landing is just south, Runeweaver Square is in the middle, the spiral garden and the Magus Commerce Exchange are to the north-east, and the Violet Citadel is at the north end.",
       "credit": {
         "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
         "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
@@ -256,9 +256,9 @@
       "name": "Mana Devourer",
       "npc_id": 246008,
       "floor": 0,
-      "x": 460,
-      "y": 560,
-      "where": "The pool garden in front of the Violet Hold, reached by turning left (southwest) from the sewer exit.",
+      "x": 430,
+      "y": 483,
+      "where": "The bridge between the two pools in the garden in front of the Violet Hold, just west of where you come up from the sewers.",
       "summary": "A mana serpent that is immune to Arcane damage and mostly a healer/mana check. Clear every monster in the garden first - anything left alive joins the fight the moment you pull the boss.",
       "positions": [
         {
@@ -268,8 +268,8 @@
             "boss": [320, 180],
             "tank": [320, 140],
             "melee": [298, 202],
-            "ranged": [242, 218],
-            "healer": [400, 240]
+            "ranged": [250, 175],
+            "healer": [225, 205]
           }
         }
       ],
@@ -322,9 +322,9 @@
       "name": "Arcane Anomaly",
       "npc_id": 245999,
       "floor": 0,
-      "x": 564,
-      "y": 508,
-      "where": "The round landing pad just east of the ramp where you climb out of the sewers onto the streets, in the area old-Dalaran players would remember as Krasus' Landing.",
+      "x": 534,
+      "y": 559,
+      "where": "The big round landing pad at the south end of the city (Krasus' Landing), a short walk south of the sewer exit.",
       "summary": "A large arcane elemental that hits hard and fires off a sweeping beam. Easiest if the whole group stays close behind it.",
       "positions": [
         {
@@ -388,9 +388,9 @@
       "name": "Fel Ancient",
       "npc_id": 246003,
       "floor": 0,
-      "x": 555,
-      "y": 355,
-      "where": "Runeweaver Square, the city's central plaza, approached from the east on the way from Krasus' Landing. Talk to Magus Fansy Goodbringer to drop the mana barrier protecting the boss.",
+      "x": 522,
+      "y": 380,
+      "where": "The crossroads in the middle of Runeweaver Square. Talk to Magus Fansy Goodbringer to drop the mana barrier protecting the boss.",
       "summary": "A corrupted ancient surrounded by Suffused Treants. Its Entangle-plus-Fel Timbers combo can be deadly if you don't move out of the pools quickly.",
       "positions": [
         {
@@ -458,32 +458,32 @@
       "name": "Arcanic Enigma",
       "npc_id": 246016,
       "floor": 0,
-      "x": 670,
-      "y": 300,
-      "where": "The market on the Path of Renewal, northeast of Runeweaver Square and just south of the Magus Commerce Exchange - one of the two bosses here that groups moving straight for the Citadel can easily walk past.",
+      "x": 676,
+      "y": 358,
+      "where": "The street around the spiral garden on the Path of Renewal, east of Runeweaver Square.",
       "summary": "Fought alongside two Mana Phantoms that must die first. The boss itself polymorphs random players, silences everyone nearby, and spawns small Arcane Manaling adds.",
       "positions": [
         {
           "name": "Kill the Phantoms",
-          "plan": "Interrupt or stun the two Mana Phantoms and kill them before they mana-burn the healer dry; keep the group between the towers and the boss so both Phantoms are reachable.",
+          "plan": "Interrupt or stun the two Mana Phantoms and kill them before they mana-burn the healer dry. Fight on the open street by the spiral garden so both Phantoms are easy to reach.",
           "spots": {
-            "boss": [330, 170],
-            "tank": [330, 140],
-            "add": [285, 160],
-            "third": [385, 165],
-            "melee": [305, 196],
-            "healer": [225, 240]
+            "boss": [349, 218],
+            "tank": [397, 209],
+            "add": [310, 185],
+            "third": [310, 252],
+            "melee": [382, 247],
+            "healer": [214, 242]
           }
         },
         {
           "name": "Burn the boss",
           "plan": "With both Phantoms down, healer and ranged stay well away from the boss so Silence can't reach them, and dispel Manamorph off whoever it lands on. Keep killing Arcane Manalings as they spawn.",
           "spots": {
-            "boss": [330, 170],
-            "tank": [330, 140],
-            "melee": [300, 195],
-            "ranged": [225, 150],
-            "healer": [215, 215]
+            "boss": [349, 218],
+            "tank": [397, 209],
+            "melee": [378, 247],
+            "ranged": [224, 194],
+            "healer": [205, 252]
           }
         }
       ],
@@ -522,8 +522,8 @@
           "name": "Wand of Mana Concentration",
           "item_id": 273043,
           "quality": "rare",
-          "slot": "Libram",
-          "note": "Paladins."
+          "slot": "Wand",
+          "note": ""
         },
         {
           "name": "Violet Sorcerer's Robes",
@@ -548,9 +548,9 @@
       "name": "Unstable Sentinel",
       "npc_id": 246017,
       "floor": 0,
-      "x": 653,
-      "y": 242,
-      "where": "The Magus Commerce Exchange, tucked in the backstreets to the northeast - one of the two bosses here that groups moving straight for the Citadel can easily walk past.",
+      "x": 625,
+      "y": 303,
+      "where": "The ring road around the Magus Commerce Exchange market, just north-west of the spiral garden.",
       "summary": "A malfunctioning golem guarded by Angry Tomes that spawn out of the nearby buildings. Its only dangerous move is a heavy point-blank AoE.",
       "positions": [
         {
@@ -604,6 +604,13 @@
           "quality": "rare",
           "slot": "Mail legs",
           "note": "Hunters/shaman, req. level 28."
+        },
+        {
+          "name": "Blueprint: Spinning Wheel",
+          "item_id": 273099,
+          "quality": "uncommon",
+          "slot": "Blueprint",
+          "note": ""
         }
       ],
       "optional": false
@@ -614,9 +621,9 @@
       "name": "Shade of the Archmage",
       "npc_id": 246020,
       "floor": 0,
-      "x": 520,
-      "y": 110,
-      "where": "The Violet Chamber atop the Violet Citadel at the city's north end. Talk to Archmage Modera on the steps outside to be teleported up; the Shade appears as soon as you enter.",
+      "x": 570,
+      "y": 153,
+      "where": "The Violet Chamber, a small round room high in the Violet Citadel. Talk to Archmage Modera on the steps outside to be teleported up; the Shade appears as soon as you enter.",
       "summary": "The final boss, fought in a cramped room. Must be killed last no matter what order you take the other bosses in. If anyone leaves the room mid-fight the boss resets to full health.",
       "positions": [
         {
@@ -624,21 +631,21 @@
           "plan": "Nobody leaves the room or the boss resets to full. Stay out of Bounding Mana's path between the boss and its target, and spread so Arcane Explosion's 20-yard radius can't catch everyone at once.",
           "spots": {
             "boss": [320, 180],
-            "tank": [320, 140],
-            "melee": [290, 210],
-            "ranged": [230, 250],
-            "healer": [400, 250]
+            "tank": [320, 134],
+            "melee": [281, 211],
+            "ranged": [366, 242],
+            "healer": [390, 157]
           }
         },
         {
           "name": "Mass Polymorph",
           "plan": "When the boss runs dry it polymorphs everyone and evocates. Break free as soon as you can, or back everyone toward the wall behind the group so nobody wanders while sheeped; nobody needs to do anything else until he resumes casting.",
           "spots": {
-            "boss": [320, 182],
-            "tank": [359, 164],
-            "melee": [290, 212],
-            "ranged": [265, 298],
-            "healer": [398, 261]
+            "boss": [320, 180],
+            "tank": [335, 134],
+            "melee": [274, 211],
+            "ranged": [343, 257],
+            "healer": [397, 157]
           }
         }
       ],
@@ -693,6 +700,13 @@
           "quality": "rare",
           "slot": "Held in off hand",
           "note": "Casters, req. level 30."
+        },
+        {
+          "name": "Blueprint: Arcane Salvager",
+          "item_id": 273103,
+          "quality": "uncommon",
+          "slot": "Blueprint",
+          "note": ""
         }
       ],
       "optional": false
@@ -702,30 +716,61 @@
     {
       "floor": 0,
       "points": [
-        [505, 625],
-        [511, 603],
-        [494, 575],
-        [460, 560],
-        [498, 577],
-        [512, 605],
-        [505, 625],
-        [511, 603],
-        [514, 534],
-        [564, 508],
-        [520, 500],
-        [483, 468],
-        [478, 420],
-        [515, 380],
-        [555, 355],
-        [600, 370],
-        [650, 358],
-        [666, 298],
-        [672, 299],
-        [652, 241],
-        [618, 226],
-        [573, 220],
-        [517, 230],
-        [512, 230]
+        [504, 479],
+        [513, 472],
+        [515, 464],
+        [478, 439],
+        [452, 464],
+        [452, 475],
+        [456, 485],
+        [454, 488],
+        [446, 490],
+        [430, 483],
+        [446, 490],
+        [454, 488],
+        [456, 485],
+        [452, 475],
+        [452, 464],
+        [478, 439],
+        [515, 464],
+        [513, 472],
+        [504, 479],
+        [520, 471],
+        [524, 472],
+        [528, 479],
+        [527, 497],
+        [545, 515],
+        [543, 540],
+        [534, 559],
+        [544, 536],
+        [546, 508],
+        [556, 491],
+        [555, 482],
+        [545, 471],
+        [543, 464],
+        [543, 442],
+        [552, 422],
+        [553, 403],
+        [549, 395],
+        [535, 384],
+        [522, 379],
+        [541, 377],
+        [561, 389],
+        [591, 370],
+        [618, 364],
+        [636, 366],
+        [652, 357],
+        [675, 358],
+        [658, 340],
+        [650, 321],
+        [636, 317],
+        [625, 302],
+        [602, 287],
+        [580, 281],
+        [564, 263],
+        [537, 275],
+        [517, 276],
+        [510, 250]
       ]
     }
   ],
@@ -772,13 +817,13 @@
     "polestar-rxp-forever/guides/horde/dungeon-quests/109-city-of-dalaran.guide",
     "python3 /tmp/dg-tools/loot.py 16544 (Forever wowsims item/loot database)",
     "https://www.wowhead.com/forever/npc=247126/atrexis-the-grave-knight",
-    "https://www.wowhead.com/forever/npc=247032/lyn-the-ignored"
+    "https://www.wowhead.com/forever/npc=247032/lyn-the-ignored",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/city-of-dalaran/"
   ],
   "unverified": [
-    "The Underbelly is underground and isn't on this fan map, so the approach, Atrexis and Lyn the Ignored have no pin; the route line starts where the sewer ramp lets out onto the street map. Their room pictures are drawn from the game's own files. Atrexis is placed from 69 sightings on Wowhead, which gather around the hall's middle circle, though ForG's map puts him one circle over. Lyn's five sightings and ForG's pin agree on the eastern market room.",
-    "Stop positions and the route line past that point are our reading of a fan-made map; the in-game layout may differ in places.",
+    "The Underbelly is underground and isn't on this fan map, so the approach, Atrexis and Lyn the Ignored have no pin; the route line starts where you come up from the sewers. Their room pictures are drawn from the game's own files. Atrexis is placed from 69 sightings on Wowhead, which gather around the hall's middle circle, though ForG's map puts him one circle over. Lyn's five sightings and ForG's pin agree on the eastern market room.",
+    "Street pins are placed from player-uploaded sightings on Wowhead (3 to 25 per boss). The route line was traced over walkable ground in the game's own files, from the sewer exit to the Citadel's steps, then fitted to this hand-drawn map by its buildings.",
     "The street-level boss order now follows the two written walkthroughs that describe going from the sewer exit straight to Mana Devourer, then back past the entrance to Arcane Anomaly, then Fel Ancient, Arcanic Enigma and Unstable Sentinel before the Citadel (wowforever.be, Warcraft Tavern), both explicitly framed as the order that avoids backtracking; this replaces an earlier version of this guide that followed Dlonem's recorded run order (Arcane Anomaly, Mana Devourer, Fel Ancient, Unstable Sentinel, Arcanic Enigma) and placed Arcanic Enigma in the north-west Atrium of Fortune - ForG, Warcraft Tavern's own labeled map screenshot, and a Wowhead comment (legoman60) all instead place Arcanic Enigma in the north-east market on the Path of Renewal, next to Unstable Sentinel's Magus Commerce Exchange, which we now follow. All sources agree the order on the streets is flexible as long as Shade of the Archmage is last.",
-    "Mana Devourer's spot moved from the round Violet Hold vault itself to the pool garden in front of it, per ForG's text (\"in the pool garden in front of the Violet Hold\") and Warcraft Tavern's labeled map screenshot, which places the boss icon near the garden's entrance rather than deep in the vault.",
     "A locked door just inside the entrance reportedly leads directly to the Violet Citadel, skipping almost the whole dungeon, but how to open it is not publicly known, so it isn't used as the fast route here.",
     "Some ability names (e.g. Atrexis's Unholy Frenzy) appear under slightly different spell IDs across different community sources; the ID listed is the best-supported one found, not confirmed against the live tooltip.",
     "Recommended level range is reported inconsistently across sources (26-35); 28-35 was used as the middle ground.",

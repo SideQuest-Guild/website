@@ -212,13 +212,6 @@
           "note": "Melee hunter or shaman."
         },
         {
-          "name": "Scarlet Leggings",
-          "item_id": 10330,
-          "quality": "rare",
-          "slot": "Mail legs",
-          "note": "Also drops from Scarlet Commander Mograine in the Cathedral."
-        },
-        {
           "name": "Band of Crimson Light",
           "item_id": 274295,
           "quality": "rare",
@@ -296,7 +289,8 @@
     "https://warcraft.wiki.gg/wiki/Scarlet_Monastery_Armory",
     "https://warcraft.wiki.gg/wiki/Herod",
     "https://wowdex.info/npc/3975",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 189)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 189)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/scarlet-monastery-armory/"
   ],
   "unverified": [
     "Stop positions come from Classic-era server spawn coordinates (AzerothCore), projected onto the game's map; the skull icon printed on this map belongs to the later revamped dungeon's boss, not Herod. The Training Grounds and armory-room trash descriptions were rewritten to match which mob types actually spawn in each room's cluster (Scarlet Soldier/Conjuror/Evoker in the yard; Myrmidon/Guardsman/Protector/Defender/Evoker in the two armory rooms), not the map's own labeling.",

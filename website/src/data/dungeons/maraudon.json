@@ -116,7 +116,7 @@
           "item_id": 17745,
           "quality": "rare",
           "slot": "Relic",
-          "note": "Hunter libram."
+          "note": "Caster wand."
         },
         {
           "name": "Noxxion's Shackles",
@@ -189,6 +189,13 @@
           "quality": "rare",
           "slot": "Legs",
           "note": "Leather legs."
+        },
+        {
+          "name": "Chloromesh Girdle",
+          "item_id": 17750,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": ""
         }
       ]
     },
@@ -241,6 +248,13 @@
           "quality": "rare",
           "slot": "Head",
           "note": "Mail head."
+        },
+        {
+          "name": "Nature's Embrace",
+          "item_id": 17741,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
         }
       ],
       "optional": true
@@ -306,6 +320,13 @@
           "quality": "rare",
           "slot": "Main-hand",
           "note": "One-hand sword."
+        },
+        {
+          "name": "Gizlock's Hypertech Buckler",
+          "item_id": 17718,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": ""
         }
       ],
       "optional": true
@@ -376,7 +397,7 @@
           "name": "Satyr's Lash",
           "item_id": 17752,
           "quality": "rare",
-          "slot": "Main-hand",
+          "slot": "One-hand dagger",
           "note": "Dagger."
         },
         {
@@ -390,8 +411,15 @@
           "name": "Putridus Wall",
           "item_id": 275864,
           "quality": "rare",
-          "slot": "Off-hand",
+          "slot": "Shield",
           "note": "Shield."
+        },
+        {
+          "name": "Infernal Trickster Leggings",
+          "item_id": 17754,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": ""
         }
       ]
     },
@@ -529,6 +557,13 @@
           "quality": "rare",
           "slot": "Main-hand",
           "note": "Mace."
+        },
+        {
+          "name": "Cloud Stone",
+          "item_id": 17737,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": ""
         }
       ],
       "optional": true
@@ -579,7 +614,7 @@
           "name": "Gatorbite Axe",
           "item_id": 17730,
           "quality": "rare",
-          "slot": "Main-hand",
+          "slot": "Two-hand axe",
           "note": "Two-hand axe."
         },
         {
@@ -588,6 +623,13 @@
           "quality": "rare",
           "slot": "Shoulder",
           "note": "Cloth shoulder."
+        },
+        {
+          "name": "Albino Crocscale Boots",
+          "item_id": 17728,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
         }
       ],
       "optional": true
@@ -678,6 +720,34 @@
           "quality": "rare",
           "slot": "Two-hand",
           "note": "Mace."
+        },
+        {
+          "name": "Gemshard Heart",
+          "item_id": 17707,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "name": "Charstone Dirk",
+          "item_id": 17710,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": ""
+        },
+        {
+          "name": "Elemental Rockridge Leggings",
+          "item_id": 17711,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": ""
+        },
+        {
+          "name": "Bracers of the Stone Princess",
+          "item_id": 17714,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": ""
         }
       ]
     }
@@ -886,7 +956,8 @@
     "https://warcraft.wiki.gg/wiki/Tinkerer_Gizlock",
     "https://legacyofwarcraft.com/db/classic/npc/13601.html",
     "wowforever.be Maraudon dungeon boss map pins",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 349)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 349)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/maraudon/"
   ],
   "unverified": [
     "Stop positions and the route line come from Classic-era server spawn coordinates (AzerothCore creature table, map 349) projected onto the map images, not from the maps' own skull marks, which mark the retail Adventure Guide's bosses and sat up to ~90px off for Meshlok and Rotgrip, and on the wrong floor image entirely for Tinkerer Gizlock.",

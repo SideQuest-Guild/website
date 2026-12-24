@@ -181,8 +181,8 @@
           "name": "Excavated Dagger",
           "item_id": 287068,
           "quality": "rare",
-          "slot": "Idol",
-          "note": "Druid relic; check tooltip before rolling, the name is misleading."
+          "slot": "Thrown",
+          "note": ""
         }
       ],
       "optional": true
@@ -271,6 +271,13 @@
           "quality": "rare",
           "slot": "Held in off hand",
           "note": "Casters/healers."
+        },
+        {
+          "name": "Blueprint: Greenhouse",
+          "item_id": 273106,
+          "quality": "uncommon",
+          "slot": "Blueprint",
+          "note": ""
         }
       ],
       "optional": false
@@ -480,6 +487,13 @@
           "quality": "rare",
           "slot": "Finger",
           "note": "Casters/healers; unique-equipped."
+        },
+        {
+          "name": "Blueprint: Rock Garden",
+          "item_id": 273097,
+          "quality": "uncommon",
+          "slot": "Blueprint",
+          "note": ""
         }
       ],
       "optional": false
@@ -571,7 +585,8 @@
     "https://www.warcrafttavern.com/forever/guides/excavation-site-wetlands/",
     "https://wowforever.be/guides/dungeons/excavation-site-wetlands/guide/",
     "https://forg.gg/en/forever/dungeons/whelgar-excavation",
-    "https://wowforever.gg/en/guides/starter-dungeons-to-level-30/excavation-site/"
+    "https://wowforever.gg/en/guides/starter-dungeons-to-level-30/excavation-site/",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/excavation-site-wetlands/"
   ],
   "unverified": [
     "Stop positions and the route line are our reading of a fan-made map (Santiago Reyes's Atlas de Azeroth: Forever); it draws no camp, tent, or creature icons for any of the four bosses or the trash packs, only named sub-zone labels (Lost Marsh, Stalker's Thicket, Lost Dig Site, Site of the Guardian) and a dig-pit/bones icon at the Lost Dig Site itself. Every stop position here is placed relative to those labels and to directional text from Warcraft Tavern, wowforever.be and ForG, not to a drawn pin; the in-game layout may still differ, especially the exact shape of the Lost Marsh island chain and how far Shadetooth and its escorts roam.",

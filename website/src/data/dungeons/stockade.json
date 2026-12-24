@@ -326,13 +326,6 @@
       "kicks_cc": "",
       "loot": [
         {
-          "name": "Stormrider's Leather Helm",
-          "item_id": 252514,
-          "quality": "rare",
-          "slot": "Leather head",
-          "note": "Leather DPS."
-        },
-        {
           "name": "Defias Jailbreakers",
           "item_id": 273824,
           "quality": "rare",
@@ -661,7 +654,8 @@
     "https://www.wowhead.com/classic/npc=1666/kam-deepfury (comments)",
     "https://www.wowhead.com/classic/npc=1720/bruegal-ironknuckle (comments)",
     "https://warcraft.wiki.gg/wiki/Stormwind_Stockade_(Classic)",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 34)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 34)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/the-stockade/"
   ],
   "unverified": [
     "Positions here come from Classic-era server spawn coordinates (AzerothCore's creature table, map 34) projected onto the map image, not from the dungeon map's own skull marks, which belong to retail's revamped Stockade and land in different spots. Targorr's alcove, and the two round end chambers, happen to carry a skull apiece too, but the chambers' skulls mark their centre tiles — occupied by Hamhock (east) and nobody named (west) per spawn data, not by Bazil Thredd and Dextren Ward, who actually spawn in side rooms off those chambers.",

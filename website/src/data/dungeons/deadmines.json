@@ -247,7 +247,7 @@
           "name": "Dull Sawblade",
           "item_id": 285292,
           "quality": "rare",
-          "slot": "Idol",
+          "slot": "Thrown",
           "note": "Drops from Sneed's Shredder."
         },
         {
@@ -343,6 +343,13 @@
           "item_id": 273297,
           "quality": "rare",
           "slot": "Main-hand mace",
+          "note": ""
+        },
+        {
+          "name": "Blueprint: Anvil",
+          "item_id": 273086,
+          "quality": "uncommon",
+          "slot": "Blueprint",
           "note": ""
         }
       ]
@@ -499,7 +506,7 @@
           "name": "Cookie's Stirring Rod",
           "item_id": 5198,
           "quality": "rare",
-          "slot": "Libram",
+          "slot": "Wand",
           "note": ""
         },
         {
@@ -507,6 +514,13 @@
           "item_id": 273298,
           "quality": "rare",
           "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "name": "Blueprint: Cookie's Feast",
+          "item_id": 273102,
+          "quality": "uncommon",
+          "slot": "Blueprint",
           "note": ""
         }
       ],
@@ -874,7 +888,8 @@
     "https://web.archive.org/web/20250116235420/https://www.wowhead.com/classic/guide/deadmines-dungeon-strategy-wow-classic",
     "https://www.wowhead.com/classic/zone=1581/the-deadmines",
     "python3 /tmp/dg-tools/loot.py 1581 (Forever item database)",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 36)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 36)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/the-deadmines/"
   ],
   "unverified": [
     "Stop positions and the route line come from Classic-era server spawn coordinates (AzerothCore creature table) projected onto the map, not from the map's own skull marks, which belong to the retail Adventure Guide's revamped encounters and don't line up with these spawns.",

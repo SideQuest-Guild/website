@@ -169,6 +169,55 @@
           "quality": "common",
           "slot": "Key",
           "note": "Opens the inner Gordok Courtyard Door; only needed if nobody can lockpick/blast/key it open."
+        },
+        {
+          "name": "Robe of Combustion",
+          "item_id": 18450,
+          "quality": "uncommon",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Modest Armguards",
+          "item_id": 18458,
+          "quality": "uncommon",
+          "slot": "Mail wrist",
+          "note": ""
+        },
+        {
+          "name": "Gallant's Wristguards",
+          "item_id": 18459,
+          "quality": "uncommon",
+          "slot": "Plate wrist",
+          "note": ""
+        },
+        {
+          "name": "Unsophisticated Hand Cannon",
+          "item_id": 18460,
+          "quality": "uncommon",
+          "slot": "Gun",
+          "note": ""
+        },
+        {
+          "name": "Jagged Bone Fist",
+          "item_id": 18462,
+          "quality": "uncommon",
+          "slot": "One-hand fist weapon",
+          "note": ""
+        },
+        {
+          "name": "Ogre Pocket Knife",
+          "item_id": 18463,
+          "quality": "uncommon",
+          "slot": "One-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Gordok Nose Ring",
+          "item_id": 18464,
+          "quality": "uncommon",
+          "slot": "Finger",
+          "note": ""
         }
       ],
       "optional": true
@@ -240,7 +289,7 @@
         {
           "name": "Kreeg's Mug",
           "item_id": 18425,
-          "quality": "uncommon",
+          "quality": "rare",
           "slot": "Off-hand (caster)",
           "note": "Spirit/Intellect off-hand, good early caster/healer item."
         }
@@ -444,6 +493,55 @@
           "quality": "uncommon",
           "slot": "Cloth chest",
           "note": "Fire damage caster robe."
+        },
+        {
+          "name": "Hyena Hide Belt",
+          "item_id": 18451,
+          "quality": "uncommon",
+          "slot": "Leather waist",
+          "note": ""
+        },
+        {
+          "name": "Modest Armguards",
+          "item_id": 18458,
+          "quality": "uncommon",
+          "slot": "Mail wrist",
+          "note": ""
+        },
+        {
+          "name": "Gallant's Wristguards",
+          "item_id": 18459,
+          "quality": "uncommon",
+          "slot": "Plate wrist",
+          "note": ""
+        },
+        {
+          "name": "Unsophisticated Hand Cannon",
+          "item_id": 18460,
+          "quality": "uncommon",
+          "slot": "Gun",
+          "note": ""
+        },
+        {
+          "name": "Jagged Bone Fist",
+          "item_id": 18462,
+          "quality": "uncommon",
+          "slot": "One-hand fist weapon",
+          "note": ""
+        },
+        {
+          "name": "Ogre Pocket Knife",
+          "item_id": 18463,
+          "quality": "uncommon",
+          "slot": "One-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Gordok Nose Ring",
+          "item_id": 18464,
+          "quality": "uncommon",
+          "slot": "Finger",
+          "note": ""
         }
       ],
       "optional": true
@@ -549,6 +647,13 @@
           "quality": "rare",
           "slot": "Plate chest",
           "note": "Defense-rating plate chest for protection warriors/paladins."
+        },
+        {
+          "name": "Monstrous Glaive",
+          "item_id": 18502,
+          "quality": "rare",
+          "slot": "Two-hand polearm",
+          "note": ""
         }
       ],
       "optional": true
@@ -627,6 +732,27 @@
           "quality": "rare",
           "slot": "Leather head",
           "note": "Healing/spell crit leather hood, popular with resto druids."
+        },
+        {
+          "name": "Mana Channeling Wand",
+          "item_id": 18483,
+          "quality": "rare",
+          "slot": "Wand",
+          "note": ""
+        },
+        {
+          "name": "Cho'Rush's Blade",
+          "item_id": 18484,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Observer's Shield",
+          "item_id": 18485,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": ""
         }
       ],
       "optional": false
@@ -707,11 +833,46 @@
           "note": "Healing power off-hand, 25% drop chance. On Forever this item's tooltip grants +14 Stamina instead of Classic's +7, a confirmed Forever-specific stat change."
         },
         {
-          "name": "Treant's Bane",
-          "item_id": 18538,
-          "quality": "epic",
-          "slot": "Two-hand axe",
-          "note": "The signature epic drop of the wing; also the headline reward of a full Tribute run."
+          "name": "Grimy Metal Boots",
+          "item_id": 18521,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": ""
+        },
+        {
+          "name": "Band of the Ogre King",
+          "item_id": 18522,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Leggings of Destruction",
+          "item_id": 18524,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": ""
+        },
+        {
+          "name": "Bracers of Prosperity",
+          "item_id": 18525,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": ""
+        },
+        {
+          "name": "Crown of the Ogre King",
+          "item_id": 18526,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": ""
+        },
+        {
+          "name": "Harmonious Gauntlets",
+          "item_id": 18527,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": ""
         }
       ],
       "optional": false
@@ -745,6 +906,90 @@
           "quality": "rare",
           "slot": "Two-hand mace",
           "note": "Strength two-hand mace for warriors/paladins."
+        },
+        {
+          "name": "Treant's Bane",
+          "item_id": 18538,
+          "quality": "epic",
+          "slot": "Two-hand axe",
+          "note": ""
+        },
+        {
+          "name": "Redoubt Cloak",
+          "item_id": 18495,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "name": "Counterattack Lodestone",
+          "item_id": 18537,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "name": "Barrier Shield",
+          "item_id": 18499,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": ""
+        },
+        {
+          "name": "Mindsurge Robe",
+          "item_id": 18532,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Tarnished Elven Ring",
+          "item_id": 18500,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Elemental Plate Girdle",
+          "item_id": 18529,
+          "quality": "rare",
+          "slot": "Plate waist",
+          "note": ""
+        },
+        {
+          "name": "Mud Stained Boots",
+          "item_id": 18476,
+          "quality": "uncommon",
+          "slot": "Leather feet",
+          "note": ""
+        },
+        {
+          "name": "Hyena Hide Jerkin",
+          "item_id": 18478,
+          "quality": "uncommon",
+          "slot": "Leather chest",
+          "note": ""
+        },
+        {
+          "name": "Scarab Plate Helm",
+          "item_id": 18480,
+          "quality": "uncommon",
+          "slot": "Plate head",
+          "note": ""
+        },
+        {
+          "name": "Skullcracking Mace",
+          "item_id": 18481,
+          "quality": "uncommon",
+          "slot": "Two-hand mace",
+          "note": ""
+        },
+        {
+          "name": "Ogre Toothpick Shooter",
+          "item_id": 18482,
+          "quality": "uncommon",
+          "slot": "Bow",
+          "note": ""
         }
       ],
       "optional": false
@@ -1090,7 +1335,8 @@
     "https://wowforeverclasses.com/articles/dire-maul-tribute-run-wow-forever",
     "https://games.gg/world-of-warcraft/guides/wow-forever-dire-maul-north-guide/",
     "https://www.wowhead.com/forever/quest=5518/the-gordok-ogre-suit",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 429)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 429)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/dire-maul-north/"
   ],
   "unverified": [
     "Boss stop positions come from Classic-era server spawn coordinates (AzerothCore creature table, map 429) projected onto floor-1.jpg, not the gold skull marks printed on the map image: those skulls are the retail Adventure Guide's boss markers and sit up to 29px off these NPCs' actual Classic spawns (Guard Mol'dar 694,504->705,506 d=11; Stomper Kreeg 609,455->625,442 d=21, moved into the alcove/doorway at the top of the first courtyard rather than the room's open floor; Guard Fengus 495,520->498,549, moved south of the golden dais rather than on it; Guard Slip'kik 263,381->280,396 d=22; Captain Kromcrush 318,332->321,334 d=4; Cho'Rush the Observer 300,165->315,171 d=16; King Gordok 317,176->322,176 d=5).",
@@ -1098,12 +1344,51 @@
     "Fengus's Chest, the Broken Trap, the Gordok Commons entrance, and the Gordok Tribute event have no NPC spawn (a lootable chest, a quest object, a door, and a scripted appearance), so their positions are unchanged from the prior draft: the chest sits on the room's golden dais (which does carry its own skull/landmark on the map art), the trap in the connecting corridor near Slip'kik's room, the entrance at the sealed door, and the tribute spot where King Gordok stood.",
     "Guard Fengus and Guard Slip'kik's ability lists are assumed identical to Guard Mol'dar's generic 'Guard' kit (Enrage/Knock Away/Shield Bash/Shield Charge) based on shared NPC template conventions; not independently confirmed per-NPC on Forever.",
     "Could not find a Forever-specific ability or encounter-mechanics page for Dire Maul North bosses; ability names/effects are sourced from WoW Classic and assumed unchanged except where a Forever-specific item tooltip difference was directly confirmed (Brightly Glowing Stone).",
-    "Gordok Tribute chest's full loot table and how strongly it scales with the number of guards kept alive on Forever specifically was not confirmed beyond the two rare weapons and the epic axe listed.",
+    "How the Gordok Tribute chest's loot scales with the number of guards kept alive hasn't been confirmed for Forever. The items listed are from the Classic chest and still exist in Forever; drop chances for the chest aren't published.",
     "Whether the Crescent Key is consumed on use in Forever (classic sources disagree between 'Unique' one-time pickup and a reusable 'Use: Opening' key) was not confirmed.",
     "Spell IDs for all listed abilities were not available from the sources checked and are left null.",
     "Ogre Tannin, A Broken Trap quest, and The Gordok Ogre Suit quest item wowhead_ids for the quest entries themselves (as opposed to the items) were not looked up.",
     "Stomper Kreeg's inclusion among the guards who must survive for a full Gordok Tribute is per a community tribute-run guide (written for the Cataclysm-era version of the dungeon, which points Classic players elsewhere for mechanics); his Classic/Forever-specific tribute status was not independently re-confirmed on a Classic-labeled source.",
     "Boss encounter order (Mol'dar, Kreeg, Fengus, Slip'kik, Kromcrush, then Cho'Rush/Gordok) is independently confirmed by the Zygor Dire Maul North guide's kill order (npc 14326, 14322, 14321, 14323, 14325, then 14324/11501) and by Wowhead's own NPC page descriptions, which label Slip'kik 'the fourth boss' and Kromcrush 'the fifth boss' encountered in the wing; spawn data does not contradict this order, so it is kept unchanged.",
     "The route from the entrance through Mol'dar's and Kreeg's courtyard into Fengus's courtyard, and on through the Halls of Destruction to Captain Kromcrush, follows the map's own doors/corridors and the guards' corrected spawns; no source gives an exact in-room path for a full-clear run, so the line is our best reading of the map geometry plus spawn data rather than a walkthrough citation."
-  ]
+  ],
+  "other_loot": {
+    "Trash": [
+      {
+        "name": "Bulky Iron Spaulders",
+        "item_id": 18493,
+        "quality": "rare",
+        "slot": "Plate shoulder",
+        "note": ""
+      },
+      {
+        "name": "Denwatcher's Shoulders",
+        "item_id": 18494,
+        "quality": "rare",
+        "slot": "Mail shoulder",
+        "note": ""
+      },
+      {
+        "name": "Heliotrope Cloak",
+        "item_id": 18496,
+        "quality": "rare",
+        "slot": "Back",
+        "note": ""
+      },
+      {
+        "name": "Sublime Wristguards",
+        "item_id": 18497,
+        "quality": "rare",
+        "slot": "Cloth wrist",
+        "note": ""
+      },
+      {
+        "name": "Hedgecutter",
+        "item_id": 18498,
+        "quality": "rare",
+        "slot": "One-hand axe",
+        "note": ""
+      }
+    ]
+  }
 }

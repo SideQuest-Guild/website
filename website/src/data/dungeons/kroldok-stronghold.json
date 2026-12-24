@@ -127,6 +127,13 @@
           "quality": "rare",
           "slot": "Mail waist",
           "note": "Caster shaman (spell power on a mail piece)."
+        },
+        {
+          "name": "Blueprint: Expert Campfire",
+          "item_id": 273101,
+          "quality": "uncommon",
+          "slot": "Blueprint",
+          "note": ""
         }
       ],
       "optional": false
@@ -742,7 +749,8 @@
     "https://www.wowhead.com/forever/npc=259256/tunk",
     "https://www.wowhead.com/forever/npc=258964/nargurk",
     "https://www.wowhead.com/forever/npc=264773/bossman-toof",
-    "https://www.wowhead.com/forever/npc=258968/overlord-mugg"
+    "https://www.wowhead.com/forever/npc=258968/overlord-mugg",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/krol-dok-stronghold/"
   ],
   "unverified": [
     "The map is fan-made and doesn't mark which building belongs to which boss. Our pins combine player-uploaded sightings on Wowhead (one or two per boss), ForG's and foreverbase's maps and the written walkthroughs, checked against the fortress in the game's own files. The route line was traced over walkable ground in those files. Sightings are accurate to about 20 yards, and Grox and Zarmok patrol.",

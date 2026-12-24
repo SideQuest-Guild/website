@@ -104,6 +104,13 @@
           "quality": "rare",
           "slot": "Back",
           "note": "Melee DPS."
+        },
+        {
+          "name": "Greaves of Withering Despair",
+          "item_id": 22240,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
         }
       ],
       "positions": [
@@ -168,8 +175,15 @@
           "name": "Idol of Ferocity",
           "item_id": 22397,
           "quality": "rare",
-          "slot": "Thrown",
+          "slot": "Idol",
           "note": "Feral druids."
+        },
+        {
+          "name": "Mantle of Lost Hope",
+          "item_id": 22234,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": ""
         }
       ],
       "positions": [
@@ -216,13 +230,6 @@
       "kicks_cc": "",
       "loot": [
         {
-          "name": "Crusader's Armor",
-          "item_id": 10193,
-          "quality": "uncommon",
-          "slot": "Mail chest",
-          "note": "Shaman or hunters."
-        },
-        {
           "name": "Houndmaster's Bow",
           "item_id": 11628,
           "quality": "rare",
@@ -235,6 +242,20 @@
           "quality": "rare",
           "slot": "Mail feet",
           "note": "Shaman or hunters."
+        },
+        {
+          "name": "Houndmaster's Rifle",
+          "item_id": 11629,
+          "quality": "rare",
+          "slot": "Gun",
+          "note": ""
+        },
+        {
+          "name": "Spritecaster Cape",
+          "item_id": 11623,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
         }
       ],
       "positions": [
@@ -337,6 +358,160 @@
           "quality": "rare",
           "slot": "Mail head",
           "note": "From Hedrum the Creeper; shaman or hunters."
+        },
+        {
+          "name": "Savage Gladiator Greaves",
+          "item_id": 11731,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
+        },
+        {
+          "name": "Shadefiend Boots",
+          "item_id": 11675,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
+        },
+        {
+          "name": "Graverot Cape",
+          "item_id": 11677,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "name": "Carapace of Anub'shiah",
+          "item_id": 11678,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": ""
+        },
+        {
+          "name": "Savage Gladiator Grips",
+          "item_id": 11730,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": ""
+        },
+        {
+          "name": "Rubicund Armguards",
+          "item_id": 11679,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": ""
+        },
+        {
+          "name": "Splinthide Shoulders",
+          "item_id": 11685,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": ""
+        },
+        {
+          "name": "Girdle of Beastial Fury",
+          "item_id": 11686,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": ""
+        },
+        {
+          "name": "Bloodclot Band",
+          "item_id": 22257,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Flarethorn",
+          "item_id": 22266,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": ""
+        },
+        {
+          "name": "Leggings of Frenzied Magic",
+          "item_id": 22271,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": ""
+        },
+        {
+          "name": "Savage Gladiator Shoulders",
+          "item_id": 277117,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": ""
+        },
+        {
+          "name": "Stonewall Girdle",
+          "item_id": 11703,
+          "quality": "rare",
+          "slot": "Plate waist",
+          "note": ""
+        },
+        {
+          "name": "Dregmetal Spaulders",
+          "item_id": 11722,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": ""
+        },
+        {
+          "name": "Entrenching Boots",
+          "item_id": 22270,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": ""
+        },
+        {
+          "name": "Spiderfang Carapace",
+          "item_id": 11633,
+          "quality": "rare",
+          "slot": "Plate chest",
+          "note": ""
+        },
+        {
+          "name": "Silkweb Gloves",
+          "item_id": 11634,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": ""
+        },
+        {
+          "name": "Hookfang Shanker",
+          "item_id": 11635,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": ""
+        },
+        {
+          "name": "Savage Gladiator Leggings",
+          "item_id": 11728,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": ""
+        },
+        {
+          "name": "Ban'thok Sash",
+          "item_id": 11662,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": ""
+        },
+        {
+          "name": "Ogreseer Fists",
+          "item_id": 11665,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": ""
+        },
+        {
+          "name": "Cyclopean Band",
+          "item_id": 11824,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
         }
       ],
       "optional": false
@@ -430,6 +605,13 @@
           "quality": "rare",
           "slot": "Plate head",
           "note": "Tanks or plate DPS."
+        },
+        {
+          "name": "Senior Designer's Pantaloons",
+          "item_id": 11841,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": ""
         }
       ],
       "positions": [
@@ -490,6 +672,13 @@
           "quality": "rare",
           "slot": "Plate wrist",
           "note": "Tanks or plate DPS."
+        },
+        {
+          "name": "Flameweave Cuffs",
+          "item_id": 11766,
+          "quality": "rare",
+          "slot": "Cloth wrist",
+          "note": ""
         }
       ],
       "positions": [
@@ -559,6 +748,13 @@
           "quality": "rare",
           "slot": "Cloth waist",
           "note": "Caster DPS."
+        },
+        {
+          "name": "Rubidium Hammer",
+          "item_id": 11805,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": ""
         }
       ],
       "positions": [
@@ -619,6 +815,20 @@
           "quality": "rare",
           "slot": "Mail chest",
           "note": "Shaman or hunters."
+        },
+        {
+          "name": "Warstrife Leggings",
+          "item_id": 11821,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": ""
+        },
+        {
+          "name": "Lord General's Sword",
+          "item_id": 11817,
+          "quality": "rare",
+          "slot": "Main-hand sword",
+          "note": ""
         }
       ],
       "positions": [
@@ -688,6 +898,13 @@
           "quality": "rare",
           "slot": "Leather legs",
           "note": "Healers."
+        },
+        {
+          "name": "Omnicast Boots",
+          "item_id": 11822,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
         }
       ],
       "positions": [
@@ -753,6 +970,34 @@
           "quality": "rare",
           "slot": "Neck",
           "note": "From Verek; caster DPS."
+        },
+        {
+          "name": "Chillsteel Girdle",
+          "item_id": 11783,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": ""
+        },
+        {
+          "name": "Dark Warder's Pauldrons",
+          "item_id": 22241,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": ""
+        },
+        {
+          "name": "Verek's Leash",
+          "item_id": 22242,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": ""
+        },
+        {
+          "name": "Verek's Loyal Wraps",
+          "item_id": 276884,
+          "quality": "rare",
+          "slot": "Cloth wrist",
+          "note": ""
         }
       ],
       "positions": [
@@ -804,8 +1049,8 @@
           "name": "Wand of Eternal Light",
           "item_id": 22254,
           "quality": "rare",
-          "slot": "Libram",
-          "note": "Paladins."
+          "slot": "Wand",
+          "note": ""
         },
         {
           "name": "Magma Forged Band",
@@ -865,8 +1110,8 @@
           "name": "Pyric Caduceus",
           "item_id": 11748,
           "quality": "rare",
-          "slot": "Libram",
-          "note": "Paladins."
+          "slot": "Wand",
+          "note": ""
         },
         {
           "name": "Kindling Stave",
@@ -874,6 +1119,13 @@
           "quality": "rare",
           "slot": "Two-hand staff",
           "note": "Caster DPS."
+        },
+        {
+          "name": "Searingscale Leggings",
+          "item_id": 11749,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": ""
         }
       ],
       "positions": [
@@ -944,6 +1196,34 @@
           "quality": "rare",
           "slot": "Main-hand mace",
           "note": "Melee DPS or healers."
+        },
+        {
+          "name": "Coal Miner Boots",
+          "item_id": 18043,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
+        },
+        {
+          "name": "Firemoss Boots",
+          "item_id": 22275,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
+        },
+        {
+          "name": "Mixologist's Tunic",
+          "item_id": 12793,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": ""
+        },
+        {
+          "name": "Brewmancer Nightcap",
+          "item_id": 276877,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": ""
         }
       ],
       "positions": [
@@ -1003,6 +1283,13 @@
           "quality": "rare",
           "slot": "Mail shoulder",
           "note": "Shaman or hunters."
+        },
+        {
+          "name": "Backroom Bulwark",
+          "item_id": 276879,
+          "quality": "rare",
+          "slot": "Shield",
+          "note": ""
         }
       ],
       "positions": [
@@ -1062,6 +1349,20 @@
           "quality": "rare",
           "slot": "Trinket",
           "note": "Caster DPS."
+        },
+        {
+          "name": "Cape of the Fire Salamander",
+          "item_id": 11812,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "name": "Molten Fists",
+          "item_id": 11814,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": ""
         }
       ],
       "positions": [
@@ -1130,6 +1431,13 @@
           "quality": "rare",
           "slot": "Plate feet",
           "note": "Tanks or plate DPS."
+        },
+        {
+          "name": "Soot Encrusted Footwear",
+          "item_id": 22245,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
         }
       ],
       "positions": [
@@ -1195,6 +1503,27 @@
           "quality": "rare",
           "slot": "Plate legs",
           "note": "Tanks or plate DPS."
+        },
+        {
+          "name": "The Hammer of Grace",
+          "item_id": 11923,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": ""
+        },
+        {
+          "name": "Deathdealer Breastplate",
+          "item_id": 11926,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": ""
+        },
+        {
+          "name": "Haunting Specter Leggings",
+          "item_id": 11929,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": ""
         }
       ],
       "optional": false
@@ -1242,6 +1571,20 @@
           "quality": "rare",
           "slot": "Two-hand mace",
           "note": "Melee DPS."
+        },
+        {
+          "name": "Totem of Rage",
+          "item_id": 22395,
+          "quality": "rare",
+          "slot": "Relic totem",
+          "note": ""
+        },
+        {
+          "name": "Libram of Truth",
+          "item_id": 22400,
+          "quality": "rare",
+          "slot": "Relic libram",
+          "note": ""
         }
       ],
       "positions": [
@@ -1313,6 +1656,90 @@
           "quality": "rare",
           "slot": "Neck",
           "note": "Caster DPS."
+        },
+        {
+          "name": "Emperor's Seal",
+          "item_id": 11934,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Robes of the Royal Crown",
+          "item_id": 11924,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Thaurissan's Royal Scepter",
+          "item_id": 11928,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": ""
+        },
+        {
+          "name": "The Emperor's New Cape",
+          "item_id": 11930,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "name": "Wristguards of Renown",
+          "item_id": 22204,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": ""
+        },
+        {
+          "name": "Sash of the Grand Hunt",
+          "item_id": 22207,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": ""
+        },
+        {
+          "name": "Dreadforge Retaliator",
+          "item_id": 11931,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": ""
+        },
+        {
+          "name": "Guiding Stave of Wisdom",
+          "item_id": 11932,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": ""
+        },
+        {
+          "name": "Swiftwalker Boots",
+          "item_id": 12553,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
+        },
+        {
+          "name": "Hands of the Exalted Herald",
+          "item_id": 12554,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": ""
+        },
+        {
+          "name": "High Priestess Boots",
+          "item_id": 12556,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
+        },
+        {
+          "name": "Ebonsteel Spaulders",
+          "item_id": 12557,
+          "quality": "rare",
+          "slot": "Plate shoulder",
+          "note": ""
         }
       ],
       "positions": [
@@ -1805,7 +2232,8 @@
     "https://www.reddit.com/r/classicwow/comments/dg21yl/can_someone_explain_brd_run_types/",
     "https://www.reddit.com/r/classicwow/comments/dbhxbz/brd_confused_regarding_different_types_of_runs/",
     "https://us.forums.blizzard.com/en/wow/t/lfg-terms-explained/408615?page=3",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 230)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 230)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/blackrock-depths/"
   ],
   "unverified": [
     "Stop positions come from Classic-era server spawn coordinates (AzerothCore), projected onto the game's map, not from the skull icons printed on it. Most skulls here are close to their real spawns (within a dozen pixels) since this dungeon wasn't revamped like Ragefire or Deadmines, but several were 20-76px off: Houndmaster Grebmar (50px, inside the Ring of the Law loop rather than on its rim), Pyromancer Loregrain (76px, closer to the arena wall than the walkway), Warder Stilgiss and Verek (23px), Guzzler/Hurley Blackbreath (29px), Magmus and Emperor Dagran Thaurissan (23-24px, both further east along the Imperial Seat hall), and smaller corrections to Gerstahn, Roccor, Fineous Darkvire and Bael'Gar.",
@@ -1818,5 +2246,51 @@
     "The Black Vault's Watchman Doomgrip fight requires opening all twelve Relic Coffers scattered through the dungeon's trash with Relic Coffer Keys; this is rarely done on a normal run and is treated here as fully optional. Unlike every other stop in this guide, no spawn row for him exists anywhere in the AzerothCore data for this map, so his position is an estimate past the corrected Stilgiss/Verek spot, not spawn-verified.",
     "Princess Moira Bronzebeard's exact ability names at the Emperor fight (beyond healing him if uncontrolled) were not independently confirmed; her mechanic is described in general terms from the Forever dungeon guide.",
     "Anvilrage Medic packs are also reported in the Detention Block/Halls of the Law near Gerstahn, Roccor and Grebmar, but no source pinpointed them to a specific room on the short entrance-to-Gerstahn corridor; groups should expect possible extra patrols beyond the three detailed stops there."
-  ]
+  ],
+  "other_loot": {
+    "Trash": [
+      {
+        "name": "Ironweave Mantle",
+        "item_id": 22305,
+        "quality": "rare",
+        "slot": "Cloth shoulder",
+        "note": ""
+      },
+      {
+        "name": "Lefty's Brass Knuckle",
+        "item_id": 22317,
+        "quality": "rare",
+        "slot": "One-hand fist weapon",
+        "note": ""
+      },
+      {
+        "name": "Malgen's Long Bow",
+        "item_id": 22318,
+        "quality": "rare",
+        "slot": "Bow",
+        "note": ""
+      },
+      {
+        "name": "Shroud of Arcane Mastery",
+        "item_id": 22330,
+        "quality": "rare",
+        "slot": "Back",
+        "note": ""
+      },
+      {
+        "name": "Impervious Giant",
+        "item_id": 11921,
+        "quality": "rare",
+        "slot": "Two-hand mace",
+        "note": ""
+      },
+      {
+        "name": "Blood-Etched Blade",
+        "item_id": 11922,
+        "quality": "rare",
+        "slot": "Main-hand dagger",
+        "note": ""
+      }
+    ]
+  }
 }

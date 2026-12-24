@@ -135,8 +135,8 @@
           "name": "Houndmaster Boomerang",
           "item_id": 274292,
           "quality": "rare",
-          "slot": "Idol",
-          "note": "Druid idol."
+          "slot": "Thrown",
+          "note": ""
         }
       ],
       "optional": true
@@ -278,7 +278,7 @@
           "item_id": 7714,
           "quality": "rare",
           "slot": "Main-hand dagger",
-          "note": "Rogue or caster off-hand option."
+          "note": "Rogue or caster option."
         },
         {
           "name": "Spellsever Crossbow",
@@ -286,6 +286,27 @@
           "quality": "rare",
           "slot": "Crossbow",
           "note": "Hunter ranged weapon."
+        },
+        {
+          "name": "Robe of Doan",
+          "item_id": 7711,
+          "quality": "uncommon",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Mantle of Doan",
+          "item_id": 7712,
+          "quality": "uncommon",
+          "slot": "Cloth shoulder",
+          "note": ""
+        },
+        {
+          "name": "Library Walkers",
+          "item_id": 274294,
+          "quality": "uncommon",
+          "slot": "Cloth feet",
+          "note": ""
         }
       ],
       "optional": false
@@ -366,7 +387,8 @@
     "https://warcraft.wiki.gg/wiki/Scarlet_Monastery_Library",
     "https://hearthproof.com/dungeons/scarlet-monastery-library/",
     "https://wowforever.be/guides/dungeons/scarlet-monastery-library/guide/",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 189)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 189)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/scarlet-monastery-library/"
   ],
   "unverified": [
     "Stop positions come from the creature spawn coordinates in a Classic-era server database (AzerothCore), projected onto the game's map; the skull icons printed on this map belong to the later revamped dungeon's bosses, so they don't mark Loksey or Doan. The projection fits the drawn floor closely throughout the wing.",

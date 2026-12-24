@@ -809,7 +809,7 @@
           "item_id": 18396,
           "quality": "rare",
           "slot": "Main-hand sword",
-          "note": "Caster off-hand weapon/melee."
+          "note": "Caster weapon."
         },
         {
           "name": "Silvermoon Leggings",
@@ -1100,7 +1100,6 @@
     "No source confirms Dire Maul West has actually been played live in WoW Forever; community guides note the West wing's guide reuses Classic tactics because the wing was not accessible during the Forever beta. All boss abilities listed here should be treated as Classic-confirmed, Forever-assumed.",
     "Community sources flag that only two abilities have changed spell values in Forever: Illyanna Ravenoak's Aimed Shot and Prince Tortheldrin's Arcane Blast. The exact new numbers were not published anywhere found.",
     "Two Forever-only quest-type drops were datamined but could not be confirmed with item quality/slot info and are left out of the loot lists: Blood of Immol'thar (item 285949) from Immol'thar, and Ancient Memento (item 272021) from Prince Tortheldrin.",
-    "Item quality tags (rare/uncommon) are inferred from standard Classic-era dungeon itemization conventions for Dire Maul (named 5-man boss drops at this item level are consistently blue/rare, recipes green/uncommon), not individually reconfirmed against a live Forever item database page per item.",
     "Whether the Treasure of the Shen'dralar quest rewards (Bonecrusher, Backwood Helm, Sedge Boots) still exist under those names in Forever isn't confirmed; they're listed as the Classic rewards.",
     "Each pylon's guardians (npc 11480, Arcane Aberration, shared across pylons) come in five spawn clusters of eight each (three Arcane Aberrations plus five Mana Remnants, matching the guide's \"eight guardians\" per pylon); the pylon stop sits on that cluster's centroid. The crystal itself is a game object, not a creature, so it has no server spawn row of its own.",
     "The Court of the Highborne stacks three levels on one map, so the line from the ramp up to the second pylon and the drop from the bridge onto Tendris's ramp are drawn over each other; follow the stop text for which level you're on. Tsu'zee is a rare spawn with no map mark of her own, so her spot near the top of the gardens-level hall's stairs is an approximate read of 'top of the stairs' rather than a confirmed location.",

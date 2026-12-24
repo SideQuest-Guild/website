@@ -200,6 +200,55 @@
           "quality": "rare",
           "slot": "Neck",
           "note": "Caster DPS."
+        },
+        {
+          "name": "Gravestone War Axe",
+          "item_id": 13983,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": ""
+        },
+        {
+          "name": "Clutch of Andros",
+          "item_id": 13956,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": ""
+        },
+        {
+          "name": "Gargoyle Slashers",
+          "item_id": 13957,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": ""
+        },
+        {
+          "name": "Windreaver Greaves",
+          "item_id": 13967,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
+        },
+        {
+          "name": "Loomguard Armbraces",
+          "item_id": 13969,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": ""
+        },
+        {
+          "name": "Frightalon",
+          "item_id": 14024,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": ""
+        },
+        {
+          "name": "Boots of Valor",
+          "item_id": 16734,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": ""
         }
       ],
       "optional": true,
@@ -276,6 +325,41 @@
           "quality": "rare",
           "slot": "Leather legs",
           "note": "Druid or rogue."
+        },
+        {
+          "name": "Royal Cap Spaulders",
+          "item_id": 14548,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": ""
+        },
+        {
+          "name": "Phantasmal Cloak",
+          "item_id": 18689,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "name": "Wraithplate Leggings",
+          "item_id": 18690,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": ""
+        },
+        {
+          "name": "Staff of Metanoia",
+          "item_id": 22394,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": ""
+        },
+        {
+          "name": "Dreadmist Mantle",
+          "item_id": 16701,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": ""
         }
       ],
       "optional": true,
@@ -384,6 +468,34 @@
           "quality": "rare",
           "slot": "Two-hand mace",
           "note": "Warrior/paladin DPS."
+        },
+        {
+          "name": "Corpselight Greaves",
+          "item_id": 14537,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": ""
+        },
+        {
+          "name": "Deadwalker Mantle",
+          "item_id": 14538,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": ""
+        },
+        {
+          "name": "Bone Golem Shoulders",
+          "item_id": 18686,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": ""
+        },
+        {
+          "name": "Shadowcraft Boots",
+          "item_id": 16711,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
         }
       ],
       "optional": false,
@@ -449,6 +561,20 @@
           "quality": "rare",
           "slot": "Plate feet",
           "note": "Tanks or plate DPS."
+        },
+        {
+          "name": "Gravetoll Gavel",
+          "item_id": 276069,
+          "quality": "rare",
+          "slot": "Two-hand mace",
+          "note": ""
+        },
+        {
+          "name": "The Black Helm",
+          "item_id": 276071,
+          "quality": "rare",
+          "slot": "Plate head",
+          "note": ""
         }
       ],
       "optional": true,
@@ -508,6 +634,20 @@
           "quality": "rare",
           "slot": "Neck",
           "note": "Casters."
+        },
+        {
+          "name": "Soulwoven Drape",
+          "item_id": 276072,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "name": "Band of the Damned",
+          "item_id": 276073,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
         }
       ],
       "optional": true,
@@ -579,6 +719,27 @@
           "quality": "rare",
           "slot": "Main-hand sword",
           "note": "Rogue or warrior DPS."
+        },
+        {
+          "name": "Amalgam's Band",
+          "item_id": 22326,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Ironweave Pants",
+          "item_id": 22303,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": ""
+        },
+        {
+          "name": "Band of the Steadfast Hero",
+          "item_id": 22331,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
         }
       ],
       "optional": true,
@@ -661,6 +822,83 @@
           "quality": "rare",
           "slot": "Shield",
           "note": "Tanks."
+        },
+        {
+          "name": "Iceblade Hacker",
+          "item_id": 13952,
+          "quality": "rare",
+          "slot": "Main-hand axe",
+          "note": ""
+        },
+        {
+          "name": "Freezing Lich Robes",
+          "item_id": 14340,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Bonechill Hammer",
+          "item_id": 14487,
+          "quality": "rare",
+          "slot": "One-hand mace",
+          "note": ""
+        },
+        {
+          "name": "Frostbite Girdle",
+          "item_id": 14502,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": ""
+        },
+        {
+          "name": "Death's Clutch",
+          "item_id": 14503,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": ""
+        },
+        {
+          "name": "Maelstrom Leggings",
+          "item_id": 14522,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": ""
+        },
+        {
+          "name": "Boneclenched Gauntlets",
+          "item_id": 14525,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": ""
+        },
+        {
+          "name": "Shivery Handwraps",
+          "item_id": 18693,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": ""
+        },
+        {
+          "name": "Shadowy Mail Greaves",
+          "item_id": 18694,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
+        },
+        {
+          "name": "Spellbound Tome",
+          "item_id": 18695,
+          "quality": "rare",
+          "slot": "Held in off hand",
+          "note": ""
+        },
+        {
+          "name": "Magister's Mantle",
+          "item_id": 16689,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": ""
         }
       ],
       "optional": false,
@@ -718,22 +956,7 @@
       "healer": "Top the group off before Call of the Grave lands, and remove Corruption from anyone it threatens.",
       "dps": "Coordinate interrupts between Heal and Flash Heal; dispel Renew if you can instead of just outhealing it.",
       "kicks_cc": "Interrupt Heal and Flash Heal; this is the whole fight.",
-      "loot": [
-        {
-          "name": "Deathbone Girdle",
-          "item_id": 14620,
-          "quality": "rare",
-          "slot": "Plate waist",
-          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
-        },
-        {
-          "name": "Necropile Robe",
-          "item_id": 14626,
-          "quality": "rare",
-          "slot": "Cloth chest",
-          "note": "Part of the Necropile Raiment set; caster DPS."
-        }
-      ],
+      "loot": [],
       "optional": false,
       "positions": [
         {
@@ -785,18 +1008,11 @@
       "kicks_cc": "",
       "loot": [
         {
-          "name": "Deathbone Gauntlets",
-          "item_id": 14622,
+          "name": "Magister's Gloves",
+          "item_id": 16684,
           "quality": "rare",
-          "slot": "Plate hands",
-          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
-        },
-        {
-          "name": "Bloodmail Hauberk",
-          "item_id": 14611,
-          "quality": "rare",
-          "slot": "Mail chest",
-          "note": "Part of the Bloodmail Regalia set; hunters or shaman."
+          "slot": "Cloth hands",
+          "note": ""
         }
       ],
       "optional": false,
@@ -861,18 +1077,11 @@
       "kicks_cc": "",
       "loot": [
         {
-          "name": "Deathbone Legguards",
-          "item_id": 14623,
+          "name": "Dreadmist Wraps",
+          "item_id": 16705,
           "quality": "rare",
-          "slot": "Plate legs",
-          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
-        },
-        {
-          "name": "Cadaverous Armor",
-          "item_id": 14637,
-          "quality": "rare",
-          "slot": "Leather chest",
-          "note": "Part of the Cadaverous Garb set; druid or rogue."
+          "slot": "Cloth hands",
+          "note": ""
         }
       ],
       "optional": false,
@@ -926,13 +1135,6 @@
       "dps": "Attack from a position that avoids Sundering Cleave and Trample both.",
       "kicks_cc": "",
       "loot": [
-        {
-          "name": "Deathbone Sabatons",
-          "item_id": 14621,
-          "quality": "rare",
-          "slot": "Plate feet",
-          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
-        },
         {
           "name": "Wildheart Belt",
           "item_id": 16716,
@@ -991,13 +1193,6 @@
       "dps": "Control or focus his linked guards first; help remove Veil of Shadow if your class can.",
       "kicks_cc": "Remove Veil of Shadow as a curse before it stacks with other damage.",
       "loot": [
-        {
-          "name": "Deathbone Chestplate",
-          "item_id": 14624,
-          "quality": "rare",
-          "slot": "Plate chest",
-          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
-        },
         {
           "name": "Lightforge Bracers",
           "item_id": 16722,
@@ -1072,22 +1267,7 @@
       "healer": "Stand outside her Silence range and keep Curse of Agony victims topped before a Fear removes their control.",
       "dps": "Control a dominated ally without killing them, and help remove Curse of Agony where you can.",
       "kicks_cc": "Remove Curse of Agony when possible.",
-      "loot": [
-        {
-          "name": "Deathbone Girdle",
-          "item_id": 14620,
-          "quality": "rare",
-          "slot": "Plate waist",
-          "note": "Part of the Deathbone Guardian set; tanks or plate DPS."
-        },
-        {
-          "name": "Bloodmail Legguards",
-          "item_id": 14612,
-          "quality": "rare",
-          "slot": "Mail legs",
-          "note": "Part of the Bloodmail Regalia set; hunters or shaman."
-        }
-      ],
+      "loot": [],
       "optional": false,
       "positions": [
         {
@@ -1164,6 +1344,104 @@
           "quality": "rare",
           "slot": "Main-hand sword",
           "note": "Warrior/paladin DPS."
+        },
+        {
+          "name": "Don Mauricio's Band of Domination",
+          "item_id": 22433,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Boots of the Shrieker",
+          "item_id": 13398,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
+        },
+        {
+          "name": "Bonecreeper Stylus",
+          "item_id": 13938,
+          "quality": "rare",
+          "slot": "Wand",
+          "note": ""
+        },
+        {
+          "name": "Tombstone Breastplate",
+          "item_id": 13944,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": ""
+        },
+        {
+          "name": "Vigorsteel Vambraces",
+          "item_id": 13951,
+          "quality": "rare",
+          "slot": "Plate wrist",
+          "note": ""
+        },
+        {
+          "name": "Coif of Elements",
+          "item_id": 16667,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": ""
+        },
+        {
+          "name": "Beaststalker's Cap",
+          "item_id": 16677,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": ""
+        },
+        {
+          "name": "Magister's Crown",
+          "item_id": 16686,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": ""
+        },
+        {
+          "name": "Devout Crown",
+          "item_id": 16693,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": ""
+        },
+        {
+          "name": "Dreadmist Mask",
+          "item_id": 16698,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": ""
+        },
+        {
+          "name": "Shadowcraft Cap",
+          "item_id": 16707,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": ""
+        },
+        {
+          "name": "Wildheart Cowl",
+          "item_id": 16720,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": ""
+        },
+        {
+          "name": "Lightforge Helm",
+          "item_id": 16727,
+          "quality": "rare",
+          "slot": "Plate head",
+          "note": ""
+        },
+        {
+          "name": "Helm of Valor",
+          "item_id": 16731,
+          "quality": "rare",
+          "slot": "Plate head",
+          "note": ""
         }
       ],
       "optional": false,
@@ -1664,7 +1942,8 @@
     "https://warcraft.wiki.gg/wiki/Shadow_Vault_(Scholomance)",
     "https://warcraft.wiki.gg/wiki/Hall_of_the_Damned",
     "https://warcraft.wiki.gg/wiki/Hall_of_Secrets_(Scholomance)",
-    "https://github.com/cmangos/classic-db (creature spawn positions, map 289)"
+    "https://github.com/cmangos/classic-db (creature spawn positions, map 289)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/scholomance/"
   ],
   "unverified": [
     "The floor maps are drawn from Forever's own map files (build 1.60.1.71619), because the game's printed Scholomance pages belong to the later remake and don't match this layout. Room names come from the client's area table. Twelve bosses are pinned on their Classic server spawn (cMaNGOS, map 289), and every one lands inside the room its name belongs to. Kirtonos and Kormok are summoned, so they're pinned on their braziers, and Gandling on the middle of the Headmaster's Study. Route lines follow the walkable floor from the entrance through each boss. Forever could have moved a spawn; none was checked in a live run.",
@@ -1675,5 +1954,198 @@
     "The safer route's 'clear bottom three before top three' order is a widely repeated Classic-era recommendation (seen on Icy Veins) to avoid accidentally engaging Darkmaster Gandling early; it has not been separately confirmed for Forever's version of the instance.",
     "Duration and overall difficulty assume a full run including the required six guardians plus Rattlegore, Ras Frostwhisper and Gandling; skipping all six optional bosses (Blood Steward of Kirtonos, Kirtonos, Jandice Barov, Marduk Blackpool, Vectus, Kormok) will run noticeably faster than the 45-minute estimate.",
     "Blood Steward of Kirtonos is included as an optional miniboss per Wowhead's Classic Scholomance boss list, Warcraft Wiki, and the Zygor Forever guide, which kills her (npc 14861) before summoning Kirtonos."
-  ]
+  ],
+  "other_loot": {
+    "Trash": [
+      {
+        "name": "Totem of Sustaining",
+        "item_id": 23200,
+        "quality": "rare",
+        "slot": "Relic totem",
+        "note": ""
+      },
+      {
+        "name": "Libram of Divinity",
+        "item_id": 23201,
+        "quality": "rare",
+        "slot": "Relic libram",
+        "note": ""
+      },
+      {
+        "name": "Bloodmail Hauberk",
+        "item_id": 14611,
+        "quality": "rare",
+        "slot": "Mail chest",
+        "note": ""
+      },
+      {
+        "name": "Bloodmail Legguards",
+        "item_id": 14612,
+        "quality": "rare",
+        "slot": "Mail legs",
+        "note": ""
+      },
+      {
+        "name": "Bloodmail Belt",
+        "item_id": 14614,
+        "quality": "rare",
+        "slot": "Mail waist",
+        "note": ""
+      },
+      {
+        "name": "Bloodmail Gauntlets",
+        "item_id": 14615,
+        "quality": "rare",
+        "slot": "Mail hands",
+        "note": ""
+      },
+      {
+        "name": "Bloodmail Boots",
+        "item_id": 14616,
+        "quality": "rare",
+        "slot": "Mail feet",
+        "note": ""
+      },
+      {
+        "name": "Deathbone Girdle",
+        "item_id": 14620,
+        "quality": "rare",
+        "slot": "Plate waist",
+        "note": ""
+      },
+      {
+        "name": "Deathbone Sabatons",
+        "item_id": 14621,
+        "quality": "rare",
+        "slot": "Plate feet",
+        "note": ""
+      },
+      {
+        "name": "Deathbone Gauntlets",
+        "item_id": 14622,
+        "quality": "rare",
+        "slot": "Plate hands",
+        "note": ""
+      },
+      {
+        "name": "Deathbone Legguards",
+        "item_id": 14623,
+        "quality": "rare",
+        "slot": "Plate legs",
+        "note": ""
+      },
+      {
+        "name": "Deathbone Chestplate",
+        "item_id": 14624,
+        "quality": "rare",
+        "slot": "Plate chest",
+        "note": ""
+      },
+      {
+        "name": "Necropile Robe",
+        "item_id": 14626,
+        "quality": "rare",
+        "slot": "Cloth chest",
+        "note": ""
+      },
+      {
+        "name": "Necropile Cuffs",
+        "item_id": 14629,
+        "quality": "rare",
+        "slot": "Cloth wrist",
+        "note": ""
+      },
+      {
+        "name": "Necropile Boots",
+        "item_id": 14631,
+        "quality": "rare",
+        "slot": "Cloth feet",
+        "note": ""
+      },
+      {
+        "name": "Necropile Leggings",
+        "item_id": 14632,
+        "quality": "rare",
+        "slot": "Cloth legs",
+        "note": ""
+      },
+      {
+        "name": "Necropile Mantle",
+        "item_id": 14633,
+        "quality": "rare",
+        "slot": "Cloth shoulder",
+        "note": ""
+      },
+      {
+        "name": "Cadaverous Belt",
+        "item_id": 14636,
+        "quality": "rare",
+        "slot": "Leather waist",
+        "note": ""
+      },
+      {
+        "name": "Cadaverous Armor",
+        "item_id": 14637,
+        "quality": "rare",
+        "slot": "Leather chest",
+        "note": ""
+      },
+      {
+        "name": "Cadaverous Leggings",
+        "item_id": 14638,
+        "quality": "rare",
+        "slot": "Leather legs",
+        "note": ""
+      },
+      {
+        "name": "Cadaverous Gloves",
+        "item_id": 14640,
+        "quality": "rare",
+        "slot": "Leather hands",
+        "note": ""
+      },
+      {
+        "name": "Cadaverous Walkers",
+        "item_id": 14641,
+        "quality": "rare",
+        "slot": "Leather feet",
+        "note": ""
+      },
+      {
+        "name": "Ancient Bone Bow",
+        "item_id": 18680,
+        "quality": "rare",
+        "slot": "Bow",
+        "note": ""
+      },
+      {
+        "name": "Burial Shawl",
+        "item_id": 18681,
+        "quality": "rare",
+        "slot": "Cloth shoulder",
+        "note": ""
+      },
+      {
+        "name": "Ghoul Skin Leggings",
+        "item_id": 18682,
+        "quality": "rare",
+        "slot": "Leather legs",
+        "note": ""
+      },
+      {
+        "name": "Hammer of the Vesper",
+        "item_id": 18683,
+        "quality": "rare",
+        "slot": "One-hand mace",
+        "note": ""
+      },
+      {
+        "name": "Dimly Opalescent Ring",
+        "item_id": 18684,
+        "quality": "rare",
+        "slot": "Finger",
+        "note": ""
+      }
+    ]
+  }
 }

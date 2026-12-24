@@ -371,7 +371,7 @@
           "name": "Ironspine's Eye",
           "item_id": 7686,
           "quality": "rare",
-          "slot": "Ring",
+          "slot": "Finger",
           "note": "Strength and Agility; rogues or hunters."
         }
       ],
@@ -565,7 +565,6 @@
     "Azshir the Sleepless, Fallen Champion, and Ironspine have no Blizzard journal skull (they're not fixed journal bosses); Zygor's converted guide, Wowhead's Forever overview, and a Wowhead comment on Fallen Champion/Ironspine describe six (Zygor/Wowhead) or multiple possible spawn points scattered through the Forlorn Cloister, shared by all three rares, with only one of the three up on a given run. AzerothCore's creature table lists one spawn row per rare, but that's one point from the shared pool, not a dedicated fixed spot for that rare, so floor/x/y are left null rather than pinned to one of the possible spots. The spawn mechanic itself (killing trash raises the odds one replaces a plain Unfettered Spirit) is Classic-era, with no Forever-specific change found, so it is treated as carried over unchanged. Their pictures show the whole cloister from the game's own files, with the markers at one of the six shared points.",
     "Vorrel's Revenge's in-game experience reward was not published anywhere found; only Hearts of Zeal's (7,850 XP) is confirmed for Forever.",
     "Nancy Vishas, the elite required for Vorrel's Revenge, is outside this dungeon (Lordamere Lake shore in Alterac Mountains); her NPC ID was not found in the local loot data and is left out rather than guessed.",
-    "Item quality tags for the Forever-new drops (Painwalker Buckler, Polished Skullcap) are taken from a community stat-line writeup, not independently reconfirmed against a live Forever item database page.",
     "The split between 'Honor's Tomb' upper and lower crypt rooms is described in sources but not drawn as a separate level on the in-game parchment map; this guide keeps it on the one Graveyard floor image."
   ]
 }

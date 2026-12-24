@@ -156,8 +156,8 @@
           "name": "Skul's Ghastly Touch",
           "item_id": 13396,
           "quality": "rare",
-          "slot": "Libram",
-          "note": "Paladins."
+          "slot": "Wand",
+          "note": ""
         }
       ],
       "optional": true,
@@ -218,6 +218,20 @@
           "quality": "rare",
           "slot": "Main-hand axe",
           "note": "Melee DPS."
+        },
+        {
+          "name": "Tearfall Bracers",
+          "item_id": 13409,
+          "quality": "rare",
+          "slot": "Cloth wrist",
+          "note": ""
+        },
+        {
+          "name": "Wildheart Gloves",
+          "item_id": 16717,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": ""
         }
       ],
       "optional": false,
@@ -295,6 +309,13 @@
           "quality": "rare",
           "slot": "Plate waist",
           "note": "Tanks/plate DPS."
+        },
+        {
+          "name": "Magister's Boots",
+          "item_id": 16682,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
         }
       ],
       "optional": true,
@@ -361,6 +382,27 @@
           "quality": "rare",
           "slot": "Two-hand mace",
           "note": "Tanks or melee DPS."
+        },
+        {
+          "name": "The Postmaster's Trousers",
+          "item_id": 13389,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": ""
+        },
+        {
+          "name": "The Postmaster's Treads",
+          "item_id": 13391,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
+        },
+        {
+          "name": "The Postmaster's Seal",
+          "item_id": 13392,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
         }
       ],
       "optional": true
@@ -414,6 +456,20 @@
           "quality": "rare",
           "slot": "Mail feet",
           "note": "Hunters/shaman."
+        },
+        {
+          "name": "Grimgore Noose",
+          "item_id": 13403,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": ""
+        },
+        {
+          "name": "Lightforge Gauntlets",
+          "item_id": 16724,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": ""
         }
       ],
       "optional": false,
@@ -587,6 +643,55 @@
           "quality": "rare",
           "slot": "Two-hand staff",
           "note": "Healers."
+        },
+        {
+          "name": "Cannonball Runner",
+          "item_id": 13382,
+          "quality": "rare",
+          "slot": "Trinket",
+          "note": ""
+        },
+        {
+          "name": "Barrage Girdle",
+          "item_id": 18721,
+          "quality": "rare",
+          "slot": "Mail waist",
+          "note": ""
+        },
+        {
+          "name": "Nacreous Shell Necklace",
+          "item_id": 22403,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "name": "Willey's Back Scratcher",
+          "item_id": 22404,
+          "quality": "rare",
+          "slot": "Main-hand fist weapon",
+          "note": ""
+        },
+        {
+          "name": "Mantle of the Scarlet Crusade",
+          "item_id": 22405,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": ""
+        },
+        {
+          "name": "Helm of the New Moon",
+          "item_id": 22407,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": ""
+        },
+        {
+          "name": "Shadowcraft Spaulders",
+          "item_id": 16708,
+          "quality": "rare",
+          "slot": "Leather shoulder",
+          "note": ""
         }
       ],
       "optional": false,
@@ -657,6 +762,20 @@
           "quality": "rare",
           "slot": "Mail waist",
           "note": "Hunters/shaman."
+        },
+        {
+          "name": "Ash Covered Boots",
+          "item_id": 18716,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
+        },
+        {
+          "name": "Devout Gloves",
+          "item_id": 16692,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": ""
         }
       ],
       "optional": false,
@@ -725,11 +844,60 @@
           "note": "Tanks or melee DPS."
         },
         {
-          "name": "Band of Mending",
-          "item_id": 22334,
+          "name": "Book of the Dead",
+          "item_id": 13353,
+          "quality": "epic",
+          "slot": "Held in off hand",
+          "note": ""
+        },
+        {
+          "name": "Wyrmtongue Shoulders",
+          "item_id": 13358,
           "quality": "rare",
-          "slot": "Finger",
-          "note": "Healers."
+          "slot": "Leather shoulder",
+          "note": ""
+        },
+        {
+          "name": "Crown of Tyranny",
+          "item_id": 13359,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": ""
+        },
+        {
+          "name": "Gift of the Elven Magi",
+          "item_id": 13360,
+          "quality": "rare",
+          "slot": "Main-hand dagger",
+          "note": ""
+        },
+        {
+          "name": "Fire Striders",
+          "item_id": 13369,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
+        },
+        {
+          "name": "Grand Crusader's Helm",
+          "item_id": 18718,
+          "quality": "rare",
+          "slot": "Plate head",
+          "note": ""
+        },
+        {
+          "name": "Shroud of the Nathrezim",
+          "item_id": 18720,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": ""
+        },
+        {
+          "name": "Lightforge Boots",
+          "item_id": 16725,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": ""
         }
       ],
       "optional": false,
@@ -807,6 +975,48 @@
           "quality": "rare",
           "slot": "Plate legs",
           "note": "Tanks/plate DPS."
+        },
+        {
+          "name": "Fangdrip Runners",
+          "item_id": 13530,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
+        },
+        {
+          "name": "Crypt Stalker Leggings",
+          "item_id": 13531,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": ""
+        },
+        {
+          "name": "Darkspinner Claws",
+          "item_id": 13532,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": ""
+        },
+        {
+          "name": "Acid-etched Pauldrons",
+          "item_id": 13533,
+          "quality": "rare",
+          "slot": "Plate shoulder",
+          "note": ""
+        },
+        {
+          "name": "Thuzadin Sash",
+          "item_id": 18740,
+          "quality": "rare",
+          "slot": "Cloth waist",
+          "note": ""
+        },
+        {
+          "name": "Beaststalker's Boots",
+          "item_id": 16675,
+          "quality": "rare",
+          "slot": "Mail feet",
+          "note": ""
         }
       ],
       "optional": false,
@@ -864,8 +1074,8 @@
           "name": "Banshee Finger",
           "item_id": 13534,
           "quality": "rare",
-          "slot": "Libram",
-          "note": "Paladins."
+          "slot": "Wand",
+          "note": ""
         },
         {
           "name": "Coldtouch Phantom Wraps",
@@ -880,6 +1090,48 @@
           "quality": "rare",
           "slot": "Bow",
           "note": "Hunters."
+        },
+        {
+          "name": "Chillhide Bracers",
+          "item_id": 13537,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": ""
+        },
+        {
+          "name": "Windshrieker Pauldrons",
+          "item_id": 13538,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": ""
+        },
+        {
+          "name": "Banshee's Touch",
+          "item_id": 13539,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": ""
+        },
+        {
+          "name": "Anastari Heirloom",
+          "item_id": 18728,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "name": "Shadowy Laced Handwraps",
+          "item_id": 18730,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": ""
+        },
+        {
+          "name": "Dreadmist Sandals",
+          "item_id": 16704,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
         }
       ],
       "optional": false,
@@ -1002,6 +1254,13 @@
           "quality": "rare",
           "slot": "Off-hand fist weapon",
           "note": "Rogues/enhancement."
+        },
+        {
+          "name": "Verdant Footpads",
+          "item_id": 13954,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
         }
       ],
       "optional": true
@@ -1061,6 +1320,48 @@
           "quality": "rare",
           "slot": "One-hand axe",
           "note": "Melee DPS."
+        },
+        {
+          "name": "Darkbind Fingers",
+          "item_id": 13525,
+          "quality": "rare",
+          "slot": "Cloth hands",
+          "note": ""
+        },
+        {
+          "name": "Flamescarred Girdle",
+          "item_id": 13526,
+          "quality": "rare",
+          "slot": "Leather waist",
+          "note": ""
+        },
+        {
+          "name": "Lavawalker Greaves",
+          "item_id": 13527,
+          "quality": "rare",
+          "slot": "Plate feet",
+          "note": ""
+        },
+        {
+          "name": "Twilight Void Bracers",
+          "item_id": 13528,
+          "quality": "rare",
+          "slot": "Mail wrist",
+          "note": ""
+        },
+        {
+          "name": "Maleki's Footwraps",
+          "item_id": 18735,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
+        },
+        {
+          "name": "Devout Sandals",
+          "item_id": 16691,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
         }
       ],
       "optional": false,
@@ -1127,6 +1428,27 @@
           "quality": "rare",
           "slot": "Plate hands",
           "note": "Tanks/plate DPS."
+        },
+        {
+          "name": "Idol of Brutality",
+          "item_id": 23198,
+          "quality": "rare",
+          "slot": "Idol",
+          "note": ""
+        },
+        {
+          "name": "Magistrate's Cuffs",
+          "item_id": 18726,
+          "quality": "rare",
+          "slot": "Leather wrist",
+          "note": ""
+        },
+        {
+          "name": "Crimson Felt Hat",
+          "item_id": 18727,
+          "quality": "rare",
+          "slot": "Cloth head",
+          "note": ""
         }
       ],
       "optional": true,
@@ -1187,6 +1509,34 @@
           "quality": "rare",
           "slot": "Trinket",
           "note": "Melee DPS."
+        },
+        {
+          "name": "Animated Chain Necklace",
+          "item_id": 18723,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "name": "Band of Flesh",
+          "item_id": 13373,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Soulstealer Mantle",
+          "item_id": 13374,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": ""
+        },
+        {
+          "name": "Gauntlets of Valor",
+          "item_id": 16737,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": ""
         }
       ],
       "optional": false,
@@ -1242,7 +1592,7 @@
         {
           "name": "Deathcharger's Reins",
           "item_id": 13335,
-          "quality": "epic",
+          "quality": "rare",
           "slot": "Mount",
           "note": "Summons the Deathcharger mount; the single biggest reason groups farm this boss."
         },
@@ -1258,14 +1608,147 @@
           "item_id": 22411,
           "quality": "rare",
           "slot": "Plate head",
-          "note": "Warrior Tier 0 leg-armor set piece."
+          "note": ""
         },
         {
           "name": "Ritssyn's Wand of Bad Mojo",
           "item_id": 22408,
           "quality": "rare",
-          "slot": "Libram",
-          "note": "Paladins."
+          "slot": "Wand",
+          "note": ""
+        },
+        {
+          "name": "Cape of the Black Baron",
+          "item_id": 13340,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "name": "Dracorian Gauntlets",
+          "item_id": 13344,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": ""
+        },
+        {
+          "name": "Seal of Rivendare",
+          "item_id": 13345,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Robes of the Exalted",
+          "item_id": 13346,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Scepter of the Unholy",
+          "item_id": 13349,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": ""
+        },
+        {
+          "name": "Skullforge Reaver",
+          "item_id": 13361,
+          "quality": "rare",
+          "slot": "One-hand sword",
+          "note": ""
+        },
+        {
+          "name": "Tunic of the Crescent Moon",
+          "item_id": 22409,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": ""
+        },
+        {
+          "name": "Gauntlets of Deftness",
+          "item_id": 22410,
+          "quality": "rare",
+          "slot": "Mail hands",
+          "note": ""
+        },
+        {
+          "name": "Thuzadin Mantle",
+          "item_id": 22412,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": ""
+        },
+        {
+          "name": "Bonescraper",
+          "item_id": 13368,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": ""
+        },
+        {
+          "name": "Kilt of Elements",
+          "item_id": 16668,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": ""
+        },
+        {
+          "name": "Beaststalker's Pants",
+          "item_id": 16678,
+          "quality": "rare",
+          "slot": "Mail legs",
+          "note": ""
+        },
+        {
+          "name": "Magister's Leggings",
+          "item_id": 16687,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": ""
+        },
+        {
+          "name": "Devout Skirt",
+          "item_id": 16694,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": ""
+        },
+        {
+          "name": "Dreadmist Leggings",
+          "item_id": 16699,
+          "quality": "rare",
+          "slot": "Cloth legs",
+          "note": ""
+        },
+        {
+          "name": "Shadowcraft Pants",
+          "item_id": 16709,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": ""
+        },
+        {
+          "name": "Wildheart Kilt",
+          "item_id": 16719,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": ""
+        },
+        {
+          "name": "Lightforge Legplates",
+          "item_id": 16728,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": ""
+        },
+        {
+          "name": "Legplates of Valor",
+          "item_id": 16732,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": ""
         }
       ],
       "optional": false,
@@ -1602,7 +2085,8 @@
     "https://warcraft.wiki.gg/wiki/Cannon_Master_Willey",
     "https://wowpedia.fandom.com/wiki/Black_Guard_Swordsmith",
     "https://www.wowhead.com/classic/npc=11121/black-guard-swordsmith",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 329)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 329)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/stratholme/"
   ],
   "unverified": [
     "Stop positions and the route line come from Classic-era server spawn coordinates (AzerothCore's creature table) projected onto these maps, not from any skull icon printed on them — this dungeon wasn't revamped for retail, but several Living-side bosses were still pinned to the wrong room in an earlier version of this guide.",

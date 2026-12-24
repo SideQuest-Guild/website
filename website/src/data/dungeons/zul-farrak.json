@@ -235,15 +235,7 @@
       "healer": "Top everyone off and refill mana before opening the cages; the stairs event is long.",
       "dps": "Kill the Executioner fast, loot the key, then wait for the group to be ready before using it.",
       "kicks_cc": "",
-      "loot": [
-        {
-          "name": "Bonelink Legplates",
-          "item_id": 15616,
-          "quality": "uncommon",
-          "slot": "Mail legs",
-          "note": "Decent mail leveling legs."
-        }
-      ],
+      "loot": [],
       "optional": false
     },
     {
@@ -362,6 +354,13 @@
           "quality": "rare",
           "slot": "Two-hand polearm",
           "note": "Solid two-hand weapon for the level range."
+        },
+        {
+          "name": "Jinxed Hoodoo Kilt",
+          "item_id": 9474,
+          "quality": "rare",
+          "slot": "Leather legs",
+          "note": ""
         }
       ],
       "optional": false
@@ -611,6 +610,13 @@
           "quality": "rare",
           "slot": "Neck",
           "note": "Good healer/caster neck for the level range."
+        },
+        {
+          "name": "Vice Grips",
+          "item_id": 9640,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": ""
         }
       ],
       "optional": false
@@ -730,6 +736,13 @@
           "quality": "rare",
           "slot": "Ranged wand",
           "note": "Good ranged weapon for casters."
+        },
+        {
+          "name": "Embrace of the Lycan",
+          "item_id": 9479,
+          "quality": "rare",
+          "slot": "Leather head",
+          "note": ""
         }
       ],
       "optional": false
@@ -999,7 +1012,8 @@
     "https://www.wow-pro.com/42-46-zulfarrak-guide/",
     "https://www.wowhead.com/classic/guide/zulfarrak-dungeon-strategy-wow-classic",
     "https://mmonster.co/wow-forever/guides/dungeons/zulfarrak",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 209)"
+    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 209)",
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/zul-farrak/"
   ],
   "unverified": [
     "MAJOR CORRECTION: an earlier pass moved every boss onto the colored room-highlight skulls printed on this floor image, reading them as the classic encounter rooms. Those highlights are the retail Adventure Guide's pins (thewowdb.com/dungeon/zul-farrak-241/); like Ragefire Chasm and the other revamped classic dungeons, they don't mark where these NPCs actually spawn on a Classic-era server. Every boss and named pull now sits on its own creature spawn from AzerothCore's database (a Classic-era server), projected onto this map at 1:1 scale (the projection lands cleanly on the drawn courtyards and rooms everywhere except Antu'sul's cave, see below). Hydromancer Velratha (18px off the old pin) and Witch Doctor Zum'rah (14px off) needed only small nudges; Theka the Martyr (40px), Ruuzlu (40px), Chief Ukorz Sandscalp (25px), and Antu'sul (54px) moved within or just past their old rooms. The Sandfury Executioner and Sergeant Bly moved the most (211px and 83px): their spawns sit at a walled camp drawn in the dungeon's far northwest corner, not at 'the base of the stairs' partway up the west walkway as the old text and skull pin both claimed.",

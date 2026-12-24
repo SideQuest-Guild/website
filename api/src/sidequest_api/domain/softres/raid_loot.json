@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-22T03:22:50.834070+00:00",
-  "attribution": "OneForAll v6.19.1 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201)",
+  "generated_at": "2026-12-24T14:30:34.660081+00:00",
+  "attribution": "OneForAll v6.21.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201)",
   "raids": [
     {
       "slug": "barrow-deeps",
       "name": "Barrow Deeps",
       "size": 10,
-      "source": "OneForAll v6.19.1 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Barrow Deeps: announced Forever raid; boss names from the wowtbc.gg Forever loot tables, story from Blizzard (BlizzCon 2026). Loot from the wowtbc.gg loot tables (10.12.2026, tools/dungeon-check/wowtbc_raids.py). Updated with discovered drops from https://wowtbc.gg/warcraftforever/loot-tables/raids/barrow-deeps/",
+      "source": "OneForAll v6.21.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Barrow Deeps: announced Forever raid; boss names from the wowtbc.gg Forever loot tables, story from Blizzard (BlizzCon 2026). Loot from the wowtbc.gg loot tables (10.12.2026, tools/dungeon-check/wowtbc_raids.py). Updated with discovered drops from https://wowtbc.gg/warcraftforever/loot-tables/raids/barrow-deeps/",
       "bosses": [
         {
           "name": "Deepscar Matriarch",
@@ -649,13 +649,6 @@
               "icon": "inv_sword_1h_raidbarrowc60_d_01"
             },
             {
-              "id": 278987,
-              "name": "Doomwarden Spaulders",
-              "slot": "Shoulder, Leather",
-              "quality": 4,
-              "icon": "inv_shoulder_16"
-            },
-            {
               "id": 278957,
               "name": "Buriza-Do Kyanon",
               "slot": "Ranged, Crossbow",
@@ -808,24 +801,12 @@
               "icon": "inv_misc_horn_03"
             },
             {
-              "id": 278973,
-              "name": "Warhide Vest",
-              "slot": "Chest, Mail",
+              "id": 278685,
+              "name": "Armplates of Dominion",
+              "slot": "Wrist, Plate",
               "quality": 4,
-              "icon": "inv_chest_chain_17"
+              "icon": "inv_bracer_17"
             },
-            {
-              "id": 278989,
-              "name": "Worldbreaker Belt",
-              "slot": "Waist, Plate",
-              "quality": 4,
-              "icon": "inv_belt_39"
-            }
-          ]
-        },
-        {
-          "name": "Unassigned",
-          "loot": [
             {
               "id": 278915,
               "name": "Pauldrons of Shattered Summits",
@@ -848,11 +829,32 @@
               "icon": "inv_helmet_24"
             },
             {
+              "id": 278973,
+              "name": "Warhide Vest",
+              "slot": "Chest, Mail",
+              "quality": 4,
+              "icon": "inv_chest_chain_17"
+            },
+            {
               "id": 278974,
               "name": "Dreadbound Sabatons",
               "slot": "Feet, Plate",
               "quality": 4,
               "icon": "inv_boots_plate_01"
+            },
+            {
+              "id": 278987,
+              "name": "Doomwarden Spaulders",
+              "slot": "Shoulder, Leather",
+              "quality": 4,
+              "icon": "inv_shoulder_16"
+            },
+            {
+              "id": 278989,
+              "name": "Worldbreaker Belt",
+              "slot": "Waist, Plate",
+              "quality": 4,
+              "icon": "inv_belt_39"
             }
           ]
         },
@@ -895,7 +897,7 @@
       "slug": "hyjal-summit",
       "name": "Hyjal Summit",
       "size": 20,
-      "source": "OneForAll v6.19.1 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Hyjal Summit: announced Forever raid; boss names from the wowtbc.gg Forever loot tables, story from Blizzard (BlizzCon 2026). Loot from the wowtbc.gg loot tables (10.12.2026, tools/dungeon-check/wowtbc_raids.py). Updated with discovered drops from https://wowtbc.gg/warcraftforever/loot-tables/raids/hyjal-summit/",
+      "source": "OneForAll v6.21.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Hyjal Summit: announced Forever raid; boss names from the wowtbc.gg Forever loot tables, story from Blizzard (BlizzCon 2026). Loot from the wowtbc.gg loot tables (10.12.2026, tools/dungeon-check/wowtbc_raids.py). Updated with discovered drops from https://wowtbc.gg/warcraftforever/loot-tables/raids/hyjal-summit/",
       "bosses": [
         {
           "name": "Bandalar",
@@ -2611,7 +2613,7 @@
       "slug": "onyxias-lair",
       "name": "Onyxia's Lair",
       "size": 40,
-      "source": "OneForAll v6.19.1 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Onyxia's Lair: quests and known drops from QuestieDB Forever, rewards from wowforevertalents.com, item details from Wowhead (Forever). See DUNGEON_DATA_SOURCES.txt. Updated with discovered drops from https://wowtbc.gg/warcraftforever/loot-tables/raids/onyxia-s-lair/",
+      "source": "OneForAll v6.21.0 (GPL-3.0-or-later, Smoergi, CurseForge project 1714201). Onyxia's Lair: quests and known drops from QuestieDB Forever, rewards from wowforevertalents.com, item details from Wowhead (Forever). See DUNGEON_DATA_SOURCES.txt. Updated with discovered drops from https://wowtbc.gg/warcraftforever/loot-tables/raids/onyxia-s-lair/",
       "bosses": [
         {
           "name": "Onyxia",
