@@ -44,16 +44,20 @@ async function settled(page: Page) {
     .toBe(true);
 }
 
-/** Clicks a control and checks that the page stayed where it was. */
+/** Clicks a control and checks that the page stayed where it was. Playwright's own click may scroll to reach a
+ * button, so press it from inside the page. */
 async function clickInPlace(page: Page, name: string) {
-  const button = page.getByRole("button", { name });
   await settled(page);
-  await button.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
-  const top = await page.evaluate(() => scrollY);
-  await button.click();
-  // Long enough to see the start of a smooth scroll.
-  await page.waitForTimeout(250);
-  expect(await page.evaluate(() => scrollY), name).toBe(top);
+  const moved = await page.getByRole("button", { name }).evaluate(async (node: HTMLElement) => {
+    node.scrollIntoView({ block: "center", behavior: "instant" });
+    node.focus({ preventScroll: true });
+    const top = scrollY;
+    node.click();
+    // Long enough to see the start of a smooth scroll.
+    await new Promise((done) => setTimeout(done, 250));
+    return scrollY - top;
+  });
+  expect(moved, name).toBe(0);
 }
 const names = (page: Page) => page.locator("#run-rows .run-name");
 
