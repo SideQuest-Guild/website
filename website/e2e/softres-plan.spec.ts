@@ -201,3 +201,24 @@ test("on a phone the reserves bar never covers a loot control", async ({ page, s
   await expect(page.locator("#picks-bar")).toBeInViewport({ ratio: 0.9 });
   await page.screenshot({ path: testInfo.outputPath("bar.png"), scale: "css" });
 });
+
+test("other players' picks show by name, and a pick somebody else wants stands out until it's removed", async ({
+  page,
+  site,
+}, testInfo) => {
+  site.signIn(OFFICER);
+  await page.goto(url);
+  // Legs Behindhead reserved Dreampiercer; nobody reserved the next one.
+  const wanted = page.locator('.softres-item-row[data-item-id="278202"]');
+  await expect(wanted.locator(".softres-reserver").first()).toHaveClass(/cls-/);
+  await expect(wanted).toHaveAttribute("data-rivals", "false");
+  await wanted.locator(".softres-item-btn").click();
+  await expect(wanted).toHaveAttribute("data-rivals", "true");
+  await expect(wanted.locator(".softres-rivals")).toContainText("this too");
+  await expect(page.locator("#picks-chips .softres-rivals")).toBeVisible();
+  await wanted.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath("rivals.png"), scale: "css" });
+  await wanted.locator(".softres-item-btn").click();
+  await expect(wanted).toHaveAttribute("data-rivals", "false");
+  await expect(wanted.locator(".softres-reserver").first()).toBeVisible();
+});

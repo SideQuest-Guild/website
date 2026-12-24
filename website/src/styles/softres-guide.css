@@ -232,6 +232,16 @@
 .sr-list li[data-selected="true"] {
   background: rgba(51, 78, 137, 0.32);
 }
+.sr-list li[data-rivals="true"] {
+  background: rgba(150, 84, 34, 0.3);
+  box-shadow: inset 4px 0 0 #e0914a;
+}
+.sr-list li > span strong {
+  color: var(--ink);
+}
+.sr-list li > span strong.softres-rivals {
+  color: #f2ae6d;
+}
 .sr-list small,
 .sr-list li > span {
   display: block;

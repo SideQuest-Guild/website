@@ -226,7 +226,9 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
   function competition(id: number, sheet: SoftresSheet) {
     if (sheet.hidden) return "Reserves hidden until lock";
     const count = counts.get(id) ?? 0;
-    return `${count} other ${count === 1 ? "player" : "players"}`;
+    const text = `${count} other ${count === 1 ? "player" : "players"}`;
+    if (!count) return text;
+    return `<strong${draft().picks.includes(id) ? ' class="softres-rivals"' : ""}>${text}</strong>`;
   }
 
   async function loadSuggestions(requestedSpec?: string) {
@@ -316,7 +318,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
             : "";
         const full = picks.length >= pickLimit(sheet) || (n > 0 && !sheet.allow_double);
         const action = unavailable || (n ? (full ? "Picked" : "Add again") : "Reserve");
-        return `<li data-selected="${n > 0}"><div>${tile(id, item)}<small>${escapeHtml([item.boss, item.slot].filter(Boolean).join(" · "))}</small>${reason ? `<small class="sr-reason">${escapeHtml(reason)}</small>` : ""}</div>
+        return `<li data-selected="${n > 0}" data-rivals="${n > 0 && !sheet.hidden && counts.has(id)}"><div>${tile(id, item)}<small>${escapeHtml([item.boss, item.slot].filter(Boolean).join(" · "))}</small>${reason ? `<small class="sr-reason">${escapeHtml(reason)}</small>` : ""}</div>
         <span>${unavailable ? "" : competition(id, sheet)}</span><button type="button" data-add="${id}" aria-label="${action}: ${escapeHtml(item.name)}" ${full || unavailable ? "disabled" : ""}>${action}</button></li>`;
       });
     el("sr-drops").innerHTML = html.length

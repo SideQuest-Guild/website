@@ -627,6 +627,20 @@
   background: linear-gradient(90deg, rgba(46, 74, 133, 0.5), rgba(46, 74, 133, 0.12));
   border-color: var(--gold-2);
 }
+.softres-item-row[data-wanted="true"]:not([data-picked="true"]) {
+  background: rgba(30, 44, 74, 0.75);
+  border-color: var(--stone);
+}
+/* Someone else reserved an item I picked: it goes to a roll, so it shouldn't look like the rest of my picks. */
+.softres-item-row[data-rivals="true"] {
+  background: linear-gradient(90deg, rgba(150, 84, 34, 0.42), rgba(150, 84, 34, 0.1));
+  border-color: #e0914a;
+  box-shadow: inset 4px 0 0 #e0914a;
+}
+.softres-rivals {
+  color: #f2ae6d;
+  font-weight: 600;
+}
 .softres-item-row[data-hard-reserve="true"] .softres-item-btn {
   cursor: not-allowed;
 }
@@ -656,8 +670,16 @@
   color: var(--gold-2);
 }
 .softres-item-reservers {
-  font-size: 14px;
-  color: var(--mist);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+.softres-reserver {
+  padding: 1px 8px;
+  border: 1px solid var(--stone);
+  background: rgba(4, 8, 16, 0.55);
+  font-weight: 500;
 }
 .softres-hard-reserve-tag {
   font-size: var(--caps);
@@ -765,6 +787,9 @@
   display: block;
   color: var(--mist-2);
 }
+#picks-chips .softres-rivals {
+  color: #f2ae6d;
+}
 .softres-pick-remove {
   flex: none;
   width: 40px;
@@ -839,7 +864,7 @@
   .reserve-cart[data-picked="true"] :is(.status, #remove-picks-btn) {
     order: 2;
   }
-  .reserve-cart[data-picked="true"] :is(.cart-links, .cart-who, #picks-chips small) {
+  .reserve-cart[data-picked="true"] :is(.cart-links, .cart-who, #picks-chips small:not(.softres-rivals)) {
     display: none;
   }
   .reserve-cart #save-picks-btn {

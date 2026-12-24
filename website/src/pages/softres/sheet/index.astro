@@ -640,6 +640,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
   /** The link to share. Without the `#section` a shortcut leaves in the address, which would skip guided setup. */
   const sheetUrl = () => `${location.origin}${location.pathname}${location.search}`;
 
+  const rivalText = (count: number) => `${count} ${count === 1 ? "other player wants" : "others want"} this too`;
+
   function isEncounter(boss: SoftresBoss): boolean {
     return boss.name !== "Trash" && boss.name !== "Unassigned" && boss.name !== "Added by the leader";
   }
@@ -1363,20 +1365,22 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       const locked = sheet.locked;
       const disabled = locked || isHard;
       const metaBits: string[] = [`<span class="softres-item-slot">${escapeHtml(item.slot)}</span>`];
-      if (!sheet.hidden) {
-        const contested = reservers.length >= 2;
+      const others = reservers.filter((entry) => entry.id !== sheet?.mine?.id);
+      const rivals = picked > 0 && others.length > 0;
+      if (rivals) metaBits.push(`<span class="softres-rivals">${rivalText(others.length)}</span>`);
+      else if (!sheet.hidden && !isHard && reservers.length !== 1) {
         metaBits.push(
-          `<span class="softres-item-count" data-contested="${contested}">${reservers.length} ${reservers.length === 1 ? "player" : "players"}${contested ? " · contested" : ""}</span>`,
+          `<span class="softres-item-count" data-contested="${reservers.length > 1}">${reservers.length ? `${reservers.length} players` : "Nobody yet"}</span>`,
         );
-        if (reservers.length > 0) {
-          const names = reservers
-            .map((e) => {
-              const times = e.items.filter((i) => i === item.id).length;
-              return escapeHtml(e.character) + (times > 1 ? ` ×${times}` : "");
-            })
-            .join(", ");
-          metaBits.push(`<span class="softres-item-reservers">${names}</span>`);
-        }
+      }
+      if (reservers.length > 0) {
+        const names = reservers.map((entry) => {
+          const times = entry.items.filter((i) => i === item.id).length;
+          const mine = entry.id === sheet?.mine?.id;
+          const color = entry.class ? ` cls-${entry.class}` : "";
+          return `<span class="softres-reserver${color}">${escapeHtml(entry.character)}${mine ? " (you)" : ""}${times > 1 ? ` ×${times}` : ""}</span>`;
+        });
+        metaBits.push(`<span class="softres-item-reservers">${names.join("")}</span>`);
       }
       const myTag =
         picked > 1
@@ -1388,7 +1392,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         ? `<button type="button" class="hard-reserve-toggle${isHard ? " is-active" : ""}" data-item-id="${item.id}" aria-pressed="${isHard}" title="${isHard ? "Hard reserved — click to clear" : "Mark as hard reserve"}">HR</button>`
         : "";
       return `
-      <li class="softres-item-row" data-item-id="${item.id}" data-picked="${picked > 0}" data-hard-reserve="${isHard}">
+      <li class="softres-item-row" data-item-id="${item.id}" data-picked="${picked > 0}" data-wanted="${reservers.length > 0}" data-rivals="${rivals}" data-hard-reserve="${isHard}">
         ${hardToggle}
         <button type="button" class="softres-item-btn" data-item-id="${item.id}" ${disabled ? "disabled" : ""} aria-pressed="${picked > 0}">
           <span class="softres-item-name">${itemLink(item.id, item.name, qualityClass(item.quality))}${myTag}</span>
@@ -1763,7 +1767,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         .map((itemId, index) => {
           const item = itemsById.get(itemId);
           const name = escapeHtml(item?.name ?? `Item ${itemId}`);
-          return `<li><div>${itemTileHtml(itemId, item)}<small>${escapeHtml(item?.boss ?? "")}</small></div>${closed ? "" : `<button type="button" class="softres-pick-remove" data-index="${index}" aria-label="Remove ${name} from your picks">×</button>`}</li>`;
+          const rivals = itemReservers(itemId).filter((entry) => entry.id !== sheet?.mine?.id).length;
+          return `<li><div>${itemTileHtml(itemId, item)}<small>${escapeHtml(item?.boss ?? "")}</small>${rivals ? `<small class="softres-rivals">${rivalText(rivals)}</small>` : ""}</div>${closed ? "" : `<button type="button" class="softres-pick-remove" data-index="${index}" aria-label="Remove ${name} from your picks">×</button>`}</li>`;
         })
         .join("");
       const saved = (sheet.mine?.items ?? []).toSorted().join() === myPicks.toSorted().join();
