@@ -170,3 +170,30 @@ test("the reserves panel stays in view down the loot table and saves from there"
   await expect(page.locator("#picks-status")).toHaveText("Saved.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("on a phone the reserves bar never covers a loot control", async ({ page, site }, testInfo) => {
+  site.signIn(OFFICER);
+  await open(page);
+  await page.getByRole("button", { name: "Done planning" }).click();
+  await settled(page);
+  /** Loot controls hidden under the bar when the browser scrolls just far enough to show them. */
+  const covered = () =>
+    page.evaluate(() => {
+      const cart = document.querySelector("#picks-bar")!;
+      return Array.from(document.querySelectorAll<HTMLElement>(".boss-toggle, .hard-reserve-toggle"))
+        .filter((control) => {
+          scrollTo({ top: 0, behavior: "instant" });
+          control.scrollIntoView({ block: "nearest", behavior: "instant" });
+          const { left, top, width, height } = control.getBoundingClientRect();
+          return cart.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+        })
+        .map((control) => control.getAttribute("aria-label") ?? control.dataset.itemId);
+    });
+  expect(await covered(), "nothing picked").toEqual([]);
+  await page.locator('.softres-item-btn[data-item-id="278200"]').click();
+  await page.locator('.softres-item-btn[data-item-id="278237"]').click();
+  await expect(page.locator("#picks-label")).toHaveText("2 of 2 picked");
+  expect(await covered(), "two picked").toEqual([]);
+  await expect(page.locator("#picks-bar")).toBeInViewport({ ratio: 0.9 });
+  await page.screenshot({ path: testInfo.outputPath("bar.png"), scale: "css" });
+});

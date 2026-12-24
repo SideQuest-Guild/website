@@ -1767,6 +1767,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         })
         .join("");
       const saved = (sheet.mine?.items ?? []).toSorted().join() === myPicks.toSorted().join();
+      picksBarEl.dataset.picked = String(!closed && myPicks.length > 0);
       picksBarEl.dataset.unsaved = String(!closed && myPicks.length > 0 && !saved);
       savePicksBtn.hidden = closed || !limit;
       const guideLink = raid ? raidGuideLookup[raid.slug] : undefined;
