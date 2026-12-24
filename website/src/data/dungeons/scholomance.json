@@ -8,7 +8,7 @@
   "levels": "57-62",
   "players": 5,
   "duration": "about 45 minutes",
-  "summary": "Scholomance is Darkmaster Gandling's school for necromancers, built into the island of Caer Darrow. Fifteen named bosses are packed into four wings: an optional miniboss and an optional porch boss near the entrance, a crypt detour, Rattlegore guarding the key deeper in, an optional classroom encounter in the Viewing Room, Ras Frostwhisper (and the optional hidden summon Kormok) in the Laboratory, and finally six instructor guardians split across an Upper and a Lower Study that must all die before Gandling appears. Guilds run it for the Deathbone, Bloodmail, Necropile and Cadaverous dungeon set pieces that drop off most of those guardians, plus class quests for paladins, shaman and warlocks.",
+  "summary": "Scholomance is Darkmaster Gandling's school for necromancers, built into the island of Caer Darrow. Sixteen named bosses are packed into four wings: an optional miniboss and an optional porch boss near the entrance, a crypt detour, Rattlegore guarding the key deeper in, an optional classroom encounter in the Viewing Room, Ras Frostwhisper (and the optional hidden summon Kormok) in the Laboratory, and finally six instructor guardians split across an Upper and a Lower Study that must all die before Gandling appears. Guilds run it for the Deathbone, Bloodmail, Necropile and Cadaverous dungeon set pieces that drop off most of those guardians, plus class quests for paladins, shaman and warlocks.",
   "entrance": "Scholomance sits on the small island of Caer Darrow in the southeast of Western Plaguelands, roughly 69, 73 on the zone map. Both factions use the same gate, which is locked: bring a Skeleton Key, or a rogue who can pick the lock, to get the group inside. Someone already in a run can also let latecomers in from the other side.",
   "keys_and_quests": [
     {
@@ -45,6 +45,12 @@
       "name": "The Key to Scholomance",
       "note": "Quest chain (Alliance and Horde versions) that rewards the Skeleton Key and leads into the follow-on Scholomance quest chain picked up inside the dungeon.",
       "wowhead_id": 5343,
+      "kind": "quest"
+    },
+    {
+      "name": "The Darkreaver Menace",
+      "note": "Shaman class quest that ends with Death Knight Darkreaver. The Divination Scryer from the quest calls him in Rattlegore's pit. Paladins fight him for Judgment and Redemption.",
+      "wowhead_id": null,
       "kind": "quest"
     }
   ],
@@ -516,6 +522,102 @@
     {
       "n": 7,
       "kind": "boss",
+      "name": "Death Knight Darkreaver",
+      "npc_id": 14516,
+      "floor": 1,
+      "x": 358,
+      "y": 428,
+      "where": "Rattlegore's bone pit, once it's cleared. A paladin or shaman on the right class quest uses the Divination Scryer to call him.",
+      "summary": "A summoned boss for two class quests: the paladin's Judgment and Redemption and the shaman's The Darkreaver Menace. Waves of spirits come first, then a simple fight. He drops loot for everyone.",
+      "abilities": [
+        {
+          "name": "Spirit waves",
+          "spell_id": null,
+          "what": "A long string of spirits before he appears.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Dominate Mind",
+          "spell_id": 7645,
+          "what": "Turns one player against the group.",
+          "answer": "cc"
+        },
+        {
+          "name": "Cleave",
+          "spell_id": 15284,
+          "what": "Hits everyone in front of him.",
+          "answer": "tank"
+        },
+        {
+          "name": "Blood Leech",
+          "spell_id": 22644,
+          "what": "Shadow damage that heals him.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Gather each wave of spirits, then face him away from the group for Cleave.",
+      "healer": "Pace your mana; the waves are longer than the boss.",
+      "dps": "Stay behind him. Stop hitting a player he has taken over.",
+      "kicks_cc": "Crowd control whoever he uses Dominate Mind on.",
+      "loot": [
+        {
+          "name": "Specter's Blade",
+          "item_id": 18758,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": ""
+        },
+        {
+          "name": "Malicious Axe",
+          "item_id": 18759,
+          "quality": "rare",
+          "slot": "Two-hand axe",
+          "note": ""
+        },
+        {
+          "name": "Necromantic Band",
+          "item_id": 18760,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Oblivion's Touch",
+          "item_id": 18761,
+          "quality": "rare",
+          "slot": "Wand",
+          "note": ""
+        }
+      ],
+      "optional": true,
+      "positions": [
+        {
+          "name": "Spirit waves",
+          "plan": "Clear the pit first. Hold the middle together so the tank can pick up each wave of spirits.",
+          "spots": {
+            "tank": [320, 150],
+            "melee": [290, 175],
+            "ranged": [330, 215],
+            "healer": [320, 240],
+            "add": [320, 105]
+          }
+        },
+        {
+          "name": "Darkreaver",
+          "plan": "Turn him away from the group. If he takes over a player, control them until it fades.",
+          "spots": {
+            "boss": [320, 120],
+            "tank": [320, 80],
+            "melee": [290, 150],
+            "ranged": [395, 190],
+            "healer": [320, 240]
+          }
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "kind": "boss",
       "name": "Marduk Blackpool",
       "npc_id": 10433,
       "floor": 1,
@@ -593,7 +695,7 @@
       ]
     },
     {
-      "n": 8,
+      "n": 9,
       "kind": "boss",
       "name": "Vectus",
       "npc_id": 10432,
@@ -666,7 +768,7 @@
       ]
     },
     {
-      "n": 9,
+      "n": 10,
       "kind": "boss",
       "name": "Kormok",
       "npc_id": 16118,
@@ -769,7 +871,7 @@
       ]
     },
     {
-      "n": 10,
+      "n": 11,
       "kind": "boss",
       "name": "Ras Frostwhisper",
       "npc_id": 10508,
@@ -890,7 +992,7 @@
           "name": "Spellbound Tome",
           "item_id": 18695,
           "quality": "rare",
-          "slot": "Held in off hand",
+          "slot": "Off-hand",
           "note": ""
         },
         {
@@ -917,7 +1019,7 @@
       ]
     },
     {
-      "n": 11,
+      "n": 12,
       "kind": "boss",
       "name": "Instructor Malicia",
       "npc_id": 10505,
@@ -973,7 +1075,7 @@
       ]
     },
     {
-      "n": 12,
+      "n": 13,
       "kind": "boss",
       "name": "Doctor Theolen Krastinov",
       "npc_id": 11261,
@@ -1042,7 +1144,7 @@
       ]
     },
     {
-      "n": 13,
+      "n": 14,
       "kind": "boss",
       "name": "Lorekeeper Polkelt",
       "npc_id": 10901,
@@ -1101,7 +1203,7 @@
       ]
     },
     {
-      "n": 14,
+      "n": 15,
       "kind": "boss",
       "name": "The Ravenian",
       "npc_id": 10507,
@@ -1159,7 +1261,7 @@
       ]
     },
     {
-      "n": 15,
+      "n": 16,
       "kind": "boss",
       "name": "Lord Alexei Barov",
       "npc_id": 10504,
@@ -1228,7 +1330,7 @@
       ]
     },
     {
-      "n": 16,
+      "n": 17,
       "kind": "boss",
       "name": "Lady Illucia Barov",
       "npc_id": 10502,
@@ -1284,7 +1386,7 @@
       ]
     },
     {
-      "n": 17,
+      "n": 18,
       "kind": "boss",
       "name": "Darkmaster Gandling",
       "npc_id": 1853,
@@ -1943,7 +2045,10 @@
     "https://warcraft.wiki.gg/wiki/Hall_of_the_Damned",
     "https://warcraft.wiki.gg/wiki/Hall_of_Secrets_(Scholomance)",
     "https://github.com/cmangos/classic-db (creature spawn positions, map 289)",
-    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/scholomance/"
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/scholomance/",
+    "https://www.wowhead.com/forever/npc=14516",
+    "https://talentsforever.com/dungeons/scholomance/death-knight-darkreaver",
+    "https://wowcensus.io/forever/npc/death-knight-darkreaver"
   ],
   "unverified": [
     "The floor maps are drawn from Forever's own map files (build 1.60.1.71619), because the game's printed Scholomance pages belong to the later remake and don't match this layout. Room names come from the client's area table. Twelve bosses are pinned on their Classic server spawn (cMaNGOS, map 289), and every one lands inside the room its name belongs to. Kirtonos and Kormok are summoned, so they're pinned on their braziers, and Gandling on the middle of the Headmaster's Study. Route lines follow the walkable floor from the entrance through each boss. Forever could have moved a spawn; none was checked in a live run.",
@@ -1953,7 +2058,8 @@
     "The Brazier of Invocation's item id could not be confirmed and is left null.",
     "The safer route's 'clear bottom three before top three' order is a widely repeated Classic-era recommendation (seen on Icy Veins) to avoid accidentally engaging Darkmaster Gandling early; it has not been separately confirmed for Forever's version of the instance.",
     "Duration and overall difficulty assume a full run including the required six guardians plus Rattlegore, Ras Frostwhisper and Gandling; skipping all six optional bosses (Blood Steward of Kirtonos, Kirtonos, Jandice Barov, Marduk Blackpool, Vectus, Kormok) will run noticeably faster than the 45-minute estimate.",
-    "Blood Steward of Kirtonos is included as an optional miniboss per Wowhead's Classic Scholomance boss list, Warcraft Wiki, and the Zygor Forever guide, which kills her (npc 14861) before summoning Kirtonos."
+    "Blood Steward of Kirtonos is included as an optional miniboss per Wowhead's Classic Scholomance boss list, Warcraft Wiki, and the Zygor Forever guide, which kills her (npc 14861) before summoning Kirtonos.",
+    "Death Knight Darkreaver's spells are Classic's. Wowhead has 1,557 Forever kills recorded for him, but nobody has published his Forever numbers."
   ],
   "other_loot": {
     "Trash": [
@@ -1961,14 +2067,14 @@
         "name": "Totem of Sustaining",
         "item_id": 23200,
         "quality": "rare",
-        "slot": "Relic totem",
+        "slot": "Totem",
         "note": ""
       },
       {
         "name": "Libram of Divinity",
         "item_id": 23201,
         "quality": "rare",
-        "slot": "Relic libram",
+        "slot": "Libram",
         "note": ""
       },
       {

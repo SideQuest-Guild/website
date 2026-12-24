@@ -261,6 +261,13 @@
           "quality": "rare",
           "slot": "Shield",
           "note": "Horde only; Olaf drop, tank-leaning stats."
+        },
+        {
+          "name": "Precision Arrow",
+          "item_id": 9399,
+          "quality": "uncommon",
+          "slot": "Ammo",
+          "note": ""
         }
       ],
       "optional": true

@@ -94,14 +94,14 @@
           "name": "Tortoise Armor",
           "item_id": 6907,
           "quality": "rare",
-          "slot": "Chest",
+          "slot": "Mail chest",
           "note": "Mail chest; reduces spell damage taken in Forever."
         },
         {
           "name": "Ghamoo-ra's Bind",
           "item_id": 6908,
           "quality": "rare",
-          "slot": "Waist",
+          "slot": "Cloth waist",
           "note": "Cloth waist with stamina and spell power."
         },
         {
@@ -184,14 +184,14 @@
           "name": "Naga Battle Gloves",
           "item_id": 888,
           "quality": "rare",
-          "slot": "Hands",
+          "slot": "Leather hands",
           "note": "Leather hands."
         },
         {
           "name": "Naga Heartpiercer",
           "item_id": 3078,
           "quality": "rare",
-          "slot": "Ranged",
+          "slot": "Bow",
           "note": "Bow."
         },
         {
@@ -244,14 +244,14 @@
           "name": "Reef Axe",
           "item_id": 6905,
           "quality": "rare",
-          "slot": "Two-hand",
+          "slot": "Two-hand axe",
           "note": "Two-hand axe."
         },
         {
           "name": "Algae Fists",
           "item_id": 6906,
           "quality": "rare",
-          "slot": "Hands",
+          "slot": "Mail hands",
           "note": "Mail hands."
         },
         {
@@ -310,21 +310,21 @@
           "name": "Twilight Maul",
           "item_id": 273841,
           "quality": "rare",
-          "slot": "Two-hand",
+          "slot": "Two-hand mace",
           "note": "Two-hand mace. New in Forever."
         },
         {
           "name": "Treacherous Treads",
           "item_id": 273842,
           "quality": "rare",
-          "slot": "Feet",
+          "slot": "Mail feet",
           "note": "Mail feet with a threat-generation bonus. New in Forever."
         },
         {
           "name": "Fallenroot Longbow",
           "item_id": 273843,
           "quality": "rare",
-          "slot": "Ranged",
+          "slot": "Bow",
           "note": "Bow. New in Forever."
         }
       ],
@@ -421,14 +421,14 @@
           "name": "Bands of Serra'kis",
           "item_id": 6902,
           "quality": "rare",
-          "slot": "Wrist",
+          "slot": "Leather wrist",
           "note": "Leather wrist."
         },
         {
           "name": "Bite of Serra'kis",
           "item_id": 6904,
           "quality": "rare",
-          "slot": "One-hand",
+          "slot": "One-hand dagger",
           "note": "Dagger with a poison proc."
         }
       ],
@@ -480,21 +480,21 @@
           "name": "Rod of the Sleepwalker",
           "item_id": 1155,
           "quality": "rare",
-          "slot": "Two-hand",
+          "slot": "Two-hand staff",
           "note": "Caster staff."
         },
         {
           "name": "Gaze Dreamer Pants",
           "item_id": 6903,
           "quality": "rare",
-          "slot": "Legs",
+          "slot": "Cloth legs",
           "note": "Cloth legs."
         },
         {
           "name": "Twilight Lord Girdle",
           "item_id": 273846,
           "quality": "rare",
-          "slot": "Waist",
+          "slot": "Mail waist",
           "note": "Mail waist. New in Forever."
         }
       ],
@@ -571,21 +571,21 @@
           "name": "Strike of the Hydra",
           "item_id": 6909,
           "quality": "rare",
-          "slot": "Two-hand",
+          "slot": "Two-hand sword",
           "note": "Two-hand sword with a fire/frost slow proc."
         },
         {
           "name": "Leech Pants",
           "item_id": 6910,
           "quality": "rare",
-          "slot": "Legs",
+          "slot": "Cloth legs",
           "note": "Cloth legs that restore health and mana per 5 seconds."
         },
         {
           "name": "Moss Cinch",
           "item_id": 6911,
           "quality": "rare",
-          "slot": "Waist",
+          "slot": "Leather waist",
           "note": "Leather waist."
         }
       ],

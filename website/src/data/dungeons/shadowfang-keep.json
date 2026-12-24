@@ -153,6 +153,13 @@
           "quality": "uncommon",
           "slot": "Bag",
           "note": "10-slot bag, low drop chance."
+        },
+        {
+          "name": "Eerie Stable Lantern",
+          "item_id": 6341,
+          "quality": "rare",
+          "slot": "Off-hand",
+          "note": ""
         }
       ],
       "optional": true

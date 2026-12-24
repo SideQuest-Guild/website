@@ -128,7 +128,7 @@ web-e2e-install: ## Download the browsers the end-to-end tests use
 
 ##@ Database
 
-.PHONY: db-up db-down db-wipe migrate migration softres-loot og-art
+.PHONY: db-up db-down db-wipe migrate migration softres-loot dungeon-loot og-art
 db-up: ## Start Postgres (docker compose)
 	@docker compose up -d --wait postgres
 
@@ -148,6 +148,10 @@ migration: ## Autogenerate a migration: make migration MSG="add thing"
 softres-loot: ## Refresh soft reserves and raid guides from OneForAll and wowtbc.gg
 	@$(UV) run --no-sync python3 tools/softres_loot.py --sync-guides
 	@$(WEB) npx oxfmt src/data/raids/*.json
+
+dungeon-loot: ## Refresh the dungeon guides' loot from Wowhead, wowtbc.gg and ForG (args="--dry-run scholomance" to preview one)
+	@$(UV) run --no-sync python3 tools/dungeon_loot.py $(args)
+	@$(WEB) npx oxfmt src/data/dungeons/*.json
 
 og-art: ## Recut the raid and dungeon guides' link-preview pictures from their official loading screens (wago.tools)
 	@$(UV) run tools/og_art.py

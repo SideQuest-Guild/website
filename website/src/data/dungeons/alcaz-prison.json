@@ -160,14 +160,14 @@
           "name": "Cloak of the Tidemistress",
           "item_id": 276737,
           "quality": "rare",
-          "slot": "Back (cloth)",
+          "slot": "Back",
           "note": "Casters or healers."
         },
         {
           "name": "Tidesong Wand",
           "item_id": 276735,
           "quality": "rare",
-          "slot": "Ranged (wand)",
+          "slot": "Wand",
           "note": "Healers and caster DPS."
         },
         {

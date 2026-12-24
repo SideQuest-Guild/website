@@ -72,6 +72,188 @@
     {
       "n": 2,
       "kind": "boss",
+      "name": "Sandarr Dunereaver",
+      "npc_id": 10080,
+      "floor": 0,
+      "x": 467,
+      "y": 389,
+      "where": "The open sand south of Gahz'rilla's pool. He can also stand by the junction where Zerillis patrols.",
+      "summary": "A rare troll warrior who mostly just hits. Bring the group off the path only if you see him up.",
+      "abilities": [
+        {
+          "name": "Strike",
+          "spell_id": 11976,
+          "what": "An extra hit on the tank.",
+          "answer": "tank"
+        },
+        {
+          "name": "Demoralizing Shout",
+          "spell_id": 13730,
+          "what": "Lowers melee attack power around him.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Pummel",
+          "spell_id": 15615,
+          "what": "Interrupts a caster within his reach.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Tank him where he stands, once the patrols around him are clear.",
+      "healer": "Stay out of his reach so Pummel can't stop your casts.",
+      "dps": "Casters stay at range because of Pummel.",
+      "kicks_cc": "Nothing to interrupt.",
+      "loot": [
+        {
+          "name": "Bloodsand Belt",
+          "item_id": 274659,
+          "quality": "rare",
+          "slot": "Plate waist",
+          "note": ""
+        },
+        {
+          "name": "Sandarr's Shoulders",
+          "item_id": 274660,
+          "quality": "rare",
+          "slot": "Mail shoulder",
+          "note": ""
+        }
+      ],
+      "optional": true,
+      "positions": [
+        {
+          "name": "On the sand",
+          "plan": "Tank him on the open sand with casters and the healer well back, out of Pummel range.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [310, 223],
+            "melee": [358, 161],
+            "ranged": [236, 190],
+            "healer": [256, 226]
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "kind": "boss",
+      "name": "Zerillis",
+      "npc_id": 10082,
+      "floor": 0,
+      "x": 543,
+      "y": 251,
+      "where": "Patrols the open junction in the middle of the city, between the entrance canyon and the walkway up to Theka. The pin is his starting point.",
+      "summary": "A rare troll archer, and the one of the three rares players kill most. He runs for help when he's nearly dead.",
+      "abilities": [
+        {
+          "name": "Net",
+          "spell_id": 6533,
+          "what": "Roots one player.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Frost Shot",
+          "spell_id": 12551,
+          "what": "Frost damage that slows the target.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Shoot",
+          "spell_id": 15547,
+          "what": "He keeps firing at range instead of coming to you.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Pull him around a corner so he has to come to you.",
+      "healer": "Dispel Frost Shot if the tank needs to move.",
+      "dps": "Finish him before he can run at about 15% health.",
+      "kicks_cc": "Keep a stun or slow for when he runs at low health.",
+      "loot": [
+        {
+          "name": "Sandstalker Ankleguards",
+          "item_id": 12470,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
+        },
+        {
+          "name": "Dune Hacker",
+          "item_id": 274658,
+          "quality": "rare",
+          "slot": "Main-hand axe",
+          "note": ""
+        }
+      ],
+      "optional": true,
+      "positions": [
+        {
+          "name": "Bring him in",
+          "plan": "He shoots from range, so break line of sight to bring him in, then fight on ground you've cleared. Save a stun for when he runs.",
+          "spots": {
+            "boss": [300, 250],
+            "tank": [265, 262],
+            "melee": [325, 280],
+            "ranged": [250, 200],
+            "healer": [215, 225]
+          }
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "kind": "boss",
+      "name": "Dustwraith",
+      "npc_id": 10081,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "He can appear in four places: by the Sacred Pool, on the upper walkway near Theka, near Witch Doctor Zum'rah's graveyard, and in the north-west near the troll cages. The picture shows the spot by the pool.",
+      "summary": "A rare undead troll. Look for him as you pass each spot; none is far from the route.",
+      "abilities": [
+        {
+          "name": "Sinister Strike",
+          "spell_id": 15667,
+          "what": "An extra weapon hit.",
+          "answer": "tank"
+        },
+        {
+          "name": "Virulent Poison",
+          "spell_id": 12251,
+          "what": "His hits can poison the target.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Tank him in place.",
+      "healer": "Cure Virulent Poison.",
+      "dps": "Straight burn.",
+      "kicks_cc": "Cure Virulent Poison.",
+      "loot": [
+        {
+          "name": "Desertwalker Cane",
+          "item_id": 12471,
+          "quality": "rare",
+          "slot": "Off-hand",
+          "note": ""
+        }
+      ],
+      "optional": true,
+      "positions": [
+        {
+          "name": "By the pool",
+          "plan": "Clear the troll packs around him first, then tank him where he stands.",
+          "spots": {
+            "boss": [294, 193],
+            "tank": [285, 232],
+            "melee": [329, 176],
+            "ranged": [241, 115],
+            "healer": [296, 104]
+          }
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "kind": "boss",
       "name": "Hydromancer Velratha",
       "npc_id": 7795,
       "floor": 0,
@@ -142,7 +324,7 @@
       "optional": false
     },
     {
-      "n": 3,
+      "n": 6,
       "kind": "boss",
       "name": "Gahz'rilla",
       "npc_id": 7273,
@@ -214,7 +396,7 @@
       "optional": true
     },
     {
-      "n": 4,
+      "n": 7,
       "kind": "pull",
       "name": "Troll cages and the Sandfury Executioner",
       "npc_id": 7274,
@@ -239,7 +421,7 @@
       "optional": false
     },
     {
-      "n": 5,
+      "n": 8,
       "kind": "event",
       "name": "Stairs of the Altar of Zul (Nekrum Gutchewer)",
       "npc_id": 7796,
@@ -286,7 +468,7 @@
       "optional": false
     },
     {
-      "n": 6,
+      "n": 9,
       "kind": "boss",
       "name": "Shadowpriest Sezz'ziz",
       "npc_id": 7275,
@@ -366,7 +548,7 @@
       "optional": false
     },
     {
-      "n": 7,
+      "n": 10,
       "kind": "boss",
       "name": "Sergeant Bly",
       "npc_id": 7604,
@@ -446,7 +628,7 @@
       "optional": true
     },
     {
-      "n": 8,
+      "n": 11,
       "kind": "boss",
       "name": "Theka the Martyr",
       "npc_id": 7272,
@@ -524,7 +706,7 @@
       "optional": false
     },
     {
-      "n": 9,
+      "n": 12,
       "kind": "boss",
       "name": "Antu'sul",
       "npc_id": 8127,
@@ -622,7 +804,7 @@
       "optional": false
     },
     {
-      "n": 10,
+      "n": 13,
       "kind": "boss",
       "name": "Witch Doctor Zum'rah",
       "npc_id": 7271,
@@ -695,7 +877,7 @@
       "optional": false
     },
     {
-      "n": 11,
+      "n": 14,
       "kind": "pull",
       "name": "Ruuzlu",
       "npc_id": 7797,
@@ -734,7 +916,7 @@
           "name": "Peacekeeper Wand",
           "item_id": 274655,
           "quality": "rare",
-          "slot": "Ranged wand",
+          "slot": "Wand",
           "note": "Good ranged weapon for casters."
         },
         {
@@ -748,7 +930,7 @@
       "optional": false
     },
     {
-      "n": 12,
+      "n": 15,
       "kind": "boss",
       "name": "Chief Ukorz Sandscalp",
       "npc_id": 7267,
@@ -1013,7 +1195,10 @@
     "https://www.wowhead.com/classic/guide/zulfarrak-dungeon-strategy-wow-classic",
     "https://mmonster.co/wow-forever/guides/dungeons/zulfarrak",
     "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 209)",
-    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/zul-farrak/"
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/zul-farrak/",
+    "https://www.wowhead.com/forever/npc=10080",
+    "https://www.wowhead.com/forever/npc=10081",
+    "https://www.wowhead.com/forever/npc=10082"
   ],
   "unverified": [
     "MAJOR CORRECTION: an earlier pass moved every boss onto the colored room-highlight skulls printed on this floor image, reading them as the classic encounter rooms. Those highlights are the retail Adventure Guide's pins (thewowdb.com/dungeon/zul-farrak-241/); like Ragefire Chasm and the other revamped classic dungeons, they don't mark where these NPCs actually spawn on a Classic-era server. Every boss and named pull now sits on its own creature spawn from AzerothCore's database (a Classic-era server), projected onto this map at 1:1 scale (the projection lands cleanly on the drawn courtyards and rooms everywhere except Antu'sul's cave, see below). Hydromancer Velratha (18px off the old pin) and Witch Doctor Zum'rah (14px off) needed only small nudges; Theka the Martyr (40px), Ruuzlu (40px), Chief Ukorz Sandscalp (25px), and Antu'sul (54px) moved within or just past their old rooms. The Sandfury Executioner and Sergeant Bly moved the most (211px and 83px): their spawns sit at a walled camp drawn in the dungeon's far northwest corner, not at 'the base of the stairs' partway up the west walkway as the old text and skull pin both claimed.",
@@ -1029,6 +1214,7 @@
     "Group size is listed as 5 based on standard Classic-era dungeon sizing; Zul'Farrak's old 10-player raid-group allowance from very early Classic patches is not expected to still apply but wasn't separately reconfirmed for Forever.",
     "Kill priority between Nekrum Gutchewer and Shadowpriest Sezz'ziz during the stairs event is debated even across Classic-era sources; this guide follows the more common 'kill the weaker Nekrum first while interrupting Sezz'ziz's heals' approach.",
     "Loot lists use Forever's own item database for ids/quality/slot, but item notes on intended class/spec are general inference, not individually reconfirmed against current Forever itemization.",
-    "The 'Patrols guarding the high ground' pull stop was removed in an earlier pass: no source placed its exact spot, and its previously folded-in reference to the Sacred Pool no longer made geographic sense once the room mapping was corrected, so it was dropped rather than carried forward wrong."
+    "The 'Patrols guarding the high ground' pull stop was removed in an earlier pass: no source placed its exact spot, and its previously folded-in reference to the Sacred Pool no longer made geographic sense once the room mapping was corrected, so it was dropped rather than carried forward wrong.",
+    "Sandarr Dunereaver, Zerillis and Dustwraith use their Classic server spawns and spells. Wowhead has Forever kills recorded for all three (958, 2,432 and 1,122), but no map positions."
   ]
 }

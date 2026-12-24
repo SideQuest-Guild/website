@@ -583,6 +583,13 @@
           "quality": "rare",
           "slot": "One-hand mace",
           "note": "Melee DPS."
+        },
+        {
+          "name": "Masterwork Crimson Hammer",
+          "item_id": 276404,
+          "quality": "rare",
+          "slot": "Main-hand mace",
+          "note": ""
         }
       ],
       "optional": true,
@@ -746,7 +753,7 @@
           "name": "Tome of Knowledge",
           "item_id": 13385,
           "quality": "rare",
-          "slot": "Held in off hand",
+          "slot": "Off-hand",
           "note": "Caster DPS."
         },
         {
@@ -847,7 +854,7 @@
           "name": "Book of the Dead",
           "item_id": 13353,
           "quality": "epic",
-          "slot": "Held in off hand",
+          "slot": "Off-hand",
           "note": ""
         },
         {
@@ -928,6 +935,129 @@
     },
     {
       "n": 12,
+      "kind": "boss",
+      "name": "Jarien and Sothos",
+      "npc_id": 16102,
+      "floor": 0,
+      "x": 190,
+      "y": 563,
+      "where": "Summoned in Dathrohan's chamber on the Crimson Throne, after Balnazzar is dead, with the Brazier of Beckoning.",
+      "summary": "A brother and sister from the Dungeon Set 2 quest chain, and the hardest of its summoned fights. They come together. Their loot is in the chest left behind, and they drop the pieces of Lord Valthalak's Amulet.",
+      "abilities": [
+        {
+          "name": "Shadow Bolt Volley (Sothos)",
+          "spell_id": 27646,
+          "what": "Shadow damage to the whole group.",
+          "answer": "healer"
+        },
+        {
+          "name": "Fear (Sothos)",
+          "spell_id": 27641,
+          "what": "Sends one player running.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Shield Charge (Sothos)",
+          "spell_id": 15749,
+          "what": "Charges a random player.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Shield Slam (Sothos)",
+          "spell_id": 15655,
+          "what": "Heavy hit on his target.",
+          "answer": "tank"
+        },
+        {
+          "name": "Mortal Strike (Jarien)",
+          "spell_id": 19643,
+          "what": "Halves healing on the tank holding her.",
+          "answer": "healer"
+        },
+        {
+          "name": "Cleave (Jarien)",
+          "spell_id": 15284,
+          "what": "Hits everyone in front of her.",
+          "answer": "tank"
+        },
+        {
+          "name": "Cripple (Jarien)",
+          "spell_id": 20812,
+          "what": "Slows her target's attacks and movement.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Hold both, or give Jarien to an off-tank and keep her facing away from the group. Save a cooldown for whoever is left.",
+      "healer": "Expect group damage from Shadow Bolt Volley and Mortal Strike on the tank. Shadow Protection helps a lot.",
+      "dps": "Kill Sothos first, then Jarien. The survivor hits harder.",
+      "kicks_cc": "Dispel Fear and Cripple. Clear the room first so a feared player can't pull.",
+      "loot": [
+        {
+          "name": "Band of Mending",
+          "item_id": 22334,
+          "quality": "rare",
+          "slot": "Finger",
+          "note": ""
+        },
+        {
+          "name": "Ironweave Robe",
+          "item_id": 22301,
+          "quality": "rare",
+          "slot": "Cloth chest",
+          "note": ""
+        },
+        {
+          "name": "Amulet of the Redeemed",
+          "item_id": 22327,
+          "quality": "rare",
+          "slot": "Neck",
+          "note": ""
+        },
+        {
+          "name": "Legplates of Vigilance",
+          "item_id": 22328,
+          "quality": "rare",
+          "slot": "Plate legs",
+          "note": ""
+        },
+        {
+          "name": "Scepter of Interminable Focus",
+          "item_id": 22329,
+          "quality": "rare",
+          "slot": "Off-hand",
+          "note": ""
+        }
+      ],
+      "optional": true,
+      "positions": [
+        {
+          "name": "Split them",
+          "plan": "Clear the whole room before summoning. Keep Jarien facing away on one side while everyone kills Sothos first.",
+          "spots": {
+            "boss": [345, 130],
+            "tank": [322, 102],
+            "melee": [333, 165],
+            "ranged": [368, 202],
+            "healer": [402, 214],
+            "third": [430, 130],
+            "offtank": [457, 108]
+          }
+        },
+        {
+          "name": "The survivor",
+          "plan": "When one dies, the other hits harder. Use your cooldowns now and finish her in the middle of the room.",
+          "spots": {
+            "third": [380, 130],
+            "tank": [380, 92],
+            "melee": [348, 155],
+            "ranged": [358, 205],
+            "healer": [402, 205]
+          }
+        }
+      ]
+    },
+    {
+      "n": 13,
       "kind": "boss",
       "name": "Nerub'enkan",
       "npc_id": 10437,
@@ -1036,7 +1166,7 @@
       ]
     },
     {
-      "n": 13,
+      "n": 14,
       "kind": "boss",
       "name": "Baroness Anastari",
       "npc_id": 10436,
@@ -1160,7 +1290,7 @@
       ]
     },
     {
-      "n": 14,
+      "n": 15,
       "kind": "boss",
       "name": "Black Guard Swordsmith",
       "npc_id": 11121,
@@ -1188,6 +1318,20 @@
           "quality": "rare",
           "slot": "Shield",
           "note": "Tanks; a Forever-added drop."
+        },
+        {
+          "name": "Black Guard Skullcap",
+          "item_id": 276434,
+          "quality": "rare",
+          "slot": "Mail head",
+          "note": ""
+        },
+        {
+          "name": "Swordsmith Mitts",
+          "item_id": 276455,
+          "quality": "rare",
+          "slot": "Leather hands",
+          "note": ""
         }
       ],
       "optional": true,
@@ -1206,7 +1350,7 @@
       ]
     },
     {
-      "n": 15,
+      "n": 16,
       "kind": "boss",
       "name": "Stonespine",
       "positions": [
@@ -1266,7 +1410,7 @@
       "optional": true
     },
     {
-      "n": 16,
+      "n": 17,
       "kind": "boss",
       "name": "Maleki the Pallid",
       "npc_id": 10438,
@@ -1304,7 +1448,7 @@
           "name": "Skull of Burning Shadows",
           "item_id": 13524,
           "quality": "rare",
-          "slot": "Held in off hand",
+          "slot": "Off-hand",
           "note": "Caster DPS."
         },
         {
@@ -1380,7 +1524,7 @@
       ]
     },
     {
-      "n": 17,
+      "n": 18,
       "kind": "boss",
       "name": "Magistrate Barthilas",
       "npc_id": 10435,
@@ -1467,7 +1611,7 @@
       ]
     },
     {
-      "n": 18,
+      "n": 19,
       "kind": "boss",
       "name": "Ramstein the Gorger",
       "npc_id": 10439,
@@ -1555,7 +1699,7 @@
       ]
     },
     {
-      "n": 19,
+      "n": 20,
       "kind": "boss",
       "name": "Baron Rivendare",
       "npc_id": 10440,
@@ -2086,7 +2230,10 @@
     "https://wowpedia.fandom.com/wiki/Black_Guard_Swordsmith",
     "https://www.wowhead.com/classic/npc=11121/black-guard-swordsmith",
     "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 329)",
-    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/stratholme/"
+    "https://wowtbc.gg/warcraftforever/loot-tables/dungeons/stratholme/",
+    "https://www.wowhead.com/forever/npc=16101",
+    "https://www.wowhead.com/forever/npc=16102",
+    "https://wowforeverprogress.com/en/news/t05-summon-bosslari-theldren-isalien-jarien-sothos-mor-grayhoof"
   ],
   "unverified": [
     "Stop positions and the route line come from Classic-era server spawn coordinates (AzerothCore's creature table) projected onto these maps, not from any skull icon printed on them — this dungeon wasn't revamped for retail, but several Living-side bosses were still pinned to the wrong room in an earlier version of this guide.",
@@ -2100,6 +2247,7 @@
     "The safer route's drawn stretches on the Undead-side map are our best reading of where a fuller clear of the Gauntlet's side packs would route; we didn't find a published map tracing this specific path.",
     "The three ziggurats on the Undead side are the green-lit round rooms on the Gauntlet's ring road (southwest, east, and northeast); server spawn data confirms Nerub'enkan holds the southwest ziggurat, Baroness Anastari the east one, and Maleki the Pallid the northeast one, matching this guide's clearing order from the Elders' Square entrance.",
     "Stonespine's own AzerothCore spawn row pins him to the open plaza in the middle of the Gauntlet's ring road, but Wowhead/Emberveil still describe him sharing a wider seven-point patrol pool with Rockwing Gargoyle and Rockwing Screecher, so treat this as his most common spot rather than the only one.",
-    "Skul is a rare with two known spawn points per Warcraft Wiki — a side yard off King's Square, or Festival Lane; his AzerothCore spawn row lands at the King's Square point, which is what this guide now shows."
+    "Skul is a rare with two known spawn points per Warcraft Wiki — a side yard off King's Square, or Festival Lane; his AzerothCore spawn row lands at the King's Square point, which is what this guide now shows.",
+    "Jarien and Sothos's spells are Classic's. Wowhead has 54 Forever kills recorded for Sothos and 42 for Jarien, so the summon works, but their loot chest's drop rates aren't published."
   ]
 }

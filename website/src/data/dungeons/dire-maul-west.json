@@ -454,7 +454,7 @@
           "name": "Amplifying Cloak",
           "item_id": 18350,
           "quality": "rare",
-          "slot": "Cloth back",
+          "slot": "Back",
           "note": "Caster DPS."
         },
         {
@@ -647,7 +647,7 @@
           "name": "Cloak of the Cosmos",
           "item_id": 18389,
           "quality": "rare",
-          "slot": "Cloth back",
+          "slot": "Back",
           "note": "Healers, high drop rate."
         },
         {
@@ -801,7 +801,7 @@
           "name": "Fluctuating Cloak",
           "item_id": 18382,
           "quality": "rare",
-          "slot": "Cloth back",
+          "slot": "Back",
           "note": "Caster DPS."
         },
         {
@@ -822,7 +822,7 @@
           "name": "Stoneshatter",
           "item_id": 18388,
           "quality": "rare",
-          "slot": "Ranged crossbow",
+          "slot": "Crossbow",
           "note": "Hunters."
         },
         {
@@ -913,7 +913,7 @@
           "name": "Xorothian Firestick",
           "item_id": 18755,
           "quality": "rare",
-          "slot": "Ranged gun",
+          "slot": "Gun",
           "note": "Hunters."
         }
       ],

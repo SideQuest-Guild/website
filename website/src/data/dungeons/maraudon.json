@@ -115,14 +115,14 @@
           "name": "Noxious Shooter",
           "item_id": 17745,
           "quality": "rare",
-          "slot": "Relic",
+          "slot": "Wand",
           "note": "Caster wand."
         },
         {
           "name": "Noxxion's Shackles",
           "item_id": 17746,
           "quality": "rare",
-          "slot": "Wrist",
+          "slot": "Plate wrist",
           "note": "Plate wrist."
         }
       ]
@@ -173,21 +173,21 @@
           "name": "Vinerot Sandals",
           "item_id": 17748,
           "quality": "rare",
-          "slot": "Feet",
+          "slot": "Cloth feet",
           "note": "Cloth feet."
         },
         {
           "name": "Phytoskin Spaulders",
           "item_id": 17749,
           "quality": "rare",
-          "slot": "Shoulder",
+          "slot": "Leather shoulder",
           "note": "Leather shoulder."
         },
         {
           "name": "Brusslehide Leggings",
           "item_id": 17751,
           "quality": "rare",
-          "slot": "Legs",
+          "slot": "Leather legs",
           "note": "Leather legs."
         },
         {
@@ -239,14 +239,14 @@
           "name": "Fungus Shroud Armor",
           "item_id": 17742,
           "quality": "rare",
-          "slot": "Chest",
+          "slot": "Leather chest",
           "note": "Leather chest."
         },
         {
           "name": "Bloomsprout Headpiece",
           "item_id": 17767,
           "quality": "rare",
-          "slot": "Head",
+          "slot": "Mail head",
           "note": "Mail head."
         },
         {
@@ -311,14 +311,14 @@
           "name": "Megashot Rifle",
           "item_id": 17717,
           "quality": "rare",
-          "slot": "Ranged",
+          "slot": "Gun",
           "note": "Gun."
         },
         {
           "name": "Inventor's Focal Sword",
           "item_id": 17719,
           "quality": "rare",
-          "slot": "Main-hand",
+          "slot": "Main-hand sword",
           "note": "One-hand sword."
         },
         {
@@ -404,7 +404,7 @@
           "name": "Satyrmane Sash",
           "item_id": 17755,
           "quality": "rare",
-          "slot": "Waist",
+          "slot": "Cloth waist",
           "note": "Cloth waist."
         },
         {
@@ -476,7 +476,7 @@
           "name": "Claw of Celebras",
           "item_id": 17738,
           "quality": "rare",
-          "slot": "Off-hand",
+          "slot": "Off-hand fist weapon",
           "note": "Fist weapon."
         },
         {
@@ -490,7 +490,7 @@
           "name": "Soothsayer's Headdress",
           "item_id": 17740,
           "quality": "rare",
-          "slot": "Head",
+          "slot": "Leather head",
           "note": "Leather head."
         }
       ]
@@ -541,28 +541,28 @@
           "name": "Helm of the Mountain",
           "item_id": 17734,
           "quality": "rare",
-          "slot": "Head",
+          "slot": "Plate head",
           "note": "Plate head."
         },
         {
           "name": "Rockgrip Gauntlets",
           "item_id": 17736,
           "quality": "rare",
-          "slot": "Hands",
+          "slot": "Mail hands",
           "note": "Mail hands."
         },
         {
           "name": "Fist of Stone",
           "item_id": 17943,
           "quality": "rare",
-          "slot": "Main-hand",
+          "slot": "Main-hand mace",
           "note": "Mace."
         },
         {
           "name": "Cloud Stone",
           "item_id": 17737,
           "quality": "rare",
-          "slot": "Held in off hand",
+          "slot": "Off-hand",
           "note": ""
         }
       ],
@@ -621,7 +621,7 @@
           "name": "Rotgrip Mantle",
           "item_id": 17732,
           "quality": "rare",
-          "slot": "Shoulder",
+          "slot": "Cloth shoulder",
           "note": "Cloth shoulder."
         },
         {
@@ -704,21 +704,21 @@
           "name": "Blade of Eternal Darkness",
           "item_id": 17780,
           "quality": "epic",
-          "slot": "Main-hand",
+          "slot": "Main-hand dagger",
           "note": "Dagger."
         },
         {
           "name": "Eye of Theradras",
           "item_id": 17715,
           "quality": "rare",
-          "slot": "Head",
+          "slot": "Cloth head",
           "note": "Cloth head."
         },
         {
           "name": "Princess Theradras' Scepter",
           "item_id": 17766,
           "quality": "rare",
-          "slot": "Two-hand",
+          "slot": "Two-hand mace",
           "note": "Mace."
         },
         {

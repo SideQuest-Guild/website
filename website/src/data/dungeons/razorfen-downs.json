@@ -185,7 +185,7 @@
           "name": "Mordresh's Lifeless Skull",
           "item_id": 10770,
           "quality": "rare",
-          "slot": "Held in off-hand",
+          "slot": "Off-hand",
           "note": ""
         },
         {
@@ -510,7 +510,7 @@
           "name": "Plaguerot Sprig",
           "item_id": 10766,
           "quality": "rare",
-          "slot": "Ranged (wand)",
+          "slot": "Wand",
           "note": ""
         },
         {

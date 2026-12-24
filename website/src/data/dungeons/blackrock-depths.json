@@ -95,7 +95,7 @@
           "name": "Enthralled Sphere",
           "item_id": 11625,
           "quality": "rare",
-          "slot": "Held in off hand",
+          "slot": "Off-hand",
           "note": "Caster DPS."
         },
         {
@@ -538,7 +538,36 @@
       "healer": "Treat it like a mini gauntlet; focus healing on whoever the casters are targeting.",
       "dps": "Crowd control what you can and focus the healer-type add first.",
       "kicks_cc": "Crowd control is very helpful here since they fight as a coordinated group.",
-      "loot": [],
+      "loot": [
+        {
+          "name": "Ironweave Mantle",
+          "item_id": 22305,
+          "quality": "rare",
+          "slot": "Cloth shoulder",
+          "note": ""
+        },
+        {
+          "name": "Shroud of Arcane Mastery",
+          "item_id": 22330,
+          "quality": "rare",
+          "slot": "Back",
+          "note": ""
+        },
+        {
+          "name": "Lefty's Brass Knuckle",
+          "item_id": 22317,
+          "quality": "rare",
+          "slot": "One-hand fist weapon",
+          "note": ""
+        },
+        {
+          "name": "Malgen's Long Bow",
+          "item_id": 22318,
+          "quality": "rare",
+          "slot": "Bow",
+          "note": ""
+        }
+      ],
       "positions": [
         {
           "name": "CC the support, burn Theldren",
@@ -1562,7 +1591,7 @@
           "name": "Magmus Stone",
           "item_id": 11935,
           "quality": "rare",
-          "slot": "Held in off hand",
+          "slot": "Off-hand",
           "note": "Caster DPS."
         },
         {
@@ -1576,14 +1605,14 @@
           "name": "Totem of Rage",
           "item_id": 22395,
           "quality": "rare",
-          "slot": "Relic totem",
+          "slot": "Totem",
           "note": ""
         },
         {
           "name": "Libram of Truth",
           "item_id": 22400,
           "quality": "rare",
-          "slot": "Relic libram",
+          "slot": "Libram",
           "note": ""
         }
       ],
@@ -1675,7 +1704,7 @@
           "name": "Thaurissan's Royal Scepter",
           "item_id": 11928,
           "quality": "rare",
-          "slot": "Held in off hand",
+          "slot": "Off-hand",
           "note": ""
         },
         {

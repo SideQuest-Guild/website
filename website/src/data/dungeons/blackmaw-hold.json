@@ -40,7 +40,7 @@
     {
       "map": "floor-1.jpg",
       "title": "Blackmaw Grove and the outdoor approach",
-      "note": "The furbolg village of Blackmaw Grove, where the tunnel from Azshara opens out, with Festering Grotto (and Withermaw) to the north past Blackmaw Stillwater lake, Impaan the Imprisoner on top of the Defiled Peak, the hill to the south, and Bonesnout's Thicket across a suspended bridge to the east. The winding indoor halls of Blackmaw Hold itself lie further east past the thicket and aren't drawn on this map.",
+      "note": "The furbolg village of Blackmaw Grove, where the tunnel from Azshara opens out, with Festering Grotto (and Withermaw) to the north past Blackmaw Stillwater lake, Impaan the Imprisoner on top of the Defiled Peak, the hill to the south, and Bonesnout's Thicket in the woods to the east, below the suspended bridge. The bridge leads to the bear's-head door of Blackmaw Hold itself; its winding halls aren't drawn on this map.",
       "credit": {
         "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
         "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
@@ -56,18 +56,18 @@
       "floor": 0,
       "x": 500,
       "y": 215,
-      "where": "Inside the Festering Grotto cave north of Blackmaw Grove, the first boss reached from the entrance. Warcraft Tavern's walkthrough has the group move from the grove straight here (\"Move east along the path and you'll arrive to the Festering Grotto cave. Withermaw will be inside\"), and ForG's numbered walkthrough puts him at Leg 2 of 7, ahead of both Impaan and Bonesnout (\"Left from the entrance, in the cave by the lake north of the grove... Withermaw waits at the west end by the pond\"). An earlier pass at this guide had him last on the outdoor route; every source that gives an order instead has him first (see unverified). Pinned at the cave mouth shown on the fan map, beside Blackmaw Stillwater; his exact spot inside the grotto, by the pond at its west end per ForG, isn't drawn on this map.",
+      "where": "The west end of the Festering Grotto, by the pond that opens onto the lake. The cave is in the cliffs north of the grove; the pin marks its mouth.",
       "summary": "A large infested bear that fears the whole party, hits the tank hard, and keeps spawning weak adds that pile up if ignored. On the alternate route described in Blizzard's preview this may instead be a rotting bear reached by swimming a lake, leaving lava pools that must be avoided — treat that as unconfirmed for this NPC.",
       "positions": [
         {
-          "name": "Hold the grotto mouth",
-          "plan": "Tank Withermaw just inside the cave mouth with his back to the rock wall so Intimidating Roar can't scatter the group into the open grotto. Keep the group tight to cleave down Flesh Maggots as they spawn instead of letting them stack.",
+          "name": "Hold the pond chamber",
+          "plan": "Fight Withermaw in the wide chamber at the grotto's west end, with the passage behind you already cleared so his fear doesn't send anyone into fresh packs. Pick up the maggots as they spawn.",
           "spots": {
-            "boss": [275, 185],
-            "tank": [240, 190],
-            "melee": [312, 180],
-            "ranged": [350, 160],
-            "healer": [385, 130]
+            "boss": [330, 175],
+            "tank": [290, 165],
+            "melee": [352, 205],
+            "ranged": [405, 140],
+            "healer": [425, 175]
           }
         }
       ],
@@ -100,7 +100,7 @@
           "name": "Cloak of the Fleshborer",
           "item_id": 280062,
           "quality": "rare",
-          "slot": "Cloth back",
+          "slot": "Back",
           "note": "Any caster or hybrid; flexible all-stat back piece."
         },
         {
@@ -122,6 +122,71 @@
     },
     {
       "n": 2,
+      "kind": "boss",
+      "name": "Tunnelweb Matriarch",
+      "npc_id": 250034,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Somewhere in the Festering Grotto, in stealth. Sources agree on the cave but not on the exact spot, so check the side passages while you're there for Withermaw.",
+      "summary": "A rare spider with trash-level health. She hides in stealth, so an empty-looking corner may not be empty.",
+      "abilities": [
+        {
+          "name": "Sneak",
+          "spell_id": 22766,
+          "what": "She waits in stealth and opens on whoever walks closest.",
+          "answer": "everyone"
+        },
+        {
+          "name": "Poison",
+          "spell_id": 744,
+          "what": "Nature damage over 30 seconds.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Web",
+          "spell_id": 745,
+          "what": "Roots one player for 10 seconds. It isn't magic, so a dispel won't remove it.",
+          "answer": "healer"
+        }
+      ],
+      "tank": "Walk in front so she opens on you.",
+      "healer": "Cure Poison, and keep an eye on whoever is webbed.",
+      "dps": "Nothing special; she dies like a tough trash mob.",
+      "kicks_cc": "Cure Poison. Web can't be dispelled.",
+      "loot": [
+        {
+          "name": "Tunnelweb Pincer",
+          "item_id": 280085,
+          "quality": "rare",
+          "slot": "One-hand dagger",
+          "note": ""
+        },
+        {
+          "name": "Octofinger Gauntlets",
+          "item_id": 280086,
+          "quality": "rare",
+          "slot": "Plate hands",
+          "note": ""
+        }
+      ],
+      "optional": true,
+      "positions": [
+        {
+          "name": "Search the grotto",
+          "plan": "The picture shows the whole grotto. Let the tank lead through each passage, and burn her where she appears.",
+          "spots": {
+            "boss": [466, 73],
+            "tank": [434, 69],
+            "melee": [485, 101],
+            "ranged": [395, 83],
+            "healer": [385, 52]
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
       "kind": "boss",
       "name": "Impaan the Imprisoner",
       "positions": [
@@ -201,7 +266,66 @@
       "optional": true
     },
     {
-      "n": 3,
+      "n": 4,
+      "kind": "boss",
+      "name": "Mopes",
+      "npc_id": 247412,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The Defiled Peak, the same hilltop as Impaan. One guide says he only shows up after Impaan is dead.",
+      "summary": "A rare imp who only casts. Interrupt him and take the loot.",
+      "abilities": [
+        {
+          "name": "Shadow Bolt",
+          "spell_id": 9613,
+          "what": "A 3-second cast.",
+          "answer": "kick"
+        },
+        {
+          "name": "Curse of Agony",
+          "spell_id": 14868,
+          "what": "Shadow damage that ramps up until it's removed.",
+          "answer": "dispel"
+        }
+      ],
+      "tank": "Pick him up when he appears; there's nothing to position around.",
+      "healer": "Remove Curse of Agony if you can.",
+      "dps": "Interrupt Shadow Bolt and burn him down.",
+      "kicks_cc": "Interrupt Shadow Bolt; remove Curse of Agony.",
+      "loot": [
+        {
+          "name": "Sad-Sack Sandals",
+          "item_id": 280081,
+          "quality": "rare",
+          "slot": "Cloth feet",
+          "note": ""
+        },
+        {
+          "name": "Staff of Sorrow",
+          "item_id": 280082,
+          "quality": "rare",
+          "slot": "Two-hand staff",
+          "note": ""
+        }
+      ],
+      "optional": true,
+      "positions": [
+        {
+          "name": "On the hilltop",
+          "plan": "Fight him on the hilltop you just cleared for Impaan and keep an interrupter in reach.",
+          "spots": {
+            "boss": [283, 134],
+            "tank": [233, 134],
+            "melee": [265, 171],
+            "ranged": [347, 75],
+            "healer": [256, 75]
+          }
+        }
+      ]
+    },
+    {
+      "n": 5,
       "kind": "pull",
       "name": "Legashi Ritualists",
       "npc_id": null,
@@ -219,14 +343,14 @@
       "optional": false
     },
     {
-      "n": 4,
+      "n": 6,
       "kind": "boss",
       "name": "Bonesnout the Unbroken",
       "npc_id": 247198,
       "floor": 0,
-      "x": 820,
-      "y": 335,
-      "where": "Patrolling Bonesnout's Thicket east of the grove, fought after Withermaw and Impaan. ForG's numbered walkthrough has him \"below the hill beside the path to the central bridge\" right after Impaan's Leg 3, and Warcraft Tavern's prose reaches his thicket right after Festering Grotto, \"outside of the Festering Grotto, slightly to the south-east\". The south-east corner of the thicket has a chance to spawn the Moontouched Wanderer rare. The route drawn on this map ends here: the suspended bridge just past him leads into the winding indoor halls of Blackmaw Hold itself, which this fan map doesn't cover.",
+      "x": 666,
+      "y": 440,
+      "where": "Patrols Bonesnout's Thicket, the woodland below the suspended bridge. Take the path that winds down from the bridge's west end; the bridge itself is the way into the hold afterwards.",
       "summary": "A huge undead boar with 100% damage reduction until the four Legashi Ritualists in his thicket are dead. His own kit is simple melee damage — the real fight is clearing the ritualists first.",
       "positions": [
         {
@@ -234,7 +358,7 @@
           "plan": "Spread through the thicket and kill or hard-CC all four Legashi Ritualists before committing to Bonesnout; he takes no damage while any of them live.",
           "spots": {
             "boss": [320, 180],
-            "add": [240, 150],
+            "add": [265, 140],
             "third": [400, 150],
             "melee": [280, 230],
             "ranged": [360, 230]
@@ -296,7 +420,106 @@
       "optional": false
     },
     {
-      "n": 5,
+      "n": 7,
+      "kind": "boss",
+      "name": "Moontouched Wanderer",
+      "npc_id": 269104,
+      "floor": 0,
+      "x": 776,
+      "y": 566,
+      "where": "The far south-east corner of Bonesnout's Thicket. The pin marks the corner, not an exact spawn.",
+      "summary": "A rare owlbeast, and the one players find most often here. Check the corner before you leave the thicket.",
+      "abilities": [
+        {
+          "name": "Moonfire",
+          "spell_id": 15798,
+          "what": "Arcane damage, then a magic burn for 12 seconds.",
+          "answer": "dispel"
+        },
+        {
+          "name": "Enrage",
+          "spell_id": 8599,
+          "what": "Hits harder and faster for a while.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Save a cooldown for Enrage.",
+      "healer": "Dispel Moonfire and watch the tank during Enrage.",
+      "dps": "Stun it during Enrage if you can.",
+      "kicks_cc": "Dispel Moonfire; stun during Enrage.",
+      "loot": [
+        {
+          "name": "Lunarlight Robe",
+          "item_id": 280079,
+          "quality": "rare",
+          "slot": "Leather chest",
+          "note": ""
+        },
+        {
+          "name": "Claymore of Two Moons",
+          "item_id": 280080,
+          "quality": "rare",
+          "slot": "Two-hand sword",
+          "note": ""
+        }
+      ],
+      "optional": true,
+      "positions": [
+        {
+          "name": "Open ground",
+          "plan": "Pull it out of the corner onto open, cleared ground. Hold a stun or a tank cooldown for Enrage.",
+          "spots": {
+            "boss": [330, 180],
+            "tank": [354, 223],
+            "melee": [358, 151],
+            "ranged": [253, 113],
+            "healer": [300, 92]
+          }
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "kind": "event",
+      "name": "Sabella No-Eyes",
+      "npc_id": 269151,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "Somewhere inside the hold, past the bridge. Nobody has published the exact spot yet, so she has no pin or picture.",
+      "summary": "A blindfolded rare who only swings, and mostly misses. Free loot if you run into her.",
+      "abilities": [
+        {
+          "name": "Blind",
+          "spell_id": 1303286,
+          "what": "She can't see: 80% of her chance to hit is gone. It only affects her.",
+          "answer": "everyone"
+        }
+      ],
+      "tank": "Hold her and swing back.",
+      "healer": "Very little healing needed.",
+      "dps": "Burn her down.",
+      "kicks_cc": "Nothing to interrupt.",
+      "loot": [
+        {
+          "name": "Truesight Rifle",
+          "item_id": 280083,
+          "quality": "rare",
+          "slot": "Gun",
+          "note": ""
+        },
+        {
+          "name": "Furbolg Rib Protector",
+          "item_id": 280084,
+          "quality": "rare",
+          "slot": "Mail chest",
+          "note": ""
+        }
+      ],
+      "optional": true
+    },
+    {
+      "n": 9,
       "kind": "boss",
       "name": "Unbound Spirit",
       "positions": [
@@ -373,7 +596,7 @@
       "optional": true
     },
     {
-      "n": 6,
+      "n": 10,
       "kind": "boss",
       "name": "Elder Shaman Bloodmane",
       "positions": [
@@ -458,7 +681,66 @@
       "optional": true
     },
     {
-      "n": 7,
+      "n": 11,
+      "kind": "boss",
+      "name": "Gortek the Apprentice",
+      "npc_id": 269111,
+      "floor": null,
+      "x": null,
+      "y": null,
+      "where": "The foot of the ramp between Elder Shaman Bloodmane's chamber and the Behemoth's hall.",
+      "summary": "A rare shaman with two spells. His fist weapon is the strongest healing item in the dungeon.",
+      "abilities": [
+        {
+          "name": "Lightning Bolt",
+          "spell_id": 9532,
+          "what": "A 3-second cast at the tank.",
+          "answer": "kick"
+        },
+        {
+          "name": "Earth Shock",
+          "spell_id": 13281,
+          "what": "Instant damage that also locks out the spell you're casting.",
+          "answer": "tank"
+        }
+      ],
+      "tank": "Hold him at the foot of the ramp; don't back into the Behemoth's hall.",
+      "healer": "Earth Shock can lock you out if it lands on you mid-cast.",
+      "dps": "Interrupt Lightning Bolt.",
+      "kicks_cc": "Interrupt Lightning Bolt.",
+      "loot": [
+        {
+          "name": "Fist of Revelation",
+          "item_id": 280077,
+          "quality": "rare",
+          "slot": "One-hand fist weapon",
+          "note": ""
+        },
+        {
+          "name": "Apprentice's Protective Treads",
+          "item_id": 280078,
+          "quality": "rare",
+          "slot": "Leather feet",
+          "note": ""
+        }
+      ],
+      "optional": true,
+      "positions": [
+        {
+          "name": "Foot of the ramp",
+          "plan": "Fight him at the bottom of the ramp and keep everyone on the ramp side. The hall behind him belongs to Clawbert and the Behemoth.",
+          "spots": {
+            "boss": [325, 195],
+            "tank": [280, 215],
+            "melee": [335, 155],
+            "ranged": [310, 89],
+            "healer": [269, 79]
+          }
+        }
+      ]
+    },
+    {
+      "n": 12,
       "kind": "boss",
       "name": "Clawbert and Blackmaw Behemoth",
       "positions": [
@@ -549,7 +831,7 @@
       "optional": false
     },
     {
-      "n": 8,
+      "n": 13,
       "kind": "boss",
       "name": "Varrox Bleakhoof",
       "positions": [
@@ -657,11 +939,11 @@
         [430, 275],
         [380, 335],
         [460, 350],
-        [560, 360],
-        [735, 362],
-        [765, 375],
-        [797, 366],
-        [820, 335]
+        [545, 362],
+        [562, 400],
+        [585, 480],
+        [622, 496],
+        [666, 440]
       ]
     }
   ],
@@ -706,7 +988,14 @@
     "https://wowforever.be/guides/dungeons/blackmaw-hold/guide/",
     "https://www.mobalytics.gg/wow-forever/dungeons/blackmaw-hold-guide",
     "https://www.mobalytics.gg/wow-forever/profile/uncas/dungeons/blackmaw-hold-complete-dungeon-guide",
-    "https://forg.gg/en/forever/dungeons/blackmaw-hold"
+    "https://forg.gg/en/forever/dungeons/blackmaw-hold",
+    "https://www.wowhead.com/forever/npc=269104",
+    "https://www.wowhead.com/forever/npc=250034",
+    "https://www.wowhead.com/forever/npc=247412",
+    "https://www.wowhead.com/forever/npc=269111",
+    "https://www.wowhead.com/forever/npc=269151",
+    "https://talentsforever.com/dungeons/blackmaw-hold",
+    "https://wofwforever.com/en/dungeons/blackmaw-hold"
   ],
   "unverified": [
     "Blackmaw Hold has no single fixed path for its indoor half (confirmed independently by Warcraft Tavern, Wowcalc and Wow-Pro, all of whom describe \"several routes\"/\"no set path\"); the outdoor order followed here is Withermaw, then Impaan, then Bonesnout. ForG's numbered walkthrough has Withermaw at Leg 2 of 7, reached first from the entrance, and Impaan at Leg 3, with Bonesnout fought right afterward on the way to the central bridge; Warcraft Tavern's prose likewise reaches Festering Grotto (Withermaw) before Bonesnout's Thicket. Wowcalc's boss list agrees Withermaw comes first but orders Bonesnout ahead of Impaan instead of after him; ForG's turn-by-turn directions are the more detailed of the two sources and are followed here. An earlier pass at this guide had Impaan first and Withermaw last, an order no source actually supports once checked. For the indoor half, Wowcalc's explicit numbered route and Warcraft Tavern's narrated walkthrough (left from the hold's entrance, a side-passage to Unbound Spirit, back to the main corridor and on to Elder Shaman Bloodmane's chamber, then north to Blackmaw Behemoth, Varrox last) agree with each other and are followed here; Wow-Pro instead groups Blackmaw Behemoth before Unbound Spirit in its diagram, but doesn't narrate turn-by-turn directions the way Warcraft Tavern does, so its grouping order is treated as the less precise of the two.",
@@ -717,6 +1006,8 @@
     "Blackmaw Magic and Get to the Roots of It have different quest IDs per faction (and the Horde/Alliance givers differ); this guide lists one combined note per quest without a single wowhead_id rather than picking one faction's ID.",
     "The ledge-jump shortcut right at Blackmaw Hold's entrance is described by Warcraft Tavern as dropping a group straight to Blackmaw Behemoth, skipping both Unbound Spirit and Elder Shaman Bloodmane (and the corridors between them) rather than just one boss; both are marked optional here for that reason.",
     "Impaan roams the top of the Defiled Peak, so his pin is approximate. ForG's map, Warcraft Tavern and two Mobalytics guides all agree on the hill, and ForG's pin lands on its flat top in the game's own terrain. The fan map draws neither the peak's name nor the path up.",
-    "No source places the four Legashi Ritualists at one spot: Warcraft Tavern has them \"throughout the thicket\", and ForG and Mobalytics describe them only as scattered around Bonesnout's own patrol without naming a single room or landmark. The pull stop here has no floor/x/y for that reason rather than a guessed point."
+    "No source places the four Legashi Ritualists at one spot: Warcraft Tavern has them \"throughout the thicket\", and ForG and Mobalytics describe them only as scattered around Bonesnout's own patrol without naming a single room or landmark. The pull stop here has no floor/x/y for that reason rather than a guessed point.",
+    "Bonesnout, the Moontouched Wanderer and Gortek are placed from ForG's and WoW Forever Outpost's maps, checked against the ground in the game's own files. Bonesnout patrols, and the other two pins are estimates.",
+    "The five rares don't spawn every run. Wowhead has kills recorded for all of them, from 123 for Mopes to 1,830 for the Moontouched Wanderer, but no map positions."
   ]
 }

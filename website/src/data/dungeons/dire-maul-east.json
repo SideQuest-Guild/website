@@ -112,7 +112,7 @@
           "name": "Obsidian Bauble",
           "item_id": 18316,
           "quality": "rare",
-          "slot": "Held in off hand",
+          "slot": "Off-hand",
           "note": ""
         },
         {
@@ -695,14 +695,14 @@
           "name": "Totem of Tides",
           "item_id": 22345,
           "quality": "rare",
-          "slot": "Relic totem",
+          "slot": "Totem",
           "note": ""
         },
         {
           "name": "Libram of Hope",
           "item_id": 22401,
           "quality": "rare",
-          "slot": "Relic libram",
+          "slot": "Libram",
           "note": ""
         },
         {

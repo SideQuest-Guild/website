@@ -114,14 +114,14 @@
           "name": "Serpent's Shoulders",
           "item_id": 5404,
           "quality": "rare",
-          "slot": "Shoulder",
+          "slot": "Leather shoulder",
           "note": "Leather, +5 Agility."
         },
         {
           "name": "Belt of the Fang",
           "item_id": 10412,
           "quality": "rare",
-          "slot": "Waist",
+          "slot": "Leather waist",
           "note": "Leather, Embrace of the Viper set piece."
         },
         {
@@ -211,21 +211,21 @@
           "name": "Robe of the Moccasin",
           "item_id": 6465,
           "quality": "rare",
-          "slot": "Chest",
+          "slot": "Cloth chest",
           "note": "Cloth, +10 Spirit, healing power."
         },
         {
           "name": "Cobrahn's Grasp",
           "item_id": 6460,
           "quality": "rare",
-          "slot": "Waist",
+          "slot": "Mail waist",
           "note": "Mail, Strength and Agility."
         },
         {
           "name": "Leggings of the Fang",
           "item_id": 10410,
           "quality": "rare",
-          "slot": "Legs",
+          "slot": "Leather legs",
           "note": "Leather, Embrace of the Viper set piece."
         }
       ],
@@ -297,21 +297,21 @@
           "name": "Armor of the Fang",
           "item_id": 6473,
           "quality": "rare",
-          "slot": "Chest",
+          "slot": "Leather chest",
           "note": "Leather, Embrace of the Viper set piece."
         },
         {
           "name": "Stinging Viper",
           "item_id": 6472,
           "quality": "rare",
-          "slot": "One-Hand",
+          "slot": "One-hand mace",
           "note": "Mace, poison on hit."
         },
         {
           "name": "Slither Cord",
           "item_id": 273089,
           "quality": "rare",
-          "slot": "Waist",
+          "slot": "Cloth waist",
           "note": "New Forever drop; use to escape immobilizing effects."
         }
       ],
@@ -417,7 +417,7 @@
           "name": "Living Root",
           "item_id": 6631,
           "quality": "rare",
-          "slot": "Two-Hand",
+          "slot": "Two-hand staff",
           "note": "Staff, healing power and Nature resistance."
         },
         {
@@ -489,28 +489,28 @@
           "name": "Savage Trodders",
           "item_id": 6459,
           "quality": "rare",
-          "slot": "Feet",
+          "slot": "Mail feet",
           "note": "Mail, Stamina and health regen."
         },
         {
           "name": "Serpent Gloves",
           "item_id": 5970,
           "quality": "rare",
-          "slot": "Hands",
+          "slot": "Cloth hands",
           "note": "Cloth, Agility and spell power."
         },
         {
           "name": "Footpads of the Fang",
           "item_id": 10411,
           "quality": "rare",
-          "slot": "Feet",
+          "slot": "Leather feet",
           "note": "Leather, Embrace of the Viper set piece."
         },
         {
           "name": "Venomstrike",
           "item_id": 6469,
           "quality": "rare",
-          "slot": "Ranged",
+          "slot": "Bow",
           "note": "Bow, poison effect on hit."
         }
       ],
@@ -543,7 +543,7 @@
           "name": "Firebelcher",
           "item_id": 5243,
           "quality": "rare",
-          "slot": "Ranged",
+          "slot": "Wand",
           "note": "Wand, fire blast on hit."
         },
         {
@@ -603,14 +603,14 @@
           "name": "Tail Spike",
           "item_id": 6448,
           "quality": "rare",
-          "slot": "One-Hand",
+          "slot": "One-hand dagger",
           "note": "Dagger, Strength and Agility."
         },
         {
           "name": "Skum's Bucket",
           "item_id": 273137,
           "quality": "rare",
-          "slot": "Off Hand",
+          "slot": "Off-hand",
           "note": "New Forever drop; use to restore mana."
         }
       ],
@@ -700,14 +700,14 @@
           "name": "Slime-encrusted Pads",
           "item_id": 6461,
           "quality": "rare",
-          "slot": "Shoulder",
+          "slot": "Cloth shoulder",
           "note": "Cloth, mana and health regen."
         },
         {
           "name": "Mutant Scale Breastplate",
           "item_id": 6627,
           "quality": "rare",
-          "slot": "Chest",
+          "slot": "Mail chest",
           "note": "Mail, Strength and Stamina."
         }
       ],

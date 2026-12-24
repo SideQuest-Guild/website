@@ -258,7 +258,7 @@
           "name": "Globe of D'sak",
           "item_id": 13261,
           "quality": "rare",
-          "slot": "Held in off hand",
+          "slot": "Off-hand",
           "note": "Caster."
         },
         {
@@ -514,7 +514,7 @@
           "name": "Tome of Divine Right",
           "item_id": 22319,
           "quality": "rare",
-          "slot": "Held in off hand",
+          "slot": "Off-hand",
           "note": "Healer."
         }
       ],
