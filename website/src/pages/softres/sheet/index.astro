@@ -697,18 +697,17 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       }
       const lines: string[] = [];
       if (identity.discord) {
-        lines.push(`Discord: <strong>${escapeHtml(identity.discord.name)}</strong>`);
+        lines.push(`<span>Discord: <strong>${escapeHtml(identity.discord.name)}</strong></span>`);
       }
       if (identity.battlenet) {
         lines.push(
-          `Battle.net: <strong>${escapeHtml(identity.battlenet.battletag)}</strong>` +
-            (identity.battlenet.guild_linked
-              ? ""
-              : ` <button type="button" class="btn-quiet" id="forget-bnet-btn">Not you?</button>`),
+          `<span class="identity-bnet"><span>Battle.net: <strong>${escapeHtml(identity.battlenet.battletag)}</strong></span>` +
+            (identity.battlenet.guild_linked ? "" : `<button type="button" id="forget-bnet-btn">Not you?</button>`) +
+            `</span>`,
         );
       }
       identitySignedInEl.hidden = lines.length === 0;
-      identitySignedInEl.innerHTML = lines.map((l) => `<span>${l}</span>`).join("");
+      identitySignedInEl.innerHTML = lines.join("");
       identitySignedInEl.querySelector("#forget-bnet-btn")?.addEventListener(
         "click",
         () => {

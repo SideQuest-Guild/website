@@ -137,9 +137,34 @@
 .identity-signed-in {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
+  align-items: center;
+  gap: 4px 24px;
   margin: 0 0 14px;
   color: var(--mist);
+  overflow-wrap: anywhere;
+}
+.identity-bnet {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+#forget-bnet-btn {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+#forget-bnet-btn:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+.identity-cta:empty {
+  display: none;
 }
 .identity-cta {
   display: flex;
