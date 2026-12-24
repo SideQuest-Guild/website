@@ -961,14 +961,20 @@
         {
           "name": "Gauntlet patrol",
           "plan": "Let Stonespine come past a cleared section of the ring road. Pull off the patrol line there and keep the tank in healing range for Vicious Rend.",
-          "spots": {}
+          "spots": {
+            "boss": [231, 173],
+            "tank": [246, 217],
+            "melee": [276, 158],
+            "ranged": [320, 224],
+            "healer": [283, 269]
+          }
         }
       ],
       "npc_id": 10809,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Somewhere along the Gauntlet's ring road: AzerothCore carries one spawn row for his own npc_id in the open plaza between Maleki the Pallid's ziggurat and the passage north to Slaughter Square, but Stonespine is one of three mobs (with Rockwing Gargoyle and Rockwing Screecher) sharing a pool of seven patrol spawn points there, so no single spot can be pinned to a source.",
+      "where": "The Gauntlet's ring road, usually the open plaza by Maleki the Pallid's ziggurat. He shares seven spawn points along the road with two other gargoyles, so there's no single pin.",
       "summary": "A rare gargoyle. Only worth the detour if he's up; his bleed hits hard so save a cooldown.",
       "abilities": [
         {

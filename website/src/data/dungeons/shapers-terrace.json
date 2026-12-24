@@ -636,14 +636,20 @@
         {
           "name": "If spotted",
           "plan": "Fight the gorilla where the group has already cleared a path. Pull it toward you rather than dragging the party through other packs to reach it.",
-          "spots": {}
+          "spots": {
+            "boss": [269, 220],
+            "tank": [239, 205],
+            "melee": [287, 195],
+            "ranged": [214, 160],
+            "healer": [199, 129]
+          }
         }
       ],
       "npc_id": 261993,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "A rare gorilla reported somewhere in the dungeon; no source used for this guide (Warcraft Tavern, Wowhead, warcraft.wiki.gg, GameSpot, Icy Veins) pins its exact spot, so this guide leaves it unpinned rather than guess.",
+      "where": "Probably the crystal cave in the far south-east (Prismatic Talus), at the end of the trail past the Pillar of Assimilation. The only map that places him, the EasyDungeon addon's, marks the spot as an estimate, so he has no pin.",
       "summary": "An elite rare spawn gorilla, not a guaranteed stop on the circuit. Skip hunting for it on a fast run; it's a bonus kill if your group happens to cross it.",
       "abilities": [],
       "tank": "Treat as a normal elite pull if you find it; no unique mechanics are documented yet.",
@@ -886,14 +892,15 @@
     "https://www.wowhead.com/forever/zone=16667/the-shapers-terrace",
     "https://news.blizzard.com/en-us/article/24301455/explore-the-new-dungeons-of-world-of-warcraft-forever",
     "https://www.reddit.com/r/classicwow/comments/1y0iols/shapers_terrace_map/",
-    "https://www.youtube.com/watch?v=psH-OLIwSqk"
+    "https://www.youtube.com/watch?v=psH-OLIwSqk",
+    "https://www.curseforge.com/wow/addons/easydungeon-maps"
   ],
   "unverified": [
     "Stop positions and the route line are our reading of a fan-made map; the in-game layout may differ in places.",
     "Boss pins and the route follow a player's annotated copy of this same map (Thaemus, r/classicwow). Titanosaur and the raptor pair patrol, so their pins mark where he met them, not a fixed spawn.",
     "Sources agree on the first six bosses in this order (Thaemus; Uncas's video guide). After Thunderhoof, Uncas takes Direhorn Matriarch before the raptors and Vitrix, and Warcraft Tavern runs the same loop the other way round. Any order works as long as all four panels are fed before Nanaya.",
     "Vitrix's 'can one-shot the party, should be skipped' reputation comes from early WoW Forever reports; Blizzard's 9 November hotfix added loot to Vitrix, Snowtalon, and Cinder, and the 19 November hotfix lowered the damage of Vitrix's Poison Shock, so this may be easier than described by the time you run it.",
-    "King Op's exact spawn location isn't pinned down by any of the sources used for this guide (Warcraft Tavern, Wowhead, warcraft.wiki.gg, Icy Veins, GameSpot); it's listed in the client's encounter data as a rare elite gorilla, but community guides disagree on whether it's a reliable stop at all, so its position is left unpinned.",
+    "King Op's spot is unconfirmed. The EasyDungeon addon places him in the far south-east and marks the spot as an estimate; ForG repeats it and says so. In the game's own files that point sits over a crystal cave whose mouth is at the end of the south-east trail, so his picture shows that cave. We found no recorded sighting of him.",
     "Several loot items (Talon of Tor'Rel, Frostfang Mail Vest, Raptorscale Bulwark, Venomvessel Ring, Dinofrill Casque, Nanaya's Control Spire, Maker's Spark, and King Op's drops) are not yet in Forever's item database used to confirm quality and slot for the rest of this guide; their quality/slot values here are a community-reported best guess, flagged individually in their loot notes.",
     "Whether Cinder, Snowtalon, Bolt, and Vitrix share an overlapping loot table (several community sources list the same items dropping from more than one of them) isn't confirmed by the authoritative item database, which only lists one source per item; this guide notes the overlap where sources claim it.",
     "Sources differ on whether this is a '10-boss' or '11-boss' dungeon depending on whether Tor'Rel and Izha'Rel count as one encounter or two; this guide follows the common convention of listing them as a single stop since they're always fought together."

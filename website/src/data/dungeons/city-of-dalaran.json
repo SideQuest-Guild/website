@@ -87,19 +87,34 @@
         {
           "name": "Ritual circle",
           "plan": "Remove at least two of the three nearby Necromancers. Pull back toward the cleared side of the purple circle, away from the remaining caster.",
-          "spots": {}
+          "spots": {
+            "boss": [337, 138],
+            "add": [362, 88],
+            "tank": [303, 180],
+            "melee": [362, 163],
+            "ranged": [328, 238],
+            "healer": [278, 230]
+          }
         },
         {
           "name": "Skeletons",
           "plan": "Bring loose skeletons to the tank, not toward the uncleared side of the room. Stay in healing range through the disarm and purge Unholy Frenzy.",
-          "spots": {}
+          "spots": {
+            "boss": [320, 147],
+            "tank": [303, 193],
+            "add": [278, 167],
+            "third": [341, 188],
+            "melee": [278, 151],
+            "ranged": [328, 255],
+            "healer": [278, 243]
+          }
         }
       ],
       "npc_id": 247126,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "A purple ritual circle in the middle of the Underbelly, with three more Kirin Tor Necromancers standing nearby. The Underbelly isn't drawn on our only map (the city streets above), so this boss has no position here.",
+      "where": "The ritual circle in the middle of the Underbelly's main hall, with three Kirin Tor Necromancers nearby. From the start, cross the bridge and turn right through the three big pipes. Our street map doesn't cover the sewers, so he has no pin.",
       "summary": "The dungeon's first boss, a souped-up necromancer, not even a minute into the run. He disarms the tank, keeps raising skeletons, and buffs himself and his allies with Unholy Frenzy. The main danger is overpulling the necromancers around him.",
       "abilities": [
         {
@@ -158,19 +173,33 @@
         {
           "name": "Tome of Dalaran",
           "plan": "Clear the side chamber and put the tank at the summoning circle before using the tome. Leave the passage behind the healer clear.",
-          "spots": {}
+          "spots": {
+            "boss": [320, 216],
+            "tank": [276, 180],
+            "melee": [356, 187],
+            "ranged": [240, 144],
+            "healer": [204, 107]
+          }
         },
         {
           "name": "Skeletons",
           "plan": "Collapse loose skeletons onto the tank at the circle and kill each wave there. Keep the tank in range for Curse of Thorns removal.",
-          "spots": {}
+          "spots": {
+            "boss": [320, 216],
+            "tank": [284, 187],
+            "add": [276, 224],
+            "third": [327, 180],
+            "melee": [305, 253],
+            "ranged": [240, 144],
+            "healer": [204, 107]
+          }
         }
       ],
       "npc_id": 247032,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "A side room off the Underbelly with a summoning circle on the floor, across the room from Atrexis; reached through a short side passage before the ramp out of the sewers. The Underbelly isn't drawn on our only map (the city streets above), so this boss has no position here.",
+      "where": "The market room at the far east end of the sewers. After Atrexis, keep straight on through the pipe instead of turning right for the city. The summoning circle is in the middle, among the stalls. Our street map doesn't cover the sewers, so she has no pin.",
       "summary": "A secret, fully optional boss. She only appears if someone in the group uses a Tome of Dalaran on the summoning circle after clearing the side room. Skip her entirely if nobody has the tome - she isn't required for any quest, and once your group reaches the streets above (Arcane Anomaly) you've already walked past her for good this run.",
       "abilities": [
         {
@@ -741,10 +770,12 @@
     "polestar-zygor-forever/guides/horde/dungeon/city-of-dalaran-30-38.guide",
     "polestar-rxp-forever/guides/alliance/dungeon-quests/09-city-of-dalaran.guide",
     "polestar-rxp-forever/guides/horde/dungeon-quests/109-city-of-dalaran.guide",
-    "python3 /tmp/dg-tools/loot.py 16544 (Forever wowsims item/loot database)"
+    "python3 /tmp/dg-tools/loot.py 16544 (Forever wowsims item/loot database)",
+    "https://www.wowhead.com/forever/npc=247126/atrexis-the-grave-knight",
+    "https://www.wowhead.com/forever/npc=247032/lyn-the-ignored"
   ],
   "unverified": [
-    "The Underbelly (the pull approach, Atrexis and Lyn the Ignored) is entirely underground and isn't shown on this fan map, so those three stops have no floor/x/y - the route line starts where the sewer ramp lets out onto the street map instead.",
+    "The Underbelly is underground and isn't on this fan map, so the approach, Atrexis and Lyn the Ignored have no pin; the route line starts where the sewer ramp lets out onto the street map. Their room pictures are drawn from the game's own files. Atrexis is placed from 69 sightings on Wowhead, which gather around the hall's middle circle, though ForG's map puts him one circle over. Lyn's five sightings and ForG's pin agree on the eastern market room.",
     "Stop positions and the route line past that point are our reading of a fan-made map; the in-game layout may differ in places.",
     "The street-level boss order now follows the two written walkthroughs that describe going from the sewer exit straight to Mana Devourer, then back past the entrance to Arcane Anomaly, then Fel Ancient, Arcanic Enigma and Unstable Sentinel before the Citadel (wowforever.be, Warcraft Tavern), both explicitly framed as the order that avoids backtracking; this replaces an earlier version of this guide that followed Dlonem's recorded run order (Arcane Anomaly, Mana Devourer, Fel Ancient, Unstable Sentinel, Arcanic Enigma) and placed Arcanic Enigma in the north-west Atrium of Fortune - ForG, Warcraft Tavern's own labeled map screenshot, and a Wowhead comment (legoman60) all instead place Arcanic Enigma in the north-east market on the Path of Renewal, next to Unstable Sentinel's Magus Commerce Exchange, which we now follow. All sources agree the order on the streets is flexible as long as Shade of the Archmage is last.",
     "Mana Devourer's spot moved from the round Violet Hold vault itself to the pool garden in front of it, per ForG's text (\"in the pool garden in front of the Violet Hold\") and Warcraft Tavern's labeled map screenshot, which places the boss icon near the garden's entrance rather than deep in the vault.",

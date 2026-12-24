@@ -40,7 +40,7 @@
     {
       "map": "floor-1.jpg",
       "title": "Alcaz Prison",
-      "note": "The entrance stairwell sits center-top on Santiago Reyes's 'Alcaz Prison' map ('Pabellon Principal'), covering the Upper Prison. Straight down the long south corridor is Tidemistress Ca'zass's hall. Loop east through the Main Unit cell block to the circular room three cells branch off of (labelled Matarius Cell on the map) for Overseer Wrex's patrol. West from the entrance, a loop corridor runs past a fountain and a pool to a barred stairwell shaft down; Overseer Wrex's keyring unlocks it, leading to the 'Pabellon de Maxima Seguridad' map below (floor 2) where Katerina the Cleaner and Zarla Ober/Blazeroar are fought. The Questioner is somewhere along this same west loop, but sources disagree on his exact room and the map draws no distinct door for him, so his stop is left unpositioned.",
+      "note": "The entrance stairwell sits center-top on Santiago Reyes's 'Alcaz Prison' map ('Pabellon Principal'), covering the Upper Prison. Straight down the long south corridor is Tidemistress Ca'zass's hall. Loop east through the Main Unit cell block to the circular room three cells branch off of (labelled Matarius Cell on the map) for Overseer Wrex's patrol. West from the entrance, a loop corridor runs past a fountain and a pool to a barred stairwell shaft down; Overseer Wrex's keyring unlocks it, leading to the 'Pabellon de Maxima Seguridad' map below (floor 2) where Katerina the Cleaner and Zarla Ober/Blazeroar are fought. The Questioner is in the round room in the north-west corner of this map, behind the locked door to the right of the entrance.",
       "credit": {
         "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
         "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
@@ -509,14 +509,22 @@
         {
           "name": "Behind the locked door",
           "plan": "Let the tank enter first and collect both Truthfinders. Keep the doorway clear for heals and finish the pair before moving onto the Questioner. Stay in range to interrupt Drain Life.",
-          "spots": {}
+          "spots": {
+            "boss": [320, 160],
+            "add": [275, 190],
+            "third": [365, 190],
+            "tank": [320, 215],
+            "melee": [285, 145],
+            "ranged": [262, 240],
+            "healer": [320, 275]
+          }
         }
       ],
       "npc_id": 256236,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "Somewhere along the west loop corridor past the fountain and the pool, behind a locked door; sources disagree on his exact room ('groups have met him in different places' per one guide) and Santiago Reyes's map draws no distinct door for him along that loop, so no position is given. See Unverified.",
+      "floor": 0,
+      "x": 249,
+      "y": 122,
+      "where": "The round room behind the locked door to the right of the entrance, at the first crossing. Overseer Wrex's keyring opens it.",
       "summary": "An optional boss, often fought last or skipped entirely. If your group wants Mason Connery's secret quest, The Man in the Iron Chains, leave The Questioner alive through the rest of the run: Mason only offers it after Zarla Ober/Blazeroar is dead, and only while The Questioner is still up. Killing him then drops the Ornate Shackle Key needed to finish it.",
       "abilities": [
         {
@@ -655,7 +663,7 @@
   "unverified": [
     "Santiago Reyes draws two Alcaz Prison sheets: 'Pabellon Principal' (floor 0 here, used for Ca'zass, Wrex, and the locked stairwell) and 'Pabellon de Maxima Seguridad' (floor 1 here, used for Katerina, the pack before Zarla, and Zarla Ober/Blazeroar), both at sreyesmaps.com/mapas/la-prision-de-alcaz, which links the two sheets with a clickable hotspot rather than a drawn passage. Because the connecting stairwell isn't drawn on either sheet, there's a gap between the floor 0 and floor 1 route_paths rather than one continuous line.",
     "Which of the map's two circular rooms with branching cells is Overseer Wrex's patrol isn't named by any source. Placed at the room labelled 'Matarius Cell' because it is the only circular hub with three directly branching cells apart from Ca'zass's own hall, which several sources separately confirm is reached 'straight ahead' from the entrance rather than by a detour.",
-    "The Questioner's exact room is reported inconsistently across sources ('groups have met him in different places' per one source), and Santiago Reyes's Upper Prison map draws no distinct door along the west loop corridor for him, so his stop is left unpositioned (floor/x/y null) rather than guessed at. The previous (165,225) placement sat inside the fountain pool's water, which isn't a room at all.",
+    "The Questioner's room: Warcraft Tavern and ForG's map both put him in the round room at the first crossing to the right of the entrance. The EasyDungeon addon marks the same room as an estimate. An older report said groups had met him in different places; no source we found names a second spot.",
     "Boss order and mechanics are corroborated by several independent community guides (Warcraft Tavern, Method, the WoW Forever Wiki on Fextralife, Clan Camp Gaming, wowforever.gg, ForG, wow-pro.com), but none link to an official Blizzard/Forever dungeon journal entry, and all were published within weeks of the dungeon's November 2026 launch.",
     "Specific ability names match multiple sources, but spell IDs are not confirmed against Forever's spell database, so all spell_id fields are null.",
     "Leaving The Questioner for a return trip at the end is explicitly described by multiple sources (wow-pro.com, ForG), but no source frames the Main Unit/Wrex cell clear as a named 'speed clear'; the full-clear timing here is this guide's reading of their shared advice, not a route anyone explicitly labeled that way.",

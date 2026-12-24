@@ -398,14 +398,21 @@
         {
           "name": "West patrol",
           "plan": "Horde groups can wait for the Captain to pass a cleared stretch on the west side. Pull him back off the patrol route before another pack reaches you. Alliance groups should pass him by.",
-          "spots": {}
+          "spots": {
+            "boss": [320, 226],
+            "tank": [320, 267],
+            "melee": [357, 198],
+            "ranged": [274, 239],
+            "healer": [302, 313]
+          },
+          "moves": [[302, 34, 311, 153]]
         }
       ],
       "npc_id": null,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "A rare patrol somewhere on the west side of the dungeon; no source gives a fixed spawn point, and he's reported up after the other bosses are already down.",
+      "floor": 0,
+      "x": 343,
+      "y": 265,
+      "where": "The walled garden lane just inside the western wall. All eight sightings on Wowhead are along it, from the north-west mausoleum down past the fountain. He's a rare, reported mostly after the other bosses are dead.",
       "summary": "A rare mob with a small chance to be up. He's hostile to Horde but cannot be attacked or killed by Alliance characters at all. A plain tank-and-spank for the Horde when he does spawn; worth a quick kill if you stumble on him, not worth waiting around for.",
       "abilities": [
         {
@@ -587,7 +594,7 @@
     "Boss order is fixed for Witherfang, The Baron, Bjork and Rath'mael per the confirmed clockwise U-shaped route (entrance north-east, around the south wall, up Market Street, double back south to the graveyard); Viktor the Vile and The Abandoned are genuinely optional side encounters per GameSpot, Warcraft Tavern and Dlonem, and the dungeon's open layout still lets a group deviate.",
     "Two different community sources give different Forever spell IDs for the same abilities (method.gg's larger Forever-specific IDs used here for Frost Nova/Life Drain/Flamestrike/Anti-Magic Shield, versus wowforever.be's lower classic-style IDs for what may be the same spells); we couldn't verify tooltip numbers or the exact IDs in-game ourselves.",
     "Viktor the Vile reportedly doesn't always spawn reliably per Wowhead's Forever beta coverage; whether that's been fixed since launch isn't confirmed.",
-    "The Lordaeron Captain's loot and exact spawn chance aren't documented anywhere we found; Wowhead and MSPaintWoW comments agree he's a long, roaming patrol with no reported fixed spot (one Reddit sighting places him loosely in the dungeon's north-west after all other bosses were dead), so we null his floor/x/y rather than guess a pixel; we could not confirm an NPC id either way in our own sources despite Wowhead listing npc=255699.",
+    "The Lordaeron Captain's spawn chance and the exact ends of his patrol aren't documented. Wowhead's eight player-uploaded sightings all fall in the garden lane inside the western wall, and ForG's map puts him in the same lane.",
     "Loot item ids and quality/slot are from the local wowsims/forever item database (zone 16611) queried directly, which we trust as authoritative for Forever."
   ]
 }

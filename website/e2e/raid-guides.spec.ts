@@ -115,15 +115,6 @@ test("every charted dungeon boss shows its real room", async ({ page, site }, { 
   }
 });
 
-test("an uncharted dungeon room gives movement instructions without a made-up map", async ({ page, site }) => {
-  site.signIn(null);
-  await page.goto("/dungeons/blackmaw-hold/#stop-8-positions");
-  const notes = page.locator("#stop-8-positions");
-  await expect(notes).toContainText("Crimson Wrest");
-  await expect(notes).toContainText("fresh ground");
-  await expect(notes.locator("img, svg.board")).toHaveCount(0);
-});
-
 test("raid pages switch without reload and preserve the selected formation through history", async ({ page, site }) => {
   site.signIn(null);
   await page.goto("/raid-guides/barrow-deeps/#stop-8");

@@ -590,16 +590,22 @@
       "name": "Kroog",
       "positions": [
         {
-          "name": "Rare patrol",
-          "plan": "If you find Kroog, pull him back along the route you already cleared. Keep the rest of the group on that side rather than moving deeper into the stronghold.",
-          "spots": {}
+          "name": "At the hut",
+          "plan": "If he's in, let the tank pull him to the doorway and hold him there, facing the hut. Everyone else stays on the ground you already cleared outside, behind him and clear of Cleave.",
+          "spots": {
+            "boss": [333, 173],
+            "tank": [260, 180],
+            "melee": [400, 167],
+            "ranged": [467, 127],
+            "healer": [493, 200]
+          }
         }
       ],
       "npc_id": null,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "A rare ogre spawn somewhere in the stronghold; no source gives his spot, so he isn't pinned on the map.",
+      "floor": 0,
+      "x": 512,
+      "y": 258,
+      "where": "The small domed hut against the west wall, across the yard from the top of Bossman Toof's bridge. The only sighting uploaded to Wowhead is here. He's a rare, so the hut is often empty.",
       "summary": "An optional rare spawn, not guaranteed to be up on any given run. Kill him if your group happens to find him; don't plan a route around him.",
       "abilities": [
         {
@@ -730,7 +736,8 @@
     "https://thewowdb.com/wow-forever/dungeons/kroldok-stronghold/",
     "https://legendsofazeroth.com/news/krol-dok-stronghold-shortcut-how-to-get-the-compound-key",
     "https://wowforever.be/guides/dungeons/kroldok-stronghold/guide/",
-    "https://www.wowhead.com/forever/npc=262716/kroog"
+    "https://www.wowhead.com/forever/npc=262716/kroog",
+    "https://foreverbase.org/en/db/instance/kroldok-stronghold"
   ],
   "unverified": [
     "Stop positions and the route line are our reading of a fan-made map against several written walkthroughs; the in-game layout may differ in places. This map has no skull icons or text labels marking which building belongs to which boss — every building is drawn with the same generic icon — so stop placement is our best reading of the route descriptions (entrance, the forge-and-fork past Ashka's camp, the bridges, the hilltop keep) against the map's road layout, not a verified 1:1 match to named rooms.",
@@ -740,7 +747,7 @@
     "Bossman Toof's status is contested across sources: Warcraft Tavern ('six bosses inside the dungeon'), Method.gg (infobox: 'Boss Count 6'), thewowdb.com (lists him as boss 5 of 6 with no optional framing), and Warcraft Wiki's own infobox (lists him among the named bosses without the '(rare)' tag it reserves for Kroog) all treat him as one of the six standard encounters — only forg.gg calls him 'a rare outside the fixed order.' This guide follows the majority and marks him required, not optional, flagging the forg.gg outlier here. Multiple independent route write-ups (method.gg, forg.gg, thewowdb.com) and this guide's own stop order agree there is one long wooden bridge with Toof on/at it, not two separate bridges; Warcraft Tavern alone describes 'a pair of large bridges' for this same encounter, which this guide treats as the same discrepancy, unresolved.",
     "The Krol'dok Compound Key's shortcut (Wowhead News, mirrored by Legends of Azeroth) is more solid than most other claims here — both describe the same two doors, directly behind Zarmok and near the Krol'dok Gate left of Tunk's camp — but the exact door locations aren't marked on this map, so the shortcut isn't drawn as a separate route.",
     "The Horde-side questgiver name for the Krol'dok Compound Key chain (paralleling Alliance's confirmed Alphonse Dumas) came only from an unclear-authorship aggregator site and is not named here for that reason.",
-    "Kroog is a reported rare spawn with no confirmed in-dungeon location — Wowhead's NPC page and WoWCensus both give no spawn coordinates for him, and the dungeon journal only places him between Toof and Mugg in listing order, which doesn't pin a map spot — so his floor/x/y are left null rather than guessed; his loot is also explicitly flagged by its source as 'reported, not confirmed.' Treat his stop as a bonus, not a planned part of the route.",
+    "Kroog's spot is lightly sourced. Wowhead has one player-uploaded sighting, which lands on the small hut against the west wall. The same conversion puts Overlord Mugg inside his keep and Bossman Toof at the end of his bridge. Another site says he is in the house to the left of Mugg, but the dome beside Mugg's keep has no door or floor in the game's files, and foreverbase labels the yard in front of it instead. He may have more than one spawn point. His loot is also reported, not confirmed.",
     "All spell ids are unknown/unconfirmed and left null. Ability names and effects are cross-checked across method.gg, forg.gg, thewowdb.com and Warcraft Tavern, not a parsed spell/combat log.",
     "Levels (40-45), player count (5), and the six-boss roster (Grox, Zarmok, Ashka, Nar'gurk, Toof, Mugg, with Kroog as the only rare/bonus spawn) are taken from Warcraft Wiki's infobox and independently matched by Warcraft Tavern, Method.gg, and thewowdb.com; some unclear-authorship aggregator sites describe this as a 10-player dungeon, which this guide treats as an error.",
     "This is a brand-new Forever-only dungeon with no Classic analogue, so none of these boss tactics could be cross-checked against established Classic mechanics; everything here is Forever-specific as reported by the sources above.",

@@ -15,7 +15,6 @@ import {
   formatVideoTime,
   isMapped,
   isMappedMove,
-  isPlaced,
   isMove,
   spellLinker,
   stopId,
@@ -434,19 +433,9 @@ const clipLabel = (clip: VideoClip): string =>
               <p class="stat-where">{stop.where}</p>
             </div>
           </div>
-          {stop.positions &&
-            (isPlaced(guide, stop) ? (
-              <Positions id={`${stopId(stop)}-positions`} guide={guide} stop={stop} linkSpells={linkSpells} />
-            ) : (
-              <section id={`${stopId(stop)}-positions`} aria-labelledby={`${stopId(stop)}-positions-h`}>
-                <h3 id={`${stopId(stop)}-positions-h`}>Positioning</h3>
-                {stop.positions.map(({ name, plan }) => (
-                  <p>
-                    <strong>{name}.</strong> <LinkedText parts={linkSpells(plan)} />
-                  </p>
-                ))}
-              </section>
-            ))}
+          {stop.positions && (
+            <Positions id={`${stopId(stop)}-positions`} guide={guide} stop={stop} linkSpells={linkSpells} />
+          )}
           <RoleBriefing id={`${stopId(stop)}-roles`} notes={stop} linkSpells={linkSpells} />
           {stop.abilities.length > 0 && (
             <section class="mechanics" id={`${stopId(stop)}-mechanics`} aria-labelledby={`${stopId(stop)}-mechanics-h`}>

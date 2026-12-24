@@ -168,14 +168,20 @@
         {
           "name": "Terrify",
           "plan": "Clear a patch of the cloister around the spawn. Pull Azshir to one side and fan out on cleared ground so a fear does not send you into the next pack. Keep an interrupt in range for Soul Siphon.",
-          "spots": {}
+          "spots": {
+            "boss": [347, 84],
+            "tank": [310, 84],
+            "melee": [377, 109],
+            "ranged": [335, 126],
+            "healer": [288, 121]
+          }
         }
       ],
       "npc_id": 6490,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Somewhere in the Forlorn Cloister; one of three rares that share a pool of spawn points scattered through the courtyard, so this guide doesn't pin one spot.",
+      "where": "The Forlorn Cloister, at one of six spawn points spread over its lawns. Three rares share those points and at most one is up, so there's no single pin. The markers show one of them.",
       "summary": "One of three rares that can replace a plain Unfettered Spirit spawn point; at most one is up on any given run, often none. Terrify fears the whole group, which can run people into nearby packs if the area isn't already clear.",
       "abilities": [
         {
@@ -234,14 +240,20 @@
         {
           "name": "Cleave",
           "plan": "Pull back into the cleared part of the cloister. The tank faces the Champion away from the group, with everyone else behind him and out of Cleave.",
-          "spots": {}
+          "spots": {
+            "boss": [268, 266],
+            "tank": [231, 266],
+            "melee": [298, 239],
+            "ranged": [261, 222],
+            "healer": [219, 232]
+          }
         }
       ],
       "npc_id": 6488,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Somewhere in the Forlorn Cloister; one of three rares that share a pool of spawn points scattered through the courtyard, so this guide doesn't pin one spot.",
+      "where": "The Forlorn Cloister, at one of six spawn points spread over its lawns. Three rares share those points and at most one is up, so there's no single pin. The markers show one of them.",
       "summary": "A melee-only rare that can replace a plain Unfettered Spirit spawn. Simple tank-and-spank, dangerous mainly for Cleave on whoever stands beside the tank.",
       "abilities": [
         {
@@ -294,19 +306,33 @@
         {
           "name": "Before the cloud",
           "plan": "Leave the tank a clear path across the courtyard, away from ranged and the next pack.",
-          "spots": {}
+          "spots": {
+            "boss": [332, 54],
+            "tank": [298, 69],
+            "melee": [367, 45],
+            "ranged": [342, 109],
+            "healer": [298, 114]
+          },
+          "moves": [[298, 69, 244, 79]]
         },
         {
           "name": "Poison Cloud",
           "plan": "Lead Ironspine along that path when the cloud appears. Melee should circle the poison instead of following directly through it.",
-          "spots": {}
+          "spots": {
+            "boss": [263, 74],
+            "tank": [226, 79],
+            "melee": [278, 104],
+            "ranged": [244, 123],
+            "healer": [204, 123]
+          },
+          "danger": [[332, 54, 30]]
         }
       ],
       "npc_id": 6489,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Somewhere in the Forlorn Cloister; one of three rares that share a pool of spawn points scattered through the courtyard, so this guide doesn't pin one spot.",
+      "where": "The Forlorn Cloister, at one of six spawn points spread over its lawns. Three rares share those points and at most one is up, so there's no single pin. The markers show one of them.",
       "summary": "The third possible rare. Poison Cloud covers the ground around him and Curse of Weakness saps physical damage, so positioning and a curse-remover both matter.",
       "abilities": [
         {
@@ -536,7 +562,7 @@
     "Stop positions come from this server's creature spawn coordinates (Classic-era data, AzerothCore) projected onto the map, not the maps' own skull marks, which on revamped wings like this one mark different, retail-only NPCs.",
     "No fully-dedicated Forever source confirms the exact pull-by-pull trash layout; the fast/safer split (which packs a geared group can run past vs. a weaker group should clear) is our tactical call built from the general Classic/Forever boss and trash descriptions, not a published route.",
     "The level band differs slightly between sources: community sources give 30-38 (used here), while the in-game Group Finder lists one combined entry for all four Scarlet Monastery wings from level 30 and the dungeon itself allows entry from 20.",
-    "Azshir the Sleepless, Fallen Champion, and Ironspine have no Blizzard journal skull (they're not fixed journal bosses); Zygor's converted guide, Wowhead's Forever overview, and a Wowhead comment on Fallen Champion/Ironspine describe six (Zygor/Wowhead) or multiple possible spawn points scattered through the Forlorn Cloister, shared by all three rares, with only one of the three up on a given run. AzerothCore's creature table lists one spawn row per rare, but that's one point from the shared pool, not a dedicated fixed spot for that rare, so floor/x/y are left null rather than pinned to one of the possible spots. The spawn mechanic itself (killing trash raises the odds one replaces a plain Unfettered Spirit) is Classic-era, with no Forever-specific change found, so it is treated as carried over unchanged.",
+    "Azshir the Sleepless, Fallen Champion, and Ironspine have no Blizzard journal skull (they're not fixed journal bosses); Zygor's converted guide, Wowhead's Forever overview, and a Wowhead comment on Fallen Champion/Ironspine describe six (Zygor/Wowhead) or multiple possible spawn points scattered through the Forlorn Cloister, shared by all three rares, with only one of the three up on a given run. AzerothCore's creature table lists one spawn row per rare, but that's one point from the shared pool, not a dedicated fixed spot for that rare, so floor/x/y are left null rather than pinned to one of the possible spots. The spawn mechanic itself (killing trash raises the odds one replaces a plain Unfettered Spirit) is Classic-era, with no Forever-specific change found, so it is treated as carried over unchanged. Their pictures show the whole cloister from the game's own files, with the markers at one of the six shared points.",
     "Vorrel's Revenge's in-game experience reward was not published anywhere found; only Hearts of Zeal's (7,850 XP) is confirmed for Forever.",
     "Nancy Vishas, the elite required for Vorrel's Revenge, is outside this dungeon (Lordamere Lake shore in Alterac Mountains); her NPC ID was not found in the local loot data and is left out rather than guessed.",
     "Item quality tags for the Forever-new drops (Painwalker Buckler, Polished Skullcap) are taken from a community stat-line writeup, not independently reconfirmed against a live Forever item database page.",

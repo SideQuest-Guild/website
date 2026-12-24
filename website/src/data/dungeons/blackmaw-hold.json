@@ -40,7 +40,7 @@
     {
       "map": "floor-1.jpg",
       "title": "Blackmaw Grove and the outdoor approach",
-      "note": "The furbolg village of Blackmaw Grove, where the tunnel from Azshara opens out, with Festering Grotto (and Withermaw) to the north past Blackmaw Stillwater lake, Impaan the Imprisoner said by several guides to be up an unmapped hill path to the south, and Bonesnout's Thicket across a suspended bridge to the east. The winding indoor halls of Blackmaw Hold itself lie further east past the thicket and aren't drawn on this map.",
+      "note": "The furbolg village of Blackmaw Grove, where the tunnel from Azshara opens out, with Festering Grotto (and Withermaw) to the north past Blackmaw Stillwater lake, Impaan the Imprisoner on top of the Defiled Peak, the hill to the south, and Bonesnout's Thicket across a suspended bridge to the east. The winding indoor halls of Blackmaw Hold itself lie further east past the thicket and aren't drawn on this map.",
       "credit": {
         "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
         "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
@@ -128,19 +128,34 @@
         {
           "name": "Defiled Peak",
           "plan": "Hold Impaan on cleared ground at the top of the hill. Keep an interrupter within reach of his Shadowbolts.",
-          "spots": {}
+          "spots": {
+            "boss": [283, 134],
+            "tank": [233, 134],
+            "melee": [265, 171],
+            "ranged": [347, 75],
+            "healer": [256, 75]
+          }
         },
         {
           "name": "Imp shield",
           "plan": "When he calls for imps, leave the tank on Impaan and move damage to the three imps. Regroup on him only after the last imp dies.",
-          "spots": {}
+          "spots": {
+            "boss": [247, 125],
+            "tank": [197, 125],
+            "add": [320, 153],
+            "third": [347, 116],
+            "fourth": [283, 171],
+            "melee": [338, 171],
+            "ranged": [357, 66],
+            "healer": [265, 66]
+          }
         }
       ],
       "npc_id": 247206,
-      "floor": null,
-      "x": null,
-      "y": null,
-      "where": "Up a winding path to a hill called the \"Defiled Peak\", fought after Withermaw and before Bonesnout per ForG's numbered walkthrough (Leg 3 of 7: \"Back in the grove, to the right of the entrance, he roams the top of the southern hill (Defiled Peak)\"). Warcraft Tavern (\"a winding uphill path in the Blackmaw Grove to reach the Defiled Peak\") and two independently-written Mobalytics guides (\"found along the right-hand/right path up the hill from the entrance\") all agree. No peak by that name, or any path climbing the southern ridge, is drawn on this fan map — only the plain mountain border — so this guide doesn't guess a pin for him, rather than placing him in the open grove as an earlier pass here did; that placement cited Wow-Pro and Wowcalc, but Wowcalc's own text never actually gives his location and Wow-Pro's site currently refuses every connection with a broken TLS certificate and can't be checked. ForG also notes no quest needs him, so a group can skip him outright.",
+      "floor": 0,
+      "x": 390,
+      "y": 456,
+      "where": "The top of the Defiled Peak, the hill on your right as you enter the grove. Take the winding path up. He roams the hilltop.",
       "summary": "A satyr boss who periodically shouts \"Imps!!\" and summons three imp adds that shield him with 99% damage reduction while they live. Otherwise he just lobs shadowbolts at the tank.",
       "abilities": [
         {
@@ -288,19 +303,31 @@
         {
           "name": "Profane Totems",
           "plan": "Set up by Elder Bramblesnap. Keep the tank between the Elder and incoming beasts while damage dealers follow his channel from totem to totem.",
-          "spots": {}
+          "spots": {
+            "ally": [320, 180],
+            "tank": [320, 125],
+            "melee": [270, 207],
+            "ranged": [361, 244],
+            "healer": [306, 262]
+          }
         },
         {
           "name": "Exposed spirit",
           "plan": "Once the last totem falls, move off the Elder and into interrupt range of the spirit for Fireball.",
-          "spots": {}
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 134],
+            "melee": [288, 212],
+            "ranged": [370, 235],
+            "healer": [315, 271]
+          }
         }
       ],
       "npc_id": 247231,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Inside Blackmaw Hold's interior: from the hold's entrance (across the bridge past Withermaw's grotto), head left along a winding corridor, cross a hollowed-out tree-trunk bridge, then take a side-passage south, per Warcraft Tavern's narrated walkthrough. The fight starts by speaking to the friendly furbolg Elder Bramblesnap. Skipped by geared groups who instead jump down the ledge right at the hold's entrance, landing straight at Blackmaw Behemoth. Past the edge of the available fan map, which only covers the outdoor approach — no position is shown for this stop.",
+      "where": "The big ringed pit out in the open, below the first long cave. Cross the bridge past Bonesnout's Thicket, follow the cave down and take the side path to the right (south-east). Talk to Elder Bramblesnap to start. Groups that jump the ledge at the hold's entrance skip him.",
       "summary": "Starts invulnerable behind three Profane Totems. Speak to the friendly furbolg Elder Bramblesnap to begin; he channels on one totem at a time (the only one that can be damaged) while Ethereal adds spawn and try to kill him. Once all three totems die the boss itself is a simple burn.",
       "abilities": [
         {
@@ -353,19 +380,33 @@
         {
           "name": "Feral Spirits",
           "plan": "Clear the Devotees, then let the tank gather both spirits in the open chamber before using area damage.",
-          "spots": {}
+          "spots": {
+            "boss": [320, 142],
+            "tank": [320, 195],
+            "add": [278, 180],
+            "third": [362, 180],
+            "melee": [278, 226],
+            "ranged": [370, 257],
+            "healer": [308, 280]
+          }
         },
         {
           "name": "Chain Lightning",
           "plan": "Fan out across the cleared room rather than staying in the same pack as the spirits. Keep the tank in sight and an interrupt close to Bloodmane.",
-          "spots": {}
+          "spots": {
+            "boss": [320, 157],
+            "tank": [320, 111],
+            "melee": [370, 195],
+            "ranged": [239, 203],
+            "healer": [320, 280]
+          }
         }
       ],
       "npc_id": 247209,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Further into Blackmaw Hold's interior: after Unbound Spirit, return to the main corridor and continue east and down with a wall on the right to reach a wide chamber, per Warcraft Tavern's narrated walkthrough. Skipped by geared groups who instead jump down the ledge right at the hold's entrance, landing straight at Blackmaw Behemoth. Past the edge of the available fan map, which only covers the outdoor approach — no position is shown for this stop.",
+      "where": "The wide round chamber in the Depths of the Elders. From the fork in the first cave, take the east path and keep going down. Groups that jump the ledge at the hold's entrance skip him.",
       "summary": "Clear the non-elite Blackmaw Devotees crowding the room before pulling the boss. He opens by summoning two hard-hitting Feral Spirits, then fights like a real shaman with Chain Lightning and Purge.",
       "abilities": [
         {
@@ -424,19 +465,33 @@
         {
           "name": "Clawbert first",
           "plan": "Turn the Behemoth away from the party and keep the group on Clawbert, clear of Whirlwind. Save interrupts for the roars.",
-          "spots": {}
+          "spots": {
+            "boss": [364, 169],
+            "tank": [394, 132],
+            "add": [290, 250],
+            "melee": [327, 272],
+            "ranged": [268, 184],
+            "healer": [298, 125]
+          }
         },
         {
           "name": "After the feast",
           "plan": "Once the Behemoth eats Clawbert, return to its back. Leave a clear path out of the next Whirlwind and come back in after the spin.",
-          "spots": {}
+          "spots": {
+            "boss": [357, 206],
+            "tank": [401, 184],
+            "melee": [316, 228],
+            "ranged": [283, 154],
+            "healer": [313, 102]
+          },
+          "moves": [[316, 228, 261, 243]]
         }
       ],
       "npc_id": 247207,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Leave Elder Shaman Bloodmane's chamber on the opposite end heading north, then turn right after a ramp to reach this room, per Warcraft Tavern's narrated walkthrough. Geared groups reach it directly from the hold's entrance by jumping down a ledge (Slow Fall, Levitate, or a racial like Walk on Air makes the landing safe), skipping both Unbound Spirit and Elder Shaman Bloodmane and most of the interior corridors. Past the edge of the available fan map, which only covers the outdoor approach — no position is shown for this stop.",
+      "where": "The big hall in the Depths of the Burrow. Leave Bloodmane's chamber by the far side and take the ramp down. Jumping the ledge at the hold's entrance (with Slow Fall, Levitate or similar) lands you here directly. The sparkling hole down to Varrox is at the south end.",
       "summary": "A two-phase dual fight. Clawbert is a small furbolg shaman casting Lightning Bolt and an uninterruptible Restore that fully heals the Behemoth — focus him down first and ignore the Behemoth. Once Clawbert dies the Behemoth eats him, healing to full and gaining his abilities alongside its own.",
       "abilities": [
         {
@@ -501,19 +556,34 @@
         {
           "name": "Crimson Wrest",
           "plan": "Leave space around the tank for the player Varrox pulls in. Everyone else moves away from the marked player before Nightmare Detonation.",
-          "spots": {}
+          "spots": {
+            "boss": [353, 205],
+            "tank": [387, 238],
+            "target": [328, 147],
+            "melee": [303, 230],
+            "ranged": [245, 122],
+            "healer": [211, 197]
+          },
+          "moves": [[328, 147, 362, 80]]
         },
         {
           "name": "After the blast",
           "plan": "Walk Varrox onto fresh ground along the edge of the pool. Keep the old void zones behind the group and the next escape route open.",
-          "spots": {}
+          "spots": {
+            "boss": [387, 255],
+            "tank": [420, 289],
+            "melee": [341, 280],
+            "ranged": [420, 205],
+            "healer": [270, 272]
+          },
+          "danger": [[328, 155, 32]]
         }
       ],
       "npc_id": 247234,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Down a sparkling hole in Clawbert's room, dropping into a large pool directly in front of him, per Warcraft Tavern's narrated walkthrough. This is the dungeon's final boss and the kill needed for the Master Spelunker Legacy point. The Barrow Deeps raid entrance sits just behind him. Past the edge of the available fan map, which only covers the outdoor approach — no position is shown for this stop.",
+      "where": "The pool cave under the Behemoth's hall. Drop through the sparkling hole at that hall's south end and he is right in front of you in the purple circle. The Barrow Deeps raid entrance is behind him.",
       "summary": "Mostly a manageable tank-and-spank with one dangerous mechanic: he yanks a random player toward him and then detonates them, dealing heavy AoE damage and leaving a persistent damage pool on the ground.",
       "abilities": [
         {
@@ -640,13 +710,13 @@
   ],
   "unverified": [
     "Blackmaw Hold has no single fixed path for its indoor half (confirmed independently by Warcraft Tavern, Wowcalc and Wow-Pro, all of whom describe \"several routes\"/\"no set path\"); the outdoor order followed here is Withermaw, then Impaan, then Bonesnout. ForG's numbered walkthrough has Withermaw at Leg 2 of 7, reached first from the entrance, and Impaan at Leg 3, with Bonesnout fought right afterward on the way to the central bridge; Warcraft Tavern's prose likewise reaches Festering Grotto (Withermaw) before Bonesnout's Thicket. Wowcalc's boss list agrees Withermaw comes first but orders Bonesnout ahead of Impaan instead of after him; ForG's turn-by-turn directions are the more detailed of the two sources and are followed here. An earlier pass at this guide had Impaan first and Withermaw last, an order no source actually supports once checked. For the indoor half, Wowcalc's explicit numbered route and Warcraft Tavern's narrated walkthrough (left from the hold's entrance, a side-passage to Unbound Spirit, back to the main corridor and on to Elder Shaman Bloodmane's chamber, then north to Blackmaw Behemoth, Varrox last) agree with each other and are followed here; Wow-Pro instead groups Blackmaw Behemoth before Unbound Spirit in its diagram, but doesn't narrate turn-by-turn directions the way Warcraft Tavern does, so its grouping order is treated as the less precise of the two.",
-    "Only the outdoor approach (Blackmaw Grove, Festering Grotto, Blackmaw Stillwater, Bonesnout's Thicket) is drawn on the available fan map; the winding indoor halls of Blackmaw Hold itself aren't, so Unbound Spirit, Elder Shaman Bloodmane, Clawbert/Blackmaw Behemoth and Varrox Bleakhoof have no floor/x/y here rather than a guessed pin — the site lists them without a map marker. The drawn route line stops at Bonesnout's Thicket, the last stop the fan map actually covers; Impaan's unmapped \"Defiled Peak\" detour and the four scattered Legashi Ritualists also have no position, for the reasons given below.",
+    "Only the outdoor approach is drawn on the fan map, so Unbound Spirit, Elder Shaman Bloodmane, Clawbert and the Blackmaw Behemoth, and Varrox Bleakhoof have no pin, and the route line stops at Bonesnout's Thicket. Their room pictures are drawn from the game's own files. ForG's interior floor maps match that geometry room for room, and the bosses' places in it come from ForG's pins, which it calls approximate.",
     "Whether Withermaw is actually the 'rotting bear reached by swimming a lake' described in Blizzard's own preview (with lava-pool-leaving mechanics) is ConquestCapped's inference, not independently confirmed against this specific NPC; its listed abilities here come from Method's and Wow-Pro's direct encounter writeups instead.",
     "No source gave the Legashi Ritualist any confirmed combat ability beyond granting Bonesnout's damage shield; its abilities list is left empty rather than guessed.",
     "Impaan's tank-targeted shadowbolts are cast under several different \"Imp-\" prefixed names per Method; only one example spell id (Impalpable Shadowbolt) was found and is used to represent all of them.",
     "Blackmaw Magic and Get to the Roots of It have different quest IDs per faction (and the Horde/Alliance givers differ); this guide lists one combined note per quest without a single wowhead_id rather than picking one faction's ID.",
     "The ledge-jump shortcut right at Blackmaw Hold's entrance is described by Warcraft Tavern as dropping a group straight to Blackmaw Behemoth, skipping both Unbound Spirit and Elder Shaman Bloodmane (and the corridors between them) rather than just one boss; both are marked optional here for that reason.",
-    "Impaan's exact spot: ForG's numbered walkthrough (\"to the right of the entrance, he roams the top of the southern hill (Defiled Peak)\"), Warcraft Tavern (\"a winding uphill path in the Blackmaw Grove to reach the Defiled Peak\") and two independently-written Mobalytics guides (\"found along the right-hand/right path up the hill from the entrance\") all agree he's on an unlabeled hill, not patrolling the open grove. An earlier pass at this guide placed him in the open grove citing Wow-Pro and Wowcalc, but neither source actually supports that once checked here: Wowcalc's own text never gives his location at all, and Wow-Pro's site currently refuses every connection with a broken TLS certificate and can't be read. No peak by that name, or any path climbing the southern ridge, is drawn on this fan map (only the plain mountain border), so this guide leaves him unpinned rather than guessing a hillside; ForG also notes no quest needs him, so a group can skip him outright.",
+    "Impaan roams the top of the Defiled Peak, so his pin is approximate. ForG's map, Warcraft Tavern and two Mobalytics guides all agree on the hill, and ForG's pin lands on its flat top in the game's own terrain. The fan map draws neither the peak's name nor the path up.",
     "No source places the four Legashi Ritualists at one spot: Warcraft Tavern has them \"throughout the thicket\", and ForG and Mobalytics describe them only as scattered around Bonesnout's own patrol without naming a single room or landmark. The pull stop here has no floor/x/y for that reason rather than a guessed point."
   ]
 }

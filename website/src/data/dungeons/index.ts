@@ -388,8 +388,8 @@ export function validateGuide(guide: Guide): void {
     const halfWidth = positionWidth(stop) / 2;
     for (const phase of stop.positions ?? []) {
       const where = `${guide.slug}: ${stop.name}, ${phase.name}`;
-      if (!phase.plan || isPlaced(guide, stop) !== Boolean(Object.keys(phase.spots).length)) {
-        throw new Error(`${where}: expected a plan with markers only on encounters with a picture`);
+      if (!phase.plan || !isPlaced(guide, stop) || Object.keys(phase.spots).length === 0) {
+        throw new Error(`${where}: expected a plan with markers, and a picture to put them on`);
       }
       for (const [role, [x, y]] of Object.entries(phase.spots)) {
         if (Math.abs(x - 320) > halfWidth - 14 || y < 14 || y > 346) {
