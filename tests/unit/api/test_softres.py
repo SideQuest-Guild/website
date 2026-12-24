@@ -1186,15 +1186,15 @@ async def test_addon_rules_reach_the_sheet_and_an_older_addon_leaves_them(
     )
     made = exported["generated_at"]
 
-    async def upload(seq: int, **extra: object) -> dict:
-        payload = _sqr1(code=sheet["code"], generated_at=made, seq=seq, entries=[], **extra)
+    async def upload(seq: int, *, rules: dict | None = None, downed: list[str] | None = None) -> dict:
+        payload = _sqr1(code=sheet["code"], generated_at=made, seq=seq, entries=[], rules=rules, downed_bosses=downed)
         response = await softres_client.post(f"{path}/addon", json={"payload": payload})
         assert response.status_code == 200, response.text
         return (await softres_client.get(path)).json()["boss_plan"]
 
     plan = await upload(2, rules={"late": "one", "hr_kinds": ["patterns", "boe"]})
     assert (plan["late_rule"], plan["hr_kinds"]) == ("one", ["boe", "patterns"])
-    plan = await upload(3, downed_bosses=[plan["order"][0]])
+    plan = await upload(3, downed=[plan["order"][0]])
     assert (plan["late_rule"], plan["hr_kinds"]) == ("one", ["boe", "patterns"])
 
 
