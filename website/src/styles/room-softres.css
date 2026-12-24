@@ -556,10 +556,87 @@
 }
 
 /* ——— Leader tools ——— */
-.leader-tools-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: clamp(24px, 2.4vw, 40px);
+#leader-chamber {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--stone);
+}
+.leader-bar,
+.leader-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+#h-leader {
+  margin: 0 auto 0 0;
+  font: 500 22px var(--display);
+  color: var(--gold-hi);
+}
+#leader-chamber :is(.btn, .btn-quiet) {
+  min-height: 40px;
+  padding-inline: 16px;
+  text-transform: none;
+  font: inherit;
+  letter-spacing: normal;
+}
+.leader-options {
+  margin: 6px -8px 0;
+  gap: 0 4px;
+}
+.leader-options :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  font: inherit;
+  min-height: 40px;
+  padding: 0 8px;
+  color: var(--mist);
+}
+.leader-options :is(button, a):is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--gold-hi);
+  border-bottom-color: var(--gold);
+}
+#leader-chamber [hidden] {
+  display: none;
+}
+#leader-chamber .form-row:not(.token-form) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr));
+  gap: 0 16px;
+}
+#leader-chamber .field-check {
+  margin-top: 16px;
+}
+#leader-chamber .field :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+}
+#leader-chamber .form-actions {
+  margin-top: 16px;
+}
+#delete-sheet-btn {
+  margin-left: auto;
+  color: var(--error);
+}
+@media (max-width: 560px) {
+  #h-leader {
+    flex-basis: 100%;
+  }
+  .leader-bar .btn,
+  .leader-bar .btn-quiet {
+    flex: 1 0 auto;
+  }
+  .leader-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .leader-options :is(button, a) {
+    min-height: 44px;
+  }
 }
 .softres-history-list {
   display: grid;

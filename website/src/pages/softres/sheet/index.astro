@@ -88,15 +88,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         <a href="#h-share">Share</a>
         <a href="#h-identity">My reserves</a>
         <a href="#h-loot">Loot table</a>
-        <a href="#h-leader">Leader tools</a>
-        <button type="button" class="btn-quiet" id="copy-addon-btn">
-          Copy for addon
-        </button>
-        <button type="button" class="btn-quiet" id="download-csv-btn">
-          Download CSV
-        </button>
       </nav>
-      <p class="status" id="export-status" role="status" aria-live="polite"></p>
       <div id="empty-sheet-import" hidden>
         <p class="chamber-intro">
           Already collected reserves on Softres.it? Import them here to keep this sheet's link. A locked raid will lock
@@ -257,125 +249,122 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       </form>
     </section>
 
-    <section class="chamber" aria-labelledby="h-leader" id="leader-chamber" hidden>
-      <h2 class="chamber-title" id="h-leader">
-        Leader tools
-      </h2>
-      <div class="leader-tools-grid">
-        <div>
-          <h3 class="sub-title">Settings</h3>
-          <form id="settings-form" class="form">
-            <div class="form-row">
-              <div class="field">
-                <label for="set-title">Title</label>
-                <input id="set-title" type="text" maxlength="100" required />
-              </div>
-              <div class="field">
-                <label for="set-starts">Start time</label>
-                <input id="set-starts" type="datetime-local" />
-              </div>
-              <div class="field">
-                <label for="set-reserves">SRs per player</label>
-                <input id="set-reserves" type="number" min="1" max="4" />
-              </div>
-              <div class="field">
-                <label for="set-locks">Auto-lock at</label>
-                <input id="set-locks" type="datetime-local" />
-              </div>
-            </div>
-            <div class="form-row">
-              <label class="field-check" for="set-allow-double">
-                <input id="set-allow-double" type="checkbox" />
-                Allow double reserves
-              </label>
-              <label class="field-check" for="set-hide">
-                <input id="set-hide" type="checkbox" />
-                Hide reserves until locked
-              </label>
-            </div>
-            <div class="field">
-              <label for="set-note">Note</label>
-              <textarea id="set-note" maxlength="500" rows="2"></textarea>
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn">
-                Save settings
-              </button>
-              <button type="button" class="btn-quiet" id="lock-toggle-btn">
-                Lock
-              </button>
-            </div>
-            <p class="status" id="settings-status" role="status" aria-live="polite"></p>
-          </form>
-
-          <h3 class="sub-title">Add an item</h3>
-          <form id="add-item-form" class="form">
-            <div class="form-row token-form">
-              <div class="field">
-                <label for="add-item-input">Item id or Wowhead link</label>
-                <input id="add-item-input" type="text" placeholder="278202 or a wowhead.com link" />
-              </div>
-              <button type="submit" class="btn-quiet">
-                Add
-              </button>
-            </div>
-            <p class="status" id="add-item-status" role="status" aria-live="polite"></p>
-          </form>
-
-          <h3 class="sub-title">Add an entry</h3>
-          <form id="add-entry-form" class="form">
-            <div class="form-row">
-              <div class="field">
-                <label for="ae-character">Character</label>
-                <input id="ae-character" type="text" maxlength="24" placeholder="First Surname" required />
-              </div>
-              <div class="field">
-                <label for="ae-class">Class</label>
-                <select id="ae-class">
-                  <option value="">Unknown</option>
-                  {CLASSES.map((c) => (
-                    <option value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
-                  ))}
-                </select>
-              </div>
-              <div class="field">
-                <label for="ae-items">Item ids</label>
-                <input id="ae-items" type="text" placeholder="278202, 278217" required />
-              </div>
-            </div>
-            <div class="field">
-              <label for="ae-note">Note</label>
-              <input id="ae-note" type="text" maxlength="140" />
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn-quiet">
-                Add entry
-              </button>
-            </div>
-            <p class="status" id="add-entry-status" role="status" aria-live="polite"></p>
-          </form>
+    <section aria-labelledby="h-leader" id="leader-chamber" hidden>
+      <div class="leader-bar">
+        <h3 id="h-leader">Leader tools</h3>
+        <button type="button" class="btn-quiet" id="lock-toggle-btn">
+          Lock now
+        </button>
+        <button type="button" class="btn" id="copy-addon-btn">
+          Copy for addon
+        </button>
+      </div>
+      <p class="status" id="export-status" role="status"></p>
+      <div class="leader-options">
+        <button type="button" aria-controls="add-entry-form" aria-expanded="false">
+          Add player
+        </button>
+        <button type="button" aria-controls="add-item-form" aria-expanded="false">
+          Add item
+        </button>
+        <button type="button" aria-controls="settings-form" aria-expanded="false">
+          Settings
+        </button>
+        <button type="button" aria-controls="history-list" aria-expanded="false" id="load-history-btn">
+          History
+        </button>
+        <button type="button" id="download-csv-btn">
+          Download CSV
+        </button>
+        <a href="/pulls/">Pull reviews</a>
+      </div>
+      <p class="status" id="settings-status" role="status"></p>
+      <ul class="softres-history-list" id="history-list" hidden></ul>
+      <form id="settings-form" class="form" hidden>
+        <div class="form-row">
+          <div class="field">
+            <label for="set-title">Title</label>
+            <input id="set-title" type="text" maxlength="100" required />
+          </div>
+          <div class="field">
+            <label for="set-starts">Start time</label>
+            <input id="set-starts" type="datetime-local" />
+          </div>
+          <div class="field">
+            <label for="set-reserves">SRs per player</label>
+            <input id="set-reserves" type="number" min="1" max="4" />
+          </div>
+          <div class="field">
+            <label for="set-locks">Auto-lock at</label>
+            <input id="set-locks" type="datetime-local" />
+          </div>
         </div>
-
-        <div>
-          <h3 class="sub-title">Pull reviews</h3>
-          <p class="aside">
-            <a href="/pulls/">Pull reviews for this raid</a> — replays, deaths and AI notes from the Companion app, as
-            soon as a pull ends.
-          </p>
-
-          <h3 class="sub-title">History</h3>
-          <button type="button" class="btn-quiet" id="load-history-btn">
-            Show history
+        <div class="form-row">
+          <label class="field-check" for="set-allow-double">
+            <input id="set-allow-double" type="checkbox" />
+            Allow double reserves
+          </label>
+          <label class="field-check" for="set-hide">
+            <input id="set-hide" type="checkbox" />
+            Hide reserves until locked
+          </label>
+        </div>
+        <div class="field">
+          <label for="set-note">Note</label>
+          <textarea id="set-note" maxlength="500" rows="2"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn">
+            Save settings
           </button>
-          <ul class="softres-history-list" id="history-list" hidden></ul>
-
-          <h3 class="sub-title">Danger zone</h3>
           <button type="button" class="btn-quiet btn-danger" id="delete-sheet-btn">
             Delete this sheet
           </button>
-          <p class="status" id="delete-status" role="status" aria-live="polite"></p>
         </div>
-      </div>
+        <p class="status" id="delete-status" role="status"></p>
+      </form>
+
+      <form id="add-item-form" class="form" hidden>
+        <div class="form-row token-form">
+          <div class="field">
+            <label for="add-item-input">Item id or Wowhead link</label>
+            <input id="add-item-input" type="text" placeholder="278202 or a wowhead.com link" />
+          </div>
+          <button type="submit" class="btn-quiet">
+            Add
+          </button>
+        </div>
+        <p class="status" id="add-item-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <form id="add-entry-form" class="form" hidden>
+        <div class="form-row">
+          <div class="field">
+            <label for="ae-character">Character</label>
+            <input id="ae-character" type="text" maxlength="24" placeholder="First Surname" required />
+          </div>
+          <div class="field">
+            <label for="ae-class">Class</label>
+            <select id="ae-class">
+              <option value="">Unknown</option>
+              {CLASSES.map((c) => (
+                <option value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+              ))}
+            </select>
+          </div>
+          <div class="field">
+            <label for="ae-note">Note</label>
+            <input id="ae-note" type="text" maxlength="140" />
+          </div>
+        </div>
+        <div class="form-row" id="ae-items"></div>
+        <div class="form-actions">
+          <button type="submit" class="btn-quiet">
+            Save player
+          </button>
+        </div>
+        <p class="status" id="add-entry-status" role="status" aria-live="polite"></p>
+      </form>
     </section>
   </div>
 
@@ -461,6 +450,12 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     }
     return true;
   }
+  function localTime(value: string | null): string {
+    if (!value) return "";
+    const date = new Date(value);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+
   function historyRowHtml(change: SoftresChange): string {
     const action = change.action.replaceAll("_", " ");
     const who = change.character ? `${escapeHtml(change.character)} — ` : "";
@@ -592,7 +587,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const addEntryForm = requireElement<HTMLFormElement>("add-entry-form");
     const aeCharacterInput = requireElement<HTMLInputElement>("ae-character");
     const aeClassSelect = requireElement<HTMLSelectElement>("ae-class");
-    const aeItemsInput = requireElement<HTMLInputElement>("ae-items");
+    const aeItemsInput = requireElement("ae-items");
     const aeNoteInput = requireElement<HTMLInputElement>("ae-note");
     const addEntryStatusEl = requireElement("add-entry-status");
     const copyAddonBtn = requireElement<HTMLButtonElement>("copy-addon-btn");
@@ -1299,20 +1294,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         editClass.value = entry.class ?? "";
         editNote.value = entry.note;
         editError.textContent = "";
-        const hard = sheet.hard_reserves;
-        const options = [...itemsById.values()]
-          .filter((item) => !hard.includes(item.id))
-          .toSorted((a, b) => a.name.localeCompare(b.name))
-          .map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`)
-          .join("");
-        editReserves.innerHTML = Array.from(
-          { length: sheet.reserves_per_player },
-          (_, i) => `<div class="field"><label for="edit-sr-${i}">Reserve ${i + 1}</label>
-            <select id="edit-sr-${i}"><option value="">No pick</option>${options}</select></div>`,
-        ).join("");
-        editReserves.querySelectorAll("select").forEach((select, i) => {
-          select.value = String(entry.items[i] ?? "");
-        });
+        renderPickFields(editReserves, entry.items);
         button.closest("li")?.append(editor);
         editor.hidden = false;
         editCharacter.focus({ preventScroll: true });
@@ -1372,6 +1354,46 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
 
     // ——— Leader tools ———
 
+    function renderPickFields(container: HTMLElement, picks: number[]): void {
+      if (!sheet) return;
+      const hard = sheet.hard_reserves;
+      const options = [...itemsById.values()]
+        .filter((item) => !hard.includes(item.id))
+        .toSorted((a, b) => a.name.localeCompare(b.name))
+        .map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`)
+        .join("");
+      container.innerHTML = Array.from({ length: sheet.reserves_per_player }, (_, i) => {
+        const id = `${container.id}-${i}`;
+        return `<div class="field"><label for="${id}">Reserve ${i + 1}</label>
+          <select id="${id}"><option value="">No pick</option>${options}</select></div>`;
+      }).join("");
+      container.querySelectorAll("select").forEach((select, i) => {
+        select.value = String(picks[i] || "");
+      });
+    }
+
+    const tools = leaderChamberEl.querySelectorAll<HTMLButtonElement>("button[aria-controls]");
+    for (const tool of tools) {
+      tool.addEventListener(
+        "click",
+        () => {
+          const opening = tool.getAttribute("aria-expanded") !== "true";
+          for (const other of tools) {
+            const expanded = opening && other === tool;
+            other.setAttribute("aria-expanded", String(expanded));
+            requireElement(other.getAttribute("aria-controls")!).hidden = !expanded;
+          }
+          if (opening && !addEntryForm.hidden) {
+            renderPickFields(
+              aeItemsInput,
+              Array.from(aeItemsInput.querySelectorAll("select"), (el) => Number(el.value)),
+            );
+          }
+        },
+        { signal },
+      );
+    }
+
     function renderLeaderTools(): void {
       if (!sheet) {
         return;
@@ -1381,9 +1403,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         return;
       }
       setTitleInput.value = sheet.title;
-      setStartsInput.value = sheet.starts_at ? sheet.starts_at.slice(0, 16) : "";
+      setStartsInput.value = localTime(sheet.starts_at);
       setReservesInput.value = String(sheet.reserves_per_player);
-      setLocksInput.value = sheet.locks_at ? sheet.locks_at.slice(0, 16) : "";
+      setLocksInput.value = localTime(sheet.locks_at);
       setAllowDoubleInput.checked = sheet.allow_double;
       setHideInput.checked = sheet.hide_reserves;
       setNoteInput.value = sheet.note;
@@ -1537,13 +1559,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       "submit",
       (event) => {
         event.preventDefault();
-        const items = aeItemsInput.value
-          .split(",")
-          .map((s) => Number(s.trim()))
-          .filter((n) => Number.isFinite(n) && n > 0);
+        const items = Array.from(aeItemsInput.querySelectorAll("select"), (el) => Number(el.value)).filter(Boolean);
         if (items.length === 0) {
           addEntryStatusEl.dataset.tone = "error";
-          addEntryStatusEl.textContent = "Give at least one item id.";
+          addEntryStatusEl.textContent = "Choose at least one reserve.";
           return;
         }
         const body: SoftresEntryBody = {
@@ -1581,7 +1600,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
             );
             await navigator.clipboard.writeText(payload);
             exportStatusEl.dataset.tone = "";
-            exportStatusEl.textContent = "Copied the addon import string.";
+            exportStatusEl.textContent =
+              "Copied. Paste in SideQuest → Raids → Reserves and click Import or Update. Repeat after edits. The same sheet replaces the previous copy.";
           } catch (err) {
             exportStatusEl.dataset.tone = "error";
             exportStatusEl.textContent = statusMessage(err);
@@ -1642,14 +1662,14 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     loadHistoryBtn.addEventListener(
       "click",
       () => {
+        if (historyListEl.hidden) return;
+        historyListEl.innerHTML = '<li class="aside">Loading history…</li>';
         void (async () => {
           try {
             const history = await apiFetch<SoftresChange[]>(`/api/softres/${code}/history`, { signal });
-            historyListEl.hidden = false;
             historyListEl.innerHTML =
               history.length > 0 ? history.map(historyRowHtml).join("") : '<li class="aside">No changes yet.</li>';
           } catch (err) {
-            historyListEl.hidden = false;
             historyListEl.innerHTML = `<li class="aside">${escapeHtml(statusMessage(err))}</li>`;
           }
         })();
@@ -1697,6 +1717,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         return;
       }
       sheet = await fetchSoftresSheet(code, { signal });
+      if (raid) itemsById = raidItemMap(raid, sheet.extra_items);
       myPicks = sheet.mine?.items ?? [];
       renderAll();
     }
@@ -1716,7 +1737,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           apiFetch<SoftresIdentity>("/api/softres/me", { signal }),
         ]);
         sheet = loadedSheet;
-        if (sheet.can_manage) shareChamberEl.before(everyone);
+        if (sheet.can_manage) {
+          emptySheetImport.before(leaderChamberEl);
+          shareChamberEl.before(everyone);
+        }
         raid = raids.find((r) => r.slug === sheet?.raid) ?? null;
         identity = loadedIdentity;
         myPicks = sheet.mine?.items ?? [];
