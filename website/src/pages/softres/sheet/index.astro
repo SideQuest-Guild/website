@@ -177,8 +177,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         </div>
 
         <div class="field">
-          <label for="id-note">Note</label>
-          <input id="id-note" type="text" maxlength="140" placeholder="Optional, e.g. your spec" />
+          <label for="id-spec">Spec</label>
+          <select id="id-spec"></select>
         </div>
       </div>
     </section>
@@ -288,8 +288,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
             </select>
           </div>
           <div class="field">
-            <label for="edit-note">Note</label>
-            <input id="edit-note" type="text" maxlength="140" />
+            <label for="edit-spec">Spec</label>
+            <select id="edit-spec"></select>
           </div>
         </div>
         <div class="form-row" id="edit-reserves"></div>
@@ -453,8 +453,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
             </select>
           </div>
           <div class="field">
-            <label for="ae-note">Note</label>
-            <input id="ae-note" type="text" maxlength="140" />
+            <label for="ae-spec">Spec</label>
+            <select id="ae-spec"></select>
           </div>
         </div>
         <div class="form-row" id="ae-items"></div>
@@ -488,6 +488,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
   import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../../scripts/items";
   import { onPage } from "../../../scripts/page";
   import { reserveGuide } from "../../../scripts/softres-guide";
+  import { fillSpecs } from "../../../scripts/softres-spec";
   import {
     applySoftresAddonPayload,
     clearSoftresToken,
@@ -836,7 +837,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const typedNameWrap = requireElement("identity-typed-name");
     const characterInput = requireElement<HTMLInputElement>("id-character");
     const classSelect = requireElement<HTMLSelectElement>("id-class");
-    const noteInput = requireElement<HTMLInputElement>("id-note");
+    const specSelect = requireElement<HTMLSelectElement>("id-spec");
 
     const lootHiddenNoteEl = requireElement("loot-hidden-note");
     const searchInput = requireElement<HTMLInputElement>("loot-search");
@@ -871,7 +872,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const editor = requireElement<HTMLFormElement>("roster-editor");
     const editCharacter = requireElement<HTMLInputElement>("edit-character");
     const editClass = requireElement<HTMLSelectElement>("edit-class");
-    const editNote = requireElement<HTMLInputElement>("edit-note");
+    const editSpec = requireElement<HTMLSelectElement>("edit-spec");
     const editReserves = requireElement("edit-reserves");
     const editError = requireElement("edit-error");
     const editSave = requireElement<HTMLButtonElement>("edit-save");
@@ -907,7 +908,15 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const aeCharacterInput = requireElement<HTMLInputElement>("ae-character");
     const aeClassSelect = requireElement<HTMLSelectElement>("ae-class");
     const aeItemsInput = requireElement("ae-items");
-    const aeNoteInput = requireElement<HTMLInputElement>("ae-note");
+    const aeSpecSelect = requireElement<HTMLSelectElement>("ae-spec");
+    for (const [classes, specs] of [
+      [classSelect, specSelect],
+      [editClass, editSpec],
+      [aeClassSelect, aeSpecSelect],
+    ] as const) {
+      fillSpecs(classes, specs);
+      classes.addEventListener("change", () => fillSpecs(classes, specs), { signal });
+    }
     const addEntryStatusEl = requireElement("add-entry-status");
     const copyAddonBtn = requireElement<HTMLButtonElement>("copy-addon-btn");
     const downloadCsvBtn = requireElement<HTMLButtonElement>("download-csv-btn");
@@ -1097,8 +1106,11 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     // ——— Identity ———
 
     function applyIdentitySelection(name: string, wowClass: CharClass | null): void {
+      const mine = sheet?.mine?.character === name ? sheet.mine.note : undefined;
+      const same = characterInput.value === name;
       characterInput.value = name;
       classSelect.value = wowClass ?? "";
+      fillSpecs(classSelect, specSelect, mine ?? (same ? undefined : ""));
     }
 
     function renderIdentity(): void {
@@ -1168,8 +1180,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         if (checked && checked.value === OTHER_CHARACTER_VALUE) {
           typedNameWrap.hidden = false;
           if (sheet?.mine) {
-            characterInput.value = sheet.mine.character;
-            classSelect.value = sheet.mine.class ?? "";
+            applyIdentitySelection(sheet.mine.character, sheet.mine.class);
           }
         } else if (checked) {
           typedNameWrap.hidden = true;
@@ -1193,12 +1204,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         characterPickWrap.hidden = true;
         typedNameWrap.hidden = false;
         if (sheet?.mine) {
-          characterInput.value = sheet.mine.character;
-          classSelect.value = sheet.mine.class ?? "";
+          applyIdentitySelection(sheet.mine.character, sheet.mine.class);
         }
-      }
-      if (sheet?.mine) {
-        noteInput.value = sheet.mine.note;
       }
     }
 
@@ -1616,7 +1623,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           character: characterInput.value.trim(),
           wow_class: normalizeClass(classSelect.value),
           items: myPicks,
-          note: noteInput.value.trim(),
+          note: specSelect.value,
         },
         { signal },
       );
@@ -1803,7 +1810,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         editor.dataset.entry = entry.id;
         editCharacter.value = entry.character;
         editClass.value = entry.class ?? "";
-        editNote.value = entry.note;
+        fillSpecs(editClass, editSpec, entry.note);
         editError.textContent = "";
         renderPickFields(editReserves, entry.items);
         button.closest("li")?.append(editor);
@@ -1835,7 +1842,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
               character,
               wow_class: normalizeClass(editClass.value),
               items,
-              note: editNote.value.trim(),
+              note: editSpec.value,
             }),
             signal,
           });
@@ -2196,7 +2203,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           character: aeCharacterInput.value.trim(),
           wow_class: normalizeClass(aeClassSelect.value) || null,
           items,
-          note: aeNoteInput.value.trim(),
+          note: aeSpecSelect.value,
         };
         addEntryStatusEl.dataset.tone = "loading";
         addEntryStatusEl.textContent = "Adding…";
@@ -2204,6 +2211,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           try {
             await apiFetch(`/api/softres/${code}/entries`, { method: "POST", body: JSON.stringify(body), signal });
             addEntryForm.reset();
+            fillSpecs(aeClassSelect, aeSpecSelect);
             renderPickFields(aeItemsInput, []);
             addEntryStatusEl.dataset.tone = "";
             addEntryStatusEl.textContent = "Added.";

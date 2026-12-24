@@ -18,6 +18,7 @@ import {
   type SoftresSheet,
 } from "./softres";
 import { characterMatches } from "./softres-matches";
+import { fillSpecs, specFromTree, specKey } from "./softres-spec";
 import { recommendLoot, type RaidSuggestions } from "./softres-gear";
 
 type Step = "character" | "bosses" | "loot" | "review" | "saved";
@@ -52,6 +53,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
   const fields = el("identity-fields");
   const input = el<HTMLInputElement>("id-character");
   const classes = el<HTMLSelectElement>("id-class");
+  const mySpec = el<HTMLSelectElement>("id-spec");
   const hint = el("id-character-hint");
   const matches = el("id-matches");
   const search = el<HTMLInputElement>("sr-search");
@@ -108,7 +110,11 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
           .then((page) => {
             if (current.aborted || input.value.trim() !== name) return;
             profile = page;
-            if (page.class) classes.value = page.class;
+            if (page.class && page.class !== classes.value) {
+              classes.value = page.class;
+              fillSpecs(classes, mySpec);
+            }
+            if (!mySpec.value) mySpec.value = specFromTree(page.class, page.spec);
             matches.replaceChildren();
             hint.textContent = `Found ${page.name} ${page.surname} on Battle.net${page.class ? ` (${classLabel(page.class)})` : ""}.`;
             if (!guide.hidden && (step === "bosses" || step === "loot")) void loadSuggestions();
@@ -139,6 +145,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
       if (!button) return;
       input.value = button.textContent ?? "";
       classes.value = button.dataset.class ?? "";
+      fillSpecs(classes, mySpec, "");
       input.focus();
       checkName();
     },
@@ -200,7 +207,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
     const { sheet } = draft();
     const wowClass = normalizeClass(classes.value);
     const character = parseCharacterSlug(input.value);
-    const key = `${sheet.raid}/${wowClass}/${character}`;
+    const key = `${sheet.raid}/${wowClass}/${character}/${mySpec.value}`;
     if (key === rankingKey && !requestedSpec && (data || ranking)) return;
     ranking?.abort();
     rankingKey = key;
@@ -215,7 +222,8 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
     const current = ranking.signal;
     const query = new URLSearchParams({ wow_class: wowClass });
     if (character) query.set("character", character);
-    if (requestedSpec) query.set("spec", requestedSpec);
+    const build = requestedSpec ?? specKey(mySpec.value);
+    if (build) query.set("spec", build);
     if (step === "loot") rank();
     try {
       const result = await apiFetch<RaidSuggestions>(
@@ -307,7 +315,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
     el("sr-player").textContent = (
       entry
         ? [sheet.starts_at ? `See you ${startsAt(sheet.starts_at)}` : "Your reserves are saved", entry.note]
-        : [input.value.trim(), sheet.title, el<HTMLInputElement>("id-note").value.trim()]
+        : [input.value.trim(), sheet.title, mySpec.value]
     )
       .filter(Boolean)
       .join(" · ");

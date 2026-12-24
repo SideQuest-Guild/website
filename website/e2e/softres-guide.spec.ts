@@ -152,3 +152,60 @@ test("a linked player can switch builds and search off-spec gear without changin
   await expect(page.locator("#sr-drops li")).toHaveCount(1);
   await expect(page.locator("#sr-drops")).toContainText("Rotcleaver");
 });
+
+test("the spec list follows the character's class, comes from Battle.net and keeps an old note", async ({ page, site }) => {
+  site.signIn(null);
+  await page.route("**/api/softres/me", (route) =>
+    route.fulfill({
+      json: {
+        discord: null,
+        battlenet: { battletag: "Player#123", guild_linked: false },
+        characters: [
+          { name: "Thal", surname: "Windrunner", class: "hunter", level: 60, source: "battlenet" },
+          { name: "Mossy", surname: "Paw", class: "druid", level: 60, source: "battlenet" },
+        ],
+      },
+    }),
+  );
+  await page.route("**/api/characters/mossy-paw", (route) => route.fulfill({ status: 404, json: { detail: "none" } }));
+  await page.goto(url);
+  const guide = page.locator("#sr-guide");
+  await guide.getByRole("button", { name: "See the boss plan", exact: true }).waitFor();
+  const spec = page.locator("#id-spec");
+  await expect(spec.locator("option")).toHaveText(["Not set", "Beast Mastery", "Marksmanship", "Survival"]);
+  await page.locator("label.character-pick", { hasText: "Mossy Paw" }).click();
+  await expect(spec.locator("option")).toHaveText([
+    "Not set",
+    "Balance",
+    "Feral (cat)",
+    "Feral (bear)",
+    "Restoration",
+  ]);
+  await expect(spec).toHaveValue("");
+  await spec.selectOption("Feral (bear)");
+  await page.locator("label.character-pick", { hasText: "Another character" }).click();
+  await page.locator("#id-class").selectOption("mage");
+  await expect(spec.locator("option")).toHaveText(["Not set", "Arcane", "Fire", "Frost"]);
+  await expect(spec).toHaveValue("");
+  await page.locator("#id-class").selectOption("");
+  await expect(spec).toBeDisabled();
+});
+
+test("a leader sets a spec by class, and an older free-text note stays on the list", async ({ page, site }) => {
+  site.signIn(OFFICER);
+  const entries = SOFTRES_SHEET.entries.map((entry, i) =>
+    i ? entry : { ...entry, class: "priest" as const, note: "healing, late 10 min" },
+  );
+  await page.route(`**/api/softres/${SOFTRES_SHEET.code}`, (route) =>
+    route.fulfill({ json: { ...SOFTRES_SHEET, entries, can_manage: true, mine: entries[0] } }),
+  );
+  await page.route("**/entries/*", (route) => route.fulfill({ json: entries[0] }));
+  await page.goto(url);
+  await page.locator(`[data-edit-entry="${entries[0].id}"]`).click();
+  const spec = page.locator("#edit-spec");
+  await expect(spec).toHaveValue("healing, late 10 min");
+  await spec.selectOption("Shadow");
+  const saved = page.waitForRequest((r) => r.method() === "PUT" && r.url().includes("/entries/"));
+  await page.locator("#edit-save").click();
+  expect((await saved).postDataJSON()).toMatchObject({ wow_class: "priest", note: "Shadow" });
+});
