@@ -37,6 +37,28 @@ test("a leader can fill an existing empty sheet without changing its link", asyn
   await expect(page.locator('.softres-item-btn[data-item-id="278202"]')).toContainText("Nox Zul ×2");
 });
 
+test("a deleted sheet can be restored from the sheet list", async ({ page, site }) => {
+  site.signIn(OFFICER);
+  await page.goto("/softres/");
+  await expect(page.locator("#softres-sheet-list li")).toHaveCount(1);
+  await expect(page.locator("#softres-deleted")).toBeHidden();
+  await page.locator("#softres-sheet-list a").click();
+  await page.locator("#leader-chamber").getByRole("button", { name: "Settings", exact: true }).click();
+  page.once("dialog", (dialog) => {
+    expect(dialog.message()).toContain("30 days");
+    void dialog.accept();
+  });
+  await page.getByRole("button", { name: "Delete this sheet" }).click();
+  const deleted = page.locator("#softres-deleted");
+  await expect(deleted).toContainText("deleted by");
+  await expect(page.locator("#softres-sheet-list li")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await deleted.getByRole("button", { name: /^Restore / }).click();
+  await expect(page.locator("#softres-restore-status")).toContainText("Restored");
+  await expect(page.locator("#softres-sheet-list li")).toHaveCount(1);
+  await expect(deleted).toBeHidden();
+});
+
 test("leader tools open above the roster and keep player picks while switching panels", async ({ page, site }) => {
   site.signIn(OFFICER);
   await page.goto("/softres/?softres=Pdy8KL6b");

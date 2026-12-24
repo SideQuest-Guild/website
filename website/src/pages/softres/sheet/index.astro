@@ -2018,7 +2018,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     deleteSheetBtn.addEventListener(
       "click",
       () => {
-        if (!confirm("Delete this sheet? This can't be undone.")) {
+        if (!confirm("Delete this sheet? You can restore it from the Soft reserves page for 30 days.")) {
           return;
         }
         void (async () => {

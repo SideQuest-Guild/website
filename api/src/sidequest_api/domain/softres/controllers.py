@@ -36,6 +36,7 @@ from sidequest_common.schemas import (
     SoftresAddonExport,
     SoftresAddonUpload,
     SoftresChange,
+    SoftresDeletedSheet,
     SoftresDiscordAck,
     SoftresDiscordGroup,
     SoftresDiscordRequest,
@@ -207,6 +208,26 @@ class SoftresController(Controller):
     ) -> list[SoftresSheetSummary]:
         return await softres_service.list_sheets(current_member, officer_role_ids=web_settings.OFFICER_ROLE_IDS)
 
+    @get(
+        "/deleted",
+        operation_id="ListDeletedSoftresSheets",
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER},
+        summary="List deleted soft-reserves sheets",
+        description=(
+            "Returns deleted sheets the signed-in member can still restore: their own, or every one for an officer. "
+            "A sheet is erased 30 days after it was deleted. Latest first, 50 max."
+        ),
+        response_description="The restorable sheets.",
+    )
+    async def list_deleted_sheets(
+        self,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> list[SoftresDeletedSheet]:
+        return await softres_service.list_deleted(current_member, officer_role_ids=web_settings.OFFICER_ROLE_IDS)
+
     @post(
         "/",
         operation_id="CreateSoftresSheet",
@@ -372,7 +393,10 @@ class SoftresController(Controller):
         security=SECURITY_SESSION,
         responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND},
         summary="Delete a soft-reserves sheet",
-        description="Deletes a sheet, its entries and its history (manager: its creator or an officer).",
+        description=(
+            "Hides a sheet everywhere (manager: its creator or an officer). It can be restored for 30 days, then it "
+            "is erased with its entries and history."
+        ),
         response_description="The sheet was deleted.",
     )
     async def delete_sheet(
@@ -391,7 +415,41 @@ class SoftresController(Controller):
             action="softres.delete",
             summary=f"Deleted soft-reserves sheet {code}",
         )
-        await softres_service.delete_sheet(sheet)
+        await softres_service.delete_sheet(sheet, actor=current_member)
+
+    @post(
+        "/{code:str}/restore",
+        operation_id="RestoreSoftresSheet",
+        status_code=204,
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND},
+        summary="Restore a deleted soft-reserves sheet",
+        description=(
+            "Brings back a sheet deleted in the last 30 days, with the same link, picks, kills and history (manager: "
+            "its creator or an officer). Returns 404 when no such sheet is waiting to be restored."
+        ),
+        response_description="The sheet was restored.",
+    )
+    async def restore_sheet(
+        self,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> None:
+        sheet = await softres_service.get_deleted_sheet(code)
+        if not softres_service.can_manage(sheet, current_member, web_settings.OFFICER_ROLE_IDS):
+            msg = "Not this sheet's creator or an officer"
+            raise PermissionDeniedException(msg)
+        await _audit_if_officer(
+            softres_service,
+            sheet,
+            actor=current_member,
+            web_settings=web_settings,
+            action="softres.restore",
+            summary=f"Restored soft-reserves sheet {code}",
+        )
+        await softres_service.restore_sheet(sheet, actor=current_member)
 
     @post(
         "/{code:str}/discord",

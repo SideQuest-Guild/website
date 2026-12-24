@@ -24,7 +24,7 @@ from litestar.exceptions import HTTPException, NotFoundException, PermissionDeni
 from litestar.status_codes import HTTP_409_CONFLICT
 from pydantic import BaseModel
 from pydantic import ValidationError as PydanticValidationError
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
 from sidequest_api.lib.member_auth import is_officer
@@ -39,6 +39,7 @@ from sidequest_common.schemas import (
     QUALITY_LABELS,
     SOFTRES_ADDON_PREFIX,
     SOFTRES_ADDON_RETURN_PREFIX,
+    SOFTRES_DELETED_RETENTION_DAYS,
     SOFTRES_DISCORD_STALE_MINUTES,
     SOFTRES_DISCORD_TIMEOUT_MESSAGE,
     SoftresAddonExport,
@@ -48,6 +49,7 @@ from sidequest_common.schemas import (
     SoftresBossPlan,
     SoftresChange,
     SoftresCharacter,
+    SoftresDeletedSheet,
     SoftresDiscordAck,
     SoftresDiscordGroup,
     SoftresDiscordIdentity,
@@ -71,6 +73,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from uuid import UUID
 
+    from sqlalchemy.ext.asyncio import AsyncSession
     from wow import AsyncClient
 
     from sidequest_api.domain.items.services import ItemsService
@@ -285,6 +288,13 @@ def _sheet_fingerprint(sheet: SoftresSheetRow, entries: list[SoftresEntryRow]) -
     return hashlib.sha256(json.dumps(state, sort_keys=True, default=str).encode()).hexdigest()
 
 
+async def purge_deleted_sheets(session: AsyncSession) -> None:
+    """Erases sheets deleted more than ``SOFTRES_DELETED_RETENTION_DAYS`` ago, with their entries and history."""
+    cutoff = datetime.now(UTC) - timedelta(days=SOFTRES_DELETED_RETENTION_DAYS)
+    await session.execute(delete(SoftresSheetRow).where(SoftresSheetRow.deleted_at <= cutoff))
+    await session.commit()
+
+
 class SoftresSheetRepository(SQLAlchemyAsyncRepository[SoftresSheetRow]):
     """``SoftresSheet`` persistence."""
 
@@ -443,16 +453,53 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
     async def list_sheets(self, member: Member, *, officer_role_ids: list[int]) -> list[SoftresSheetSummary]:
         """Sheets ``member`` created; every sheet if they are an officer. Newest first, 50 max."""
         session = self.repository.session
-        statement = select(SoftresSheetRow).order_by(SoftresSheetRow.created_at.desc()).limit(_MAX_SHEET_LIST)
+        statement = (
+            select(SoftresSheetRow)
+            .where(SoftresSheetRow.deleted_at.is_(None))
+            .order_by(SoftresSheetRow.created_at.desc())
+            .limit(_MAX_SHEET_LIST)
+        )
         if not is_officer(member, officer_role_ids):
             statement = statement.where(SoftresSheetRow.created_by == member.id)
         sheets = (await session.execute(statement)).scalars().all()
         return [await self._summary_schema(sheet) for sheet in sheets]
 
-    async def get_sheet(self, code: str) -> SoftresSheetRow:
-        """The sheet with public id ``code``. 404 if unknown."""
+    async def list_deleted(self, member: Member, *, officer_role_ids: list[int]) -> list[SoftresDeletedSheet]:
+        """Deleted sheets ``member`` can still restore, latest first: their own, or everyone's for an officer."""
+        retention = timedelta(days=SOFTRES_DELETED_RETENTION_DAYS)
+        statement = (
+            select(SoftresSheetRow)
+            .where(SoftresSheetRow.deleted_at > datetime.now(UTC) - retention)
+            .order_by(SoftresSheetRow.deleted_at.desc())
+            .limit(_MAX_SHEET_LIST)
+        )
+        if not is_officer(member, officer_role_ids):
+            statement = statement.where(SoftresSheetRow.created_by == member.id)
+        sheets = (await self.repository.session.execute(statement)).scalars().all()
+        return [
+            SoftresDeletedSheet(
+                **(await self._summary_schema(sheet)).model_dump(),
+                deleted_at=sheet.deleted_at,
+                deleted_by=sheet.deleted_by or "Unknown",
+                erased_at=sheet.deleted_at + retention,
+            )
+            for sheet in sheets
+            if sheet.deleted_at is not None
+        ]
+
+    async def get_deleted_sheet(self, code: str) -> SoftresSheetRow:
+        """The restorable deleted sheet ``code``. 404 if it is live, unknown or past its retention."""
+        cutoff = datetime.now(UTC) - timedelta(days=SOFTRES_DELETED_RETENTION_DAYS)
         sheet = await self.get_one_or_none(code=code)
-        if sheet is None:
+        if sheet is None or sheet.deleted_at is None or sheet.deleted_at <= cutoff:
+            msg = f"No deleted soft-reserves sheet {code}"
+            raise NotFoundException(msg)
+        return sheet
+
+    async def get_sheet(self, code: str) -> SoftresSheetRow:
+        """The sheet with public id ``code``. 404 if unknown or deleted."""
+        sheet = await self.get_one_or_none(code=code)
+        if sheet is None or sheet.deleted_at is not None:
             msg = f"No soft-reserves sheet {code}"
             raise NotFoundException(msg)
         return sheet
@@ -566,9 +613,27 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         )
         return sheet
 
-    async def delete_sheet(self, sheet: SoftresSheetRow) -> None:
-        """Deletes ``sheet`` and its entries/history (``ON DELETE CASCADE``)."""
-        await self.delete(sheet.id, auto_commit=True)
+    async def delete_sheet(self, sheet: SoftresSheetRow, *, actor: Member) -> None:
+        """Hides ``sheet`` everywhere, keeping it restorable until ``purge_deleted_sheets`` erases it."""
+        now = datetime.now(UTC)
+        sheet.deleted_at, sheet.deleted_by = now, actor.display_name
+        await self._log(
+            sheet.id, action="deleted", character=None, before=[], after=[], actor=actor.display_name, at=now
+        )
+
+    async def restore_sheet(self, sheet: SoftresSheetRow, *, actor: Member) -> None:
+        """Brings back a deleted ``sheet`` under the same link, with its picks, kills and history."""
+        if sheet.discord_channel_id is not None:
+            # The Discord group may have started another sheet while this one was gone. A channel has one sheet.
+            taken = select(SoftresSheetRow.id).where(
+                SoftresSheetRow.discord_channel_id == sheet.discord_channel_id,
+                SoftresSheetRow.deleted_at.is_(None),
+            )
+            if (await self.repository.session.execute(taken.limit(1))).scalar_one_or_none() is not None:
+                sheet.discord_status = sheet.discord_invite_url = sheet.discord_error = None
+                sheet.discord_channel_id = sheet.discord_session_id = None
+        sheet.deleted_at = sheet.deleted_by = None
+        await self._log(sheet.id, action="restored", character=None, before=[], after=[], actor=actor.display_name)
 
     # --- Discord one-click PUG group ----------------------------------------------------------------------------
 
@@ -647,6 +712,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         statement = (
             select(SoftresSheetRow)
             .where(
+                SoftresSheetRow.deleted_at.is_(None),
                 SoftresSheetRow.discord_status == "requested",
                 SoftresSheetRow.discord_requested_at >= stale_before,
             )
@@ -707,7 +773,9 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         and members whose linked ``WowCharacter`` (name + surname) matches an entry's character, case-insensitively.
         """
         session = self.repository.session
-        statement = select(SoftresSheetRow).where(SoftresSheetRow.discord_channel_id == channel_id)
+        statement = select(SoftresSheetRow).where(
+            SoftresSheetRow.discord_channel_id == channel_id, SoftresSheetRow.deleted_at.is_(None)
+        )
         sheet = (await session.execute(statement)).scalar_one_or_none()
         if sheet is None:
             msg = f"No soft-reserves Discord group on channel {channel_id}"
@@ -753,7 +821,11 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         session = self.repository.session
         now = datetime.now(UTC)
         existing = (
-            await session.execute(select(SoftresSheetRow).where(SoftresSheetRow.discord_channel_id == channel_id))
+            await session.execute(
+                select(SoftresSheetRow).where(
+                    SoftresSheetRow.discord_channel_id == channel_id, SoftresSheetRow.deleted_at.is_(None)
+                )
+            )
         ).scalar_one_or_none()
         if existing is not None and await self._discord_status(existing, now=now) != "ended":
             msg = "already_linked"
@@ -1656,7 +1728,11 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             raise ValidationException(msg)
 
         session = self.repository.session
-        statement = select(SoftresSheetRow).where(SoftresSheetRow.code == update.code).with_for_update()
+        statement = (
+            select(SoftresSheetRow)
+            .where(SoftresSheetRow.code == update.code, SoftresSheetRow.deleted_at.is_(None))
+            .with_for_update()
+        )
         sheet = (await session.execute(statement)).scalar_one_or_none()
         if sheet is None:
             msg = f"No soft-reserves sheet {update.code}"

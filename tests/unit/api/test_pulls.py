@@ -1009,6 +1009,34 @@ async def test_softres_link_by_leader(
     assert detail["softres_sheet_id"] == sheet_code
 
 
+async def test_deleted_softres_sheet_is_not_linked(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7073, roles=[])
+    async with db_sessionmaker() as session:
+        leader = (await session.execute(select(Member).where(Member.discord_id == 7073))).scalar_one()
+        sheet = SoftresSheetRow(
+            code="DELETED1",
+            raid="hyjal-summit",
+            title="Hyjal PUG",
+            starts_at=BASE_START - timedelta(minutes=30),
+            created_by=leader.id,
+        )
+        session.add(sheet)
+        await session.commit()
+
+    linked = await _upload(member_client, _pull_payload(encounter_id=9004, zone="Hyjal Summit"))
+    async with db_sessionmaker() as session:
+        row = (await session.execute(select(SoftresSheetRow).where(SoftresSheetRow.code == "DELETED1"))).scalar_one()
+        row.deleted_at = datetime.now(UTC)
+        await session.commit()
+    later = await _upload(member_client, _pull_payload(encounter_id=9005, zone="Hyjal Summit"))
+    for uploaded in (linked, later):
+        assert uploaded.status_code == 201, uploaded.text
+        detail = (await member_client.get(f"{PULLS_PATH}/{uploaded.json()['id']}")).json()
+        assert detail["softres_sheet_id"] is None
+
+
 async def test_softres_link_by_reserved_character(
     member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:

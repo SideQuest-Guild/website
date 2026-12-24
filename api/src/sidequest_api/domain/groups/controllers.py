@@ -15,9 +15,11 @@ from litestar.di import NamedDependency, Provide
 from litestar.exceptions import NotFoundException
 from litestar.openapi.datastructures import ResponseSpec
 from litestar.params import JSONBody, Parameter, QueryParameter
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from sidequest_api.domain.groups.dependencies import provide_groups_service
 from sidequest_api.domain.groups.services import GroupsService
+from sidequest_api.domain.softres.services import purge_deleted_sheets
 from sidequest_api.lib.openapi import NOT_AN_OFFICER, NOT_SIGNED_IN, SECURITY_SESSION, GuildIdPath
 from sidequest_common.models import Member
 from sidequest_common.schemas import (
@@ -199,10 +201,11 @@ class GroupVoiceController(Controller):
         "/purge",
         operation_id="PurgeGroupTranscripts",
         status_code=200,
-        summary="Purge expired group transcripts",
+        summary="Purge expired group transcripts and deleted sheets",
         description=(
-            "Deletes transcripts of sessions that ended more than the retention window ago. Returns 404 for any "
-            "guild_id other than the SideQuest server."
+            "Deletes transcripts of sessions that ended more than the retention window ago, and erases soft-reserves "
+            "sheets deleted more than 30 days ago. The bot calls this daily. Returns 404 for any guild_id other than "
+            "the SideQuest server."
         ),
         response_description="How many transcripts were deleted.",
         responses={404: _NOT_THIS_GUILD},
@@ -211,9 +214,11 @@ class GroupVoiceController(Controller):
         self,
         guild_id: GuildIdPath,
         groups_service: NamedDependency[GroupsService],
+        db_session: NamedDependency[AsyncSession],
         web_settings: NamedDependency[WebSettings],
     ) -> GroupTranscriptPurge:
         _require_guild(guild_id, web_settings)
+        await purge_deleted_sheets(db_session)
         return await groups_service.purge_transcripts()
 
 

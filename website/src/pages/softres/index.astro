@@ -140,6 +140,12 @@ import "../../styles/room-softres.css";
         Loading…
       </p>
       <ul class="quest-log" id="softres-sheet-list"></ul>
+      <div id="softres-deleted" hidden>
+        <h3 class="sub-title">Recently deleted</h3>
+        <p class="aside">Restoring keeps the same link, picks, kills and history.</p>
+        <ul class="softres-deleted-list" id="softres-deleted-list"></ul>
+      </div>
+      <p class="status" id="softres-restore-status" role="status" aria-live="polite"></p>
     </section>
   </div>
 
@@ -155,6 +161,7 @@ import "../../styles/room-softres.css";
     DEFAULT_RESERVES_PER_PLAYER,
     MAX_RESERVES_PER_PLAYER,
     MIN_RESERVES_PER_PLAYER,
+    type SoftresDeletedSheet,
     type SoftresRaid,
     type SoftresSettingsBody,
     type SoftresSheet,
@@ -194,6 +201,20 @@ import "../../styles/room-softres.css";
       </a>
     </li>`;
   }
+  function day(value: string): string {
+    return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(value));
+  }
+  function deletedRow(sheet: SoftresDeletedSheet): string {
+    const entryWord = sheet.entry_count === 1 ? "entry" : "entries";
+    return `
+    <li>
+      <span>
+        <span class="quest-name">${escapeHtml(sheet.title)}</span>
+        <span class="quest-meta">${escapeHtml(sheet.raid_name)} · ${sheet.entry_count} ${entryWord} · deleted by ${escapeHtml(sheet.deleted_by)} ${day(sheet.deleted_at)} · restorable until ${day(sheet.erased_at)}</span>
+      </span>
+      <button type="button" class="btn-quiet" data-restore="${escapeHtml(sheet.code)}" aria-label="Restore ${escapeHtml(sheet.title)}">Restore</button>
+    </li>`;
+  }
   function raidOptionHtml(raid: SoftresRaid, index: number): string {
     return `
       <label class="raid-pick">
@@ -223,6 +244,9 @@ import "../../styles/room-softres.css";
     const noteInput = requireElement<HTMLTextAreaElement>("sr-note");
     const listStatusEl = requireElement("softres-list-status");
     const listEl = requireElement("softres-sheet-list");
+    const deletedEl = requireElement("softres-deleted");
+    const deletedListEl = requireElement("softres-deleted-list");
+    const restoreStatusEl = requireElement("softres-restore-status");
     const signinLink = requireElement<HTMLAnchorElement>("softres-signin-link");
     const signinImportNoteEl = requireElement("softres-signin-import-note");
     const importLinkInput = requireElement<HTMLInputElement>("sr-import-link");
@@ -260,6 +284,44 @@ import "../../styles/room-softres.css";
         listStatusEl.textContent = statusMessage(err);
       }
     }
+
+    async function loadDeleted(): Promise<void> {
+      try {
+        const sheets = await apiFetch<SoftresDeletedSheet[]>("/api/softres/deleted", { signal });
+        deletedListEl.innerHTML = sheets.map(deletedRow).join("");
+        deletedEl.hidden = sheets.length === 0;
+      } catch (err) {
+        restoreStatusEl.dataset.tone = "error";
+        restoreStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    deletedListEl.addEventListener(
+      "click",
+      (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>("[data-restore]");
+        if (!button) return;
+        button.disabled = true;
+        restoreStatusEl.dataset.tone = "loading";
+        restoreStatusEl.textContent = "Restoring…";
+        void (async () => {
+          try {
+            await apiFetch(`/api/softres/${encodeURIComponent(button.dataset.restore ?? "")}/restore`, {
+              method: "POST",
+              signal,
+            });
+            await Promise.all([loadMySheets(), loadDeleted()]);
+            restoreStatusEl.dataset.tone = "";
+            restoreStatusEl.textContent = "Restored. It's back in your sheets above.";
+          } catch (err) {
+            button.disabled = false;
+            restoreStatusEl.dataset.tone = "error";
+            restoreStatusEl.textContent = statusMessage(err);
+          }
+        })();
+      },
+      { signal },
+    );
 
     createForm.addEventListener(
       "submit",
@@ -327,7 +389,7 @@ import "../../styles/room-softres.css";
       }
       notMemberEl.hidden = true;
       signedInEl.hidden = false;
-      await Promise.all([loadRaids(), loadMySheets()]);
+      await Promise.all([loadRaids(), loadMySheets(), loadDeleted()]);
     }
 
     void render();

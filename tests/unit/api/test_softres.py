@@ -935,6 +935,120 @@ async def test_history_says_what_each_sheet_edit_changed(softres_client: AsyncTe
     assert settings["actor"].startswith("Addon: ")
 
 
+# --- Delete and restore ------------------------------------------------------------------------------------------
+
+
+async def test_deleted_sheet_is_hidden_then_restored_with_everything(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9040)
+    code, path = sheet["code"], f"/api/softres/{sheet['code']}"
+    boss = (await _hyjal_encounters(softres_client))[0]
+    await softres_client.patch(
+        path, json={"hard_reserves": [SEED_OF_UNREASON], "boss_status": {"name": boss, "down": True}}
+    )
+    await softres_client.post(f"{path}/entries", json={"character": "Kept Pick", "items": [DREAMPIERCER]})
+    exported = (await softres_client.get(f"{path}/addon")).json()["payload"]
+    generated_at = json.loads(base64.b64decode(exported.removeprefix("SQS1:")))["generated_at"]
+    before = (await softres_client.get(path)).json()
+
+    assert (await softres_client.post(f"{path}/restore")).status_code == 404, "a live sheet has nothing to restore"
+    assert (await softres_client.delete(path)).status_code == 204
+    assert (await softres_client.get("/api/softres")).json() == []
+    upload = {
+        "payload": _sqr1(
+            code=code,
+            seq=1,
+            generated_at=generated_at,
+            entries=[{"name": "Kept-Pick", "items": [SEED_OF_ETERNITY]}],
+            hard_reserves=[SEED_OF_UNREASON],
+            downed_bosses=[boss],
+        )
+    }
+    for response in (
+        await softres_client.get(path),
+        await softres_client.get(f"{path}/history"),
+        await softres_client.patch(path, json={"title": "Ghost"}),
+        await softres_client.delete(path),
+        await softres_client.put(f"{path}/entry", json={"character": "Too Late", "items": [DREAMPIERCER]}),
+        await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=upload),
+    ):
+        assert response.status_code == 404, response.text
+    [row] = (await softres_client.get("/api/softres/deleted")).json()
+    assert (row["code"], row["entry_count"]) == (code, 1)
+    assert datetime.fromisoformat(row["erased_at"]) - datetime.fromisoformat(row["deleted_at"]) == timedelta(days=30)
+
+    async with AsyncTestClient(app=new_softres_app()) as other:
+        assert (await other.get("/api/softres/deleted")).status_code == 401
+        assert (await other.post(f"{path}/restore")).status_code == 401
+        await login_as(other, discord_state, discord_id=9041)
+        assert (await other.get("/api/softres/deleted")).json() == []
+        assert (await other.post(f"{path}/restore")).status_code == 403
+    async with AsyncTestClient(app=new_softres_app()) as officer:
+        await login_as(officer, discord_state, discord_id=9042, roles=[OFFICER_ROLE_ID])
+        assert [sheet["code"] for sheet in (await officer.get("/api/softres/deleted")).json()] == [code]
+        assert (await officer.post(f"{path}/restore")).status_code == 204
+
+    after = (await softres_client.get(path)).json()
+    for field in ("entries", "hard_reserves", "downed_bosses", "title", "locked", "can_manage"):
+        assert after[field] == before[field]
+    assert (await softres_client.get("/api/softres/deleted")).json() == []
+    actions = [row["action"] for row in (await softres_client.get(f"{path}/history")).json()]
+    assert actions[:2] == ["restored", "deleted"]
+    assert "leader_added" in actions
+    applied = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=upload)
+    assert applied.status_code == 200, "deleting and restoring is not a newer edit"
+
+
+async def test_restore_gives_up_a_discord_group_that_started_another_sheet(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    async def start() -> str:
+        response = await softres_client.post(
+            CREATE_SHEET_FROM_DISCORD_PATH,
+            json={
+                "creator_discord_id": "9043",
+                "raid": "hyjal-summit",
+                "title": "Channel PUG",
+                "channel_id": "1143",
+                "invite_url": "https://discord.gg/abc",
+                "session_id": str(uuid4()),
+            },
+            headers={"X-API-Key": TEST_API_KEY},
+        )
+        assert response.status_code == 201, response.text
+        return response.json()["code"]
+
+    await login_as(softres_client, discord_state, discord_id=9043)
+    first = await start()
+    await softres_client.delete(f"/api/softres/{first}")
+    second = await start()
+    assert (await softres_client.post(f"/api/softres/{first}/restore")).status_code == 204
+    assert (await softres_client.get(f"/api/softres/{first}")).json()["discord"] is None
+    assert (await softres_client.get(f"/api/softres/{second}")).json()["discord"]["status"] == "ready"
+
+
+async def test_daily_purge_erases_only_sheets_past_retention(
+    softres_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    codes = [(await _create_sheet(softres_client, discord_state, discord_id=9044))["code"] for _ in range(3)]
+    for code in codes[:2]:
+        await softres_client.delete(f"/api/softres/{code}")
+    async with db_sessionmaker() as session:
+        expired = (await session.execute(select(SoftresSheetRow).where(SoftresSheetRow.code == codes[0]))).scalar_one()
+        expired.deleted_at = datetime.now(UTC) - timedelta(days=30, minutes=1)
+        await session.commit()
+    # Unreachable from the moment it expires, not only once the purge has run.
+    assert [row["code"] for row in (await softres_client.get("/api/softres/deleted")).json()] == [codes[1]]
+    assert (await softres_client.post(f"/api/softres/{codes[0]}/restore")).status_code == 404
+
+    purge = await softres_client.post(f"/api/guilds/{GUILD_ID}/groups/purge", headers={"X-API-Key": TEST_API_KEY})
+    assert purge.status_code == 200, purge.text
+    async with db_sessionmaker() as session:
+        left = set((await session.execute(select(SoftresSheetRow.code))).scalars())
+    assert left == set(codes[1:])
+
+
 # --- 100-entry cap -----------------------------------------------------------------------------------------------
 
 

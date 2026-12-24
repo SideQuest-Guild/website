@@ -290,6 +290,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         window_end = pull_started_at + timedelta(seconds=SOFTRES_LINK_AFTER)
         stmt = select(SoftresSheetRow).where(
             SoftresSheetRow.raid == slug,
+            SoftresSheetRow.deleted_at.is_(None),
             SoftresSheetRow.starts_at.is_not(None),
             SoftresSheetRow.starts_at >= window_start,
             SoftresSheetRow.starts_at <= window_end,
@@ -369,7 +370,9 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         softres_sheet_code = None
         if pull.softres_sheet_id is not None:
             softres_sheet_code = await self.repository.session.scalar(
-                select(SoftresSheetRow.code).where(SoftresSheetRow.id == pull.softres_sheet_id)
+                select(SoftresSheetRow.code).where(
+                    SoftresSheetRow.id == pull.softres_sheet_id, SoftresSheetRow.deleted_at.is_(None)
+                )
             )
         return PullDetail(
             id=pull.public_id,
@@ -487,7 +490,9 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             channel_id = default_channel_id if is_raid else None
             if is_raid and pull.softres_sheet_id is not None:
                 sheet_channel = await self.repository.session.scalar(
-                    select(SoftresSheetRow.discord_channel_id).where(SoftresSheetRow.id == pull.softres_sheet_id)
+                    select(SoftresSheetRow.discord_channel_id).where(
+                        SoftresSheetRow.id == pull.softres_sheet_id, SoftresSheetRow.deleted_at.is_(None)
+                    )
                 )
                 if sheet_channel is not None:
                     channel_id = sheet_channel

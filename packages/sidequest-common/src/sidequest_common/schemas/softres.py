@@ -38,6 +38,8 @@ MAX_ADDON_PAYLOAD_CHARS = 400_000
 MAX_ADDON_PAYLOAD_BYTES = 300_000
 """Bounds the decoded JSON bytes, defense in depth under `MAX_ADDON_PAYLOAD_CHARS`."""
 
+SOFTRES_DELETED_RETENTION_DAYS = 30
+"""How long a deleted sheet can be restored before it is erased."""
 SOFTRES_DISCORD_STALE_MINUTES = 10
 """A `discord_status == "requested"` older than this reads as `failed` with ``SOFTRES_DISCORD_TIMEOUT_MESSAGE``."""
 
@@ -202,6 +204,14 @@ class SoftresSheetSummary(BaseModel):
     created_at: datetime
 
 
+class SoftresDeletedSheet(SoftresSheetSummary):
+    """A deleted sheet that can still be restored (`GET /api/softres/deleted`)."""
+
+    deleted_at: datetime
+    deleted_by: str
+    erased_at: datetime
+
+
 def _validate_raid_slug(value: str) -> str:
     if value not in SOFTRES_RAID_SLUGS:
         msg = f"Unknown raid '{value}'"
@@ -302,6 +312,8 @@ class SoftresChange(BaseModel):
         "settings",
         "locked",
         "unlocked",
+        "deleted",
+        "restored",
         "discord_requested",
         "discord_ready",
         "discord_failed",

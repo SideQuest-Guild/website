@@ -75,6 +75,9 @@ export type SoftresSheetSummary = Pick<
   "code" | "title" | "raid" | "raid_name" | "starts_at" | "locked" | "entry_count" | "leader_name" | "created_at"
 >;
 
+/** `GET /api/softres/deleted`: a sheet its creator or an officer can bring back until `erased_at`. */
+export type SoftresDeletedSheet = SoftresSheetSummary & { deleted_at: string; deleted_by: string; erased_at: string };
+
 /** One character the viewer may pick as their identity: a Battle.net account character or a known guild
  * character, merged by name (Battle.net wins). */
 export type SoftresCharacter = {
@@ -103,7 +106,9 @@ export type SoftresChangeAction =
   | "created"
   | "settings"
   | "locked"
-  | "unlocked";
+  | "unlocked"
+  | "deleted"
+  | "restored";
 
 /** One row of `GET /api/softres/{code}/history` (manager only), newest first. */
 export type SoftresChange = {

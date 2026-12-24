@@ -278,6 +278,18 @@ export const test = base.extend<{ site: Site }>({
     // Soft reserves: one mutable sheet (deep-cloned so a settings/entry mutation in one test never leaks into the
     // next) and the viewer's token-identified entry (set by PUT /entry when they're not signed in).
     let softresSheet: SoftresSheet = JSON.parse(JSON.stringify(SOFTRES_SHEET));
+    let softresDeleted = false;
+    const softresSummary = () => ({
+      code: softresSheet.code,
+      title: softresSheet.title,
+      raid: softresSheet.raid,
+      raid_name: softresSheet.raid_name,
+      starts_at: softresSheet.starts_at,
+      locked: softresSheet.locked,
+      entry_count: softresSheet.entries.length,
+      leader_name: softresSheet.leader_name,
+      created_at: softresSheet.created_at,
+    });
     let softresMyEntryId: string | null = null;
     let softresMyToken: string | null = null;
     // Resolves the viewer's own entry: a signed-in member always sees their tracked entry; an anonymous (typed-name)
@@ -1495,19 +1507,29 @@ export const test = base.extend<{ site: Site }>({
         if (!me?.is_guild_member) {
           return json(route, { detail: "Not signed in" }, 401);
         }
-        return json(route, [
-          {
-            code: softresSheet.code,
-            title: softresSheet.title,
-            raid: softresSheet.raid,
-            raid_name: softresSheet.raid_name,
-            starts_at: softresSheet.starts_at,
-            locked: softresSheet.locked,
-            entry_count: softresSheet.entries.length,
-            leader_name: softresSheet.leader_name,
-            created_at: softresSheet.created_at,
-          },
-        ]);
+        return json(route, softresDeleted ? [] : [softresSummary()]);
+      }
+      if (path === "/api/softres/deleted" && method === "GET") {
+        if (!me?.is_guild_member) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        return json(
+          route,
+          softresDeleted
+            ? [
+                {
+                  ...softresSummary(),
+                  deleted_at: "2026-12-24T09:00:00Z",
+                  deleted_by: me.display_name,
+                  erased_at: "2027-01-23T09:00:00Z",
+                },
+              ]
+            : [],
+        );
+      }
+      if (path === `/api/softres/${softresSheet.code}/restore` && method === "POST") {
+        softresDeleted = false;
+        return route.fulfill({ status: 204 });
       }
       if (path === "/api/softres" && method === "POST") {
         if (!me?.is_guild_member) {
@@ -1668,6 +1690,7 @@ export const test = base.extend<{ site: Site }>({
         if (!me.is_officer) {
           return json(route, { detail: "Officers only" }, 403);
         }
+        softresDeleted = true;
         return route.fulfill({ status: 204 });
       }
       if (softresEntryMatch && method === "PUT") {

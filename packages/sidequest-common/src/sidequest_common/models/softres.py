@@ -69,6 +69,9 @@ class SoftresSheet(UUIDAuditBase):
     addon_generated_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
     addon_fingerprint: Mapped[str | None] = mapped_column(String(64), default=None)
     addon_payload_hash: Mapped[str | None] = mapped_column(String(64), default=None)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), index=True, default=None)
+    """Set while a deleted sheet can still be restored. Every normal lookup must treat it as gone."""
+    deleted_by: Mapped[str | None] = mapped_column(Text, default=None)
 
 
 class SoftresEntry(UUIDAuditBase):
