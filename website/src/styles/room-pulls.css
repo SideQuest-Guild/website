@@ -1,23 +1,68 @@
 /* Pull reviews: the guild's recent-pulls list (/pulls/) and one pull's replay + stats (/pulls/pull/). */
 
 /* ——— /pulls/pull/: header ——— */
-.pull-head-row {
+.pull-head-info {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 4px 16px;
 }
-.pull-zone {
-  font-size: var(--body);
-  color: var(--ink);
+.pull-head-info .aside {
+  margin: 0;
 }
-.pull-meta {
-  margin-top: 4px;
-  font-size: 13px;
-  letter-spacing: 0.04em;
+.pull-head-actions .btn-quiet {
+  padding-inline: 16px;
+  letter-spacing: 0.1em;
+}
+.pull-facts {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(3, 1fr);
+  gap: 14px;
+  margin: 18px 0;
+  padding-block: 16px;
+  border-block: 1px solid var(--stone);
+}
+.pull-facts div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--stone);
+}
+.pull-facts dt {
+  color: var(--mist);
+  font-size: 14px;
   text-transform: uppercase;
-  color: var(--mist-2, var(--ink-3));
+  letter-spacing: 0.1em;
+}
+.pull-facts dd {
+  margin: 4px 0 0;
+  font-size: clamp(20px, 2vw, 28px);
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 720px) {
+  .pull-facts {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .pull-facts div:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .pull-head-actions .btn-quiet {
+    padding-inline: 10px;
+    letter-spacing: 0.06em;
+  }
+}
+.pull-head-actions .pull-watch {
+  color: var(--gold);
+  border-color: var(--gold-2);
+}
+.pull-fact-kill,
+.pull-row-result-kill {
+  color: var(--gold);
+}
+.pull-fact-wipe,
+.pull-row-result-wipe {
+  color: var(--error);
 }
 .pull-head-actions {
   display: flex;
@@ -30,6 +75,9 @@
   margin-top: 20px;
   border-top: 1px solid var(--hair);
   padding-top: 14px;
+}
+.pull-nav:not(:has(a:not([hidden]))) {
+  display: none;
 }
 .pull-nav-link {
   min-height: 44px;
@@ -123,7 +171,10 @@
 .pull-replay-canvas:active {
   cursor: grabbing;
 }
-#pull-content > .chamber + .chamber {
+#pull-content .reading-content {
+  container-type: inline-size;
+}
+#pull-content .reading-content > .chamber + .chamber {
   margin-top: clamp(48px, 4.8vw, 78px);
 }
 .pull-replay-chamber {
@@ -624,6 +675,9 @@
   }
 }
 @container (max-width: 544px) {
+  .pull-view-controls select {
+    width: 100%;
+  }
   .pull-controls {
     justify-content: space-between;
     padding-inline: 3px;
@@ -1053,8 +1107,17 @@
   color: var(--ink);
   text-wrap: balance;
 }
-.pull-coach-headline {
-  font-size: var(--body);
+#pull-coach-done .pull-coach-headline {
+  max-width: 62ch;
+  font-size: clamp(20px, 1.6vw, 24px);
+  line-height: 1.4;
+  color: var(--gold);
+}
+.pull-coach-next li + li,
+.pull-coach-group li + li {
+  margin-top: 6px;
+}
+.pull-coach-next li::marker {
   color: var(--gold);
 }
 .pull-coach-notes {
@@ -1319,7 +1382,9 @@
   color: #4fdc2e;
 }
 
-@media (max-width: 900px) {
+/* Container queries (not viewport media) so these track the content column's own width, which narrows on
+   desktop once the reading-outline rail takes its 220px + gap, not just at phone-sized viewports. */
+@container (max-width: 900px) {
   .pull-analysis-row {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "name verdict" "value helper" "need need";
@@ -1347,13 +1412,51 @@
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 560px) {
-  .pull-view-controls select {
-    width: 100%;
-  }
-}
 
 /* ——— /pulls/: recent pulls list ——— */
+.pull-list-filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+.pull-list-filters .field {
+  margin: 0;
+}
+.pull-list-filters .field:first-child {
+  flex: 1 1 160px;
+  max-width: 480px;
+}
+.pull-list-filters :is(input, select) {
+  min-width: 0;
+}
+.pull-list-filters .field select {
+  appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+}
+.pull-list-filters .field:has(select) {
+  position: relative;
+}
+.pull-list-filters .field:has(select)::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: 20px;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: solid var(--gold);
+  border-width: 0 1px 1px 0;
+  pointer-events: none;
+}
+#pulls-body {
+  min-width: 0;
+}
+#pulls-nights {
+  container-type: inline-size;
+}
 .pull-night + .pull-night {
   margin-top: clamp(24px, 2.4vw, 36px);
 }
@@ -1365,11 +1468,12 @@
   list-style: none;
 }
 .pull-row-link {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr 0.7fr 1fr 1.4fr;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  gap: 8px;
+  min-height: 56px;
+  font-variant-numeric: tabular-nums;
   padding: 10px 14px;
   border: 1px solid var(--stone-2);
   background: rgba(10, 16, 29, 0.4);
@@ -1381,27 +1485,50 @@
   border-color: var(--gold-2);
 }
 .pull-row-boss {
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pull-row-result {
+  font-weight: 600;
 }
 .pull-row-meta {
-  color: var(--mist-2, var(--ink-3));
-  font-size: 13px;
+  color: var(--mist);
 }
 .pull-row-badge {
-  margin-left: auto;
-  padding: 2px 8px;
-  border: 1px solid var(--gold-2);
+  justify-self: end;
   color: var(--gold);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 15px;
+  text-align: right;
 }
-.pull-row-badge-pending {
-  color: var(--gold);
-  border-color: transparent;
-  font-size: 14px;
-  letter-spacing: normal;
-  text-transform: none;
+@container (max-width: 800px) {
+  .pull-row-link {
+    grid-template-columns: auto auto 1fr;
+    gap: 6px 14px;
+  }
+  .pull-row-boss {
+    grid-column: 1 / 3;
+  }
+  .pull-row-result {
+    justify-self: end;
+    text-align: right;
+  }
+  .pull-row-badge {
+    grid-column: 1 / -1;
+    justify-self: start;
+    text-align: left;
+  }
+}
+@container (max-width: 420px) {
+  .pull-row-link {
+    padding: 12px;
+    gap: 6px 10px;
+  }
+  .pull-row-boss,
+  .pull-row-result {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
 .pull-row-enter {
   animation: pull-row-enter 420ms cubic-bezier(0.25, 1, 0.5, 1);

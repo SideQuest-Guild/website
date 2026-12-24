@@ -1,7 +1,9 @@
 ---
 import Room from "../../layouts/Room.astro";
+import GuideSearch from "../../components/guide/GuideSearch.astro";
 import raidHall from "../../../assets/rooms/raid-hall.webp";
 import { RAID_GUIDES } from "../../data/raids";
+import { stopId } from "../../data/dungeons";
 import { explainerUrl } from "../../scripts/raid-explainers";
 import "../../styles/room-dungeons.css";
 ---
@@ -15,16 +17,18 @@ import "../../styles/room-dungeons.css";
   artPosition="50% 55%"
   current="raid-guides"
 >
-  <section class="chamber" aria-labelledby="h-raids">
+  <GuideSearch placeholder="Barrow Deeps or Sonya Darkhallow" />
+  <section class="chamber" aria-labelledby="h-raids" data-guide-group>
     <h2 class="chamber-title" id="h-raids">
       The raids
     </h2>
     <ul class="quest-log guide-list">
       {RAID_GUIDES.map((guide) => {
-        const bosses = guide.stops.filter((stop) => stop.kind === "boss").length;
+        const bossStops = guide.stops.filter((stop) => stop.kind === "boss");
+        const bosses = bossStops.length;
         const url = explainerUrl(guide.slug);
         return (
-          <li>
+          <li data-guide-row data-guide-name={`${guide.name} ${guide.subzone}`}>
             <a class="quest" href={`/raid-guides/${guide.slug}/`}>
               <svg class="ico ico-quest" aria-hidden="true">
                 <use href="#i-quest" />
@@ -44,6 +48,20 @@ import "../../styles/room-dungeons.css";
                   WoWF Guides
                 </a>
               </p>
+            )}
+            {bosses > 0 && (
+              <details class="boss-jumps" data-boss-jumps>
+                <summary>Jump to a boss ({bosses})</summary>
+                <ul>
+                  {bossStops.map((stop) => (
+                    <li>
+                      <a href={`/raid-guides/${guide.slug}/#${stopId(stop)}`} data-boss-name={stop.name}>
+                        {stop.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
           </li>
         );

@@ -65,11 +65,44 @@
       "model_id": 141938,
       "aliases": ["Chillhowl"],
       "video_at": 25,
+      "arena": "01.chillhowl-ort-v114",
       "floor": 0,
       "x": 537,
       "y": 338,
       "where": "The Shimmering Cavern, just inside the Winterspring entrance.",
       "summary": "A frost yeti with about 780,000 health (10-player), first killed within hours of the raid opening. It's a spread-out, heavy-raid-damage fight with no phase change: the same handful of abilities repeat on fixed timers from the opening seconds to the kill. Stalagmite Upheaval, which bursts under a random player and hits everyone within 5 yards, causes more wipes on its own than every other ability combined - the fix is simply standing 5 or more yards from everyone else. Every 51 seconds he pulls the whole raid toward him for 10 seconds inside a damaging Blizzard, then slams down 11 seconds later for heavy frost damage in a 20-yard radius: run against the pull and be clear of 20 yards when he lands. A stacking tank debuff never falls off, so tanks swap around 10 stacks rather than holding the boss the whole fight. Known on most other Forever sites by its older beta name, Chillhowl.",
+      "positions": [
+        {
+          "name": "Spread out",
+          "plan": "Pull onto the snow just right of the ice spires. Leave at least 5 yards between players so Stalagmite Upheaval only hits its target. Swap tanks around 10 stacks of Rime Slam.",
+          "spots": {
+            "boss": [250, 131],
+            "tank": [250, 94],
+            "offtank": [292, 108],
+            "melee": [223, 167],
+            "ranged": [158, 220],
+            "healer": [314, 245]
+          }
+        },
+        {
+          "name": "Frigid Squall",
+          "plan": "The pull lasts 10 seconds. As soon as it ends, run away from the boss. Get outside 20 yards for Furious Smash and Snowdrift. Fan out across the snow, not into the ice spires.",
+          "spots": {
+            "boss": [250, 131],
+            "tank": [321, 74],
+            "melee": [191, 205],
+            "ranged": [136, 227],
+            "healer": [340, 245]
+          },
+          "moves": [
+            [267, 117, 321, 74],
+            [232, 154, 191, 205],
+            [220, 149, 136, 227],
+            [268, 154, 340, 245]
+          ],
+          "danger": [[250, 131, 63]]
+        }
+      ],
       "abilities": [
         {
           "name": "Stalagmite Upheaval",
@@ -193,11 +226,39 @@
       "npc_id": 259904,
       "model_id": 145087,
       "video_at": 67,
+      "arena": "05.tangleclaw-ort-v61",
       "floor": 0,
       "x": 797,
       "y": 515,
       "where": "The Lair of the Seer, a side cave east of Blackmaw Den, reached from the Blackmaw Hold entrance; a community walkthrough places him there, but it isn't Blizzard-confirmed.",
       "summary": "A furbolg shaman with about 715,000 health who summons two elemental totems at a time - fire, wind, water or earth, in a random pair - each with its own mechanic that should die fast, since totems only take single-target damage. Fire's Flame Nova hits the whole raid and gets stronger with every cast if left up; Wind's Furious Assault stacks the boss's own attack speed until it's killed; Water's Crushing Waters locks a random player, any role, in a damaging bubble that must be broken by force rather than by killing the totem; Earth's Call of the Earth keeps summoning adds until it dies. At about 30% health he casts Totemic Resurgence once, bringing back every totem he's missing and healing the standing ones to full - the hardest moment of the fight, so cooldowns and consumables are saved for it. No other phase change follows; first kills took under five minutes.",
+      "positions": [
+        {
+          "name": "Totem priority",
+          "plan": "Kill whichever totem pair spawns, in order: Fire first since its Flame Nova gets stronger every cast left up, then Wind to stop the attack-speed stacking, then break any Water bubble by damaging it, then clear Earth's adds. Stay 5+ yards apart so Chain Lightning can't jump through the group.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 205],
+            "melee": [270, 235],
+            "ranged": [230, 270],
+            "healer": [410, 260],
+            "add": [370, 155],
+            "target": [460, 300]
+          }
+        },
+        {
+          "name": "30% Totemic Resurgence",
+          "plan": "Stay spread on the stone floor. At 30%, missing totems return and surviving ones heal to full. Use raid cooldowns and kill Fire first, then Wind. Free trapped players before clearing Earth's adds.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 132],
+            "melee": [289, 193],
+            "ranged": [230, 270],
+            "healer": [410, 260],
+            "add": [370, 155]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Summon Totem",
@@ -327,11 +388,39 @@
       "npc_id": 259902,
       "model_id": 144154,
       "video_at": 212,
+      "arena": "04.khalith-ort-v115",
       "floor": 0,
       "x": 594,
       "y": 131,
       "where": "Silken Hollow, north of the Fungi Forest reached from the Mount Hyjal entrance; a community walkthrough places his spider lair there, but it isn't Blizzard-confirmed.",
       "summary": "Two spiders fight at once, bound together: Broodweaver Arrax (about 575,000 health), the big one, is tanked and covers the raid in a stacking poison; Khalith the Dreadspinner (about 385,000 health), the small one, can't be tanked and instead fixates a random player for 20 seconds, webbing them in a cocoon if she catches them. A shared-health effect means damage on Arrax brings Khalith down too, so the raid focuses Arrax entirely, keeps Khalith's victim alive and moving, and the two die within seconds of each other. A clean kill takes about three and a half minutes; keeping the spiders near each other seems to matter for the health link to hold, though exactly why it sometimes doesn't isn't confirmed yet.",
+      "positions": [
+        {
+          "name": "Tank Arrax, link Khalith",
+          "plan": "Tank only Broodweaver Arrax - Khalith can't be tanked and fixates randomly. Put every hit on Arrax; the shared-health link brings Khalith down with it, and keeping the two spiders near each other seems to matter for that link to hold.",
+          "spots": {
+            "boss": [300, 150],
+            "tank": [300, 185],
+            "add": [350, 140],
+            "melee": [255, 200],
+            "ranged": [220, 235],
+            "healer": [370, 235]
+          }
+        },
+        {
+          "name": "Fixate & cocoon",
+          "plan": "Whoever Khalith fixates moves a short distance from the group and gets healed through the 20 seconds; break any web cocoon trap the instant it lands rather than waiting for it to catch someone.",
+          "spots": {
+            "boss": [300, 150],
+            "tank": [300, 185],
+            "add": [350, 140],
+            "target": [430, 270],
+            "melee": [255, 200],
+            "ranged": [220, 235]
+          },
+          "moves": [[350, 140, 430, 270]]
+        }
+      ],
       "abilities": [
         {
           "name": "Life Mate",
@@ -461,11 +550,37 @@
       "npc_id": 259866,
       "model_id": 144287,
       "video_at": 161,
+      "arena": "02.wellofsorrow-ort-v44",
       "floor": 0,
       "x": 690,
       "y": 131,
       "where": "A chamber built around a corrupted moonwell, which is the boss itself; pinned at the pond drawn beside Silken Hollow, not a confirmed room name.",
       "summary": "A corrupted moonwell with about 1.1 million health and a hard enrage around the four-minute mark. Its signature, Power Overwhelming, empowers the whole raid so every spell and ability costs no resource and haste rises - but every 3 seconds it adds a stack that deals frost damage to you and anyone within 8 yards, so the raid spreads out and burns everything it has rather than pacing itself. Raid-wide Merciless Flood lands on top roughly every 30 seconds, and the boss keeps summoning Corrupted Tears that need to die quickly. At around four minutes the tank dies to a single hit and the raid-wide enrage, Violent Swell, finishes everyone else - so this fight is a straight damage race against that clock.",
+      "positions": [
+        {
+          "name": "Spread & soak tears",
+          "plan": "Spread 8 or more yards apart around the corrupted moonwell so Power Overwhelming's stacking frost nova doesn't catch multiple players at once; the tank grabs each Corrupted Tear as it surfaces at the pool's edge and brings it back to the raid to burst down quickly.",
+          "spots": {
+            "boss": [320, 139],
+            "tank": [320, 235],
+            "add": [320, 195],
+            "melee": [250, 270],
+            "ranged": [200, 310],
+            "healer": [430, 270]
+          }
+        },
+        {
+          "name": "Race the enrage",
+          "plan": "There's no phase change here - just the same Merciless Flood and Hydraulic Press pattern repeating until the roughly four-minute enrage, so use your strongest, most expensive cooldowns from the start since Power Overwhelming makes them free.",
+          "spots": {
+            "boss": [320, 139],
+            "tank": [320, 235],
+            "melee": [250, 270],
+            "ranged": [200, 310],
+            "healer": [430, 270]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Power Overwhelming",
@@ -583,11 +698,40 @@
       "npc_id": 259907,
       "model_id": 144670,
       "video_at": 122,
+      "arena": "03.amethrax-ort-v120",
       "floor": 0,
       "x": 716,
       "y": 232,
       "where": "The Lucent Grotto, a cave full of amethyst crystal, near the reputation door into Vord'anaar Prison.",
       "summary": "A crystal giant with about 860,000 health, fought as a straightforward tank-and-spank on a repeating one-minute cycle with no phase change. Every cycle he hits the raid with Geode Pulse (about half of all damage in a kill), punches the tank side with the knockback cone Crystal Breaker twice, then attunes to the room's crystals and leaves behind a huge amethyst crystal that damages anyone standing near it. Each cycle adds another crystal, so the room slowly fills up - the fight is a race to kill him before the group runs out of floor space. First kills took under three minutes with no deaths to the amethyst mechanics at all; the only wipe recorded came from a Frost Giant trash add joining the pull, not from Amethrax himself.",
+      "positions": [
+        {
+          "name": "Tank at the wall",
+          "plan": "Put the active tank against the northwest crystal outcrop. Face Amethrax into the crystals so Crystal Breaker knocks only the tank into the wall. Everyone else stands behind the boss, on the open ice. Swap after each hit.",
+          "spots": {
+            "boss": [188, 133],
+            "tank": [159, 104],
+            "offtank": [231, 119],
+            "melee": [211, 162],
+            "ranged": [259, 192],
+            "healer": [252, 154]
+          }
+        },
+        {
+          "name": "Growing crystal field",
+          "plan": "When Unstable Amethyst forms, leave its damage area immediately. In this example the old tank spot is blocked. Follow the wall clockwise to the next clear stretch and point the boss into it again.",
+          "spots": {
+            "boss": [296, 77],
+            "tank": [296, 39],
+            "offtank": [338, 77],
+            "melee": [301, 115],
+            "ranged": [234, 145],
+            "healer": [362, 124]
+          },
+          "danger": [[174, 133, 47]],
+          "moves": [[203, 112, 267, 60]]
+        }
+      ],
       "abilities": [
         {
           "name": "Geode Pulse",
@@ -711,11 +855,50 @@
       "name": "Del'lynar Songwood",
       "npc_id": 259911,
       "model_id": 142070,
+      "arena": "07.dellynar-ort-v105",
+      "arenaWidth": 420,
       "floor": null,
       "x": null,
       "y": null,
       "where": "Inside Vord'anaar Prison, behind the reputation door; the game files name two rooms inside (Prison of Desire, Enfeeblement Chamber) but which belongs to this boss isn't confirmed.",
-      "summary": "Arcane Orb punishes the raid for every charge it has left when it lands. Players who intercept it lose a charge for the group but take a stacking vulnerability. Watch for Del'lynar to teleport between his images.",
+      "summary": "He never actually dies: the fight ends when Time Stop locks the raid out at 10% health. Every 22 seconds a four-charge Arcane Orb flies at the tank, who should walk straight away from the boss through three soaking players (one per role) so the tank is always last in line; a second orb within 30 seconds of the first is far more dangerous thanks to the stacking Arcane Vulnerability it leaves. His four Arcane Images jump onto players near the entrance at the pull and again every so often, burning 8 yards around them. Once a minute he and the images line up at one wall and blast the room in four rows, so the raid runs to the opposite wall and waits there. Checked against 26 logged kills and 14 wipes after the 16 and 22 December hotfixes.",
+      "positions": [
+        {
+          "name": "Pull - clear the door",
+          "plan": "Stay near the archway under the glowing rune medallion for about 5 seconds while his four Arcane Images jump onto players there and burn 8 yards around them for 21 seconds, then move to the room's center together once it's clear.",
+          "spots": { "boss": [320, 290], "tank": [320, 255], "melee": [270, 280], "ranged": [370, 280] },
+          "danger": [[320, 290, 30]]
+        },
+        {
+          "name": "Soak the orb",
+          "plan": "Line three assigned soakers up between Del'lynar and the targeted tank. Walk the tank straight back along the centerline. Each soaker strips one charge, leaving only the last for the tank. Swap tanks after each orb.",
+          "spots": {
+            "boss": [320, 154],
+            "tank": [320, 320],
+            "melee": [320, 195],
+            "ranged": [320, 235],
+            "healer": [320, 275],
+            "offtank": [362, 158]
+          },
+          "moves": [[320, 154, 320, 320]]
+        },
+        {
+          "name": "Inexorable Advance",
+          "plan": "When he and his images line up at one wall, run together to the opposite wall and wait there - the blast sweeps the room in four rows a few seconds apart, and standing right against the far wall clears the last row. Hold him near the room's center under the rune medallion so the run is short no matter which wall he picks.",
+          "spots": {
+            "boss": [320, 210],
+            "tank": [320, 175],
+            "melee": [220, 50],
+            "ranged": [180, 30],
+            "healer": [460, 30]
+          },
+          "moves": [
+            [320, 175, 220, 50],
+            [320, 175, 180, 30],
+            [320, 175, 460, 30]
+          ]
+        }
+      ],
       "abilities": [
         {
           "name": "Runic Tempest",
@@ -760,9 +943,9 @@
           "answer": "everyone"
         }
       ],
-      "tank": "Keep a clear path away from the images when Del'lynar teleports.",
-      "healer": "Watch the players who intercept Arcane Orb, especially anyone with stacks of the vulnerability.",
-      "dps": "Stay on Del'lynar. The Arcane Images take no damage.",
+      "tank": "Swap after every Arcane Orb - a second hit within 30 seconds of the first is more than five times as hard thanks to Arcane Vulnerability. Walk straight away from the boss when the orb targets you, through your three soakers, so you're always the last one hit. Hold him near the room's center so the run to the opposite wall during Inexorable Advance is short no matter which wall he picks.",
+      "healer": "Group heals land right after each soak (an orb still hits everyone once per charge left) and twice more every minute for Inexorable Advance's blast rows. From 10% health Time Stop ends all damage, so spend everything you have before then.",
+      "dps": "Set two fixed soak groups before the pull - one takes the orbs at 0:19, 1:20 and 2:21, the other at 0:41, 1:42 and 2:42 - with a reserve healer in each in case someone dies. Soak only your own group's orb; a second one while carrying Arcane Vulnerability kills. Run to the wall opposite him the moment he and his images line up at one.",
       "kicks_cc": "",
       "loot": [
         {
@@ -844,11 +1027,52 @@
       "name": "Ravus and Darlissa",
       "npc_id": 259905,
       "model_id": 105317,
+      "arena": "06.ravusdarlissa-ort-v80",
+      "arenaWidth": 384,
       "floor": null,
       "x": null,
       "y": null,
       "where": "Inside Vord'anaar Prison, behind the reputation door; the game files name two rooms inside (Prison of Desire, Enfeeblement Chamber) but which belongs to this boss isn't confirmed.",
-      "summary": "Ravus and Darlissa share one health pool. Both draw players toward them with a charm. Each demon grows stronger as charmed players reach it and enrages at seven.",
+      "summary": "Ravus and Darlissa share one health pool and die together, so damage on either counts for both. Both tanks drag their boss to opposite walls right away - within 15 yards of each other, both go Love Crazed and swing 50% faster and harder. Every 40 seconds each boss charms one of the players standing farthest from it; the charmed player walks in and dies to Heartbreak about 10 yards short unless the raid hits, slows, roots or stuns them free first. Marked players also carry a timed bomb to a wall every 30 seconds. Checked against 26 logged kills and 14 wipes after the 16 and 22 December hotfixes.",
+      "positions": [
+        {
+          "name": "Split to walls",
+          "plan": "Pull Ravus to the top of the central strip and Darlissa to the bottom. Keep the bosses at opposite ends for the whole fight. Carry Out With a Bang to a side alcove so the middle stays clear.",
+          "spots": {
+            "boss": [320, 61],
+            "add": [320, 299],
+            "tank": [352, 67],
+            "offtank": [288, 293],
+            "melee": [291, 82],
+            "healer": [361, 207],
+            "ranged": [322, 148],
+            "target": [199, 179]
+          },
+          "moves": [[274, 179, 199, 179]]
+        },
+        {
+          "name": "Bait the charm",
+          "plan": "Put a bait player beyond each boss, more than 40 yards from the opposite one. Primal Attraction pulls them down the center toward the far boss. Slow, root or stun them and break the charm with damage before they reach Heartbreak range.",
+          "spots": {
+            "boss": [320, 61],
+            "add": [320, 299],
+            "tank": [352, 67],
+            "offtank": [288, 293],
+            "ranged": [354, 181],
+            "healer": [289, 200],
+            "target": [320, 25],
+            "second": [320, 335]
+          },
+          "moves": [
+            [320, 25, 305, 151],
+            [320, 335, 335, 210]
+          ],
+          "danger": [
+            [320, 61, 28],
+            [320, 299, 28]
+          ]
+        }
+      ],
       "abilities": [
         {
           "name": "Eternal Bondage",
@@ -887,9 +1111,9 @@
           "answer": "everyone"
         }
       ],
-      "tank": "Keep an eye on how many charmed players have reached each demon.",
-      "healer": "Expect more damage as either demon gains devotees.",
-      "dps": "Damage to either boss counts. Keep charmed players away from both demons.",
+      "tank": "No swap - each tank holds one boss at its own wall for the whole fight. Ravish lands every 13 seconds with no warning, so keep yourself topped up and ready for a taunt if your partner tank drops. Stepping into your own Out With a Bang mark is fine; just pull your boss a few steps clear of the pool it leaves.",
+      "healer": "Keep both tanks alive above everything else - if one dies, that boss kills the rest of the raid in a few swings. Never be within 30 yards of both bosses at once, since their Passion Nova casts land close together and double up.",
+      "dps": "Pre-assign bait players for each boss, standing more than 40 yards from the one that might charm them. The moment Primal Attraction picks someone, the nearest players turn and burn them down while slowing, rooting or stunning. Hit whichever boss is closer to you - the shared health pool means it all counts the same.",
       "kicks_cc": "",
       "loot": [
         {
@@ -990,55 +1214,224 @@
       "n": 8,
       "kind": "boss",
       "name": "Sonya Darkhallow",
+      "aliases": ["The Fallen Warden"],
       "npc_id": 259912,
       "model_id": 142071,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Inside Vord'anaar Prison, behind the reputation door; the game files name two rooms inside (Prison of Desire, Enfeeblement Chamber) but which belongs to this boss isn't confirmed.",
-      "summary": "Sonya throws knives and shadow waves at the raid. Check what's behind you before a knockback so you don't land in a shadow pool. After the kill, a healer can resurrect her to unlock Umbrinoth.",
+      "where": "Vord'anaar Prison · 2 tanks, 2 healers, 6 DPS · About 4–6 minutes",
+      "summary": "Swap tanks after every Shadow Strike. At 75%, 50% and 25%, stack on the outer ring and move together each time Sonya appears. Save damage cooldowns for the Avatar of Vengeance after the third intermission.",
+      "arena": "sonya-round-hall",
+      "arenaWidth": 390,
+      "positions": [
+        {
+          "name": "Pull",
+          "plan": "With the entrance at the bottom, put Star on the right rim, Moon above it and Cross on the upper left. Tank Sonya just inside Star with your back to the wall. The off-tank taunts after Shadow Strike. Ranged and healers spread 10 yards apart around the pale center.",
+          "marks": { "star": [444, 197], "moon": [384, 71], "cross": [255, 72] },
+          "spots": {
+            "boss": [402, 160],
+            "tank": [439, 151],
+            "offtank": [409, 122],
+            "melee": [373, 176],
+            "healer": [340, 233],
+            "ranged": [282, 143]
+          }
+        },
+        {
+          "name": "75% · Star",
+          "plan": "Stack on Star on the dark outer stones during Enveloping Shadows. The instant Sonya blinks, run about 15 yards counterclockwise and stack again. Bait three casts of Shadow Barrage in 22 seconds. Dodge glowing runes on the way to Moon.",
+          "marks": { "star": [444, 197] },
+          "drops": [
+            [444, 197],
+            [443, 155],
+            [428, 115]
+          ],
+          "spots": { "stack": [391, 78] }
+        },
+        {
+          "name": "One beam",
+          "plan": "Set up beside Moon, clear of the three pools on the right. Spread back toward the center. If Mark of the Raven picks you, kite for 10 seconds on the open side. Keep the line from the statue to you off the raid.",
+          "marks": { "moon": [384, 71] },
+          "spots": {
+            "boss": [345, 91],
+            "tank": [349, 50],
+            "offtank": [309, 83],
+            "melee": [348, 126],
+            "healer": [278, 158],
+            "ranged": [368, 212],
+            "target": [228, 211]
+          },
+          "moves": [[228, 211, 277, 277]]
+        },
+        {
+          "name": "50% · Moon",
+          "plan": "Regroup at Moon before Sonya disappears. Run across the top of the dark ring toward Cross, stopping after each blink to bait the next one. Leave all three new pools outside the pale floor.",
+          "marks": { "moon": [384, 71] },
+          "drops": [
+            [384, 71],
+            [343, 55],
+            [301, 55]
+          ],
+          "spots": { "stack": [258, 72] }
+        },
+        {
+          "name": "Two beams",
+          "plan": "Tank near Cross, just below the newest pools. Two Guardian Effigies can now mark players at once. Take separate paths through the open half of the room so neither beam crosses the group.",
+          "marks": { "cross": [255, 72] },
+          "spots": {
+            "boss": [251, 117],
+            "tank": [215, 99],
+            "offtank": [220, 139],
+            "melee": [282, 125],
+            "healer": [302, 195],
+            "ranged": [359, 157],
+            "target": [214, 208],
+            "second": [395, 219]
+          },
+          "moves": [
+            [214, 208, 240, 278],
+            [395, 219, 368, 288]
+          ]
+        },
+        {
+          "name": "25% · Cross",
+          "plan": "Stack on Cross and follow the left rim down. Move immediately on each blink, regroup between casts and keep the last pool away from the entrance. Cross the open floor to the lower right for the Avatar.",
+          "marks": { "cross": [255, 72] },
+          "drops": [
+            [255, 72],
+            [222, 99],
+            [202, 137]
+          ],
+          "spots": { "stack": [194, 181] }
+        },
+        {
+          "name": "Avatar",
+          "plan": "Keep Sonya and the Avatar of Vengeance together on the clear side below Star. One tank takes each. Trade targets after Shadow Strike. Stun and burn the Avatar while Sonya takes 99% less damage. Kite beams away from both tanks.",
+          "spots": {
+            "boss": [384, 231],
+            "add": [349, 255],
+            "tank": [413, 259],
+            "offtank": [368, 288],
+            "melee": [318, 230],
+            "healer": [286, 283],
+            "ranged": [308, 154],
+            "target": [217, 189]
+          },
+          "moves": [[217, 189, 242, 252]]
+        },
+        {
+          "name": "Finish",
+          "plan": "The spirits disappear and Assimilate stuns Sonya for 10 seconds. Switch back immediately. Keep her below the first pools and resume tank swaps if she recovers. After the kill, have a healer resurrect Sonya to open the passage to Umbrinoth.",
+          "spots": {
+            "boss": [384, 231],
+            "tank": [413, 259],
+            "offtank": [367, 270],
+            "melee": [349, 215],
+            "healer": [286, 283],
+            "ranged": [308, 154]
+          }
+        }
+      ],
       "abilities": [
+        {
+          "name": "Forceful Kick",
+          "spell_id": 1292753,
+          "what": "Knocks the active tank back. Keep a few yards of clear floor between your back and the wall so Sonya has to walk to reach you. The other tank gets ready to taunt.",
+          "answer": "tank"
+        },
+        {
+          "name": "Shadow Strike",
+          "spell_id": 1292387,
+          "what": "The dagger hits the kicked tank about a second later. It removes 95% of their armor for 14 seconds, slows them by 25% and deals Shadow damage every 2 seconds. The other tank taunts as soon as the dagger lands.",
+          "answer": "tank"
+        },
+        {
+          "name": "Blink",
+          "spell_id": 1292467,
+          "what": "Sonya favors players outside melee range. Spread before she teleports because Fan of Knives follows immediately.",
+          "answer": "everyone"
+        },
         {
           "name": "Fan of Knives",
           "spell_id": 1292396,
-          "what": "A flurry of knives around her, then a lingering bleed on anyone hit.",
-          "answer": "everyone"
+          "what": "The target and anyone within 10 yards take an initial hit and bleed for 15 seconds. Check nearby players for the bleed as well as the target.",
+          "answer": "healer"
         },
         {
           "name": "Enveloping Shadows",
           "spell_id": 1292989,
-          "what": "Cloaks herself and the raid in shadow, then ambushes a player with knives thrown at their spot.",
-          "answer": "everyone"
+          "what": "Sonya vanishes and darkens the room. Use the cast to gather on the outer marker before visibility drops.",
+          "answer": "healer"
         },
         {
-          "name": "Shadowstep",
-          "spell_id": 1293181,
-          "what": "She appears beside a player and sends a wave of shadow toward where they stand.",
+          "name": "Deepening Shadows",
+          "spell_id": 1293002,
+          "what": "Everyone takes Shadow damage every second throughout the intermission. Top the raid before the transition and heal on the move.",
+          "answer": "healer"
+        },
+        {
+          "name": "Trap of Night",
+          "spell_id": 1305350,
+          "what": "A purple rune roots anyone who steps on it and nearby allies for 6 seconds. Steer around it. If someone gets caught, use Blessing of Freedom before the next barrage.",
           "answer": "everyone"
         },
         {
           "name": "Shadow Barrage",
           "spell_id": 1305053,
-          "what": "Throws shadow knives at everyone around her, knocking them back and leaving pools of shadow on the ground.",
+          "what": "Sonya jumps to a player and casts for 3 seconds. The knives hit and knock back players within 10 yards. Start running when she lands, even if the rest of the stack hasn't moved yet.",
           "answer": "everyone"
         },
         {
           "name": "Shadow Pool",
           "spell_id": 1305327,
-          "what": "The pools left by Shadow Barrage tick shadow damage on anyone standing in them.",
+          "what": "Each barrage leaves a permanent pool that deals damage every second. Leave the pool behind you and keep the next tank position clear.",
           "answer": "everyone"
         },
         {
-          "name": "Shadow Wave",
-          "spell_id": 1293251,
-          "what": "A channeled wave of shadow damage within 30 yards that knocks back anyone it hits.",
+          "name": "Mark of the Raven",
+          "spell_id": 1310753,
+          "what": "A statue tracks a player with a damaging beam. Anyone the line crosses takes damage. If marked, keep moving until the fixate ends.",
           "answer": "everyone"
+        },
+        {
+          "name": "Avatar of Vengeance",
+          "spell_id": 1295565,
+          "what": "The off-tank picks up the Avatar. More invulnerable Spirits of Vengeance appear the longer it lives. Put all damage into the Avatar and chain stuns on it.",
+          "answer": "dps"
+        },
+        {
+          "name": "Shadow Sphere",
+          "spell_id": 1292604,
+          "what": "The spirits fire Shadow bolts until the Avatar dies. Watch the actual targets and cover repeated hits with fast heals.",
+          "answer": "healer"
+        },
+        {
+          "name": "Assimilate",
+          "spell_id": 1292828,
+          "what": "When the Avatar dies, Sonya loses her damage reduction. Switch back immediately to use the full stun window.",
+          "answer": "dps"
         }
       ],
-      "tank": "Leave room behind you for Shadow Wave's knockback.",
-      "healer": "Watch for the bleed after Fan of Knives.",
-      "dps": "Step out of the pools left by Shadow Barrage.",
-      "kicks_cc": "",
+      "tank": [
+        "Tank Sonya a few steps off the wall with your back to it. Keep the knockback path clear of pools.",
+        "Forceful Kick warns the off-tank. Taunt Sonya the moment Shadow Strike hits the other tank. The struck tank loses 95% armor for 14 seconds.",
+        "During darkness, stack at the marker. Move along the wall on each of the three blinks, then tank Sonya at a clean wall.",
+        "After 75%, kite Mark of the Raven away from the raid if it picks you. Watch for a second beam after 50%.",
+        "After the 25% intermission, the free tank picks up the Avatar of Vengeance beside Sonya. After each Shadow Strike, trade targets: the Avatar tank taunts Sonya and the other tank takes the Avatar."
+      ],
+      "healer": [
+        "Stand 10 yards from other players. Heal the Fan of Knives bleed for 15 seconds and keep healing the struck tank after the swap.",
+        "Top everyone before 75%, 50% and 25%. Stack at the marker and use instant heals while moving out of each Shadow Barrage.",
+        "If Mark of the Raven follows you, keep the beam clear of the raid. Call for the other healer to cover your tank while you run.",
+        "Keep a healing cooldown for the Avatar of Vengeance. Watch for consecutive Shadow Sphere hits as more spirits appear."
+      ],
+      "dps": [
+        "Ranged: keep 10 yards between players before Blink. Use a defensive if Sonya lands on you. Melee: stay behind or beside her, clear of the tank's knockback path.",
+        "Stack for each intermission and move on every blink. If Mark of the Raven targets you between intermissions, kite the beam away from the raid.",
+        "From 50% onward, save cooldowns for the Avatar of Vengeance. Switch to it immediately, ignore the invulnerable spirits and return to Sonya as soon as the Avatar dies."
+      ],
+      "kicks_cc": "Assign a stun order for the Avatar of Vengeance. Start once the off-tank has it and stagger stuns so they don't overlap.",
       "loot": [
         {
           "item_id": 279503,
@@ -1153,11 +1546,41 @@
       "kind": "boss",
       "name": "Umbrinoth",
       "npc_id": 259913,
+      "arena": "09.umbrinoth-ort-v120",
+      "arenaWidth": 378,
       "floor": null,
       "x": null,
       "y": null,
       "where": "After Sonya Darkhallow, have a healer resurrect her corpse.",
-      "summary": "Share Infernal Slash in front of the boss. Players with a mark need to leave the group before the mark expires or a healer dispels it.",
+      "summary": "Umbrinoth berserks around 8:34, so steady damage matters from the pull. Roughly every 21 seconds Infernal Slash hits whoever stands in front of him, split evenly - a player who solos it takes 50% more on the next one, so the whole raid stacks in front together. Every 32 seconds Rain of Chaos burns everyone no matter where they stand, and every 41 seconds Marks of the Legion hands out a Mark of Doom (step 5 yards from the group and remove it fast) and a Mark of Chaos (run to a wall before it's dispelled). Portals open by health threshold - imps from the north at 80% and 20%, an Enraged Felguard from the east at 60%, four Felhunters from the west at 40% and 20% who heal him if not stunned immediately - and at 20% everything returns at once while the boss attacks 15% faster. Checked against 20 logged kills and 14 wipes after the 16 and 22 December hotfixes.",
+      "positions": [
+        {
+          "name": "Stack for Infernal Slash",
+          "plan": "Hold Umbrinoth in the center. Put the tank closest to him and stack the rest of the raid directly behind the tank. Everyone must be in the frontal cone to split Infernal Slash.",
+          "spots": { "boss": [320, 135], "tank": [320, 171], "stack": [320, 204] }
+        },
+        {
+          "name": "Marks of the Legion",
+          "plan": "Step the tank with Mark of Doom at least 5 yards out of the stack and decurse immediately. The Mark of Chaos player runs alone to a wall before the dispel. Leave that spot clear for the Infernal.",
+          "spots": { "boss": [320, 135], "tank": [320, 171], "stack": [320, 204], "target": [181, 90] },
+          "moves": [
+            [320, 171, 388, 172],
+            [320, 204, 181, 90]
+          ]
+        },
+        {
+          "name": "Add waves by compass point",
+          "plan": "Imps (A) come from the top at 80%, the Felguard (3) from the right at 60% and Felhunters (4) from the left at 40%. Stun the Felhunters to stop their heal. At 20% the waves overlap. Ignore imps and finish Umbrinoth.",
+          "spots": {
+            "boss": [320, 135],
+            "tank": [320, 171],
+            "stack": [320, 204],
+            "add": [320, 30],
+            "third": [460, 150],
+            "fourth": [175, 150]
+          }
+        }
+      ],
       "abilities": [
         {
           "name": "Infernal Slash",
@@ -1184,9 +1607,9 @@
           "answer": "dps"
         }
       ],
-      "tank": "Hold Umbrinoth facing the group so the Slash damage splits across the stack.",
-      "healer": "Dispel Doom once the target is clear of the group, before the 10 seconds run out.",
-      "dps": "Move Chaos away from the group and stay out of the Infernal's Hellfire.",
+      "tank": "One tank is enough. Stand closest to the boss so Mark of Doom lands on you rather than a squishier target, keep him facing the whole raid for every Infernal Slash, and save your defensives for the last 20% once all three add waves return together.",
+      "healer": "Top the raid before every Rain of Chaos - it hits all ten no matter where they stand, every 32 seconds. Remove Mark of Doom the instant its carrier is 5 yards clear of everyone, and dispel Mark of Chaos only once that player has reached the wall, since an Infernal lands there regardless.",
+      "dps": "Stand in front of him for every Infernal Slash rather than splitting into groups. Burst each add wave down in the order it arrives - imps, then Felguard, then Felhunters, stunning the Felhunters on sight - but from 20% onward leave the imps alive and put everything into the boss before the roughly 8:34 berserk.",
       "kicks_cc": "",
       "loot": [
         {
@@ -1354,24 +1777,27 @@
       "Deepscar Matriarch's (Chillhowl's) Rime Slam debuff never falls off - plan your swap around 10 stacks rather than trying to hold through it.",
       "On Elder Tangleclaw, pick up Earth Totem adds the instant they spawn so damage doesn't build up on the raid.",
       "On Khalith the Dreadspinner, only Broodweaver Arrax can be tanked - Khalith fixates randomly and can't be held in place.",
-      "On Amethrax, tank with your back to a wall; Crystal Breaker's knockback can throw you into open space otherwise, and its debuff makes the next hit 50% harder."
+      "On Amethrax, tank with your back to a wall; Crystal Breaker's knockback can throw you into open space otherwise, and its debuff makes the next hit 50% harder.",
+      "On Sonya Darkhallow, taunt after every Shadow Strike. Once the Avatar of Vengeance spawns, exchange targets on each swap."
     ],
     "healer": [
       "Well of Sorrow's Power Overwhelming makes your spells free - heal liberally rather than pacing mana, since the enrage at four minutes is the real limiter.",
       "Elder Tangleclaw's Water Totem locks a random player, any role, in a damaging bubble that has to be broken by the raid, not freed by killing the totem.",
       "Khalith the Dreadspinner's Ruinous Blight is most of that fight's damage and carries a poison; cure it where you can.",
-      "Save cooldowns for Elder Tangleclaw's 30% Totemic Resurgence and for Amethrax's Geode Pulse, which is roughly half of all damage in that kill."
+      "Save cooldowns for Elder Tangleclaw's 30% Totemic Resurgence and for Amethrax's Geode Pulse, which is roughly half of all damage in that kill.",
+      "Top the raid before Sonya Darkhallow reaches 75%, 50% and 25%. Keep a cooldown for Shadow Sphere after the last intermission."
     ],
     "dps": [
       "Deepscar Matriarch (Chillhowl) punishes clumping hard - Stalagmite Upheaval alone causes more wipes than every other ability combined, so hold 5 yards from everyone.",
       "On Elder Tangleclaw, kill totems in this order as they spawn: Fire, then Wind, then break Water's bubble, then Earth.",
       "On Khalith the Dreadspinner, put every hit on Broodweaver Arrax rather than Khalith - the two share health and splitting damage can let the link break.",
-      "Well of Sorrow is a pure damage race against a hard enrage around four minutes - use your strongest cooldowns early, since Power Overwhelming makes them free."
+      "Well of Sorrow is a pure damage race against a hard enrage around four minutes - use your strongest cooldowns early, since Power Overwhelming makes them free.",
+      "Save cooldowns for Sonya Darkhallow's Avatar of Vengeance. Sonya takes 99% less damage while the Avatar lives."
     ],
     "kicks_cc": [
       "None of the first five bosses has a confirmed interrupt or crowd-control requirement; their mechanics are answered by spacing, movement and add priority instead.",
       "Break Khalith the Dreadspinner's web cocoons the instant they appear - that's the closest thing to a hard mechanic requiring focused damage on a specific target.",
-      "The three locked bosses have no confirmed strategy yet; treat any crowd control plan for them as a guess until more kills are reported."
+      "Stagger stuns on Sonya Darkhallow's Avatar of Vengeance."
     ]
   },
   "sources": [
@@ -1385,6 +1811,10 @@
     "https://umbralmarket.com/forever/guides/barrow-deeps/dellynar-songwood",
     "https://umbralmarket.com/forever/guides/barrow-deeps/ravus-and-darlissa",
     "https://umbralmarket.com/forever/guides/barrow-deeps/sonya-darkhallow",
+    "https://umbralmarket.com/forever/guides/barrow-deeps/umbrinoth",
+    "https://www.method.gg/wow-forever/raids/the-barrow-deeps/sonya-darkhallow",
+    "https://classicwowforever.com/boss-guides/sonya-darkhallow",
+    "https://talentsforever.com/raids/barrow-deeps/sonya-darkhallow",
     "https://wowforever.be/reputations/the-watchers/",
     "https://www.icy-veins.com/wow-forever/barrow-deeps-overview",
     "https://www.wowhead.com/forever/guide/raids/barrow-deeps-overview",
@@ -1400,7 +1830,6 @@
     "The catalog calls the first boss 'Deepscar Matriarch'; the live Forever client (and every current community guide) calls it Chillhowl, kept here as an alias. Deepscar Matriarch was the name used in earlier beta builds.",
     "The first five bosses have no confirmed required kill order. The achievement orders them Chillhowl, Elder Tangleclaw, Khalith the Dreadspinner, Well of Sorrow, Amethrax; the shard-video this guide links (Ctrl Alt Flex) runs them Chillhowl, Elder Tangleclaw, Amethrax, Well of Sorrow, Khalith the Dreadspinner; the catalog differs from both. All three are marked 'optional' here since any order appears to work - each boss simply drops one shard toward the Brooch of the Wardens.",
     "Whether the last three bosses (Del'lynar Songwood, Ravus and Darlissa, Sonya Darkhallow) must be killed in a fixed order once the prison door is open isn't confirmed; this guide lists them in the achievement's order as a best guess, not a confirmed requirement.",
-    "The notes for Del'lynar Songwood, Ravus and Darlissa and Sonya Darkhallow are based on spell descriptions rather than a tested strategy.",
     "The raid's own map still isn't in the client, per Umbral Market, but a fan illustrator (Santiago Reyes, Atlas de Azeroth: Forever) has since drawn all three parts, replacing Kushen's ForeverDungeonScout addon scan. The game files name several of the raid's rooms (Shimmering Cavern, Lucent Grotto, Fungi Forest, Silken Hollow, Lair of the Seer, Seat of the Raven, The Shadow Expanse, Vault of Chains, Vord'anaar Prison and its Prison of Desire and Enfeeblement Chamber) but do not say which boss stands in which room, except that Chillhowl is confirmed in the Shimmering Cavern and the reputation door is confirmed to sit between Chillhowl and Amethrax. The open wing's other four bosses are pinned to rooms a community walkthrough (wowforever.be) names for them - Khalith the Dreadspinner in Silken Hollow, Elder Tangleclaw in the Lair of the Seer, Amethrax in the Lucent Grotto - and Well of Sorrow at the pond the art draws beside Silken Hollow, none of it Blizzard-confirmed. Vord'anaar Prison's three bosses and Umbrinoth still have no room confirmed for them, so they stay unpositioned rather than guessed.",
     "How much reputation with The Watchers the Brooch of the Wardens needs, and whether boss kills (as opposed to trash and the Owl Statuette) grant any, is not known yet - a developer has only said to expect 'probably more than a week' before most groups reach the locked wing.",
     "Ability damage numbers, health totals and kill/wipe timings for the first five bosses come from a small number of first-kill reports (as few as one or two recorded pulls per boss) gathered within 24 hours of the raid opening; treat them as early snapshots, not settled tuning.",

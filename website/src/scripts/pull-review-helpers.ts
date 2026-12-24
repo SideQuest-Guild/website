@@ -250,13 +250,15 @@ export function convexHull(points: ScreenPoint[]): ScreenPoint[] {
 /** One unit's interpolated position/HP at a given time, or `null` before its first sample. */
 export type TrackSample = { x: number; y: number; hpPct: number };
 
-/**
- * A unit only gets a sample when the log mentions it with positions (it casts, is hit, is healed), so a player
- * standing still can go many seconds without one. Gliding across the whole gap moved the dot long before the player
- * did; instead it holds the last known spot and glides only over this last stretch before the next sample, about a
- * run of 7 yards, so a real move still reads as a move.
- */
-export const GLIDE_MS = 1000;
+// The log can be silent for seconds. Keep short corrections near the next observation, but allow
+// longer runs about a second per seven yards. Don't extrapolate more than four seconds of movement.
+const GLIDE_MS = 1000;
+export function movementStart(current: PullTrack, next: PullTrack): number {
+  if (next[0] - current[0] <= GLIDE_MS) return current[0];
+  const yards = Math.hypot(next[1] - current[1], next[2] - current[2]);
+  const duration = Math.min(4000, Math.max(GLIDE_MS, (yards * 1000) / 7));
+  return Math.max(current[0], next[0] - duration);
+}
 
 /**
  * A forward-biased cursor into a sorted `PullTrack[]`, so scrubbing playback finds each frame's bracketing samples
@@ -287,17 +289,20 @@ export function sampleTrackAt(
   if (!next || next[0] === current[0]) {
     return { cursor: i, sample: { x: current[1], y: current[2], hpPct: current[3] } };
   }
-  const glideFrom = Math.max(current[0], next[0] - GLIDE_MS);
+  const glideFrom = movementStart(current, next);
   if (t <= glideFrom) {
     return { cursor: i, sample: { x: current[1], y: current[2], hpPct: current[3] } };
   }
   const frac = (t - glideFrom) / (next[0] - glideFrom);
+  // A long run isn't evidence of earlier damage or healing.
+  const hpFrom = Math.max(current[0], next[0] - GLIDE_MS);
+  const hpFrac = Math.max(0, (t - hpFrom) / (next[0] - hpFrom));
   return {
     cursor: i,
     sample: {
       x: current[1] + (next[1] - current[1]) * frac,
       y: current[2] + (next[2] - current[2]) * frac,
-      hpPct: current[3] + (next[3] - current[3]) * frac,
+      hpPct: current[3] + (next[3] - current[3]) * hpFrac,
     },
   };
 }

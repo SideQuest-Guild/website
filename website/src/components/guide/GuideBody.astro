@@ -1,9 +1,9 @@
 ---
-// A guide's body, read as a bestiary: an optional credited video, the whole route once, then one spread per stop in
-// kill order (where it stands, what it does, what each role does about it). The rail beside the spreads follows you
-// down the page and narrows every spread to your role. Shared by `/dungeons/<wing>/` and `/raid-guides/<slug>/`,
-// which only differ in their `Room` wrapper (title, art, nav `current`) and in a couple of words below that say
-// "dungeon" or "raid".
+// Dungeons and raids share one briefing, route and encounter sequence. Stop IDs are also used by pull reviews.
+import ReadingOutline from "../ReadingOutline.astro";
+import RoleBriefing from "./RoleBriefing.astro";
+import RaidSwitcher from "./RaidSwitcher.astro";
+import Positions from "./Positions.astro";
 import FloorMap from "../dungeon/FloorMap.astro";
 import LinkedText from "../dungeon/LinkedText.astro";
 import LootList from "./LootList.astro";
@@ -11,7 +11,6 @@ import { explainerUrl } from "../../scripts/raid-explainers";
 import {
   type Answer,
   type Guide,
-  type Role,
   type SpecialRun,
   formatVideoTime,
   isMapped,
@@ -35,7 +34,20 @@ const hasMaps = guide.floors.length > 0;
 const bosses = guide.stops.filter((stop) => stop.kind === "boss").length;
 const linkSpells = spellLinker(guide);
 const runs = guide.special_runs ?? [];
-const wholeLabel = guide.wing ? "The whole wing" : kind === "raid" ? "The whole raid" : "The whole dungeon";
+const sections = [
+  { id: "briefing", label: "Quick strategy" },
+  ...(guide.video ? [{ id: "video", label: "Video guide" }] : []),
+  { id: "route", label: hasMaps ? "Map and route" : "Getting in" },
+  ...(runs.length ? [{ id: "runs", label: "Special runs" }] : []),
+  ...guide.stops.map((stop) => ({
+    id: stopId(stop),
+    label: stop.name,
+    number: stop.n,
+    kind: stop.kind,
+    optional: stop.optional,
+  })),
+  ...(guide.other_loot ? [{ id: "other-drops", label: "Other drops" }] : []),
+];
 const noMapNote = `We don't have a map of this ${kind} yet; the stops below are in the order we run it.`;
 /** The floors a run draws on (its line or a placed step), in floor order. */
 const runFloors = (run: SpecialRun): number[] => {
@@ -54,11 +66,6 @@ const runFloors = (run: SpecialRun): number[] => {
 };
 const stopNamed = (n: number) => guide.stops.find((stop) => stop.n === n)!;
 
-const ROLES: { role: Role; label: string }[] = [
-  { role: "tank", label: "Tank" },
-  { role: "healer", label: "Healer" },
-  { role: "dps", label: "DPS" },
-];
 const ANSWERS: Record<Answer, { label: string; icon: string }> = {
   tank: { label: "Tank", icon: "i-tank" },
   healer: { label: "Healer", icon: "i-healer" },
@@ -104,377 +111,342 @@ const clipLabel = (clip: VideoClip): string =>
   </nav>
 )}
 
-{guide.video && (
-  <section class="chamber video-chamber" aria-labelledby="h-video">
-    <h2 class="chamber-title" id="h-video">
-      Video guide
-    </h2>
-    <div
-      class="guide-video"
-      data-guide-video
-      data-youtube-id={guide.video.youtube_id}
-      data-video-title={guide.video.title}
-    >
-      <button type="button" class="guide-video-poster" data-video-play aria-label={`Play "${guide.video.title}"`}>
-        <span class="guide-video-play-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path d="M9 7.2v9.6l8.4-4.8z" />
-          </svg>
+<div class="reading-layout bestiary" data-bestiary data-role="all" data-raid-guide={kind === "raid" ? "" : undefined}>
+  <ReadingOutline title={kind === "raid" ? "Raid guide" : "Dungeon guide"} entries={sections} />
+  <div class="reading-content">
+    {kind === "raid" && <RaidSwitcher guide={guide} />}
+    <section class="chamber guide-briefing" id="briefing" aria-labelledby="h-tips">
+      <h2 class="chamber-title" id="h-tips">
+        Quick strategy
+      </h2>
+      <div class="guide-facts">
+        <span>
+          <strong>{bosses}</strong> {bosses === 1 ? "boss" : "bosses"}
         </span>
-        <span class="guide-video-poster-label">Play video</span>
-      </button>
-      <div class="guide-video-frame" data-video-frame hidden></div>
-    </div>
-    <p class="guide-video-credit aside">
-      <a href={`https://www.youtube.com/watch?v=${guide.video.youtube_id}`} rel="noopener" target="_blank">
-        {guide.video.title}
-      </a>
-      {" by "}
-      <a href={guide.video.author_url} rel="noopener" target="_blank">
-        {guide.video.author}
-      </a>
-    </p>
-  </section>
-)}
+        {guide.stops.length !== bosses && (
+          <span>
+            <strong>{guide.stops.length}</strong> stops
+          </span>
+        )}
+        <a href="#route">{hasMaps ? "Map and route" : "Getting in"}</a>
+        {runs.length > 0 && <a href="#runs">Special runs</a>}
+        {guide.video && <a href="#video">Video guide</a>}
+      </div>
+      <p class="stat-summary">{guide.summary}</p>
+      <RoleBriefing notes={guide.tips} linkSpells={linkSpells} />
+    </section>
 
-<section class="chamber route-chamber" aria-labelledby="h-route" id="route">
-  <h2 class="chamber-title" id="h-route">
-    The route
-  </h2>
-  <p class="chamber-intro">{guide.summary}</p>
-  <div class:list={["route-grid", { "no-maps": !hasMaps }]}>
-    {hasMaps && (
-      <div class="route-maps" data-route-maps>
-        {guide.floors.length > 1 && (
-          <div class="tabs tabs-scroll floor-tabs" role="tablist" aria-label="Floors" data-floor-tabs>
+    {guide.video && (
+      <section class="chamber video-chamber" id="video" aria-labelledby="h-video">
+        <h2 class="chamber-title" id="h-video">
+          Video guide
+        </h2>
+        <div
+          class="guide-video"
+          data-guide-video
+          data-youtube-id={guide.video.youtube_id}
+          data-video-title={guide.video.title}
+        >
+          <button type="button" class="guide-video-poster" data-video-play aria-label={`Play "${guide.video.title}"`}>
+            <span class="guide-video-play-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M9 7.2v9.6l8.4-4.8z" />
+              </svg>
+            </span>
+            <span class="guide-video-poster-label">Play video</span>
+          </button>
+          <div class="guide-video-frame" data-video-frame hidden></div>
+        </div>
+        <p class="guide-video-credit aside">
+          <a href={`https://www.youtube.com/watch?v=${guide.video.youtube_id}`} rel="noopener" target="_blank">
+            {guide.video.title}
+          </a>
+          {" by "}
+          <a href={guide.video.author_url} rel="noopener" target="_blank">
+            {guide.video.author}
+          </a>
+        </p>
+      </section>
+    )}
+
+    <section class="chamber route-chamber" aria-labelledby="h-route" id="route">
+      <h2 class="chamber-title" id="h-route">
+        The route
+      </h2>
+      <div class:list={["route-grid", { "no-maps": !hasMaps }]}>
+        {hasMaps && (
+          <div class="route-maps" data-route-maps>
+            {guide.floors.length > 1 && (
+              <div class="tabs tabs-scroll floor-tabs" role="tablist" aria-label="Floors" data-floor-tabs>
+                {guide.floors.map((floor, i) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`floor-tab-${i}`}
+                    aria-controls={`floor-${i}`}
+                    aria-selected={i === 0 ? "true" : "false"}
+                    tabindex={i === 0 ? 0 : -1}
+                    data-floor={i}
+                  >
+                    {floor.title}
+                  </button>
+                ))}
+              </div>
+            )}
             {guide.floors.map((floor, i) => (
+              <figure
+                class="floor"
+                id={`floor-${i}`}
+                role={guide.floors.length > 1 ? "tabpanel" : undefined}
+                aria-labelledby={guide.floors.length > 1 ? `floor-tab-${i}` : undefined}
+                data-floor-panel={i}
+              >
+                <FloorMap guide={guide} floor={i} eager={i === 0} />
+                <figcaption>
+                  {floor.note}
+                  {floor.credit && (
+                    <span class="map-credit">
+                      {" Map by "}
+                      <a href={floor.credit.url} rel="noopener" target="_blank">
+                        {floor.credit.name}
+                      </a>
+                      , used with credit; it's a fan map, not Blizzard's.
+                    </span>
+                  )}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+        <div class="route-side">
+          <h3>Getting in</h3>
+          <p>{guide.entrance}</p>
+          {guide.keys_and_quests.length > 0 && (
+            <>
+              <h3>Keys and quests</h3>
+              <ul class="key-list">
+                {guide.keys_and_quests.map((entry) => (
+                  <li>
+                    {entry.wowhead_id ? (
+                      <a href={wowhead(entry.kind, entry.wowhead_id)} class="key-name" rel="noopener" target="_blank">
+                        {entry.name}
+                      </a>
+                    ) : (
+                      <span class="key-name">{entry.name}</span>
+                    )}
+                    <span class="key-note">{entry.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {guide.safer_route && (
+            <>
+              <h3>The safer way</h3>
+              <p class="safer-when">{guide.safer_route.when}</p>
+              <p>{guide.safer_route.how}</p>
+            </>
+          )}
+          {hasMaps ? (
+            <p class="route-legend">
+              <span>
+                <span class="legend-line" aria-hidden="true"></span>the fastest way
+              </span>
+              {guide.safer_route && guide.safer_route.route_paths.length > 0 && (
+                <span>
+                  <span class="legend-line is-safer" aria-hidden="true"></span>the safer way
+                </span>
+              )}
+              <span>
+                <span class="legend-mark is-boss" aria-hidden="true">
+                  1
+                </span>
+                boss
+              </span>
+              <span>
+                <span class="legend-mark is-pull" aria-hidden="true">
+                  2
+                </span>
+                pull
+              </span>
+              <span>
+                <span class="legend-mark is-event" aria-hidden="true">
+                  3
+                </span>
+                event
+              </span>
+            </p>
+          ) : (
+            <p class="route-legend-note">{noMapNote}</p>
+          )}
+        </div>
+      </div>
+    </section>
+
+    {runs.length > 0 && (
+      <section class="chamber runs-chamber" aria-labelledby="h-runs" id="runs">
+        <h2 class="chamber-title" id="h-runs">
+          Special runs
+        </h2>
+        <p class="chamber-intro">
+          The shortcut runs groups advertise for one goal. Each skips most of the dungeon; the route above is the full
+          clear.
+        </p>
+        {runs.length > 1 && (
+          <div class="tabs tabs-scroll run-tabs" role="tablist" aria-label="Special runs" data-run-tabs>
+            {runs.map((run, i) => (
               <button
                 type="button"
                 role="tab"
-                id={`floor-tab-${i}`}
-                aria-controls={`floor-${i}`}
+                id={`run-tab-${run.slug}`}
+                aria-controls={`run-${run.slug}`}
                 aria-selected={i === 0 ? "true" : "false"}
                 tabindex={i === 0 ? 0 : -1}
-                data-floor={i}
+                data-run={i}
               >
-                {floor.title}
+                {run.name}
               </button>
             ))}
           </div>
         )}
-        {guide.floors.map((floor, i) => (
-          <figure
-            class="floor"
-            id={`floor-${i}`}
-            role={guide.floors.length > 1 ? "tabpanel" : undefined}
-            aria-labelledby={guide.floors.length > 1 ? `floor-tab-${i}` : undefined}
-            data-floor-panel={i}
-          >
-            <FloorMap guide={guide} floor={i} eager={i === 0} />
-            <figcaption>
-              {floor.note}
-              {floor.credit && (
-                <span class="map-credit">
-                  {" Map by "}
-                  <a href={floor.credit.url} rel="noopener" target="_blank">
-                    {floor.credit.name}
-                  </a>
-                  , used with credit; it's a fan map, not Blizzard's.
-                </span>
-              )}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-    )}
-    <div class="route-side">
-      <h3>Getting in</h3>
-      <p>{guide.entrance}</p>
-      {guide.keys_and_quests.length > 0 && (
-        <>
-          <h3>Keys and quests</h3>
-          <ul class="key-list">
-            {guide.keys_and_quests.map((entry) => (
-              <li>
-                {entry.wowhead_id ? (
-                  <a href={wowhead(entry.kind, entry.wowhead_id)} class="key-name" rel="noopener" target="_blank">
-                    {entry.name}
-                  </a>
-                ) : (
-                  <span class="key-name">{entry.name}</span>
-                )}
-                <span class="key-note">{entry.note}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {guide.safer_route && (
-        <>
-          <h3>The safer way</h3>
-          <p class="safer-when">{guide.safer_route.when}</p>
-          <p>{guide.safer_route.how}</p>
-        </>
-      )}
-      {hasMaps ? (
-        <p class="route-legend">
-          <span>
-            <span class="legend-line" aria-hidden="true"></span>the fastest way
-          </span>
-          {guide.safer_route && guide.safer_route.route_paths.length > 0 && (
-            <span>
-              <span class="legend-line is-safer" aria-hidden="true"></span>the safer way
-            </span>
-          )}
-          <span>
-            <span class="legend-mark is-boss" aria-hidden="true">
-              1
-            </span>
-            boss
-          </span>
-          <span>
-            <span class="legend-mark is-pull" aria-hidden="true">
-              2
-            </span>
-            pull
-          </span>
-          <span>
-            <span class="legend-mark is-event" aria-hidden="true">
-              3
-            </span>
-            event
-          </span>
-        </p>
-      ) : (
-        <p class="route-legend-note">{noMapNote}</p>
-      )}
-    </div>
-  </div>
-</section>
-
-{runs.length > 0 && (
-  <section class="chamber runs-chamber" aria-labelledby="h-runs" id="runs">
-    <h2 class="chamber-title" id="h-runs">
-      Special runs
-    </h2>
-    <p class="chamber-intro">
-      The shortcut runs groups advertise for one goal. Each skips most of the dungeon; the route above is the full
-      clear.
-    </p>
-    {runs.length > 1 && (
-      <div class="tabs tabs-scroll run-tabs" role="tablist" aria-label="Special runs" data-run-tabs>
         {runs.map((run, i) => (
-          <button
-            type="button"
-            role="tab"
-            id={`run-tab-${run.slug}`}
-            aria-controls={`run-${run.slug}`}
-            aria-selected={i === 0 ? "true" : "false"}
-            tabindex={i === 0 ? 0 : -1}
-            data-run={i}
+          <article
+            class="run"
+            id={`run-${run.slug}`}
+            role={runs.length > 1 ? "tabpanel" : undefined}
+            aria-labelledby={runs.length > 1 ? `run-tab-${run.slug}` : `run-${run.slug}-h`}
+            data-run-panel={i}
           >
-            {run.name}
-          </button>
-        ))}
-      </div>
-    )}
-    {runs.map((run, i) => (
-      <article
-        class="run"
-        id={`run-${run.slug}`}
-        role={runs.length > 1 ? "tabpanel" : undefined}
-        aria-labelledby={runs.length > 1 ? `run-tab-${run.slug}` : `run-${run.slug}-h`}
-        data-run-panel={i}
-      >
-        <div class:list={["route-grid", { "no-maps": !hasMaps }]}>
-          {hasMaps && (
-            <div class="run-maps">
-              {runFloors(run).map((floor) => (
-                <figure class="floor">
-                  <FloorMap guide={guide} floor={floor} run={run} />
-                  <figcaption>{guide.floors[floor]!.title}</figcaption>
-                </figure>
-              ))}
-            </div>
-          )}
-          <div class="route-side">
-            <h3 id={`run-${run.slug}-h`}>{run.name}</h3>
-            {run.aka.length > 0 && <p class="run-aka">Also called {run.aka.join(", ")}</p>}
-            <p>{run.goal}</p>
-            <h3>You need</h3>
-            <p>{run.needs}</p>
-            <h3>Step by step</h3>
-            <ol class="run-steps">
-              {run.steps.map((step, s) => {
-                const stop = isMove(step) ? undefined : stopNamed(step.stop);
-                return (
-                  <li id={`run-${run.slug}-${s + 1}`}>
-                    <span class:list={["run-n", `is-${stop ? stop.kind : "move"}`]} aria-hidden="true">
-                      {s + 1}
-                    </span>
-                    <div class="run-step">
-                      <p class="run-step-name">
-                        {isMove(step)
-                          ? step.name
-                          : stop && (
-                              <a href={`#${stopId(stop)}`}>
-                                {stop.name}
-                                <span class="run-step-ref">{` stop ${stop.n}`}</span>
-                              </a>
-                            )}
-                        {step.optional && <span class="run-optional">optional</span>}
-                      </p>
-                      <p>
-                        <LinkedText parts={linkSpells(step.note)} />
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-            {run.unverified.length > 0 && (
-              <details class="guide-checks">
-                <summary>What we haven't confirmed in Forever yet</summary>
-                <ul>
-                  {run.unverified.map((note) => (
-                    <li>{note}</li>
+            <div class:list={["route-grid", { "no-maps": !hasMaps }]}>
+              {hasMaps && (
+                <div class="run-maps">
+                  {runFloors(run).map((floor) => (
+                    <figure class="floor">
+                      <FloorMap guide={guide} floor={floor} run={run} />
+                      <figcaption>{guide.floors[floor]!.title}</figcaption>
+                    </figure>
                   ))}
-                </ul>
-              </details>
-            )}
-          </div>
-        </div>
-      </article>
-    ))}
-  </section>
-)}
+                </div>
+              )}
+              <div class="route-side">
+                <h3 id={`run-${run.slug}-h`}>{run.name}</h3>
+                {run.aka.length > 0 && <p class="run-aka">Also called {run.aka.join(", ")}</p>}
+                <p>{run.goal}</p>
+                <h3>You need</h3>
+                <p>{run.needs}</p>
+                <h3>Step by step</h3>
+                <ol class="run-steps">
+                  {run.steps.map((step, s) => {
+                    const stop = isMove(step) ? undefined : stopNamed(step.stop);
+                    return (
+                      <li id={`run-${run.slug}-${s + 1}`}>
+                        <span class:list={["run-n", `is-${stop ? stop.kind : "move"}`]} aria-hidden="true">
+                          {s + 1}
+                        </span>
+                        <div class="run-step">
+                          <p class="run-step-name">
+                            {isMove(step)
+                              ? step.name
+                              : stop && (
+                                  <a href={`#${stopId(stop)}`}>
+                                    {stop.name}
+                                    <span class="run-step-ref">{` stop ${stop.n}`}</span>
+                                  </a>
+                                )}
+                            {step.optional && <span class="run-optional">optional</span>}
+                          </p>
+                          <p>
+                            <LinkedText parts={linkSpells(step.note)} />
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+                {run.unverified.length > 0 && (
+                  <details class="guide-checks">
+                    <summary>What we haven't confirmed in Forever yet</summary>
+                    <ul>
+                      {run.unverified.map((note) => (
+                        <li>{note}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+    )}
 
-<div class="bestiary" data-bestiary data-role="all">
-  <nav class="bestiary-rail" aria-label="Stops in kill order">
-    <div class="role-switch" role="group" aria-label="Show tips for">
-      <button type="button" aria-pressed="true" data-role-pick="all">
-        All
-      </button>
-      {ROLES.map(({ role, label }) => (
-        <button type="button" aria-pressed="false" data-role-pick={role}>
-          <svg class="ico" aria-hidden="true">
-            <use href={`#i-${role}`} />
-          </svg>
-          {label}
-        </button>
-      ))}
-    </div>
-    <p class="rail-count">
-      <span class="count">{bosses}</span>
-      {` ${bosses === 1 ? "boss" : "bosses"}, `}
-      <span class="count">{guide.stops.length}</span>
-      {" stops"}
-    </p>
-    <ol class="rail-stops tabs-scroll">
-      {guide.stops.map((stop) => (
-        <li>
-          <a href={`#${stopId(stop)}`} class:list={["rail-stop", `is-${stop.kind}`]} data-rail-stop={stop.n}>
-            <span class="rail-n">{stop.n}</span>
-            <span class="rail-name">
-              {stop.name}
-              {stop.optional && <span class="rail-optional">optional</span>}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </nav>
-
-  <div class="spreads">
-    {guide.stops.map((stop) => (
-      <article
-        class:list={["chamber", "spread", `is-${stop.kind}`]}
-        id={stopId(stop)}
-        aria-labelledby={`${stopId(stop)}-h`}
-        data-spread={stop.n}
-      >
-        <h2 class="chamber-title" id={`${stopId(stop)}-h`}>
-          <span class="spread-n">{stop.n}</span>
-          {stop.name}
-        </h2>
-        <div class:list={["spread-top", { "no-crop": !isMapped(stop) }]}>
-          {isMapped(stop) && (
-            <a
-              class="spread-crop"
-              href={`#floor-${stop.floor}`}
-              data-show-floor={stop.floor}
-              data-focus-href={`#${stopId(stop)}`}
-              aria-label={`Show the whole ${guide.floors[stop.floor]!.title} map`}
-            >
-              <FloorMap guide={guide} floor={stop.floor} focus={stop} />
-              <span class="crop-floor">{guide.floors[stop.floor]!.title}</span>
-            </a>
-          )}
-          <div class="stat-block">
-            <p class="stat-kind">
+    {guide.stops.map((stop) => {
+      const url = explainerLink(stop);
+      const clip = videoClip(stop);
+      return (
+        <article
+          class:list={["chamber", "spread", `is-${stop.kind}`]}
+          id={stopId(stop)}
+          aria-labelledby={`${stopId(stop)}-h`}
+          data-spread={stop.n}
+        >
+          <h2 class="chamber-title" id={`${stopId(stop)}-h`}>
+            <span class="spread-n">{stop.n}</span>
+            {stop.name}
+          </h2>
+          <div class="guide-facts">
+            <span>
               {KIND[stop.kind]}
               {stop.optional && " · optional"}
-              {stop.npc_id && (
-                <>
-                  {" · "}
-                  <a href={wowhead("npc", stop.npc_id)} rel="noopener" target="_blank">
-                    Wowhead
-                  </a>
-                </>
-              )}
-              {(() => {
-                const url = explainerLink(stop);
-                return (
-                  url && (
-                    <>
-                      {" · "}
-                      <a href={url} rel="noopener noreferrer" target="_blank">
-                        {url.includes("#") ? "WoWF Guides: 3D positioning" : "WoWF Guides"}
-                      </a>
-                    </>
-                  )
-                );
-              })()}
-            </p>
-            <p class="stat-summary">
-              <LinkedText parts={linkSpells(stop.summary)} />
-            </p>
-            <p class="stat-where">{stop.where}</p>
-            {(() => {
-              const clip = videoClip(stop);
-              if (!clip) {
-                return null;
-              }
-              return (
-                <div class="boss-clip" data-boss-clip data-clip-start={clip.start} data-clip-end={clip.end ?? ""}>
-                  <button
-                    type="button"
-                    class="boss-clip-poster"
-                    data-clip-play
-                    aria-label={`Play this stop's part of the video, ${clipLabel(clip)}`}
-                  >
-                    <span class="boss-clip-play-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" focusable="false">
-                        <path d="M9 7.2v9.6l8.4-4.8z" />
-                      </svg>
-                    </span>
-                    <span class="boss-clip-label">{`Watch this boss · ${clipLabel(clip)}`}</span>
-                  </button>
-                  <div class="boss-clip-frame" data-clip-frame hidden></div>
-                </div>
-              );
-            })()}
-            {stop.model_id && (
-              <div class="boss-model" id={`${stopId(stop)}-model`} data-boss-model data-model-id={stop.model_id}>
-                <button type="button" class="btn-quiet btn-small" data-model-view>
-                  View model
-                </button>
-                <span class="aside">Wowhead's 3D viewer, about 30 MB the first time.</span>
-                <p class="status" data-model-status role="status" aria-live="polite"></p>
-                <div class="boss-model-canvas" data-model-canvas hidden></div>
-              </div>
+            </span>
+            {stop.kill_targets && (
+              <span>
+                Target <strong>{formatVideoTime(stop.kill_targets.reasonable)}</strong>
+              </span>
             )}
+            {stop.positions && <a href={`#${stopId(stop)}-positions`}>Positioning</a>}
+            {stop.positions && <a href={`#${stopId(stop)}-roles`}>Role advice</a>}
             {stop.abilities.length > 0 && (
+              <a href={`#${stopId(stop)}-mechanics`}>
+                {stop.abilities.length} {stop.abilities.length === 1 ? "mechanic" : "mechanics"}
+              </a>
+            )}
+            {stop.loot.length > 0 && <a href={`#${stopId(stop)}-loot`}>Loot ({stop.loot.length})</a>}
+          </div>
+          <div class:list={["spread-top", { "no-crop": !isMapped(stop) }]}>
+            {isMapped(stop) && (
+              <a
+                class="spread-crop"
+                href={`#floor-${stop.floor}`}
+                data-show-floor={stop.floor}
+                data-focus-href={`#${stopId(stop)}`}
+                aria-label={`Show the whole ${guide.floors[stop.floor]!.title} map`}
+              >
+                <FloorMap guide={guide} floor={stop.floor} focus={stop} />
+                <span class="crop-floor">{guide.floors[stop.floor]!.title}</span>
+              </a>
+            )}
+            <div class="stat-block">
+              <p class="stat-summary">
+                <LinkedText parts={linkSpells(stop.summary)} />
+              </p>
+              <p class="stat-where">{stop.where}</p>
+            </div>
+          </div>
+          {stop.positions && stop.arena && (
+            <Positions
+              id={`${stopId(stop)}-positions`}
+              boss={stop.name}
+              arena={stop.arena}
+              width={stop.arenaWidth}
+              positions={stop.positions}
+              linkSpells={linkSpells}
+            />
+          )}
+          <RoleBriefing id={`${stopId(stop)}-roles`} notes={stop} linkSpells={linkSpells} />
+          {stop.abilities.length > 0 && (
+            <section class="mechanics" id={`${stopId(stop)}-mechanics`} aria-labelledby={`${stopId(stop)}-mechanics-h`}>
+              <h3 id={`${stopId(stop)}-mechanics-h`}>Mechanics</h3>
               <dl class="abilities">
                 {stop.abilities.map((ability) => (
                   <div class="ability" data-answer={ability.answer}>
@@ -497,105 +469,86 @@ const clipLabel = (clip: VideoClip): string =>
                   </div>
                 ))}
               </dl>
-            )}
-          </div>
-        </div>
-        <div class="role-notes">
-          {ROLES.map(({ role, label }) =>
-            stop[role] ? (
-              <section class={`role-note note-${role}`} data-role-note={role} aria-label={label}>
-                <h3>
-                  <svg class="ico" aria-hidden="true">
-                    <use href={`#i-${role}`} />
-                  </svg>
-                  {label}
-                </h3>
-                <p>
-                  <LinkedText parts={linkSpells(stop[role])} />
-                </p>
-              </section>
-            ) : null,
+            </section>
           )}
-        </div>
-        {stop.kicks_cc && (
-          <p class="kicks-line">
-            <span class="kicks-label">
-              <svg class="ico" aria-hidden="true">
-                <use href="#i-kick" />
-              </svg>
-              Kicks and CC
-            </span>
-            <LinkedText parts={linkSpells(stop.kicks_cc)} />
-          </p>
-        )}
-        {stop.loot.length > 0 && <LootList title="Notable loot" items={stop.loot} />}
-      </article>
-    ))}
-  </div>
-</div>
+          {(stop.npc_id || url || clip || stop.model_id) && (
+            <div class="encounter-media">
+              <div class="stat-kind">
+                {stop.npc_id && (
+                  <a href={wowhead("npc", stop.npc_id)} rel="noopener" target="_blank">
+                    Wowhead
+                  </a>
+                )}
+                {url && (
+                  <a href={url} rel="noopener noreferrer" target="_blank">
+                    {url.includes("#") ? "WoWF Guides: 3D positioning" : "WoWF Guides"}
+                  </a>
+                )}
+              </div>
+              {clip && (
+                <div class="boss-clip" data-boss-clip data-clip-start={clip.start} data-clip-end={clip.end ?? ""}>
+                  <button
+                    type="button"
+                    class="boss-clip-poster"
+                    data-clip-play
+                    aria-label={`Play this stop's part of the video, ${clipLabel(clip)}`}
+                  >
+                    <span class="boss-clip-play-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M9 7.2v9.6l8.4-4.8z" />
+                      </svg>
+                    </span>
+                    <span class="boss-clip-label">{`Watch this boss · ${clipLabel(clip)}`}</span>
+                  </button>
+                  <div class="boss-clip-frame" data-clip-frame hidden></div>
+                </div>
+              )}
+              {stop.model_id && (
+                <div class="boss-model" id={`${stopId(stop)}-model`} data-boss-model data-model-id={stop.model_id}>
+                  <button type="button" class="btn-quiet btn-small" data-model-view>
+                    View model
+                  </button>
+                  <span class="aside">Wowhead's 3D viewer, about 30 MB the first time.</span>
+                  <p class="status" data-model-status role="status" aria-live="polite"></p>
+                  <div class="boss-model-canvas" data-model-canvas hidden></div>
+                </div>
+              )}
+            </div>
+          )}
+          {stop.loot.length > 0 && (
+            <div id={`${stopId(stop)}-loot`}>
+              <LootList title="Notable loot" items={stop.loot} />
+            </div>
+          )}
+        </article>
+      );
+    })}
 
-{guide.other_loot && (
-  <section class="chamber" aria-labelledby="h-other-drops">
-    <h2 class="chamber-title" id="h-other-drops">
-      Other drops
-    </h2>
-    {guide.other_loot.Trash && <LootList title="Trash" items={guide.other_loot.Trash} />}
-    {guide.other_loot.Unassigned && <LootList title="Boss not yet confirmed" items={guide.other_loot.Unassigned} />}
-  </section>
-)}
+    {guide.other_loot && (
+      <section class="chamber" id="other-drops" aria-labelledby="h-other-drops">
+        <h2 class="chamber-title" id="h-other-drops">
+          Other drops
+        </h2>
+        {guide.other_loot.Trash && <LootList title="Trash" items={guide.other_loot.Trash} />}
+        {guide.other_loot.Unassigned && <LootList title="Boss not yet confirmed" items={guide.other_loot.Unassigned} />}
+      </section>
+    )}
 
-<section class="chamber" aria-labelledby="h-tips">
-  <h2 class="chamber-title" id="h-tips">
-    {wholeLabel}
-  </h2>
-  <div class="wing-tips">
-    {ROLES.map(({ role, label }) => (
-      <section class={`role-note note-${role}`} data-role-note={role} aria-label={label}>
-        <h3>
-          <svg class="ico" aria-hidden="true">
-            <use href={`#i-${role}`} />
-          </svg>
-          {label}
-        </h3>
+    {guide.unverified.length > 0 && (
+      <details class="guide-checks">
+        <summary>What we haven't confirmed in Forever yet</summary>
         <ul>
-          {guide.tips[role].map((tip) => (
-            <li>
-              <LinkedText parts={linkSpells(tip)} />
-            </li>
+          {guide.unverified.map((note) => (
+            <li>{note}</li>
           ))}
         </ul>
-      </section>
-    ))}
-    <section class="role-note note-kicks" aria-label="Kicks and CC">
-      <h3>
-        <svg class="ico" aria-hidden="true">
-          <use href="#i-kick" />
-        </svg>
-        Kicks and CC
-      </h3>
-      <ul>
-        {guide.tips.kicks_cc.map((tip) => (
-          <li>
-            <LinkedText parts={linkSpells(tip)} />
-          </li>
-        ))}
-      </ul>
-    </section>
+      </details>
+    )}
+    <p class="chamber-note aside">
+      Spotted something wrong after a run? Tell us in the {guide.name} post in #dungeons-and-raids on the Discord.
+    </p>
   </div>
-  {guide.unverified.length > 0 && (
-    <details class="guide-checks">
-      <summary>What we haven't confirmed in Forever yet</summary>
-      <ul>
-        {guide.unverified.map((note) => (
-          <li>{note}</li>
-        ))}
-      </ul>
-    </details>
-  )}
-  <p class="chamber-note aside">
-    Spotted something wrong after a run? Tell us in the {guide.name} post in #dungeons-and-raids on the Discord.
-  </p>
-</section>
+</div>
 <dialog class="map-dialog" aria-labelledby="map-dialog-title" data-map-dialog>
   <div class="map-dialog-bar">
     <h2 class="map-dialog-title" id="map-dialog-title" data-map-title-slot></h2>
@@ -617,6 +570,7 @@ const clipLabel = (clip: VideoClip): string =>
 <script>
   import { loadWowheadTooltips, refreshWowheadLinks } from "../../scripts/items";
   import { setupMapExpand } from "../../scripts/map-expand";
+  import { setupRaidSwitcher } from "../../scripts/raid-switcher";
   import { onPage } from "../../scripts/page";
   import { setupTablist } from "../../scripts/tablist";
 
@@ -633,25 +587,45 @@ const clipLabel = (clip: VideoClip): string =>
 
     // Your role narrows every spread (and the wing-wide tips) to your notes, and sticks for the next guide.
     const applyRole = (role: Pick): void => {
-      document.documentElement.dataset.dungeonRole = role;
       bestiary.dataset.role = role;
       for (const button of picks) {
         button.setAttribute("aria-pressed", String(button.dataset.rolePick === role));
       }
     };
-    const saved = localStorage.getItem(ROLE_KEY);
-    applyRole(ROLES.includes(saved as Pick) ? (saved as Pick) : "all");
-    for (const button of picks) {
-      button.addEventListener(
-        "click",
-        () => {
-          const role = button.dataset.rolePick as Pick;
-          localStorage.setItem(ROLE_KEY, role);
-          applyRole(role);
-        },
-        { signal },
-      );
+    try {
+      const saved = localStorage.getItem(ROLE_KEY);
+      if (ROLES.includes(saved as Pick)) applyRole(saved as Pick);
+    } catch {
+      // Private browsing can block storage. All advice remains available.
     }
+    bestiary.dataset.enhanced = "";
+    // WebKit can follow the fragment before the saved role, jump menu and fonts reflow earlier stops.
+    const initialTarget = document.getElementById(location.hash.slice(1));
+    if (initialTarget && bestiary.contains(initialTarget)) {
+      void document.fonts.ready.then(() => {
+        if (!signal.aborted && location.hash === `#${initialTarget.id}`)
+          initialTarget.scrollIntoView({ behavior: "instant" });
+      });
+    }
+    bestiary.addEventListener(
+      "click",
+      (event) => {
+        const button = event.target instanceof Element && event.target.closest<HTMLButtonElement>("[data-role-pick]");
+        if (!button || button.getAttribute("aria-pressed") === "true") return;
+        const role = button.dataset.rolePick as Pick;
+        // Narrowing earlier stops must not move the encounter the reader is looking at.
+        const top = button.getBoundingClientRect().top;
+        applyRole(role);
+        const shift = button.getBoundingClientRect().top - top;
+        if (shift) window.scrollBy({ top: shift, behavior: "instant" });
+        try {
+          localStorage.setItem(ROLE_KEY, role);
+        } catch {
+          // The current page still works without persistent preferences.
+        }
+      },
+      { signal },
+    );
 
     // Floors: one map at a time once the script runs (without it, every floor shows, one under another).
     const tabs = document.querySelector<HTMLElement>("[data-floor-tabs]");
@@ -709,43 +683,11 @@ const clipLabel = (clip: VideoClip): string =>
       window.addEventListener("hashchange", openFromHash, { signal });
     }
 
-    // The rail marks the spread you're reading.
-    const railLinks = new Map(
-      Array.from(bestiary.querySelectorAll<HTMLAnchorElement>("[data-rail-stop]")).map((a) => [a.dataset.railStop, a]),
-    );
-    const rail = bestiary.querySelector<HTMLElement>(".rail-stops")!;
-    let current: HTMLAnchorElement | undefined;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) {
-            continue;
-          }
-          const link = railLinks.get((entry.target as HTMLElement).dataset.spread);
-          if (!link || link === current) {
-            continue;
-          }
-          current?.removeAttribute("aria-current");
-          link.setAttribute("aria-current", "location");
-          current = link;
-          // On phones the rail is one sideways row: keep the current stop in view without moving the page.
-          if (rail.scrollWidth > rail.clientWidth) {
-            rail.scrollTo({ left: link.offsetLeft - (rail.clientWidth - link.offsetWidth) / 2, behavior: "smooth" });
-          }
-        }
-      },
-      { rootMargin: "-35% 0px -60% 0px" },
-    );
-    for (const spread of bestiary.querySelectorAll<HTMLElement>("[data-spread]")) {
-      observer.observe(spread);
-    }
-    signal.addEventListener("abort", () => observer.disconnect());
-
     // The guide video and each stop's own clip of it: click-to-load players (no request to YouTube until clicked).
     // Starting one stops and unloads any other that's playing, so only one plays at a time.
     type Player = { frame: HTMLElement; poster: HTMLButtonElement };
     const players: Player[] = [];
-    const unloadOthers = (except: Player): void => {
+    const unloadOthers = (except?: Player): void => {
       for (const player of players) {
         if (player !== except && !player.frame.hidden) {
           player.frame.replaceChildren();
@@ -772,6 +714,7 @@ const clipLabel = (clip: VideoClip): string =>
           iframe.allowFullscreen = true;
           // Astro scopes <style> to elements it renders itself; an iframe created here at runtime never gets that
           // scoping class, so the stylesheet's width/height rules can't reach it. Size it inline instead.
+          iframe.style.display = "block";
           iframe.style.width = "100%";
           iframe.style.height = "100%";
           iframe.style.border = "0";
@@ -782,6 +725,8 @@ const clipLabel = (clip: VideoClip): string =>
         { signal },
       );
     };
+    const switcher = bestiary.querySelector<HTMLElement>("[data-raid-switcher]");
+    if (switcher) setupRaidSwitcher(switcher, signal, unloadOthers);
     const videoWrap = document.querySelector<HTMLElement>("[data-guide-video]");
     if (videoWrap) {
       const youtubeId = videoWrap.dataset.youtubeId!;
@@ -841,64 +786,50 @@ const clipLabel = (clip: VideoClip): string =>
 </script>
 
 <style>
-  .guide-video {
-    position: relative;
-    aspect-ratio: 16 / 9;
+  .guide-video,
+  .boss-clip {
     max-width: 720px;
-    margin: 0 auto;
-    overflow: hidden;
-    border: 1px solid var(--stone);
-    background: #140f0a;
   }
-  .guide-video-poster {
+  .guide-video {
+    margin-inline: auto;
+  }
+  .guide-video-poster,
+  .boss-clip-poster {
     display: flex;
-    width: 100%;
-    height: 100%;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 12px;
-    border: none;
-    background: radial-gradient(circle at 50% 42%, #2a2117, #140f0a);
-    color: var(--mist);
-    cursor: pointer;
+    padding: 9px 16px;
+    min-height: 46px;
+    border: 1px solid var(--stone);
+    background: var(--night-2);
+    color: var(--ink);
     font: inherit;
+    cursor: pointer;
+  }
+  .guide-video-poster {
+    width: 100%;
   }
   .guide-video-poster:hover,
-  .guide-video-poster:focus-visible {
-    color: #f6f3ee;
+  .boss-clip-poster:hover {
+    border-color: var(--gold-2);
+    color: var(--gold);
   }
-  .guide-video-poster:focus-visible .guide-video-play-icon {
-    outline: 2px solid var(--gold);
-    outline-offset: 3px;
-  }
-  .guide-video-play-icon {
+  .guide-video-play-icon,
+  .boss-clip-play-icon {
     display: grid;
-    width: 64px;
-    height: 64px;
-    place-items: center;
-    border-radius: 999px;
-    background: var(--gold);
-    color: #1a1309;
+    color: var(--gold);
   }
-  .guide-video-play-icon svg {
-    width: 26px;
-    height: 26px;
+  .guide-video-play-icon svg,
+  .boss-clip-play-icon svg {
+    width: 24px;
+    height: 24px;
     fill: currentColor;
   }
-  .guide-video-poster-label {
-    font-size: var(--caps);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .guide-video-poster {
-      transition: color 0.2s ease;
-    }
-  }
-  .guide-video-frame {
-    position: absolute;
-    inset: 0;
+  .guide-video-frame,
+  .boss-clip-frame {
+    aspect-ratio: 16 / 9;
+    background: var(--night);
   }
   /* The iframe inside is created at runtime by the script below and sized there: Astro's scoped <style> only
      reaches elements it renders itself, not ones added by a script afterward. Same for .boss-clip-frame below. */
@@ -907,66 +838,7 @@ const clipLabel = (clip: VideoClip): string =>
     text-align: center;
   }
   .boss-clip {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    max-width: 640px;
-    margin: 10px 0 16px;
-    overflow: hidden;
-    border: 1px solid var(--stone-2);
-    background: #140f0a;
-  }
-  .boss-clip-poster {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 0;
-    border: none;
-    background: radial-gradient(circle at 50% 42%, #241c13, #140f0a);
-    color: var(--mist);
-    cursor: pointer;
-    font: inherit;
-  }
-  .boss-clip-poster:hover,
-  .boss-clip-poster:focus-visible {
-    color: #f6f3ee;
-  }
-  .boss-clip-poster:focus-visible .boss-clip-play-icon {
-    outline: 2px solid var(--gold);
-    outline-offset: 3px;
-  }
-  .boss-clip-play-icon {
-    display: grid;
-    width: 36px;
-    height: 36px;
-    place-items: center;
-    border-radius: 999px;
-    background: var(--gold);
-    color: #1a1309;
-  }
-  .boss-clip-play-icon svg {
-    width: 16px;
-    height: 16px;
-    fill: currentColor;
-  }
-  .boss-clip-label {
-    padding: 0 10px;
-    font-size: var(--caps);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-align: center;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .boss-clip-poster {
-      transition: color 0.2s ease;
-    }
-  }
-  .boss-clip-frame {
-    position: absolute;
-    inset: 0;
+    margin: 8px 0;
   }
   .boss-model {
     margin: 10px 0 16px;
@@ -981,7 +853,6 @@ const clipLabel = (clip: VideoClip): string =>
     aspect-ratio: 1 / 1;
     margin-top: 8px;
     border: 1px solid var(--stone-2);
-    border-radius: 6px;
     overflow: hidden;
     touch-action: none;
   }

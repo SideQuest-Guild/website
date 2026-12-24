@@ -82,6 +82,36 @@
           "answer": "everyone"
         }
       ],
+      "arena": "01.bandalar-ort-v70",
+      "arenaWidth": 432,
+      "positions": [
+        {
+          "name": "Pull",
+          "plan": "Hold Bandalar just above the middle of the stone circle. Face Wild Slash toward the top edge. Fan out behind him so Entangling Roots and Heaven's Wrath don't catch neighbors.",
+          "spots": {
+            "boss": [320, 144],
+            "tank": [320, 100],
+            "offtank": [248, 175],
+            "melee": [348, 176],
+            "ranged": [251, 237],
+            "healer": [351, 263]
+          }
+        },
+        {
+          "name": "Treants",
+          "plan": "Send the off-tank to intercept the Treants. Bring them onto Bandalar from behind for cleave. Keep the main tank still so Wild Slash never sweeps the group.",
+          "spots": {
+            "boss": [320, 144],
+            "tank": [320, 100],
+            "offtank": [239, 223],
+            "add": [217, 249],
+            "melee": [348, 176],
+            "ranged": [301, 257],
+            "healer": [391, 232]
+          },
+          "moves": [[239, 223, 298, 168]]
+        }
+      ],
       "tank": "Keep Bandalar faced away from the raid for Wild Slash at all times; a second tank gathers the Treants Force of Nature spawns and drags them back for cleave.",
       "healer": "Top off anyone Heaven's Wrath marked before its fuse goes off, and watch for damage on whoever gets rooted in the meantime.",
       "dps": "Cleave down the Treants as the off-tank brings them in; stay out of Wild Slash's cone.",
@@ -256,6 +286,22 @@
           "answer": "everyone"
         }
       ],
+      "arena": "08.ancient-ort-v90",
+      "positions": [
+        {
+          "name": "Fight",
+          "plan": "Face the ancient away from the raid in the open grass clearing of the Verdant Labyrinth so Rotting Breath's frontal arc only clips the tank, and swap tanks on cooldown for the stacking debuff. Keep the raid spread toward the clearing's open side so Mycosis can be dispelled off one person without chaining, and step off any Spore patch immediately.",
+          "spots": {
+            "boss": [320, 130],
+            "tank": [320, 91],
+            "offtank": [390, 120],
+            "melee": [230, 190],
+            "ranged": [420, 230],
+            "healer": [320, 260]
+          },
+          "danger": [[320, 91, 21]]
+        }
+      ],
       "tank": "Keep him turned away from the raid and swap per your tank rotation's stacking debuffs.",
       "healer": "Dispel Mycosis the instant it appears; it's the fight's main damage source.",
       "dps": "Stay clear of his frontal arc for Rotting Breath and get off ground hazards fast.",
@@ -407,7 +453,7 @@
       "x": 733,
       "y": 296,
       "where": "Second stop on the eastern path, past Ancient of Decay.",
-      "summary": "Three commanders - Vaelorian, Basaltus and Astraea - fought one at a time with waves of soldiers between them. Each retreats at roughly a third health and all three return together for a final burn phase.",
+      "summary": "Fight Vaelorian, Basaltus and Astraea in order, twice. On the first pass, the next commander joins at 50% and the current one retreats at 40%. On the second pass the overlap starts at 10%. Finish the current commander before switching.",
       "abilities": [
         {
           "name": "Chaotic Attack",
@@ -452,9 +498,65 @@
           "answer": "dps"
         }
       ],
-      "tank": "Keep a spare off-tank ready for the final phase's returning commanders, and pull any commander standing in Fel Fire out of it.",
+      "arena": "03.battalion-ort-v100",
+      "positions": [
+        {
+          "name": "Vaelorian",
+          "plan": "Use the grass below the central monument. Leave 10 yards between players and drag Chaos Brand away from the road. Pick up the wave from the southwest. Taunt as soon as Metamorphosis ends: threat resets.",
+          "spots": {
+            "boss": [319, 204],
+            "tank": [281, 173],
+            "offtank": [241, 246],
+            "add": [196, 285],
+            "melee": [355, 235],
+            "ranged": [414, 277],
+            "healer": [319, 312],
+            "target": [162, 168]
+          },
+          "moves": [[196, 285, 290, 214]]
+        },
+        {
+          "name": "Basaltus",
+          "plan": "At 50% on Vaelorian the free tank picks up Basaltus to the left of the monument. Finish pushing Vaelorian to 40%, then switch. Spread along the lower road for Boulder Toss. Decurse roots before the throw.",
+          "spots": {
+            "boss": [219, 149],
+            "tank": [254, 118],
+            "offtank": [298, 225],
+            "melee": [251, 176],
+            "ranged": [390, 273],
+            "healer": [157, 227]
+          }
+        },
+        {
+          "name": "Astraea",
+          "plan": "At 50% on Basaltus, meet Astraea on the right. Keep damage on Basaltus until he retreats. Break Prismatic Aegis and heal the raid as Phasic Rend expires. At 50% on Astraea, pick up Vaelorian again.",
+          "spots": {
+            "boss": [391, 171],
+            "tank": [391, 131],
+            "offtank": [222, 144],
+            "melee": [362, 204],
+            "ranged": [231, 247],
+            "healer": [310, 283]
+          }
+        },
+        {
+          "name": "Second pass",
+          "plan": "Use the same positions for Vaelorian, Basaltus and Astraea. At 10% on the current commander, the free tank picks up the next one. Finish the first before moving across the loop.",
+          "spots": {
+            "boss": [319, 204],
+            "tank": [281, 173],
+            "add": [219, 149],
+            "offtank": [254, 118],
+            "melee": [355, 235],
+            "ranged": [414, 277],
+            "healer": [319, 312]
+          },
+          "moves": [[305, 227, 219, 149]]
+        }
+      ],
+      "tank": "Alternate commanders. The free tank gathers adds and picks up the next commander at 50% on the first pass and 10% on the second.",
       "healer": "Top the raid ahead of Avalanche Wave and keep steady healing on whoever Phasic Rend lands on.",
-      "dps": "Break Prismatic Aegis shields fast and save cooldowns for the final phase, when all three commanders return at once.",
+      "dps": "Push the active commander to 40% before switching. On the second pass finish each one. Break Prismatic Aegis immediately.",
       "kicks_cc": "Dispel Fel Kindling on sight so its carrier can clear away before the debuff matters.",
       "loot": [
         {
@@ -623,6 +725,21 @@
           "spell_id": null,
           "what": "A tank mitigation ability; track it separately from Stormwraith's melee.",
           "answer": "tank"
+        }
+      ],
+      "arena": "04.sylvestris-ort-v45",
+      "positions": [
+        {
+          "name": "Fight",
+          "plan": "Tank Sylvestris and Stormwraith together in the open sand beneath the dead branch shadows since they share one health pool - damage on either one brings both down. Spread the raid well apart so Ricochet can't bounce between neighbors, and step clear of each Rain of Arrows volley as it lands.",
+          "spots": {
+            "boss": [330, 140],
+            "add": [390, 190],
+            "tank": [330, 104],
+            "melee": [420, 230],
+            "ranged": [250, 250],
+            "healer": [330, 290]
+          }
         }
       ],
       "tank": "Mitigate Charged Shot and keep an eye on Stormwraith's own melee swings alongside Sylvestris's attacks.",
@@ -809,6 +926,34 @@
           "answer": "everyone"
         }
       ],
+      "arena": "02.gloomlurker-ort-v100",
+      "positions": [
+        {
+          "name": "Pull",
+          "plan": "Hold Gloomlurker in the open middle of the lakebed. Leave a clear lane behind the tank for Mournful Blow. Group loosely behind the boss for Gruesome Wail and call positions through the fog.",
+          "spots": {
+            "boss": [300, 150],
+            "tank": [300, 112],
+            "melee": [330, 183],
+            "ranged": [266, 215],
+            "healer": [326, 238]
+          }
+        },
+        {
+          "name": "Horror",
+          "plan": "Call the Horror's location when it emerges. Take it away from Gloomlurker so Renewing Fog can't heal it. This example pulls left. Follow the off-tank into the fog and finish it before the next summon.",
+          "spots": {
+            "boss": [300, 150],
+            "tank": [300, 112],
+            "add": [152, 158],
+            "offtank": [119, 141],
+            "melee": [176, 185],
+            "ranged": [222, 231],
+            "healer": [280, 237]
+          },
+          "moves": [[244, 162, 152, 158]]
+        }
+      ],
       "tank": "Watch the other tank's position before Mournful Blow's knockback, and keep the Horror away from the boss so Renewing Fog can't heal it back up.",
       "healer": "Spend raid healing through Gruesome Wail rather than waiting it out, especially if its hit overlaps the knockback.",
       "dps": "Find the Mist-Forgotten Horror in the fog and kill it away from the boss before the next Beseech the Mists.",
@@ -954,7 +1099,7 @@
       "x": 291,
       "y": 288,
       "where": "The Sunken Monolith, deeper in the Undergrove past Old Gloomlurker.",
-      "summary": "An undead diemetradon - the raid's videos and guides call him 'the crocodile' - who swims untargetable until the raid collects Pearls of Elune from the lake bottom and sets them on his platform's pedestals to lure him up. The fight then runs in four parts: his body, then Kathris's ghost leaving it, the body rising again, and the ghost's return for the finish.",
+      "summary": "Collect four Pearls of Elune underwater. Each time Gharalis falls, you have 30 seconds to damage Kathris before she revives him. Bring Kathris to 40% to end the fight.",
       "abilities": [
         {
           "name": "Bite",
@@ -981,10 +1126,55 @@
           "answer": "everyone"
         }
       ],
-      "tank": "Swap on Bite, and be ready to pick the body back up when it rises the second time.",
-      "healer": "Use a defensive ahead of each Boiling Scream; expect two burst windows as the body 'dies' twice.",
-      "dps": "Burn the first body, switch to Kathris's ghost when it appears, then finish the second body, which takes extra damage.",
-      "kicks_cc": "Collect the Pearls of Elune from the lake bottom and place them on the platform's pedestals before the fight can start.",
+      "arena": "09.gharalis-ort-v105",
+      "positions": [
+        {
+          "name": "Surface",
+          "plan": "After the fourth pearl, meet Gharalis in the middle and pull him to the water's edge. Spread around the stone ring. Dip into the water to clear Reeking Miasma and come straight back out.",
+          "spots": {
+            "boss": [221, 134],
+            "tank": [188, 116],
+            "melee": [252, 168],
+            "ranged": [363, 89],
+            "healer": [370, 225]
+          },
+          "moves": [
+            [320, 180, 221, 134],
+            [370, 225, 447, 290]
+          ]
+        },
+        {
+          "name": "Rotting Spit",
+          "plan": "Move clockwise around the rim as pools appear. Leave a route to the water for every player. Swap on Bite and use a defensive before Boiling Scream.",
+          "spots": {
+            "boss": [308, 74],
+            "tank": [351, 71],
+            "melee": [282, 105],
+            "ranged": [405, 166],
+            "healer": [298, 235]
+          },
+          "danger": [
+            [210, 163, 26],
+            [240, 208, 25]
+          ],
+          "moves": [[220, 131, 308, 74]]
+        },
+        {
+          "name": "Kathris",
+          "plan": "Hold Kathris beside the fallen body. Switch immediately and push her toward 40%. If she revives Gharalis after 30 seconds, pick him up here and resume moving around the rim.",
+          "spots": {
+            "boss": [308, 74],
+            "tank": [351, 71],
+            "melee": [282, 105],
+            "ranged": [405, 166],
+            "healer": [298, 235]
+          }
+        }
+      ],
+      "tank": "Swap on Bite. Keep Kathris close to the corpse and pick Gharalis up again if she revives him.",
+      "healer": "Prepare for Boiling Scream and cover players with Reeking Miasma until they enter the water.",
+      "dps": "Switch to Kathris as soon as she emerges. Each window lasts 30 seconds. Get her to 40% to win.",
+      "kicks_cc": "Collect the Pearls of Elune from the lake bottom and place them on the four pylons ringing the platform before the fight can start.",
       "loot": [
         {
           "item_id": 278504,
@@ -1172,6 +1362,51 @@
           "answer": "everyone"
         }
       ],
+      "arena": "10.kathris-ort-v180",
+      "arenaWidth": 472,
+      "positions": [
+        {
+          "name": "Pull",
+          "plan": "Hold Kathris on the upper side of the central stone disc. Swap after every Shrouding Bolt. Leave the floor between the two lower lights open for Soul Rip.",
+          "spots": {
+            "boss": [320, 133],
+            "tank": [320, 97],
+            "offtank": [361, 132],
+            "melee": [320, 170],
+            "ranged": [271, 212],
+            "healer": [372, 210]
+          }
+        },
+        {
+          "name": "Soul Rip",
+          "plan": "Soul Rip targets run together to the far side of the disc. Drop the ghosts in a loose group between the lower lights, as far from Kathris as possible. This gives the raid time to cleave them.",
+          "spots": {
+            "boss": [320, 133],
+            "tank": [320, 97],
+            "stack": [320, 299],
+            "ranged": [256, 202],
+            "healer": [394, 211]
+          },
+          "moves": [
+            [288, 190, 320, 299],
+            [356, 188, 320, 299]
+          ]
+        },
+        {
+          "name": "Soul Tether",
+          "plan": "Intercept the returning souls below the disc. The off-tank helps kill them. Don't let any reach Kathris: each one deals raid damage and makes the next hit worse.",
+          "spots": {
+            "boss": [320, 133],
+            "tank": [320, 97],
+            "add": [320, 267],
+            "offtank": [280, 244],
+            "melee": [350, 246],
+            "ranged": [258, 195],
+            "healer": [386, 201]
+          },
+          "moves": [[320, 267, 320, 133]]
+        }
+      ],
       "tank": "Swap on Shrouding Bolt's stacking debuff and expect to briefly lose the boss to Aura of Fear.",
       "healer": "Keep raid healing rolling through Shriek and the Malady stacks that build as souls get through.",
       "dps": "Gather and kill every Fragmented Soul within each 30-second Soul Tether window; any that reach Kathris adds stacking raid damage for the rest of the fight.",
@@ -1295,10 +1530,61 @@
           "answer": "healer"
         }
       ],
+      "arena": "05.anara-ort-v85",
+      "positions": [
+        {
+          "name": "Lunar",
+          "plan": "Start on the right edge of the well. Move clockwise out of Starfall. Marked players run back toward the bridge at the top before calling for a dispel. Leave the Collapsing Stars behind the raid.",
+          "spots": {
+            "boss": [403, 157],
+            "tank": [368, 174],
+            "melee": [435, 135],
+            "ranged": [466, 174],
+            "healer": [436, 214],
+            "target": [393, 55]
+          },
+          "moves": [
+            [443, 118, 393, 55],
+            [405, 183, 380, 240]
+          ]
+        },
+        {
+          "name": "Cascade · 50%",
+          "plan": "Anara returns to the center. Top everyone before three waves of Lunar Cascade. Move in from the outer edge so each knockback has room and avoid being pushed into old stars.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 139],
+            "melee": [350, 210],
+            "ranged": [273, 220],
+            "healer": [385, 189]
+          },
+          "danger": [
+            [395, 53, 23],
+            [439, 96, 23]
+          ]
+        },
+        {
+          "name": "Umbral",
+          "plan": "Continue around the well onto clear floor. Take Umbral Mark behind the group before dispelling. The void pulls in players and nearby stars. Move away from Anara for Singularity.",
+          "spots": {
+            "boss": [320, 254],
+            "tank": [320, 215],
+            "melee": [312, 291],
+            "ranged": [253, 282],
+            "healer": [379, 289],
+            "target": [454, 197]
+          },
+          "moves": [[379, 264, 454, 197]],
+          "danger": [
+            [395, 53, 23],
+            [439, 96, 23]
+          ]
+        }
+      ],
       "tank": "Keep Anara turned away from the raid through both the Lunar and Umbral phases.",
       "healer": "Top the raid ahead of Lunar Cascade and agree a ready signal with dispellers before pulling a mark.",
       "dps": "Space out for Starfall and keep an escape route clear of earlier marks' hazards.",
-      "kicks_cc": "Dispel Lunar/Umbral Mark at the platform edge, away from the raid, so its hazard doesn't land on anyone.",
+      "kicks_cc": "Dispel Lunar/Umbral Mark beside the flanking columns, away from the raid, so its hazard doesn't land on anyone.",
       "loot": [
         {
           "item_id": 278500,
@@ -1492,6 +1778,36 @@
           "answer": "dps"
         }
       ],
+      "arena": "06.minderel-ort-v80",
+      "positions": [
+        {
+          "name": "Protect Ala'ro",
+          "plan": "Heal Ala'ro (F) at the top of the gap between the pits. Hold Sylandris on the left and Aelandra on the right. Stun and kite the Druid of the Claw from the right. Ranged cover both pits for Druids of the Talon.",
+          "spots": {
+            "ally": [320, 32],
+            "boss": [320, 75],
+            "tank": [390, 76],
+            "offtank": [246, 76],
+            "melee": [408, 109],
+            "ranged": [246, 180],
+            "healer": [319, 212],
+            "add": [460, 39]
+          },
+          "moves": [[460, 39, 431, 147]]
+        },
+        {
+          "name": "Minderel",
+          "plan": "Once Ala'ro is full and Thorns Aura drops, turn to Minderel on the strip between the pits. Swap on Faerie Fire. Dodge Cyclone on its return as well as its way out. Burn during Crystallize.",
+          "spots": {
+            "boss": [320, 101],
+            "tank": [320, 64],
+            "offtank": [370, 91],
+            "melee": [295, 136],
+            "ranged": [389, 179],
+            "healer": [319, 224]
+          }
+        }
+      ],
       "tank": "Pick up the adds while most healing goes to Ala'ro; swap with the other tank on Faerie Fire once the boss phase starts.",
       "healer": "Keep Ala'ro topped first; once attacking Minderel, heal Moonfire targets and remove Enfeeble before it expires.",
       "dps": "Stun and kill the Druids of the Claw first - they hit too hard to tank for long - then clear the Huntresses and dump cooldowns during Crystallize.",
@@ -1678,7 +1994,43 @@
           "answer": "healer"
         }
       ],
-      "tank": "Swap on Pierce Armor and keep the Multi-Shot cone pointed away from the raid.",
+      "arena": "07.stillwind-ort-v65",
+      "positions": [
+        {
+          "name": "Fiery Armaments",
+          "plan": "Form a loose circle around Stillwind in the middle of the plateau. Sidestep Multi-Shot when he turns, then close back in. Swap after each Pierce Armor.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 130],
+            "offtank": [364, 167],
+            "melee": [300, 208],
+            "ranged": [252, 142],
+            "healer": [376, 230]
+          },
+          "danger": [[253, 185, 24]]
+        },
+        {
+          "name": "Frosted Armaments",
+          "plan": "After 45 seconds spread out, but stay near the middle. Move off Freezing Arrow traps. Look for the bird at the edge and run toward it against Howling Wind. Here the wind starts at the lower left. Watch for a stronger push from a new direction.",
+          "spots": {
+            "boss": [320, 170],
+            "tank": [320, 130],
+            "melee": [300, 208],
+            "ranged": [214, 219],
+            "healer": [378, 217]
+          },
+          "moves": [
+            [214, 219, 148, 277],
+            [300, 208, 234, 266],
+            [378, 217, 312, 275]
+          ],
+          "danger": [
+            [219, 149, 28],
+            [422, 151, 28]
+          ]
+        }
+      ],
+      "tank": "Swap on Pierce Armor. Keep Stillwind near the center and move off traps.",
       "healer": "Expect steady raid damage from Biting Chill and Serrated Barb through the whole fight.",
       "dps": "Clear Freezing Arrow trap zones fast and mind your footing during Howling Wind - the plateau has edges.",
       "kicks_cc": "",
@@ -1816,6 +2168,24 @@
           "spell_id": null,
           "what": "Recurring single-target spell damage; healers track the targets.",
           "answer": "healer"
+        }
+      ],
+      "arena": "11.council-ort-v62",
+      "positions": [
+        {
+          "name": "Four corners",
+          "plan": "Split the council across the bridge and the star mosaic. Put Baelin (B) by the lower left pillar to block his roar. Keep interrupters on Mave (A). Hold Starsong (3) and Sendariel (4) apart on the right. Assign healers to cover both sides.",
+          "spots": {
+            "boss": [201, 302],
+            "tank": [194, 267],
+            "add": [313, 59],
+            "third": [483, 55],
+            "fourth": [446, 273],
+            "offtank": [483, 278],
+            "ranged": [358, 149],
+            "healer": [292, 177],
+            "melee": [315, 98]
+          }
         }
       ],
       "tank": "Tank the four druids apart from each other; keep the bear-form tank topped through Maul with a backup ready for its stun.",
@@ -2009,6 +2379,32 @@
           "answer": "dps"
         }
       ],
+      "arena": "12.nythus-ort-v80",
+      "positions": [
+        {
+          "name": "Breath & brambles",
+          "plan": "Tank on the left under the roots. Stack everyone except two ranged on the right to cleave Crushing Brambles together. The two bait players (X and Y) stand apart on the lower half of the mosaic, each more than 15 yards from others for Emerald Lightning.",
+          "spots": {
+            "boss": [312, 67],
+            "tank": [192, 76],
+            "offtank": [397, 73],
+            "stack": [438, 83],
+            "target": [243, 227],
+            "second": [398, 227]
+          }
+        },
+        {
+          "name": "Dreamless Waking",
+          "plan": "Nythus takes double damage for about 10 seconds. Use damage cooldowns immediately. Keep the right stack and the two lightning baits in place so the tank can face the next breath left.",
+          "spots": {
+            "boss": [312, 67],
+            "tank": [192, 76],
+            "stack": [438, 83],
+            "target": [243, 227],
+            "second": [398, 227]
+          }
+        }
+      ],
       "tank": "Face Nythus away from the raid with two tanks, swapping through Breath of Decay's stacks.",
       "healer": "Keep raid healing rolling through Rootbound Agony, free anyone caught in Crushing Brambles, and heal hard during Unstable Dream.",
       "dps": "Prioritize Crushing Brambles adds the instant they appear, then dump cooldowns into Nythus during Dreamless Waking.",
@@ -2139,7 +2535,7 @@
       "x": 517,
       "y": 357,
       "where": "The raid's final encounter, at the very top of the summit.",
-      "summary": "Valdrus Blackthorne, roughly 4.0 million health over three phases. Phase one cycles through three Wild God forms - Spider, Thunder Lizard and Dread Raven - about 30 seconds each. At 60% Wild Spirits begin spawning and fixating players; at 45% he casts Crown of the Heavens and keeps Dreamfall's damage running for the rest of the fight.",
+      "summary": "Valdrus cycles through Spider, Thunder Lizard and Dread Raven. Dreamfall starts at 85% and Wild Spirits join at 65%. At 45%, Wild Form combines abilities from all three animals and adds pools that heal him.",
       "abilities": [
         {
           "name": "Dire Laceration",
@@ -2150,8 +2546,8 @@
         {
           "name": "Dreamfall",
           "spell_id": null,
-          "what": "A 3-second cast that leaves a raid-wide DoT ticking every 2 seconds once it lands - the fight's single biggest damage source. Interrupt it.",
-          "answer": "kick"
+          "what": "At 85%, the raid starts taking Nature damage every 2 seconds until the fight ends. Rotate healing cooldowns.",
+          "answer": "healer"
         },
         {
           "name": "Assimilation",
@@ -2162,19 +2558,74 @@
         {
           "name": "Wild Spirits",
           "spell_id": null,
-          "what": "From 60%, fixates a player roughly every 8 seconds; run it away from the raid.",
+          "what": "From 65%, a spirit spawns about every 8 seconds. Kite it while DPS kill it. It explodes if it catches you.",
           "answer": "everyone"
         },
         {
-          "name": "Crown of the Heavens",
+          "name": "Wild Form",
           "spell_id": null,
           "what": "Cast at 45%; from here on, handle Wild Spirits, Assimilation's pools and Dreamfall's damage together for the rest of the fight.",
           "answer": "everyone"
         }
       ],
-      "tank": "Swap on every Dire Laceration stack and keep the boss turned away through all three Wild God forms.",
-      "healer": "Plan for Dire Laceration halving tank healing, and keep the raid topped ahead of Dreamfall's cast finishing.",
-      "dps": "Interrupt Dreamfall before its 3-second cast ends - once it lands the raid takes damage every 2 seconds for the rest of the fight.",
+      "arena": "13.wildking-ort-v100",
+      "positions": [
+        {
+          "name": "Spider",
+          "plan": "Tank Valdrus on the blue center rune facing the upper rim. Stack loosely behind him so melee can break Silken Tomb quickly. From 85%, heal through Dreamfall every two seconds.",
+          "spots": { "boss": [320, 180], "tank": [320, 140], "offtank": [359, 199], "stack": [320, 227] }
+        },
+        {
+          "name": "Thunder Lizard",
+          "plan": "The tank stands at maximum melee range on the far side of the rune. Melee and the off-tank stand opposite. Fan healers and ranged out on the lower half so Chain Lightning can't jump from the tank. Recenter after Savage Slam.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 125],
+            "melee": [320, 231],
+            "offtank": [358, 232],
+            "ranged": [228, 269],
+            "healer": [421, 253]
+          }
+        },
+        {
+          "name": "Dread Raven",
+          "plan": "Close back in behind Valdrus. Keep the next tank ready to take the front after each Dire Laceration. The bleed halves healing received.",
+          "spots": { "boss": [320, 180], "tank": [320, 139], "offtank": [356, 205], "stack": [320, 228] }
+        },
+        {
+          "name": "Spirits · 65%",
+          "plan": "Watch the glowing outer runes. If a spirit fixates you, keep moving. Lead it past the boss so melee can kill it, without running through the tank. Never let it reach you.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 125],
+            "melee": [320, 229],
+            "target": [224, 206],
+            "add": [162, 180],
+            "ranged": [236, 279],
+            "healer": [400, 285]
+          },
+          "moves": [[224, 206, 417, 207]]
+        },
+        {
+          "name": "Wild Form · 45%",
+          "plan": "Return to the Thunder Lizard spread. Wait for Chain Lightning to finish before crossing to taunt. Kite spirits through clear lanes. Step out of green Assimilation pools immediately or they heal Valdrus.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 125],
+            "melee": [320, 231],
+            "offtank": [358, 232],
+            "ranged": [228, 269],
+            "healer": [421, 253]
+          },
+          "danger": [
+            [187, 121, 25],
+            [442, 121, 25]
+          ]
+        }
+      ],
+      "tank": "Swap on each Dire Laceration. In Wild Form wait for Chain Lightning to finish before moving in to taunt.",
+      "healer": "Rotate cooldowns for Dreamfall from 85% onward. Dire Laceration halves tank healing.",
+      "dps": "Break Silken Tomb and kill Wild Spirits before they reach their targets. Stay opposite the tank for Chain Lightning.",
       "kicks_cc": "Run Wild Spirit fixations away from the raid and stay clear of Assimilation's pools.",
       "loot": [
         {
@@ -2339,17 +2790,17 @@
       "Keep a defensive cooldown in reserve for named raid-wide hits: Heaven's Wrath, Avalanche Wave, Boiling Scream and Dreamfall are each called out as a fight's biggest damage source."
     ],
     "healer": [
-      "Dispel on sight: Mycosis (Ancient of Decay), Fel Kindling (Time-Lost Battalion), Lunar/Umbral Mark (Anara Chillwind), Mass Insect Swarm and Moonfire (Council of Thorns) all do more damage the longer they sit.",
+      "On Anara, wait for marked players to leave the group before dispelling. On Council, remove Mass Insect Swarm and Moonfire quickly.",
       "Several bosses run almost entirely on sustained raid damage rather than big single hits - pace cooldowns for the whole fight on Kathris the Haunted, Tracker Stillwind and Nythus the Dreambound rather than saving everything for a single spike.",
       "Unstable Dream (Nythus the Dreambound) is a mana and haste window built for healers to catch up; use it instead of holding back."
     ],
     "dps": [
       "Several fights are add-priority checks (Old Gloomlurker's Mist-Forgotten Horrors, Kathris's Fragmented Souls, Elder Minderel's Druids of the Claw, Nythus's Crushing Brambles) - a missed add usually costs the raid more than a few seconds of boss damage would have saved.",
-      "Save burst cooldowns for each fight's explicit damage window: Elder Minderel's Crystallize, the Time-Lost Battalion's final-phase return of all three commanders, and The Wild King's whole third phase.",
+      "Save burst cooldowns for Elder Minderel's Crystallize and Nythus's Dreamless Waking. On the Battalion, finish one commander before switching.",
       "The raid's own loot, like Eskhandar's Left/Right Claw on Bandalar and Sylvestris Dusksong, repeats some classic Zul'Gurub item names; don't assume the stats match the Classic versions without checking Wowhead Forever."
     ],
     "kicks_cc": [
-      "Interrupts matter most on Council of Thorns' Tranquility and The Wild King's Dreamfall - both read as 'wipe if this isn't stopped' rather than 'nice to have'.",
+      "Assign a primary and a backup interrupt for every Tranquility on Council of Thorns.",
       "No fight in this raid is described as needing hard crowd control on trash or adds; stuns are used situationally (Elder Minderel's Druids of the Claw) rather than as a standing assignment.",
       "Gharalis the Abyssal needs an event, not an interrupt, to start: collect the Pearls of Elune from the lake bottom and set them on his platform before the pull."
     ]

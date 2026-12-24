@@ -373,6 +373,65 @@ test.describe("pull review replay", () => {
     await expect(shaman).toContainText("15,500");
   });
 
+  test("Onyxia: a crowded raid returns to the same markers after dispersing, orbiting or inspecting a stack", async ({
+    page,
+    site,
+  }, info) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL);
+    const s = pull.summary;
+    pull.encounter_name = s.encounter.name = "Onyxia";
+    Object.assign(s.units[2]!, { name: "Onyxia", npc_id: 10184 });
+    s.deaths = [];
+    s.interrupts = [];
+    s.enemy_casts = [];
+    s.tracks.units[2] = [[0, -21, -216, 100]];
+    for (let i = 0; i < 40; i++) {
+      const index = i < 2 ? i : s.units.length;
+      if (i >= 2) {
+        s.units.push({ ...s.units[i % 2]!, name: `Raider ${i}`, guid: `Player-1-${10000 + i}` });
+      }
+      const x = -21 + (i % 8) * 2;
+      const y = -222 - Math.floor(i / 8) * 2;
+      s.tracks.units[index] = [
+        [0, x, y, 100],
+        [1200, x + ((i % 3) - 1) * 9, y + ((i % 5) - 2) * 6, 100],
+        [2400, x, y, 100],
+      ];
+    }
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await page.locator('[data-view="3d"]').click();
+    if (!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2")))) return;
+    await expect(page.locator("#pull-scene")).toBeVisible();
+    const spread = page.getByRole("button", { name: "Spread markers" });
+    await expect(spread).toHaveAttribute("aria-pressed", "false");
+    const canvas = page.locator("#pull-replay-canvas");
+    const pixels = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+    const crowd = await pixels();
+    const seek = page.locator("#pull-scrubber");
+    for (let t = 25; t <= 200; t += 25) {
+      await seek.fill(String(t));
+      if (t === 100) expect((await pixels()) === crowd).toBe(false);
+    }
+    expect((await pixels()) === crowd).toBe(true);
+    await canvas.press("d");
+    await canvas.press("a");
+    expect((await pixels()) === crowd).toBe(true);
+    const frame = page.locator(".pull-replay-wrap");
+    if (process.env.PULL_SHOTS)
+      await frame.screenshot({ path: `${process.env.PULL_SHOTS}/${info.project.name}-stack.png` });
+    await spread.click();
+    expect((await pixels()) === crowd).toBe(false);
+    if (process.env.PULL_SHOTS)
+      await frame.screenshot({ path: `${process.env.PULL_SHOTS}/${info.project.name}-spread.png` });
+    await spread.click();
+    expect((await pixels()) === crowd).toBe(true);
+    await expect(page.locator("#pull-scrubber")).toHaveValue("200");
+    await page.locator('[data-view="2d"]').click();
+    await expect(spread).toBeHidden();
+  });
+
   test("Del'lynar opens the positioning guide and follows a tracked player without losing the timeline", async ({
     page,
     site,
@@ -932,6 +991,27 @@ test.describe("AI coach notes", () => {
 });
 
 test.describe("recent pulls list", () => {
+  test("filters stay active when a new pull arrives and clearing restores every night", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    await page.clock.install();
+    let rows = PULLS_LIST.slice(1);
+    await page.route("**/api/pulls?*", (route) => route.fulfill({ json: rows }));
+    await page.goto("/pulls/");
+    await page.getByRole("searchbox", { name: "Boss or raid" }).fill("deepscar");
+    const result = page.getByLabel("Result", { exact: true });
+    await result.selectOption("kill");
+    await expect(page.locator("#pulls-count")).toContainText("No pulls match");
+    await result.selectOption("wipe");
+    const links = page.locator("#pulls-nights a");
+    await expect(links).toHaveCount(1);
+    rows = PULLS_LIST;
+    await page.clock.fastForward(3100);
+    await expect(links).toHaveCount(2);
+    await expect(links.first()).toContainText("42% left");
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    await expect(page.locator(".pull-night")).toHaveCount(2);
+    await expect(links).toHaveCount(3);
+  });
   test("signed-out visitors see an explanation, not the list", async ({ page, site }) => {
     site.signIn(null);
     await page.goto("/pulls/");

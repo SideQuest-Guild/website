@@ -1,7 +1,8 @@
 ---
 import Room from "../../layouts/Room.astro";
+import GuideSearch from "../../components/guide/GuideSearch.astro";
 import mapRoom from "../../../assets/rooms/map-room.webp";
-import { GUIDES, minLevel } from "../../data/dungeons";
+import { GUIDES, minLevel, stopId } from "../../data/dungeons";
 import "../../styles/room-dungeons.css";
 
 // Bands by the level a guide's range starts at, so a group finds the dungeons it can run in one list.
@@ -26,16 +27,18 @@ const bands = BANDS.map((band, i) =>
   artPosition="50% 40%"
   current="dungeons"
 >
+  <GuideSearch placeholder="Deadmines or Edwin VanCleef" />
   {bands.map((band) => (
-    <section class="chamber" aria-labelledby={`h-${band.id}`}>
+    <section class="chamber" aria-labelledby={`h-${band.id}`} data-guide-group>
       <h2 class="chamber-title" id={`h-${band.id}`}>
         {band.title}
       </h2>
       <ul class="quest-log guide-list">
         {band.guides.map((guide) => {
-          const bosses = guide.stops.filter((stop) => stop.kind === "boss").length;
+          const bossStops = guide.stops.filter((stop) => stop.kind === "boss");
+          const bosses = bossStops.length;
           return (
-            <li>
+            <li data-guide-row data-guide-name={`${guide.name} ${guide.subzone}`}>
               <a class="quest" href={`/dungeons/${guide.slug}/`}>
                 <svg class="ico ico-quest" aria-hidden="true">
                   <use href="#i-quest" />
@@ -48,6 +51,20 @@ const bands = BANDS.map((band, i) =>
                 </span>
                 <span class="quest-when">Levels {guide.levels.replace("-", "\u2060–\u2060")}</span>
               </a>
+              {bosses > 0 && (
+                <details class="boss-jumps" data-boss-jumps>
+                  <summary>Jump to a boss ({bosses})</summary>
+                  <ul>
+                    {bossStops.map((stop) => (
+                      <li>
+                        <a href={`/dungeons/${guide.slug}/#${stopId(stop)}`} data-boss-name={stop.name}>
+                          {stop.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </li>
           );
         })}

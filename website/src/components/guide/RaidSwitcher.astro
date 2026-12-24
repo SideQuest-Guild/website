@@ -1,0 +1,143 @@
+---
+import { type Guide, stopId } from "../../data/dungeons";
+
+interface Props {
+  guide: Guide;
+}
+const { guide } = Astro.props;
+---
+
+<nav aria-label="Raid encounters" data-raid-switcher hidden>
+  <button type="button" data-previous>
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="m13 3-7 7 7 7" />
+    </svg>
+    <span></span>
+  </button>
+  <label>
+    <select aria-label="Choose an encounter">
+      <option value="briefing">Raid overview</option>
+      {guide.video && (
+        <option value="video" data-section>
+          Video guide
+        </option>
+      )}
+      <option value="route" data-section>
+        {guide.floors.length ? "Map and route" : "Getting in"}
+      </option>
+      {guide.stops.map((stop) => (
+        <option value={stopId(stop)} data-section={stop.kind === "event" ? "" : undefined}>
+          {stop.n}. {stop.name}
+        </option>
+      ))}
+      {guide.other_loot && <option value="other-drops">Other drops</option>}
+    </select>
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="m3 7 7 7 7-7" />
+    </svg>
+  </label>
+  <button type="button" data-next>
+    <span></span>
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="m7 3 7 7-7 7" />
+    </svg>
+  </button>
+</nav>
+
+<style>
+  nav {
+    display: grid;
+    grid-template-columns: 1fr minmax(260px, 38%) 1fr;
+    margin-bottom: 50px;
+    background: var(--night-2);
+    border-block: 1px solid var(--stone);
+  }
+  button,
+  select {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 48px;
+    font: inherit;
+    color: var(--mist);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    padding-inline: 14px;
+  }
+  button[data-next] {
+    justify-content: end;
+  }
+  button:disabled {
+    visibility: hidden;
+  }
+  button:is(:hover, :focus-visible),
+  select:is(:hover, :focus-visible) {
+    background: var(--royal);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+  label {
+    position: relative;
+    min-width: 0;
+  }
+  select {
+    width: 100%;
+    height: 100%;
+    appearance: none;
+    text-align: center;
+    text-align-last: center;
+    background: var(--night-3);
+    border-inline: 1px solid var(--stone);
+    padding-inline: 24px 32px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  span,
+  select {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  svg {
+    flex: none;
+    stroke: var(--gold);
+    stroke-width: 1.6;
+    fill: none;
+  }
+  label svg {
+    position: absolute;
+    inset: 50% 10px auto auto;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+  @media (width < 1100px) {
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+  }
+  @media (width < 800px) {
+    nav {
+      grid-template-columns: 46px 1fr 46px;
+    }
+    button {
+      padding: 0;
+      justify-content: center;
+    }
+    button[data-next] {
+      justify-content: center;
+    }
+    button span {
+      display: none;
+    }
+    select {
+      padding-left: 8px;
+    }
+  }
+</style>

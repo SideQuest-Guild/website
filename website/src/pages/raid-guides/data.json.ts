@@ -9,6 +9,11 @@ import { RAID_GUIDES } from "../../data/raids";
 
 export const prerender = true;
 
+// Pull reviews and the Discord coach consume each role's advice as plain text.
+function roleText(advice: string | string[]): string {
+  return Array.isArray(advice) ? advice.join(" ") : advice;
+}
+
 export const GET: APIRoute = async () => {
   const raids = await Promise.all(
     RAID_GUIDES.map(async (guide) => ({
@@ -31,9 +36,9 @@ export const GET: APIRoute = async () => {
             answer: ability.answer,
             front: ability.front ?? false,
           })),
-          tank: stop.tank,
-          healer: stop.healer,
-          dps: stop.dps,
+          tank: roleText(stop.tank),
+          healer: roleText(stop.healer),
+          dps: roleText(stop.dps),
           kicks_cc: stop.kicks_cc,
         })),
       floors: await Promise.all(

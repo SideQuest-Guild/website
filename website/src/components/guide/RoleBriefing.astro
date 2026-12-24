@@ -1,0 +1,88 @@
+---
+import LinkedText from "../dungeon/LinkedText.astro";
+import type { Guide, Role, Stop, spellLinker } from "../../data/dungeons";
+
+interface Props {
+  id?: string;
+  notes: Guide["tips"] | Stop;
+  linkSpells: ReturnType<typeof spellLinker>;
+}
+const { id, notes, linkSpells } = Astro.props;
+const roles: { role: Role; label: string }[] = [
+  { role: "tank", label: "Tank" },
+  { role: "healer", label: "Healer" },
+  { role: "dps", label: "DPS" },
+];
+const kicks = notes.kicks_cc;
+---
+
+{roles.some(({ role }) => notes[role].length) && (
+  <div class="strategy" id={id}>
+    <div class="role-switch" role="group" aria-label="Show advice across this guide">
+      <button type="button" aria-pressed="true" data-role-pick="all">
+        All roles
+      </button>
+      {roles.map(({ role, label }) => (
+        <button type="button" aria-pressed="false" data-role-pick={role}>
+          <svg class="ico" aria-hidden="true">
+            <use href={`#i-${role}`} />
+          </svg>
+          {label}
+        </button>
+      ))}
+    </div>
+    <div class="role-notes">
+      {roles.map(({ role, label }) => {
+        const tips = notes[role];
+        return (
+          tips.length > 0 && (
+            <section class={`role-note note-${role}`} data-role-note={role} aria-label={label}>
+              <h3>
+                <svg class="ico" aria-hidden="true">
+                  <use href={`#i-${role}`} />
+                </svg>
+                {label}
+              </h3>
+              {Array.isArray(tips) ? (
+                <ul>
+                  {tips.map((tip) => (
+                    <li>
+                      <LinkedText parts={linkSpells(tip)} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>
+                  <LinkedText parts={linkSpells(tips)} />
+                </p>
+              )}
+            </section>
+          )
+        );
+      })}
+    </div>
+  </div>
+)}
+{kicks.length > 0 && (
+  <div class="kicks-line">
+    <span class="kicks-label">
+      <svg class="ico" aria-hidden="true">
+        <use href="#i-kick" />
+      </svg>
+      Kicks and CC
+    </span>
+    {Array.isArray(kicks) ? (
+      <ul>
+        {kicks.map((tip) => (
+          <li>
+            <LinkedText parts={linkSpells(tip)} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p>
+        <LinkedText parts={linkSpells(kicks)} />
+      </p>
+    )}
+  </div>
+)}

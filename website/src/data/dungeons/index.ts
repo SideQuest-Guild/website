@@ -54,10 +54,41 @@ export interface Stop {
   y: number | null;
   where: string;
   summary: string;
+  /** Arena asset stem. Position coordinates refer to the full 640 × 360 overhead, not the route map. */
+  arena?: string;
+  arenaWidth?: number;
+  positions?: {
+    name: string;
+    plan: string;
+    spots: Partial<
+      Record<
+        | "boss"
+        | "add"
+        | "tank"
+        | "offtank"
+        | "melee"
+        | "ranged"
+        | "healer"
+        | "target"
+        | "second"
+        | "stack"
+        | "ally"
+        | "third"
+        | "fourth",
+        [number, number]
+      >
+    >;
+    moves?: [number, number, number, number][];
+    danger?: [number, number, number][];
+    /** Successive hits on the stack leave pools that persist into all later phases. */
+    drops?: [number, number][];
+    marks?: Partial<Record<"star" | "moon" | "cross", [number, number]>>;
+    lane?: [number, number, number, number];
+  }[];
   abilities: Ability[];
-  tank: string;
-  healer: string;
-  dps: string;
+  tank: string | string[];
+  healer: string | string[];
+  dps: string | string[];
   kicks_cc: string;
   loot: Loot[];
   /** Set on stops a group may skip (a rare spawn, a class quest). */

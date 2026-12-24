@@ -15,7 +15,7 @@ import {
 } from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { PullSummary, PullTrack } from "./api";
-import { GLIDE_MS } from "./pull-review-helpers";
+import { movementStart } from "./pull-review-helpers";
 
 const urls = import.meta.glob<string>("../assets/replay/*/arena.glb", {
   eager: true,
@@ -156,9 +156,7 @@ export class BossModel {
     const current = track[cursor]!,
       next = track[cursor + 1];
     const moving =
-      next &&
-      time >= Math.max(current[0], next[0] - GLIDE_MS) &&
-      Math.hypot(next[1] - current[1], next[2] - current[2]) > 0.05;
+      next && time >= movementStart(current, next) && Math.hypot(next[1] - current[1], next[2] - current[2]) > 0.05;
     const casting = !reducedMotion && span && time < span.end;
     const action = casting ? this.cast : !reducedMotion && moving && this.walk ? this.walk : this.idle;
     if (this.idle) this.idle.enabled = action === this.idle;

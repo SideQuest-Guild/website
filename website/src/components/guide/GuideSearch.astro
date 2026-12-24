@@ -1,0 +1,30 @@
+---
+import "../../styles/guide-directory.css";
+
+interface Props {
+  placeholder: string;
+}
+
+const { placeholder } = Astro.props;
+---
+
+<section class="guide-search" id="guide-search" aria-label="Find a guide" hidden>
+  <div class="guide-search-row">
+    <div class="field guide-search-field">
+      <label for="guide-query">Guide or boss name</label>
+      <input id="guide-query" type="search" data-guide-query autocomplete="off" placeholder={placeholder} />
+    </div>
+    <button type="button" class="btn-quiet btn-small guide-search-reset" data-guide-reset hidden>
+      Clear
+    </button>
+  </div>
+  <p class="guide-search-hint aside">
+    <kbd>/</kbd> Search &nbsp; <kbd>Enter</kbd> Open first match
+  </p>
+  <p class="status" data-guide-status role="status" aria-live="polite"></p>
+</section>
+
+<script>
+  import { setupGuideSearch } from "../../scripts/guide-search";
+  setupGuideSearch("#guide-search");
+</script>

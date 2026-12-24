@@ -1,5 +1,6 @@
 // Both cameras use the same sampled positions, event clock and canvas for labels and hit testing.
 import type { PullScene } from "./pull-scene";
+import { BadgeLayout } from "./pull-badges";
 import type { PullDeath, PullSummary, PullTrack, PullUnit } from "./api";
 import type { Bounds, ReplayMap } from "./pull-review-arena";
 import { campPlan, type CampPlan } from "./pull-camp-plan";
@@ -56,15 +57,6 @@ type PreparedUnit = {
 
 /** A unit counts as back up after a death once a sample arrives this long after it (a battle res, a soulstone). */
 const REVIVE_AFTER_MS = 1500;
-
-// Try nearby slots in concentric rings. Compute once, so seeking and hovering never rearrange a stack.
-const slots: ScreenPoint[] = [{ x: 0, y: 0 }];
-for (let ring = 1; ring <= 5; ring++) {
-  for (let i = 0; i < 6 * ring; i++) {
-    const angle = (i * Math.PI) / (3 * ring);
-    slots.push({ x: Math.cos(angle) * ring * 26, y: Math.sin(angle) * ring * 26 });
-  }
-}
 
 function isDeadAt(prepared: PreparedUnit, timeMs: number): boolean {
   let death: number | undefined;
@@ -124,6 +116,9 @@ export class PullReplay {
   private readonly bounds: Bounds;
   readonly camp?: CampPlan;
   private readonly visible: PreparedUnit[] = [];
+  private readonly markers: PreparedUnit[] = [];
+  private readonly badgeLayout = new BadgeLayout();
+  private spread = false;
   private readonly labelBounds: number[] = [];
   private readonly listeners = new AbortController();
   private readonly plane = new DOMMatrix();
@@ -310,7 +305,14 @@ export class PullReplay {
     this.resetCamera();
   }
 
+  setSpread(enabled: boolean): void {
+    this.spread = enabled;
+    this.badgeLayout.reset();
+    this.draw();
+  }
+
   follow(enabled: boolean): void {
+    this.badgeLayout.reset();
     this.following = enabled;
     this.zoom = 1;
     this.panX = this.panY = 0;
@@ -318,6 +320,7 @@ export class PullReplay {
   }
 
   resetCamera(): void {
+    this.badgeLayout.reset();
     this.yaw = 0;
     this.tilt = this.camp ? 1.23 : Math.PI / 5;
     this.following = false;
@@ -335,6 +338,7 @@ export class PullReplay {
     const rect = this.canvas.getBoundingClientRect();
     const width = Math.max(Math.round(rect.width), 1);
     const height = Math.max(Math.round(rect.height), 1);
+    if (width !== this.cssWidth || height !== this.cssHeight) this.badgeLayout.reset();
     this.cssWidth = width;
     this.cssHeight = height;
     this.canvas.width = width * this.dpr;
@@ -388,7 +392,9 @@ export class PullReplay {
   }
 
   setTime(ms: number): void {
-    this.timeMs = Math.min(Math.max(ms, 0), this.durationMs);
+    const next = Math.min(Math.max(ms, 0), this.durationMs);
+    if (Math.abs(next - this.timeMs) > 500) this.badgeLayout.reset();
+    this.timeMs = next;
     this.draw();
   }
 
@@ -407,6 +413,7 @@ export class PullReplay {
   play(until = this.durationMs): void {
     this.stopAt = until;
     if (this.timeMs >= this.durationMs) {
+      this.badgeLayout.reset();
       this.timeMs = 0;
     }
     this.playing = true;
@@ -565,12 +572,17 @@ export class PullReplay {
     }
     for (const u of this.visible) {
       const ground = this.toCanvas(u.position);
-      const head = this.scene?.hasModel(u.index) ? this.scene.project(u.position, u) : ground;
-      u.footX = ground.x;
-      u.x = head.x;
-      u.ground = ground.y;
-      u.y = this.scene ? head.y - (u.unit.kind === "boss" ? 25 : u.unit.kind === "player" ? 19 : 7) : ground.y;
-      u.body = (head.y + ground.y) / 2;
+      u.footX = u.x = ground.x;
+      u.ground = u.y = u.body = ground.y;
+      if (this.scene?.hasModel(u.index)) {
+        const head = this.scene.project(u.position, u);
+        u.x = head.x;
+        u.y = head.y - 25;
+        u.body = (head.y + ground.y) / 2;
+      } else if (this.scene && this.spread) {
+        if (u.unit.kind === "player") u.y -= 19;
+        if (u.unit.kind === "boss") u.y -= 25;
+      }
     }
     this.drawDeathMarkers(ctx);
     if (this.scene) this.placeBadges(ctx);
@@ -783,26 +795,18 @@ export class PullReplay {
 
   // Keep the exact foot anchors and trail, moving only the clickable badges out of each other's way.
   private placeBadges(ctx: CanvasRenderingContext2D) {
-    ctx.save();
-    for (let i = 0; i < this.visible.length; i++) {
-      const u = this.visible[i]!;
-      const boss = u.unit.kind === "boss";
-      if (!boss && u.unit.kind !== "player") continue;
+    this.markers.length = 0;
+    for (const u of this.visible) {
+      if (u.unit.kind !== "boss" && u.unit.kind !== "player") continue;
+      if (!this.spread && !this.scene!.hasModel(u.index)) continue;
       if (u.x < 0 || u.x > this.cssWidth || u.ground < 0 || u.ground > this.cssHeight) continue;
-      const top = Math.max(15, u.y);
-      candidates: for (const offset of slots) {
-        const x = u.x + offset.x,
-          y = top + offset.y;
-        if (x < 13 || x > this.cssWidth - 13 || y < 13 || y > this.cssHeight - 13) continue;
-        for (let j = 0; j < i; j++) {
-          const v = this.visible[j]!;
-          if (v.unit.kind !== "player" && v.unit.kind !== "boss") continue;
-          if ((x - v.x) ** 2 + (y - v.y) ** 2 < 24 ** 2) continue candidates;
-        }
-        u.x = x;
-        u.y = y;
-        break;
-      }
+      this.markers.push(u);
+    }
+    if (!this.markers.length) return;
+    if (this.spread) this.badgeLayout.place(this.markers, this.cssWidth, this.cssHeight, this.timeMs);
+    ctx.save();
+    for (const u of this.markers) {
+      const boss = u.unit.kind === "boss";
       const active = u.index === (this.hoveredUnit ?? this.selectedUnit);
       if (!this.scene!.hasModel(u.index)) {
         u.body = u.y;
@@ -833,12 +837,14 @@ export class PullReplay {
   private drawUnits(ctx: CanvasRenderingContext2D): void {
     const focus = this.hoveredUnit ?? this.selectedUnit;
     this.labelBounds.length = 0;
-    // Keep role badges legible when the raid stacks. Explicit focus always wins.
+    // A slight change in depth must not flip which player is on top of a stack.
+    const grounded = this.scene && !this.spread;
     this.visible.sort(
       (a, b) =>
         Number(a.index === focus) - Number(b.index === focus) ||
+        Number(a.unit.kind === "boss") - Number(b.unit.kind === "boss") ||
         Number(!!a.badge) - Number(!!b.badge) ||
-        a.ground - b.ground,
+        (grounded ? a.index - b.index : a.ground - b.ground),
     );
     for (const u of this.visible) {
       const boss = u.unit.kind === "boss";
@@ -856,6 +862,7 @@ export class PullReplay {
           : KIND_STYLE[u.unit.kind].radius + (boss ? 3 : 1);
       ctx.save();
       ctx.translate(u.x, u.y);
+      if (grounded && player) ctx.scale(0.8, 0.8);
       if (u.track[0]![0] > this.timeMs) ctx.globalAlpha = 0.55;
       ctx.beginPath();
       if (boss) {
@@ -940,6 +947,8 @@ export class PullReplay {
         const label = u.unit.name === u.unit.guid ? `Unit ${u.index + 1}` : u.unit.name;
         const half = ctx.measureText(label).width / 2 + 4;
         const offset = debuffed ? r + 14 : r;
+        // Keep names on the same side as other players pass. The highlighted actor draws last.
+        if (grounded && player) ctx.scale(1.25, 1.25);
         // Prefer above the badge, then either side and below. A second commander can be only a pixel away.
         const placed = this.labelBounds;
         candidates: for (let i = 0; i < 8; i++) {
@@ -951,8 +960,10 @@ export class PullReplay {
             if (Math.abs(placed[j]! - x) < half + placed[j + 2]! && Math.abs(placed[j + 1]! - y) < 17)
               continue candidates;
           }
-          for (const other of this.visible) {
-            if (other !== u && Math.abs(other.x - x) < half + 13 && Math.abs(other.y - y) < 21) continue candidates;
+          if (!grounded) {
+            for (const other of this.visible) {
+              if (other !== u && Math.abs(other.x - x) < half + 13 && Math.abs(other.y - y) < 21) continue candidates;
+            }
           }
           placed.push(x, y, half);
           ctx.strokeText(label, x - u.x, y - u.y + 5);

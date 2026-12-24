@@ -1,0 +1,674 @@
+---
+import type { ImageMetadata } from "astro";
+import LinkedText from "../dungeon/LinkedText.astro";
+import type { Stop, spellLinker } from "../../data/dungeons";
+
+interface Props {
+  id: string;
+  boss: string;
+  arena: string;
+  width?: number;
+  positions: NonNullable<Stop["positions"]>;
+  linkSpells: ReturnType<typeof spellLinker>;
+}
+const { id, boss, arena, width = 640, positions, linkSpells } = Astro.props;
+const overheads = import.meta.glob<ImageMetadata>("../../../assets/arenas/*.webp", { eager: true, import: "default" });
+const image = overheads[`../../../assets/arenas/${arena}.webp`];
+if (!image) throw new Error(`Missing arena for ${boss}: ${arena}`);
+const roundHall = arena === "sonya-round-hall";
+const raidMarks = {
+  star: ["Star", "#ffe34b", "M0 -14 4 -5 14 -4 6 3 9 13 0 7 -9 13 -6 3 -14 -4 -4 -5Z"],
+  moon: ["Moon", "#b4deff", "M-5 -13A14 14 0 1 1 -13 5A12 12 0 0 0 -5 -13Z"],
+  cross: ["Cross", "#ff6961", "M-13 -8 -8 -13 0 -5 8 -13 13 -8 5 0 13 8 8 13 0 5 -8 13 -13 8 -5 0Z"],
+} as const;
+const markers = {
+  boss: ["Boss", "B", "#ff8584"],
+  add: ["Add", "A", "#ffb476"],
+  third: ["Third enemy", "3", "#ffb476"],
+  fourth: ["Fourth enemy", "4", "#ffb476"],
+  ally: ["Ally", "F", "#97e9bb"],
+  tank: ["Tank", "T", "var(--answer-tank)"],
+  offtank: ["Off-tank", "OT", "#75d7ff"],
+  melee: ["Melee", "M", "var(--answer-dps)"],
+  ranged: ["Ranged", "R", "var(--answer-kick)"],
+  healer: ["Healer", "+", "var(--answer-healer)"],
+  target: ["Marked player", "X", "var(--gold)"],
+  second: ["Second mark", "Y", "var(--gold)"],
+  stack: ["Raid stack", "S", "var(--route)"],
+} as const;
+const hasTabs = positions.length > 1;
+---
+
+<section class="positions" id={id} aria-labelledby={`${id}-h`}>
+  <header>
+    <h3 id={`${id}-h`}>Positioning</h3>
+    <button type="button" data-enlarge hidden>
+      Enlarge arena
+    </button>
+  </header>
+  <dialog aria-label={`${boss} positioning`}>
+    <header>
+      <strong>{boss}</strong>
+      <button type="button" data-close>
+        Close
+      </button>
+    </header>
+  </dialog>
+  <div class="plans">
+    {hasTabs && (
+      <div class="phase-tabs" role="tablist" aria-label="Positioning by phase" hidden>
+        {positions.map(({ name }, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`${id}-tab-${i}`}
+            aria-controls={`${id}-${i}`}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+    )}
+    {positions.map(({ name, plan, spots, moves, danger, lane, drops, marks }, i) => {
+      const key = `${id}-${i}`;
+      const pools = positions.slice(0, i).flatMap((phase) => phase.drops ?? []);
+      const symbols = Object.keys(marks ?? {}) as (keyof typeof raidMarks)[];
+      const route =
+        drops?.map(([x, y], step) => {
+          const [endX, endY] = drops[step + 1] ?? spots.stack!;
+          return [x, y, endX, endY] as const;
+        }) ??
+        moves ??
+        [];
+      const roles = (Object.keys(markers) as (keyof typeof markers)[]).filter((role) => spots[role]);
+      return (
+        <figure id={key} role={hasTabs ? "tabpanel" : undefined} aria-label={name} tabindex={hasTabs ? 0 : undefined}>
+          <div class="viewport">
+            <div
+              class="arena"
+              style={{
+                aspectRatio: `${width} / 360`,
+                "--expanded": `${(66 * width) / 360}dvh`,
+                "--map-width": `${width}px`,
+              }}
+            >
+              <img
+                src={image.src}
+                loading="lazy"
+                width={image.width}
+                height={image.height}
+                alt={`${boss} arena from above`}
+              />
+              <svg
+                viewBox={`${(640 - width) / 2} 0 ${width} 360`}
+                class="board"
+                role="img"
+                aria-label={`${name}: suggested positions`}
+              >
+                <defs>
+                  <marker
+                    id={`${key}-arrow`}
+                    viewBox="0 0 10 10"
+                    markerWidth="5"
+                    markerHeight="5"
+                    refX="9"
+                    refY="5"
+                    orient="auto"
+                  >
+                    <path d="M0 0 10 5 0 10 3 5Z" fill="var(--gold)" />
+                  </marker>
+                </defs>
+                {pools.map(([x, y]) => (
+                  <circle cx={x} cy={y} r="22" fill="#6b29a8" fill-opacity=".75" stroke="#dbacff" stroke-width="1.5" />
+                ))}
+                {drops?.map(([x, y], step) => (
+                  <g data-drop transform={`translate(${x} ${y})`}>
+                    <circle r="25" fill="#a61726" fill-opacity=".63" stroke="#ffb0aa" stroke-width="1.6" />
+                    {step > 0 && (
+                      <text
+                        y="6"
+                        fill="white"
+                        font-family="sans-serif"
+                        font-size="18"
+                        font-weight="bold"
+                        text-anchor="middle"
+                      >
+                        {step + 1}
+                      </text>
+                    )}
+                  </g>
+                ))}
+                {symbols.map((mark) => {
+                  const [x, y] = marks![mark]!;
+                  const [label, color, d] = raidMarks[mark];
+                  return (
+                    <path transform={`translate(${x} ${y})`} d={d} fill={color} stroke="#090e1b" stroke-width="2">
+                      <title>{label}</title>
+                    </path>
+                  );
+                })}
+                {lane && <rect class="hazard" x={lane[0]} y={lane[1]} width={lane[2]} height={lane[3]} />}
+                {danger?.map(([x, y, r]) => (
+                  <circle class="hazard" cx={x} cy={y} r={r} />
+                ))}
+                {route.map(([x, y, x2, y2]) => {
+                  const distance = Math.hypot(x2 - x, y2 - y);
+                  const toSpot = roles.some((role) => Math.hypot(spots[role]![0] - x2, spots[role]![1] - y2) < 13);
+                  const trim = toSpot ? 15 / distance : drops ? 11 / distance : 0;
+                  const start = drops ? 13 / distance : 0;
+                  return (
+                    <line
+                      x1={x + (x2 - x) * start}
+                      y1={y + (y2 - y) * start}
+                      x2={x2 - (x2 - x) * trim}
+                      y2={y2 - (y2 - y) * trim}
+                      stroke="#ffe38a"
+                      stroke-width="3"
+                      marker-end={`url(#${key}-arrow)`}
+                    />
+                  );
+                })}
+                {roles.map((role) => {
+                  const [label, mark, color] = markers[role];
+                  const [x, y] = spots[role]!;
+                  return (
+                    <g data-unit={role} transform={`translate(${x} ${y})`}>
+                      <title>{label}</title>
+                      <circle r="13" fill="var(--night)" stroke={color} stroke-width="2" />
+                      <text
+                        y="0.36em"
+                        fill={color}
+                        font-size={role === "offtank" ? 12 : role === "healer" ? 20 : 16}
+                        font-family="sans-serif"
+                        text-anchor="middle"
+                        font-weight="bold"
+                      >
+                        {mark}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+          </div>
+          <figcaption>
+            <div class="phase-title">
+              <strong>{name}</strong>
+              {hasTabs && (
+                <button type="button" data-replay hidden aria-label="Replay movement">
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 9a7 7 0 1 1 1.5 5M3 3v6h6" />
+                  </svg>
+                  Replay
+                </button>
+              )}
+            </div>
+            <p>
+              <LinkedText parts={linkSpells(plan)} />
+            </p>
+            <ul aria-label="Position key">
+              {roles.map((role) => (
+                <li>
+                  <b style={{ color: markers[role][2] }}>{markers[role][1]}</b>
+                  {markers[role][0]}
+                </li>
+              ))}
+              {symbols.map((mark) => (
+                <li>
+                  <svg width="22" height="22" viewBox="-16 -16 32 32" aria-hidden="true">
+                    <path fill={raidMarks[mark][1]} d={raidMarks[mark][2]} />
+                  </svg>
+                  {raidMarks[mark][0]}
+                </li>
+              ))}
+              {route.length > 0 && (
+                <li>
+                  <svg width="22" height="16" aria-hidden="true">
+                    <path d="M1 8h18m-6-6 6 6-6 6" fill="none" stroke="var(--gold)" stroke-width="2" />
+                  </svg>
+                  Move
+                </li>
+              )}
+              {drops && (
+                <li>
+                  <i></i>Barrage
+                </li>
+              )}
+              {pools.length > 0 && (
+                <li>
+                  <i class="pool"></i>Earlier pools
+                </li>
+              )}
+              {(lane || (danger && danger.length > 0)) && (
+                <li>
+                  <i></i>Hazard
+                </li>
+              )}
+            </ul>
+          </figcaption>
+        </figure>
+      );
+    })}
+    <small>
+      Suggested positions ·{" "}
+      {roundHall ? (
+        <>
+          <a href="https://umbralmarket.com/forever/raids/barrow-deeps/explore#7" target="_blank" rel="noopener">
+            Umbral Market terrain
+          </a>{" "}
+          ·{" "}
+          <a
+            href="https://www.method.gg/wow-forever/raids/the-barrow-deeps/sonya-darkhallow"
+            target="_blank"
+            rel="noopener"
+          >
+            Method strategy
+          </a>
+        </>
+      ) : (
+        <a href="https://raidplan.io/forever" target="_blank" rel="noopener">
+          Arena via RaidPlan
+        </a>
+      )}
+    </small>
+  </div>
+</section>
+
+<script>
+  import { onPage } from "../../scripts/page";
+  import { setupTablist } from "../../scripts/tablist";
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const ease = "cubic-bezier(.22,.7,.25,1)";
+  const regroup = 420;
+  const stride = 550;
+  const players = new Set(["tank", "offtank", "melee", "ranged", "healer", "target", "second"]);
+
+  // Stay in SVG units, so the same route works inline, magnified and on phones.
+  function locationOf(group: SVGGElement) {
+    return group.transform.baseVal.getItem(0).matrix;
+  }
+
+  function translate({ e, f }: DOMMatrixReadOnly) {
+    return `translate(${e}px, ${f}px)`;
+  }
+
+  function moveFormation(from: HTMLElement, to: HTMLElement) {
+    const board = to.querySelector<SVGSVGElement>(".board")!;
+    const drops = [...board.querySelectorAll<SVGGElement>("[data-drop]")];
+    const origins = new Map<string, DOMMatrixReadOnly>();
+    for (const unit of from.querySelectorAll<SVGGElement>("[data-unit]")) {
+      // An interrupted slide starts its successor at the painted point, not the old destination.
+      // WebKit reports "none" for an SVG transform attribute during opacity-only fades.
+      const transform = unit.getAnimations().length ? getComputedStyle(unit).transform : "none";
+      origins.set(unit.dataset.unit!, transform === "none" ? locationOf(unit) : new DOMMatrixReadOnly(transform));
+    }
+    stopMotion(from);
+
+    let shifted = false;
+    for (const unit of board.querySelectorAll<SVGGElement>("[data-unit]")) {
+      const role = unit.dataset.unit!;
+      const end = locationOf(unit);
+      if (role === "stack" && drops.length) {
+        // Hold at each blink, then leave the hit behind on the way to the next bait.
+        const frames: Keyframe[] = [];
+        for (const [i, drop] of drops.entries()) {
+          const transform = translate(locationOf(drop));
+          frames.push({ transform }, { transform, easing: ease });
+          drop.animate([{ opacity: 0.24 }, { opacity: 1 }], {
+            delay: regroup + (i + 0.5) * stride,
+            duration: 170,
+            fill: "backwards",
+          });
+        }
+        frames.push({ transform: translate(end) });
+        unit.animate(frames, { duration: drops.length * stride, delay: regroup, fill: "backwards" });
+        shifted = true;
+        continue;
+      }
+      const start = origins.get(role) ?? (players.has(role) ? origins.get("stack") : undefined);
+      if (!start) {
+        unit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+      } else if (start.e !== end.e || start.f !== end.f) {
+        unit.animate([{ transform: translate(start) }, { transform: translate(end) }], {
+          duration: regroup,
+          easing: ease,
+        });
+        shifted = true;
+      }
+    }
+
+    const stack = drops[0] ?? board.querySelector<SVGGElement>('[data-unit="stack"]');
+    if (stack) {
+      for (const unit of from.querySelectorAll<SVGGElement>("[data-unit]")) {
+        const role = unit.dataset.unit!;
+        if (!players.has(role) || board.querySelector(`[data-unit="${role}"]`)) continue;
+        const ghost = unit.cloneNode(true) as SVGGElement;
+        ghost.removeAttribute("data-unit");
+        ghost.setAttribute("aria-hidden", "true");
+        board.append(ghost);
+        const gather = ghost.animate(
+          [
+            { transform: translate(origins.get(role)!), opacity: 1 },
+            { transform: translate(locationOf(stack)), opacity: 0 },
+          ],
+          { duration: regroup, easing: ease, fill: "forwards" },
+        );
+        gather.onfinish = () => ghost.remove();
+        shifted = true;
+      }
+    }
+
+    // An arrow can represent a spell, a kite or a running path. Trace it without
+    // moving an arbitrary role to the endpoint or changing the final diagram.
+    if (!drops.length) {
+      for (const arrow of board.querySelectorAll("line")) {
+        const point = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        point.setAttribute("aria-hidden", "true");
+        point.setAttribute("r", "5");
+        point.setAttribute("fill", "#fff6cb");
+        point.setAttribute("stroke", "#392407");
+        point.setAttribute("stroke-width", "2");
+        board.append(point);
+        const trace = point.animate(
+          [
+            { transform: `translate(${arrow.x1.baseVal.value}px, ${arrow.y1.baseVal.value}px)`, opacity: 0 },
+            { opacity: 1, offset: 0.12 },
+            { opacity: 1, offset: 0.8 },
+            { transform: `translate(${arrow.x2.baseVal.value}px, ${arrow.y2.baseVal.value}px)`, opacity: 0 },
+          ],
+          { duration: 680, delay: shifted ? regroup : 0, fill: "both" },
+        );
+        trace.onfinish = () => point.remove();
+      }
+    }
+  }
+
+  function stopMotion(panel: HTMLElement) {
+    const board = panel.querySelector(".board")!;
+    for (const animation of board.getAnimations({ subtree: true })) animation.cancel();
+    for (const transient of board.querySelectorAll("[aria-hidden=true]")) transient.remove();
+  }
+
+  onPage(".positions", (signal) => {
+    for (const section of document.querySelectorAll<HTMLElement>(".positions")) {
+      const dialog = section.querySelector("dialog")!;
+      const plans = section.querySelector<HTMLElement>(".plans")!;
+      const open = section.querySelector<HTMLButtonElement>("[data-enlarge]")!;
+      open.hidden = false;
+      open.addEventListener(
+        "click",
+        () => {
+          dialog.append(plans);
+          dialog.showModal();
+          centerMap();
+        },
+        { signal },
+      );
+      dialog.querySelector("button")!.addEventListener("click", () => dialog.close(), { signal });
+      dialog.addEventListener("close", () => section.append(plans), { signal });
+      function centerMap() {
+        const viewport = plans.querySelector<HTMLElement>("figure:not([hidden]) .viewport")!;
+        viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+      }
+      const tabs = plans.querySelector<HTMLElement>(".phase-tabs");
+      if (!tabs) continue;
+      const panels = [...plans.querySelectorAll<HTMLElement>("[role=tabpanel]")];
+      let current: HTMLElement;
+      let previous: HTMLElement | undefined;
+      const { select } = setupTablist(tabs, (tab) => {
+        const next = panels.find((panel) => panel.id === tab.getAttribute("aria-controls"))!;
+        if (next === current) return;
+        if (current) {
+          previous = current;
+          if (!reducedMotion.matches) moveFormation(current, next);
+        }
+        for (const panel of panels) panel.hidden = panel !== next;
+        current = next;
+        const changed =
+          previous &&
+          [...current.querySelectorAll<SVGGElement>("[data-unit]")].some((unit) => {
+            const old = previous!.querySelector(`[data-unit="${unit.dataset.unit}"]`);
+            return old?.getAttribute("transform") !== unit.getAttribute("transform");
+          });
+        current.querySelector<HTMLButtonElement>("[data-replay]")!.hidden = !changed && !current.querySelector("line");
+        if (dialog.open) centerMap();
+      });
+      plans.addEventListener(
+        "click",
+        (event) => {
+          if (!(event.target as Element).closest("[data-replay]") || reducedMotion.matches) return;
+          stopMotion(current);
+          moveFormation(previous ?? current, current);
+        },
+        { signal },
+      );
+      reducedMotion.addEventListener("change", () => stopMotion(current), { signal });
+      tabs.hidden = false;
+      select(tabs.querySelector("button")!);
+    }
+  });
+</script>
+
+<style>
+  .positions {
+    margin-block: 24px;
+  }
+  header {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  header h3,
+  header strong {
+    margin: 0;
+    flex: 1;
+  }
+  header button {
+    flex: none;
+    color: var(--gold);
+    border: 1px solid var(--stone);
+    font-size: 16px;
+  }
+  dialog {
+    width: min(96vw, 1440px);
+    max-width: none;
+    max-height: 96dvh;
+    padding: clamp(10px, 2vw, 30px);
+    background: var(--night-2);
+    color: var(--ink);
+    border: 1px solid var(--stone);
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: rgb(0 0 0 / 82%);
+  }
+  :global(html:has(.positions dialog[open])) {
+    overflow: hidden;
+  }
+  .phase-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--night-2);
+    border-bottom: 1px solid var(--stone);
+  }
+  button {
+    flex: 1 1 auto;
+    padding: 8px 12px;
+    min-height: 46px;
+    color: var(--mist);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  button:hover,
+  button:focus-visible {
+    color: var(--ink);
+    background: var(--night-3);
+  }
+  button[aria-selected="true"] {
+    color: var(--gold);
+    border-color: currentColor;
+    background: var(--royal);
+  }
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+  figure {
+    margin: 18px 0 6px;
+    display: grid;
+    grid-template-columns: minmax(280px, 57%) 1fr;
+    gap: 12px clamp(16px, 2vw, 32px);
+    align-items: center;
+  }
+  @media (width >= 760px) {
+    dialog figure {
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 28%);
+    }
+    dialog .arena {
+      max-width: var(--expanded);
+    }
+  }
+  .viewport {
+    min-width: 0;
+    align-self: start;
+  }
+  .phase-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  [data-replay]:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: 5px;
+    padding: 6px 8px;
+    min-height: 40px;
+    font-size: 16px;
+    color: var(--gold);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phase-title [data-replay]:not([hidden]) {
+      display: none;
+    }
+  }
+  .arena {
+    position: relative;
+    margin-inline: auto;
+    width: 100%;
+    outline: 1px solid var(--stone);
+    background: var(--night);
+  }
+  .board,
+  .arena img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  .hazard {
+    fill: #ee29365e;
+    stroke: #ff9b92;
+    stroke-width: 2;
+    stroke-dasharray: 5 3;
+  }
+  line {
+    filter: drop-shadow(0 1px 2px #000);
+  }
+  .pool {
+    border: 1px solid #dbacff;
+    background: #6b29a8;
+  }
+  strong {
+    color: var(--gold);
+    font-size: 20px;
+  }
+  p {
+    margin: 4px 0 12px;
+    line-height: 1.45;
+    font-size: 18px;
+    text-wrap: pretty;
+  }
+  ul {
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--mist);
+    font-size: 16px;
+  }
+  b,
+  i {
+    width: 21px;
+    height: 21px;
+    display: grid;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: var(--night);
+    font: bold 11px sans-serif;
+  }
+  i {
+    border: 1px dashed #f68e85;
+    background: #f1666438;
+  }
+  small {
+    display: block;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--mist-2);
+  }
+  @media (width < 760px) {
+    figure {
+      grid-template-columns: 1fr;
+    }
+    header {
+      gap: 6px;
+    }
+    header button {
+      padding-inline: 7px;
+    }
+    header h3 {
+      font-size: 13px;
+      letter-spacing: 0.11em;
+    }
+    dialog .viewport {
+      overflow-x: auto;
+    }
+    dialog .arena {
+      min-width: var(--map-width);
+    }
+    button {
+      padding-inline: 8px;
+      font-size: 16px;
+    }
+    small {
+      margin-top: 12px;
+    }
+  }
+</style>

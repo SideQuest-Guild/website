@@ -240,15 +240,26 @@ test("sampleTrackAt: interpolates between bracketing samples", () => {
   assert.equal(sample?.hpPct, 95);
 });
 
-test("sampleTrackAt: across a long gap it holds the last spot, then glides over the last second", () => {
+test("sampleTrackAt: a short correction after a long silence stays in the last second", () => {
   const gap: PullTrack[] = [
     [0, 0, 0, 100],
-    [10_000, 70, 0, 50],
+    [10_000, 6, 0, 50],
   ];
-  assert.equal(sampleTrackAt(gap, 0, 5000).sample?.x, 0);
   assert.equal(sampleTrackAt(gap, 0, 9000).sample?.x, 0);
-  assert.equal(sampleTrackAt(gap, 0, 9500).sample?.x, 35);
-  assert.equal(sampleTrackAt(gap, 0, 9500).sample?.hpPct, 75);
+  assert.equal(sampleTrackAt(gap, 0, 9500).sample?.x, 3);
+});
+
+test("sampleTrackAt: long runs don't snap across the room or bring damage forward", () => {
+  const gap: PullTrack[] = [
+    [0, 0, 0, 100],
+    [10_000, 0, 21, 50],
+  ];
+  assert.deepEqual(sampleTrackAt(gap, 0, 8000).sample, { x: 0, y: 7, hpPct: 100 });
+  assert.deepEqual(sampleTrackAt(gap, 0, 9500).sample, { x: 0, y: 17.5, hpPct: 75 });
+  assert.deepEqual(sampleTrackAt(gap, 0, 10000).sample, { x: 0, y: 21, hpPct: 50 });
+  gap[1]![1] = 70;
+  assert.equal(sampleTrackAt(gap, 1, 6000).sample?.x, 0, "don't invent a run across the whole gap");
+  assert.equal(sampleTrackAt(gap, 0, 8000).sample?.x, 35);
 });
 
 test("sampleTrackAt: exact sample times return that sample unmodified", () => {

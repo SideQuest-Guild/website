@@ -34,6 +34,24 @@ import "../../styles/room-pulls.css";
       <h2 class="chamber-title" id="h-pulls-list">
         Recent pulls
       </h2>
+      <div class="pull-list-filters" id="pulls-filters" hidden>
+        <div class="field">
+          <label for="pulls-query">Boss or raid</label>
+          <input type="search" id="pulls-query" placeholder="Find an encounter" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="pulls-result">Result</label>
+          <select id="pulls-result">
+            <option value="">All pulls</option>
+            <option value="kill">Kills</option>
+            <option value="wipe">Wipes</option>
+          </select>
+        </div>
+        <button type="button" class="btn-quiet" id="pulls-clear" hidden>
+          Clear filters
+        </button>
+      </div>
+      <p class="status" id="pulls-count" role="status"></p>
       <div id="pulls-nights" aria-live="polite"></div>
     </section>
   </div>
@@ -63,7 +81,7 @@ import "../../styles/room-pulls.css";
       return `<span class="pull-row-badge">AI notes</span>`;
     }
     if (status === "pending") {
-      return `<span class="pull-row-badge pull-row-badge-pending">New pull found. Analyzing…</span>`;
+      return `<span class="pull-row-badge">New pull found. Analyzing…</span>`;
     }
     if (status === "failed") {
       return `<span class="pull-row-badge">Replay ready · Notes unavailable</span>`;
@@ -80,15 +98,19 @@ import "../../styles/room-pulls.css";
   }
 
   function pullRow(pull: PullListItem, isNew: boolean): string {
-    const result = pull.success ? "Kill" : `Wipe · ${formatPercent(pull.boss_hp_pct_end)}`;
+    const result = pull.success
+      ? "Kill"
+      : pull.boss_hp_pct_end == null
+        ? "Wipe"
+        : `Wipe · ${formatPercent(pull.boss_hp_pct_end)} left`;
     return `
         <li class="pull-row${isNew ? " pull-row-enter" : ""}">
           <a class="pull-row-link" href="/pulls/pull/?id=${pull.id}">
             <span class="pull-row-boss">${escapeHtml(pull.encounter_name)}</span>
-            <span class="pull-row-meta">
-              Attempt ${pull.attempt} · ${escapeHtml(result)} · ${formatDuration(pull.fight_ms)} ·
-              ${pull.death_count} ${pull.death_count === 1 ? "death" : "deaths"}
-            </span>
+            <span class="pull-row-result ${pull.success ? "pull-row-result-kill" : "pull-row-result-wipe"}">${escapeHtml(result)}</span>
+            <span class="pull-row-meta">Attempt ${pull.attempt}</span>
+            <span class="pull-row-meta">${formatDuration(pull.fight_ms)}</span>
+            <span class="pull-row-meta">${pull.death_count} ${pull.death_count === 1 ? "death" : "deaths"}</span>
             ${reviewBadge(pull.review_status)}
           </a>
         </li>`;
@@ -100,6 +122,11 @@ import "../../styles/room-pulls.css";
     const gateMessageEl = requireElement("pulls-gate-message");
     const bodyEl = requireElement("pulls-body");
     const nightsEl = requireElement("pulls-nights");
+    const filters = requireElement("pulls-filters");
+    const query = requireElement<HTMLInputElement>("pulls-query");
+    const result = requireElement<HTMLSelectElement>("pulls-result");
+    const clear = requireElement<HTMLButtonElement>("pulls-clear");
+    const count = requireElement("pulls-count");
 
     let refreshTimer: ReturnType<typeof setTimeout> | undefined;
     let loading = false;
@@ -120,11 +147,45 @@ import "../../styles/room-pulls.css";
         </div>`,
         )
         .join("");
-      if (groups.length === 0) {
-        nightsEl.innerHTML = `<p class="aside">No pulls recorded yet.</p>`;
-      }
-      knownIds = new Set(groups.flatMap((g) => g.pulls.map((p) => p.id)));
     }
+
+    function showMatches(): void {
+      if (!previous) return;
+      const needle = query.value.trim().toLowerCase();
+      const filtered = needle !== "" || result.value !== "";
+      const matches = filtered
+        ? previous.filter(
+            (pull) =>
+              (!result.value || pull.success === (result.value === "kill")) &&
+              (!needle || `${pull.encounter_name} ${pull.zone}`.toLowerCase().includes(needle)),
+          )
+        : previous;
+      clear.hidden = !filtered;
+      filters.hidden = previous.length === 0 && !filtered;
+      count.textContent = !previous.length
+        ? ""
+        : !matches.length
+          ? "No pulls match these filters."
+          : filtered
+            ? `Showing ${matches.length} of ${previous.length} pulls`
+            : "";
+      if (!previous.length) {
+        nightsEl.innerHTML = `<p class="aside">No pulls recorded yet.</p>`;
+      } else {
+        renderNights(groupPullsByNight(matches));
+      }
+    }
+    query.addEventListener("input", showMatches, { signal });
+    result.addEventListener("change", showMatches, { signal });
+    clear.addEventListener(
+      "click",
+      () => {
+        query.value = result.value = "";
+        showMatches();
+        query.focus();
+      },
+      { signal },
+    );
 
     function stopRefresh(): void {
       clearTimeout(refreshTimer);
@@ -142,8 +203,9 @@ import "../../styles/room-pulls.css";
         statusEl.textContent = "";
         const last = previous;
         if (!last || last.length !== pulls.length || !pulls.every((p, i) => samePull(p, last[i]!))) {
-          renderNights(groupPullsByNight(pulls));
           previous = pulls;
+          showMatches();
+          knownIds = new Set(pulls.map((pull) => pull.id));
         }
       } catch (err) {
         if (signal.aborted) return;

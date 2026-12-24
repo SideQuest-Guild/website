@@ -1,7 +1,16 @@
 ---
 import Room from "../../../layouts/Room.astro";
+import ReadingOutline from "../../../components/ReadingOutline.astro";
 import raidHall from "../../../../assets/rooms/raid-hall.webp";
 import "../../../styles/room-pulls.css";
+
+const outlineEntries = [
+  { id: "pull-overview", label: "Overview" },
+  { id: "pull-coach-chamber", label: "Coach's notes" },
+  { id: "pull-analysis-chamber", label: "DPS and healing" },
+  { id: "pull-replay", label: "Replay" },
+  { id: "pull-breakdowns", label: "Breakdowns" },
+];
 ---
 
 <Room
@@ -25,341 +34,375 @@ import "../../../styles/room-pulls.css";
   <p class="status" id="pull-status" role="status" aria-live="polite"></p>
 
   <div id="pull-content" hidden>
-    <section class="chamber pull-head" aria-labelledby="h-pull-head">
-      <h2 class="chamber-title" id="h-pull-head">
-        <span id="pull-boss"></span>
-      </h2>
-      <div class="pull-head-row">
-        <div class="pull-head-info">
-          <p class="pull-zone" id="pull-zone"></p>
-          <p class="pull-meta" id="pull-meta"></p>
-          <p class="aside" id="pull-uploaded-by"></p>
-        </div>
-        <div class="pull-head-actions">
-          <a class="btn-quiet" id="pull-guide-link" href="#" hidden>
-            Raid guide
-          </a>
-          <a class="btn-quiet" id="pull-model-link" target="_blank" rel="noopener" hidden>
-            Boss model in guide
-          </a>
-          <a class="btn-quiet" id="pull-explainer" target="_blank" rel="noopener noreferrer" hidden></a>
-          <a class="btn-quiet" id="pull-softres-link" href="#" hidden>
-            Soft reserve sheet
-          </a>
-          <button type="button" class="btn-quiet" id="pull-copy-link-btn">
-            Copy link
-          </button>
-        </div>
-      </div>
-      <nav class="pull-nav" aria-label="Other pulls this night">
-        <a class="pull-nav-link" id="pull-prev-link" href="#" hidden>
-          ← Previous pull
-        </a>
-        <a class="pull-nav-link pull-nav-next" id="pull-next-link" href="#" hidden>
-          Next pull →
-        </a>
-      </nav>
-      <p class="status" id="pull-copy-status" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="chamber pull-coach" id="pull-coach-chamber" aria-labelledby="h-pull-coach">
-      <h2 class="chamber-title" id="h-pull-coach">
-        Coach's notes
-      </h2>
-      <p class="pull-kill-line" id="pull-kill-line" hidden></p>
-      <p class="status" id="pull-coach-pending" role="status" aria-live="polite" data-tone="loading"></p>
-      <div id="pull-coach-done" hidden>
-        <p class="pull-coach-headline" id="pull-coach-headline"></p>
-        <h3 class="sub-title pull-coach-next-title" id="pull-coach-next-title">
-          For the next pull
-        </h3>
-        <ul class="pull-coach-next" id="pull-coach-next"></ul>
-        <div class="pull-coach-notes" id="pull-coach-notes"></div>
-      </div>
-      <p class="status" id="pull-coach-failed" hidden>
-        The coach couldn't write notes for this pull.
-      </p>
-    </section>
-
-    <section class="chamber pull-analysis" id="pull-analysis-chamber" aria-labelledby="h-pull-analysis">
-      <h2 class="chamber-title" id="h-pull-analysis">
-        DPS and healing
-      </h2>
-      <p class="aside" id="pull-analysis-targets"></p>
-      <p class="status" id="pull-analysis-empty" hidden>
-        Not available for this pull.
-      </p>
-      <div class="pull-analysis-group" id="pull-analysis-dps-group" hidden>
-        <h3 class="sub-title">DPS</h3>
-        <ul class="pull-analysis-rows" id="pull-analysis-dps"></ul>
-      </div>
-      <div class="pull-analysis-group" id="pull-analysis-healers-group" hidden>
-        <h3 class="sub-title">Healers</h3>
-        <ul class="pull-analysis-rows" id="pull-analysis-healers"></ul>
-      </div>
-      <div class="pull-analysis-group" id="pull-analysis-tanks-group" hidden>
-        <h3 class="sub-title">Tanks</h3>
-        <p class="aside">No DPS/HPS target. Expected frontal hits aren’t called out.</p>
-        <ul class="pull-analysis-rows" id="pull-analysis-tanks"></ul>
-      </div>
-    </section>
-
-    <section class="chamber pull-replay-chamber" aria-labelledby="h-pull-replay">
-      <h2 class="chamber-title" id="h-pull-replay">
-        Replay
-      </h2>
-      <div class="pull-view-controls">
-        <div role="group" aria-label="Replay view">
-          <button type="button" data-view="2d" aria-pressed="true">
-            2D
-          </button>
-          <button type="button" data-view="3d" aria-pressed="false">
-            3D
-          </button>
-        </div>
-        <div role="group" aria-label="Camera">
-          <button type="button" id="pull-zoom-out" aria-label="Zoom out">
-            −
-          </button>
-          <button type="button" id="pull-zoom-in" aria-label="Zoom in">
-            +
-          </button>
-          <button type="button" id="pull-reset">
-            Reset view
-          </button>
-        </div>
-        <button type="button" id="pull-expand" hidden>
-          Full screen
-        </button>
-        <select id="pull-focus" aria-label="Highlight player or boss">
-          <option value="">Everyone</option>
-        </select>
-        <button type="button" id="pull-follow" aria-pressed="false" hidden disabled>
-          Follow player
-        </button>
-        <button type="button" id="pull-load-model" hidden aria-describedby="pull-model-help">
-          Load GLB
-        </button>
-        <input type="file" id="pull-model-file" accept=".glb,model/gltf-binary" hidden />
-        <button type="button" id="pull-clear-model" hidden>
-          Remove model
-        </button>
-      </div>
-      <p class="aside" id="pull-model-status" role="status"></p>
-      <div class="pull-director" inert>
-        <div class="pull-replay-wrap">
-          <canvas id="pull-scene" aria-hidden="true" hidden></canvas>
-          <canvas
-            id="pull-replay-canvas"
-            class="pull-replay-canvas"
-            aria-label="Fight positions. Use W, A, S and D to move the camera."
-            aria-describedby="pull-scene-note pull-map-note pull-class-key pull-effects"
-            tabindex="0"
-          ></canvas>
-          <div class="pull-status">
-            <p class="pull-replay-label" id="pull-replay-label" aria-live="polite"></p>
-            <div id="pull-effects" role="group" aria-label="Active debuffs and estimated pool drops"></div>
+    <div class="reading-layout">
+      <ReadingOutline title="Pull review" entries={outlineEntries} />
+      <div class="reading-content">
+        <section class="chamber pull-head" id="pull-overview" aria-labelledby="h-pull-head">
+          <h2 class="chamber-title" id="h-pull-head">
+            <span id="pull-boss"></span>
+          </h2>
+          <div class="pull-head-info">
+            <span id="pull-zone"></span>
+            <span class="aside" id="pull-uploaded-by"></span>
           </div>
-          <p class="pull-scene-note" id="pull-scene-note" role="status"></p>
-        </div>
-        <div class="pull-controls">
-          <button type="button" id="pull-event-prev" aria-label="Previous event" title="Previous event">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M4 3v14M16 4 7 10l9 6Z" />
-            </svg>
-          </button>
-          <button type="button" class="pull-play-btn" id="pull-play-btn" aria-label="Play">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path id="pull-play-icon" d="M5 3v14l12-7Z" fill="currentColor" />
-            </svg>
-          </button>
-          <button type="button" id="pull-event-next" aria-label="Next event" title="Next event">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M16 3v14M4 4l9 6-9 6Z" />
-            </svg>
-          </button>
-          <span class="pull-time" id="pull-time">
-            0:00 / 0:00
-          </span>
-          <div class="pull-speed-group" role="group" aria-label="Playback speed">
-            <button type="button" class="pull-speed-btn is-active" data-speed="1">
-              1×
-            </button>
-            <button type="button" class="pull-speed-btn" data-speed="2">
-              2×
-            </button>
-            <button type="button" class="pull-speed-btn" data-speed="4">
-              4×
-            </button>
-          </div>
-          <button type="button" class="pull-map-toggle-btn" id="pull-map-toggle-btn" aria-pressed="false" hidden>
-            Whole map
-          </button>
-        </div>
-        <div class="pull-console">
-          <div class="pull-readout">
-            <span id="pull-moment"></span>
-            <button type="button" id="pull-lead" title="Play from three seconds before this event">
-              Watch lead-up
-            </button>
-          </div>
-          <div class="pull-score">
-            <div class="pull-lanes" aria-hidden="true">
-              <span>
-                Boss HP <strong id="pull-boss-health"></strong>
-              </span>
-              <span>Hits</span>
-              <span>Casts</span>
-              <span>Effects</span>
-              <span>Deaths</span>
+          <dl class="pull-facts">
+            <div>
+              <dt>Result</dt>
+              <dd id="pull-fact-result"></dd>
             </div>
-            <div class="pull-plot" id="pull-plot">
-              <canvas id="pull-wave" aria-hidden="true"></canvas>
-              <input
-                type="range"
-                id="pull-scrubber"
-                min="0"
-                max="1000"
-                value="0"
-                aria-label="Replay position"
-                aria-describedby="pull-coverage"
-              />
-              <div id="pull-scrubber-ticks"></div>
-              <span id="pull-playhead" aria-hidden="true"></span>
-              <span id="pull-preview" hidden></span>
+            <div>
+              <dt>Attempt</dt>
+              <dd id="pull-fact-attempt"></dd>
             </div>
+            <div>
+              <dt>Duration</dt>
+              <dd id="pull-fact-duration"></dd>
+            </div>
+            <div>
+              <dt>Deaths</dt>
+              <dd id="pull-fact-deaths"></dd>
+            </div>
+          </dl>
+          <div class="pull-head-actions">
+            <a class="btn-quiet pull-watch" href="#pull-replay">
+              Watch replay
+            </a>
+            <a class="btn-quiet" id="pull-guide-link" href="#" hidden>
+              Raid guide
+            </a>
+            <a class="btn-quiet" id="pull-model-link" target="_blank" rel="noopener" hidden>
+              Boss model in guide
+            </a>
+            <a class="btn-quiet" id="pull-explainer" target="_blank" rel="noopener noreferrer" hidden></a>
+            <a class="btn-quiet" id="pull-softres-link" href="#" hidden>
+              Soft reserve sheet
+            </a>
+            <button type="button" class="btn-quiet" id="pull-copy-link-btn">
+              Copy link
+            </button>
           </div>
-        </div>
-        <section class="pull-feed" aria-label="Combat events">
-          <div class="tabs" role="group" aria-label="Event order">
-            <button type="button" id="pull-chronological" aria-pressed="true">
-              Timeline
-            </button>
-            <button type="button" id="pull-ranked" aria-pressed="false">
-              Biggest hits
-            </button>
+          <nav class="pull-nav" aria-label="Other pulls this night">
+            <a class="pull-nav-link" id="pull-prev-link" href="#" hidden>
+              ← Previous pull
+            </a>
+            <a class="pull-nav-link pull-nav-next" id="pull-next-link" href="#" hidden>
+              Next pull →
+            </a>
+          </nav>
+          <p class="status" id="pull-copy-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="chamber pull-coach" id="pull-coach-chamber" aria-labelledby="h-pull-coach">
+          <h2 class="chamber-title" id="h-pull-coach">
+            Coach's notes
+          </h2>
+          <p class="pull-kill-line" id="pull-kill-line" hidden></p>
+          <p class="status" id="pull-coach-pending" role="status" aria-live="polite" data-tone="loading"></p>
+          <div id="pull-coach-done" hidden>
+            <p class="pull-coach-headline" id="pull-coach-headline"></p>
+            <h3 class="sub-title pull-coach-next-title" id="pull-coach-next-title">
+              For the next pull
+            </h3>
+            <ul class="pull-coach-next" id="pull-coach-next"></ul>
+            <div class="pull-coach-notes" id="pull-coach-notes"></div>
           </div>
-          <div class="pull-filters">
-            <input type="search" id="pull-find" placeholder="Player or spell" aria-label="Find player or spell" />
-            <select id="pull-kind" aria-label="Event type">
-              <option value="">All events</option>
-              <option value="hit">Hits</option>
-              <option value="cast">Casts</option>
-              <option value="death">Deaths</option>
-              <option value="interrupt">Interrupts</option>
-              <option value="debuff">Debuffs &amp; dispels</option>
-              <option value="dispel">Dispels</option>
-              <option value="heal">Recap heals</option>
-            </select>
+          <p class="status" id="pull-coach-failed" hidden>
+            The coach couldn't write notes for this pull.
+          </p>
+        </section>
+
+        <section class="chamber pull-analysis" id="pull-analysis-chamber" aria-labelledby="h-pull-analysis">
+          <h2 class="chamber-title" id="h-pull-analysis">
+            DPS and healing
+          </h2>
+          <p class="aside" id="pull-analysis-targets"></p>
+          <p class="status" id="pull-analysis-empty" hidden>
+            Not available for this pull.
+          </p>
+          <div class="pull-analysis-group" id="pull-analysis-dps-group" hidden>
+            <h3 class="sub-title">DPS</h3>
+            <ul class="pull-analysis-rows" id="pull-analysis-dps"></ul>
           </div>
-          <ol id="pull-timeline" aria-label="Recorded events"></ol>
-          <div class="pull-event-pages">
-            <button type="button" id="pull-earlier" aria-label="Previous page">
-              Prev
-            </button>
-            <span id="pull-event-count" role="status"></span>
-            <button type="button" id="pull-later" aria-label="Next page">
-              Next
-            </button>
+          <div class="pull-analysis-group" id="pull-analysis-healers-group" hidden>
+            <h3 class="sub-title">Healers</h3>
+            <ul class="pull-analysis-rows" id="pull-analysis-healers"></ul>
+          </div>
+          <div class="pull-analysis-group" id="pull-analysis-tanks-group" hidden>
+            <h3 class="sub-title">Tanks</h3>
+            <p class="aside">No DPS/HPS target. Expected frontal hits aren’t called out.</p>
+            <ul class="pull-analysis-rows" id="pull-analysis-tanks"></ul>
           </div>
         </section>
-      </div>
-      <p class="aside" id="pull-coverage"></p>
-      <div class="pull-class-key" id="pull-class-key" aria-label="Player roles and classes"></div>
-      <p class="aside pull-map-note" id="pull-map-note"></p>
-      <details class="pull-replay-hint">
-        <summary>Replay controls</summary>
-        <p>
-          Drag across the tracks to scrub. Select a spike or an event for the exact time, or a death marker for the
-          three seconds before it. Hit height shows the largest recorded hit at each point. On Effects, lime bars show
-          debuff duration, crosses mark dispels and ticks mark interrupts and recap heals. Select a name in the arena
-          list to highlight the affected player.
-        </p>
-        <p>
-          Drag to orbit in 3D or pan in 2D. Shift-drag to pan in 3D. Select a player or boss to trace the last four
-          seconds of movement, then choose Follow player or Follow boss to move the camera with them. Dashed lines
-          connect casts to recorded targets. When players stack, follow each badge’s line to its position on the floor.
-          Scenery and animations are illustrative. Whole map opens the 2D floor plan.
-        </p>
-        <p id="pull-model-help">
-          Select a tracked boss in 3D and choose Load GLB to use your own model for this replay. Use a self-contained
-          file up to 32 MB. Idle, Walk and Cast clips follow the fight clock. The file stays in this tab.
-        </p>
-        <p>
-          Tab to the arena and use W, A, S and D to move the camera. Space plays or pauses, arrows step one second, and
-          [ and ] change speed.
-        </p>
-      </details>
-    </section>
 
-    <div class="pull-panels">
-      <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-totals">
-        <h2 class="chamber-title" id="h-pull-totals">
-          Totals
-        </h2>
-        <div class="pull-board">
-          <div class="pull-board-tools">
-            <div class="tabs" id="pull-metrics" role="tablist" aria-label="Player totals">
-              {["DPS", "Heals", "All"].map((title, i) => (
+        <section class="chamber pull-replay-chamber" id="pull-replay" aria-labelledby="h-pull-replay">
+          <h2 class="chamber-title" id="h-pull-replay">
+            Replay
+          </h2>
+          <div class="pull-view-controls">
+            <div role="group" aria-label="Replay view">
+              <button type="button" data-view="2d" aria-pressed="true">
+                2D
+              </button>
+              <button type="button" data-view="3d" aria-pressed="false">
+                3D
+              </button>
+            </div>
+            <div role="group" aria-label="Camera">
+              <button type="button" id="pull-zoom-out" aria-label="Zoom out">
+                −
+              </button>
+              <button type="button" id="pull-zoom-in" aria-label="Zoom in">
+                +
+              </button>
+              <button type="button" id="pull-reset">
+                Reset view
+              </button>
+            </div>
+            <button type="button" id="pull-expand" hidden>
+              Full screen
+            </button>
+            <button type="button" id="pull-spread" aria-pressed="false" hidden>
+              Spread markers
+            </button>
+            <select id="pull-focus" aria-label="Highlight player or boss">
+              <option value="">Everyone</option>
+            </select>
+            <button type="button" id="pull-follow" aria-pressed="false" hidden disabled>
+              Follow player
+            </button>
+            <button type="button" id="pull-load-model" hidden aria-describedby="pull-model-help">
+              Load GLB
+            </button>
+            <input type="file" id="pull-model-file" accept=".glb,model/gltf-binary" hidden />
+            <button type="button" id="pull-clear-model" hidden>
+              Remove model
+            </button>
+          </div>
+          <p class="aside" id="pull-model-status" role="status"></p>
+          <div class="pull-director" inert>
+            <div class="pull-replay-wrap">
+              <canvas id="pull-scene" aria-hidden="true" hidden></canvas>
+              <canvas
+                id="pull-replay-canvas"
+                class="pull-replay-canvas"
+                aria-label="Fight positions. Use W, A, S and D to move the camera."
+                aria-describedby="pull-scene-note pull-map-note pull-class-key pull-effects"
+                tabindex="0"
+              ></canvas>
+              <div class="pull-status">
+                <p class="pull-replay-label" id="pull-replay-label" aria-live="polite"></p>
+                <div id="pull-effects" role="group" aria-label="Active debuffs and estimated pool drops"></div>
+              </div>
+              <p class="pull-scene-note" id="pull-scene-note" role="status"></p>
+            </div>
+            <div class="pull-controls">
+              <button type="button" id="pull-event-prev" aria-label="Previous event" title="Previous event">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M4 3v14M16 4 7 10l9 6Z" />
+                </svg>
+              </button>
+              <button type="button" class="pull-play-btn" id="pull-play-btn" aria-label="Play">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path id="pull-play-icon" d="M5 3v14l12-7Z" fill="currentColor" />
+                </svg>
+              </button>
+              <button type="button" id="pull-event-next" aria-label="Next event" title="Next event">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M16 3v14M4 4l9 6-9 6Z" />
+                </svg>
+              </button>
+              <span class="pull-time" id="pull-time">
+                0:00 / 0:00
+              </span>
+              <div class="pull-speed-group" role="group" aria-label="Playback speed">
+                <button type="button" class="pull-speed-btn is-active" data-speed="1">
+                  1×
+                </button>
+                <button type="button" class="pull-speed-btn" data-speed="2">
+                  2×
+                </button>
+                <button type="button" class="pull-speed-btn" data-speed="4">
+                  4×
+                </button>
+              </div>
+              <button type="button" class="pull-map-toggle-btn" id="pull-map-toggle-btn" aria-pressed="false" hidden>
+                Whole map
+              </button>
+            </div>
+            <div class="pull-console">
+              <div class="pull-readout">
+                <span id="pull-moment"></span>
+                <button type="button" id="pull-lead" title="Play from three seconds before this event">
+                  Watch lead-up
+                </button>
+              </div>
+              <div class="pull-score">
+                <div class="pull-lanes" aria-hidden="true">
+                  <span>
+                    Boss HP <strong id="pull-boss-health"></strong>
+                  </span>
+                  <span>Hits</span>
+                  <span>Casts</span>
+                  <span>Effects</span>
+                  <span>Deaths</span>
+                </div>
+                <div class="pull-plot" id="pull-plot">
+                  <canvas id="pull-wave" aria-hidden="true"></canvas>
+                  <input
+                    type="range"
+                    id="pull-scrubber"
+                    min="0"
+                    max="1000"
+                    value="0"
+                    aria-label="Replay position"
+                    aria-describedby="pull-coverage"
+                  />
+                  <div id="pull-scrubber-ticks"></div>
+                  <span id="pull-playhead" aria-hidden="true"></span>
+                  <span id="pull-preview" hidden></span>
+                </div>
+              </div>
+            </div>
+            <section class="pull-feed" aria-label="Combat events">
+              <div class="tabs" role="group" aria-label="Event order">
+                <button type="button" id="pull-chronological" aria-pressed="true">
+                  Timeline
+                </button>
+                <button type="button" id="pull-ranked" aria-pressed="false">
+                  Biggest hits
+                </button>
+              </div>
+              <div class="pull-filters">
+                <input type="search" id="pull-find" placeholder="Player or spell" aria-label="Find player or spell" />
+                <select id="pull-kind" aria-label="Event type">
+                  <option value="">All events</option>
+                  <option value="hit">Hits</option>
+                  <option value="cast">Casts</option>
+                  <option value="death">Deaths</option>
+                  <option value="interrupt">Interrupts</option>
+                  <option value="debuff">Debuffs &amp; dispels</option>
+                  <option value="dispel">Dispels</option>
+                  <option value="heal">Recap heals</option>
+                </select>
+              </div>
+              <ol id="pull-timeline" aria-label="Recorded events"></ol>
+              <div class="pull-event-pages">
+                <button type="button" id="pull-earlier" aria-label="Previous page">
+                  Prev
+                </button>
+                <span id="pull-event-count" role="status"></span>
+                <button type="button" id="pull-later" aria-label="Next page">
+                  Next
+                </button>
+              </div>
+            </section>
+          </div>
+          <p class="aside" id="pull-coverage"></p>
+          <div class="pull-class-key" id="pull-class-key" aria-label="Player roles and classes"></div>
+          <p class="aside pull-map-note" id="pull-map-note"></p>
+          <details class="pull-replay-hint">
+            <summary>Replay controls</summary>
+            <p>
+              Drag across the tracks to scrub. Select a spike or an event for the exact time, or a death marker for the
+              three seconds before it. Hit height shows the largest recorded hit at each point. On Effects, lime bars
+              show debuff duration, crosses mark dispels and ticks mark interrupts and recap heals. Select a name in the
+              arena list to highlight the affected player.
+            </p>
+            <p>
+              Drag to orbit in 3D or pan in 2D. Shift-drag to pan in 3D. Select a player or boss to trace the last four
+              seconds of movement, then choose Follow player or Follow boss to move the camera with them. Dashed lines
+              connect casts to recorded targets. In 3D, markers sit at each player’s feet. Choose Spread markers to pick
+              out players in a stack. Lines connect the separated markers to their positions on the floor. Scenery and
+              animations are illustrative. Whole map opens the 2D floor plan.
+            </p>
+            <p id="pull-model-help">
+              Select a tracked boss in 3D and choose Load GLB to use your own model for this replay. Use a
+              self-contained file up to 32 MB. Idle, Walk and Cast clips follow the fight clock. The file stays in this
+              tab.
+            </p>
+            <p>
+              Tab to the arena and use W, A, S and D to move the camera. Space plays or pauses, arrows step one second,
+              and [ and ] change speed.
+            </p>
+          </details>
+        </section>
+
+        <div class="pull-panels" id="pull-breakdowns">
+          <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-totals">
+            <h2 class="chamber-title" id="h-pull-totals">
+              Totals
+            </h2>
+            <div class="pull-board">
+              <div class="pull-board-tools">
+                <div class="tabs" id="pull-metrics" role="tablist" aria-label="Player totals">
+                  {["DPS", "Heals", "All"].map((title, i) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      id={`metric-${title}`}
+                      aria-controls="pull-ranking"
+                      aria-selected={i === 0 ? "true" : "false"}
+                      tabindex={i === 0 ? 0 : -1}
+                    >
+                      {title}
+                    </button>
+                  ))}
+                </div>
+                <p id="pull-aggregate"></p>
+              </div>
+              <div id="pull-ranking" role="tabpanel" aria-labelledby="metric-DPS" tabindex="0">
+                <div class="pull-board-line pull-columns" id="pull-columns"></div>
+                <ol class="pull-totals" id="pull-totals"></ol>
                 <button
                   type="button"
-                  role="tab"
-                  id={`metric-${title}`}
-                  aria-controls="pull-ranking"
-                  aria-selected={i === 0 ? "true" : "false"}
-                  tabindex={i === 0 ? 0 : -1}
-                >
-                  {title}
-                </button>
-              ))}
+                  class="pull-more"
+                  id="pull-more-totals"
+                  aria-controls="pull-totals"
+                  hidden
+                ></button>
+              </div>
+              <p class="aside">Includes pets and totems with a recorded owner.</p>
             </div>
-            <p id="pull-aggregate"></p>
-          </div>
-          <div id="pull-ranking" role="tabpanel" aria-labelledby="metric-DPS" tabindex="0">
-            <div class="pull-board-line pull-columns" id="pull-columns"></div>
-            <ol class="pull-totals" id="pull-totals"></ol>
-            <button type="button" class="pull-more" id="pull-more-totals" aria-controls="pull-totals" hidden></button>
-          </div>
-          <p class="aside">Includes pets and totems with a recorded owner.</p>
+          </section>
+
+          <section class="chamber pull-panel" aria-labelledby="h-pull-deaths">
+            <h2 class="chamber-title" id="h-pull-deaths">
+              Deaths
+            </h2>
+            <div class="pull-losses">
+              <p class="aside" id="pull-death-count"></p>
+              <ol class="pull-deaths" id="pull-deaths"></ol>
+              <button type="button" class="pull-more" id="pull-more-deaths" aria-controls="pull-deaths" hidden></button>
+            </div>
+          </section>
+
+          <section class="chamber pull-panel" aria-labelledby="h-pull-avoidable">
+            <h2 class="chamber-title" id="h-pull-avoidable">
+              Avoidable damage
+            </h2>
+            <p class="aside" id="pull-avoidable-note"></p>
+            <ul class="pull-bar-list" id="pull-avoidable"></ul>
+          </section>
+
+          <section class="chamber pull-panel" aria-labelledby="h-pull-damage">
+            <h2 class="chamber-title" id="h-pull-damage">
+              Damage taken by ability
+            </h2>
+            <ul class="pull-bar-list" id="pull-damage-by-ability"></ul>
+          </section>
+
+          <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-utility">
+            <h2 class="chamber-title" id="h-pull-utility">
+              Interrupts &amp; dispels
+            </h2>
+            <ul class="pull-utility-list" id="pull-interrupts"></ul>
+            <ul class="pull-utility-list" id="pull-dispels"></ul>
+            <p class="aside" id="pull-utility-empty" hidden>
+              Nothing interrupted or dispelled.
+            </p>
+          </section>
         </div>
-      </section>
-
-      <section class="chamber pull-panel" aria-labelledby="h-pull-deaths">
-        <h2 class="chamber-title" id="h-pull-deaths">
-          Deaths
-        </h2>
-        <div class="pull-losses">
-          <p class="aside" id="pull-death-count"></p>
-          <ol class="pull-deaths" id="pull-deaths"></ol>
-          <button type="button" class="pull-more" id="pull-more-deaths" aria-controls="pull-deaths" hidden></button>
-        </div>
-      </section>
-
-      <section class="chamber pull-panel" aria-labelledby="h-pull-avoidable">
-        <h2 class="chamber-title" id="h-pull-avoidable">
-          Avoidable damage
-        </h2>
-        <p class="aside" id="pull-avoidable-note"></p>
-        <ul class="pull-bar-list" id="pull-avoidable"></ul>
-      </section>
-
-      <section class="chamber pull-panel" aria-labelledby="h-pull-damage">
-        <h2 class="chamber-title" id="h-pull-damage">
-          Damage taken by ability
-        </h2>
-        <ul class="pull-bar-list" id="pull-damage-by-ability"></ul>
-      </section>
-
-      <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-utility">
-        <h2 class="chamber-title" id="h-pull-utility">
-          Interrupts &amp; dispels
-        </h2>
-        <ul class="pull-utility-list" id="pull-interrupts"></ul>
-        <ul class="pull-utility-list" id="pull-dispels"></ul>
-        <p class="aside" id="pull-utility-empty" hidden>
-          Nothing interrupted or dispelled.
-        </p>
-      </section>
+      </div>
     </div>
   </div>
 
@@ -456,7 +499,10 @@ import "../../../styles/room-pulls.css";
     const contentEl = requireElement("pull-content");
     const bossEl = requireElement("pull-boss");
     const zoneEl = requireElement("pull-zone");
-    const metaEl = requireElement("pull-meta");
+    const factResultEl = requireElement("pull-fact-result");
+    const factAttemptEl = requireElement("pull-fact-attempt");
+    const factDurationEl = requireElement("pull-fact-duration");
+    const factDeathsEl = requireElement("pull-fact-deaths");
     const uploadedByEl = requireElement("pull-uploaded-by");
     const guideLinkEl = requireElement<HTMLAnchorElement>("pull-guide-link");
     const softresLinkEl = requireElement<HTMLAnchorElement>("pull-softres-link");
@@ -474,6 +520,7 @@ import "../../../styles/room-pulls.css";
     const sceneCanvas = requireElement<HTMLCanvasElement>("pull-scene");
     const sceneNote = requireElement("pull-scene-note");
     const follow = requireElement<HTMLButtonElement>("pull-follow");
+    const spread = requireElement<HTMLButtonElement>("pull-spread");
     const expand = requireElement<HTMLButtonElement>("pull-expand");
     const chamber = expand.closest<HTMLElement>(".pull-replay-chamber")!;
     expand.hidden = !document.fullscreenEnabled;
@@ -670,6 +717,7 @@ import "../../../styles/room-pulls.css";
       modelStatus.textContent = "";
       modelControls();
       follow.hidden = !active;
+      spread.hidden = !active;
       follow.setAttribute("aria-pressed", "false");
       sceneNote.textContent = note;
       for (const button of viewButtons) {
@@ -751,6 +799,15 @@ import "../../../styles/room-pulls.css";
     for (const button of viewButtons) {
       button.addEventListener("click", () => void setView(button.dataset.view === "3d"), { signal });
     }
+    spread.addEventListener(
+      "click",
+      () => {
+        const enabled = spread.getAttribute("aria-pressed") !== "true";
+        spread.setAttribute("aria-pressed", String(enabled));
+        replay?.setSpread(enabled);
+      },
+      { signal },
+    );
     follow.addEventListener(
       "click",
       () => {
@@ -778,8 +835,15 @@ import "../../../styles/room-pulls.css";
       }
       bossEl.textContent = detail.encounter_name;
       zoneEl.textContent = detail.zone;
-      const result = detail.success ? "Kill" : `Wipe · ${formatPercent(detail.boss_hp_pct_end)}`;
-      metaEl.textContent = `${result} · Attempt ${detail.attempt} · ${formatDuration(detail.fight_ms)}`;
+      factResultEl.textContent = detail.success
+        ? "Kill"
+        : detail.boss_hp_pct_end == null
+          ? "Wipe"
+          : `Wipe · ${formatPercent(detail.boss_hp_pct_end)} left`;
+      factResultEl.className = detail.success ? "pull-fact-kill" : "pull-fact-wipe";
+      factAttemptEl.textContent = String(detail.attempt);
+      factDurationEl.textContent = formatDuration(detail.fight_ms);
+      factDeathsEl.textContent = String(detail.summary.deaths.length);
       uploadedByEl.textContent = `Uploaded by ${detail.uploaded_by}`;
 
       if (detail.softres_sheet_id) {
@@ -1219,6 +1283,10 @@ import "../../../styles/room-pulls.css";
         renderAvoidable();
         renderDamageByAbility();
         renderUtility();
+
+        // A shared section link can arrive before the asynchronous report has a layout.
+        const target = document.getElementById(location.hash.slice(1));
+        if (target && contentEl.contains(target) && window.scrollY === 0) target.scrollIntoView();
 
         const replayMap = await loadReplayMap({ raids: guides, arenas }, detail.summary);
         if (signal.aborted) return;

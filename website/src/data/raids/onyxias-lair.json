@@ -72,6 +72,83 @@
       "x": null,
       "y": null,
       "where": "The round stone chamber at the end of the tunnel, with whelp egg caves set into the east and west walls.",
+      "arena": "01.onyxia-ort-v167",
+      "arenaWidth": 372,
+      "positions": [
+        {
+          "name": "Ground · 100–65%",
+          "plan": "Enter from the bottom and run straight to the far wall. Turn Onyxia to face the tank there. Split onto her flanks, inside the two glowing egg caves. Leave her nose and tail clear.",
+          "spots": {
+            "tank": [320, 39],
+            "boss": [320, 82],
+            "melee": [276, 91],
+            "ranged": [387, 135],
+            "healer": [256, 147]
+          },
+          "danger": [
+            [320, 47, 29],
+            [320, 134, 26]
+          ]
+        },
+        {
+          "name": "Air · 65–40%",
+          "plan": "Catch the whelps as they come out of the glowing caves on both sides. Bring them together on the flat floor for area damage. Spread around the edges of that floor to limit Fireball splash.",
+          "spots": {
+            "boss": [320, 38],
+            "tank": [280, 190],
+            "offtank": [360, 190],
+            "add": [320, 190],
+            "melee": [320, 226],
+            "ranged": [378, 109],
+            "healer": [261, 133]
+          },
+          "moves": [
+            [208, 200, 261, 190],
+            [431, 200, 379, 190]
+          ],
+          "danger": [
+            [201, 199, 26],
+            [438, 199, 26]
+          ]
+        },
+        {
+          "name": "Deep Breath",
+          "plan": "Find Onyxia at the wall and trace a straight line across the lair from her nose. Move sideways off that line. This example shows a breath toward the entrance. For a diagonal or side-to-side pass, rotate the escape direction with her.",
+          "spots": {
+            "boss": [320, 37],
+            "tank": [253, 168],
+            "melee": [263, 215],
+            "healer": [386, 119],
+            "ranged": [384, 191]
+          },
+          "moves": [
+            [314, 166, 253, 168],
+            [326, 190, 384, 191]
+          ],
+          "lane": [288, 43, 64, 250]
+        },
+        {
+          "name": "Landing · 40–0%",
+          "plan": "Face her toward the far wall again. Set up on the flanks, far enough inside that a fear won't take you straight into an egg cave. After Bellowing Roar, get off glowing cracks before returning to your side.",
+          "spots": {
+            "tank": [320, 39],
+            "boss": [320, 82],
+            "melee": [365, 79],
+            "ranged": [266, 128],
+            "healer": [383, 143]
+          },
+          "danger": [
+            [320, 47, 29],
+            [320, 134, 26],
+            [201, 199, 26],
+            [438, 199, 26]
+          ],
+          "moves": [
+            [235, 191, 266, 128],
+            [404, 186, 383, 143]
+          ]
+        }
+      ],
       "summary": "Phase 1, 100% to roughly 65%: Onyxia fights on the ground and can be tanked normally. She cleaves and breathes fire in front of her and sweeps her tail behind her, so the raid stacks at her flanks - never her front, never her tail. This is the only stretch of the fight where you hold full aggro on her, so build a threat lead before she takes off into phase 2.",
       "abilities": [
         {
@@ -102,7 +179,7 @@
           "front": true
         }
       ],
-      "tank": "Keep her back to a wall and her front and tail clear of the raid. Build as much threat as you can here - phase 2 takes her out of melee range for a while.",
+      "tank": "Put your back to the far wall and keep her facing you. Build threat before takeoff and be ready to collect whelps once she's airborne.",
       "healer": "Phase 1's damage is almost entirely positioning, not raw healing; keep the raid topped and save your mana for the harder output in phases 2 and 3.",
       "dps": "Stand at her flanks only. Burn her as hard as you can before she lifts off around 65%.",
       "kicks_cc": "",
@@ -367,7 +444,7 @@
   "tips": {
     "tank": [
       "Build your threat lead in phase 1 - you lose control of her entirely for the whole of phase 2.",
-      "Keep her back to a wall from the pull so Tail Sweep and Wing Buffet never catch anyone but the people meant to take them.",
+      "Tank with your back to the far wall. Face Onyxia toward you so her head and tail stay clear of the raid.",
       "Be ready to pick up whelps the moment phase 2 starts; a second tank or a taunt-capable DPS makes this much smoother.",
       "A Tremor Totem or Fear Ward on you in phase 3 keeps Bellowing Roar from costing you threat."
     ],

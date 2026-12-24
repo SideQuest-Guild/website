@@ -1,0 +1,335 @@
+---
+interface Props {
+  title: string;
+  entries: { id: string; label: string; number?: number; optional?: boolean; kind?: string }[];
+}
+const { title, entries } = Astro.props;
+---
+
+<nav class="outline" aria-label={title} data-reading-outline>
+  <button type="button" class="outline-jump" aria-expanded="false" aria-controls="reading-index">
+    Jump to <span data-current-section></span>
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="m2 5 6 6 6-6" stroke="currentColor" stroke-width="1.5" fill="none" />
+    </svg>
+  </button>
+  <p>{title}</p>
+  <ol id="reading-index">
+    {entries.map((entry) => (
+      <li>
+        <a href={`#${entry.id}`} data-kind={entry.kind} data-label={entry.label}>
+          {entry.number != null && <span class="outline-number">{entry.number}</span>}
+          <span>
+            {entry.label}
+            {entry.optional && <small>Optional</small>}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script>
+  import { onPage } from "../scripts/page";
+
+  onPage("[data-reading-outline]", (signal) => {
+    const nav = document.querySelector<HTMLElement>("[data-reading-outline]")!;
+    const toggle = nav.querySelector("button")!;
+    const current = nav.querySelector<HTMLElement>("[data-current-section]")!;
+    const list = nav.querySelector("ol")!;
+    const paged = nav.closest("[data-raid-guide]") !== null;
+    const entries = Array.from(list.querySelectorAll("a"), (link) => ({
+      link,
+      target: document.getElementById(link.hash.slice(1))!,
+      top: 0,
+      visible: true,
+    }));
+    const compact = matchMedia("(width < 1100px)");
+    let active: HTMLAnchorElement | undefined;
+    let visible = entries;
+    let end = 0;
+    let frame = 0;
+
+    function revealCurrent() {
+      if (!active || !list.clientHeight) return;
+      const top = active.offsetTop;
+      const bottom = top + active.offsetHeight;
+      if (top < list.scrollTop || bottom > list.scrollTop + list.clientHeight) {
+        list.scrollTop = top - (list.clientHeight - active.offsetHeight) / 2;
+      }
+    }
+
+    function track() {
+      frame = 0;
+      // Look just below the ribbon or the compact jump bar. Never scroll the document to follow a link.
+      const offset = compact.matches ? 122 : 70;
+      const line = window.scrollY + offset;
+      const section = visible.findLast((entry) => entry.top <= line) ?? visible[0];
+      if (!section) return;
+      if (active !== section.link) {
+        active?.removeAttribute("aria-current");
+        active = section.link;
+        active.setAttribute("aria-current", "location");
+        current.textContent = active.dataset.label!;
+        if (!nav.matches(":focus-within")) revealCurrent();
+      }
+      const start = visible[0]!.top;
+      const progress = (line - start) / Math.max(1, end - start - window.innerHeight + offset);
+      nav.style.setProperty("--read", String(Math.min(1, Math.max(0, progress))));
+    }
+
+    // Maps, role changes and asynchronously loaded reports can all change section boundaries.
+    // Cache positions on layout changes, not on every scroll event.
+    const observer = new ResizeObserver(() => {
+      visible = entries.filter((entry) => {
+        const box = entry.target.getBoundingClientRect();
+        entry.visible = box.height > 0;
+        if (!entry.visible) return false;
+        entry.top = box.top + window.scrollY;
+        end = box.bottom + window.scrollY;
+        return true;
+      });
+      // Off-page encounters must remain selectable even though only the current page tracks scrolling.
+      if (!paged) {
+        for (const entry of entries) {
+          const item = entry.link.parentElement!;
+          if (item.hidden === entry.visible) item.hidden = !entry.visible;
+        }
+      }
+      if (!frame) frame = requestAnimationFrame(track);
+    });
+    for (const { target } of entries) observer.observe(target);
+    observer.observe(nav.parentElement!);
+    window.addEventListener(
+      "scroll",
+      () => {
+        frame ||= requestAnimationFrame(track);
+      },
+      { passive: true, signal },
+    );
+    signal.addEventListener("abort", () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    });
+
+    const close = () => {
+      if (toggle.getAttribute("aria-expanded") === "true") toggle.setAttribute("aria-expanded", "false");
+    };
+    toggle.addEventListener(
+      "click",
+      () => {
+        if (toggle.getAttribute("aria-expanded") === "true") return close();
+        toggle.setAttribute("aria-expanded", "true");
+        revealCurrent();
+      },
+      { signal },
+    );
+    list.addEventListener(
+      "click",
+      (event) => {
+        if (event.target instanceof Element && event.target.closest("a")) close();
+      },
+      { signal },
+    );
+    // Touch browsers can open the list without focusing its button.
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+          close();
+          toggle.focus();
+        }
+      },
+      { signal },
+    );
+    for (const type of ["pointerdown", "focusin"]) {
+      document.addEventListener(
+        type,
+        (event) => {
+          if (!nav.contains(event.target as Node)) close();
+        },
+        { signal },
+      );
+    }
+    compact.addEventListener("change", close, { signal });
+    nav.dataset.enhanced = "";
+  });
+</script>
+
+<style>
+  /* A single boss jump can span dozens of screens. Don't animate through intervening encounters. */
+  :global(html:has(.reading-layout)) {
+    scroll-behavior: auto;
+  }
+  :global(.reading-layout) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    align-items: start;
+    gap: 26px;
+    min-width: 0;
+    --reading-offset: 48px;
+  }
+  :global(.reading-content) {
+    min-width: 0;
+    grid-area: 1 / 1;
+  }
+  :global(.reading-content :is(section, article, div, h2, h3)[id]) {
+    scroll-margin-top: var(--reading-offset);
+  }
+  .outline {
+    grid-area: 1 / 2;
+    position: sticky;
+    top: 20px;
+    z-index: 2;
+    min-width: 0;
+    background: var(--night-2);
+    border: 1px solid var(--stone);
+  }
+  .outline::after {
+    content: "";
+    position: absolute;
+    top: 46px;
+    inset-inline: 0;
+    height: 2px;
+    background: var(--gold);
+    transform-origin: left;
+    transform: scaleX(var(--read, 0));
+    pointer-events: none;
+  }
+  .outline p,
+  .outline-jump {
+    margin: 0;
+    padding: 0 14px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    color: var(--gold);
+    font: 500 14px var(--serif);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 0;
+    border-bottom: 1px solid var(--stone);
+    background: var(--night-3);
+  }
+  .outline-jump {
+    display: none;
+  }
+  .outline ol {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .outline a {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 11px 14px;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--mist);
+    border-bottom: 1px solid var(--stone-2);
+    font-size: 17px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .outline a[data-kind="boss"] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .outline-number {
+    min-width: 2ch;
+    text-align: right;
+    color: var(--mist-2);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .outline small {
+    display: block;
+    font-size: 14px;
+    color: var(--mist);
+    font-weight: 400;
+    font-style: italic;
+  }
+  .outline a:is(:hover, :focus-visible) {
+    background: var(--night-3);
+    color: var(--ink);
+  }
+  .outline a[aria-current] {
+    background: var(--royal);
+    color: var(--ink);
+    text-decoration: underline 1px var(--gold);
+    text-underline-offset: 4px;
+  }
+  .outline a[aria-current] .outline-number {
+    color: var(--gold);
+  }
+  .outline :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .outline a {
+      transition:
+        color 160ms,
+        background-color 160ms;
+    }
+    .outline-jump svg {
+      transition: transform 180ms var(--ease);
+    }
+  }
+  @media (width < 1100px) {
+    :global(.reading-layout) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 44px;
+      --reading-offset: 102px;
+    }
+    :global(.reading-content) {
+      grid-area: auto;
+    }
+    .outline {
+      grid-area: auto;
+      position: relative;
+      top: 0;
+    }
+    .outline[data-enhanced] {
+      position: sticky;
+    }
+    .outline[data-enhanced] p {
+      display: none;
+    }
+    .outline[data-enhanced] .outline-jump {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .outline-jump span {
+      flex: 1;
+      color: var(--ink);
+      text-overflow: ellipsis;
+      overflow: hidden;
+      text-align: left;
+      font-size: 17px;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+    .outline-jump[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+    .outline[data-enhanced] ol {
+      position: absolute;
+      inset: 100% -1px auto;
+      border: 1px solid var(--stone);
+      background: var(--night-2);
+      max-height: min(60dvh, 30rem);
+    }
+    .outline[data-enhanced] [aria-expanded="false"] ~ ol {
+      display: none;
+    }
+  }
+</style>
