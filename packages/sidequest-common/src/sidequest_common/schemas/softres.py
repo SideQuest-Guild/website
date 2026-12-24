@@ -202,6 +202,21 @@ class SoftresBossPlan(BaseModel):
     hr_kinds: list[SoftresHardKind] = Field(default_factory=list, max_length=4, description="Hard-reserved loot types.")
 
 
+class SoftresHelper(BaseModel):
+    """Someone who may help run a sheet, besides its creator and officers."""
+
+    id: UUID
+    name: str
+    joined_at: datetime
+    is_me: bool = Field(description="Whether this is the viewer.")
+
+
+class SoftresHelperJoin(BaseModel):
+    """Body for `POST /api/softres/{code}/helpers`."""
+
+    helper_code: str = Field(min_length=1, max_length=20, description="The code from the raid leader. Case is ignored.")
+
+
 class SoftresSheet(BaseModel):
     """One soft-reserves sheet, as returned by `GET/POST/PATCH /api/softres[/{code}]`."""
 
@@ -227,7 +242,13 @@ class SoftresSheet(BaseModel):
     )
     extra_items: list[SoftresItem]
     leader_name: str
-    can_manage: bool = Field(description="Whether the viewer is the sheet's creator or an officer.")
+    can_manage: bool = Field(description="Whether the viewer may run the sheet: its creator, a helper or an officer.")
+    is_owner: bool = Field(
+        default=False,
+        description="Whether the viewer may also delete it and manage helpers: its creator or an officer.",
+    )
+    helper_code: str | None = Field(default=None, description="The code to share with helpers. Owners only.")
+    helpers: list[SoftresHelper] = Field(default_factory=list, description="Who helps run it. Managers only.")
     entry_count: int = Field(description="The true entry count, even when `entries` is withheld from this viewer.")
     hidden: bool = Field(description="Whether `entries` was withheld from this viewer.")
     entries: list[SoftresEntry]
@@ -375,6 +396,11 @@ class SoftresChange(BaseModel):
         "discord_requested",
         "discord_ready",
         "discord_failed",
+        "helper_code",
+        "helper_joined",
+        "helper_left",
+        "helper_removed",
+        "loot",
     ]
     character: str | None
     items_before: list[int]

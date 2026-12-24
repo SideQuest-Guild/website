@@ -54,6 +54,8 @@ class SoftresSheet(UUIDAuditBase):
     boss_plan: Mapped[dict | None] = mapped_column(JsonB, default=None)
     extra_items: Mapped[list[dict]] = mapped_column(JsonB, default=list)
     created_by: Mapped[int] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
+    helper_code: Mapped[str | None] = mapped_column(String(8), default=None)
+    """The code that lets someone help run this sheet (``SoftresHelper``). ``None`` while nobody can join."""
     discord_status: Mapped[str | None] = mapped_column(String(20), default=None)
     discord_requested_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
     discord_requested_by: Mapped[int | None] = mapped_column(
@@ -70,9 +72,10 @@ class SoftresSheet(UUIDAuditBase):
     addon_fingerprint: Mapped[str | None] = mapped_column(String(64), default=None)
     addon_payload_hash: Mapped[str | None] = mapped_column(String(64), default=None)
     loot: Mapped[list[dict]] = mapped_column(JsonB, default=list, server_default="[]")
-    """Who got what, newest first: the addon's own log (``SoftresAddonLoot`` rows), replaced whole on each sync."""
+    """Who got what, newest first: ``SoftresAddonLoot`` rows from the addons of the people running the sheet. Each row's
+    ``by`` is the member whose addon sent it (missing on older rows: ``loot_by``); a sync replaces only their own."""
     loot_by: Mapped[int | None] = mapped_column(ForeignKey("member.id", ondelete="SET NULL"), default=None)
-    """Whose addon ``loot`` came from. Only they or the sheet's creator may replace it."""
+    """Whose addon sent the rows that have no ``by``."""
     ended_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
     """Set when the leader ends the raid, here or in the addon."""
     addon_ended_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
@@ -80,6 +83,23 @@ class SoftresSheet(UUIDAuditBase):
     deleted_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), index=True, default=None)
     """Set while a deleted sheet can still be restored. Every normal lookup must treat it as gone."""
     deleted_by: Mapped[str | None] = mapped_column(Text, default=None)
+
+
+class SoftresHelper(UUIDAuditBase):
+    """Someone who entered a sheet's helper code.
+
+    They run the sheet with its creator, except deleting it or managing helpers. They need a Discord sign-in, but not
+    guild membership: PUG leaders are often from elsewhere.
+    """
+
+    __tablename__ = "softres_helper"
+    __table_args__ = (
+        UniqueConstraint("sheet_id", "member_id", name="uq_softres_helper_sheet_member"),
+        {"comment": "Who may help run a soft-reserves sheet, besides its creator and officers."},
+    )
+
+    sheet_id: Mapped[UUID] = mapped_column(ForeignKey("softres_sheet.id", ondelete="CASCADE"), index=True)
+    member_id: Mapped[int] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
 
 
 class SoftresEntry(UUIDAuditBase):

@@ -94,6 +94,9 @@ export const HARD_KINDS = {
 } as const;
 export type SoftresHardKind = keyof typeof HARD_KINDS;
 
+/** Someone who entered a sheet's helper code. They run it with the leader, except deleting it or managing helpers. */
+export type SoftresHelper = { id: string; name: string; joined_at: string; is_me: boolean };
+
 /** `GET/POST/PATCH /api/softres/{code}` body, with the viewer's own entry (`mine`) and the sheet's full entry list
  * (`entries`, withheld as `[]` with `hidden: true` when `hide_reserves` is on and the sheet isn't locked yet). */
 export type SoftresSheet = {
@@ -116,6 +119,11 @@ export type SoftresSheet = {
   extra_items: SoftresItem[];
   leader_name: string;
   can_manage: boolean;
+  /** Creator or officer: may also delete the sheet and manage helpers. */
+  is_owner?: boolean;
+  /** What a helper types to run this sheet. Owners only. */
+  helper_code?: string | null;
+  helpers?: SoftresHelper[];
   entry_count: number;
   hidden: boolean;
   entries: SoftresEntry[];
@@ -209,7 +217,12 @@ export type SoftresChangeAction =
   | "restored"
   | "discord_requested"
   | "discord_ready"
-  | "discord_failed";
+  | "discord_failed"
+  | "helper_code"
+  | "helper_joined"
+  | "helper_left"
+  | "helper_removed"
+  | "loot";
 
 /** One row of `GET /api/softres/{code}/history` (manager only), newest first. */
 export type SoftresChange = {

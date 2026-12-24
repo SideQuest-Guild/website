@@ -889,6 +889,33 @@
   color: var(--gold-hi);
   border-bottom-color: var(--gold);
 }
+.helper-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 16px;
+}
+#helper-code {
+  font: 500 24px var(--display);
+  letter-spacing: 0.08em;
+  color: var(--gold-hi);
+  user-select: all;
+}
+#helper-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#helper-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 0;
+  border-top: 1px solid var(--stone);
+}
 #leader-chamber [hidden] {
   display: none;
 }

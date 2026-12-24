@@ -488,6 +488,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
   );
   return {
     open,
+    close,
     cancelLookup,
     get active() {
       return !guide.hidden;

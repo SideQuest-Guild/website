@@ -51,6 +51,7 @@ from sidequest_common.schemas import (
     SoftresEntry,
     SoftresEntryIn,
     SoftresEntryResult,
+    SoftresHelperJoin,
     SoftresIdentity,
     SoftresImport,
     SoftresNameMatch,
@@ -67,7 +68,8 @@ from sidequest_common.schemas import (
 from sidequest_common.settings import WebSettings
 
 EDGE_RAIDS_CACHE = ResponseHeader(name=EDGE_CACHE_HEADER, value="max-age=3600, stale-while-revalidate=86400")
-NOT_A_MANAGER = ResponseSpec(None, description="You are not this sheet's creator or an officer.")
+NOT_A_MANAGER = ResponseSpec(None, description="You are not this sheet's creator, a helper or an officer.")
+NOT_AN_OWNER = ResponseSpec(None, description="You are not this sheet's creator or an officer.")
 SHEET_NOT_FOUND = ResponseSpec(None, description="Unknown sheet code.")
 LOCKED = ResponseSpec(None, description="The sheet is locked.")
 TAKEN = ResponseSpec(None, description="Another entry already has this character's name on this sheet.")
@@ -115,10 +117,33 @@ async def _require_manager(
     if member is None:
         msg = "Not authenticated"
         raise NotAuthorizedException(msg)
-    if not softres_service.can_manage(sheet, member, web_settings.OFFICER_ROLE_IDS):
+    if not await softres_service.can_manage(sheet, member, web_settings.OFFICER_ROLE_IDS):
+        msg = "Not this sheet's leader, a helper or an officer"
+        raise PermissionDeniedException(msg)
+    return sheet
+
+
+async def _require_owner(
+    softres_service: SoftresService, code: str, member: Member, web_settings: WebSettings
+) -> SoftresSheetRow:
+    sheet = await softres_service.get_sheet(code)
+    if not softres_service.owns(sheet, member, web_settings.OFFICER_ROLE_IDS):
         msg = "Not this sheet's creator or an officer"
         raise PermissionDeniedException(msg)
     return sheet
+
+
+async def _managed_sheet(
+    softres_service: SoftresService, sheet: SoftresSheetRow, member: Member, web_settings: WebSettings
+) -> SoftresSheet:
+    return await softres_service.sheet_schema(
+        sheet,
+        member=member,
+        officer_role_ids=web_settings.OFFICER_ROLE_IDS,
+        battlenet=None,
+        token=None,
+        guild_id=web_settings.GUILD_ID,
+    )
 
 
 async def _audit_if_officer(
@@ -353,26 +378,29 @@ class SoftresController(Controller):
         self,
         data: JSONBody[SoftresImport],
         softres_service: NamedDependency[SoftresService],
-        current_member: NamedDependency[Member],
+        authenticated_member: NamedDependency[Member],
         web_settings: NamedDependency[WebSettings],
     ) -> SoftresSheet:
         target = None
+        if not data.sheet_code and not authenticated_member.is_guild_member:
+            msg = "Only guild members can start a sheet"
+            raise PermissionDeniedException(msg)
         if data.sheet_code:
-            target = await _require_manager(softres_service, data.sheet_code, current_member, web_settings)
+            target = await _require_manager(softres_service, data.sheet_code, authenticated_member, web_settings)
         raid = await fetch_raid(data.link)
-        sheet = await softres_service.import_raid(current_member, raid, target=target)
+        sheet = await softres_service.import_raid(authenticated_member, raid, target=target)
         if target is not None:
             await _audit_if_officer(
                 softres_service,
                 sheet,
-                actor=current_member,
+                actor=authenticated_member,
                 web_settings=web_settings,
                 action="softres.import",
                 summary=f"Imported {len(raid.entries)} players from Softres.it {raid.code} into {sheet.code}",
             )
         return await softres_service.sheet_schema(
             sheet,
-            member=current_member,
+            member=authenticated_member,
             officer_role_ids=web_settings.OFFICER_ROLE_IDS,
             battlenet=None,
             token=None,
@@ -419,7 +447,7 @@ class SoftresController(Controller):
         responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND},
         summary="Update a soft-reserves sheet",
         description=(
-            "Updates the present fields of a sheet (manager: its creator or an officer). `raid` may not be "
+            "Updates the present fields of a sheet (manager: its creator, a helper or an officer). `raid` may not be "
             "changed. `locked: true` sets `locked_at` to now; `locked: false` clears `locked_at` and `locks_at`. "
             "`ended: true` ends the raid, locks the sheet and marks bosses with a kill or loot down."
         ),
@@ -431,26 +459,26 @@ class SoftresController(Controller):
         code: _CODE_PATH,
         data: JSONBody[SoftresSheetUpdate],
         softres_service: NamedDependency[SoftresService],
-        current_member: NamedDependency[Member],
+        authenticated_member: NamedDependency[Member],
         items_service: NamedDependency[ItemsService],
         game_data: NamedDependency[AsyncClient | None],
         web_settings: NamedDependency[WebSettings],
     ) -> SoftresSheet:
-        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        sheet = await _require_manager(softres_service, code, authenticated_member, web_settings)
         await softres_service.update_sheet(
-            sheet, data, items_service=items_service, game_data=game_data, actor=current_member
+            sheet, data, items_service=items_service, game_data=game_data, actor=authenticated_member
         )
         await _audit_if_officer(
             softres_service,
             sheet,
-            actor=current_member,
+            actor=authenticated_member,
             web_settings=web_settings,
             action="softres.update",
             summary=f"Updated soft-reserves sheet {code}",
         )
         return await softres_service.sheet_schema(
             sheet,
-            member=current_member,
+            member=authenticated_member,
             officer_role_ids=web_settings.OFFICER_ROLE_IDS,
             battlenet=None,
             token=None,
@@ -465,7 +493,7 @@ class SoftresController(Controller):
         responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND},
         summary="Delete a soft-reserves sheet",
         description=(
-            "Hides a sheet everywhere (manager: its creator or an officer). It can be restored for 30 days, then it "
+            "Hides a sheet everywhere (its creator or an officer). It can be restored for 30 days, then it "
             "is erased with its entries and history."
         ),
         response_description="The sheet was deleted.",
@@ -477,7 +505,7 @@ class SoftresController(Controller):
         current_member: NamedDependency[Member],
         web_settings: NamedDependency[WebSettings],
     ) -> None:
-        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        sheet = await _require_owner(softres_service, code, current_member, web_settings)
         await _audit_if_officer(
             softres_service,
             sheet,
@@ -509,7 +537,7 @@ class SoftresController(Controller):
         web_settings: NamedDependency[WebSettings],
     ) -> None:
         sheet = await softres_service.get_deleted_sheet(code)
-        if not softres_service.can_manage(sheet, current_member, web_settings.OFFICER_ROLE_IDS):
+        if not softres_service.owns(sheet, current_member, web_settings.OFFICER_ROLE_IDS):
             msg = "Not this sheet's creator or an officer"
             raise PermissionDeniedException(msg)
         await _audit_if_officer(
@@ -529,9 +557,9 @@ class SoftresController(Controller):
         responses={401: NOT_SIGNED_IN, 403: NOT_A_MANAGER, 404: SHEET_NOT_FOUND, 409: DISCORD_BUSY},
         summary="Start a Discord PUG group",
         description=(
-            "Requests the Discord bot open a one-click PUG voice/chat group for this sheet (manager: its creator "
-            "or an officer). 409 `discord_busy` if a group is already requested or running (and not ended). The "
-            "bot polls for the request and acks with the invite; `discord.status` then moves to `ready` or "
+            "Requests the Discord bot open a one-click PUG voice/chat group for this sheet (manager: its creator, "
+            "a helper or an officer). 409 `discord_busy` if a group is already requested or running (and not ended). "
+            "The bot polls for the request and acks with the invite; `discord.status` then moves to `ready` or "
             "`failed`, visible to every viewer."
         ),
         response_description="The sheet, with its pending Discord group request.",
@@ -540,22 +568,22 @@ class SoftresController(Controller):
         self,
         code: _CODE_PATH,
         softres_service: NamedDependency[SoftresService],
-        current_member: NamedDependency[Member],
+        authenticated_member: NamedDependency[Member],
         web_settings: NamedDependency[WebSettings],
     ) -> SoftresSheet:
-        sheet = await _require_manager(softres_service, code, current_member, web_settings)
-        await softres_service.request_discord(sheet, actor=current_member)
+        sheet = await _require_manager(softres_service, code, authenticated_member, web_settings)
+        await softres_service.request_discord(sheet, actor=authenticated_member)
         await _audit_if_officer(
             softres_service,
             sheet,
-            actor=current_member,
+            actor=authenticated_member,
             web_settings=web_settings,
             action="softres.discord",
             summary=f"Started a Discord group for soft-reserves sheet {code}",
         )
         return await softres_service.sheet_schema(
             sheet,
-            member=current_member,
+            member=authenticated_member,
             officer_role_ids=web_settings.OFFICER_ROLE_IDS,
             battlenet=None,
             token=None,
@@ -592,7 +620,7 @@ class SoftresController(Controller):
         entry, new_token = await softres_service.put_entry(
             sheet, data, member=optional_member, battlenet=softres_battlenet, token=token
         )
-        manager = softres_service.can_manage(sheet, optional_member, web_settings.OFFICER_ROLE_IDS)
+        manager = await softres_service.can_manage(sheet, optional_member, web_settings.OFFICER_ROLE_IDS)
         return SoftresEntryResult(entry=await softres_service.entry_schema(entry, reveal=manager), token=new_token)
 
     @delete(
@@ -632,15 +660,15 @@ class SoftresController(Controller):
         code: _CODE_PATH,
         data: JSONBody[SoftresEntryIn],
         softres_service: NamedDependency[SoftresService],
-        current_member: NamedDependency[Member],
+        authenticated_member: NamedDependency[Member],
         web_settings: NamedDependency[WebSettings],
     ) -> SoftresEntry:
-        sheet = await _require_manager(softres_service, code, current_member, web_settings)
-        entry = await softres_service.add_entry_as_manager(sheet, data, actor=current_member)
+        sheet = await _require_manager(softres_service, code, authenticated_member, web_settings)
+        entry = await softres_service.add_entry_as_manager(sheet, data, actor=authenticated_member)
         await _audit_if_officer(
             softres_service,
             sheet,
-            actor=current_member,
+            actor=authenticated_member,
             web_settings=web_settings,
             action="softres.add_entry",
             summary=f"Added {data.character} to soft-reserves sheet {code}",
@@ -663,15 +691,15 @@ class SoftresController(Controller):
         entry_id: _ENTRY_ID_PATH,
         data: JSONBody[SoftresEntryIn],
         softres_service: NamedDependency[SoftresService],
-        current_member: NamedDependency[Member],
+        authenticated_member: NamedDependency[Member],
         web_settings: NamedDependency[WebSettings],
     ) -> SoftresEntry:
-        sheet = await _require_manager(softres_service, code, current_member, web_settings)
-        entry = await softres_service.update_entry_as_manager(sheet, entry_id, data, actor=current_member)
+        sheet = await _require_manager(softres_service, code, authenticated_member, web_settings)
+        entry = await softres_service.update_entry_as_manager(sheet, entry_id, data, actor=authenticated_member)
         await _audit_if_officer(
             softres_service,
             sheet,
-            actor=current_member,
+            actor=authenticated_member,
             web_settings=web_settings,
             action="softres.update_entry",
             summary=f"Edited {data.character} on soft-reserves sheet {code}",
@@ -693,19 +721,121 @@ class SoftresController(Controller):
         code: _CODE_PATH,
         entry_id: _ENTRY_ID_PATH,
         softres_service: NamedDependency[SoftresService],
-        current_member: NamedDependency[Member],
+        authenticated_member: NamedDependency[Member],
         web_settings: NamedDependency[WebSettings],
     ) -> None:
-        sheet = await _require_manager(softres_service, code, current_member, web_settings)
-        await softres_service.delete_entry_as_manager(sheet, entry_id, actor=current_member)
+        sheet = await _require_manager(softres_service, code, authenticated_member, web_settings)
+        await softres_service.delete_entry_as_manager(sheet, entry_id, actor=authenticated_member)
         await _audit_if_officer(
             softres_service,
             sheet,
-            actor=current_member,
+            actor=authenticated_member,
             web_settings=web_settings,
             action="softres.delete_entry",
             summary=f"Removed an entry from soft-reserves sheet {code}",
         )
+
+    @post(
+        "/{code:str}/helper-code",
+        operation_id="CreateSoftresHelperCode",
+        status_code=200,
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_AN_OWNER, 404: SHEET_NOT_FOUND},
+        summary="Make a helper code",
+        description=(
+            "Gives a sheet a new helper code, replacing any earlier one (its creator or an officer). Anyone signed in "
+            "with Discord who enters it can run the sheet. People who already joined stay."
+        ),
+        response_description="The sheet, with its new `helper_code`.",
+    )
+    async def create_helper_code(
+        self,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresSheet:
+        sheet = await _require_owner(softres_service, code, current_member, web_settings)
+        await softres_service.set_helper_code(sheet, on=True, actor=current_member)
+        return await _managed_sheet(softres_service, sheet, current_member, web_settings)
+
+    @delete(
+        "/{code:str}/helper-code",
+        operation_id="DeleteSoftresHelperCode",
+        status_code=200,
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_AN_OWNER, 404: SHEET_NOT_FOUND},
+        summary="Turn off the helper code",
+        description="Stops the helper code working (its creator or an officer). People who already joined stay.",
+        response_description="The sheet, without a `helper_code`.",
+    )
+    async def delete_helper_code(
+        self,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresSheet:
+        sheet = await _require_owner(softres_service, code, current_member, web_settings)
+        await softres_service.set_helper_code(sheet, on=False, actor=current_member)
+        return await _managed_sheet(softres_service, sheet, current_member, web_settings)
+
+    @post(
+        "/{code:str}/helpers",
+        operation_id="JoinSoftresHelpers",
+        status_code=200,
+        security=SECURITY_SESSION,
+        responses={
+            401: NOT_SIGNED_IN,
+            403: ResponseSpec(None, description="The helper code is wrong or no longer works."),
+            404: SHEET_NOT_FOUND,
+        },
+        summary="Help run a sheet",
+        description=(
+            "Lets the signed-in viewer run a sheet with its helper code. They needn't be a guild member. Helpers can "
+            "do everything except delete the sheet and manage helpers, and the history names them."
+        ),
+        response_description="The sheet, as its new helper sees it.",
+    )
+    async def join_helpers(
+        self,
+        code: _CODE_PATH,
+        data: JSONBody[SoftresHelperJoin],
+        softres_service: NamedDependency[SoftresService],
+        authenticated_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresSheet:
+        sheet = await softres_service.get_sheet(code)
+        await softres_service.join_as_helper(
+            sheet, data.helper_code, actor=authenticated_member, officer_role_ids=web_settings.OFFICER_ROLE_IDS
+        )
+        return await _managed_sheet(softres_service, sheet, authenticated_member, web_settings)
+
+    @delete(
+        "/{code:str}/helpers/{helper_id:uuid}",
+        operation_id="RemoveSoftresHelper",
+        status_code=200,
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_AN_OWNER, 404: SHEET_NOT_FOUND},
+        summary="Remove a helper",
+        description=(
+            "Stops someone helping: the viewer themselves, or anyone for the sheet's creator or an officer. Removing "
+            "someone else also replaces the helper code."
+        ),
+        response_description="The sheet, as the viewer now sees it.",
+    )
+    async def remove_helper(
+        self,
+        code: _CODE_PATH,
+        helper_id: Annotated[UUID, Parameter(description="The helper's id.")],
+        softres_service: NamedDependency[SoftresService],
+        authenticated_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresSheet:
+        sheet = await _require_manager(softres_service, code, authenticated_member, web_settings)
+        owner = softres_service.owns(sheet, authenticated_member, web_settings.OFFICER_ROLE_IDS)
+        await softres_service.remove_helper(sheet, helper_id, actor=authenticated_member, owner=owner)
+        return await _managed_sheet(softres_service, sheet, authenticated_member, web_settings)
 
     @get(
         "/{code:str}/recap",
@@ -740,10 +870,10 @@ class SoftresController(Controller):
         self,
         code: _CODE_PATH,
         softres_service: NamedDependency[SoftresService],
-        current_member: NamedDependency[Member],
+        authenticated_member: NamedDependency[Member],
         web_settings: NamedDependency[WebSettings],
     ) -> list[SoftresChange]:
-        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        sheet = await _require_manager(softres_service, code, authenticated_member, web_settings)
         return await softres_service.history(sheet)
 
     @get(
@@ -759,10 +889,10 @@ class SoftresController(Controller):
         self,
         code: _CODE_PATH,
         softres_service: NamedDependency[SoftresService],
-        current_member: NamedDependency[Member],
+        authenticated_member: NamedDependency[Member],
         web_settings: NamedDependency[WebSettings],
     ) -> SoftresAddonExport:
-        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        sheet = await _require_manager(softres_service, code, authenticated_member, web_settings)
         return await softres_service.build_addon_export(sheet, base_url=web_settings.BASE_URL)
 
     @post(
@@ -782,9 +912,9 @@ class SoftresController(Controller):
         summary="Apply the addon's offline edits",
         description=(
             "Merges a SideQuest addon's offline soft-reserve edits and boss kills (the `SQR1:` return string, "
-            "pasted or auto-uploaded from the addon) back into the sheet (manager: its creator or an officer). "
-            "Kills merge as a union with the site's, minus any boss the payload explicitly revives, so an older "
-            "client's replay can never undo a kill the site already recorded. A duplicate upload of an update "
+            "pasted or auto-uploaded from the addon) back into the sheet (manager: its creator, a helper or an "
+            "officer). Kills merge as a union with the site's, minus any boss the payload explicitly revives, so an "
+            "older client's replay can never undo a kill the site already recorded. A duplicate upload of an update "
             "already applied is a no-op (`unchanged`). The addon's loot log and raid end are saved even when its "
             "reserves are refused with a 409."
         ),
@@ -795,13 +925,16 @@ class SoftresController(Controller):
         code: _CODE_PATH,
         data: JSONBody[SoftresAddonUpload],
         softres_service: NamedDependency[SoftresService],
-        current_member: NamedDependency[Member],
+        authenticated_member: NamedDependency[Member],
         web_settings: NamedDependency[WebSettings],
     ) -> SoftresAddonApplyResult:
+        if not authenticated_member.is_guild_member:
+            # A guild member's addon may also start the sheet it sends. A helper from outside needs one that exists.
+            await _require_manager(softres_service, code, authenticated_member, web_settings)
         result = await softres_service.apply_addon_update(
             data.payload,
-            current_member,
-            acting_as_officer=is_officer(current_member, web_settings.OFFICER_ROLE_IDS),
+            authenticated_member,
+            acting_as_officer=is_officer(authenticated_member, web_settings.OFFICER_ROLE_IDS),
             expected_code=code,
         )
         await softres_service.repository.session.commit()
@@ -809,7 +942,7 @@ class SoftresController(Controller):
         await _audit_if_officer(
             softres_service,
             sheet,
-            actor=current_member,
+            actor=authenticated_member,
             web_settings=web_settings,
             action="softres.addon",
             summary=f"Applied an addon update to soft-reserves sheet {code}: {result['message']}",
@@ -841,7 +974,7 @@ class SoftresController(Controller):
         if (
             sheet.hide_reserves
             and not softres_service.is_locked(sheet)
-            and not softres_service.can_manage(sheet, optional_member, web_settings.OFFICER_ROLE_IDS)
+            and not await softres_service.can_manage(sheet, optional_member, web_settings.OFFICER_ROLE_IDS)
         ):
             msg = "Reserves are hidden until this sheet locks."
             raise PermissionDeniedException(msg)
@@ -862,10 +995,10 @@ class SoftresController(Controller):
         self,
         code: _CODE_PATH,
         softres_service: NamedDependency[SoftresService],
-        current_member: NamedDependency[Member],
+        authenticated_member: NamedDependency[Member],
         web_settings: NamedDependency[WebSettings],
     ) -> Response[bytes]:
-        sheet = await _require_manager(softres_service, code, current_member, web_settings)
+        sheet = await _require_manager(softres_service, code, authenticated_member, web_settings)
         csv_text = await softres_service.build_csv(sheet)
         return Response(
             content=csv_text.encode(),

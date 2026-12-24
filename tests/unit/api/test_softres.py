@@ -2238,3 +2238,150 @@ async def test_another_officers_addon_does_not_replace_the_leaders_loot(
     await softres_client.post(addon, json={"payload": theirs})
     recap = (await softres_client.get(f"/api/softres/{code}/recap")).json()
     assert recap["bosses"][0]["loot"][0]["character"] == "Red Fox"
+
+
+# --- Helper codes ----------------------------------------------------------------------------------------------
+
+
+async def _helped_sheet(client: AsyncTestClient, visitor: AsyncTestClient, discord_state: dict, *, owner: int) -> dict:
+    """A sheet run by ``client``, with ``visitor`` helping: a Discord user from outside the guild."""
+    sheet = await _create_sheet(client, discord_state, discord_id=owner, reserves_per_player=3)
+    made = (await client.post(f"/api/softres/{sheet['code']}/helper-code")).json()
+    await login_as(visitor, discord_state, discord_id=owner + 1, username="outsider", is_guild_member=False)
+    typed = f" {made['helper_code'][:4].lower()}-{made['helper_code'][4:]} "
+    joined = await visitor.post(f"/api/softres/{sheet['code']}/helpers", json={"helper_code": typed})
+    assert joined.status_code == 200, joined.text
+    return joined.json()
+
+
+async def test_helper_from_outside_the_guild_runs_the_sheet_under_their_own_name(
+    softres_client: AsyncTestClient, new_softres_app, discord_state: dict
+) -> None:
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        sheet = await _helped_sheet(softres_client, visitor, discord_state, owner=9101)
+        path = f"/api/softres/{sheet['code']}"
+        assert (sheet["can_manage"], sheet["is_owner"], sheet["helper_code"]) == (True, False, None)
+        assert [(helper["name"], helper["is_me"]) for helper in sheet["helpers"]] == [("outsider", True)]
+
+        assert (await visitor.patch(path, json={"title": "Taken over", "locked": True})).status_code == 200
+        entry = {"character": "Late Bird", "wow_class": "mage", "items": [DREAMPIERCER], "note": "Fire"}
+        added = await visitor.post(f"{path}/entries", json=entry)
+        assert added.status_code == 201, added.text
+        edited = await visitor.put(f"{path}/entries/{added.json()['id']}", json={**entry, "note": "Frost"})
+        assert edited.status_code == 200
+        assert (await visitor.get(f"{path}/addon")).status_code == 200
+        assert (await visitor.get(f"{path}/csv")).status_code == 200
+
+        rows = (await visitor.get(f"{path}/history")).json()
+        mine = {row["action"]: row["detail"] for row in rows if row["actor"] == "outsider"}
+        assert set(mine) == {"helper_joined", "locked", "leader_added", "leader_changed"}
+        assert mine["leader_changed"] == "Spec: Frost"
+        assert "Taken over" in mine["locked"]
+
+        # What stays with the leader.
+        assert (await visitor.delete(path)).status_code == 403
+        assert (await visitor.post(f"{path}/helper-code")).status_code == 403
+        assert (await visitor.delete(f"{path}/helper-code")).status_code == 403
+        assert (await visitor.post("/api/softres", json=SHEET_BODY)).status_code == 403
+
+
+async def test_helper_code_must_match_and_a_new_one_replaces_it(
+    softres_client: AsyncTestClient, new_softres_app, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9111)
+    path = f"/api/softres/{sheet['code']}"
+    assert sheet["helper_code"] is None
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        guess = {"helper_code": "AAAA2222"}
+        assert (await visitor.post(f"{path}/helpers", json=guess)).status_code == 401
+        await login_as(visitor, discord_state, discord_id=9112, is_guild_member=False)
+        assert (await visitor.post(f"{path}/helpers", json=guess)).status_code == 403  # No code yet.
+        old = (await softres_client.post(f"{path}/helper-code")).json()["helper_code"]
+        new = (await softres_client.post(f"{path}/helper-code")).json()["helper_code"]
+        assert old != new
+        assert (await visitor.post(f"{path}/helpers", json={"helper_code": old})).status_code == 403
+        seen = (await visitor.get(path)).json()
+        assert (seen["can_manage"], seen["helper_code"], seen["helpers"]) == (False, None, [])
+        assert (await softres_client.delete(f"{path}/helper-code")).json()["helper_code"] is None
+        assert (await visitor.post(f"{path}/helpers", json={"helper_code": new})).status_code == 403
+        assert (await visitor.patch(path, json={"title": "Nope"})).status_code == 403
+
+
+async def test_removing_a_helper_ends_their_access_and_their_code(
+    softres_client: AsyncTestClient, new_softres_app, discord_state: dict
+) -> None:
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        sheet = await _helped_sheet(softres_client, visitor, discord_state, owner=9121)
+        path = f"/api/softres/{sheet['code']}"
+        before = (await softres_client.get(path)).json()
+        after = await softres_client.delete(f"{path}/helpers/{before['helpers'][0]['id']}")
+        assert after.status_code == 200, after.text
+        assert after.json()["helpers"] == []
+        assert (await visitor.patch(path, json={"title": "Nope"})).status_code == 403
+        rejoin = await visitor.post(f"{path}/helpers", json={"helper_code": before["helper_code"]})
+        assert rejoin.status_code == 403
+        rows = (await softres_client.get(f"{path}/history")).json()
+        assert ("helper_removed", "outsider") in [(row["action"], row["detail"]) for row in rows]
+
+        code = after.json()["helper_code"]
+        joined = (await visitor.post(f"{path}/helpers", json={"helper_code": code})).json()
+        left = await visitor.delete(f"{path}/helpers/{joined['helpers'][0]['id']}")
+        assert left.json()["can_manage"] is False
+        # Leaving isn't being thrown out: the code still works.
+        assert (await softres_client.get(path)).json()["helper_code"] == code
+
+
+async def test_leader_and_helper_addons_keep_one_loot_log(
+    softres_client: AsyncTestClient, new_softres_app, discord_state: dict
+) -> None:
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        sheet = await _helped_sheet(softres_client, visitor, discord_state, owner=9131)
+        path = f"/api/softres/{sheet['code']}"
+        start = 1_798_000_000
+
+        def drop(item: int, to: str | None, at: int, kind: str = "award") -> dict:
+            row = {"id": item, "name": f"Item {item}", "kind": kind, "at": start + at}
+            return {**row, "to": to} if to else row
+
+        async def upload(client: AsyncTestClient, seq: int, *loot: dict) -> list[tuple]:
+            made = json.loads(
+                base64.b64decode((await client.get(f"{path}/addon")).json()["payload"].removeprefix("SQS1:"))
+            )["generated_at"]
+            payload = _sqr1(code=sheet["code"], generated_at=made, seq=seq, entries=[], loot=list(loot))
+            response = await client.post(f"{path}/addon", json={"payload": payload})
+            assert response.status_code == 200, response.text
+            bosses = (await client.get(f"{path}/recap")).json()["bosses"]
+            return sorted((row["item_id"], row["character"]) for boss in bosses for row in boss["loot"])
+
+        first = drop(DREAMPIERCER, "Blue-Moon", 0)
+        assert await upload(softres_client, 2, first) == [(DREAMPIERCER, "Blue Moon")]
+        # The helper's addon saw the same drop looted, and one more after the leader left.
+        seen = drop(DREAMPIERCER, "Blue-Moon", 40, "looted")
+        later = drop(SEED_OF_UNREASON, "Red-Fox", 3000)
+        both = [(DREAMPIERCER, "Blue Moon"), (SEED_OF_UNREASON, "Red Fox")]
+        assert await upload(visitor, 3, later, seen) == both
+        # The leader's next sync doesn't have the later drop, and must not lose it.
+        assert await upload(softres_client, 4, first) == both
+        rows = (await softres_client.get(f"{path}/history")).json()
+        loot = [(row["actor"], row["detail"]) for row in rows if row["action"] == "loot"]
+        assert loot == [
+            ("Addon: outsider", f"Item {SEED_OF_UNREASON}: Red Fox"),
+            ("Addon: tester", f"Item {DREAMPIERCER}: Blue Moon"),
+        ]
+
+
+async def test_helpers_addon_gets_the_sheet_and_an_outsider_cannot_start_one(
+    softres_client: AsyncTestClient,
+    new_softres_app,
+    discord_state: dict,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        sheet = await _helped_sheet(softres_client, visitor, discord_state, owner=9141)
+        async with db_sessionmaker() as session:
+            helper = (await session.execute(select(Member).where(Member.discord_id == 9142))).scalar_one()
+            sheets = await SoftresService(session=session).member_addon_sheets(helper, base_url="https://x")
+        assert [row["code"] for row in sheets] == [sheet["code"]]
+        payload = _sqr1(code="Zz11Yy22", seq=1, entries=[])
+        response = await visitor.post("/api/softres/Zz11Yy22/addon", json={"payload": payload})
+        assert response.status_code == 404
