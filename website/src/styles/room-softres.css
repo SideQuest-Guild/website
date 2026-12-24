@@ -629,11 +629,16 @@
 }
 
 /* ——— Quality filter: matches the Search/Slot fields in the same row ——— */
+.hr-kinds,
 .softres-filters .softres-quality-filter {
   border: none;
   padding: 0;
   min-width: 0;
 }
+.hr-kinds {
+  margin: 22px 0 0;
+}
+.hr-kinds legend,
 .softres-filters .softres-quality-filter legend {
   padding: 0;
   font-weight: 500;

@@ -126,6 +126,7 @@ def _sqr1(
     boss_plan: dict | None = None,
     loot: list[dict] | None = None,
     ended_at: int | None = None,
+    rules: dict | None = None,
 ) -> str:
     """Builds a ``SQR1:`` addon-return string, like the SideQuest addon would upload."""
     payload: dict = {
@@ -141,6 +142,8 @@ def _sqr1(
     }
     if boss_plan is not None:
         payload["boss_plan"] = boss_plan
+    if rules is not None:
+        payload["rules"] = rules
     if loot is not None:
         payload["loot"] = loot
     if ended_at is not None:
@@ -794,15 +797,16 @@ async def test_boss_plan_round_trip_reorders_and_skips_without_losing_picks(
     saved = await softres_client.patch(path, json={"boss_plan": plan})
     assert saved.status_code == 200
     body = saved.json()
-    assert body["boss_plan"] == {**plan, "extra_rule": "ms_os"}
+    rules = {"late_rule": "full", "hr_kinds": []}
+    assert body["boss_plan"] == {**plan, "extra_rule": "ms_os", **rules}
     assert body["entries"][0]["items"] == [DREAMPIERCER]
 
     await softres_client.patch(path, json={"boss_plan": {**plan, "extra_rule": "one_sr"}})
     fetched = await softres_client.get(path)
-    assert fetched.json()["boss_plan"] == {**plan, "extra_rule": "one_sr"}
+    assert fetched.json()["boss_plan"] == {**plan, "extra_rule": "one_sr", **rules}
 
     reset = await softres_client.patch(path, json={"boss_plan": {"order": encounters, "skipped": []}})
-    assert reset.json()["boss_plan"] == {"order": encounters, "skipped": [], "extra_rule": "one_sr"}
+    assert reset.json()["boss_plan"] == {"order": encounters, "skipped": [], "extra_rule": "one_sr", **rules}
 
 
 async def test_manager_route_is_401_when_signed_out(
@@ -1126,6 +1130,72 @@ async def test_addon_export_includes_boss_plan_only_when_set(
     response = await softres_client.get(f"{path}/addon")
     decoded = json.loads(base64.b64decode(response.json()["payload"].removeprefix("SQS1:")))
     assert decoded["boss_plan"] == {"order": encounters, "skipped": skipped}
+    assert "rules" not in decoded
+
+    rules = {"late_rule": "half", "hr_kinds": ["patterns"]}
+    await softres_client.patch(path, json={"boss_plan": {"order": encounters, "skipped": skipped, **rules}})
+    # An older addon or site tab that only knows the route keeps them.
+    await softres_client.patch(path, json={"boss_plan": {"order": encounters, "skipped": skipped}})
+    response = await softres_client.get(f"{path}/addon")
+    decoded = json.loads(base64.b64decode(response.json()["payload"].removeprefix("SQS1:")))
+    assert decoded["rules"] == {"late": "half", "hr_kinds": ["patterns"]}
+    detail = (await softres_client.get(f"{path}/history")).json()
+    assert any("Late players: half the SRs" in (row["detail"] or "") for row in detail)
+
+
+@pytest.mark.parametrize(("rule", "allowed"), [("full", 3), ("half", 2), ("one", 1), ("none", 0)])
+async def test_late_rule_caps_new_players_but_keeps_existing_picks(
+    softres_client: AsyncTestClient, new_softres_app, discord_state: dict, rule: str, allowed: int
+) -> None:
+    sheet = await _create_sheet(
+        softres_client, discord_state, discord_id=9041, reserves_per_player=3, allow_double=True
+    )
+    path = f"/api/softres/{sheet['code']}"
+    encounters = await _hyjal_encounters(softres_client)
+    plan = {"order": encounters, "skipped": [], "late_rule": rule}
+    assert (await softres_client.patch(path, json={"boss_plan": plan})).status_code == 200
+    picks = [DREAMPIERCER] * 3
+
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+
+        async def reserve(name: str, count: int, token: str = ""):
+            headers = {"X-Softres-Token": token} if token else {}
+            return await visitor.put(f"{path}/entry", json={"character": name, "items": picks[:count]}, headers=headers)
+
+        early = await reserve("Early Bird", 3)
+        assert early.status_code == 200, early.text
+        down = {"boss_status": {"name": encounters[0], "down": True}}
+        assert (await softres_client.patch(path, json=down)).status_code == 200
+
+        assert (await reserve("Early Bird", 3, early.json()["token"])).status_code == 200
+        if allowed < 3:
+            over = await reserve("Late Bird", allowed + 1)
+            assert over.status_code == 400
+            assert "The raid has started" in over.json()["detail"]
+        if allowed:
+            assert (await reserve("Late Bird", allowed)).status_code == 200
+
+
+async def test_addon_rules_reach_the_sheet_and_an_older_addon_leaves_them(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9042)
+    path = f"/api/softres/{sheet['code']}"
+    exported = json.loads(
+        base64.b64decode((await softres_client.get(f"{path}/addon")).json()["payload"].removeprefix("SQS1:"))
+    )
+    made = exported["generated_at"]
+
+    async def upload(seq: int, **extra: object) -> dict:
+        payload = _sqr1(code=sheet["code"], generated_at=made, seq=seq, entries=[], **extra)
+        response = await softres_client.post(f"{path}/addon", json={"payload": payload})
+        assert response.status_code == 200, response.text
+        return (await softres_client.get(path)).json()["boss_plan"]
+
+    plan = await upload(2, rules={"late": "one", "hr_kinds": ["patterns", "boe"]})
+    assert (plan["late_rule"], plan["hr_kinds"]) == ("one", ["boe", "patterns"])
+    plan = await upload(3, downed_bosses=[plan["order"][0]])
+    assert (plan["late_rule"], plan["hr_kinds"]) == ("one", ["boe", "patterns"])
 
 
 async def test_addon_export_matches_the_reference_fixture_structurally(

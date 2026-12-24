@@ -209,3 +209,31 @@ test("a leader sets a spec by class, and an older free-text note stays on the li
   await page.locator("#edit-save").click();
   expect((await saved).postDataJSON()).toMatchObject({ wow_class: "priest", note: "Shadow" });
 });
+
+test("late-player and hard-reserve-by-type rules save, show to players and limit who joins after a kill", async ({
+  page,
+  site,
+}, testInfo) => {
+  site.signIn(OFFICER);
+  await page.goto(url);
+  await page.getByRole("button", { name: "Boss order & skips" }).click();
+  await page.getByLabel("Patterns & recipes").check();
+  await expect(page.locator("#plan-status")).toHaveText("Boss plan saved.");
+  await page.getByLabel("Players who join after the first kill").selectOption("half");
+  await expect(page.locator("#sheet-rules-line")).toHaveText(
+    "Hard reserved by type: Patterns & recipes. Join after the first kill and you get 1 soft reserve.",
+  );
+  await expect(page.getByLabel("Patterns & recipes")).toBeChecked();
+  await page.locator("#boss-plan").screenshot({ path: testInfo.outputPath("rules.png"), scale: "css" });
+
+  await page.getByRole("button", { name: "Mark Bandalar down" }).click();
+  await expect(page.locator("#boss-progress")).toHaveText("1 of 2 bosses down");
+  await page.locator('[aria-controls="add-entry-form"]').click();
+  await expect(page.locator("#ae-items input")).toHaveCount(1);
+  await expect(page.locator("#ae-late")).toContainText("new players get 1 soft reserve");
+
+  site.signIn(null);
+  await page.reload();
+  await expect(page.locator("#sr-allowance")).toContainText("You have 1 soft reserve");
+  await expect(page.locator("#sr-hr")).toContainText("By type: Patterns & recipes");
+});

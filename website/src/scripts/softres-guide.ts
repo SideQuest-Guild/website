@@ -10,7 +10,10 @@ import {
 } from "./api";
 import { refreshWowheadLinks } from "./items";
 import {
+  HARD_KINDS,
   parseCharacterSlug,
+  pickLimit,
+  ruleLines,
   type SoftresBoss,
   type SoftresEntry,
   type SoftresIdentity,
@@ -180,7 +183,15 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
     el("sr-hr").innerHTML = sheet.hard_reserves.length
       ? "The leader set these aside (HR). You can’t pick them." +
         sheet.hard_reserves.map((id) => `<span>${tile(id, items.get(id))}</span>`).join("")
-      : "None. The leader hasn’t set any loot aside.";
+      : kinds.length
+        ? ""
+        : "None. The leader hasn’t set any loot aside.";
+    if (kinds.length) {
+      el("sr-hr").insertAdjacentHTML(
+        "beforeend",
+        `<span>By type: ${escapeHtml(kinds.map((kind) => HARD_KINDS[kind]).join(", "))}</span>`,
+      );
+    }
     el("sr-identity-help").textContent = identity()?.characters.length
       ? "Choose a character or enter another name. We’ll check for gear upgrades where Armory data is available."
       : "Enter your name and class, or sign in with Battle.net to load your characters and compare gear.";
@@ -252,7 +263,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
     );
     suggestions = data ? recommendLoot(eligible, data) : [];
     suggested.hidden = !suggestions.length;
-    el("sr-loot-title").textContent = `Choose up to ${sheet.reserves_per_player} for ${input.value.trim()}`;
+    el("sr-loot-title").textContent = `Choose up to ${pickLimit(sheet)} for ${input.value.trim()}`;
     const advice = ranking
       ? "Looking up gear suggestions…"
       : !wowClass
@@ -288,7 +299,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
           : item.boss && sheet.downed_bosses.includes(item.boss)
             ? "Defeated"
             : "";
-        const full = picks.length >= sheet.reserves_per_player || (n > 0 && !sheet.allow_double);
+        const full = picks.length >= pickLimit(sheet) || (n > 0 && !sheet.allow_double);
         const action = unavailable || (n ? (full ? "Picked" : "Add again") : "Reserve");
         return `<li data-selected="${n > 0}"><div>${tile(id, item)}<small>${escapeHtml([item.boss, item.slot].filter(Boolean).join(" · "))}</small>${reason ? `<small class="sr-reason">${escapeHtml(reason)}</small>` : ""}</div>
         <span>${unavailable ? "" : competition(id, sheet)}</span><button type="button" data-add="${id}" aria-label="${action}: ${escapeHtml(item.name)}" ${full || unavailable ? "disabled" : ""}>${action}</button></li>`;
@@ -297,7 +308,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
       ? `<ul class="sr-list">${html.join("")}</ul>`
       : `<p>${query ? "Nothing matches this search." : "No loot is listed for this run."}</p>`;
     el("sr-picked").innerHTML =
-      `<strong>${picks.length} of ${sheet.reserves_per_player} picked</strong>` +
+      `<strong>${picks.length} of ${pickLimit(sheet)} picked</strong>` +
       picks
         .map(
           (id, i) =>
@@ -326,7 +337,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
           `<li><div>${entry ? tile(id, items.get(id)).replace("/medium/", "/large/") : tile(id, items.get(id))}<small>${escapeHtml(items.get(id)?.boss ?? "")}</small></div><span>${competition(id, sheet)}</span></li>`,
       )
       .join("");
-    const left = sheet.reserves_per_player - selected.length;
+    const left = pickLimit(sheet) - selected.length;
     el("sr-next").textContent = entry
       ? `You can change your picks until ${sheet.locks_at ? startsAt(sheet.locks_at) : "the leader locks the sheet"}.` +
         (!entry.battlenet && !entry.discord ? " Use this browser to edit them." : "")

@@ -21,6 +21,36 @@ export type SoftresBoss = { name: string; loot: SoftresItem[] };
 /** `GET /api/softres/raids` (public): the three Forever raids and their full loot tables. */
 export type SoftresRaid = { slug: string; name: string; size: number; bosses: SoftresBoss[]; source: string };
 
+/** Soft reserves for someone who joins after the first kill. */
+export function lateLimit(sheet: Pick<SoftresSheet, "reserves_per_player" | "boss_plan">): number {
+  const full = sheet.reserves_per_player;
+  const rule = sheet.boss_plan?.late_rule ?? "full";
+  return { full, half: Math.ceil(full / 2), one: 1, none: 0 }[rule];
+}
+
+/** How many picks the viewer may have. After the first kill they keep what they had, or get the late allowance. */
+export function pickLimit(sheet: SoftresSheet): number {
+  return sheet.downed_bosses.length
+    ? Math.max(lateLimit(sheet), sheet.mine?.items.length ?? 0)
+    : sheet.reserves_per_player;
+}
+
+/** The leader's rules beyond the item list, as sentences for players. */
+export function ruleLines(sheet: SoftresSheet): string[] {
+  const { late_rule: late = "full", hr_kinds: kinds = [] } = sheet.boss_plan ?? {};
+  const count = lateLimit(sheet);
+  return [
+    ...(kinds.length ? [`Hard reserved by type: ${kinds.map((kind) => HARD_KINDS[kind]).join(", ")}.`] : []),
+    ...(late === "full"
+      ? []
+      : [
+          count
+            ? `Join after the first kill and you get ${count} soft reserve${count === 1 ? "" : "s"}.`
+            : "Join after the first kill and you get no reserves. Roll MS > OS on items nobody reserved.",
+        ]),
+  ];
+}
+
 /** One player's reservations on a sheet. `discord_name` is only filled for viewers who can manage the sheet. */
 export type SoftresEntry = {
   id: string;
@@ -47,6 +77,23 @@ export type SoftresDiscord = {
   error: string | null; // only when failed
 };
 
+/** A run's boss order and the leader's loot rules. `late_rule` is for players who join after the first kill. `hr_kinds`
+ * hard-reserves loot by type, for drops the raid tables don't list; the addon matches them in game. */
+export type SoftresBossPlan = {
+  order: string[];
+  skipped: string[];
+  extra_rule: "ms_os" | "one_sr";
+  late_rule: "full" | "half" | "one" | "none";
+  hr_kinds: SoftresHardKind[];
+};
+export const HARD_KINDS = {
+  patterns: "Patterns & recipes",
+  crystals: "Crystals & crafting mats",
+  mounts: "Mounts & pets",
+  boe: "BoE epics",
+} as const;
+export type SoftresHardKind = keyof typeof HARD_KINDS;
+
 /** `GET/POST/PATCH /api/softres/{code}` body, with the viewer's own entry (`mine`) and the sheet's full entry list
  * (`entries`, withheld as `[]` with `hidden: true` when `hide_reserves` is on and the sheet isn't locked yet). */
 export type SoftresSheet = {
@@ -65,7 +112,7 @@ export type SoftresSheet = {
   note: string;
   hard_reserves: number[];
   downed_bosses: string[];
-  boss_plan: { order: string[]; skipped: string[]; extra_rule: "ms_os" | "one_sr" } | null;
+  boss_plan: SoftresBossPlan | null;
   extra_items: SoftresItem[];
   leader_name: string;
   can_manage: boolean;

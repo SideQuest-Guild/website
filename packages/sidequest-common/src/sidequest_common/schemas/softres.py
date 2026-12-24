@@ -180,6 +180,12 @@ class SoftresSheetDiscord(BaseModel):
     error: str | None = Field(default=None, description="Shown to the leader verbatim; only set when failed.")
 
 
+SoftresLateRule = Literal["full", "half", "one", "none"]
+"""How many soft reserves someone gets who joins after the first kill: all, half (rounded up), one or none."""
+SoftresHardKind = Literal["patterns", "crystals", "mounts", "boe"]
+"""Loot a leader hard-reserves by type. The raid tables don't list these drops, so the addon matches them in game."""
+
+
 class SoftresBossPlan(BaseModel):
     """A leader's reorder/skip plan for a raid's encounters (`SoftresSheet.boss_plan`, `PATCH` body).
 
@@ -192,6 +198,8 @@ class SoftresBossPlan(BaseModel):
     extra_rule: Literal["ms_os", "one_sr"] = Field(
         default="ms_os", description="Loot policy announced for extra bosses, separate from this sheet's picks."
     )
+    late_rule: SoftresLateRule = Field(default="full", description="Soft reserves for players who join mid-raid.")
+    hr_kinds: list[SoftresHardKind] = Field(default_factory=list, max_length=4, description="Hard-reserved loot types.")
 
 
 class SoftresSheet(BaseModel):
@@ -467,6 +475,13 @@ class SoftresAddonItem(BaseModel):
     quality: int = Field(default=1, ge=0, le=5)
 
 
+class SoftresAddonRules(BaseModel):
+    """A sheet's late-player and hard-reserve rules, as the addon sends and receives them."""
+
+    late: SoftresLateRule = "full"
+    hr_kinds: list[SoftresHardKind] = Field(default_factory=list, max_length=4)
+
+
 class SoftresAddonUpdate(BaseModel):
     """A decoded `SQR1:` addon-return payload: a GM's offline soft-reserve edits and boss kills, merged back.
 
@@ -484,6 +499,7 @@ class SoftresAddonUpdate(BaseModel):
     entries: list[SoftresAddonEntryIn] = Field(max_length=MAX_SOFTRES_ENTRIES)
     hard_reserves: list[int] = Field(max_length=MAX_ADDON_HARD_RESERVES)
     boss_plan: SoftresBossPlan | None = None
+    rules: SoftresAddonRules | None = None
     downed_bosses: list[str] = Field(default_factory=list, max_length=MAX_ADDON_BOSS_NAMES)
     revived_bosses: list[str] = Field(default_factory=list, max_length=MAX_ADDON_BOSS_NAMES)
     loot: list[SoftresAddonLoot] | None = Field(

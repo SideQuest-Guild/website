@@ -5,6 +5,7 @@ import SoftresGuide from "../../../components/SoftresGuide.astro";
 import "../../../styles/softres-guide.css";
 import raidHall from "../../../../assets/rooms/raid-hall.webp";
 import { CLASSES } from "../../../scripts/api";
+import { HARD_KINDS } from "../../../scripts/softres";
 import { formatVideoTime, stopId } from "../../../data/dungeons";
 import { RAID_GUIDES } from "../../../data/raids";
 import "../../../styles/addon-tooltip.css";
@@ -70,6 +71,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           <p class="sheet-name" id="sheet-title-line"></p>
           <p class="aside" id="sheet-leader-line"></p>
           <p class="aside" id="sheet-note-line" hidden></p>
+          <p class="aside" id="sheet-rules-line" hidden></p>
           <button type="button" class="sr-link" id="start-guide" hidden>
             Guided setup
           </button>
@@ -192,7 +194,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       </p>
       <div class="run-actions" id="run-actions" hidden>
         <button type="button" class="btn-quiet" aria-controls="boss-plan" aria-expanded="false" id="plan-run">
-          Plan run
+          Plan run & rules
         </button>
         <span id="run-summary" class="aside"></span>
       </div>
@@ -457,6 +459,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
             <select id="ae-spec"></select>
           </div>
         </div>
+        <p class="aside" id="ae-late" hidden></p>
         <div class="form-row" id="ae-items"></div>
         <div class="form-actions">
           <button type="submit" class="btn-quiet">
@@ -499,12 +502,16 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     saveMySoftresEntry,
     removeMySoftresEntry,
     fetchSoftresSheet,
+    lateLimit,
+    pickLimit,
+    ruleLines,
     startSoftresDiscord,
     type SoftresBoss,
     type SoftresChange,
     type SoftresDiscord,
     type SoftresEntry,
     type SoftresEntryBody,
+    type SoftresHardKind,
     type SoftresIdentity,
     type SoftresItem,
     type SoftresLoot,
@@ -851,6 +858,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const planPanel = requireElement("boss-plan");
     const planRows = requireElement("run-rows");
     const extraRule = requireElement<HTMLSelectElement>("extra-rule");
+    const lateRule = requireElement<HTMLSelectElement>("late-rule");
+    const kindBoxes = Array.from(requireElement("hr-kinds").querySelectorAll("input"));
     const planStatus = requireElement("plan-status");
     const raidGuideLookupEl = document.getElementById("raid-guide-lookup");
     const raidGuideLookup: Record<
@@ -908,6 +917,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const aeCharacterInput = requireElement<HTMLInputElement>("ae-character");
     const aeClassSelect = requireElement<HTMLSelectElement>("ae-class");
     const aeItemsInput = requireElement("ae-items");
+    const aeLate = requireElement("ae-late");
     const aeSpecSelect = requireElement<HTMLSelectElement>("ae-spec");
     for (const [classes, specs] of [
       [classSelect, specSelect],
@@ -1003,6 +1013,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       titleLineEl.textContent = sheet.title;
       const startsLine = sheet.starts_at ? dateFormat.format(new Date(sheet.starts_at)) : "No start time set";
       leaderLineEl.textContent = `${startsLine} · ${sheet.reserves_per_player} SR${sheet.reserves_per_player === 1 ? "" : "s"} each · led by ${sheet.leader_name}`;
+      renderRules();
       if (sheet.note) {
         noteLineEl.hidden = false;
         noteLineEl.textContent = sheet.note;
@@ -1299,7 +1310,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     function togglePlan(open: boolean) {
       planPanel.hidden = !open;
       planButton.setAttribute("aria-expanded", String(open));
-      planButton.textContent = open ? "Done planning" : "Plan run";
+      planButton.textContent = open ? "Done planning" : "Plan run & rules";
     }
     planButton.addEventListener("click", () => togglePlan(Boolean(planPanel.hidden)), { signal });
     planShortcut.addEventListener(
@@ -1328,7 +1339,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         togglePlan(false);
         return;
       }
-      extraRule.value = sheet?.boss_plan?.extra_rule ?? "ms_os";
+      showRules();
       const left = encounters.filter((boss) => !skipped.has(boss.name)).length;
       requireElement("run-summary").textContent =
         `${left} of ${encounters.length} included · Reorder or skip bosses without losing picks.`;
@@ -1346,7 +1357,20 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         .join("");
     }
 
-    async function updatePlan(button: HTMLButtonElement | HTMLSelectElement) {
+    function renderRules() {
+      const line = requireElement("sheet-rules-line");
+      line.textContent = sheet ? ruleLines(sheet).join(" ") : "";
+      line.hidden = !line.textContent;
+    }
+
+    function showRules() {
+      const plan = sheet?.boss_plan;
+      extraRule.value = plan?.extra_rule ?? "ms_os";
+      lateRule.value = plan?.late_rule ?? "full";
+      for (const box of kindBoxes) box.checked = Boolean(plan?.hr_kinds?.includes(box.value as SoftresHardKind));
+    }
+
+    async function updatePlan(button: HTMLButtonElement | HTMLSelectElement | HTMLInputElement) {
       if (!sheet?.can_manage || !raid || savingPlan) return;
       const action = button.dataset.plan;
       const name = button.closest<HTMLElement>("[data-name]")?.dataset.name ?? "";
@@ -1372,23 +1396,30 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         const updated = await apiFetch<SoftresSheet>(`/api/softres/${code}`, {
           method: "PATCH",
           body: JSON.stringify({
-            boss_plan: { order, skipped: order.filter((boss) => skipped.has(boss)), extra_rule: extraRule.value },
+            boss_plan: {
+              order,
+              skipped: order.filter((boss) => skipped.has(boss)),
+              extra_rule: extraRule.value,
+              late_rule: lateRule.value,
+              hr_kinds: kindBoxes.filter((box) => box.checked).map((box) => box.value),
+            },
           }),
           signal,
         });
         if (!updated.boss_plan) throw new Error("The server did not save this plan.");
         sheet.boss_plan = updated.boss_plan;
+        renderRules();
         planStatus.dataset.tone = "";
         planStatus.textContent = "Boss plan saved.";
         renderLoot();
       } catch (err) {
         planStatus.dataset.tone = "error";
         planStatus.textContent = `Could not save the boss plan. ${statusMessage(err)}`;
-        extraRule.value = sheet.boss_plan?.extra_rule ?? "ms_os";
+        showRules();
       } finally {
         savingPlan = false;
         planPanel.inert = false;
-        if (button === extraRule) extraRule.focus({ preventScroll: true });
+        if (!action) button.focus({ preventScroll: true });
         const row = name ? `[data-name="${CSS.escape(name)}"] ` : "";
         const focus =
           planPanel.querySelector<HTMLButtonElement>(`${row}[data-plan="${action}"]:enabled`) ??
@@ -1397,7 +1428,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         focus?.scrollIntoView({ block: "nearest" });
       }
     }
-    extraRule.addEventListener("change", () => void updatePlan(extraRule), { signal });
+    for (const rule of [extraRule, lateRule, ...kindBoxes]) {
+      rule.addEventListener("change", () => void updatePlan(rule), { signal });
+    }
     planPanel.addEventListener(
       "click",
       (event) => {
@@ -1551,7 +1584,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         return;
       }
       picksBarEl.hidden = false;
-      const remaining = sheet.reserves_per_player - myPicks.length;
+      const remaining = pickLimit(sheet) - myPicks.length;
       picksLabelEl.textContent =
         remaining > 0 ? `Your picks — ${remaining} ${remaining === 1 ? "pick" : "picks"} left:` : "Your picks:";
       picksChipsEl.innerHTML = myPicks
@@ -1584,13 +1617,16 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       const existingIndex = myPicks.indexOf(itemId);
       if (existingIndex >= 0) {
         myPicks.splice(existingIndex, 1);
-      } else if (myPicks.length < sheet.reserves_per_player) {
+      } else if (myPicks.length < pickLimit(sheet)) {
         if (sheet.allow_double || !myPicks.includes(itemId)) {
           myPicks.push(itemId);
         }
       } else {
         picksStatusEl.dataset.tone = "error";
-        picksStatusEl.textContent = `You can only reserve ${sheet.reserves_per_player}.`;
+        const limit = pickLimit(sheet);
+        picksStatusEl.textContent = limit
+          ? `You can only reserve ${limit}.`
+          : "The raid has started. Late players roll MS > OS on items nobody reserved.";
         return;
       }
       picksStatusEl.dataset.tone = "";
@@ -1888,10 +1924,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       return picks;
     }
 
-    function renderPickFields(container: HTMLElement, picks: number[]): void {
+    function renderPickFields(container: HTMLElement, picks: number[], fields = sheet?.reserves_per_player ?? 0): void {
       if (!sheet) return;
       container.replaceChildren();
-      for (let i = 0; i < sheet.reserves_per_player; i++) {
+      for (let i = 0; i < fields; i++) {
         const id = `${container.id}-${i}`;
         const field = document.createElement("div");
         field.className = "field reserve-search";
@@ -2010,15 +2046,25 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
             other.setAttribute("aria-expanded", String(expanded));
             requireElement(other.getAttribute("aria-controls")!).hidden = !expanded;
           }
-          if (opening && !addEntryForm.hidden && aeItemsInput.childElementCount !== sheet?.reserves_per_player) {
-            renderPickFields(
-              aeItemsInput,
-              Array.from(aeItemsInput.querySelectorAll("input"), (el) => Number(el.dataset.itemId)),
-            );
-          }
+          if (opening && !addEntryForm.hidden) renderAddFields();
         },
         { signal },
       );
+    }
+
+    /** A player added after the first kill gets the late allowance. Editing them afterwards isn't limited. */
+    function renderAddFields(picks?: number[]): void {
+      if (!sheet) return;
+      const limit = sheet.downed_bosses.length ? lateLimit(sheet) : sheet.reserves_per_player;
+      aeLate.hidden = limit === sheet.reserves_per_player;
+      aeLate.textContent = limit
+        ? `The raid has started, so new players get ${limit} soft reserve${limit === 1 ? "" : "s"}. Change this under Plan run & rules.`
+        : "The raid has started, so new players get no reserves. They roll MS > OS on items nobody reserved.";
+      addEntryForm.querySelector<HTMLButtonElement>("[type=submit]")!.disabled = limit === 0;
+      if (picks || aeItemsInput.childElementCount !== limit) {
+        const kept = Array.from(aeItemsInput.querySelectorAll("input"), (el) => Number(el.dataset.itemId));
+        renderPickFields(aeItemsInput, picks ?? kept, limit);
+      }
     }
 
     function renderLeaderTools(): void {
@@ -2212,7 +2258,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
             await apiFetch(`/api/softres/${code}/entries`, { method: "POST", body: JSON.stringify(body), signal });
             addEntryForm.reset();
             fillSpecs(aeClassSelect, aeSpecSelect);
-            renderPickFields(aeItemsInput, []);
+            renderAddFields([]);
             addEntryStatusEl.dataset.tone = "";
             addEntryStatusEl.textContent = "Added.";
             await refresh();

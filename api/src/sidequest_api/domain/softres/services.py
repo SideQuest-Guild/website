@@ -227,7 +227,24 @@ def _sheet_state(sheet: SoftresSheetRow) -> dict[str, Any]:
         "order": list(plan.get("order") or _encounter_names(sheet.raid)),
         "skipped": set(plan.get("skipped") or []),
         "extra_rule": plan.get("extra_rule", "ms_os"),
+        "late_rule": plan.get("late_rule", "full"),
+        "kinds": set(plan.get("hr_kinds") or []),
     }
+
+
+_LATE_LABELS = {"full": "full SRs", "half": "half the SRs", "one": "1 SR", "none": "no SR"}
+_KIND_LABELS = {
+    "patterns": "patterns & recipes",
+    "crystals": "crystals & mats",
+    "mounts": "mounts & pets",
+    "boe": "BoE epics",
+}
+
+
+def _late_limit(sheet: SoftresSheetRow) -> int:
+    """Soft reserves for someone who joins after the first kill."""
+    full = sheet.reserves_per_player
+    return {"half": (full + 1) // 2, "one": 1, "none": 0}.get((sheet.boss_plan or {}).get("late_rule", "full"), full)
 
 
 def _describe_sheet_change(sheet: SoftresSheetRow, before: dict[str, Any]) -> str | None:
@@ -249,6 +266,9 @@ def _describe_sheet_change(sheet: SoftresSheetRow, before: dict[str, Any]) -> st
     compare("skipped", "{} skipped", "{} included")
     if after["extra_rule"] != before["extra_rule"]:
         lines.append("Extra bosses: 1 SR" if after["extra_rule"] == "one_sr" else "Extra bosses: MS > OS")
+    if after["late_rule"] != before["late_rule"]:
+        lines.append(f"Late players: {_LATE_LABELS[after['late_rule']]}")
+    compare("kinds", "HR added: all {}", "HR removed: all {}", _KIND_LABELS.__getitem__)
     lines.extend(f"Item added: {name}" for item, name in after["extra"].items() if item not in before["extra"])
     lines.extend(f"Item removed: {name}" for item, name in before["extra"].items() if item not in after["extra"])
     if after["order"] != before["order"]:
@@ -635,9 +655,11 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         if len(set(plan.skipped)) != len(plan.skipped) or not set(plan.skipped) <= set(plan.order):
             msg = "Skipped bosses must be drawn from the boss plan's order, without duplicates."
             raise ValidationException(msg)
-        # Older clients and the addon only edit the route. Keep the leader's extra-boss policy.
-        rule = plan.extra_rule if "extra_rule" in plan.model_fields_set else (sheet.boss_plan or {}).get("extra_rule")
-        return {"order": list(plan.order), "skipped": list(plan.skipped), **({"extra_rule": rule} if rule else {})}
+        # Older clients and the addon only edit the route. Keep the leader's other rules.
+        saved = sheet.boss_plan or {}
+        rules = {key: saved[key] for key in ("extra_rule", "late_rule", "hr_kinds") if key in saved}
+        rules |= plan.model_dump(include={"extra_rule", "late_rule", "hr_kinds"} & plan.model_fields_set)
+        return {"order": list(plan.order), "skipped": list(plan.skipped), **rules}
 
     @staticmethod
     def _apply_lock(sheet: SoftresSheetRow, data: SoftresSheetUpdate, now: datetime) -> str:
@@ -1104,6 +1126,15 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         await session.delete(entry)
         await session.commit()
 
+    @staticmethod
+    def _check_late_picks(sheet: SoftresSheetRow, items: list[int], existing: SoftresEntryRow | None) -> None:
+        """After the first kill a player keeps the picks they have, but adds only what the late rule allows."""
+        late = _late_limit(sheet)
+        if sheet.downed_bosses and len(items) > max(late, len(existing.items) if existing else 0):
+            allowance = f"{late} soft reserve{'' if late == 1 else 's'}" if late else "no soft reserves"
+            msg = f"The raid has started. Late players get {allowance} on this sheet."
+            raise ValidationException(msg)
+
     async def put_entry(
         self,
         sheet: SoftresSheetRow,
@@ -1128,7 +1159,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         )
         existing_by_name = await self._find_by_name(sheet.id, key)
         actor_label = _actor_label(member=member, battlenet=battlenet, is_battlenet=is_battlenet)
-        now = datetime.now(UTC)
+        self._check_late_picks(sheet, data.items, existing_by_identity or existing_by_name)
 
         if existing_by_name is not None and (
             existing_by_identity is None or existing_by_name.id != existing_by_identity.id
@@ -1149,7 +1180,6 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 before=before,
                 after=data.items,
                 actor=actor_label,
-                at=now,
             )
             return existing_by_name, None
 
@@ -1168,7 +1198,6 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 before=before,
                 after=data.items,
                 actor=actor_label,
-                at=now,
             )
             return existing_by_identity, None
 
@@ -1206,7 +1235,6 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             before=[],
             after=data.items,
             actor=actor_label,
-            at=now,
         )
         return entry, new_token
 
@@ -1699,6 +1727,9 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         }
         if sheet.boss_plan:
             payload["boss_plan"] = {key: sheet.boss_plan[key] for key in ("order", "skipped")}
+            late, kinds = sheet.boss_plan.get("late_rule", "full"), sheet.boss_plan.get("hr_kinds") or []
+            if late != "full" or kinds:
+                payload["rules"] = {"late": late, "hr_kinds": kinds}
         discord_status = await self._discord_status(sheet, now=now)
         if discord_status == "ready" and sheet.discord_invite_url:
             payload["discord"] = sheet.discord_invite_url
@@ -1953,6 +1984,12 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         if new_hard != list(sheet.hard_reserves):
             sheet.hard_reserves = new_hard
             changed = True
+        if update.rules is not None:
+            base = validated_plan or sheet.boss_plan or {"order": _encounter_names(sheet.raid), "skipped": []}
+            rules = {"late_rule": update.rules.late, "hr_kinds": sorted(set(update.rules.hr_kinds))}
+            current = {"late_rule": base.get("late_rule", "full"), "hr_kinds": sorted(base.get("hr_kinds") or [])}
+            if rules != current:
+                validated_plan = {**base, **rules}
         if validated_plan is not None and validated_plan != sheet.boss_plan:
             sheet.boss_plan = validated_plan
             changed = True
