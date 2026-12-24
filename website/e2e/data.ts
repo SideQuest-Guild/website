@@ -79,6 +79,7 @@ import type {
   Profession,
   ProfessionSkillTier,
   PullDetail,
+  PullReportFight,
   PullListItem,
   PullSummary,
   PvpBoards,
@@ -4536,6 +4537,49 @@ export const PULLS_PUG_LIST: PullListItem[] = [
     death_count: 0,
     review_status: PULL_DETAIL_PUG.review_status,
     pug: true,
+  },
+];
+
+/** `GET /api/pulls/{id}/night`: PULL_DETAIL's night, with its earlier wipe and an invented kill between them. */
+export const PULL_NIGHT: PullReportFight[] = [
+  {
+    id: "pull-deepscar-0",
+    encounter_name: "Deepscar Matriarch",
+    success: false,
+    boss_hp_pct_end: 55,
+    fight_ms: 9000,
+    started_at: inDays(-1, 19),
+    attempt: 1,
+    players: [
+      { name: "Coffee", character_class: "rogue", damage: 9000, healing: 0 },
+      { name: "Nox Zul", character_class: "shaman", damage: 0, healing: 30000 },
+    ],
+    taken: [{ spell_id: 1302623, spell: "Rime Slam", hits: 1, amount: 100 }],
+    deaths: [{ name: "Nox Zul", character_class: "shaman", t: 5000, spell: "Rime Slam" }],
+  },
+  {
+    id: "pull-tangleclaw-0",
+    encounter_name: "Elder Tangleclaw",
+    success: true,
+    boss_hp_pct_end: 0,
+    fight_ms: 30000,
+    started_at: inDays(-1, 19),
+    attempt: 1,
+    players: [{ name: "Coffee", character_class: "rogue", damage: 60000, healing: 0 }],
+    taken: [],
+    deaths: [],
+  },
+  {
+    id: PULL_DETAIL.id,
+    encounter_name: PULL_DETAIL.encounter_name,
+    success: false,
+    boss_hp_pct_end: 42.1,
+    fight_ms: 12000,
+    started_at: PULL_DETAIL.started_at,
+    attempt: 2,
+    players: [],
+    taken: [],
+    deaths: [],
   },
 ];
 

@@ -71,24 +71,21 @@ test.describe("rotation helper", () => {
     await expect(heal.getByText("Sim DPS alternatives")).toHaveCount(0);
     await button.click();
     await expect(heal.locator(".pull-rotation")).toBeHidden();
-    await page.getByRole("tab", { name: "Heals" }).click();
-    const meter = page.locator("#pull-totals");
-    await meter.getByRole("button", { name: "Rotation helper for Nox Zul" }).click();
-    await expect(meter).toContainText("450 HPS below");
-    await expect(meter.locator("select option:checked")).toContainText("Restoration healer");
-    expect(await meter.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await button.click();
+    await expect(heal.locator("select option:checked")).toContainText("Restoration healer");
+    expect(await heal.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   });
 
   test("no column in a DPS, healing or ranking row covers another at any window size", async ({ page, site }) => {
     site.signIn(null);
     await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
     await expect(page.locator("#pull-analysis-dps .rotation-trigger").first()).toBeVisible();
-    await expect(page.locator("#pull-totals > li").first()).toBeVisible();
+    await expect(page.locator("#report-damage > li").first()).toBeVisible();
     // The rows change layout by the content column's width, so step through every breakpoint.
     for (let width = 340; width <= 1540; width += 20) {
       await page.setViewportSize({ width, height: 900 });
       const covered = await page.evaluate(() =>
-        [...document.querySelectorAll(".pull-analysis-row, #pull-totals > li")].flatMap((row) => {
+        [...document.querySelectorAll(".pull-analysis-row, .report-row, #report-fights > li")].flatMap((row) => {
           const cells = [...row.children].map((cell) => cell.getBoundingClientRect()).filter((box) => box.width > 0);
           return cells.some((a, i) =>
             cells
@@ -197,8 +194,6 @@ test.describe("rotation helper", () => {
     await chart.getByText("2 recorded casts").click();
     await chart.getByRole("button", { name: /0:07.*Sinister Strike/ }).click();
     await expect(page.locator("#pull-time")).toHaveText("0:07 / 0:12");
-    await page.locator("#pull-totals").getByRole("button", { name: "Rotation helper for Coffee" }).click();
-    await expect(page.locator("#pull-totals")).toContainText("+61.5 DPS");
     expect(runs).toBe(1);
   });
 });
@@ -405,12 +400,9 @@ test.describe("pull review replay", () => {
       await expect(page.locator('[data-view="2d"]')).toHaveAttribute("aria-pressed", "true");
     }
     await expect(page.locator("#pull-time")).toHaveText("0:06 / 0:12");
-    await page.getByRole("tab", { name: "All", exact: true }).click();
-    const rows = page.locator("#pull-totals li");
-    await expect(rows).toHaveCount(2);
-    const shaman = rows.filter({ hasText: "Nox Zul" });
-    await expect(shaman).toContainText("40,500");
-    await expect(shaman).toContainText("15,500");
+    await expect(page.locator("#report-damage li")).toHaveCount(2);
+    await expect(page.locator("#report-damage li", { hasText: "Nox Zul" })).toContainText("40,500");
+    await expect(page.locator("#report-healing li", { hasText: "Nox Zul" })).toContainText("15,500");
   });
 
   test("Onyxia: a crowded raid returns to the same markers after dispersing, orbiting or inspecting a stack", async ({
@@ -881,20 +873,17 @@ test.describe("pull review replay", () => {
       "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Ccircle%20cx='13'%20cy='13'%20r='9'/%3E%3C/svg%3E";
     await page.route("**/api/game/classes", (r) => r.fulfill({ json: [{ class: "rogue", icon_url: icon }] }));
     await page.goto(`/pulls/pull/?id=${pull.id}`);
-    const first = page.locator("#pull-totals li").first();
+    const first = page.locator("#report-damage li").first();
     await expect(first).toContainText("Coffee");
     await expect(first).toContainText("3,500");
     await expect(first.locator(".class-icon")).toBeVisible();
-    await page.getByRole("tab", { name: "Heals" }).click();
-    await expect(first).toContainText("Nox Zul");
-    await expect(first).toContainText("1,250");
-    await expect(page.locator("#pull-totals li")).toHaveCount(1);
-    await page.getByRole("tab", { name: "Heals" }).press("ArrowRight");
-    await expect(page.getByRole("tab", { name: "All", exact: true })).toHaveAttribute("aria-selected", "true");
-    await page.getByRole("button", { name: "Show all 40 entries" }).click();
-    await expect(page.locator("#pull-totals li")).toHaveCount(40);
-    await expect(page.locator(".pull-death")).toHaveCount(5);
-    await page.getByRole("button", { name: "Show all 39 deaths" }).click();
+    await expect(page.locator("#report-healing li")).toHaveCount(1);
+    await expect(page.locator("#report-healing li")).toContainText("1,250");
+    await expect(page.locator("#report-damage li")).toHaveCount(10);
+    await page.getByRole("button", { name: "Show all 40" }).click();
+    await expect(page.locator("#report-damage li")).toHaveCount(40);
+    await expect(page.locator(".pull-death")).toHaveCount(6);
+    await page.getByRole("button", { name: "Show all 39" }).click();
     const last = page.locator(".pull-death").last();
     await expect(last).toContainText("Player 37");
     await last.locator("summary").click();
@@ -996,8 +985,7 @@ test.describe("AI coach notes", () => {
     await expect(page.locator("#pull-coach-done")).toBeHidden();
     await page.locator("#pull-focus").selectOption("1");
     await expect(page.locator("#pull-replay-label")).toHaveText("Nox Zul · Shaman");
-    await page.getByRole("tab", { name: "Heals" }).click();
-    const meter = page.locator("#pull-totals");
+    const meter = page.locator("#pull-analysis-chamber");
     await meter.getByRole("button", { name: "Rotation helper for Nox Zul" }).click();
     await expect(meter).not.toContainText("450 HPS below");
 

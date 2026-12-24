@@ -104,7 +104,8 @@ class _Fight:
 _cache: OrderedDict[tuple[UUID, datetime], list[_Score]] = OrderedDict()
 
 
-def _owner(units: list[PullUnit], index: int) -> int | None:
+def unit_owner(units: list[PullUnit], index: int) -> int | None:
+    """The player a unit belongs to, through any chain of summons. Never credits a broken link or a cycle."""
     for _ in units:
         if not 0 <= index < len(units):
             break
@@ -123,7 +124,7 @@ def _scores(payload: bytes, duration: int) -> list[_Score]:
     data = _Projection.model_validate_json(gzip.decompress(payload))
     totals: dict[int, tuple[int, int]] = {}
     for row in data.totals:
-        owner = _owner(data.units, row.unit)
+        owner = unit_owner(data.units, row.unit)
         if owner is None or (owner != row.unit and not row.damage_done and not row.healing_done):
             continue
         damage, healing = totals.get(owner, (0, 0))

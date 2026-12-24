@@ -2304,6 +2304,26 @@ export type PullDetail = {
   review_status: ReviewStatus;
 };
 
+/** One row of `GET /api/pulls/{id}/night` (public): a pull of the same raid night with its totals, oldest first. */
+export type PullReportFight = Pick<
+  PullDetail,
+  "id" | "encounter_name" | "success" | "boss_hp_pct_end" | "fight_ms" | "started_at" | "attempt"
+> & {
+  /** Summons are counted under their owner; `name` is null for those with none recorded. */
+  players: { name: string | null; character_class: CharClass | null; damage: number; healing: number }[];
+  taken: { spell_id: number; spell: string; hits: number; amount: number }[];
+  deaths: { name: string; character_class: CharClass | null; t: number; spell: string | null }[];
+};
+
+/** One row of `GET /api/pulls/{id}/gear` (public): an item somebody wore. */
+export type PullGearItem = {
+  item_id: number;
+  name: string;
+  quality: ItemQuality;
+  item_level: number;
+  icon_url: string | null;
+};
+
 /** `GET /api/pulls?limit=&before=` (member session): the guild's recent pulls, newest first, no `summary`. */
 export type PullListItem = {
   id: string;

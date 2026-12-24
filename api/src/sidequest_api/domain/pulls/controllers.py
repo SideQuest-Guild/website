@@ -18,8 +18,11 @@ from litestar.response import Response
 from litestar.status_codes import HTTP_204_NO_CONTENT
 from wow import AsyncClient
 
+from sidequest_api.domain.items.dependencies import provide_items_service
+from sidequest_api.domain.items.services import ItemsService
 from sidequest_api.domain.pulls.dependencies import provide_pulls_service
 from sidequest_api.domain.pulls.parses import ParseBoard
+from sidequest_api.domain.pulls.report import GearItem, ReportFight
 from sidequest_api.domain.pulls.rotation_sim import RotationSimResult, run_rotation_sim
 from sidequest_api.domain.pulls.services import PullsService
 from sidequest_api.domain.talents.dependencies import provide_talent_builds_service
@@ -210,6 +213,48 @@ class PullsController(Controller):
         game_data: NamedDependency[AsyncClient | None],
     ) -> ParseBoard:
         return await pulls_service.parse_board(web_settings.GUILD_ID, public_id, game_data, viewer=current_member)
+
+    @get(
+        "/{public_id:str}/night",
+        operation_id="GetPullNight",
+        summary="Get every fight of a pull's raid night",
+        description=(
+            "Public, like the pull itself: the same pulls its previous/next links walk through, oldest first. Each "
+            "has every player's damage and healing, the damage the group took by ability, and its deaths, so a page "
+            "can add any of them together."
+        ),
+        response_description="The night's pulls with their totals.",
+        responses={404: _PULL_NOT_FOUND},
+    )
+    async def get_night(
+        self, public_id: _PublicIdPath, pulls_service: NamedDependency[PullsService]
+    ) -> list[ReportFight]:
+        return await pulls_service.night_report(public_id)
+
+    @get(
+        "/{public_id:str}/gear",
+        operation_id="GetPullGear",
+        summary="Name the gear worn on a pull",
+        description=(
+            "Name, quality and icon of every item in this pull's logged gear. Items Battle.net can't describe are "
+            "left out."
+        ),
+        response_description="The items, in no particular order.",
+        responses={404: _PULL_NOT_FOUND},
+        dependencies={
+            "game_data": Provide(provide_optional_game_data),
+            "items_service": Provide(provide_items_service),
+        },
+    )
+    async def get_gear(
+        self,
+        public_id: _PublicIdPath,
+        pulls_service: NamedDependency[PullsService],
+        items_service: NamedDependency[ItemsService],
+        game_data: NamedDependency[AsyncClient | None],
+    ) -> list[GearItem]:
+        items = await items_service.get_known(await pulls_service.gear_ids(public_id), game_data)
+        return [GearItem.model_validate(item) for item in items]
 
     @post(
         "/{public_id:str}/rotation/{unit:int}",

@@ -146,6 +146,19 @@ import "../../styles/room-pulls.css";
         </li>`;
   }
 
+  /** The night at a glance, and its raid report: opened on the newest pull, with every kill added together. */
+  function nightSummary({ pulls }: NightGroup): string {
+    const kills = pulls.filter((pull) => pull.success).length;
+    const wipes = pulls.length - kills;
+    const parts = [
+      kills ? `${kills} ${kills === 1 ? "kill" : "kills"}` : "",
+      wipes ? `${wipes} ${wipes === 1 ? "wipe" : "wipes"}` : "",
+      `${formatDuration(pulls.reduce((sum, pull) => sum + pull.fight_ms, 0))} fighting`,
+    ];
+    return `<p>${parts.filter(Boolean).join(" · ")}</p>
+      <a class="btn-quiet" href="/pulls/pull/?id=${pulls[0]!.id}&fights=${kills ? "kills" : "all"}">Raid report</a>`;
+  }
+
   onPage("#pulls-body", (signal) => {
     const statusEl = requireElement("pulls-status");
     const gateEl = requireElement("pulls-gate");
@@ -174,7 +187,10 @@ import "../../styles/room-pulls.css";
         .map(
           (group) => `
         <div class="pull-night">
-          <h3 class="sub-title">${escapeHtml(group.zone)} · ${dateFormat.format(new Date(group.date))}</h3>
+          <div class="pull-night-head">
+            <h3 class="sub-title">${escapeHtml(group.zone)} · ${dateFormat.format(new Date(group.date))}</h3>
+            ${nightSummary(group)}
+          </div>
           <ul class="pull-rows">
             ${group.pulls.map((p) => pullRow(p, !knownIds.has(p.id))).join("")}
           </ul>

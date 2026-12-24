@@ -76,7 +76,8 @@ export type RecordedBuild = {
   code: string;
 };
 
-function recordedBuild(unit: PullUnit, catalog: ClassTalents | null): RecordedBuild | null {
+/** The logged talents laid over the class's trees, or null when they don't fit them. */
+export function recordedBuild(unit: PullUnit, catalog: ClassTalents | null): RecordedBuild | null {
   if (!catalog || !unit.talents?.length) return null;
   const ranks = new Map(unit.talents.map(([id, , rank]) => [id, rank]));
   const trees = catalog.trees;
@@ -392,16 +393,4 @@ export function setupRotationHelper(
     },
     { signal },
   );
-
-  // The totals chart is already interactive while the coach is computing checks.
-  return function refreshRotationChecks(detail: PullDetail) {
-    for (const button of root.querySelectorAll<HTMLButtonElement>("#pull-totals [data-rotation]")) {
-      const index = Number(button.dataset.rotation);
-      const player = detail.review?.analysis?.players.find((p) => p.unit === index);
-      button.classList.toggle("rotation-short", player?.verdict === "short");
-      const panel = button.closest("li")?.querySelector<HTMLElement>(".pull-rotation");
-      const unit = detail.summary.units[index];
-      if (panel && unit) void show(panel, detail, index, unit);
-    }
-  };
 }

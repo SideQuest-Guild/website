@@ -161,3 +161,39 @@ async def test_healing_and_tied_talents(member_client: AsyncTestClient, discord_
     assert player["healing"]["previous_best"] == 430
     assert player["healing"]["record"]
     assert player["healing"]["percentile"] is None
+
+
+async def test_a_night_report_has_every_fight_with_summons_and_abilities_added_up(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    client = member_client
+    await login_as(client, discord_state, discord_id=7150)
+    wipe = _kill(0, 400)
+    wipe["encounter"]["success"] = False
+    kill = _kill(5, 1000)
+    kill["units"].append({"guid": "Pet-1", "name": "Wolf", "kind": "pet", "owner": 0})
+    kill["units"].append({"guid": "Creature-9", "name": "Stray", "kind": "npc"})
+    kill["totals"] += [
+        {"unit": 2, "damage_done": 500, "healing_done": 20, "overhealing": 0, "damage_taken": 0},
+        {"unit": 3, "damage_done": 70, "healing_done": 0, "overhealing": 0, "damage_taken": 0},
+        {"unit": 1, "damage_done": 0, "healing_done": 0, "overhealing": 0, "damage_taken": 1500},
+    ]
+    hit = {"unit": 0, "spell_id": 12345, "spell": "Rot Cloud", "source_npc_id": 1, "hits": 2, "amount": 300}
+    kill["damage_taken"] = [hit, hit | {"unit": 2, "hits": 1, "amount": 50}]
+    first = await _send(client, wipe)
+    second = await _send(client, kill)
+    pickup = await _send(client, _kill(6, 9000, pug=True))
+    await client.post("/auth/logout")
+
+    fights = (await client.get(f"{PULLS_PATH}/{first}/night")).json()
+    assert fights == (await client.get(f"{PULLS_PATH}/{second}/night")).json()
+    assert [(f["id"], f["success"], f["attempt"]) for f in fights] == [(first, False, 1), (second, True, 2)]
+    assert fights[1]["players"] == [
+        {"name": "Coffee", "character_class": "rogue", "damage": 1500, "healing": 20},
+        {"name": None, "character_class": None, "damage": 70, "healing": 0},
+    ]
+    assert fights[1]["taken"] == [{"spell_id": 12345, "spell": "Rot Cloud", "hits": 3, "amount": 350}]
+    assert fights[1]["deaths"] == [{"name": "Coffee", "character_class": "rogue", "t": 84500, "spell": "Rot Cloud"}]
+    alone = (await client.get(f"{PULLS_PATH}/{pickup}/night")).json()
+    assert [f["id"] for f in alone] == [pickup]
+    assert (await client.get(f"{PULLS_PATH}/nope/night")).status_code == 404

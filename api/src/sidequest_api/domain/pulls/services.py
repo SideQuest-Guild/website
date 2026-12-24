@@ -23,7 +23,7 @@ from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import defer
 
-from sidequest_api.domain.pulls import parses
+from sidequest_api.domain.pulls import parses, report
 from sidequest_api.domain.softres.services import character_key as softres_character_key
 from sidequest_api.domain.softres.services import list_raids
 from sidequest_common.models import GuildConfig, Member, PullUploadAttempt
@@ -409,6 +409,16 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             game_data,
             leaderboard=viewer is not None,
         )
+
+    async def night_report(self, public_id: str) -> list[report.ReportFight]:
+        """Every pull of the night containing ``public_id``. The share link already walks them all, one at a time."""
+        segment, _ = await self._night_context(await self._get_by_public_id(public_id))
+        return await report.night(self.repository.session, segment)
+
+    async def gear_ids(self, public_id: str) -> set[int]:
+        """The items anyone on this pull wore."""
+        summary = self._decode_payload(await self._get_by_public_id(public_id))
+        return {item for unit in summary.units for _, item, _ in unit.gear or ()}
 
     async def list_for_guild(
         self, guild_id: int, *, limit: int, before: datetime | None, base_url: str, pug_owner: int | None = None

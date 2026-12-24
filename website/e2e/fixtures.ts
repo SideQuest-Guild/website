@@ -89,6 +89,7 @@ import {
   PULL_DETAIL,
   PULL_DETAIL_PUG,
   PULL_LEADERBOARD,
+  PULL_NIGHT,
   PULL_PARSES,
   PULLS_LIST,
   PULLS_PUG_LIST,
@@ -1403,6 +1404,12 @@ export const test = base.extend<{ site: Site }>({
       if (pullDetailMatch && method === "GET") {
         const detail = [PULL_DETAIL, PULL_DETAIL_PUG].find((d) => d.id === pullDetailMatch[1]);
         return detail ? json(route, detail) : json(route, { detail: "No such pull" }, 404);
+      }
+      if (/^\/api\/pulls\/[^/]+\/night$/.test(path) && method === "GET") {
+        return json(route, PULL_NIGHT);
+      }
+      if (/^\/api\/pulls\/[^/]+\/gear$/.test(path) && method === "GET") {
+        return json(route, []);
       }
       const pullParsesMatch = /^\/api\/pulls\/([^/]+)\/parses$/.exec(path);
       if (pullParsesMatch && method === "GET") {

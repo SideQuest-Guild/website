@@ -164,6 +164,7 @@ import "../../../styles/room-pulls.css";
         .toSorted((a, b) => b.value - a.value);
       countEl.textContent =
         rows.length === 0 ? "No parses match these filters." : `${rows.length} player${rows.length === 1 ? "" : "s"}`;
+      const best = rows[0]?.value ?? 1;
       rowsEl.innerHTML = rows
         .map(
           ({ player, value, parse }, i) => `
@@ -173,6 +174,7 @@ import "../../../styles/room-pulls.css";
               <span class="pull-board-rank">${i + 1}</span>
               <span class="pull-board-name ${player.character_class ? `cls-${player.character_class}` : ""}">${escapeHtml(player.name)}</span>
               <span class="pull-board-spec aside">${player.character_class ? classLabel(player.character_class) : "Unknown class"}${player.spec ? ` · ${escapeHtml(player.spec)}` : ""}</span>
+              <span class="report-bar ${player.character_class ? `cls-${player.character_class}` : ""}"><span style="width:${(100 * value) / best}%"></span></span>
               <span class="pull-board-value">${Math.round(value).toLocaleString()} ${metric.toUpperCase()} ${percentileBadge(parse)}</span>
             </summary>
             <div class="pull-progression-wrap">${progressionHtml(parse)}</div>

@@ -1,0 +1,107 @@
+// The raid report's arithmetic: any of a night's fights added together. Pure, so it's unit-tested directly
+// (pull-report-totals.test.ts); pull-report.ts draws it.
+import type { CharClass, PullDetail, PullReportFight, PullSummary } from "./api";
+import { playerTotals, specClass } from "./pull-review-helpers.ts";
+
+export type ReportPlayerTotal = {
+  name: string | null;
+  character_class: CharClass | null;
+  damage: number;
+  healing: number;
+};
+export type ReportDeathTotal = { name: string; character_class: CharClass | null; count: number; spells: string[] };
+export type ReportTotals = {
+  ms: number;
+  players: ReportPlayerTotal[];
+  taken: { spell_id: number; spell: string; hits: number; amount: number }[];
+  deaths: ReportDeathTotal[];
+};
+
+/** Adds fights up by name: a character keeps its name all night, but not its index in each fight's units. */
+export function combineFights(
+  fights: Pick<PullReportFight, "fight_ms" | "players" | "taken" | "deaths">[],
+): ReportTotals {
+  const players = new Map<string | null, ReportPlayerTotal>();
+  const taken = new Map<string, ReportTotals["taken"][number]>();
+  const deaths = new Map<string, ReportDeathTotal>();
+  let ms = 0;
+  for (const fight of fights) {
+    ms += fight.fight_ms;
+    for (const row of fight.players) {
+      const player = players.get(row.name);
+      if (player) {
+        player.damage += row.damage;
+        player.healing += row.healing;
+        player.character_class ??= row.character_class;
+      } else players.set(row.name, { ...row });
+    }
+    for (const row of fight.taken) {
+      const ability = taken.get(row.spell);
+      if (ability) {
+        ability.hits += row.hits;
+        ability.amount += row.amount;
+      } else taken.set(row.spell, { ...row });
+    }
+    for (const row of fight.deaths) {
+      let death = deaths.get(row.name);
+      if (!death) {
+        death = { name: row.name, character_class: row.character_class, count: 0, spells: [] };
+        deaths.set(row.name, death);
+      }
+      death.count++;
+      if (row.spell && !death.spells.includes(row.spell)) death.spells.push(row.spell);
+    }
+  }
+  return {
+    ms,
+    players: [...players.values()],
+    taken: [...taken.values()].toSorted((a, b) => b.amount - a.amount),
+    deaths: [...deaths.values()].toSorted((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+  };
+}
+
+/** The open pull as a fight of the report, from the detail the page already has. */
+export function fightOf(detail: PullDetail, unitName: (index: number) => string): PullReportFight {
+  const { summary } = detail;
+  const klass = (index: number) => specClass(summary.units[index]?.spec_id);
+  return {
+    id: detail.id,
+    encounter_name: detail.encounter_name,
+    success: detail.success,
+    boss_hp_pct_end: detail.boss_hp_pct_end,
+    fight_ms: detail.fight_ms,
+    started_at: detail.started_at,
+    attempt: detail.attempt,
+    players: playerTotals(summary).map((row) => ({
+      name: row.unit == null ? null : unitName(row.unit),
+      character_class: row.unit == null ? null : klass(row.unit),
+      damage: row.damage_done,
+      healing: row.healing_done,
+    })),
+    taken: summary.damage_taken.map(({ spell_id, spell, hits, amount }) => ({ spell_id, spell, hits, amount })),
+    deaths: summary.deaths.map((death) => ({
+      name: unitName(death.unit),
+      character_class: klass(death.unit),
+      t: death.t,
+      spell: death.killing_blow?.spell ?? null,
+    })),
+  };
+}
+
+/** Potions are logged by the effect they cast, which often isn't the bottle's name ("Restore Mana"). */
+const POTION =
+  /\bpotion\b|^(restore mana|mighty rage|great rage|free action|greater stoneshield|stoneshield|living free action|invulnerability|limited invulnerability|dreamless sleep|greater dreamless sleep)$/i;
+
+/** Each player's potions and healthstones in this fight, or null when the log has no player casts. */
+export function consumables(summary: PullSummary): Map<number, { potions: number; healthstones: number }> | null {
+  if (!summary.player_casts) return null;
+  const used = new Map<number, { potions: number; healthstones: number }>();
+  for (const { unit, spell } of summary.player_casts) {
+    const kind = /healthstone/i.test(spell) ? "healthstones" : POTION.test(spell) ? "potions" : null;
+    if (!kind) continue;
+    const row = used.get(unit) ?? { potions: 0, healthstones: 0 };
+    row[kind]++;
+    used.set(unit, row);
+  }
+  return used;
+}

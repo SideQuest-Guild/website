@@ -6,11 +6,13 @@ import "../../../styles/room-pulls.css";
 
 const outlineEntries = [
   { id: "pull-overview", label: "Overview" },
+  { id: "pull-report", label: "Damage and healing" },
+  { id: "pull-characters", label: "Characters" },
   { id: "pull-coach-chamber", label: "Coach's notes" },
-  { id: "pull-analysis-chamber", label: "DPS and healing" },
+  { id: "pull-analysis-chamber", label: "Player rankings" },
   { id: "pull-tanks-chamber", label: "Tank performance" },
   { id: "pull-replay", label: "Replay" },
-  { id: "pull-breakdowns", label: "Breakdowns" },
+  { id: "pull-breakdowns", label: "Mistakes and interrupts" },
 ];
 ---
 
@@ -35,8 +37,28 @@ const outlineEntries = [
   <p class="status" id="pull-status" role="status" aria-live="polite"></p>
 
   <div id="pull-content" hidden>
-    <div class="reading-layout">
-      <ReadingOutline title="Pull review" entries={outlineEntries} />
+    <div class="reading-layout report-layout">
+      <div class="report-side">
+        <section class="report-night" aria-labelledby="h-report-night">
+          <h2 id="h-report-night">
+            Encounters <span id="report-count"></span>
+          </h2>
+          <div class="report-presets" id="report-presets" role="group" aria-label="Fights in the totals" hidden>
+            <button type="button" data-preset="this" aria-pressed="true">
+              This pull
+            </button>
+            <button type="button" data-preset="kills" aria-pressed="false">
+              Kills
+            </button>
+            <button type="button" data-preset="all" aria-pressed="false">
+              All
+            </button>
+          </div>
+          <ol id="report-fights"></ol>
+          <p class="status" id="report-status" role="status"></p>
+        </section>
+        <ReadingOutline title="On this page" entries={outlineEntries} />
+      </div>
       <div class="reading-content">
         <section class="chamber pull-head" id="pull-overview" aria-labelledby="h-pull-head">
           <h2 class="chamber-title" id="h-pull-head">
@@ -96,6 +118,92 @@ const outlineEntries = [
           <p class="status" id="pull-copy-status" role="status" aria-live="polite"></p>
         </section>
 
+        <section class="report" id="pull-report" aria-labelledby="h-pull-report">
+          <div class="report-head">
+            <h2 id="h-pull-report">Damage and healing</h2>
+            <p id="report-scope" role="status"></p>
+          </div>
+          <div class="report-panels">
+            <section class="report-panel" aria-labelledby="h-report-damage">
+              <h3 id="h-report-damage">Damage done</h3>
+              <span class="report-total" id="report-damage-count"></span>
+              <div class="report-columns" aria-hidden="true">
+                <span>Player</span>
+                <span>Damage</span>
+                <span>DPS</span>
+              </div>
+              <ol class="report-rows" id="report-damage"></ol>
+              <button
+                type="button"
+                class="pull-more"
+                id="report-damage-more"
+                data-more="damage"
+                aria-controls="report-damage"
+                hidden
+              ></button>
+            </section>
+            <section class="report-panel" aria-labelledby="h-report-healing">
+              <h3 id="h-report-healing">Healing done</h3>
+              <span class="report-total" id="report-healing-count"></span>
+              <div class="report-columns" aria-hidden="true">
+                <span>Player</span>
+                <span>Healing</span>
+                <span>HPS</span>
+              </div>
+              <ol class="report-rows" id="report-healing"></ol>
+              <button
+                type="button"
+                class="pull-more"
+                id="report-healing-more"
+                data-more="healing"
+                aria-controls="report-healing"
+                hidden
+              ></button>
+            </section>
+            <section class="report-panel" aria-labelledby="h-report-taken">
+              <h3 id="h-report-taken">Damage taken</h3>
+              <span class="report-total" id="report-taken-count"></span>
+              <div class="report-columns" aria-hidden="true">
+                <span>Ability</span>
+                <span>Amount</span>
+                <span>Per sec</span>
+              </div>
+              <ol class="report-rows" id="report-taken"></ol>
+              <button
+                type="button"
+                class="pull-more"
+                id="report-taken-more"
+                data-more="taken"
+                aria-controls="report-taken"
+                hidden
+              ></button>
+            </section>
+            <section class="report-panel" id="report-losses" aria-labelledby="h-pull-deaths">
+              <h3 id="h-pull-deaths">Deaths</h3>
+              <span class="report-total" id="pull-death-count"></span>
+              <div class="pull-losses">
+                <ol class="pull-deaths" id="pull-deaths"></ol>
+                <ol class="report-rows" id="report-deaths" hidden></ol>
+              </div>
+              <button type="button" class="pull-more" id="pull-more-deaths" data-more="deaths" hidden></button>
+            </section>
+          </div>
+        </section>
+
+        <section class="report" id="pull-characters" aria-labelledby="h-pull-characters" hidden>
+          <div class="report-head">
+            <h2 id="h-pull-characters">Characters</h2>
+            <p id="report-characters-count"></p>
+          </div>
+          <div class="report-panel">
+            <table class="report-characters" id="report-characters"></table>
+          </div>
+          <p class="aside" id="report-characters-note" hidden>
+            Gear, talents and potions come from the combat log. Turn on Advanced Combat Logging and update Companion to
+            record them.
+          </p>
+        </section>
+
         <section class="chamber pull-coach" id="pull-coach-chamber" aria-labelledby="h-pull-coach">
           <h2 class="chamber-title" id="h-pull-coach">
             Coach's notes
@@ -117,11 +225,11 @@ const outlineEntries = [
 
         <section class="chamber pull-analysis" id="pull-analysis-chamber" aria-labelledby="h-pull-analysis">
           <h2 class="chamber-title" id="h-pull-analysis">
-            DPS and healing
+            Player rankings
           </h2>
           <p class="aside">
-            SideQuest compares kills against each character’s best for the same class and talent tree. Percentiles need
-            five players. Guild and PUG runs are ranked separately.
+            Each player against everyone's best kill with the same class and talents. A percentile needs five players.
+            Guild and PUG runs are ranked separately.
           </p>
           <p class="aside" id="pull-analysis-targets"></p>
           <p class="status" id="pull-analysis-empty" hidden>
@@ -349,54 +457,6 @@ const outlineEntries = [
         </section>
 
         <div class="pull-panels" id="pull-breakdowns">
-          <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-totals">
-            <h2 class="chamber-title" id="h-pull-totals">
-              Totals
-            </h2>
-            <div class="pull-board">
-              <div class="pull-board-tools">
-                <div class="tabs" id="pull-metrics" role="tablist" aria-label="Player totals">
-                  {["DPS", "Heals", "All"].map((title, i) => (
-                    <button
-                      type="button"
-                      role="tab"
-                      id={`metric-${title}`}
-                      aria-controls="pull-ranking"
-                      aria-selected={i === 0 ? "true" : "false"}
-                      tabindex={i === 0 ? 0 : -1}
-                    >
-                      {title}
-                    </button>
-                  ))}
-                </div>
-                <p id="pull-aggregate"></p>
-              </div>
-              <div id="pull-ranking" role="tabpanel" aria-labelledby="metric-DPS" tabindex="0">
-                <div class="pull-board-line pull-columns" id="pull-columns"></div>
-                <ol class="pull-totals" id="pull-totals"></ol>
-                <button
-                  type="button"
-                  class="pull-more"
-                  id="pull-more-totals"
-                  aria-controls="pull-totals"
-                  hidden
-                ></button>
-              </div>
-              <p class="aside">Includes pets and totems with a recorded owner.</p>
-            </div>
-          </section>
-
-          <section class="chamber pull-panel" aria-labelledby="h-pull-deaths">
-            <h2 class="chamber-title" id="h-pull-deaths">
-              Deaths
-            </h2>
-            <div class="pull-losses">
-              <p class="aside" id="pull-death-count"></p>
-              <ol class="pull-deaths" id="pull-deaths"></ol>
-              <button type="button" class="pull-more" id="pull-more-deaths" aria-controls="pull-deaths" hidden></button>
-            </div>
-          </section>
-
           <section class="chamber pull-panel" aria-labelledby="h-pull-avoidable">
             <h2 class="chamber-title" id="h-pull-avoidable">
               Avoidable damage
@@ -405,14 +465,7 @@ const outlineEntries = [
             <ul class="pull-bar-list" id="pull-avoidable"></ul>
           </section>
 
-          <section class="chamber pull-panel" aria-labelledby="h-pull-damage">
-            <h2 class="chamber-title" id="h-pull-damage">
-              Damage taken by ability
-            </h2>
-            <ul class="pull-bar-list" id="pull-damage-by-ability"></ul>
-          </section>
-
-          <section class="chamber pull-panel pull-panel-wide" aria-labelledby="h-pull-utility">
+          <section class="chamber pull-panel" aria-labelledby="h-pull-utility">
             <h2 class="chamber-title" id="h-pull-utility">
               Interrupts &amp; dispels
             </h2>
@@ -450,6 +503,7 @@ const outlineEntries = [
   } from "../../../scripts/api";
   import {
     playerOwner,
+    playerTotals,
     specClass,
     formatDuration,
     formatPercent,
@@ -464,7 +518,8 @@ const outlineEntries = [
   import { loadReplayMap } from "../../../scripts/pull-review-arena";
   import type { PullScene } from "../../../scripts/pull-scene";
   import { explainerUrl } from "../../../scripts/raid-explainers";
-  import { setupBreakdowns } from "../../../scripts/pull-review-breakdowns";
+  import { setupCharacters } from "../../../scripts/pull-characters";
+  import { setupReport } from "../../../scripts/pull-report";
   import { rotationButton, setupRotationHelper } from "../../../scripts/pull-rotation";
   import { setupTimeline } from "../../../scripts/pull-review-timeline";
   import { combatEvents, timestamp } from "../../../scripts/pull-events";
@@ -497,7 +552,7 @@ const outlineEntries = [
 
   function renderAnalysisRows(
     el: HTMLElement,
-    players: (PlayerThroughput | ParsePlayer)[],
+    players: (PlayerThroughput | Pick<ParsePlayer, "unit" | "name" | "dps" | "hps">)[],
     unit: "DPS" | "HPS",
     parses: PullParses | null,
   ): void {
@@ -518,7 +573,7 @@ const outlineEntries = [
               : ""
           }</span>
           <span class="pull-analysis-verdict">${escapeHtml(capitalize(verdict))}</span>
-          ${"role" in p ? rotationButton(p.unit, p.name, verdict === "short") : ""}
+          ${rotationButton(p.unit, p.name, verdict === "short")}
         </li>`;
       })
       .join("");
@@ -583,7 +638,6 @@ const outlineEntries = [
 
     const avoidableNoteEl = requireElement("pull-avoidable-note");
     const avoidableEl = requireElement("pull-avoidable");
-    const damageByAbilityEl = requireElement("pull-damage-by-ability");
     const interruptsEl = requireElement("pull-interrupts");
     const dispelsEl = requireElement("pull-dispels");
     const utilityEmptyEl = requireElement("pull-utility-empty");
@@ -622,6 +676,7 @@ const outlineEntries = [
 
     let detail: PullDetail | null = null;
     let parses: PullParses | null = null;
+    let updateCharacters: ReturnType<typeof setupCharacters> | undefined;
     let match: GuideMatch | null = null;
     let replay: PullReplay | null = null;
     let pendingSeek: number | null = null;
@@ -629,7 +684,7 @@ const outlineEntries = [
     let speed: Speed = 1;
     let coachPollTimer: ReturnType<typeof setInterval> | null = null;
     let rafTimer: number | null = null;
-    const refreshRotationChecks = setupRotationHelper(
+    setupRotationHelper(
       contentEl,
       () => detail,
       (ms) => {
@@ -946,27 +1001,6 @@ const outlineEntries = [
       );
     }
 
-    function renderDamageByAbility(): void {
-      if (!detail) {
-        return;
-      }
-      const byAbility = new Map<string, { label: string; amount: number; hits: number }>();
-      for (const row of detail.summary.damage_taken) {
-        const key = `${row.spell_id}:${row.spell}`;
-        const existing = byAbility.get(key);
-        if (existing) {
-          existing.amount += row.amount;
-          existing.hits += row.hits;
-        } else {
-          byAbility.set(key, { label: row.spell, amount: row.amount, hits: row.hits });
-        }
-      }
-      renderBarList(
-        damageByAbilityEl,
-        [...byAbility.values()].toSorted((a, b) => b.amount - a.amount),
-      );
-    }
-
     function renderUtility(): void {
       if (!detail) {
         return;
@@ -1090,7 +1124,18 @@ const outlineEntries = [
       coachNextEl.innerHTML = review.next_pull.map((n) => `<li>${escapeHtml(n)}</li>`).join("");
     }
 
+    /** Redraws the rankings, then reopens the rotation helpers that were open: scores and coaching arrive late. */
     function renderAnalysis(): void {
+      const opened = [...analysisChamberEl.querySelectorAll<HTMLElement>('[data-rotation][aria-expanded="true"]')].map(
+        (button) => button.dataset.rotation,
+      );
+      drawAnalysis();
+      for (const unit of opened) {
+        analysisChamberEl.querySelector<HTMLElement>(`[data-rotation="${unit}"]`)?.click();
+      }
+    }
+
+    function drawAnalysis(): void {
       if (!detail) {
         return;
       }
@@ -1104,16 +1149,25 @@ const outlineEntries = [
       analysisTanksGroupEl.hidden = true;
       analysisChamberEl.hidden = false;
 
-      if (detail.review_status === "pending") {
-        analysisChamberEl.hidden = true;
-        return;
-      }
-
       const analysis = detail.review?.analysis ?? null;
       requireElement("pull-healing-label").textContent = analysis ? "Healers" : "Healing";
       if (!analysis) {
         // Pickup reports have no coach. Show measured rates, not invented roles or targets.
-        const players = parses?.players ?? [];
+        const seconds = detail.fight_ms / 1000;
+        const players =
+          parses?.players ??
+          playerTotals(detail.summary).flatMap((row) =>
+            row.unit == null || seconds <= 0
+              ? []
+              : [
+                  {
+                    unit: row.unit,
+                    name: unitName(row.unit),
+                    dps: row.damage_done / seconds,
+                    hps: row.healing_done / seconds,
+                  },
+                ],
+          );
         const damage = players.filter((p) => p.dps > 0).toSorted((a, b) => b.dps - a.dps);
         const healing = players.filter((p) => p.hps > 0).toSorted((a, b) => b.hps - a.hps);
         analysisDpsGroupEl.hidden = !damage.length;
@@ -1245,9 +1299,9 @@ const outlineEntries = [
           if (detail) {
             detail.review = fresh.review;
             detail.review_status = fresh.review_status;
-            refreshRotationChecks(detail);
           }
           renderPlayers();
+          updateCharacters?.(null);
           renderCoach();
           renderAnalysis();
           renderTankPerformance();
@@ -1364,6 +1418,16 @@ const outlineEntries = [
         statusEl.textContent = "";
         contentEl.hidden = false;
         renderHead();
+        setupReport(
+          detail,
+          unitName,
+          (time) => {
+            jumpToDeath(time);
+            canvas.scrollIntoView({ block: "center" });
+          },
+          signal,
+        );
+        updateCharacters = setupCharacters(detail, unitName, signal);
         renderCoach();
         leaderboardLinkEl.hidden = false;
         leaderboardLinkEl.href = `/pulls/leaderboard/?id=${pullId}&encounter=${encodeURIComponent(detail.encounter_name)}`;
@@ -1375,6 +1439,7 @@ const outlineEntries = [
             if (signal.aborted) return;
             parses = result;
             renderAnalysis();
+            updateCharacters?.(result);
           })
           .catch(() => {
             // No percentiles this time; the DPS/healing rows still render without them.
@@ -1399,17 +1464,7 @@ const outlineEntries = [
           }
         }
         renderGuideLink();
-        setupBreakdowns(
-          detail,
-          unitName,
-          (time) => {
-            jumpToDeath(time);
-            canvas.scrollIntoView({ block: "center" });
-          },
-          signal,
-        );
         renderAvoidable();
-        renderDamageByAbility();
         renderUtility();
 
         // A shared section link can arrive before the asynchronous report has a layout.
