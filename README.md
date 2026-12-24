@@ -274,7 +274,7 @@ choose **Skip all** and then **Include** its bosses. Use **Copy for addon** agai
 
 To send changes back, the sheet creator or an officer can select **Raids → Reserves → Export to website**
 in game, then `/reload` or log out with Companion running. This sends the players, soft and hard reserves,
-boss order, skips and kills. For a manual update, paste the `SQR1:` text into **From addon** on the same sheet.
+boss order, skips, kills and loot. For a manual update, paste the `SQR1:` text into **From addon** on the same sheet.
 If the website has newer changes, compare the two versions before importing a fresh copy into the addon.
 
 When adding or editing a player, search by item name, boss, slot or item ID. The leader can fix a name or class, see
@@ -282,6 +282,9 @@ who changed what and when under **Leader tools → History**, and copy either th
 addon (shows reservations against the live raid roster and announces reservers when loot drops) or a CSV.
 `make softres-loot` refreshes the raid guides
 and reserve lists together from OneForAll and [wowtbc.gg](https://wowtbc.gg/warcraftforever/loot-tables/raids/).
+**End raid** (on the sheet, or under **Reserves → History** in the addon) locks the sheet and marks bosses with a kill or
+loot down. The **Raid recap** lists each boss in kill order with who got what. Loot comes from the leader's addon, which
+also reads Gargul awards. Kill times come from uploaded pulls. Loot is saved even when newer website picks block a sync.
 A deleted sheet stays under **Recently deleted** on `/softres/` for 30 days. Its creator or an officer can restore it
 with the same link, picks and history. The bot's daily purge then erases it.
 Unassigned drops have a known raid but no confirmed boss. When Battle.net doesn't list a drop yet, its item page

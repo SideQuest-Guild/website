@@ -195,7 +195,7 @@ import "../../styles/room-softres.css";
           <span class="quest-meta">${escapeHtml(sheet.raid_name)} · ${sheet.entry_count} ${entryWord} · by ${escapeHtml(sheet.leader_name)}</span>
         </span>
         <span class="quest-when">
-          <span class="softres-lock-pill" data-locked="${sheet.locked}">${sheet.locked ? "Locked" : "Open"}</span>
+          <span class="softres-lock-pill" data-locked="${sheet.locked}">${sheet.ended_at ? "Ended" : sheet.locked ? "Locked" : "Open"}</span>
           <small>${escapeHtml(when)}</small>
         </span>
       </a>

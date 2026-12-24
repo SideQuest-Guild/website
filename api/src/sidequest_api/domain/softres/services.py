@@ -24,11 +24,13 @@ from litestar.exceptions import HTTPException, NotFoundException, PermissionDeni
 from litestar.status_codes import HTTP_409_CONFLICT
 from pydantic import BaseModel
 from pydantic import ValidationError as PydanticValidationError
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import load_only
 
 from sidequest_api.lib.member_auth import is_officer
 from sidequest_common.models import BattlenetCharacter, GroupSession, Member, WowCharacter
+from sidequest_common.models import Pull as PullRow
 from sidequest_common.models import SoftresChange as SoftresChangeRow
 from sidequest_common.models import SoftresEntry as SoftresEntryRow
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
@@ -59,7 +61,10 @@ from sidequest_common.schemas import (
     SoftresEntryIn,
     SoftresIdentity,
     SoftresItem,
+    SoftresLoot,
     SoftresRaid,
+    SoftresRecap,
+    SoftresRecapBoss,
     SoftresSheet,
     SoftresSheetCreate,
     SoftresSheetDiscord,
@@ -158,6 +163,37 @@ def _encounter_names(slug: str) -> list[str]:
     return [boss["name"] for boss in raid["bosses"] if boss["name"] not in _PSEUDO_BOSS_NAMES]
 
 
+ENCOUNTER_BOSSES = {
+    3483: "Well of Sorrow",
+    3484: "Amethrax",
+    3485: "Ravus and Darlissa",
+    3486: "Elder Tangleclaw",
+    3487: "Del'lynar Songwood",
+    3488: "Umbrinoth",
+    3489: "Khalith the Dreadspinner",
+    3490: "Sonya Darkhallow",
+    3491: "Deepscar Matriarch",
+    3337: "Bandalar",
+    3338: "Old Gloomlurker",
+    3339: "Time-Lost Battalion",
+    3340: "Sylvestris Dusksong",
+    3341: "Anara Chillwind",
+    3342: "Elder Minderel",
+    3343: "Tracker Stillwind",
+    3344: "Ancient of Decay",
+    3345: "Gharalis the Abyssal",
+    3346: "Kathris the Haunted",
+    3347: "Council of Thorns",
+    3348: "Nythus the Dreambound",
+    3349: "The Wild King",
+}
+"""Encounter id to its loot table's boss. The game often names the fight instead ("Priestess of the Eclipse")."""
+
+_OTHER_DROPS = "Other drops"
+_RECAP_MARGIN = timedelta(hours=6)
+_RECAP_NIGHT = timedelta(hours=12)
+
+
 def _sheet_state(sheet: SoftresSheetRow) -> dict[str, Any]:
     """The leader-editable parts of ``sheet``, detached from the row so an edit can be described afterwards."""
     plan = sheet.boss_plan or {}
@@ -218,6 +254,34 @@ def _describe_sheet_change(sheet: SoftresSheetRow, before: dict[str, Any]) -> st
         if after[key] != before[key]
     )
     return ". ".join(lines) or None
+
+
+_RECAP_PULL_COLUMNS = (
+    PullRow.public_id,
+    PullRow.encounter_id,
+    PullRow.encounter_name,
+    PullRow.success,
+    PullRow.boss_hp_pct_end,
+    PullRow.fight_ms,
+    PullRow.started_at,
+)
+
+
+def _pull_boss(pull: PullRow) -> str:
+    """The loot table's name for ``pull``'s boss."""
+    return ENCOUNTER_BOSSES.get(pull.encounter_id, pull.encounter_name)
+
+
+def _loot_bosses(slug: str, item_ids: set[int], *, encounters_only: bool = True) -> dict[int, dict]:
+    """The one boss each item drops from. An item several bosses share is left out: it proves no kill."""
+    sources: dict[int, dict | None] = {}
+    for boss in _raid_catalog()[slug]["bosses"]:
+        if encounters_only and boss["name"] in _PSEUDO_BOSS_NAMES:
+            continue
+        for item in boss["loot"]:
+            if item["id"] in item_ids:
+                sources[item["id"]] = None if item["id"] in sources else boss
+    return {item_id: boss for item_id, boss in sources.items() if boss is not None}
 
 
 def _raid_item_ids(slug: str) -> set[int]:
@@ -580,18 +644,12 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             self._set_boss_status(sheet, data.boss_status.name, down=data.boss_status.down)
         if data.boss_plan is not None:
             sheet.boss_plan = self._validate_boss_plan(sheet, data.boss_plan)
-        if data.title is not None:
-            sheet.title = data.title
         if "starts_at" in data.model_fields_set:
             sheet.starts_at = data.starts_at
-        if data.reserves_per_player is not None:
-            sheet.reserves_per_player = data.reserves_per_player
-        if data.allow_double is not None:
-            sheet.allow_double = data.allow_double
-        if data.hide_reserves is not None:
-            sheet.hide_reserves = data.hide_reserves
-        if data.note is not None:
-            sheet.note = data.note
+        for field in ("title", "reserves_per_player", "allow_double", "hide_reserves", "note"):
+            value = getattr(data, field)
+            if value is not None:
+                setattr(sheet, field, value)
         if data.hard_reserves is not None:
             sheet.hard_reserves = list(dict.fromkeys(data.hard_reserves))
         if data.extra_items is not None:
@@ -599,6 +657,9 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 data.extra_items, items_service=items_service, game_data=game_data
             )
         action = self._apply_lock(sheet, data, now)
+        if data.ended is not None and data.ended != (sheet.ended_at is not None):
+            action = "ended" if data.ended else "reopened"
+            await self._set_ended(sheet, now if data.ended else None)
         detail = _describe_sheet_change(sheet, before)
         await self.update(sheet, auto_commit=True)
         await self._log(
@@ -1304,6 +1365,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             entry_count=count,
             leader_name=leader.display_name if leader is not None else "Unknown",
             created_at=sheet.created_at,
+            ended_at=sheet.ended_at,
         )
 
     async def sheet_schema(
@@ -1353,8 +1415,123 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             mine=await self.entry_schema(mine_row, reveal=manager) if mine_row is not None else None,
             created_at=sheet.created_at,
             updated_at=sheet.updated_at,
+            ended_at=sheet.ended_at,
             discord=await self.discord_schema(sheet, guild_id=guild_id),
         )
+
+    # --- Raid recap ------------------------------------------------------------------------------------------
+
+    async def _raid_pulls(self, sheet: SoftresSheetRow) -> list[PullRow]:
+        """The recorded pulls of ``sheet``'s raid, oldest first.
+
+        A pull is only linked to a sheet with a start time, so an unlinked one also counts when the sheet's
+        creator uploaded it during the raid.
+        """
+        if sheet.loot:
+            times = [datetime.fromtimestamp(row["at"], tz=UTC) for row in sheet.loot]
+            start, end = min(times) - _RECAP_MARGIN, max(times) + _RECAP_MARGIN
+        else:
+            start = sheet.starts_at - _RECAP_MARGIN if sheet.starts_at else sheet.created_at
+            end = (sheet.starts_at or sheet.created_at) + _RECAP_NIGHT
+        unlinked = (
+            PullRow.softres_sheet_id.is_(None)
+            & (PullRow.uploaded_by == sheet.created_by)
+            & PullRow.started_at.between(start, end)
+        )
+        statement = (
+            select(PullRow)
+            .where(or_(PullRow.softres_sheet_id == sheet.id, unlinked))
+            .order_by(PullRow.started_at)
+            .options(load_only(*_RECAP_PULL_COLUMNS))
+        )
+        pulls = (await self.repository.session.execute(statement)).scalars()
+        encounters = set(_encounter_names(sheet.raid))
+        return [pull for pull in pulls if _pull_boss(pull) in encounters]
+
+    async def _set_ended(self, sheet: SoftresSheetRow, at: datetime | None) -> None:
+        """Ends (and locks) or reopens ``sheet``'s raid. Ending marks every boss with a kill or loot as down."""
+        sheet.ended_at = at
+        if at is None:
+            return
+        sheet.locked_at = sheet.locked_at or at
+        killed = {_pull_boss(pull) for pull in await self._raid_pulls(sheet) if pull.success}
+        looted = {boss["name"] for boss in _loot_bosses(sheet.raid, {row["id"] for row in sheet.loot}).values()}
+        down = set(sheet.downed_bosses) | killed | looted
+        sheet.downed_bosses = [name for name in _encounter_names(sheet.raid) if name in down]
+
+    async def recap(
+        self,
+        sheet: SoftresSheetRow,
+        *,
+        member: Member | None,
+    ) -> SoftresRecap:
+        """The raid in the order it happened: each boss with its kill and who got what from it."""
+        pulls = await self._raid_pulls(sheet)
+        entries = {entry.character_key: entry for entry in await self._entries(sheet.id)}
+        raid, ended_at, downed, rows = sheet.raid, sheet.ended_at, set(sheet.downed_bosses), list(sheet.loot)
+        catalog = {item["id"]: item for boss in _raid_catalog()[raid]["bosses"] for item in boss["loot"]}
+        sources = _loot_bosses(raid, {row["id"] for row in rows}, encounters_only=False)
+
+        groups: dict[str, SoftresRecapBoss] = {}
+
+        def group(name: str) -> SoftresRecapBoss:
+            if name not in groups:
+                encounter = name not in (*_PSEUDO_BOSS_NAMES, _OTHER_DROPS)
+                groups[name] = SoftresRecapBoss(
+                    name=name, encounter=encounter, down=name in downed, killed_at=None, pulls=0, loot=[]
+                )
+            return groups[name]
+
+        first_seen: dict[str, datetime] = {}
+        for pull in pulls:
+            boss = group(_pull_boss(pull))
+            first_seen.setdefault(boss.name, pull.started_at)
+            if boss.killed_at is not None:
+                continue
+            boss.pulls += 1
+            if pull.success:
+                boss.down, boss.best_pct, boss.fight_ms = True, None, pull.fight_ms
+                boss.killed_at = pull.started_at + timedelta(milliseconds=pull.fight_ms)
+                boss.pull_id = pull.public_id if member is not None and member.is_guild_member else None
+            elif pull.boss_hp_pct_end is not None:
+                boss.best_pct = min(pull.boss_hp_pct_end, boss.best_pct if boss.best_pct is not None else 100.0)
+
+        for row in sorted(rows, key=lambda row: row["at"]):
+            source = sources.get(row["id"])
+            name = source["name"] if source is not None and source["name"] != "Unassigned" else _OTHER_DROPS
+            item = catalog.get(row["id"], {})
+            character = " ".join(row["to"].replace("-", " ", 1).split()) if row.get("to") else None
+            entry = entries.get(character_key(character)) if character else None
+            at = datetime.fromtimestamp(row["at"], tz=UTC)
+            boss = group(name)
+            boss.down = boss.down or boss.encounter
+            first_seen.setdefault(name, at)
+            boss.loot.append(
+                SoftresLoot(
+                    item_id=row["id"],
+                    name=item.get("name") or row.get("name") or f"Item {row['id']}",
+                    slot=item.get("slot", ""),
+                    quality=QUALITY_LABELS.get(item.get("quality", 4), _UNKNOWN_QUALITY),
+                    icon=item.get("icon"),
+                    kind=row["kind"],
+                    character=character,
+                    wow_class=_safe_wow_class(entry.wow_class) if entry is not None else None,
+                    from_character=row["from"].replace("-", " ", 1) if row.get("from") else None,
+                    detail=row.get("how"),
+                    reserved=entry is not None and row["id"] in entry.items,
+                    at=at,
+                )
+            )
+        for name in _encounter_names(raid):
+            if name in downed:
+                group(name)
+
+        def position(boss: SoftresRecapBoss) -> tuple[int, float]:
+            when = boss.killed_at or first_seen.get(boss.name)
+            return (0 if boss.encounter else 1, when.timestamp() if when else float("inf"))
+
+        started = min(first_seen.values(), default=None)
+        return SoftresRecap(started_at=started, ended_at=ended_at, bosses=sorted(groups.values(), key=position))
 
     # --- Identity ----------------------------------------------------------------------------------------------
 
@@ -1697,13 +1874,51 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         return changed
 
     @staticmethod
+    def _addon_unchanged(kept: str | None, message: str) -> dict[str, str]:
+        """The result when no reserve or kill changed: ``kept`` if the loot log or raid end did, else ``message``."""
+        return {"status": "applied" if kept else "unchanged", "message": kept or message}
+
+    @staticmethod
     def _addon_result_message(added: int, updated: int, removed: int, *, sheet_changed: bool) -> dict[str, str]:
-        if not (added or updated or removed or sheet_changed):
-            return {"status": "unchanged", "message": "No changes to apply."}
         parts = [f"{n} {label}" for n, label in ((added, "added"), (updated, "updated"), (removed, "removed")) if n]
         if sheet_changed:
             parts.append("settings/kills updated")
         return {"status": "applied", "message": "Applied: " + ", ".join(parts) + "."}
+
+    async def _save_addon_recap(
+        self, sheet: SoftresSheetRow, update: SoftresAddonUpdate, *, actor: Member, actor_label: str
+    ) -> bool:
+        """Stores the addon's loot log and raid end on ``sheet``. Returns whether anything changed."""
+        changed = False
+        if update.loot is not None and (sheet.loot_by in {None, actor.id} or sheet.created_by == actor.id):
+            loot = [row.model_dump(by_alias=True, exclude_none=True) for row in update.loot]
+            if loot != sheet.loot:
+                sheet.loot, sheet.loot_by = loot, actor.id
+                changed = True
+        sent = datetime.fromtimestamp(update.ended_at, tz=UTC) if update.ended_at is not None else None
+        # Act on a new end or reopen only. Repeating the last one must not undo a change made on the site.
+        if sent != sheet.addon_ended_at:
+            sheet.addon_ended_at = sent
+            changed = True
+            if (sent is None) != (sheet.ended_at is None):
+                before = _sheet_state(sheet)
+                await self._set_ended(sheet, sent)
+                if sent is not None:
+                    down = set(sheet.downed_bosses) | set(update.downed_bosses)
+                    sheet.downed_bosses = [name for name in _encounter_names(sheet.raid) if name in down]
+                await self._log(
+                    sheet.id,
+                    action="ended" if sent is not None else "reopened",
+                    character=None,
+                    before=[],
+                    after=[],
+                    detail=_describe_sheet_change(sheet, before),
+                    actor=actor_label,
+                    commit=False,
+                )
+        if changed:
+            await self.repository.session.flush()
+        return changed
 
     async def apply_addon_update(
         self,
@@ -1715,12 +1930,13 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
     ) -> dict[str, str]:
         """Merges a SideQuest addon's offline SR/kill edits (a decoded `SQR1:` payload) back into its sheet.
 
-        Authority is strictly ``sheet.created_by == actor.id`` or ``acting_as_officer`` -- the caller computes
-        the latter from the real guild roles, never the payload. Everything is validated (raid match, item
-        catalog, hard reserves, boss plan, boss names) before anything is written, so a reject never applies
-        part of the update. Does not commit; the manual endpoint commits once it returns, and a caller with its
-        own session (Companion) commits on its own terms. See ``_addon_update_base`` for the ordering/conflict
-        rules and ``_merge_addon_entries``/``_merge_addon_sheet_fields`` for the merge itself.
+        Authority is strictly ``sheet.created_by == actor.id`` or ``acting_as_officer`` -- the caller computes the
+        latter from the real guild roles, never the payload. Everything is validated (raid match, item catalog, hard
+        reserves, boss plan, boss names) before any reserve or kill is written, so a reject never applies part of
+        them. The loot log and raid end can't conflict with a site edit, so they are committed first and kept either
+        way (``_save_addon_recap``). Does not commit the rest; the manual endpoint commits once it returns, and a
+        caller with its own session (Companion) commits on its own terms. See ``_addon_update_base`` for the
+        ordering/conflict rules and ``_merge_addon_entries``/``_merge_addon_sheet_fields`` for the merge itself.
         """
         update = self._parse_addon_payload(payload)
         if expected_code is not None and update.code != expected_code:
@@ -1746,13 +1962,26 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             msg = "This payload is for a different raid"
             raise ValidationException(msg)
 
-        payload_hash = hashlib.sha256(update.model_dump_json().encode()).hexdigest()
-        entries = await self._addon_update_base(sheet, update, payload_hash)
+        actor_label = f"Addon: {actor.display_name}"
+        saved = await self._save_addon_recap(sheet, update, actor=actor, actor_label=actor_label)
+        if saved:
+            # Loot can't clash with anyone's picks, so keep it even if the picks below are refused.
+            await session.commit()
+            sheet = (await session.execute(statement.execution_options(populate_existing=True))).scalar_one()
+
+        payload_hash = hashlib.sha256(update.model_dump_json(exclude={"loot", "ended_at"}).encode()).hexdigest()
+        kept = "Loot saved." if saved else None
+        try:
+            entries = await self._addon_update_base(sheet, update, payload_hash)
+        except HTTPException as exc:
+            if exc.status_code != HTTP_409_CONFLICT or sheet.ended_at is None:
+                raise
+            # The raid is over: the site's picks stand, and there is nothing left for the leader to reconcile.
+            return self._addon_unchanged(kept, "This raid has ended. The website kept its own reserves.")
         if entries is None:
-            return {"status": "unchanged", "message": "This update was already applied."}
+            return self._addon_unchanged(kept, "This update was already applied.")
         validated_plan = self._validate_addon_update(sheet, update)
 
-        actor_label = f"Addon: {actor.display_name}"
         now = datetime.now(UTC)
         added, updated, removed = await self._merge_addon_entries(
             sheet, update, entries, actor_label=actor_label, at=now
@@ -1780,4 +2009,6 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         sheet.addon_fingerprint = _sheet_fingerprint(sheet, fresh_entries)
         await session.flush()
 
+        if not (added or updated or removed or sheet_changed):
+            return self._addon_unchanged(kept, "No changes to apply.")
         return self._addon_result_message(added, updated, removed, sheet_changed=sheet_changed)

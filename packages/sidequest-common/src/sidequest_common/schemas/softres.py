@@ -33,6 +33,7 @@ MAX_ADDON_ITEMS_PER_ENTRY = 12
 the real limit, enforced at apply time."""
 MAX_ADDON_HARD_RESERVES = 200
 MAX_ADDON_BOSS_NAMES = 60
+MAX_ADDON_LOOT = 200
 MAX_ADDON_PAYLOAD_CHARS = 400_000
 """Bounds the raw `SQR1:` string before it's even base64-decoded."""
 MAX_ADDON_PAYLOAD_BYTES = 300_000
@@ -183,6 +184,7 @@ class SoftresSheet(BaseModel):
     mine: SoftresEntry | None = Field(description="The viewer's own entry, found by member, Battle.net, or token.")
     created_at: datetime
     updated_at: datetime
+    ended_at: datetime | None = Field(default=None, description="When the leader ended the raid.")
     discord: SoftresSheetDiscord | None = Field(
         default=None, description="The sheet's one-click PUG Discord group, if one was ever requested."
     )
@@ -202,6 +204,7 @@ class SoftresSheetSummary(BaseModel):
     entry_count: int
     leader_name: str
     created_at: datetime
+    ended_at: datetime | None = None
 
 
 class SoftresDeletedSheet(SoftresSheetSummary):
@@ -274,6 +277,9 @@ class SoftresSheetUpdate(BaseModel):
     boss_plan: SoftresBossPlan | None = None
     extra_items: list[int] | None = Field(default=None, max_length=MAX_EXTRA_ITEMS)
     locked: bool | None = None
+    ended: bool | None = Field(
+        default=None, description="`true` ends the raid and locks the sheet; `false` reopens it, leaving it locked."
+    )
 
 
 class SoftresEntryIn(BaseModel):
@@ -312,6 +318,8 @@ class SoftresChange(BaseModel):
         "settings",
         "locked",
         "unlocked",
+        "ended",
+        "reopened",
         "deleted",
         "restored",
         "discord_requested",
@@ -348,6 +356,59 @@ class SoftresAddonEntryIn(BaseModel):
     items: list[int] = Field(min_length=1, max_length=MAX_ADDON_ITEMS_PER_ENTRY)
 
 
+class SoftresAddonLoot(BaseModel):
+    """One drop in the addon's loot log: awarded, set aside to disenchant, or just looted or traded."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: int = Field(ge=1, le=2_147_483_647)
+    name: str | None = Field(default=None, max_length=100)
+    kind: Literal["award", "de", "looted", "traded"]
+    to: str | None = Field(default=None, max_length=60)
+    from_: str | None = Field(alias="from", default=None, max_length=60)
+    how: str | None = Field(default=None, max_length=60, description="e.g. `SR roll 87`.")
+    at: int = Field(ge=1_700_000_000, le=4_000_000_000, description="Unix seconds.")
+
+
+class SoftresLoot(BaseModel):
+    """One drop in a raid recap."""
+
+    item_id: int
+    name: str
+    slot: str
+    quality: str = Field(description="Upper-case quality constant, e.g. `EPIC`.")
+    icon: str | None = Field(description="Wowhead icon name; `null` for an item outside the raid's loot table.")
+    kind: Literal["award", "de", "looted", "traded"]
+    character: str | None = Field(description="Who has it; `null` for an item set aside to disenchant.")
+    wow_class: WowClass | None = Field(default=None, description="From the character's reserve, if they made one.")
+    from_character: str | None = Field(default=None, description="Who handed it over in a trade.")
+    detail: str | None = Field(default=None, description="How it was won, e.g. `SR roll 87`.")
+    reserved: bool = Field(description="Whether that character had soft-reserved it.")
+    at: datetime
+
+
+class SoftresRecapBoss(BaseModel):
+    """One boss (or `Trash`/`Other drops`) in a raid recap, with its loot in the order it was handed out."""
+
+    name: str
+    encounter: bool = Field(description="False for the `Trash` and `Other drops` groups.")
+    down: bool
+    killed_at: datetime | None = Field(description="From the recorded kill; `null` if no pull log covers it.")
+    fight_ms: int | None = None
+    pulls: int = Field(description="Recorded attempts, the kill included.")
+    best_pct: float | None = Field(default=None, description="Lowest boss health reached, when it wasn't killed.")
+    pull_id: str | None = Field(default=None, description="The kill's pull review; guild members only.")
+    loot: list[SoftresLoot]
+
+
+class SoftresRecap(BaseModel):
+    """`GET /api/softres/{code}/recap`: the raid in the order it happened."""
+
+    started_at: datetime | None
+    ended_at: datetime | None
+    bosses: list[SoftresRecapBoss]
+
+
 class SoftresAddonUpdate(BaseModel):
     """A decoded `SQR1:` addon-return payload: a GM's offline soft-reserve edits and boss kills, merged back.
 
@@ -367,6 +428,12 @@ class SoftresAddonUpdate(BaseModel):
     boss_plan: SoftresBossPlan | None = None
     downed_bosses: list[str] = Field(default_factory=list, max_length=MAX_ADDON_BOSS_NAMES)
     revived_bosses: list[str] = Field(default_factory=list, max_length=MAX_ADDON_BOSS_NAMES)
+    loot: list[SoftresAddonLoot] | None = Field(
+        default=None, max_length=MAX_ADDON_LOOT, description="The addon's whole loot log for this sheet."
+    )
+    ended_at: int | None = Field(
+        default=None, ge=1_700_000_000, le=4_000_000_000, description="Unix seconds when the leader ended the raid."
+    )
 
 
 class SoftresAddonUpload(BaseModel):

@@ -32,6 +32,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = REPO_ROOT / "api/src/sidequest_api/domain/softres/raid_loot.json"
 GUIDES = REPO_ROOT / "website/src/data/raids"
 WOWTBC = "https://wowtbc.gg"
+WOWHEAD_TOOLTIP = "https://nether.wowhead.com/forever/tooltip/item/{item_id}"
 QUALITIES = {1: "common", 2: "uncommon", 3: "rare", 4: "epic"}
 OTHER_DROPS = ("Unassigned", "Trash")
 
@@ -282,6 +283,27 @@ def _refresh_drops(raids: list[dict[str, Any]]) -> None:
             raid["source"] += f" Updated with discovered drops from {WOWTBC}{path}"
 
 
+def add_icons(raids: list[dict[str, Any]], known: dict[int, str]) -> None:
+    """Set each item's Wowhead icon name, asking only for items not in ``known``. Battle.net has none of these."""
+    with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=30.0) as client:
+        for item in (item for raid in raids for boss in raid["bosses"] for item in boss["loot"]):
+            icon = known.get(item["id"])
+            if icon is None:
+                response = client.get(WOWHEAD_TOOLTIP.format(item_id=item["id"]))
+                icon = response.json().get("icon") if response.is_success else None
+            if icon and re.fullmatch(r"[\w-]+", icon):
+                item["icon"] = known[item["id"]] = icon.lower()
+
+
+def _known_icons(path: Path) -> dict[int, str]:
+    """Item id to icon name from the last catalog written to ``path``."""
+    if not path.exists():
+        return {}
+    raids = json.loads(path.read_text(encoding="utf-8"))["raids"]
+    items = (item for raid in raids for boss in raid["bosses"] for item in boss["loot"])
+    return {item["id"]: item["icon"] for item in items if "icon" in item}
+
+
 def _guide_data(raid: dict[str, Any]) -> dict[str, Any]:
     guide = json.loads((GUIDES / f"{raid['slug']}.json").read_text(encoding="utf-8"))
     stops = {
@@ -357,6 +379,7 @@ def main() -> None:
     raids = catalog["raids"]
     if args.addon_dir is None:
         _refresh_drops(raids)
+    add_icons(raids, _known_icons(args.output))
     guides = [_guide_data(raid) for raid in raids] if args.sync_guides else []
     for guide in guides:
         path = GUIDES / f"{guide['slug']}.json"

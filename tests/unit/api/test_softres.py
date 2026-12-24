@@ -12,7 +12,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from io import StringIO
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock
 from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
@@ -26,6 +26,7 @@ from sidequest_api.app import create_app
 from sidequest_api.domain.softres.services import SoftresService
 from sidequest_api.domain.softres.softres_it import ImportedRaid
 from sidequest_common.models import BattlenetCharacter, GroupSession, Member, WowCharacter
+from sidequest_common.models import Pull as PullRow
 from sidequest_common.models import SoftresEntry as SoftresEntryRow
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
 from sidequest_common.schemas import (
@@ -123,6 +124,8 @@ def _sqr1(
     downed_bosses: list[str] | None = None,
     revived_bosses: list[str] | None = None,
     boss_plan: dict | None = None,
+    loot: list[dict] | None = None,
+    ended_at: int | None = None,
 ) -> str:
     """Builds a ``SQR1:`` addon-return string, like the SideQuest addon would upload."""
     payload: dict = {
@@ -138,6 +141,10 @@ def _sqr1(
     }
     if boss_plan is not None:
         payload["boss_plan"] = boss_plan
+    if loot is not None:
+        payload["loot"] = loot
+    if ended_at is not None:
+        payload["ended_at"] = ended_at
     encoded = base64.b64encode(json.dumps(payload).encode()).decode()
     return f"{SOFTRES_ADDON_RETURN_PREFIX}{encoded}"
 
@@ -1977,3 +1984,184 @@ async def test_apply_addon_update_legacy_imported_sheet_accepts_first_update_wit
     assert response.json()["status"] == "applied"
     characters = {e["character"] for e in (await softres_client.get(f"/api/softres/{code}")).json()["entries"]}
     assert characters == {"Legacy One"}
+
+
+# --- Raid recap and ending a raid ------------------------------------------------------------------------------
+
+RAID_NIGHT = datetime(2026, 12, 24, 6, 0, tzinfo=UTC)
+
+
+def _at(minutes: float) -> datetime:
+    return RAID_NIGHT + timedelta(minutes=minutes)
+
+
+async def _add_pulls(
+    db_sessionmaker: async_sessionmaker[AsyncSession], code: str, *pulls: tuple[int, str, float, float | None]
+) -> None:
+    """Stores the sheet creator's 5-minute pulls as ``(encounter_id, name, start_minute, boss_hp_pct_end)``.
+
+    No health left is a kill."""
+    async with db_sessionmaker() as session:
+        uploader = await session.scalar(select(SoftresSheetRow.created_by).where(SoftresSheetRow.code == code))
+        for encounter_id, name, minute, left in pulls:
+            session.add(
+                PullRow(
+                    public_id=uuid4().hex[:14],
+                    guild_id=GUILD_ID,
+                    uploaded_by=uploader,
+                    encounter_id=encounter_id,
+                    encounter_name=name,
+                    zone="Hyjal Summit",
+                    difficulty_id=242,
+                    group_size=20,
+                    success=left is None,
+                    boss_hp_pct_end=left,
+                    fight_ms=300_000,
+                    started_at=_at(minute),
+                    ended_at=_at(minute + 5),
+                    payload_gz=b"",
+                )
+            )
+        await session.commit()
+
+
+def _loot(item_id: int, to: str | None, minute: float, *, kind: str = "award", how: str | None = "MS roll 34") -> dict:
+    row = {"id": item_id, "kind": kind, "at": int(_at(minute).timestamp())}
+    return row | ({"to": to} if to else {}) | ({"how": how} if how else {})
+
+
+async def test_recap_lists_bosses_in_kill_order_with_who_got_what(
+    softres_client: AsyncTestClient,
+    discord_state: dict,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    new_softres_app,
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9401)
+    code = sheet["code"]
+    await _add_pulls(
+        db_sessionmaker,
+        code,
+        (3344, "Ancient of Decay", 0, 40.0),
+        (3344, "Ancient of Decay", 10, None),
+        (3337, "Bandalar, Summit Guardian", 30, None),
+        (3342, "The Restoration of Ala'ro", 60, 62.0),
+        (3342, "The Restoration of Ala'ro", 70, 14.5),
+        (3337, "Bandalar, Summit Guardian", 60 * 24 * 7, 80.0),  # another week
+    )
+    payload = _sqr1(
+        code=code,
+        seq=1,
+        entries=[{"name": "Red-Fox", "class": "ROGUE", "items": [DREAMPIERCER]}],
+        loot=[
+            _loot(278992, "Red-Fox", 50, kind="looted", how=None) | {"name": "Mystery Ring"},
+            _loot(DREAMPIERCER, "Red-Fox", 37, how="SR roll 87"),
+            _loot(SEED_OF_ETERNITY, "Blue-Moon", 36),
+            _loot(WYRRAENDOR, None, 16, kind="de", how=None),
+        ],
+    )
+    applied = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json={"payload": payload})
+    assert applied.status_code == 200, applied.text
+
+    recap = (await softres_client.get(f"/api/softres/{code}/recap")).json()
+    names = [boss["name"] for boss in recap["bosses"]]
+    assert names == ["Ancient of Decay", "Bandalar", "Elder Minderel", "Other drops"]
+    decay, bandalar, minderel, other = recap["bosses"]
+    assert (decay["down"], decay["pulls"], decay["best_pct"]) == (True, 2, None)
+    assert datetime.fromisoformat(decay["killed_at"]) == _at(15)
+    assert [(row["kind"], row["character"]) for row in decay["loot"]] == [("de", None)]
+    assert [row["item_id"] for row in bandalar["loot"]] == [SEED_OF_ETERNITY, DREAMPIERCER]
+    assert bandalar["pulls"] == 1
+    won = bandalar["loot"][1]
+    assert (won["character"], won["wow_class"], won["reserved"]) == ("Red Fox", "rogue", True)
+    assert won["detail"] == "SR roll 87"
+    assert won["icon"]
+    assert other["loot"][0]["icon"] is None
+    assert (minderel["down"], minderel["pulls"], minderel["best_pct"]) == (False, 2, 14.5)
+    assert (other["encounter"], other["loot"][0]["name"]) == (False, "Mystery Ring")
+    assert decay["pull_id"]
+    assert datetime.fromisoformat(recap["started_at"]) == _at(0)
+
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        public = (await visitor.get(f"/api/softres/{code}/recap")).json()
+    assert [boss["name"] for boss in public["bosses"]] == names
+    assert all(boss["pull_id"] is None for boss in public["bosses"])
+
+
+async def test_ending_a_raid_locks_the_sheet_marks_kills_and_can_be_undone(
+    softres_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9402, starts_at=RAID_NIGHT.isoformat())
+    path = f"/api/softres/{sheet['code']}"
+    await _add_pulls(
+        db_sessionmaker,
+        sheet["code"],
+        (3341, "Priestess of the Eclipse", 5, None),
+        (3342, "The Restoration of Ala'ro", 30, 9.0),
+    )
+    ended = (await softres_client.patch(path, json={"ended": True})).json()
+    assert ended["ended_at"] is not None
+    assert ended["locked"] is True
+    assert ended["downed_bosses"] == ["Anara Chillwind"]
+    listed = (await softres_client.get("/api/softres")).json()
+    assert next(row for row in listed if row["code"] == sheet["code"])["ended_at"] == ended["ended_at"]
+
+    again = (await softres_client.patch(path, json={"ended": True})).json()
+    assert again["ended_at"] == ended["ended_at"]
+    reopened = (await softres_client.patch(path, json={"ended": False})).json()
+    assert reopened["ended_at"] is None
+    history = (await softres_client.get(f"{path}/history")).json()
+    assert [row["action"] for row in history[:3]] == ["reopened", "settings", "ended"]
+    assert history[2]["detail"] == "Anara Chillwind down"
+
+
+async def test_addon_loot_and_raid_end_survive_newer_site_edits(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9403)
+    code = sheet["code"]
+    path, addon = f"/api/softres/{code}", ADDON_PATH_TEMPLATE.format(code=code)
+    generated_at = json.loads(base64.b64decode((await softres_client.get(f"{path}/addon")).json()["payload"][5:]))[
+        "generated_at"
+    ]
+    picked = await softres_client.post(f"{path}/entries", json={"character": "Site Pick", "items": [WYRRAENDOR]})
+    assert picked.status_code == 201, picked.text
+
+    def upload(**extra: Any) -> dict:
+        return {"payload": _sqr1(code=code, generated_at=generated_at, seq=2, entries=[], **extra)}
+
+    loot = [_loot(DREAMPIERCER, "Red-Fox", 37)]
+    refused = await softres_client.post(addon, json=upload(loot=loot))
+    assert refused.status_code == 409
+    recap = (await softres_client.get(f"{path}/recap")).json()
+    assert recap["bosses"][0]["loot"][0]["character"] == "Red Fox"
+
+    ended_at = int(_at(90).timestamp())
+    end = upload(loot=loot, ended_at=ended_at, downed_bosses=["Old Gloomlurker"])
+    ended = await softres_client.post(addon, json=end)
+    assert ended.status_code == 200, ended.text
+    assert ended.json()["status"] == "applied"
+    view = (await softres_client.get(path)).json()
+    assert datetime.fromisoformat(view["ended_at"]) == _at(90)
+    assert view["downed_bosses"] == ["Bandalar", "Old Gloomlurker"]
+    assert [entry["character"] for entry in view["entries"]] == ["Site Pick"]
+    assert (await softres_client.post(addon, json=end)).json()["status"] == "unchanged"
+
+    # Reopened on the site: the addon repeating its old end must not close it again.
+    await softres_client.patch(path, json={"ended": False})
+    assert (await softres_client.post(addon, json=end)).status_code == 409
+    assert (await softres_client.get(path)).json()["ended_at"] is None
+
+
+async def test_another_officers_addon_does_not_replace_the_leaders_loot(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9404)
+    code = sheet["code"]
+    addon = ADDON_PATH_TEMPLATE.format(code=code)
+    mine = _sqr1(code=code, seq=1, entries=[], loot=[_loot(DREAMPIERCER, "Red-Fox", 37)])
+    assert (await softres_client.post(addon, json={"payload": mine})).status_code == 200
+    await login_as(softres_client, discord_state, discord_id=9405, roles=[OFFICER_ROLE_ID])
+    theirs = _sqr1(code=code, seq=2, entries=[], loot=[_loot(DREAMPIERCER, "Someone-Else", 37, kind="looted")])
+    await softres_client.post(addon, json={"payload": theirs})
+    recap = (await softres_client.get(f"/api/softres/{code}/recap")).json()
+    assert recap["bosses"][0]["loot"][0]["character"] == "Red Fox"

@@ -84,9 +84,14 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         </div>
       </div>
       <nav class="sheet-shortcuts" aria-label="Sheet sections" id="sheet-shortcuts" hidden>
+        <a href="#h-recap" id="recap-shortcut" hidden>
+          Raid recap
+        </a>
         <a href="#h-everyone">Everyone</a>
         <a href="#h-share">Share</a>
-        <a href="#h-identity">My reserves</a>
+        <a href="#h-identity" id="identity-shortcut">
+          My reserves
+        </a>
         <a href="#h-loot">Loot table</a>
       </nav>
       <div id="empty-sheet-import" hidden>
@@ -101,6 +106,14 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           Join the raid's Discord
         </a>
       </div>
+    </section>
+
+    <section class="chamber" aria-labelledby="h-recap" id="recap-chamber" hidden>
+      <h2 class="chamber-title" id="h-recap">
+        Raid recap
+      </h2>
+      <p class="chamber-intro" id="recap-summary"></p>
+      <ol class="recap" id="recap-bosses"></ol>
     </section>
 
     <section class="chamber softres-share" aria-labelledby="h-share" id="share-chamber" hidden>
@@ -275,6 +288,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         <h3 id="h-leader">Leader tools</h3>
         <button type="button" class="btn-quiet" id="lock-toggle-btn">
           Lock now
+        </button>
+        <button type="button" class="btn-quiet" id="end-raid-btn">
+          End raid
         </button>
         <button type="button" class="btn" id="copy-addon-btn">
           Copy for addon
@@ -461,7 +477,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     type SoftresEntryBody,
     type SoftresIdentity,
     type SoftresItem,
+    type SoftresLoot,
     type SoftresRaid,
+    type SoftresRecap,
+    type SoftresRecapBoss,
     type SoftresSettingsBody,
     type SoftresSheet,
   } from "../../../scripts/softres";
@@ -530,6 +549,63 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const detailHtml = detail ? `<span class="softres-history-detail">${escapeHtml(detail)}</span>` : "";
     const who = change.character ? `${escapeHtml(change.character)} — ` : "";
     return `<li class="softres-history-row"><time>${new Date(change.at).toLocaleString()}</time>${who}${escapeHtml(action)} by ${escapeHtml(change.actor)}${detailHtml}</li>`;
+  }
+
+  function recapLootHtml(loot: SoftresLoot, time: Intl.DateTimeFormat): string {
+    const quality = qualityClass(loot.quality);
+    const icon = loot.icon
+      ? `<img src="https://wow.zamimg.com/images/wow/icons/large/${encodeURIComponent(loot.icon)}.jpg" alt="" width="40" height="40" loading="lazy" />`
+      : "";
+    const winner = loot.character
+      ? `<strong class="${loot.wow_class ? `cls-${loot.wow_class}` : ""}">${escapeHtml(loot.character)}</strong>`
+      : "<strong>Disenchant</strong>";
+    const how =
+      loot.kind === "traded"
+        ? `Traded by ${loot.from_character ?? "the raid"}`
+        : loot.kind === "looted"
+          ? "Looted, no roll recorded"
+          : loot.kind === "de"
+            ? "Set aside"
+            : (loot.detail ?? "Awarded");
+    return `
+      <li class="recap-loot">
+        <span class="recap-icon q-${quality}">${icon}</span>
+        <span class="recap-item">${itemLink(loot.item_id, loot.name, quality)}<small>${escapeHtml(loot.slot)}</small></span>
+        <span class="recap-winner">${winner}<small>${escapeHtml(how)}</small></span>
+        <time datetime="${loot.at}">${time.format(new Date(loot.at))}</time>
+      </li>`;
+  }
+
+  function recapBossHtml(boss: SoftresRecapBoss, time: Intl.DateTimeFormat): string {
+    const facts: string[] = [];
+    if (boss.killed_at) {
+      facts.push(
+        boss.pulls === 1 ? "First pull" : `Pull ${boss.pulls}`,
+        `${Math.floor((boss.fight_ms ?? 0) / 60000)}:${String(Math.floor((boss.fight_ms ?? 0) / 1000) % 60).padStart(2, "0")} fight`,
+      );
+    } else if (boss.pulls > 0) {
+      const best = boss.best_pct === null ? "" : ` · best ${Math.round(boss.best_pct)}%`;
+      facts.push(`${boss.pulls} ${boss.pulls === 1 ? "pull" : "pulls"}${best}`);
+    }
+    if (boss.pull_id) {
+      facts.push(`<a href="/pulls/pull/?id=${encodeURIComponent(boss.pull_id)}">Pull review</a>`);
+    }
+    const when = boss.killed_at
+      ? `<time datetime="${boss.killed_at}">${time.format(new Date(boss.killed_at))}</time>`
+      : boss.encounter && !boss.down
+        ? "<span>Not killed</span>"
+        : "";
+    const loot =
+      boss.loot.length > 0
+        ? `<ul>${boss.loot.map((row) => recapLootHtml(row, time)).join("")}</ul>`
+        : boss.down
+          ? '<p class="aside">No loot recorded.</p>'
+          : "";
+    return `
+      <li class="recap-boss" data-down="${boss.down || !boss.encounter}">
+        <header><h3>${escapeHtml(boss.name)}</h3>${when}<p>${facts.join(" · ")}</p></header>
+        ${loot}
+      </li>`;
   }
 
   /** Content for the share panel's Discord-group area: a start/retry/restart button, a "working on it" message
@@ -656,6 +732,11 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const setNoteInput = requireElement<HTMLTextAreaElement>("set-note");
     const settingsStatusEl = requireElement("settings-status");
     const lockToggleBtn = requireElement<HTMLButtonElement>("lock-toggle-btn");
+    const endRaidBtn = requireElement<HTMLButtonElement>("end-raid-btn");
+    const recapChamber = requireElement("recap-chamber");
+    const recapSummary = requireElement("recap-summary");
+    const recapBosses = requireElement("recap-bosses");
+    const recapShortcut = requireElement("recap-shortcut");
     const addItemForm = requireElement<HTMLFormElement>("add-item-form");
     const addItemInput = requireElement<HTMLInputElement>("add-item-input");
     const addItemStatusEl = requireElement("add-item-status");
@@ -739,7 +820,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         noteLineEl.hidden = true;
       }
       lockStateEl.dataset.locked = String(sheet.locked);
-      lockStateEl.textContent = sheet.locked ? "Locked" : "Open";
+      lockStateEl.textContent = sheet.ended_at ? "Raid ended" : sheet.locked ? "Locked" : "Open";
+      requireElement("identity-chamber").hidden = Boolean(sheet.ended_at);
+      requireElement("identity-shortcut").hidden = Boolean(sheet.ended_at);
+      savePicksBtn.hidden = Boolean(sheet.ended_at);
       emptySheetImport.hidden = !sheet.can_manage || sheet.entry_count !== 0;
       requireElement("sheet-shortcuts").hidden = !sheet.can_manage;
       const players = `${sheet.entry_count} ${sheet.entry_count === 1 ? "player" : "players"}`;
@@ -762,6 +846,66 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         });
       }
     }
+
+    // ——— Raid recap ———
+
+    function renderRecap(recap: SoftresRecap): void {
+      if (!sheet) return;
+      const drops = recap.bosses.reduce((total, boss) => total + boss.loot.length, 0);
+      const killed = recap.bosses.filter((boss) => boss.encounter && boss.down);
+      recapChamber.hidden = !sheet.ended_at && drops === 0 && !recap.bosses.some((boss) => boss.pulls > 0);
+      recapShortcut.hidden = recapChamber.hidden;
+      if (recapChamber.hidden) return;
+      const summary = [
+        recap.started_at ? dateFormat.format(new Date(recap.started_at)) : null,
+        `${killed.length} ${killed.length === 1 ? "boss" : "bosses"} down`,
+        `${drops} ${drops === 1 ? "drop" : "drops"}`,
+      ].filter(Boolean);
+      recapSummary.textContent = summary.join(" · ");
+      if (drops === 0 && sheet.can_manage) {
+        recapSummary.textContent +=
+          ". To add loot, open Reserves > History in SideQuest, click End raid, then type /reload.";
+      }
+      recapBosses.innerHTML = recap.bosses.map((boss) => recapBossHtml(boss, timeFormat)).join("");
+      refreshWowheadLinks();
+    }
+
+    /** The sheet works without its recap, so a failure here only says so in the recap's place. */
+    async function loadRecap(): Promise<void> {
+      try {
+        renderRecap(await apiFetch<SoftresRecap>(`/api/softres/${code}/recap`, { signal }));
+      } catch (err) {
+        if (signal.aborted) return;
+        recapChamber.hidden = false;
+        recapBosses.innerHTML = "";
+        recapSummary.textContent = `Couldn't load the raid recap. ${statusMessage(err)}`;
+      }
+    }
+
+    endRaidBtn.addEventListener(
+      "click",
+      () => {
+        if (!sheet) return;
+        const ended = !sheet.ended_at;
+        endRaidBtn.disabled = true;
+        void (async () => {
+          try {
+            await apiFetch(`/api/softres/${code}`, { method: "PATCH", body: JSON.stringify({ ended }), signal });
+            await refresh();
+            exportStatusEl.dataset.tone = "";
+            exportStatusEl.textContent = ended
+              ? "Raid ended and sheet locked."
+              : "Raid reopened. The sheet is still locked.";
+          } catch (err) {
+            exportStatusEl.dataset.tone = "error";
+            exportStatusEl.textContent = statusMessage(err);
+          } finally {
+            endRaidBtn.disabled = false;
+          }
+        })();
+      },
+      { signal },
+    );
 
     // ——— Identity ———
 
@@ -1706,6 +1850,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       setHideInput.checked = sheet.hide_reserves;
       setNoteInput.value = sheet.note;
       lockToggleBtn.textContent = sheet.locked ? "Unlock" : "Lock now";
+      endRaidBtn.textContent = sheet.ended_at ? "Reopen raid" : "End raid";
     }
 
     // ——— Share panel ———
@@ -2055,6 +2200,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         return;
       }
       sheet = await fetchSoftresSheet(code, { signal });
+      void loadRecap();
       if (raid) itemsById = raidItemMap(raid, sheet.extra_items);
       myPicks = sheet.mine?.items ?? [];
       renderAll();
@@ -2109,6 +2255,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         contentEl.hidden = false;
         void loadWowheadTooltips();
         renderAll();
+        void loadRecap();
       } catch (err) {
         statusEl.dataset.tone = "error";
         statusEl.textContent =

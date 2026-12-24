@@ -103,6 +103,7 @@ import {
   SOFTRES_HISTORY,
   SOFTRES_IDENTITY_SIGNED_OUT,
   SOFTRES_RAIDS,
+  SOFTRES_RECAP,
   SOFTRES_SHEET,
   RECRUITING,
   RECRUITMENT_DRIVE,
@@ -289,6 +290,7 @@ export const test = base.extend<{ site: Site }>({
       entry_count: softresSheet.entries.length,
       leader_name: softresSheet.leader_name,
       created_at: softresSheet.created_at,
+      ended_at: softresSheet.ended_at,
     });
     let softresMyEntryId: string | null = null;
     let softresMyToken: string | null = null;
@@ -323,6 +325,12 @@ export const test = base.extend<{ site: Site }>({
     await context.route(
       (url) => url.origin !== origin,
       (route) => route.fulfill({ status: 204 }),
+    );
+    await context.route("https://wow.zamimg.com/images/wow/icons/**", (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56"><rect width="56" height="56" fill="#345"/></svg>',
+      }),
     );
     await context.route("**/api/**", async (route) => {
       const request = route.request();
@@ -1636,6 +1644,10 @@ export const test = base.extend<{ site: Site }>({
           softresSheet.locked_at = null;
           softresSheet.locks_at = null;
         }
+        if (body.ended !== undefined) {
+          softresSheet.ended_at = body.ended ? new Date().toISOString() : null;
+          softresSheet.locked ||= body.ended;
+        }
         if (body.title !== undefined) {
           softresSheet.title = body.title;
         }
@@ -1808,6 +1820,9 @@ export const test = base.extend<{ site: Site }>({
           softresMyToken = null;
         }
         return route.fulfill({ status: 204 });
+      }
+      if (path === `/api/softres/${softresSheet.code}/recap` && method === "GET") {
+        return json(route, { ...SOFTRES_RECAP, ended_at: softresSheet.ended_at });
       }
       if (softresHistoryMatch && method === "GET") {
         if (!me) {

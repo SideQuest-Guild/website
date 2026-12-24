@@ -69,6 +69,14 @@ class SoftresSheet(UUIDAuditBase):
     addon_generated_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
     addon_fingerprint: Mapped[str | None] = mapped_column(String(64), default=None)
     addon_payload_hash: Mapped[str | None] = mapped_column(String(64), default=None)
+    loot: Mapped[list[dict]] = mapped_column(JsonB, default=list, server_default="[]")
+    """Who got what, newest first: the addon's own log (``SoftresAddonLoot`` rows), replaced whole on each sync."""
+    loot_by: Mapped[int | None] = mapped_column(ForeignKey("member.id", ondelete="SET NULL"), default=None)
+    """Whose addon ``loot`` came from. Only they or the sheet's creator may replace it."""
+    ended_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
+    """Set when the leader ends the raid, here or in the addon."""
+    addon_ended_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
+    """The last ``ended_at`` the addon sent, so a repeated sync can't re-end a raid reopened on the site."""
     deleted_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), index=True, default=None)
     """Set while a deleted sheet can still be restored. Every normal lookup must treat it as gone."""
     deleted_by: Mapped[str | None] = mapped_column(Text, default=None)

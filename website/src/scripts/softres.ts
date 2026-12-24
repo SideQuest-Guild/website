@@ -68,11 +68,52 @@ export type SoftresSheet = {
   discord: SoftresDiscord | null;
   created_at: string;
   updated_at: string;
+  ended_at: string | null;
 };
+
+/** One drop in a raid recap. `character` is null for an item set aside to disenchant. */
+export type SoftresLoot = {
+  item_id: number;
+  name: string;
+  slot: string;
+  quality: string;
+  icon: string | null;
+  kind: "award" | "de" | "looted" | "traded";
+  character: string | null;
+  wow_class: CharClass | null;
+  from_character: string | null;
+  detail: string | null;
+  reserved: boolean;
+  at: string;
+};
+
+export type SoftresRecapBoss = {
+  name: string;
+  encounter: boolean;
+  down: boolean;
+  killed_at: string | null;
+  fight_ms: number | null;
+  pulls: number;
+  best_pct: number | null;
+  pull_id: string | null;
+  loot: SoftresLoot[];
+};
+
+/** `GET /api/softres/{code}/recap`: bosses in the order they died, each with who got what. */
+export type SoftresRecap = { started_at: string | null; ended_at: string | null; bosses: SoftresRecapBoss[] };
 
 export type SoftresSheetSummary = Pick<
   SoftresSheet,
-  "code" | "title" | "raid" | "raid_name" | "starts_at" | "locked" | "entry_count" | "leader_name" | "created_at"
+  | "code"
+  | "title"
+  | "raid"
+  | "raid_name"
+  | "starts_at"
+  | "locked"
+  | "entry_count"
+  | "leader_name"
+  | "created_at"
+  | "ended_at"
 >;
 
 /** `GET /api/softres/deleted`: a sheet its creator or an officer can bring back until `erased_at`. */
@@ -107,6 +148,8 @@ export type SoftresChangeAction =
   | "settings"
   | "locked"
   | "unlocked"
+  | "ended"
+  | "reopened"
   | "deleted"
   | "restored";
 
@@ -138,6 +181,8 @@ export type SoftresSettingsBody = {
   extra_items?: number[];
   /** PATCH only: `true` sets `locked_at` now, `false` clears `locked_at` AND `locks_at`. */
   locked?: boolean;
+  /** PATCH only: `true` ends the raid and locks the sheet, `false` reopens it. */
+  ended?: boolean;
   /** POST only: create then request a one-click PUG Discord group in the same call. */
   discord_group?: boolean;
 };

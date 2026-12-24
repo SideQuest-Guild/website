@@ -1,7 +1,7 @@
 // The /softres/ "Import a softres.it sheet" panel: a guild member pastes a softres.it raid link to bring in a
 // one-time snapshot (POST /api/softres/import/softres-it), and the ?softres=<code> prefill that a shared link uses
 // to fill (never submit) that field, surviving a sign-in redirect for a signed-out visitor.
-import { MEMBER, OFFICER } from "./data";
+import { MEMBER, OFFICER, SOFTRES_SHEET } from "./data";
 import { expect, test } from "./fixtures";
 
 test("a guild member imports a softres.it sheet and lands on its native page", async ({ page, site }) => {
@@ -57,6 +57,38 @@ test("a deleted sheet can be restored from the sheet list", async ({ page, site 
   await expect(page.locator("#softres-restore-status")).toContainText("Restored");
   await expect(page.locator("#softres-sheet-list li")).toHaveCount(1);
   await expect(deleted).toBeHidden();
+});
+
+test("ending a raid shows who got what from each boss, in kill order", async ({ page, site }) => {
+  site.signIn(OFFICER);
+  await page.goto(`/softres/sheet/?id=${SOFTRES_SHEET.code}`);
+  const recap = page.locator("#recap-chamber");
+  await expect(recap.getByRole("heading", { level: 3 })).toHaveText([
+    "Ancient of Decay",
+    "Bandalar",
+    "Elder Minderel",
+    "Other drops",
+  ]);
+  const boss = (name: string) => recap.locator(".recap-boss", { has: page.getByRole("heading", { name }) });
+  await expect(boss("Ancient of Decay").locator(".recap-loot").first()).toContainText(
+    /Wyr'raendor.*Legs Behindhead.*SR roll 87/s,
+  );
+  await expect(boss("Ancient of Decay").locator(".recap-loot").nth(1)).toContainText(/Seed of Unreason.*Disenchant/s);
+  await expect(boss("Ancient of Decay")).toContainText("Pull 2 · 3:05 fight");
+  await expect(boss("Bandalar")).toContainText(/Dreampiercer.*Nox Zul.*Traded by Legs Behindhead/s);
+  await expect(boss("Bandalar").getByRole("link", { name: "Pull review" })).toHaveAttribute("href", /recap-kill-pull/);
+  await expect(boss("Elder Minderel")).toContainText(/Not killed.*5 pulls · best 1[45]%/s);
+  await expect(boss("Other drops")).toContainText("Looted, no roll recorded");
+  await expect(recap.locator(".recap-icon img")).toHaveCount(3);
+
+  await page.getByRole("button", { name: "End raid" }).click();
+  await expect(page.locator("#sheet-lock-state")).toHaveText("Raid ended");
+  await expect(page.locator("#identity-chamber")).toBeHidden();
+  await expect(page.locator("#save-picks-btn")).toBeHidden();
+  expect(await recap.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await page.getByRole("button", { name: "Reopen raid" }).click();
+  await expect(page.locator("#sheet-lock-state")).toHaveText("Locked");
+  await expect(page.locator("#identity-chamber")).toBeVisible();
 });
 
 test("leader tools open above the roster and keep player picks while switching panels", async ({ page, site }) => {

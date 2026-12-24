@@ -47,6 +47,7 @@ from sidequest_common.schemas import (
     SoftresIdentity,
     SoftresImport,
     SoftresRaid,
+    SoftresRecap,
     SoftresSheet,
     SoftresSheetCreate,
     SoftresSheetFromDiscord,
@@ -350,7 +351,8 @@ class SoftresController(Controller):
         summary="Update a soft-reserves sheet",
         description=(
             "Updates the present fields of a sheet (manager: its creator or an officer). `raid` may not be "
-            "changed. `locked: true` sets `locked_at` to now; `locked: false` clears `locked_at` and `locks_at`."
+            "changed. `locked: true` sets `locked_at` to now; `locked: false` clears `locked_at` and `locks_at`. "
+            "`ended: true` ends the raid, locks the sheet and marks bosses with a kill or loot down."
         ),
         response_description="The updated sheet.",
     )
@@ -637,6 +639,26 @@ class SoftresController(Controller):
         )
 
     @get(
+        "/{code:str}/recap",
+        operation_id="GetSoftresRecap",
+        responses={404: SHEET_NOT_FOUND},
+        summary="Get a raid's loot recap",
+        description=(
+            "Returns the raid in the order it happened: each boss with its recorded kill, attempts, and who got "
+            "what from it. Loot comes from the leader's SideQuest addon, kills from uploaded pulls."
+        ),
+        response_description="The recap.",
+    )
+    async def get_recap(
+        self,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        optional_member: NamedDependency[Member | None],
+    ) -> SoftresRecap:
+        sheet = await softres_service.get_sheet(code)
+        return await softres_service.recap(sheet, member=optional_member)
+
+    @get(
         "/{code:str}/history",
         operation_id="GetSoftresHistory",
         security=SECURITY_SESSION,
@@ -694,7 +716,8 @@ class SoftresController(Controller):
             "pasted or auto-uploaded from the addon) back into the sheet (manager: its creator or an officer). "
             "Kills merge as a union with the site's, minus any boss the payload explicitly revives, so an older "
             "client's replay can never undo a kill the site already recorded. A duplicate upload of an update "
-            "already applied is a no-op (`unchanged`)."
+            "already applied is a no-op (`unchanged`). The addon's loot log and raid end are saved even when its "
+            "reserves are refused with a 409."
         ),
         response_description="Whether the update changed the sheet.",
     )

@@ -789,6 +789,126 @@
     min-height: 44px;
   }
 }
+/* ——— Raid recap: bosses down a rail in kill order, each with who got what ——— */
+.recap,
+.recap ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recap-boss {
+  position: relative;
+  padding: 0 0 26px 28px;
+  border-left: 1px solid var(--gold-2);
+}
+.recap-boss:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+.recap-boss::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: -6px;
+  width: 9px;
+  height: 9px;
+  background: var(--gold);
+  border: 1px solid var(--night);
+  transform: rotate(45deg);
+}
+.recap-boss[data-down="false"]::before {
+  background: var(--night);
+  border-color: var(--mist-2);
+}
+.recap-boss header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+}
+.recap-boss h3 {
+  margin: 0;
+  font: 500 20px var(--display);
+  color: var(--gold-hi);
+}
+.recap-boss[data-down="false"] h3 {
+  color: var(--mist);
+}
+.recap-boss :is(time, header > span) {
+  color: var(--mist-2);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.recap-boss header p {
+  margin: 0 0 0 auto;
+  font-size: 15px;
+  color: var(--mist);
+}
+.recap-boss > .aside {
+  margin: 4px 0 0;
+}
+.recap-loot {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 5.5em;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 8px 0;
+}
+.recap-loot + .recap-loot {
+  border-top: 1px solid var(--stone-2);
+}
+.recap-icon {
+  width: 40px;
+  height: 40px;
+  border: 1px solid currentColor;
+  background: var(--night-2);
+}
+.recap-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.recap-loot small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--mist-2);
+}
+.recap-item,
+.recap-winner {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.recap-winner strong {
+  font-weight: 600;
+}
+.recap-loot > time {
+  font-size: 14px;
+  text-align: right;
+}
+/* Wowhead's script adds its own tiny icon to every item link; this list already has a full-size one. */
+.recap-item .item-link {
+  padding-left: 0 !important;
+  background-image: none !important;
+}
+@media (max-width: 640px) {
+  .recap-boss {
+    padding-left: 18px;
+  }
+  .recap-boss header p {
+    flex-basis: 100%;
+    margin: 0;
+  }
+  .recap-loot {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+  .recap-icon {
+    grid-row: 1 / 3;
+    align-self: start;
+  }
+  .recap-item {
+    grid-column: 2 / -1;
+  }
+}
 #softres-deleted {
   margin-top: 28px;
 }
