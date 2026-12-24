@@ -185,11 +185,11 @@
           "name": "Shredder",
           "plan": "Clear the Mast Room before engaging. Fight well inside the room so Terrify sends players across cleared ground, not into the next tunnel.",
           "spots": {
-            "boss": [335, 159],
+            "boss": [334, 166],
             "tank": [335, 115],
             "melee": [335, 201],
             "healer": [213, 185],
-            "ranged": [398, 249]
+            "ranged": [402, 246]
           }
         },
         {
@@ -198,9 +198,9 @@
           "spots": {
             "boss": [301, 188],
             "tank": [297, 144],
-            "melee": [313, 227],
+            "melee": [314, 222],
             "healer": [213, 185],
-            "ranged": [398, 249]
+            "ranged": [402, 246]
           }
         }
       ],
@@ -285,7 +285,7 @@
             "boss": [317, 203],
             "tank": [326, 159],
             "melee": [301, 242],
-            "add": [434, 182],
+            "add": [430, 182],
             "healer": [202, 192],
             "ranged": [211, 267]
           }
@@ -297,7 +297,7 @@
             "boss": [317, 203],
             "tank": [326, 159],
             "melee": [403, 204],
-            "add": [434, 182],
+            "add": [430, 182],
             "third": [364, 148],
             "healer": [202, 192],
             "ranged": [276, 275]
@@ -522,7 +522,7 @@
           "plan": "Control the Squallshaper off to the side before crossing the deck. Tank Greenskin and the Pirate facing away from the path to the stern. Drop the Companion first.",
           "spots": {
             "boss": [302, 161],
-            "tank": [318, 124],
+            "tank": [310, 134],
             "add": [214, 170],
             "third": [348, 156],
             "fourth": [305, 224],
@@ -536,7 +536,7 @@
           "plan": "Leave the Squallshaper controlled. Step in behind the Pirate, then finish Greenskin without backing into the stern cabin or crossing his cleave.",
           "spots": {
             "boss": [302, 161],
-            "tank": [318, 124],
+            "tank": [310, 134],
             "add": [214, 170],
             "third": [348, 156],
             "melee": [354, 194],
@@ -612,9 +612,9 @@
             "tank": [303, 108],
             "add": [246, 155],
             "third": [355, 155],
-            "melee": [264, 188],
-            "healer": [307, 241],
-            "ranged": [307, 204]
+            "melee": [258, 186],
+            "healer": [306, 246],
+            "ranged": [306, 194]
           }
         },
         {
@@ -624,7 +624,7 @@
             "boss": [303, 145],
             "tank": [303, 108],
             "melee": [307, 187],
-            "healer": [307, 241],
+            "healer": [306, 246],
             "ranged": [355, 193]
           }
         },
@@ -634,13 +634,13 @@
           "spots": {
             "boss": [303, 145],
             "tank": [303, 108],
-            "add": [264, 124],
+            "add": [258, 114],
             "third": [351, 146],
-            "melee": [262, 160],
-            "healer": [307, 241],
+            "melee": [258, 158],
+            "healer": [306, 246],
             "ranged": [355, 193]
           },
-          "moves": [[305, 208, 264, 124]]
+          "moves": [[305, 208, 258, 114]]
         }
       ],
       "npc_id": 639,

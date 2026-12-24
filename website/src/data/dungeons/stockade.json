@@ -76,7 +76,12 @@
         {
           "name": "Enrage",
           "plan": "Turn Targorr toward the back wall and give melee his back. Keep the tank in sight from the doorway when Thrash and enrage overlap.",
-          "spots": { "boss": [320, 116], "tank": [320, 75], "melee": [318, 157], "healer": [322, 284] }
+          "spots": {
+            "boss": [320, 116],
+            "tank": [320, 75],
+            "melee": [318, 157],
+            "healer": [322, 284]
+          }
         }
       ],
       "npc_id": 1696,
@@ -148,7 +153,12 @@
         {
           "name": "Blocking",
           "plan": "Move in behind Kam while the tank holds him through the stun. Save damage cooldowns until Improved Blocking ends.",
-          "spots": { "boss": [347, 144], "tank": [338, 184], "melee": [366, 108], "healer": [292, 282] }
+          "spots": {
+            "boss": [347, 144],
+            "tank": [338, 184],
+            "melee": [366, 108],
+            "healer": [292, 282]
+          }
         }
       ],
       "npc_id": 1666,
@@ -361,7 +371,12 @@
         {
           "name": "Rare cell",
           "plan": "Take the cellmates at the opening first. If Bruegal is up, hold him inside with his back to the party so the healer can stay by the door.",
-          "spots": { "boss": [316, 173], "tank": [321, 131], "melee": [316, 215], "healer": [279, 286] }
+          "spots": {
+            "boss": [316, 173],
+            "tank": [322, 134],
+            "melee": [316, 215],
+            "healer": [279, 286]
+          }
         }
       ],
       "npc_id": 1720,
@@ -419,7 +434,7 @@
             "boss": [326, 186],
             "tank": [365, 203],
             "melee": [288, 164],
-            "healer": [257, 236],
+            "healer": [262, 234],
             "ranged": [401, 137]
           }
         },

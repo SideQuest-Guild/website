@@ -147,10 +147,10 @@
           "plan": "Clear the hall before opening the wall. Face Fairbanks into the back of the room and keep the interrupt behind him for Heal. Leave the doorway clear in case of Fear.",
           "spots": {
             "boss": [322, 135],
-            "tank": [322, 99],
+            "tank": [294, 126],
             "melee": [324, 173],
             "healer": [402, 162],
-            "ranged": [269, 143]
+            "ranged": [294, 154]
           }
         }
       ],

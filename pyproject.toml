@@ -27,7 +27,7 @@ dev = [
 [tool.codespell]
 quiet-level = 3
 skip = "uv.lock,./website,./.venv"
-ignore-words-list = "selectin,ore"
+ignore-words-list = "selectin,ore,kresh"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

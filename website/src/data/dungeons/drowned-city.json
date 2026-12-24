@@ -202,7 +202,7 @@
             "melee": [343, 228],
             "add": [396, 173],
             "third": [396, 224],
-            "healer": [244, 235]
+            "healer": [270, 238]
           }
         }
       ],
@@ -544,11 +544,11 @@
           "name": "Dynamite",
           "plan": "Keep the tank apart from the party on the strip of land beside the water. Spread down the shore so dynamite landing on the tank hits nobody else.",
           "spots": {
-            "boss": [246, 192],
+            "boss": [266, 190],
             "tank": [246, 145],
-            "melee": [244, 233],
-            "ranged": [230, 302],
-            "healer": [184, 90]
+            "melee": [234, 230],
+            "ranged": [266, 302],
+            "healer": [238, 58]
           }
         }
       ],
@@ -682,22 +682,22 @@
           "name": "Troll phase",
           "plan": "Face Min’loth into the altar. Heal the party through Deluge and keep the tank topped ahead of Drench.",
           "spots": {
-            "boss": [228, 129],
-            "tank": [223, 90],
+            "boss": [226, 130],
+            "tank": [202, 90],
             "melee": [232, 173],
-            "ranged": [225, 258],
-            "healer": [218, 309]
+            "ranged": [242, 282],
+            "healer": [242, 310]
           }
         },
         {
           "name": "Serpent form",
           "plan": "Keep attacking when he transforms. Remove the poison and return to his back after Fear. Keep his front away from the approach.",
           "spots": {
-            "boss": [242, 141],
-            "tank": [225, 90],
+            "boss": [226, 142],
+            "tank": [202, 90],
             "melee": [235, 194],
-            "ranged": [216, 277],
-            "healer": [228, 332]
+            "ranged": [242, 282],
+            "healer": [242, 314]
           }
         }
       ],

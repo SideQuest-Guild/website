@@ -60,18 +60,23 @@
         {
           "name": "Quarry pull",
           "plan": "Clear the quarry before pulling Grox off his patrol. Keep the healer on the cleared approach under the bridge.",
-          "spots": { "boss": [329, 183], "tank": [283, 189], "melee": [367, 190], "healer": [150, 184] },
+          "spots": {
+            "boss": [329, 183],
+            "tank": [283, 189],
+            "melee": [367, 190],
+            "healer": [198, 214]
+          },
           "moves": [[329, 183, 237, 184]]
         },
         {
           "name": "Force Compliance",
           "plan": "Bring the Redridge Prisoners to the tank. Kill them before returning to Grox and purge Bloodlust when he uses it.",
           "spots": {
-            "boss": [237, 184],
-            "tank": [205, 178],
+            "boss": [242, 190],
+            "tank": [198, 214],
             "add": [225, 219],
             "melee": [268, 210],
-            "healer": [150, 184]
+            "healer": [210, 242]
           }
         }
       ],
@@ -234,7 +239,12 @@
         {
           "name": "Ashka",
           "plan": "Once the wolves are down, move in behind Ashka. Keep the fight out of the fork leading uphill.",
-          "spots": { "boss": [325, 178], "tank": [337, 135], "melee": [319, 215], "healer": [233, 132] }
+          "spots": {
+            "boss": [325, 178],
+            "tank": [337, 135],
+            "melee": [319, 215],
+            "healer": [233, 132]
+          }
         }
       ],
       "where": "Along the road past Zarmok's gate, in a wolf camp near Tunk's forge, before the road forks left uphill to Nar'gurk.",
@@ -410,12 +420,12 @@
           "name": "Toof and Shamans",
           "plan": "Clear the last Brutes before turning toward the gatehouse. Control or kill the two shamans first to stop Bloodlust, then finish Toof.",
           "spots": {
-            "boss": [207, 58],
-            "tank": [244, 90],
-            "melee": [170, 65],
-            "add": [161, 104],
-            "third": [246, 46],
-            "healer": [248, 152]
+            "boss": [410, 106],
+            "tank": [385, 126],
+            "melee": [407, 153],
+            "add": [432, 133],
+            "third": [388, 79],
+            "healer": [336, 166]
           }
         }
       ],

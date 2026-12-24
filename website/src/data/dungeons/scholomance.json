@@ -285,10 +285,10 @@
           "plan": "Engage her in the center of the Hall of Illusions, away from the furniture dividers, so copies don't spawn out of sight when she splits.",
           "spots": {
             "boss": [320, 170],
-            "tank": [320, 135],
+            "tank": [326, 138],
             "melee": [290, 200],
             "ranged": [360, 210],
-            "healer": [260, 225]
+            "healer": [258, 222]
           }
         },
         {
@@ -296,10 +296,10 @@
           "plan": "When she splits, pick up every attacking copy with the tank while the group looks for the one with already-depleted health and refocuses it instead of a fresh copy. Spread healing until the real Jandice is found.",
           "spots": {
             "boss": [320, 171],
-            "tank": [311, 122],
+            "tank": [310, 142],
             "add": [221, 157],
             "target": [274, 217],
-            "healer": [387, 247]
+            "healer": [386, 222]
           }
         }
       ]
@@ -1096,9 +1096,9 @@
           "spots": {
             "boss": [280, 180],
             "tank": [280, 145],
-            "melee": [250, 210],
-            "ranged": [180, 200],
-            "healer": [160, 260]
+            "melee": [270, 210],
+            "ranged": [210, 290],
+            "healer": [210, 318]
           }
         }
       ]
@@ -1185,12 +1185,12 @@
           "spots": {
             "boss": [320, 170],
             "tank": [320, 135],
-            "target": [150, 170],
+            "target": [150, 154],
             "healer": [400, 210]
           },
           "moves": [
-            [320, 170, 150, 170],
-            [150, 170, 320, 170]
+            [320, 170, 150, 154],
+            [150, 154, 320, 170]
           ]
         }
       ]

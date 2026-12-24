@@ -117,8 +117,11 @@
         {
           "name": "Tribute",
           "plan": "Skip the fight entirely. Hug the north wall well outside his aggro radius and file the group past single-file to the far side of the room.",
-          "spots": { "boss": [276, 178], "stack": [458, 118] },
-          "moves": [[433, 301, 450, 119]],
+          "spots": {
+            "boss": [276, 178],
+            "stack": [446, 126]
+          },
+          "moves": [[433, 301, 438, 127]],
           "danger": [[276, 178, 68]]
         }
       ],
@@ -195,7 +198,10 @@
         {
           "name": "Tribute",
           "plan": "He must be left alive on a Tribute run. Stay well clear of his pool area and walk the group around its edge rather than engaging.",
-          "spots": { "boss": [290, 222], "stack": [161, 302] },
+          "spots": {
+            "boss": [290, 222],
+            "stack": [161, 302]
+          },
           "moves": [[110, 293, 164, 300]],
           "danger": [[290, 222, 61]]
         }
@@ -266,7 +272,10 @@
         {
           "name": "Tribute",
           "plan": "Hug the right side of this round room and take the north ramp up and over to reach his chest without ever pulling him.",
-          "spots": { "boss": [235, 185], "stack": [403, 69] },
+          "spots": {
+            "boss": [235, 185],
+            "stack": [403, 69]
+          },
           "moves": [[410, 280, 408, 87]],
           "danger": [[235, 184, 70]]
         }
@@ -391,7 +400,10 @@
         {
           "name": "Tribute trap",
           "plan": "Repair the nearby Broken Trap first, then let his patrol walk into it to freeze him in place instead of fighting him.",
-          "spots": { "boss": [290, 164], "stack": [228, 254] },
+          "spots": {
+            "boss": [290, 164],
+            "stack": [228, 254]
+          },
           "moves": [[290, 164, 293, 96]]
         }
       ],
@@ -474,7 +486,10 @@
         {
           "name": "Tribute disguise",
           "plan": "Equip the Gordok Ogre Suit before approaching and use the disguise dialogue option on him; he lets the disguised player through without a fight.",
-          "spots": { "boss": [311, 166], "stack": [302, 254] }
+          "spots": {
+            "boss": [311, 166],
+            "stack": [302, 254]
+          }
         }
       ],
       "abilities": [

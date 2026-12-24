@@ -120,9 +120,9 @@
             "boss": [320, 180],
             "tank": [320, 140],
             "melee": [290, 210],
-            "add": [360, 220],
-            "ranged": [390, 240],
-            "healer": [250, 230]
+            "add": [358, 218],
+            "ranged": [390, 250],
+            "healer": [262, 202]
           }
         }
       ],
@@ -259,11 +259,11 @@
           "plan": "Pull Roogug and his elemental alone first, banishing the Stone Rumbler if you have a warlock; then clear the Razorfen Totemic, Dustweaver, and Adept packs working this loop room one at a time so a second patrol doesn't catch the fight, killing any totem immediately.",
           "spots": {
             "boss": [320, 180],
-            "tank": [320, 140],
+            "tank": [318, 142],
             "melee": [290, 205],
-            "add": [380, 200],
-            "ranged": [390, 240],
-            "healer": [240, 240]
+            "add": [366, 202],
+            "ranged": [390, 246],
+            "healer": [258, 234]
           }
         }
       ],
@@ -427,9 +427,9 @@
             "boss": [320, 180],
             "tank": [320, 140],
             "melee": [290, 210],
-            "add": [380, 210],
-            "ranged": [390, 240],
-            "healer": [250, 240]
+            "add": [370, 190],
+            "ranged": [390, 246],
+            "healer": [262, 226]
           }
         }
       ],
@@ -484,10 +484,10 @@
           "name": "Drop the seal",
           "plan": "Kill the Seer and both Ward Guardians holding the barrier first; keep the group together so the guards can be focused down one at a time before the seal drops.",
           "spots": {
-            "add": [205, 138],
+            "add": [202, 138],
             "third": [246, 173],
             "fourth": [272, 208],
-            "tank": [228, 205],
+            "tank": [230, 202],
             "melee": [179, 173],
             "healer": [133, 113]
           }

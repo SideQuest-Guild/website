@@ -68,7 +68,7 @@
           "spots": {
             "boss": [311, 165],
             "add": [308, 203],
-            "tank": [345, 178],
+            "tank": [322, 138],
             "melee": [266, 209],
             "healer": [153, 213]
           }
@@ -76,7 +76,12 @@
         {
           "name": "Grubbis",
           "plan": "Once Chomper is down, turn back to Grubbis. Keep him at the far end of the flooded cave with the healer at the open end.",
-          "spots": { "boss": [311, 165], "tank": [345, 178], "melee": [272, 167], "healer": [153, 213] }
+          "spots": {
+            "boss": [311, 165],
+            "tank": [322, 138],
+            "melee": [272, 167],
+            "healer": [153, 213]
+          }
         }
       ],
       "where": "A flooded side-cave east of the Hall of Gears. Grubbis has no spawn of his own in the server data (AzerothCore scripts him as a summon off Blastmaster Emi Shortfuse's cave-in event), so this pin is Emi's own spawn point inside the cave, where the fight actually happens.",
@@ -140,8 +145,8 @@
             "boss": [314, 187],
             "tank": [336, 145],
             "melee": [280, 211],
-            "healer": [350, 297],
-            "ranged": [413, 324]
+            "healer": [318, 266],
+            "ranged": [338, 246]
           }
         }
       ],

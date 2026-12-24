@@ -98,10 +98,10 @@
           "plan": "Clear the fire patrols first. Pull Cinder away from the panel onto the open patch and leave the approach clear for the group.",
           "spots": {
             "boss": [278, 120],
-            "tank": [266, 83],
+            "tank": [278, 90],
             "melee": [249, 151],
             "ranged": [178, 98],
-            "healer": [172, 163]
+            "healer": [162, 170]
           }
         }
       ],
@@ -513,13 +513,20 @@
         {
           "name": "Green panel",
           "plan": "Have one player bring 15 Green Power Crystals to the panel below the tree. Keep the rest of the party back toward the eastern approach.",
-          "spots": { "boss": [316, 176], "target": [355, 179], "stack": [463, 148] }
+          "spots": {
+            "boss": [316, 176],
+            "target": [355, 179],
+            "stack": [394, 146]
+          }
         },
         {
           "name": "Leave together",
           "plan": "Retreat east as soon as the panel accepts the crystals. You do not need a kill, and lingering in Poison Shock can wipe the group.",
-          "spots": { "boss": [316, 176], "stack": [507, 141] },
-          "moves": [[355, 179, 507, 141]]
+          "spots": {
+            "boss": [316, 176],
+            "stack": [394, 142]
+          },
+          "moves": [[355, 179, 394, 142]]
         }
       ],
       "where": "The Green Archival Panel in the Regrowth Vestibule, the cave under the big tree on the north wall; come back east the same way.",

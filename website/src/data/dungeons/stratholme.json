@@ -110,7 +110,7 @@
             "tank": [320, 140],
             "melee": [290, 205],
             "ranged": [230, 190],
-            "healer": [400, 210]
+            "healer": [394, 210]
           }
         }
       ]
@@ -227,7 +227,7 @@
           "plan": "Top off before walking through the archway; she rises with a handful of weak non-elite ghosts, so kill those first while the tank holds her.",
           "spots": {
             "boss": [320, 160],
-            "tank": [320, 125],
+            "tank": [310, 134],
             "add": [370, 150],
             "ranged": [250, 180],
             "healer": [250, 230]
@@ -238,7 +238,7 @@
           "plan": "Once the adds are down, switch fully onto The Unforgiven; nothing else special about her.",
           "spots": {
             "boss": [320, 160],
-            "tank": [320, 125],
+            "tank": [310, 134],
             "melee": [290, 195],
             "ranged": [250, 180],
             "healer": [250, 230]
@@ -306,8 +306,8 @@
             "boss": [320, 165],
             "tank": [320, 130],
             "melee": [260, 200],
-            "ranged": [400, 195],
-            "healer": [420, 240]
+            "ranged": [382, 194],
+            "healer": [362, 214]
           }
         }
       ]
@@ -483,10 +483,10 @@
           "plan": "Hold standard positioning and push steady damage through Lay on Hands instead of saving cooldowns for a phase that never comes.",
           "spots": {
             "boss": [340, 175],
-            "tank": [340, 140],
+            "tank": [346, 146],
             "melee": [310, 205],
             "ranged": [250, 195],
-            "healer": [420, 210]
+            "healer": [398, 182]
           }
         }
       ]
@@ -535,11 +535,11 @@
           "name": "Tank and spank",
           "plan": "Plain melee boss with no special mechanics reported; hold him and burn him down.",
           "spots": {
-            "boss": [190, 235],
-            "tank": [190, 200],
-            "melee": [160, 265],
-            "ranged": [260, 250],
-            "healer": [260, 300]
+            "boss": [240, 150],
+            "tank": [228, 112],
+            "melee": [268, 178],
+            "ranged": [290, 215],
+            "healer": [312, 252]
           }
         }
       ]
@@ -597,7 +597,7 @@
           "spots": {
             "boss": [420, 255],
             "tank": [420, 220],
-            "ranged": [340, 240],
+            "ranged": [334, 242],
             "healer": [340, 290]
           }
         },
@@ -607,8 +607,8 @@
           "spots": {
             "boss": [420, 255],
             "tank": [420, 220],
-            "add": [500, 230],
-            "ranged": [340, 240],
+            "add": [486, 230],
+            "ranged": [334, 242],
             "healer": [340, 290]
           }
         }
@@ -666,10 +666,10 @@
           "plan": "Spread the group out since Burning Winds can land on anyone, not just the tank; the tank re-establishes threat fast if it causes a target swap.",
           "spots": {
             "boss": [320, 170],
-            "tank": [320, 135],
-            "melee": [290, 200],
+            "tank": [318, 138],
+            "melee": [290, 198],
             "ranged": [250, 195],
-            "healer": [370, 220]
+            "healer": [354, 186]
           }
         }
       ]
@@ -740,9 +740,9 @@
           "spots": {
             "boss": [320, 170],
             "tank": [320, 130],
-            "melee": [280, 210],
-            "ranged": [230, 160],
-            "healer": [230, 230]
+            "melee": [286, 206],
+            "ranged": [258, 142],
+            "healer": [270, 182]
           }
         },
         {
@@ -751,9 +751,9 @@
           "spots": {
             "boss": [320, 170],
             "tank": [320, 130],
-            "melee": [280, 210],
-            "ranged": [230, 160],
-            "healer": [230, 230]
+            "melee": [286, 206],
+            "ranged": [258, 142],
+            "healer": [270, 182]
           }
         }
       ]
@@ -816,9 +816,9 @@
           "plan": "Fight him in the center of the ziggurat platform, away from the edge, so an Encasing Webs snare can't leave the tank stuck near the drop. AoE down Crypt Scarabs fast; they're low health.",
           "spots": {
             "boss": [320, 170],
-            "tank": [320, 135],
-            "add": [380, 160],
-            "melee": [290, 200],
+            "tank": [326, 142],
+            "add": [362, 170],
+            "melee": [290, 198],
             "ranged": [250, 150],
             "healer": [250, 210]
           }
@@ -889,10 +889,10 @@
           "plan": "Dispel Banshee Curse on sight and watch for Silence; standard positioning otherwise.",
           "spots": {
             "boss": [330, 175],
-            "tank": [330, 140],
+            "tank": [314, 150],
             "melee": [300, 205],
-            "ranged": [250, 150],
-            "healer": [400, 220]
+            "ranged": [250, 118],
+            "healer": [398, 230]
           }
         },
         {
@@ -900,9 +900,9 @@
           "plan": "Carefully damage down whoever gets possessed to about half health to break it, without overkilling them, then re-taunt immediately since threat resets.",
           "spots": {
             "boss": [330, 175],
-            "tank": [330, 140],
-            "ally": [260, 200],
-            "healer": [400, 220]
+            "tank": [314, 150],
+            "ally": [270, 198],
+            "healer": [398, 230]
           }
         }
       ]
@@ -1064,9 +1064,9 @@
           "plan": "Taunt back immediately once Ice Tomb breaks and he switches to second-highest threat; keep an interrupt ready for Drain Life and Frostbolt.",
           "spots": {
             "boss": [320, 180],
-            "tank": [320, 145],
-            "ranged": [250, 160],
-            "healer": [400, 210],
+            "tank": [306, 134],
+            "ranged": [226, 166],
+            "healer": [398, 190],
             "offtank": [280, 205]
           }
         }
@@ -1191,7 +1191,7 @@
           "spots": {
             "boss": [320, 170],
             "tank": [320, 135],
-            "ranged": [230, 160],
+            "ranged": [230, 158],
             "healer": [400, 210],
             "offtank": [280, 195]
           }
@@ -1271,8 +1271,8 @@
             "boss": [320, 160],
             "tank": [320, 125],
             "melee": [290, 190],
-            "ranged": [230, 150],
-            "healer": [230, 210]
+            "ranged": [222, 150],
+            "healer": [222, 210]
           }
         },
         {
@@ -1282,8 +1282,8 @@
             "boss": [320, 160],
             "tank": [320, 125],
             "add": [380, 180],
-            "ranged": [230, 150],
-            "healer": [230, 210]
+            "ranged": [222, 150],
+            "healer": [222, 210]
           }
         }
       ]

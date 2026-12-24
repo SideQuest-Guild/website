@@ -276,7 +276,7 @@
             "tank": [371, 182],
             "add": [308, 270],
             "melee": [302, 196],
-            "ranged": [272, 138],
+            "ranged": [270, 162],
             "healer": [415, 295]
           }
         }
@@ -379,8 +379,8 @@
           "name": "Shapeshifts",
           "plan": "Keep Alzzin tanked near the arena wall; dispel Enervate and Wither in Satyr form, and just keep attacking through his Tree and Dire Wolf transitions since aggro drops with every shift.",
           "spots": {
-            "boss": [262, 201],
-            "tank": [230, 162],
+            "boss": [274, 202],
+            "tank": [242, 150],
             "melee": [304, 217],
             "ranged": [419, 141],
             "healer": [445, 261]
@@ -390,8 +390,8 @@
           "name": "Imp wave",
           "plan": "When Alzzin calls in his pack of imps mid-fight, AoE them down fast before they overwhelm the healer; keep the tank's attention split so the imps don't walk through the group to the healer.",
           "spots": {
-            "boss": [262, 201],
-            "tank": [230, 162],
+            "boss": [274, 202],
+            "tank": [242, 150],
             "melee": [343, 224],
             "add": [325, 189],
             "ranged": [419, 141],

@@ -82,8 +82,8 @@
           "name": "Along the platform",
           "plan": "Turn Velratha along the length of the platform, not across its narrow edge. Keep the healer and damage dealers out of the line of Crashing Wave. Interrupt Healing Wave.",
           "spots": {
-            "boss": [366, 239],
-            "tank": [389, 267],
+            "boss": [398, 242],
+            "tank": [418, 262],
             "melee": [341, 211],
             "healer": [319, 186],
             "ranged": [384, 215]
@@ -157,7 +157,7 @@
             "boss": [257, 193],
             "tank": [205, 194],
             "melee": [291, 168],
-            "healer": [302, 91],
+            "healer": [310, 102],
             "ranged": [306, 294]
           }
         }
@@ -310,7 +310,7 @@
             "tank": [345, 186],
             "melee": [400, 232],
             "add": [341, 227],
-            "ranged": [397, 133],
+            "ranged": [398, 170],
             "healer": [311, 252]
           }
         }
@@ -379,25 +379,25 @@
           "name": "Healer and caster",
           "plan": "Start only if someone needs the Divino-matic Rod. Keep Bly away from the stairs while damage dealers take his healer first and caster second.",
           "spots": {
-            "boss": [282, 167],
+            "boss": [290, 158],
             "tank": [247, 142],
             "add": [353, 166],
-            "third": [371, 227],
+            "third": [366, 226],
             "melee": [318, 184],
             "ranged": [294, 243],
-            "healer": [231, 215]
+            "healer": [250, 214]
           }
         },
         {
           "name": "Bly last",
           "plan": "Bring the melee fighter to the tank. Finish him before turning back to Bly, staying on the cleared landing.",
           "spots": {
-            "boss": [282, 167],
+            "boss": [290, 158],
             "tank": [247, 142],
             "add": [245, 185],
-            "melee": [274, 209],
+            "melee": [266, 210],
             "ranged": [323, 252],
-            "healer": [222, 236]
+            "healer": [250, 234]
           }
         }
       ],
@@ -539,9 +539,9 @@
           "plan": "Clear the patrols before moving up. Let the tank approach first as Antu’sul can engage well before melee range. Keep an interrupt on his heal.",
           "spots": {
             "boss": [338, 219],
-            "tank": [299, 215],
+            "tank": [302, 214],
             "melee": [317, 264],
-            "ranged": [238, 146],
+            "ranged": [238, 194],
             "healer": [247, 290]
           }
         },
@@ -550,11 +550,11 @@
           "plan": "Destroy Healing Ward and Earthgrab Totem on sight. Gather the basilisks at the mouth and have melee switch to each one before Petrify lands.",
           "spots": {
             "boss": [316, 217],
-            "tank": [270, 219],
+            "tank": [270, 222],
             "melee": [271, 290],
             "add": [251, 253],
-            "ranged": [221, 148],
-            "healer": [192, 270]
+            "ranged": [238, 194],
+            "healer": [190, 258]
           }
         }
       ],
@@ -759,8 +759,8 @@
           "plan": "Turn Ukorz toward the back of the room and put melee behind him, opposite the tank. Hold that facing through enrage for Cleave and Wide Slash.",
           "spots": {
             "boss": [242, 131],
-            "tank": [262, 91],
-            "melee": [220, 165],
+            "tank": [250, 70],
+            "melee": [218, 174],
             "ranged": [169, 138],
             "healer": [242, 220]
           }

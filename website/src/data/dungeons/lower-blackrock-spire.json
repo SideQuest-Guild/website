@@ -194,10 +194,10 @@
           "spots": {
             "boss": [426, 196],
             "add": [387, 182],
-            "third": [468, 205],
+            "third": [478, 206],
             "tank": [426, 148],
-            "ranged": [352, 277],
-            "healer": [470, 293]
+            "ranged": [342, 262],
+            "healer": [490, 286]
           }
         }
       ],
@@ -360,7 +360,7 @@
             "add": [272, 155],
             "third": [325, 159],
             "ranged": [345, 210],
-            "healer": [438, 201]
+            "healer": [374, 178]
           }
         }
       ],
@@ -431,7 +431,7 @@
           "plan": "No adds, just heavy melee damage; stand behind him so Cleave only hits the tank, and keep steady healing up through the fight.",
           "spots": {
             "boss": [281, 171],
-            "tank": [285, 125],
+            "tank": [286, 118],
             "melee": [285, 215],
             "ranged": [285, 275],
             "healer": [288, 323]
@@ -633,7 +633,7 @@
             "tank": [186, 187],
             "melee": [272, 175],
             "ranged": [336, 136],
-            "healer": [299, 185]
+            "healer": [302, 186]
           }
         }
       ],
@@ -775,7 +775,12 @@
         {
           "name": "Stun Bomb",
           "plan": "A short optional detour in the Storehouse; spread the raid out so his random-target Stun Bomb doesn't chain-stun anyone standing too close together.",
-          "spots": { "boss": [299, 189], "tank": [313, 152], "ranged": [221, 242], "healer": [359, 245] }
+          "spots": {
+            "boss": [299, 189],
+            "tank": [313, 152],
+            "ranged": [221, 242],
+            "healer": [359, 245]
+          }
         }
       ],
       "optional": true
@@ -835,7 +840,7 @@
             "add": [209, 164],
             "third": [288, 192],
             "ranged": [214, 215],
-            "healer": [308, 113]
+            "healer": [306, 126]
           }
         }
       ],
@@ -903,7 +908,12 @@
         {
           "name": "Enrage",
           "plan": "He charges in almost immediately after Halycon falls; use tank cooldowns when Enrage is up and keep steady healing through Infected Bite's dot.",
-          "spots": { "boss": [281, 228], "tank": [246, 252], "ranged": [308, 178], "healer": [396, 145] }
+          "spots": {
+            "boss": [281, 228],
+            "tank": [246, 252],
+            "ranged": [308, 178],
+            "healer": [396, 145]
+          }
         }
       ],
       "optional": false
@@ -1037,16 +1047,21 @@
         {
           "name": "Back to the wall",
           "plan": "Back the tank against the chamber wall for Sweeping Slam. Keep melee behind Wyrmthalak and ranged well outside his reach.",
-          "spots": { "boss": [320, 220], "tank": [320, 185], "ranged": [260, 260], "healer": [380, 260] }
+          "spots": {
+            "boss": [320, 220],
+            "tank": [320, 185],
+            "ranged": [258, 234],
+            "healer": [380, 260]
+          }
         },
         {
           "name": "Crowd control the 50% add wave",
           "plan": "At half health he summons adds; have crowd control ready to lock them down the moment they spawn so dps can stay on the Overlord.",
           "spots": {
             "boss": [320, 220],
-            "add": [380, 190],
+            "add": [378, 182],
             "tank": [320, 185],
-            "ranged": [260, 260],
+            "ranged": [258, 234],
             "healer": [380, 260]
           }
         }

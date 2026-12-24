@@ -112,9 +112,9 @@
           "plan": "Fight her on the small raised platform rather than the winding corridor around it, so Psychic Scream's fear doesn't send the group running into the patrols on either side. Dispel Shadow Word: Pain and kick Mana Burn.",
           "spots": {
             "boss": [318, 138],
-            "tank": [318, 102],
+            "tank": [318, 110],
             "melee": [315, 180],
-            "ranged": [320, 256],
+            "ranged": [334, 254],
             "healer": [283, 162]
           }
         }
@@ -176,7 +176,12 @@
         {
           "name": "Corridor pull",
           "plan": "He's a patrol, not a fixed spawn, so pull him into the open corridor junction rather than fighting in the narrow approach. Keep him turned away from the group and heal through Flame Shock while dps races his Earth Shock lockouts.",
-          "spots": { "boss": [322, 182], "tank": [350, 138], "ranged": [311, 233], "healer": [302, 286] }
+          "spots": {
+            "boss": [322, 182],
+            "tank": [350, 138],
+            "ranged": [311, 233],
+            "healer": [302, 286]
+          }
         }
       ],
       "optional": false
@@ -236,16 +241,25 @@
         {
           "name": "Clear the roaming hound packs",
           "plan": "Two hound packs patrol the ring-shaped path around his room; kill both before pulling Grebmar or they wander in mid-fight.",
-          "spots": { "boss": [320, 180], "add": [220, 110], "third": [420, 260] },
+          "spots": {
+            "boss": [320, 180],
+            "add": [294, 158],
+            "third": [420, 260]
+          },
           "moves": [
-            [220, 110, 280, 160],
+            [294, 158, 280, 160],
             [420, 260, 360, 210]
           ]
         },
         {
           "name": "Burn Grebmar",
           "plan": "With the packs cleared, tank him in the open center away from the walls and interrupt Pummel's silence by having the tank keep aggro tight.",
-          "spots": { "boss": [320, 180], "tank": [320, 145], "ranged": [280, 225], "healer": [360, 230] }
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "ranged": [280, 225],
+            "healer": [360, 230]
+          }
         }
       ],
       "optional": false
@@ -357,10 +371,10 @@
           "spots": {
             "boss": [320, 180],
             "add": [380, 145],
-            "third": [260, 225],
+            "third": [270, 214],
             "tank": [320, 140],
             "ranged": [320, 230],
-            "healer": [260, 260],
+            "healer": [298, 214],
             "fourth": [260, 150]
           }
         }
@@ -426,7 +440,7 @@
             "boss": [350, 138],
             "tank": [387, 106],
             "melee": [313, 171],
-            "ranged": [255, 228],
+            "ranged": [258, 234],
             "healer": [212, 282]
           }
         }
@@ -482,7 +496,12 @@
         {
           "name": "Hold the platform",
           "plan": "He stands on a narrow round platform ringed by lava with bridges only to the northwest and southeast. Keep the tank between him and the platform's safe center so Mighty Blow's knockback can't punt anyone off the open edges, and keep the raid stacked away from both drop-offs.",
-          "spots": { "boss": [320, 180], "tank": [355, 150], "ranged": [260, 230], "healer": [230, 260] },
+          "spots": {
+            "boss": [320, 180],
+            "tank": [355, 150],
+            "ranged": [266, 234],
+            "healer": [230, 260]
+          },
           "danger": [
             [410, 180, 25],
             [230, 180, 25]
@@ -606,12 +625,22 @@
         {
           "name": "Clear the barracks",
           "plan": "Clear the Anvilrage Soldiers and Medics in the raised barracks above before pulling; a surviving Medic's Prayer of Healing will undo the group's damage mid-fight.",
-          "spots": { "boss": [320, 120], "tank": [320, 90], "ranged": [260, 100], "healer": [380, 100] }
+          "spots": {
+            "boss": [320, 120],
+            "tank": [334, 94],
+            "ranged": [260, 100],
+            "healer": [380, 100]
+          }
         },
         {
           "name": "Fight on the landing",
           "plan": "Pull him back down onto the open landing below the barracks so incoming Dark Iron reinforcement waves funnel in one at a time instead of surrounding the raid.",
-          "spots": { "boss": [320, 195], "tank": [320, 160], "ranged": [260, 235], "healer": [380, 250] }
+          "spots": {
+            "boss": [298, 178],
+            "tank": [320, 160],
+            "ranged": [266, 178],
+            "healer": [366, 178]
+          }
         }
       ],
       "optional": false
@@ -665,7 +694,12 @@
         {
           "name": "Golem room",
           "plan": "Clear every golem in the Manufactory room south of his octagon chamber first; the instant the fight starts he calls to any survivor and a full room of live golems turns an easy pull brutal.",
-          "spots": { "boss": [302, 150], "tank": [306, 108], "ranged": [299, 263], "healer": [299, 309] }
+          "spots": {
+            "boss": [302, 150],
+            "tank": [306, 122],
+            "ranged": [299, 263],
+            "healer": [299, 309]
+          }
         }
       ],
       "optional": false
@@ -728,9 +762,9 @@
           "spots": {
             "boss": [320, 180],
             "add": [370, 205],
-            "tank": [320, 145],
+            "tank": [318, 146],
             "ranged": [260, 165],
-            "healer": [260, 220]
+            "healer": [266, 194]
           }
         }
       ],
@@ -789,9 +823,9 @@
             "boss": [320, 180],
             "add": [270, 150],
             "tank": [320, 145],
-            "ranged": [260, 225],
-            "healer": [380, 230],
-            "third": [370, 150]
+            "ranged": [290, 194],
+            "healer": [262, 84],
+            "third": [350, 158]
           }
         }
       ],
@@ -846,7 +880,12 @@
         {
           "name": "Switchback",
           "plan": "He guards the narrow zigzag leading toward Shadowforge City; destroy any totem he drops immediately so its buff or group debuff doesn't stack.",
-          "spots": { "boss": [308, 219], "tank": [329, 175], "ranged": [267, 256], "healer": [186, 256] }
+          "spots": {
+            "boss": [322, 234],
+            "tank": [358, 174],
+            "ranged": [294, 266],
+            "healer": [186, 222]
+          }
         }
       ],
       "optional": true
@@ -911,7 +950,12 @@
         {
           "name": "Tank and spank in the tavern",
           "plan": "An optional rare in the open floor of the Grim Guzzler; nothing special, just a standard tank-and-spank with the group spread in the open room.",
-          "spots": { "boss": [320, 180], "tank": [320, 145], "ranged": [260, 225], "healer": [380, 225] }
+          "spots": {
+            "boss": [320, 180],
+            "tank": [314, 146],
+            "ranged": [274, 222],
+            "healer": [380, 225]
+          }
         }
       ],
       "optional": true
@@ -965,7 +1009,12 @@
         {
           "name": "Spread for Thunderclap",
           "plan": "He charges out of the back room already enraged from Rocknot's rampage; spread the raid out across the open floor so Thunderclap's AoE and slow don't chain across the whole group.",
-          "spots": { "boss": [237, 180], "tank": [207, 145], "ranged": [329, 212], "healer": [398, 132] }
+          "spots": {
+            "boss": [237, 180],
+            "tank": [207, 145],
+            "ranged": [326, 214],
+            "healer": [346, 170]
+          }
         }
       ],
       "optional": false
@@ -1018,8 +1067,10 @@
       "positions": [
         {
           "name": "Stack inside before pulling",
-          "plan": "Clear the Fireguard Destroyer pack on the approach, then make sure the entire group is through the doorway before engaging \u2014 anyone left outside turns his fire elemental adds into full elites instead of weak ones.",
-          "spots": { "stack": [300, 110] }
+          "plan": "Clear the Fireguard Destroyer pack on the approach, then make sure the entire group is through the doorway before engaging — anyone left outside turns his fire elemental adds into full elites instead of weak ones.",
+          "spots": {
+            "stack": [300, 110]
+          }
         },
         {
           "name": "Kill the adds before they reach him",
@@ -1085,7 +1136,12 @@
         {
           "name": "Pit rim",
           "plan": "A rare spawn in a round room with a central shaft; keep the raid on the walkable ring around it and have casters watch for Obsidian Reflection before dumping a big nuke.",
-          "spots": { "boss": [368, 215], "tank": [396, 164], "ranged": [320, 282], "healer": [352, 309] }
+          "spots": {
+            "boss": [368, 215],
+            "tank": [394, 174],
+            "ranged": [320, 282],
+            "healer": [350, 310]
+          }
         }
       ],
       "optional": true
@@ -1191,8 +1247,13 @@
       "positions": [
         {
           "name": "Hold him off the flame vents",
-          "plan": "Light both Shadowforge Torches on the Flame Keepers before pulling, then tank him in the clear stretch of hall between the wall alcoves \u2014 the recessed sections on both sides periodically vent fire damage across anyone standing in them.",
-          "spots": { "boss": [320, 180], "tank": [320, 150], "ranged": [260, 205], "healer": [360, 205] },
+          "plan": "Light both Shadowforge Torches on the Flame Keepers before pulling, then tank him in the clear stretch of hall between the wall alcoves — the recessed sections on both sides periodically vent fire damage across anyone standing in them.",
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 150],
+            "ranged": [260, 205],
+            "healer": [360, 205]
+          },
           "danger": [
             [270, 110, 18],
             [270, 250, 18],

@@ -234,9 +234,9 @@
           "spots": {
             "boss": [320, 180],
             "tank": [320, 140],
-            "melee": [290, 210],
+            "melee": [298, 202],
             "ranged": [390, 220],
-            "healer": [250, 230]
+            "healer": [258, 186]
           }
         }
       ],
@@ -293,7 +293,7 @@
           "plan": "Focus down the Haunted Servitor immediately while a pet or off-tank peels the Wailing Guardsman away from the group; once both adds are down, interrupt Springvale's Holy Light self-heal.",
           "spots": {
             "boss": [320, 180],
-            "tank": [320, 140],
+            "tank": [322, 150],
             "add": [260, 170],
             "melee": [300, 210],
             "ranged": [390, 230],
@@ -409,10 +409,10 @@
           "spots": {
             "boss": [320, 180],
             "tank": [320, 140],
-            "add": [260, 200],
+            "add": [266, 206],
             "melee": [300, 210],
             "ranged": [390, 230],
-            "healer": [250, 230],
+            "healer": [258, 234],
             "third": [380, 200]
           }
         }

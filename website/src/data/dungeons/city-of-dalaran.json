@@ -238,8 +238,8 @@
           "spots": {
             "boss": [320, 180],
             "tank": [320, 140],
-            "melee": [290, 210],
-            "ranged": [230, 240],
+            "melee": [298, 202],
+            "ranged": [242, 218],
             "healer": [400, 240]
           }
         }
@@ -438,23 +438,23 @@
           "name": "Kill the Phantoms",
           "plan": "Interrupt or stun the two Mana Phantoms and kill them before they mana-burn the healer dry; keep the group between the towers and the boss so both Phantoms are reachable.",
           "spots": {
-            "boss": [322, 182],
-            "tank": [334, 145],
-            "add": [262, 178],
-            "third": [378, 173],
-            "melee": [278, 224],
-            "healer": [209, 254]
+            "boss": [330, 170],
+            "tank": [330, 140],
+            "add": [285, 160],
+            "third": [385, 165],
+            "melee": [305, 196],
+            "healer": [225, 240]
           }
         },
         {
           "name": "Burn the boss",
           "plan": "With both Phantoms down, healer and ranged stay well away from the boss so Silence can't reach them, and dispel Manamorph off whoever it lands on. Keep killing Arcane Manalings as they spawn.",
           "spots": {
-            "boss": [320, 180],
-            "tank": [320, 140],
-            "melee": [290, 210],
-            "ranged": [220, 260],
-            "healer": [400, 270]
+            "boss": [330, 170],
+            "tank": [330, 140],
+            "melee": [300, 195],
+            "ranged": [225, 150],
+            "healer": [215, 215]
           }
         }
       ],
@@ -528,11 +528,11 @@
           "name": "Tank on the road",
           "plan": "Fight on the open road rather than near the buildings so Angry Tomes have further to run in. Stun Malfunction's 2-second windup to cancel it outright; otherwise back off to 25 yards when it starts.",
           "spots": {
-            "boss": [320, 180],
-            "tank": [320, 140],
-            "melee": [290, 210],
-            "ranged": [230, 250],
-            "healer": [400, 250]
+            "boss": [281, 181],
+            "tank": [269, 144],
+            "melee": [262, 224],
+            "ranged": [183, 157],
+            "healer": [311, 291]
           }
         }
       ],

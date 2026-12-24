@@ -184,7 +184,12 @@
         {
           "name": "Tank and spank, soak Fire Nova",
           "plan": "A straightforward captive fire elemental; keep melee tight on the tank only since Fire Nova and stacking Flame Buffet punish anyone else standing in melee range.",
-          "spots": { "boss": [320, 180], "tank": [320, 145], "ranged": [260, 220], "healer": [380, 225] }
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "ranged": [260, 220],
+            "healer": [380, 225]
+          }
         }
       ],
       "optional": false
@@ -244,7 +249,12 @@
         {
           "name": "Pull him away from the eggs",
           "plan": "Optional dragon fight summoned at Father Flame; drag him off to a clear corner away from the Rookery's dragon eggs so stray damage doesn't hatch whelp adds, and burn any Rookery Hatchers on sight.",
-          "spots": { "boss": [320, 180], "tank": [320, 145], "ranged": [260, 220], "healer": [380, 225] }
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "ranged": [260, 220],
+            "healer": [378, 226]
+          }
         }
       ],
       "optional": true
@@ -304,7 +314,12 @@
         {
           "name": "Tank and spank on the landing",
           "plan": "A fast optional fight once the surrounding trash is clear; nothing more than steady tank healing through Backhand's stun and Head Crack's big hits.",
-          "spots": { "boss": [320, 180], "tank": [320, 145], "ranged": [260, 220], "healer": [380, 225] }
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 145],
+            "ranged": [314, 214],
+            "healer": [380, 225]
+          }
         }
       ],
       "optional": true
@@ -358,7 +373,12 @@
         {
           "name": "Tank and spank",
           "plan": "A rare spawn with no special mechanics; just a standard tank-and-spank between the two side rooms where he's known to show up.",
-          "spots": { "boss": [320, 180], "tank": [320, 145], "ranged": [260, 220], "healer": [380, 225] }
+          "spots": {
+            "boss": [320, 180],
+            "tank": [318, 150],
+            "ranged": [260, 220],
+            "healer": [370, 202]
+          }
         }
       ],
       "optional": true
@@ -560,7 +580,12 @@
         {
           "name": "Tank and spank, ranged stays back",
           "plan": "A straightforward captive core hound in his pen; ranged should stand at max distance so Fear doesn't scatter them into Flamebreak's knockback.",
-          "spots": { "boss": [320, 185], "tank": [320, 150], "ranged": [320, 290], "healer": [260, 250] }
+          "spots": {
+            "boss": [320, 185],
+            "tank": [320, 150],
+            "ranged": [320, 290],
+            "healer": [260, 250]
+          }
         }
       ],
       "optional": false
@@ -766,7 +791,7 @@
           "plan": "Keep both tanks on the same side for the Conflagration taunt swap. Melee attack from behind, and ranged stay clear of Thunderclap.",
           "spots": {
             "boss": [362, 203],
-            "tank": [359, 141],
+            "tank": [358, 150],
             "offtank": [415, 166],
             "melee": [350, 247],
             "ranged": [212, 268],
@@ -778,14 +803,14 @@
           "plan": "Take the charge away from the group into the open side of the room. Leave the rest of the party behind Drakkisath.",
           "spots": {
             "boss": [362, 203],
-            "tank": [359, 141],
+            "tank": [358, 150],
             "offtank": [415, 166],
             "melee": [350, 247],
-            "target": [170, 175],
+            "target": [174, 174],
             "ranged": [242, 300],
             "healer": [465, 282]
           },
-          "moves": [[212, 268, 170, 174]]
+          "moves": [[212, 268, 174, 173]]
         }
       ],
       "optional": false

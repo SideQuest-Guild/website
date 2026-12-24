@@ -158,9 +158,9 @@
           "spots": {
             "boss": [302, 168],
             "tank": [290, 120],
-            "add": [253, 203],
+            "add": [258, 202],
             "melee": [295, 240],
-            "ranged": [260, 284],
+            "ranged": [274, 274],
             "healer": [315, 305]
           }
         },
@@ -171,7 +171,7 @@
             "boss": [304, 192],
             "tank": [306, 143],
             "melee": [272, 231],
-            "ranged": [253, 279],
+            "ranged": [266, 262],
             "healer": [313, 298]
           }
         }
@@ -318,9 +318,9 @@
           "plan": "If you choose to pull Kresh, tank him normally; the fight is just a slow grind against his high armor with no real mechanic to play around.",
           "spots": {
             "boss": [320, 180],
-            "tank": [320, 140],
-            "melee": [290, 205],
-            "ranged": [380, 220],
+            "tank": [326, 142],
+            "melee": [290, 202],
+            "ranged": [350, 186],
             "healer": [250, 230]
           }
         }
@@ -440,7 +440,7 @@
             "boss": [320, 180],
             "tank": [320, 140],
             "melee": [290, 205],
-            "ranged": [390, 220],
+            "ranged": [374, 210],
             "healer": [250, 230]
           }
         }
@@ -638,7 +638,7 @@
             "boss": [320, 180],
             "tank": [320, 140],
             "melee": [280, 210],
-            "ranged": [390, 220],
+            "ranged": [394, 198],
             "healer": [250, 235]
           }
         }

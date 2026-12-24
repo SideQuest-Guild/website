@@ -148,10 +148,10 @@
           "plan": "Approach without attacking any of the dancing skeletons until everyone is in position, then open on Mordresh directly; AoE down the skeleton adds together with him and avoid clumping on top of him for Fire Nova.",
           "spots": {
             "boss": [320, 180],
-            "tank": [320, 140],
+            "tank": [318, 142],
             "melee": [280, 205],
-            "ranged": [390, 220],
-            "healer": [250, 240]
+            "ranged": [362, 214],
+            "healer": [250, 238]
           }
         }
       ],
@@ -213,7 +213,7 @@
           "plan": "Tank holds Glutton in place while melee step out of his Disease Cloud rather than standing in it; the healer should expect two attack-speed ramps ('hungry', then 'very hungry') and plan extra healing cooldowns for the second one.",
           "spots": {
             "boss": [320, 180],
-            "tank": [320, 140],
+            "tank": [330, 138],
             "melee": [290, 215],
             "ranged": [390, 220],
             "healer": [250, 230]
@@ -280,7 +280,7 @@
             "boss": [320, 180],
             "tank": [320, 145],
             "melee": [290, 210],
-            "ranged": [380, 220],
+            "ranged": [374, 218],
             "healer": [250, 230]
           }
         }
@@ -480,7 +480,7 @@
           "plan": "Once Plaguemaw is summoned at the end of the escort, tank him in place and spread melee slightly out of Putrid Stench; cleanse Withered Touch off the tank if it stacks up.",
           "spots": {
             "boss": [320, 180],
-            "tank": [320, 140],
+            "tank": [326, 142],
             "melee": [290, 210],
             "ranged": [390, 220],
             "healer": [250, 230]

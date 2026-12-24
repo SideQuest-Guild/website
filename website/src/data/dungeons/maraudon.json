@@ -80,7 +80,7 @@
             "fourth": [362, 224],
             "tank": [375, 185],
             "melee": [426, 210],
-            "ranged": [417, 254],
+            "ranged": [418, 246],
             "healer": [465, 180]
           }
         }
@@ -260,11 +260,11 @@
           "name": "Dragon Gun",
           "plan": "Keep Gizlock on dry ground and turn Goblin Dragon Gun away from the party. Everyone but the tank should close in behind him.",
           "spots": {
-            "boss": [230, 189],
+            "boss": [226, 186],
             "tank": [244, 148],
-            "melee": [221, 231],
+            "melee": [218, 226],
             "ranged": [179, 196],
-            "healer": [202, 272]
+            "healer": [198, 246]
           }
         }
       ],
@@ -326,7 +326,7 @@
           "plan": "His two stealthed adds are up every pull; have the group stack tight on Vyletongue from the start so Multi-Shot can't catch anyone spread out, and burn the adds down fast once he reveals them.",
           "spots": {
             "boss": [313, 194],
-            "tank": [325, 155],
+            "tank": [326, 166],
             "add": [276, 180],
             "third": [350, 203],
             "melee": [288, 224],
@@ -484,7 +484,7 @@
           "spots": {
             "boss": [348, 219],
             "tank": [352, 166],
-            "melee": [345, 263],
+            "melee": [350, 254],
             "ranged": [297, 307],
             "healer": [366, 312]
           }

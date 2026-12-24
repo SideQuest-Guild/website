@@ -263,6 +263,25 @@ const maps = import.meta.glob<ImageMetadata>("../../../assets/dungeons/*/*.{jpg,
   import: "default",
 });
 
+const rooms = import.meta.glob<ImageMetadata>("../../../assets/arenas/dungeons/*/*.webp", {
+  eager: true,
+  import: "default",
+});
+
+/**
+ * A dungeon boss's room from above, drawn from the game's files by tools/dungeon_arenas/arenas.py. It covers the same
+ * 480 × 360 board as the floor map crop it replaces; undefined for a boss that hasn't been drawn.
+ */
+export function roomImage(guide: Guide, stop: Stop): ImageMetadata | undefined {
+  const name = stop.name
+    .toLowerCase()
+    .replaceAll("'", "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replaceAll(" ", "-");
+  return rooms[`../../../assets/arenas/dungeons/${guide.slug}/${name}.webp`];
+}
+
 /** The floor map's image, or a build error naming the missing file. */
 export function floorImage(guide: Guide, floor: Floor): ImageMetadata {
   const image = maps[`../../../assets/dungeons/${guide.dungeon}/${floor.map}`];

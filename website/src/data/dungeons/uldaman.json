@@ -172,10 +172,10 @@
           "name": "Horde pull",
           "plan": "Control Baelog on the side and pull Eric and Olaf together in Dig Two. Kill Eric first to stop the charges.",
           "spots": {
-            "boss": [264, 130],
-            "add": [296, 139],
-            "third": [357, 101],
-            "tank": [279, 95],
+            "boss": [242, 130],
+            "add": [290, 158],
+            "third": [362, 58],
+            "tank": [270, 90],
             "melee": [249, 169],
             "healer": [208, 112]
           }
@@ -184,13 +184,13 @@
           "name": "Olaf, then Baelog",
           "plan": "Move onto Olaf. Leave Baelog controlled across the room until Olaf falls, then close on him together.",
           "spots": {
-            "boss": [296, 139],
-            "add": [357, 101],
-            "tank": [282, 100],
+            "boss": [282, 158],
+            "add": [362, 58],
+            "tank": [270, 90],
             "melee": [295, 182],
             "healer": [208, 112]
           },
-          "moves": [[299, 180, 357, 101]]
+          "moves": [[299, 180, 362, 58]]
         }
       ],
       "where": "Dig Two, a dead-end room south of the Hall of the Keepers",
@@ -415,7 +415,7 @@
             "tank": [320, 97],
             "melee": [273, 166],
             "add": [272, 123],
-            "third": [358, 130],
+            "third": [354, 130],
             "ranged": [305, 259],
             "healer": [303, 305]
           }
@@ -513,7 +513,7 @@
             "boss": [310, 253],
             "tank": [308, 215],
             "melee": [308, 289],
-            "healer": [218, 260],
+            "healer": [222, 258],
             "ranged": [389, 251]
           }
         },
@@ -615,8 +615,8 @@
             "boss": [347, 79],
             "tank": [318, 101],
             "add": [369, 108],
-            "third": [290, 76],
-            "melee": [396, 128],
+            "third": [294, 74],
+            "melee": [394, 126],
             "healer": [473, 142]
           }
         }
@@ -713,7 +713,7 @@
             "boss": [343, 202],
             "tank": [321, 171],
             "melee": [366, 227],
-            "add": [388, 141],
+            "add": [386, 142],
             "ranged": [418, 229],
             "healer": [462, 185]
           }

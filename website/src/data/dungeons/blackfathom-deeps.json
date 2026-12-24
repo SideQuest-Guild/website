@@ -222,7 +222,7 @@
             "boss": [382, 203],
             "tank": [438, 203],
             "melee": [338, 196],
-            "ranged": [285, 134],
+            "ranged": [294, 134],
             "healer": [332, 286]
           }
         }
@@ -280,8 +280,8 @@
           "plan": "Tank holds Lorgus while melee keep attacking through his Lightning Shield charges rather than backing off, since the reflect damage is manageable; interrupt Lightning Bolt whenever he casts it at range.",
           "spots": {
             "boss": [341, 164],
-            "tank": [357, 127],
-            "melee": [313, 203],
+            "tank": [358, 130],
+            "melee": [318, 202],
             "healer": [371, 247],
             "ranged": [332, 300]
           }

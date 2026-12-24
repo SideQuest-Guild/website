@@ -63,11 +63,11 @@
           "name": "Hold the grotto mouth",
           "plan": "Tank Withermaw just inside the cave mouth with his back to the rock wall so Intimidating Roar can't scatter the group into the open grotto. Keep the group tight to cleave down Flesh Maggots as they spawn instead of letting them stack.",
           "spots": {
-            "boss": [320, 180],
-            "tank": [320, 140],
-            "melee": [290, 210],
-            "ranged": [230, 240],
-            "healer": [400, 240]
+            "boss": [275, 185],
+            "tank": [240, 190],
+            "melee": [312, 180],
+            "ranged": [350, 160],
+            "healer": [385, 130]
           }
         }
       ],

@@ -47,7 +47,7 @@ test("dungeon phases move on the ship map and survive a trip to another boss", a
   const formation = current.getByRole("tabpanel");
   const map = formation.locator("img");
   await map.scrollIntoViewIfNeeded();
-  await expect(map).toHaveAttribute("alt", /Ironclad Cove/);
+  await expect(map).toHaveAttribute("alt", /room from above, .*Ironclad Cove/);
   await expect.poll(() => map.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   const tank = formation.locator("[data-unit=tank]");
   const origin = await tank.getAttribute("transform");
@@ -82,6 +82,37 @@ test("dungeon navigation keeps run steps, events and floor pins reachable", asyn
   await page.locator('#floor-1 .route-hit[href="#stop-8"]').click();
   await expect(picker).toHaveValue("stop-8");
   await expect(page.locator("article.is-boss:visible")).toContainText("Edwin VanCleef");
+});
+
+test("every charted dungeon boss shows its real room", async ({ page, site }, { project }) => {
+  test.skip(project.name !== "desktop", "The rooms are the same files at every size.");
+  test.slow();
+  site.signIn(null);
+  await page.goto("/dungeons/");
+  const guides = await page
+    .locator('main a[href^="/dungeons/"]')
+    .evaluateAll((links) => [...new Set(links.map((a) => new URL((a as HTMLAnchorElement).href).pathname))]);
+  expect(guides.length).toBeGreaterThanOrEqual(34);
+  for (const guide of guides) {
+    await page.goto(guide);
+    // A parchment crop here means a boss was renamed or added without drawing its room.
+    await expect(page.locator(".positions img.parchment"), guide).toHaveCount(0);
+    const broken = await page.locator(".positions .arena img").evaluateAll(async (images) => {
+      const sources = [...new Set(images.map((img) => (img as HTMLImageElement).src))];
+      const loaded = await Promise.all(
+        sources.map(async (src) => {
+          const image = new Image();
+          image.src = src;
+          return image.decode().then(
+            () => image.naturalWidth === 960,
+            () => false,
+          );
+        }),
+      );
+      return sources.filter((_, i) => !loaded[i]);
+    });
+    expect(broken, guide).toEqual([]);
+  }
 });
 
 test("an uncharted dungeon room gives movement instructions without a made-up map", async ({ page, site }) => {
@@ -158,7 +189,7 @@ test("Sonya's stack follows the three baits, can replay and stops on a new selec
     const { delay, duration } = animation.effect!.getComputedTiming();
     animation.pause();
     return [0, 1 / 3, 2 / 3, 1].map((fraction) => {
-      animation.currentTime = delay + Number(duration) * fraction;
+      animation.currentTime = Number(delay) + Number(duration) * fraction;
       const marker = unit as SVGGElement;
       const { e, f } = marker.ownerSVGElement!.getCTM()!.inverse().multiply(marker.getCTM()!);
       return [Math.round(e), Math.round(f)];

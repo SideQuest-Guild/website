@@ -83,7 +83,12 @@
         {
           "name": "Loksey",
           "plan": "Once the hounds are dead, move back to Loksey. Keep him in the cleared room while the healer catches up.",
-          "spots": { "boss": [266, 95], "tank": [300, 119], "melee": [228, 76], "healer": [328, 56] }
+          "spots": {
+            "boss": [266, 95],
+            "tank": [300, 119],
+            "melee": [228, 76],
+            "healer": [328, 56]
+          }
         }
       ],
       "npc_id": 3974,
@@ -182,9 +187,9 @@
           "name": "Doorway",
           "plan": "Bring Doan north out of the circular room. Tank him in the doorway with the healer and ranged spread across the cleared hall. Keep the left corner free for cover.",
           "spots": {
-            "boss": [320, 184],
+            "boss": [318, 174],
             "tank": [320, 142],
-            "melee": [320, 224],
+            "melee": [330, 222],
             "ranged": [299, 49],
             "healer": [369, 72]
           }
@@ -192,7 +197,10 @@
         {
           "name": "Arcane Bubble",
           "plan": "The shield near half health signals Detonation. Run through the doorway, turn left and break line of sight behind the wall. Wait until the blast lands.",
-          "spots": { "boss": [320, 184], "stack": [197, 103] },
+          "spots": {
+            "boss": [318, 174],
+            "stack": [197, 103]
+          },
           "moves": [
             [320, 225, 320, 104],
             [320, 104, 197, 103]
@@ -203,9 +211,9 @@
           "name": "After Detonation",
           "plan": "Send the tank back into the doorway first. Let melee pass through to the far side and spread the casters back out in the hall.",
           "spots": {
-            "boss": [320, 184],
+            "boss": [318, 174],
             "tank": [320, 142],
-            "melee": [320, 224],
+            "melee": [330, 222],
             "ranged": [299, 49],
             "healer": [369, 72]
           },

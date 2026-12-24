@@ -1,0 +1,617 @@
+{
+ "dungeons": {
+  "shadowfang-keep": {
+   "wdt": 790796,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-319.88, -84.93, 2003.77, 2356.2],
+     "groups": [1339, 1340, 1341, 1343, 1344, 1345, 1346, 1350, 1351, 1352, 1353, 1354, 1355, 1360, 1361, 1362, 1363, 1364, 1365, 1366, 1367, 1368, 1369, 1370, 1371, 1372, 1373, 1374, 1377, 1400, 1402, 1403, 1404, 1405, 1411, 5544]
+    },
+    "floor-2.jpg": {
+     "bounds": [-303.21, -161.6, 2147.56, 2359.98],
+     "groups": [1359, 1398, 1399, 1401]
+    },
+    "floor-3.jpg": {
+     "bounds": [-193.22, -91.6, 2103.77, 2256.2],
+     "groups": [1380, 1381, 1382, 1383, 1384, 1385, 1410]
+    },
+    "floor-4.jpg": {
+     "bounds": [-193.21, -91.59, 2103.77, 2256.2],
+     "groups": [1380, 1386, 1387, 1388, 1389, 1390, 1395]
+    },
+    "floor-5.jpg": {
+     "bounds": [-193.21, -91.59, 2103.77, 2256.2],
+     "groups": [1379, 1390, 1391, 1392, 1393, 1394, 1395]
+    },
+    "floor-6.jpg": {
+     "bounds": [-182.55, -50.26, 2080.77, 2279.2],
+     "groups": [1394, 1396, 1397]
+    },
+    "floor-7.jpg": {
+     "bounds": [-278.22, -96.6, 2023.77, 2296.2],
+     "groups": [1338, 1347, 1348, 1349, 1357, 1375, 1376, 1406, 1407, 1408, 1409, 1410, 5542, 5543, 5544]
+    }
+   }
+  },
+  "stockade": {
+   "wdt": 791060,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-31.47, 220.63, -188.33, 189.82],
+     "groups": [2810, 2811, 2812, 2813, 2814, 2815, 2817, 2818, 2819, 2820, 2821, 2822, 2823, 2824, 2825, 2826, 2827, 2828, 2829, 2830, 2831, 2832, 2833, 2834, 2835, 2836, 2837, 2838, 2839, 2840, 2841, 2842, 2843, 2844, 2845, 2846, 2847, 2848, 2849, 2850, 2851, 2852, 2853, 2854, 2855, 2856, 2857, 2858, 7262, 7263, 7264, 7265, 7266, 7267, 7268, 7269, 7270]
+    }
+   }
+  },
+  "deadmines": {
+   "wdt": 780605,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-337.51, 35.33, -796.62, -237.36],
+     "groups": [193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 205, 211, 212, 213, 214, 240, 246]
+    },
+    "floor-2.jpg": {
+     "bounds": [-267.51, 65.33, -1016.62, -517.36],
+     "groups": [206, 207, 209, 210, 214, 227, 233, 239, 245, 12510, 12511]
+    }
+   }
+  },
+  "wailing-caverns": {
+   "wdt": 791429,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-410.15, 214.17, -375.95, 560.53],
+     "groups": [3314, 3315, 3316, 3317, 3318, 3319, 3320, 3321, 3322, 3323, 3324, 3325, 3326, 3327, 3328, 3330, 3332, 3333, 3334, 3335, 3336, 3337, 3342, 3343, 5692, 5693, 6384, 6416, 6417, 6418, 6419, 6420, 6421, 6422, 6423, 6424, 6680, 31294]
+    }
+   }
+  },
+  "razorfen-kraul": {
+   "wdt": 790640,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [1858.68, 2349.64, 1322.47, 2058.92],
+     "groups": [2235, 2236, 2237, 2238, 2239, 2240, 2241, 2242, 2243, 2244, 2245, 2246, 2247, 2248, 2249, 2250, 2251, 2252, 2253, 2255, 2256, 2257, 2258, 2259, 2260]
+    }
+   },
+   "terrain": false
+  },
+  "blackfathom-deeps": {
+   "wdt": 780169,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-677.15, -87.67, -381.3, 502.92],
+     "groups": [334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 357, 358]
+    },
+    "floor-2.jpg": {
+     "bounds": [-927.15, -337.67, -581.3, 302.92],
+     "groups": [348, 349, 350, 351, 352, 353, 354, 355, 356]
+    },
+    "floor-3.jpg": {
+     "bounds": [-877.15, -687.67, -281.3, 2.93],
+     "groups": [355]
+    }
+   }
+  },
+  "uldaman": {
+   "wdt": 791372,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-391.47, 204.31, -248.55, 645.12],
+     "groups": [1259, 1260, 1261, 1262, 1263, 1264, 1265, 1266, 1268, 1270, 1271, 1272, 1273, 1274, 1275, 1276, 1277, 1278, 1279, 1280, 1281, 1282, 1283, 1284, 1285, 1286, 1287, 1289, 1291, 1292, 1293, 1294, 1295, 1296, 1297, 1298, 1299, 1300, 1301, 1302, 1303, 6174, 8105, 8106, 8107, 8108, 8109]
+    },
+    "floor-2.jpg": {
+     "bounds": [-57.77, 270.61, 52.55, 545.12],
+     "groups": [1267, 1269, 1284, 1288, 1290]
+    }
+   }
+  },
+  "gnomeregan": {
+   "wdt": 782773,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-694.0, -180.89, -277.77, 491.9],
+     "groups": [1113, 1114, 1115, 1116, 1117, 1119, 1120, 1122, 1127, 1129, 1131, 1172, 6957]
+    },
+    "floor-2.jpg": {
+     "bounds": [-714.0, -200.89, -77.77, 691.9],
+     "groups": [1105, 1106, 1107, 1108, 1109, 1110, 1111, 1112, 1117, 1118, 1119, 1121, 1122, 1123, 1124, 1125, 1130, 1131, 1132, 1133, 1134, 1137, 1139, 1140, 1166]
+    },
+    "floor-3.jpg": {
+     "bounds": [-967.33, -387.55, -127.77, 741.9],
+     "groups": [1135, 1138, 1149, 1155, 1156, 1157, 1158, 1159, 1160, 1161, 1162, 7187, 7188, 7189, 7190, 7191, 7192, 7193, 7194, 18695, 18696, 18697, 18698]
+    },
+    "floor-4.jpg": {
+     "bounds": [-937.33, -357.55, 73.0, 942.67],
+     "groups": [1104, 1135, 1141, 1142, 1143, 1145, 1146, 1147, 1148, 1149, 1151, 1152, 1153, 1154, 1167, 1168, 1169, 1170]
+    }
+   }
+  },
+  "sunken-temple": {
+   "wdt": 791166,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-718.52, -255.17, -252.27, 442.76],
+     "groups": [5190, 5191, 5192, 5193, 5194, 5195, 5196, 5197, 5198, 5199, 5200, 5202, 5203, 5204, 5205, 5206, 5207, 5208, 5209, 5210, 5211, 5212, 5213, 5214, 5215, 5216, 5217, 5218, 5221, 5222, 5223, 5224, 5225, 5226, 5227, 5228, 5229, 5230, 5231, 5232, 5233, 5234, 5235, 5236, 5237, 5238, 5239, 5240, 5241, 5242, 5243, 5244, 5245, 5246, 5247, 5248, 5249, 5250, 5251, 5252, 5253, 5254, 5255, 5256, 5257, 5258, 5259, 5260, 5261, 5263, 5264, 5265, 5266, 5267, 5268, 5269, 5270, 5271, 5272, 5273, 5274, 5275, 5276, 5277, 5278, 5279, 5280, 5281, 5282, 5283, 5284, 5285, 5286, 5287, 5288, 5289, 5290, 5291, 5292, 5293, 5294, 5295, 5296, 5297, 5298, 5299, 5300, 5301, 5302, 5303, 5304, 5305, 5306, 5307, 5308, 5309, 5310, 5311, 5312, 5313, 5314, 5315]
+    }
+   }
+  },
+  "razorfen-downs": {
+   "wdt": 790517,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [2209.85, 2682.55, 570.89, 1279.94],
+     "groups": [5911, 5912, 5913, 5914, 5915, 5916, 5917, 5918, 5919, 5923, 5924]
+    }
+   },
+   "terrain": false
+  },
+  "scarlet-monastery": {
+   "wdt": 788662,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [1616.86, 2030.18, 947.99, 1567.97],
+     "groups": [7874, 7875, 7876, 7877, 7878, 7879, 7883, 7884, 7885, 7886, 7887, 7888, 7889, 7890, 7891, 7892, 7893, 7894, 7895, 7896, 7897, 7898, 7899, 7900]
+    },
+    "floor-2.jpg": {
+     "bounds": [93.91, 307.37, -482.46, -162.27],
+     "groups": [7923, 7924, 7925, 7926, 7927, 7928, 7929, 7930, 7932, 7933, 7934, 7935, 7936, 7937, 7938, 7939, 7940, 7941, 7943, 7944, 7947]
+    },
+    "floor-3.jpg": {
+     "bounds": [1600.64, 2009.1, -562.42, 50.27],
+     "groups": [7949, 7951, 7952, 7953, 7954, 7955, 7956, 7957, 7958, 7959, 7960, 7961, 7962, 7963, 14693, 14694, 14695, 14696, 14697, 14698]
+    },
+    "floor-4.jpg": {
+     "bounds": [812.42, 1281.29, 1040.69, 1743.99],
+     "groups": [7901, 7903, 7904, 7905, 7906, 7907, 7908, 7910, 7911, 7912, 7913, 7914, 7915, 7916, 7917, 7918, 7919, 7920, 7921, 7968, 8548, 14690, 14691, 14692]
+    }
+   },
+   "terrain": false
+  },
+  "zul-farrak": {
+   "wdt": 791169,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [1129.17, 2052.08, 241.67, 1625.0],
+     "groups": []
+    }
+   }
+  },
+  "blackrock-spire": {
+   "wdt": 780175,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-286.83, 304.4, -876.25, 10.59],
+     "groups": [13085, 13087, 13088, 13090, 13091, 13092, 13093, 13094]
+    },
+    "floor-2.jpg": {
+     "bounds": [-286.83, 304.4, -876.25, 10.59],
+     "groups": [13085, 13087, 13088, 13089, 13093, 13096, 13097, 13098]
+    },
+    "floor-3.jpg": {
+     "bounds": [-286.83, 304.4, -876.25, 10.59],
+     "groups": [13052, 13085, 13087, 13095, 13115, 13116]
+    },
+    "floor-4.jpg": {
+     "bounds": [-286.83, 304.4, -876.25, 10.59],
+     "groups": [13045, 13049, 13052, 13053, 13054, 13055, 13056, 13057, 13060, 13061, 13083, 13085, 13099]
+    },
+    "floor-5.jpg": {
+     "bounds": [-286.83, 304.4, -876.25, 10.59],
+     "groups": [13058, 13062, 13063, 13070, 13084, 13099, 13100, 13113, 13114, 13122, 13123, 17890]
+    },
+    "floor-6.jpg": {
+     "bounds": [-286.83, 304.4, -876.25, 10.59],
+     "groups": [13064, 13068, 13069, 13070, 13085, 13101, 13120]
+    },
+    "floor-7.jpg": {
+     "bounds": [-286.83, 304.4, -876.25, 10.59],
+     "groups": []
+    }
+   }
+  },
+  "blackrock-depths": {
+   "wdt": 780172,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [248.64, 1186.68, -884.72, 522.34],
+     "groups": [13127, 13134, 13135, 13136, 13137, 13138, 13139, 13140, 13141, 13142, 13143, 13144, 13145, 13148, 13149, 13150, 13151, 13160, 13187]
+    },
+    "floor-2.jpg": {
+     "bounds": [495.3, 1500.01, -934.72, 572.34],
+     "groups": [13141, 13143, 13146, 13147, 13149, 13150, 13151, 13152, 13153, 13154, 13155, 13156, 13157, 13158, 13159, 13160, 13161, 13162, 13163, 13164, 13165, 13166, 13167, 13168, 13169, 13170, 13182, 13183, 13184, 13185, 13186, 13188, 13190]
+    }
+   }
+  },
+  "scholomance": {
+   "wdt": 790713,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [104.33, 317.7, -68.64, 251.41],
+     "groups": [17294, 17311, 17312]
+    },
+    "floor-2.jpg": {
+     "bounds": [44.33, 337.7, -128.64, 311.41],
+     "groups": [17311, 17313, 17314, 17315, 17316, 17317, 17319, 17321, 17323, 17870]
+    },
+    "floor-3.jpg": {
+     "bounds": [34.32, 307.71, -113.64, 296.44],
+     "groups": [17304, 17305, 17306, 17316, 17319, 17320, 18950]
+    },
+    "floor-4.jpg": {
+     "bounds": [-66.32, 287.71, -174.12, 356.92],
+     "groups": [17307, 17308, 17317, 17318, 17320, 17471]
+    }
+   }
+  },
+  "stratholme": {
+   "wdt": 791063,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [3338.97, 3809.45, -3617.68, -2911.96],
+     "groups": [17737, 17738, 17739, 17740, 17741, 17742, 17743, 17745, 17746, 17749, 17751, 17776, 17777, 17778, 17779, 17780, 17781, 17787, 17788, 17789, 17790, 17791, 17792, 17793, 17794, 17795, 17800, 17806, 17807, 17817, 17818, 17819, 17820, 17821, 17822, 17823, 17824, 17825, 17826, 17827, 18410]
+    },
+    "floor-2.jpg": {
+     "bounds": [3498.97, 4169.45, -3967.68, -2961.96],
+     "groups": [17744, 17749, 17752, 17753, 17754, 17755, 17756, 17757, 17758, 17759, 17760, 17761, 17762, 17763, 17764, 17765, 17766, 17767, 17768, 17769, 17770, 17771, 17772, 17773, 17774, 17775, 17782, 17783, 17784, 17785, 17786, 17802, 17803, 17808, 17812, 17813, 17814, 17815, 17816]
+    }
+   },
+   "terrain": false
+  },
+  "maraudon": {
+   "wdt": 788656,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [550.0, 1200.0, -827.5, 147.5],
+     "groups": [17073, 17074, 17075, 17076, 17077, 17078, 17079, 17080, 17081, 17086, 17088, 17089, 17091, 17092, 17093, 17094, 17095, 17097, 17911, 17912, 19050, 19051]
+    },
+    "floor-2.jpg": {
+     "bounds": [-208.33, 883.33, -1158.75, 478.75],
+     "groups": [17052, 17053, 17054, 17055, 17056, 17057, 17058, 17059, 17060, 17061, 17062, 17063, 17064, 17065, 17066, 17067, 17068, 17069, 17070, 17071, 17072]
+    }
+   }
+  },
+  "ragefire-chasm": {
+   "wdt": 789981,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-452.95, 39.62, -285.99, 452.87],
+     "groups": [17670, 17671, 17672, 17673, 17674, 17681]
+    }
+   }
+  },
+  "dire-maul": {
+   "wdt": 780814,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [200.0, 1050.0, -387.5, 887.5],
+     "groups": [18135, 18136, 18138, 18139, 18161, 18179, 18180, 18181, 18187, 18194, 18195, 18196, 18197, 18430, 18431, 18432]
+    },
+    "floor-2.jpg": {
+     "bounds": [-150.0, 200.0, 125.0, 650.0],
+     "groups": [18116, 18125, 18126, 18127, 18128, 18129, 18151, 18152, 18158]
+    },
+    "floor-3.jpg": {
+     "bounds": [-150.0, 175.0, 231.25, 718.75],
+     "groups": [18170, 18171]
+    },
+    "floor-4.jpg": {
+     "bounds": [-250.0, 250.0, 325.0, 1075.0],
+     "groups": [18153, 18154, 18155, 18156, 18157, 18168, 18169, 18172]
+    },
+    "floor-5.jpg": {
+     "bounds": [-281.67, 251.67, -900.0, -100.0],
+     "groups": [18130, 18131, 18140, 18141, 18142, 18143, 18144, 18145, 18146, 18147, 18148, 18149, 18160, 18173, 18175, 18176, 18200, 18201, 18251]
+    },
+    "floor-6.jpg": {
+     "bounds": [-200.0, 450.0, -862.5, 112.5],
+     "groups": [18117, 18120, 18121, 18122, 18150, 18159, 18162, 18163, 18164, 18165, 18166, 18167, 18177, 18178, 18189, 18190, 18191, 18199, 18692]
+    }
+   }
+  },
+  "hall-of-thanes": {
+   "wdt": 7713294,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-145.3, 455.6, -441.5, 459.4],
+     "groups": []
+    }
+   },
+   "terrain": false
+  },
+  "alcaz-prison": {
+   "wdt": 7244526,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-3025.1, -2818.0, -8996.8, -8686.3],
+     "groups": []
+    },
+    "floor-2.jpg": {
+     "bounds": [-3028.7, -2811.1, -9004.6, -8678.4],
+     "groups": []
+    }
+   },
+   "turn": 90,
+   "terrain": false
+  },
+  "drowned-city": {
+   "wdt": 6992746,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-13860.6, -12717.0, 1960.5, 3675.0],
+     "groups": [],
+     "span": 100
+    }
+   }
+  },
+  "ruins-of-lordaeron": {
+   "wdt": 7255103,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [1270.7, 1953.7, -247.6, 776.2],
+     "groups": [],
+     "span": 100
+    }
+   }
+  },
+  "shapers-terrace": {
+   "wdt": 7278158,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-6172.1, -5349.5, -1922.8, -689.5],
+     "groups": [],
+     "span": 100
+    }
+   }
+  },
+  "excavation-site-wetlands": {
+   "wdt": 7252920,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-4214.6, -3547.7, -2545.4, -1545.6],
+     "groups": [],
+     "span": 100
+    }
+   }
+  },
+  "kroldok-stronghold": {
+   "wdt": 7540069,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [-7841.3, -6662.0, -5129.1, -3361.1],
+     "groups": [],
+     "span": 100
+    }
+   }
+  },
+  "city-of-dalaran": {
+   "wdt": 6982267,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [49.4, 719.7, -305.8, 699.2],
+     "groups": [],
+     "span": 100
+    }
+   },
+   "turn": -24.9
+  },
+  "blackmaw-hold": {
+   "wdt": 7011642,
+   "floors": {
+    "floor-1.jpg": {
+     "bounds": [3066.0, 3712.0, 2838.0, 3848.0],
+     "groups": [],
+     "span": 100
+    }
+   }
+  }
+ },
+ "rooms": {
+  "blackfathom-deeps/ghamoo-ra": {"z": -52.6},
+  "blackfathom-deeps/lady-sarevess": {"z": -57.1},
+  "blackfathom-deeps/gelihast": {"z": -48.1},
+  "blackfathom-deeps/lorgus-jett": {"z": -22.8},
+  "blackfathom-deeps/old-serrakis": {"z": -50.6},
+  "blackfathom-deeps/twilight-lord-kelris": {"z": -25.8},
+  "blackfathom-deeps/akumai": {"z": -33.9},
+  "blackrock-depths/high-interrogator-gerstahn": {"z": -70.3},
+  "blackrock-depths/lord-roccor": {"z": -73.6},
+  "blackrock-depths/houndmaster-grebmar": {"z": -84.5},
+  "blackrock-depths/fineous-darkvire": {"z": -71.5},
+  "blackrock-depths/lord-incendius": {"z": -71.9, "depth": 200},
+  "blackrock-depths/baelgar": {"z": -72.0},
+  "blackrock-depths/general-angerforge": {"z": -60.0},
+  "blackrock-depths/golem-lord-argelmach": {"z": -53.6},
+  "blackrock-depths/warder-stilgiss-and-verek": {"z": -50.1},
+  "blackrock-depths/pyromancer-loregrain": {"z": -43.0},
+  "blackrock-depths/phalanx": {"z": -43.6},
+  "blackrock-depths/ambassador-flamelash": {"z": -61.3, "depth": 60},
+  "blackrock-depths/panzor-the-invincible": {"z": -65.5},
+  "blackrock-depths/magmus": {"z": -92.0},
+  "blackrock-depths/emperor-dagran-thaurissan": {"z": -87.6},
+  "deadmines/rhahkzor": {"z": 54.5},
+  "deadmines/miner-johnson": {"z": 49.7},
+  "deadmines/sneeds-shredder-sneed": {"z": 50.2, "headroom": 8},
+  "deadmines/gilnid": {"z": 19.3},
+  "deadmines/mr-smite": {"z": 20.4},
+  "deadmines/cookie": {"z": 16.9},
+  "deadmines/captain-greenskin": {"z": 41.2},
+  "deadmines/edwin-vancleef": {"z": 39.3, "headroom": 6},
+  "dire-maul-east/lethtendris": {"z": 16.4},
+  "dire-maul-east/zevrim-thornhoof": {"z": -37.9},
+  "dire-maul-east/hydrospawn": {"z": -60.0},
+  "dire-maul-east/alzzin-the-wildshaper": {"z": -120.0},
+  "dire-maul-north/guard-moldar": {"z": -24.6},
+  "dire-maul-north/stomper-kreeg": {"z": -2.5},
+  "dire-maul-north/guard-fengus": {"z": 11.7},
+  "dire-maul-north/guard-slipkik": {"z": -25.3},
+  "dire-maul-north/captain-kromcrush": {"z": 29.5},
+  "dire-maul-north/chorush-the-observer": {"z": 37.4},
+  "dire-maul-north/king-gordok": {"z": 37.4},
+  "dire-maul-west/illyanna-ravenoak": {"z": 28.6},
+  "dire-maul-west/tendris-warpwood": {"z": -23.3},
+  "dire-maul-west/tsuzee": {"z": -4.3},
+  "dire-maul-west/magister-kalendris": {"z": -4.3},
+  "dire-maul-west/immolthar": {"z": -29.5},
+  "dire-maul-west/prince-tortheldrin": {"z": -48.4},
+  "gnomeregan/viscous-fallout": {"z": -208.0},
+  "gnomeregan/electrocutioner-6000": {"z": -216.8},
+  "gnomeregan/crowd-pummeler-9-60": {"z": -272.5},
+  "gnomeregan/dark-iron-ambassador": {"z": -289},
+  "gnomeregan/mekgineer-thermaplugg": {"z": -325.2},
+  "lower-blackrock-spire/highlord-omokk": {"z": 31.8},
+  "lower-blackrock-spire/shadow-hunter-voshgajin": {"z": 24.7},
+  "lower-blackrock-spire/war-master-voone": {"z": -18.6},
+  "lower-blackrock-spire/mother-smolderweb": {"z": 10.2},
+  "lower-blackrock-spire/quartermaster-zigris": {"z": 87.4},
+  "lower-blackrock-spire/halycon": {"z": 64.5},
+  "lower-blackrock-spire/overlord-wyrmthalak": {"z": 90.8},
+  "maraudon/noxxion": {"z": -80.0},
+  "maraudon/razorlash": {"z": -62.5},
+  "maraudon/meshlok-the-harvester": {"z": -57.5},
+  "maraudon/tinkerer-gizlock": {"z": -173.6},
+  "maraudon/lord-vyletongue": {"z": -47.7},
+  "maraudon/celebras-the-cursed": {"z": -86.6},
+  "maraudon/landslide": {"z": -59.8},
+  "maraudon/rotgrip": {"z": -199.6, "shift": [75, 0]},
+  "maraudon/princess-theradras": {"z": -124.5},
+  "ragefire-chasm/oggleflint": {"z": -38.8},
+  "ragefire-chasm/taragaman-the-hungerer": {"z": -18.7},
+  "ragefire-chasm/jergosh-the-invoker": {"z": -21.8},
+  "ragefire-chasm/bazzalan": {"z": 7.8},
+  "razorfen-downs/mordresh-fire-eye": {"z": 63.5},
+  "razorfen-downs/glutton": {"z": 23.8},
+  "razorfen-downs/ragglesnout": {"z": 28.8},
+  "razorfen-downs/amnennar-the-coldbringer": {"z": 55.1},
+  "razorfen-kraul/aggem-thorncurse": {"z": 73.2},
+  "razorfen-kraul/death-speaker-jargba": {"z": 74.0},
+  "razorfen-kraul/roogug": {"z": 80.4},
+  "razorfen-kraul/overlord-ramtusk": {"z": 85.9},
+  "razorfen-kraul/earthcaller-halmgar": {"z": 80.3},
+  "razorfen-kraul/agathelos-the-raging": {"z": 63.3, "shift": [45, -38]},
+  "razorfen-kraul/charlga-razorflank": {"z": 70},
+  "scarlet-monastery-armory/herod": {"z": 6.3},
+  "scarlet-monastery-cathedral/high-inquisitor-fairbanks": {"z": 30.4},
+  "scarlet-monastery-cathedral/scarlet-commander-mograine": {"z": 32.6},
+  "scarlet-monastery-cathedral/high-inquisitor-whitemane": {"z": 29.1},
+  "scarlet-monastery-graveyard/interrogator-vishas": {"z": 7.6},
+  "scarlet-monastery-graveyard/bloodmage-thalnos": {"z": -7.9},
+  "scarlet-monastery-library/houndmaster-loksey": {"z": 18.6},
+  "scarlet-monastery-library/arcanist-doan": {"z": 18.5},
+  "scholomance/blood-steward-of-kirtonos": {"z": 115.8},
+  "scholomance/jandice-barov": {"z": 95.9},
+  "scholomance/rattlegore": {"z": 96.0},
+  "scholomance/marduk-blackpool": {"z": 104.7},
+  "scholomance/vectus": {"z": 104.7},
+  "scholomance/ras-frostwhisper": {"z": 83.9, "at": [-25.1, 141.3]},
+  "scholomance/instructor-malicia": {"z": 85.3, "at": [86.7, -2.0], "shift": [0, -90]},
+  "scholomance/doctor-theolen-krastinov": {"z": 85.3, "at": [182.2, -95.4], "shift": [-110, 0]},
+  "scholomance/lorekeeper-polkelt": {"z": 85.3, "at": [274.9, 1.3], "shift": [0, 110]},
+  "scholomance/the-ravenian": {"z": 75.2, "at": [103.3, -1.7]},
+  "scholomance/lord-alexei-barov": {"z": 70.9},
+  "scholomance/lady-illucia-barov": {"z": 75.3, "at": [266.0, 0.9]},
+  "shadowfang-keep/rethilgore": {"z": 81.2, "headroom": 8},
+  "shadowfang-keep/razorclaw-the-butcher": {"z": 76.3},
+  "shadowfang-keep/baron-silverlaine": {"z": 76.2},
+  "shadowfang-keep/commander-springvale": {"z": 102.8},
+  "shadowfang-keep/deathsworn-captain": {"z": 97.4},
+  "shadowfang-keep/odo-the-blindwatcher": {"z": 100.1},
+  "shadowfang-keep/fenrus-the-devourer": {"z": 128.8},
+  "shadowfang-keep/wolf-master-nandos": {"z": 155.8},
+  "stockade/targorr-the-dread": {"z": -25.6},
+  "stockade/kam-deepfury": {"z": -34.9},
+  "stockade/hamhock": {"z": -35.1},
+  "stockade/bazil-thredd": {"z": -33.9},
+  "stockade/bruegal-ironknuckle": {"z": -34.8},
+  "stockade/dextren-ward": {"z": -33.9},
+  "stratholme/skul": {"z": 130.7},
+  "stratholme/the-unforgiven": {"z": 131.8},
+  "stratholme/hearthsinger-forresten": {"z": 137.5},
+  "stratholme/malor-the-zealous": {"z": 135.7, "shift": [-65, 30]},
+  "stratholme/cannon-master-willey": {"z": 125.1},
+  "stratholme/archivist-galford": {"z": 136.5},
+  "stratholme/grand-crusader-dathrohan-balnazzar": {"z": 136.8},
+  "stratholme/nerubenkan": {"z": 144.3},
+  "stratholme/baroness-anastari": {"z": 148.2},
+  "stratholme/maleki-the-pallid": {"z": 135.7},
+  "stratholme/magistrate-barthilas": {"z": 138.0},
+  "stratholme/baron-rivendare": {"z": 115.1},
+  "sunken-temple/jammalan-the-prophet": {"z": -88.1},
+  "sunken-temple/hazzas-morphaz": {"z": -90.8, "at": [-649.7, 131.6]},
+  "sunken-temple/shade-of-eranikus": {"z": -90.8},
+  "uldaman/revelosh": {"z": -44.5},
+  "uldaman/the-lost-dwarves-eric-the-swift-olaf-baelog": {"z": -44.4},
+  "uldaman/obsidian-sentinel": {"z": -36.4},
+  "uldaman/ancient-stone-keeper": {"z": -48.4},
+  "uldaman/galgann-firehammer": {"z": -46.9},
+  "uldaman/grimlok": {"z": -41.0},
+  "uldaman/archaedas": {"z": -51.7},
+  "upper-blackrock-spire/pyroguard-emberseer": {"z": 96.5},
+  "upper-blackrock-spire/goraluk-anvilcrack": {"z": 111.0},
+  "upper-blackrock-spire/jed-runewatcher": {"z": 110.9},
+  "upper-blackrock-spire/the-beast": {"z": 111.1},
+  "upper-blackrock-spire/general-drakkisath": {"z": 111.0},
+  "wailing-caverns/lord-cobrahn": {"z": -72.6, "shift": [0, -80]},
+  "wailing-caverns/kresh": {"z": -106.7},
+  "wailing-caverns/verdan-the-everliving": {"z": -31.0},
+  "wailing-caverns/lord-serpentis": {"z": -28.5},
+  "zul-farrak/hydromancer-velratha": {"z": 9.0},
+  "zul-farrak/sergeant-bly": {"z": 48.4},
+  "zul-farrak/theka-the-martyr": {"z": 9.0},
+  "zul-farrak/antusul": {"z": 15.0},
+  "zul-farrak/witch-doctor-zumrah": {"z": 11.6},
+  "zul-farrak/chief-ukorz-sandscalp": {"z": 55.0},
+  "blackrock-depths/theldren-company": {"z": -54},
+  "blackrock-depths/watchman-doomgrip": {"z": -49.4, "at": [812, -347]},
+  "scholomance/kirtonos-the-herald": {"z": 102.1, "at": [317, 93]},
+  "sunken-temple/weaver-dreamscythe": {"z": -91},
+  "upper-blackrock-spire/solakar-flamewreath": {"z": 92, "shift": [-45, 0]},
+  "upper-blackrock-spire/lord-valthalak": {"z": 111},
+  "upper-blackrock-spire/gyth-warchief-rend-blackhand": {"z": 111, "headroom": 10},
+  "zul-farrak/shadowpriest-sezzziz": {"z": 44},
+  "hall-of-thanes/faldrim-anvilmar": {"z": 502, "shift": [0, -95]},
+  "hall-of-thanes/magmatus": {"z": 486, "shift": [-35, 25]},
+  "hall-of-thanes/plunder": {"z": 500, "shift": [0, 60]},
+  "hall-of-thanes/durgen-dirgehammer": {"z": 501},
+  "alcaz-prison/tidemistress-cazass": {"z": 17},
+  "alcaz-prison/overseer-wrex": {"z": 13},
+  "alcaz-prison/katerina-the-cleaner": {"z": 6, "headroom": 9},
+  "alcaz-prison/zarla-ober-blazeroar": {"z": 6, "headroom": 9},
+  "city-of-dalaran/mana-devourer": {"at": [232, 281]},
+  "city-of-dalaran/fel-ancient": {"z": 96, "shift": [-160, 50]},
+  "city-of-dalaran/arcane-anomaly": {"at": [159, 176]},
+  "city-of-dalaran/arcanic-enigma": {"z": 99, "shift": [-115, 25]},
+  "city-of-dalaran/unstable-sentinel": {"z": 96, "shift": [-127, 197]},
+  "city-of-dalaran/shade-of-the-archmage": {"z": 111},
+  "ruins-of-lordaeron/witherfang": {"z": 62, "shift": [20, 0]},
+  "ruins-of-lordaeron/the-baron": {"z": 62},
+  "ruins-of-lordaeron/bjork": {"z": 62},
+  "ruins-of-lordaeron/rathmael": {"z": 62, "shift": [55, -20]},
+  "drowned-city/zulalai": {
+   "shift": [-66, 0]
+  },
+  "drowned-city/umbra": {
+   "shift": [45, 0]
+  },
+  "drowned-city/vartaka": {"z": 42},
+  "drowned-city/deathless-marrow": {"at": [-13320, 3345]},
+  "drowned-city/minloth-the-serpent": {"at": [-13040, 2714]},
+  "excavation-site-wetlands/highland-horror": {
+   "shift": [-80, 0]
+  },
+  "excavation-site-wetlands/relic-guardian": {"at": [-4013, -1875]},
+  "kroldok-stronghold/slavecrusher-grox": {"at": [-7555, -3990]},
+  "kroldok-stronghold/war-handler-ashka": {"at": [-7318, -4165]},
+  "kroldok-stronghold/bossman-toof": {"at": [-7184, -4428]},
+  "kroldok-stronghold/overlord-mugg": {
+   "shift": [50, -40]
+  },
+  "blackmaw-hold/withermaw": {"at": [3590, 3440], "z": 288, "shift": [55, 78]},
+  "blackmaw-hold/bonesnout-the-unbroken": {"at": [3360, 3360]},
+  "shapers-terrace/cinder": {
+   "shift": [82, 55]
+  },
+  "shapers-terrace/torrel-and-izharel": {
+   "shift": [-40, 0]
+  },
+  "stratholme/crimson-hammersmith": {"z": 125}
+ }
+}
