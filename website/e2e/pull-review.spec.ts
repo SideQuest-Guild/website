@@ -114,7 +114,10 @@ test.describe("rotation helper", () => {
     site.signIn(MEMBER);
     const pull = structuredClone(PULL_DETAIL);
     const player = pull.summary.units[0]!;
-    player.gear = [[16, 1234, 0]];
+    player.gear = [
+      [16, 1234, 0],
+      [18, 4321, 0],
+    ];
     const ranks = [5, 5, 5, 5, 5, 5, 1, 5, 5, 5, 5];
     player.talents = ranks.map((rank, i) => [i + 1, 101 + i, rank]);
     const nodes = ranks.map((rank, i) => ({ id: i + 1, name: `Talent ${i}`, row: 1, requires: null, max_rank: rank }));
@@ -138,6 +141,14 @@ test.describe("rotation helper", () => {
     await page.route("**/api/talents/rogue", (route) => route.fulfill({ json: { class: "rogue", trees } }));
     await page.route("**/api/items/1234", (route) =>
       route.fulfill({ json: { name: "Blade of Testing", item_subclass: "Sword" } }),
+    );
+    // Battle.net doesn't list every Forever item; Wowhead does.
+    await page.route("**/api/items/4321", (route) => route.fulfill({ status: 404, json: { detail: "No item 4321" } }));
+    await page.route("https://nether.wowhead.com/forever/tooltip/item/4321", (route) =>
+      route.fulfill({
+        json: { name: "Wand of Forgotten Wails", quality: 4 },
+        headers: { "access-control-allow-origin": "*" },
+      }),
     );
     let runs = 0;
     await page.route(`**/api/pulls/${pull.id}/rotation/0`, (route) => {
@@ -171,6 +182,7 @@ test.describe("rotation helper", () => {
     await expect(chart).not.toContainText("Chain Heal");
     await expect(chart).toContainText("Aggression (0/3)");
     await expect(chart).toContainText("Blade of Testing");
+    await expect(chart).toContainText("Wand of Forgotten Wails");
     expect(runs).toBe(0);
     await chart.getByRole("button", { name: "Sim DPS alternatives" }).click();
     await expect(chart).toContainText("+61.5 DPS");

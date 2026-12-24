@@ -13,7 +13,15 @@ import {
 } from "./api";
 import { itemLink } from "./items";
 import { formatDuration, specClass } from "./pull-review-helpers";
-import { castEvidence, matchRotation, talentAdvice, type Evidence, type RotationGuide } from "./rotation-guides";
+import {
+  castEvidence,
+  matchRotation,
+  priorityText,
+  spellAllowed,
+  talentAdvice,
+  type Evidence,
+  type RotationGuide,
+} from "./rotation-guides";
 import { casters } from "./rotation-casters";
 import { physical } from "./rotation-physical";
 import { encodeCode, totalSpent, treeRanksAreValid } from "./talents";
@@ -60,7 +68,7 @@ function comparisons(result: Comparison): string {
     <p class="rotation-note">WoWSims Forever · ${result.iterations.toLocaleString()} iterations · ${result.duration}s. Simulated rotations, not a replay of the player's casts. ${result.notes.map(esc).join(" ")}</p>`;
 }
 
-type RecordedBuild = {
+export type RecordedBuild = {
   ranks: Map<number, number>;
   trees: ClassTalents["trees"];
   points: { name: string; points: number }[];
@@ -138,7 +146,17 @@ function recordedActions(
   }`;
 }
 
-function advice(
+/** Battle.net's item data lacks many Forever items. Wowhead has them, and lets other sites read its tooltips. */
+async function wowheadName(id: number): Promise<string | null> {
+  try {
+    const response = await fetch(`https://nether.wowhead.com/forever/tooltip/item/${id}`);
+    return response.ok ? ((await response.json()) as { name?: string }).name || null : null;
+  } catch {
+    return null;
+  }
+}
+
+export function advice(
   guide: RotationGuide,
   evidence: Evidence,
   build: RecordedBuild | null,
@@ -147,7 +165,8 @@ function advice(
 ): string {
   const counts = new Map(Array.from(evidence.counts, ([name, n]) => [name.toLowerCase(), n]));
   const relevant = guide.spells.map((spell) => ({ spell, count: counts.get(spell.toLowerCase()) ?? 0 }));
-  const missing = !truncated && relevant.some(({ count }) => count) ? relevant.find(({ count }) => !count) : null;
+  const checkable = relevant.filter(({ spell }) => spellAllowed(guide, spell, build));
+  const missing = !truncated && checkable.some(({ count }) => count) ? checkable.find(({ count }) => !count) : null;
   const talents = build ? talentAdvice(guide, build.trees, build.ranks) : [];
   const main = equipment.get(16);
   const off = equipment.get(17);
@@ -171,7 +190,8 @@ function advice(
     sources.push(
       '<a href="https://mythicsim.com/wow-forever/rotation-guide" target="_blank" rel="noopener noreferrer">MythicSim priorities</a>',
     );
-  return `<p><b>Next pull</b> ${esc(guide.priority)}</p>
+  const priority = priorityText(guide, build) || "This pull has no talents logged, so there is no build to advise on.";
+  return `<p><b>Next pull</b> ${esc(priority)}</p>
     ${missing ? `<p><b>${esc(missing.spell)}</b> didn’t appear in the successful casts. Check whether the fight and build called for it.</p>` : ""}
     ${
       evidence.casts.length
@@ -257,10 +277,12 @@ export function setupRotationHelper(
     const eligible = check ? choices.filter((g) => g.role === check.role) : choices;
     const match = cls ? matchRotation(eligible, points, evidence.casts) : undefined;
     const equipment = new Map<number, Item>();
+    const names = await Promise.all(equipped.map(([, id], i) => items[i]?.name ?? wowheadName(id)));
+    if (signal.aborted || !body.isConnected) return;
     const gear = equipped.map(([slot, id], i) => {
       const item = items[i];
       if (item) equipment.set(slot, item);
-      return `${weapons.get(slot)}: ${itemLink(id, item?.name ?? `Item ${id}`)}`;
+      return `${weapons.get(slot)}: ${itemLink(id, names[i] ?? `Item ${id}`)}`;
     });
     if (!unit.gear && sheet) {
       for (const piece of sheet.gear.filter((g) => ["MAIN_HAND", "OFF_HAND", "RANGED"].includes(g.slot)))
