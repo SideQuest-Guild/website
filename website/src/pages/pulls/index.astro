@@ -34,6 +34,32 @@ import "../../styles/room-pulls.css";
       <h2 class="chamber-title" id="h-pulls-list">
         Recent pulls
       </h2>
+      <div class="tabs" id="pulls-scope" role="tablist" aria-label="Pull list scope">
+        <button
+          type="button"
+          role="tab"
+          id="scope-guild"
+          aria-controls="pulls-nights"
+          aria-selected="true"
+          tabindex="0"
+        >
+          Guild
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="scope-pug"
+          aria-controls="pulls-nights"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          My PUGs
+        </button>
+      </div>
+      <p class="aside" id="pulls-pug-caution" hidden>
+        Pick-up group pulls aren't listed with the guild's — only you can see this list. Each pull still has its own
+        shareable link, so anyone you send it to (in your group or not) can open it.
+      </p>
       <div class="pull-list-filters" id="pulls-filters" hidden>
         <div class="field">
           <label for="pulls-query">Boss or raid</label>
@@ -74,6 +100,7 @@ import "../../styles/room-pulls.css";
   } from "../../scripts/api";
   import { formatDuration, formatPercent, groupPullsByNight, type NightGroup } from "../../scripts/pull-review-helpers";
   import { onPage } from "../../scripts/page";
+  import { setupTablist } from "../../scripts/tablist";
 
   const REFRESH_MS = 3000;
   function reviewBadge(status: PullListItem["review_status"]): string {
@@ -113,6 +140,9 @@ import "../../styles/room-pulls.css";
             <span class="pull-row-meta">${pull.death_count} ${pull.death_count === 1 ? "death" : "deaths"}</span>
             ${reviewBadge(pull.review_status)}
           </a>
+          <a class="pull-row-leaderboard" href="/pulls/leaderboard/?id=${pull.id}&encounter=${encodeURIComponent(pull.encounter_name)}">
+            Leaderboard
+          </a>
         </li>`;
   }
 
@@ -128,8 +158,12 @@ import "../../styles/room-pulls.css";
     const clear = requireElement<HTMLButtonElement>("pulls-clear");
     const count = requireElement("pulls-count");
 
+    const scopeTabs = requireElement("pulls-scope");
+    const pugCaution = requireElement("pulls-pug-caution");
+
     let refreshTimer: ReturnType<typeof setTimeout> | undefined;
     let loading = false;
+    let scope: "guild" | "pug" = "guild";
     let previous: PullListItem[] | undefined;
     let knownIds = new Set<string>();
 
@@ -170,7 +204,7 @@ import "../../styles/room-pulls.css";
             ? `Showing ${matches.length} of ${previous.length} pulls`
             : "";
       if (!previous.length) {
-        nightsEl.innerHTML = `<p class="aside">No pulls recorded yet.</p>`;
+        nightsEl.innerHTML = `<p class="aside">${scope === "pug" ? "No PUG pulls recorded yet." : "No pulls recorded yet."}</p>`;
       } else {
         renderNights(groupPullsByNight(matches));
       }
@@ -192,14 +226,30 @@ import "../../styles/room-pulls.css";
     }
     signal.addEventListener("abort", stopRefresh);
 
+    setupTablist(scopeTabs, (tab) => {
+      const next = tab.id === "scope-pug" ? "pug" : "guild";
+      if (next === scope) return;
+      scope = next;
+      pugCaution.hidden = scope !== "pug";
+      stopRefresh();
+      previous = undefined;
+      knownIds = new Set();
+      nightsEl.innerHTML = "";
+      filters.hidden = true;
+      count.textContent = "";
+      void loadPulls();
+    });
+
     // An empty list still needs to pick up the first pull of the night. Only poll for
     // signed-in members, with the tab visible, and never overlap a slow request.
     async function loadPulls(): Promise<void> {
       if (loading || signal.aborted || document.hidden) return;
       loading = true;
+      const requestedScope = scope;
+      const path = scope === "pug" ? "/api/pulls?limit=50&pug=true" : "/api/pulls?limit=50";
       try {
-        const pulls = await apiFetch<PullListItem[]>("/api/pulls?limit=50", { signal, cache: "no-store" });
-        if (signal.aborted) return;
+        const pulls = await apiFetch<PullListItem[]>(path, { signal, cache: "no-store" });
+        if (signal.aborted || scope !== requestedScope) return;
         statusEl.textContent = "";
         const last = previous;
         if (!last || last.length !== pulls.length || !pulls.every((p, i) => samePull(p, last[i]!))) {
@@ -208,7 +258,7 @@ import "../../styles/room-pulls.css";
           knownIds = new Set(pulls.map((pull) => pull.id));
         }
       } catch (err) {
-        if (signal.aborted) return;
+        if (signal.aborted || scope !== requestedScope) return;
         statusEl.dataset.tone = "error";
         statusEl.textContent = statusMessage(err);
         if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
@@ -218,7 +268,8 @@ import "../../styles/room-pulls.css";
       } finally {
         loading = false;
         if (!signal.aborted && !document.hidden && !bodyEl.hidden) {
-          refreshTimer = setTimeout(() => void loadPulls(), REFRESH_MS);
+          if (scope !== requestedScope) void loadPulls();
+          else refreshTimer = setTimeout(() => void loadPulls(), REFRESH_MS);
         }
       }
     }

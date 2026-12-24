@@ -130,11 +130,8 @@ async def _spell_icon_url(spell_id: int, game_data: AsyncClient, semaphore: asyn
     return url
 
 
-async def get_class_talents(wow_class: WowClass, game_data: AsyncClient) -> ClassTalents:
-    """The class's three talent trees, built from Battle.net and cached for the life of the process."""
-    cached = _tree_cache.get(wow_class.value)
-    if cached is not None:
-        return cached
+async def _class_trees(wow_class: WowClass, game_data: AsyncClient) -> list[TalentTree]:
+    """Fetch only tree documents; parsing a raid must not fetch hundreds of spell icons."""
     try:
         index = await game_data.talent_trees.index()
     except WowError as exc:
@@ -159,16 +156,36 @@ async def get_class_talents(wow_class: WowClass, game_data: AsyncClient) -> Clas
     ]
     try:
         async with asyncio.TaskGroup() as group:
-            tasks = [
-                (
-                    group.create_task(game_data.talent_trees.get(tree_id, spec_id)),
-                    group.create_task(_spec_icon_url(spec_id, game_data)),
-                )
-                for spec_id in spec_ids
-            ]
+            tasks = [group.create_task(game_data.talent_trees.get(tree_id, spec_id)) for spec_id in spec_ids]
     except* WowError as exc:
         raise battlenet_error(exc) from exc
-    raw_trees = [tree.result() for tree, _ in tasks]
+    return [tree.result() for tree in tasks]
+
+
+_node_trees: dict[WowClass, dict[int, str]] = {}
+_tree_locks: dict[WowClass, asyncio.Lock] = {}
+
+
+async def talent_node_trees(wow_class: WowClass, game_data: AsyncClient) -> dict[int, str]:
+    """Map logged node ids to trees, sharing the calculator's handling of stray nodes."""
+    if cached := _tree_cache.get(wow_class.value):
+        return {node.id: tree.name for tree in cached.trees for node in tree.nodes}
+    async with _tree_locks.setdefault(wow_class, asyncio.Lock()):
+        if wow_class not in _node_trees:
+            trees = await _class_trees(wow_class, game_data)
+            _node_trees[wow_class] = {
+                node.id: tree.name for tree in trees for node in _tree_schema(tree, None, {}).nodes
+            }
+        return _node_trees[wow_class]
+
+
+async def get_class_talents(wow_class: WowClass, game_data: AsyncClient) -> ClassTalents:
+    """The class's three talent trees, built from Battle.net and cached for the life of the process."""
+    cached = _tree_cache.get(wow_class.value)
+    if cached is not None:
+        return cached
+    raw_trees = await _class_trees(wow_class, game_data)
+    icons = await asyncio.gather(*(_spec_icon_url(tree.playable_specialization.id, game_data) for tree in raw_trees))
     spell_ids = list(
         {
             node.ranks[0].tooltip.spell_tooltip.spell.id
@@ -186,9 +203,7 @@ async def get_class_talents(wow_class: WowClass, game_data: AsyncClient) -> Clas
         for node in raw_tree.spec_talent_nodes
         if node.ranks
     }
-    trees = [
-        _tree_schema(raw_tree, icon.result(), node_icons) for raw_tree, (_, icon) in zip(raw_trees, tasks, strict=True)
-    ]
+    trees = [_tree_schema(raw_tree, icon, node_icons) for raw_tree, icon in zip(raw_trees, icons, strict=True)]
     result = ClassTalents(wow_class=wow_class, trees=trees)
     _tree_cache[wow_class.value] = result
     return result

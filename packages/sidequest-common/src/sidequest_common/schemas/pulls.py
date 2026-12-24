@@ -268,6 +268,17 @@ class PullDispel(BaseModel):
     extra_spell: str = Field(max_length=100)
 
 
+class PullMitigation(BaseModel):
+    """Combat-log damage suffixes on landed hits, not a threat or armor estimate."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    blocked: int = Field(ge=0)
+    resisted: int = Field(ge=0)
+    absorbed: int = Field(ge=0)
+    melee_hits: int = Field(ge=0)
+
+
 class PullUnitTotals(BaseModel):
     """One entry in ``totals``: one unit's damage/healing tallies for the pull."""
 
@@ -278,6 +289,7 @@ class PullUnitTotals(BaseModel):
     healing_done: int = Field(ge=0)
     overhealing: int = Field(ge=0)
     damage_taken: int = Field(ge=0)
+    mitigation: PullMitigation | None = None
 
 
 class PullDamageHit(BaseModel):
@@ -348,6 +360,7 @@ class PullSummary(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     v: Literal[1]
+    pug: bool = Field(default=False, strict=True)
     source: PullSource
     encounter: PullEncounter
     started_at: datetime
@@ -546,6 +559,7 @@ class PullDetail(BaseModel):
     prev_id: str | None = Field(default=None, description="The previous pull in the night, any encounter.")
     next_id: str | None = Field(default=None, description="The next pull in the night, any encounter.")
     softres_sheet_id: str | None = Field(default=None, description="The linked soft-reserves sheet's code, if any.")
+    pug: bool = False
     summary: PullSummary
     review: Review | None
     review_status: ReviewStatus
@@ -566,6 +580,7 @@ class PullListItem(BaseModel):
     night_id: str
     death_count: int
     review_status: ReviewStatus
+    pug: bool = False
 
 
 class PullNightDeath(BaseModel):
@@ -587,6 +602,15 @@ class PullNightEntry(BaseModel):
     deaths: list[PullNightDeath]
 
 
+class PersonalRecord(BaseModel):
+    """An improvement over an earlier kill, not a character's first recorded result."""
+
+    name: str
+    metric: Literal["DPS", "HPS"]
+    value: float
+    previous_best: float
+
+
 class PullPending(BaseModel):
     """One row of ``GET /api/guilds/{guild_id}/pulls/pending`` (bot, oldest first, max 10)."""
 
@@ -598,6 +622,8 @@ class PullPending(BaseModel):
     review_status: ReviewStatus
     summary: PullSummary
     night: list[PullNightEntry]
+    records: list[PersonalRecord] = Field(default_factory=list)
+    night_records: int = 0
 
 
 class PullDiscordUpdate(BaseModel):

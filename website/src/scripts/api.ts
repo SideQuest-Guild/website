@@ -2164,12 +2164,17 @@ export type PullInterrupt = {
 
 export type PullDispel = PullInterrupt;
 
+/** Measured tank mitigation on landed hits, and incoming melee hits as a pressure count — never a threat score.
+ * Omitted/`null` on older uploads before the companion started recording it. */
+export type PullMitigation = { blocked: number; resisted: number; absorbed: number; melee_hits: number };
+
 export type PullTotal = {
   unit: number;
   damage_done: number;
   healing_done: number;
   overhealing: number;
   damage_taken: number;
+  mitigation?: PullMitigation | null;
 };
 
 /** `[t, hp_pct]` for the primary boss, at most one sample a second. */
@@ -2192,6 +2197,9 @@ export type PullSummary = {
   started_at: string;
   ended_at: string;
   boss_hp_pct_end: number | null;
+  /** Marks a pull uploaded outside a guild raid (a pick-up group); set by Companion at upload time, carried
+   * through for display and for scoping percentiles/leaderboards. Missing on older uploads (not a PUG). */
+  pug?: boolean;
   units: PullUnit[];
   tracks: PullTracks;
   deaths: PullDeath[];
@@ -2289,6 +2297,8 @@ export type PullDetail = {
   prev_id: string | null;
   next_id: string | null;
   softres_sheet_id: string | null;
+  /** Mirrors `summary.pug`, flattened like the rest of these fields. */
+  pug: boolean;
   summary: PullSummary;
   review: Review | null;
   review_status: ReviewStatus;
@@ -2308,7 +2318,50 @@ export type PullListItem = {
   night_id: string;
   death_count: number;
   review_status: ReviewStatus;
+  pug: boolean;
 };
+
+// ——— Parses: GET /api/pulls/{public_id}/parses (public), GET /api/pulls/{public_id}/leaderboard (member). A
+// "parse" is this pull's players measured against every other pull of the same encounter in the same scope (guild
+// runs only compare to guild runs, PUG runs only to other PUGs). No percentile until 5 distinct players have a
+// recorded parse for that class/spec; `kills` only counts matching successful pulls in scope, metrics are `null`
+// on a wipe.
+
+/** One point of a `Metric.history`, oldest first. */
+export type ParseHistoryPoint = { started_at: string; value: number };
+
+/** DPS or HPS measured against the same class/spec/scope's other parses. `percentile` is `null` until 5 distinct
+ * players have a parse; `best`/`previous_best`/`record` track this player's own personal best in scope,
+ * independent of the percentile. */
+export type ParseMetric = {
+  percentile: number | null;
+  samples: number;
+  best: number;
+  previous_best: number | null;
+  record: boolean;
+  history: ParseHistoryPoint[];
+};
+
+/** One player's parse, on `PullParses.players` (indexed by `unit`, this pull only) or `PullLeaderboard.players`
+ * (`unit` is meaningless there — one row per player/spec across every kill in scope). */
+export type ParsePlayer = {
+  unit: number;
+  name: string;
+  character_class: CharClass | null;
+  spec: string | null;
+  dps: number;
+  hps: number;
+  damage: ParseMetric | null;
+  healing: ParseMetric | null;
+};
+
+/** `GET /api/pulls/{public_id}/parses` (public): this pull's players against the encounter's history through this
+ * pull, inclusive. `kills` counts this pull's encounter/scope's successful pulls up to and including it. */
+export type PullParses = { pug: boolean; kills: number; players: ParsePlayer[] };
+
+/** `GET /api/pulls/{public_id}/leaderboard` (member, uploader-only on a PUG pull): the encounter's best parse per
+ * player/spec across every kill in scope, best first. `history` on each metric runs oldest to newest. */
+export type PullLeaderboard = { pug: boolean; kills: number; players: ParsePlayer[] };
 
 // ——— Raid guide data for non-Astro consumers: static `/raid-guides/data.json`, built from the same guides the
 // /raid-guides/ pages render (src/pages/raid-guides/data.json.ts). Lets the pull review page match an encounter

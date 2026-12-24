@@ -121,6 +121,14 @@ addon's sync tool, MCP, and the Discord bot).
 
 ## How the features work
 
+**Raid parses and pickup groups.**
+
+Use **Pull reviews** to compare damage and healing. SideQuest compares successful attempts on the same boss, difficulty and group size. Summons count toward their owner. The comparison uses each character's best rate in the same class and dominant talent tree. At least five distinct characters with a positive rate are needed for a percentile. Ties split the difference. An unknown or tied tree gets no percentile. A wipe still shows throughput, deaths and cooldowns, but doesn't set records. The pull view stops at that attempt; the leaderboard includes later kills.
+
+These are SideQuest numbers, not global ranks. For public rankings use the [Forever Logs Uploader](https://foreverlogs.gg/live-log-uploader) or [Warcraft Logs client](https://www.warcraftlogs.com/client/download). Configure sharing in the official client separately.
+
+Choose PUG mode in Companion **before** the pull. Only the uploader can browse **My PUGs** and its leaderboard. Anyone with a shared review link can still see that report, its participants' progression and adjacent attempts that night. Pickup logs never feed guild standings, Discord, AI reviews or weekly stories. Other uploaders choose their own sharing settings.
+
 **Events.** Each event on the site gets a Discord event and a thread in the events forum. The thread has Going, Maybe
 and Can't buttons, so members can sign up from either place. Edits on the site reach Discord in about 15 seconds,
 and edits in Discord reach the site at once. A repeating event keeps its next 14 days filled in as ordinary events,

@@ -4290,9 +4290,29 @@ export const PULL_DETAIL: PullDetail = {
   prev_id: "pull-deepscar-0",
   next_id: null,
   softres_sheet_id: null,
+  pug: false,
   summary: PULL_SUMMARY,
   review: PULL_REVIEW_DONE,
   review_status: "done",
+};
+
+/** A pull uploaded outside a guild raid, unlisted on `/pulls/`'s default Guild tab but visible on "My PUGs" and by
+ * direct link. */
+export const PULL_DETAIL_PUG: PullDetail = {
+  ...PULL_DETAIL,
+  id: "pull-pug-0",
+  url: "https://sidequest-guild.com/pulls/pull/?id=pull-pug-0",
+  encounter_name: "Elder Tangleclaw",
+  success: true,
+  boss_hp_pct_end: 0,
+  attempt: 1,
+  night_id: "night-pug-0",
+  prev_id: null,
+  next_id: null,
+  pug: true,
+  summary: { ...PULL_SUMMARY, pug: true },
+  review: null,
+  review_status: "skipped",
 };
 
 export const PULLS_LIST: PullListItem[] = [
@@ -4309,6 +4329,7 @@ export const PULLS_LIST: PullListItem[] = [
     night_id: PULL_DETAIL.night_id,
     death_count: PULL_SUMMARY.deaths.length,
     review_status: PULL_DETAIL.review_status,
+    pug: false,
   },
   {
     id: "pull-deepscar-0",
@@ -4323,6 +4344,7 @@ export const PULLS_LIST: PullListItem[] = [
     night_id: "night-1",
     death_count: 1,
     review_status: "skipped",
+    pug: false,
   },
   {
     id: "pull-elder-0",
@@ -4337,5 +4359,125 @@ export const PULLS_LIST: PullListItem[] = [
     night_id: "night-0",
     death_count: 0,
     review_status: "done",
+    pug: false,
   },
 ];
+
+export const PULLS_PUG_LIST: PullListItem[] = [
+  {
+    id: PULL_DETAIL_PUG.id,
+    url: PULL_DETAIL_PUG.url,
+    zone: PULL_DETAIL_PUG.zone,
+    encounter_name: PULL_DETAIL_PUG.encounter_name,
+    success: PULL_DETAIL_PUG.success,
+    boss_hp_pct_end: PULL_DETAIL_PUG.boss_hp_pct_end,
+    fight_ms: PULL_DETAIL_PUG.fight_ms,
+    started_at: PULL_DETAIL_PUG.started_at,
+    attempt: PULL_DETAIL_PUG.attempt,
+    night_id: PULL_DETAIL_PUG.night_id,
+    death_count: 0,
+    review_status: PULL_DETAIL_PUG.review_status,
+    pug: true,
+  },
+];
+
+/** `GET /api/pulls/{id}/parses` fixture: this pull's two players against the (fictional) guild's Deepscar
+ * Matriarch history. Nox Zul has fewer than 5 parses in scope yet, so no percentile; Coffee has one. */
+export const PULL_PARSES = {
+  pug: false,
+  kills: 3,
+  players: [
+    {
+      unit: 0,
+      name: "Coffee",
+      character_class: "warrior" as const,
+      spec: "Fury",
+      dps: 5250,
+      hps: 0,
+      damage: {
+        percentile: 82.4,
+        samples: 6,
+        best: 5600,
+        previous_best: 5100,
+        record: false,
+        history: [
+          { started_at: inDays(-20, 20), value: 4300 },
+          { started_at: inDays(-13, 20), value: 4800 },
+          { started_at: inDays(-6, 20), value: 5100 },
+          { started_at: inDays(-1, 20), value: 5600 },
+        ],
+      },
+      healing: null,
+    },
+    {
+      unit: 1,
+      name: "Nox Zul",
+      character_class: "priest" as const,
+      spec: "Holy",
+      dps: 0,
+      hps: 1250,
+      damage: null,
+      healing: {
+        percentile: null,
+        samples: 2,
+        best: 1300,
+        previous_best: null,
+        record: true,
+        history: [
+          { started_at: inDays(-6, 20), value: 1150 },
+          { started_at: inDays(-1, 20), value: 1300 },
+        ],
+      },
+    },
+  ],
+};
+
+/** `GET /api/pulls/{id}/leaderboard` fixture: every guild player/spec that has killed Deepscar Matriarch,
+ * best parse first. */
+export const PULL_LEADERBOARD = {
+  pug: false,
+  kills: 3,
+  players: [
+    {
+      unit: 0,
+      name: "Coffee",
+      character_class: "warrior" as const,
+      spec: "Fury",
+      dps: 5600,
+      hps: 0,
+      damage: PULL_PARSES.players[0]!.damage,
+      healing: null,
+    },
+    {
+      unit: 0,
+      name: "Miradon",
+      character_class: "hunter" as const,
+      spec: "Marksmanship",
+      dps: 4900,
+      hps: 0,
+      damage: {
+        percentile: 61,
+        samples: 6,
+        best: 4900,
+        previous_best: 4700,
+        record: false,
+        history: [
+          { started_at: inDays(-13, 20), value: 4400 },
+          { started_at: inDays(-6, 20), value: 4700 },
+          { started_at: inDays(-1, 20), value: 4900 },
+        ],
+      },
+      healing: null,
+    },
+    {
+      unit: 0,
+      name: "Nox Zul",
+      character_class: "priest" as const,
+      spec: "Holy",
+      dps: 0,
+      hps: 1300,
+      damage: null,
+      healing: PULL_PARSES.players[1]!.healing,
+    },
+  ],
+};

@@ -10,7 +10,7 @@ from uuid import UUID  # SQLAlchemy resolves Mapped[] annotations at runtime
 
 from advanced_alchemy.base import UUIDAuditBase
 from advanced_alchemy.types import DateTimeUTC, JsonB
-from sqlalchemy import BigInteger, Boolean, Float, ForeignKey, Integer, LargeBinary, String, Text
+from sqlalchemy import BigInteger, Boolean, Float, ForeignKey, Integer, LargeBinary, String, Text, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 
@@ -21,7 +21,7 @@ class Pull(UUIDAuditBase):
     need without decompressing ``payload_gz``.
 
     ``public_id`` is the unguessable, url-safe id shared in ``/pulls/pull/?id=<public_id>`` (PUG-shareable, unlike
-    the internal ``id``). Dedupe key is ``(guild_id, encounter_id, started_at)`` within a ten-second window
+    the internal ``id``). Within each guild or uploader's PUG collection, dedupe by encounter and a ten-second window
     (``PullsService.ingest``): a later upload for the same attempt replaces ``payload_gz`` and every column below
     down to ``track_sample_count`` when it carries more track samples, but always keeps ``id``, ``public_id``,
     ``review``, ``review_status``, ``discord_channel_id`` and ``discord_message_id``.
@@ -36,6 +36,8 @@ class Pull(UUIDAuditBase):
 
     public_id: Mapped[str] = mapped_column(String(16), unique=True, index=True)
     guild_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    pug: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    """Pickup run: indexed only for the uploader; never part of a guild raid night."""
     uploaded_by: Mapped[int | None] = mapped_column(
         ForeignKey("member.id", ondelete="SET NULL"), index=True, default=None
     )

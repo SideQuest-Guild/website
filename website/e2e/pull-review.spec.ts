@@ -1,7 +1,7 @@
 // The pull review page's replay, scrubber and panels, the AI coach's pending -> done polling, and the recent-pulls
 // list's night grouping. Uses the Deepscar Matriarch fixture (PULL_DETAIL/PULLS_LIST, e2e/data.ts), built so its
 // avoidable damage matches Barrow Deeps' real raid guide ability ("Stalagmite Upheaval", local://pull-review-contract.md).
-import { MEMBER, PULL_DETAIL, PULLS_LIST } from "./data";
+import { MEMBER, PULL_DETAIL, PULL_DETAIL_PUG, PULL_LEADERBOARD, PULLS_LIST, PULLS_PUG_LIST } from "./data";
 import { expect, test } from "./fixtures";
 
 const header = (...words: number[]) => Buffer.from(new Uint32Array(words).buffer);
@@ -1002,7 +1002,7 @@ test.describe("recent pulls list", () => {
     await result.selectOption("kill");
     await expect(page.locator("#pulls-count")).toContainText("No pulls match");
     await result.selectOption("wipe");
-    const links = page.locator("#pulls-nights a");
+    const links = page.locator("#pulls-nights .pull-row-link");
     await expect(links).toHaveCount(1);
     rows = PULLS_LIST;
     await page.clock.fastForward(3100);
@@ -1032,7 +1032,7 @@ test.describe("recent pulls list", () => {
     rows = [{ ...PULLS_LIST[0]!, review_status: "pending" }];
     await page.clock.fastForward(3100);
     await expect(nights).toContainText("New pull found. Analyzing…");
-    await expect(nights.getByRole("link")).toHaveAttribute("href", `/pulls/pull/?id=${PULL_DETAIL.id}`);
+    await expect(nights.locator(".pull-row-link")).toHaveAttribute("href", `/pulls/pull/?id=${PULL_DETAIL.id}`);
     rows = [PULLS_LIST[0]!];
     await page.clock.fastForward(3100);
     await expect(nights.locator(".pull-row-badge")).toHaveText("AI notes");
@@ -1054,5 +1054,165 @@ test.describe("recent pulls list", () => {
     const doneRow = nights.nth(1).locator(".pull-row", { hasText: "Elder Tangleclaw" });
     await expect(doneRow.locator(".pull-row-badge")).toHaveText("AI notes");
     expect(PULLS_LIST.find((p) => p.id === "pull-deepscar-0")?.review_status).toBe("skipped");
+  });
+
+  test("the My PUGs tab lists unlisted pick-up pulls and shows a by-link caution, not a 'private' claim", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(MEMBER);
+    await page.goto("/pulls/");
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("#pulls-pug-caution")).toBeHidden();
+    await expect(page.locator(".pull-row", { hasText: "Elder Tangleclaw" })).not.toHaveCount(0);
+
+    await page.getByRole("tab", { name: "My PUGs" }).click();
+    const caution = page.locator("#pulls-pug-caution");
+    await expect(caution).toBeVisible();
+    await expect(caution).not.toContainText("private");
+    await expect(caution).toContainText("link");
+    await expect(page.locator(".pull-row")).toHaveCount(PULLS_PUG_LIST.length);
+    await expect(page.locator(".pull-row-leaderboard").first()).toHaveAttribute(
+      "href",
+      `/pulls/leaderboard/?id=${PULL_DETAIL_PUG.id}&encounter=${encodeURIComponent(PULL_DETAIL_PUG.encounter_name)}`,
+    );
+
+    await page.getByRole("tab", { name: "Guild" }).click();
+    await expect(page.locator("#pulls-pug-caution")).toBeHidden();
+    await expect(page.locator(".pull-night")).toHaveCount(2);
+  });
+});
+
+test.describe("parses and percentiles", () => {
+  test("a colored percentile and PB mark sit next to DPS/HPS once parses load, scoped and non-official", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(MEMBER);
+    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    await page.waitForLoadState("networkidle");
+
+    const dpsRow = page.locator("#pull-analysis-dps .pull-analysis-row", { hasText: "Coffee" });
+    const chip = dpsRow.locator(".pull-percentile");
+    await expect(chip).toHaveText("82");
+    await expect(chip).toHaveAttribute("data-tier", "blue");
+    await expect(chip).toHaveAttribute("title", /SideQuest percentile: 82 .*not an official rank/);
+
+    // Nox Zul's healing metric has fewer than 5 parses in scope: gray chip with an em dash, plus a PB mark.
+    const healerRow = page.locator("#pull-analysis-healers .pull-analysis-row", { hasText: "Nox Zul" });
+    const healerChip = healerRow.locator(".pull-percentile");
+    await expect(healerChip).toHaveText("—");
+    await expect(healerChip).toHaveAttribute("data-tier", "gray");
+    await expect(healerRow.locator(".pull-pb")).toHaveText("PB");
+
+    await expect(page.locator("#pull-leaderboard-link")).toHaveAttribute(
+      "href",
+      `/pulls/leaderboard/?id=${PULL_DETAIL.id}&encounter=${encodeURIComponent(PULL_DETAIL.encounter_name)}`,
+    );
+  });
+
+  test("tank performance shows measured damage taken, survival, taunt casts and real mitigation, no threat score", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(MEMBER);
+    const pull = structuredClone(PULL_DETAIL);
+    pull.review!.analysis!.tanks = [0];
+    pull.summary.player_casts = [
+      { t: 2000, unit: 0, spell_id: 871, spell: "Shield Wall" },
+      { t: 9000, unit: 0, spell_id: 355, spell: "Taunt" },
+      { t: 9000, unit: 0, spell_id: 355, spell: "Taunt" },
+    ];
+    pull.summary.totals[0]!.mitigation = { blocked: 4, resisted: 1, absorbed: 300, melee_hits: 18 };
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await page.waitForLoadState("networkidle");
+
+    const chamber = page.locator("#pull-tanks-chamber");
+    await expect(chamber).toBeVisible();
+    await expect(chamber).toContainText("Coffee");
+    await expect(chamber).toContainText("Died at 0:08");
+    await expect(chamber).toContainText("Taunt ×2");
+    await expect(chamber).toContainText("Shield Wall ×1");
+    await expect(chamber).toContainText("not a threat score");
+    await expect(chamber.locator(".pull-tank-facts")).toContainText("2,700"); // damage_taken for unit 0
+    await expect(chamber.locator(".pull-tank-facts")).toContainText("300"); // absorbed
+  });
+
+  test("a PUG link shows parses and melee pressure without the guild coach", async ({ page, site }) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL_PUG);
+    pull.summary.totals[0]!.mitigation = { blocked: 420, resisted: 0, absorbed: 90, melee_hits: 12 };
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await expect(page.locator("#pull-analysis-dps .pull-percentile")).toHaveText("82");
+    await expect(page.locator("#pull-analysis-healers")).toContainText("1,250 HPS");
+    await expect(page.locator("#h-pull-tanks")).toHaveText("Players taking melee hits");
+    await expect(page.locator("#pull-tank-cards")).toContainText("420");
+  });
+
+  test("an older pull with no review analysis hides the tank chamber instead of guessing", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    const pull = structuredClone(PULL_DETAIL);
+    pull.review = null;
+    pull.review_status = "skipped";
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("#pull-tanks-chamber")).toBeHidden();
+  });
+});
+
+test.describe("encounter leaderboard", () => {
+  test("signed-out visitors see an explanation, not the board", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto(`/pulls/leaderboard/?id=${PULL_DETAIL.id}&encounter=${PULL_DETAIL.encounter_name}`);
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("#board-gate")).toBeVisible();
+    await expect(page.locator("#board-gate-message")).toContainText("Sign in with Discord");
+    await expect(page.locator("#board-body")).toBeHidden();
+  });
+
+  test("a non-uploader on a PUG pull sees a plain explanation instead of the board", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    await page.route(`**/api/pulls/${PULL_DETAIL_PUG.id}/leaderboard`, (route) =>
+      route.fulfill({ status: 404, json: { detail: "No such pull" } }),
+    );
+    await page.goto(`/pulls/leaderboard/?id=${PULL_DETAIL_PUG.id}&encounter=${PULL_DETAIL_PUG.encounter_name}`);
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("#board-gate-message")).toContainText("uploaded this PUG pull");
+  });
+
+  test("ranks by the chosen metric, filters by class/spec, and opens a player's progression", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(MEMBER);
+    await page.goto(`/pulls/leaderboard/?id=${PULL_DETAIL.id}&encounter=${PULL_DETAIL.encounter_name}`);
+    await page.waitForLoadState("networkidle");
+
+    await expect(page.locator("#board-scope-note")).toHaveText(
+      `Guild · ${PULL_LEADERBOARD.kills} kills · Best per player and spec`,
+    );
+    const rows = page.locator("#board-rows .pull-board-row");
+    await expect(rows).toHaveCount(2); // the two players with a damage parse (Coffee, Miradon); Nox Zul has none
+    await expect(rows.nth(0)).toContainText("Coffee"); // 5600 DPS beats Miradon's 4900
+
+    await page.getByLabel("Class", { exact: true }).selectOption("hunter");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText("Miradon");
+
+    await page.getByLabel("Class", { exact: true }).selectOption("");
+    await page.getByLabel("Metric", { exact: true }).selectOption("hps");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText("Nox Zul");
+
+    await rows.first().locator("summary").click();
+    await expect(rows.first().locator(".pull-board-value")).toBeInViewport();
+    await expect(rows.first().locator(".pull-board-name")).toBeInViewport();
+    await expect(rows.first().locator(".pull-progression-point")).toHaveCount(
+      PULL_LEADERBOARD.players[2]!.healing!.history.length,
+    );
+    await expect(rows.first()).toContainText("Personal best: 1,300");
   });
 });

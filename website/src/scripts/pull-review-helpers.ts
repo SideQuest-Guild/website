@@ -2,6 +2,7 @@
 // projection, track interpolation, raid-guide matching and small formatters. No DOM, so these are unit-tested
 // directly (pull-review-helpers.test.ts) the way market.ts and epgp-calculator.ts are.
 import type {
+  ParsePlayer,
   CharClass,
   PullListItem,
   PullSummary,
@@ -191,6 +192,66 @@ export function formatDuration(ms: number): string {
 export function formatPercent(pct: number | null): string {
   return pct == null ? "?" : `${Math.round(pct)}%`;
 }
+
+/** The six-step color tier a SideQuest percentile paints onto, same bands as the familiar parsing sites so the
+ * colors read at a glance — this is a within-guild/PUG comparison, never an official rank. */
+export type PercentileTier = "gray" | "green" | "blue" | "purple" | "orange" | "pink";
+
+/** `null`/below 0 (no percentile yet, e.g. fewer than 5 parses) -> `"gray"`. */
+export function percentileTier(percentile: number | null): PercentileTier {
+  if (percentile == null) return "gray";
+  if (percentile >= 100) return "pink";
+  if (percentile >= 99) return "orange";
+  if (percentile >= 95) return "purple";
+  if (percentile >= 75) return "blue";
+  if (percentile >= 50) return "green";
+  return "gray";
+}
+
+/** `92.4` -> `"92"`; `null` (no percentile yet — fewer than 5 distinct parses for this class/spec/scope) -> `"—"`. */
+export function formatPercentile(percentile: number | null): string {
+  return percentile == null ? "—" : `${Math.round(percentile)}`;
+}
+
+/** Only numeric API fields enter this markup. The pool is distinct characters, not attempts. */
+export function percentileBadge(metric: ParsePlayer["damage"]): string {
+  if (!metric) return "";
+  const score = formatPercentile(metric.percentile);
+  const title =
+    metric.percentile == null
+      ? "Requires a known talent tree and five distinct players with positive results."
+      : `SideQuest percentile: ${score} vs. ${metric.samples} players of this class and spec, not an official rank.`;
+  const pb = metric.record ? `<span class="pull-pb" title="New personal best">PB</span>` : "";
+  return `<span class="pull-percentile" data-tier="${percentileTier(metric.percentile)}" title="${title}" aria-label="${title}">${score}</span>${pb}`;
+}
+
+/** Known taunt and defensive-cooldown ability names across the Forever classes (vanilla-era kit, best effort —
+ * matched by cast name since `PullSummary.player_casts` carries names, not a role tag). Used only to count real
+ * casts a tank made; never to score threat or invent a mitigation number. */
+export const TANK_COOLDOWN_CASTS: Record<string, true> = {
+  // Taunts.
+  Taunt: true,
+  "Challenging Shout": true,
+  "Challenging Roar": true,
+  Growl: true,
+  "Righteous Defense": true,
+  // Warrior.
+  "Shield Wall": true,
+  "Shield Block": true,
+  Retaliation: true,
+  "Last Stand": true,
+  "Spell Reflection": true,
+  // Paladin.
+  "Divine Shield": true,
+  "Divine Protection": true,
+  "Holy Shield": true,
+  "Blessing of Protection": true,
+  "Blessing of Sacrifice": true,
+  // Druid.
+  Barkskin: true,
+  "Survival Instincts": true,
+  "Frenzied Regeneration": true,
+};
 
 export type NightGroup = { night_id: string; zone: string; date: string; pulls: PullListItem[] };
 

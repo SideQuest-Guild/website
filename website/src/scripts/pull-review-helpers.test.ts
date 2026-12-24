@@ -7,12 +7,14 @@ import {
   convexHull,
   formatDuration,
   formatPercent,
+  formatPercentile,
   groupPullsByNight,
   isAvoidableAbility,
   isAvoidableHit,
   matchGuideAbility,
   matchGuideBoss,
   normalizeGuideName,
+  percentileTier,
   playerTotals,
   projectPosition,
   sampleTrackAt,
@@ -175,6 +177,27 @@ test("formatPercent: rounds to a whole percent, '?' for null", () => {
   assert.equal(formatPercent(null), "?");
 });
 
+test("percentileTier: six bands, gray below 50 and for null (no percentile yet)", () => {
+  assert.equal(percentileTier(null), "gray");
+  assert.equal(percentileTier(0), "gray");
+  assert.equal(percentileTier(49.9), "gray");
+  assert.equal(percentileTier(50), "green");
+  assert.equal(percentileTier(74.9), "green");
+  assert.equal(percentileTier(75), "blue");
+  assert.equal(percentileTier(94.9), "blue");
+  assert.equal(percentileTier(95), "purple");
+  assert.equal(percentileTier(98.9), "purple");
+  assert.equal(percentileTier(99), "orange");
+  assert.equal(percentileTier(99.9), "orange");
+  assert.equal(percentileTier(100), "pink");
+});
+
+test("formatPercentile: rounds to a whole number, em dash for null", () => {
+  assert.equal(formatPercentile(92.4), "92");
+  assert.equal(formatPercentile(0), "0");
+  assert.equal(formatPercentile(null), "—");
+});
+
 function pull(overrides: Partial<PullListItem>): PullListItem {
   return {
     id: "p1",
@@ -189,6 +212,7 @@ function pull(overrides: Partial<PullListItem>): PullListItem {
     night_id: "night-1",
     death_count: 2,
     review_status: "done",
+    pug: false,
     ...overrides,
   };
 }

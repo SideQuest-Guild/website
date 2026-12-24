@@ -1530,8 +1530,112 @@
     justify-self: start;
   }
 }
+.pull-row-leaderboard {
+  display: inline-block;
+  margin: 4px 0 0 14px;
+  font-size: 12px;
+  color: var(--mist);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.pull-row-leaderboard:hover,
+.pull-row-leaderboard:focus-visible {
+  color: var(--gold);
+}
 .pull-row-enter {
   animation: pull-row-enter 420ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* ——— Guild / My PUGs scope tabs (pull list) ——— */
+#pulls-pug-caution {
+  margin: 8px 0 0;
+}
+
+/* ——— SideQuest percentile chip: colors match the familiar six-tier parsing scale so they read at a glance; this
+   is a within-scope (guild or PUG, same class/spec, kills only) comparison, never an official rank — the title
+   attribute always says so. ——— */
+.pull-percentile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 17px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #15181f;
+  vertical-align: middle;
+}
+.pull-percentile[data-tier="gray"] {
+  background: #9d9d9d;
+}
+.pull-percentile[data-tier="green"] {
+  background: #1eff00;
+}
+.pull-percentile[data-tier="blue"] {
+  background: #3fb4f6;
+}
+.pull-percentile[data-tier="purple"] {
+  background: #c168f5;
+  color: #fff;
+}
+.pull-percentile[data-tier="orange"] {
+  background: #ff8000;
+}
+.pull-percentile[data-tier="pink"] {
+  background: #e268e2;
+}
+.pull-pb {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--gold);
+  color: #15181f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  vertical-align: middle;
+}
+
+/* ——— Tank performance ——— */
+.pull-tank-cards {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pull-tank-card {
+  padding: 12px 14px;
+  border: 1px solid var(--stone-2);
+  background: rgba(10, 16, 29, 0.4);
+}
+.pull-tank-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 6px 16px;
+  margin: 10px 0 0;
+}
+.pull-tank-facts dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mist);
+}
+.pull-tank-facts dd {
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.pull-tank-died {
+  color: #e24b4b;
+}
+.pull-tank-casts {
+  margin-top: 10px;
 }
 @keyframes pull-row-enter {
   from {
@@ -1546,5 +1650,117 @@
 @media (prefers-reduced-motion: reduce) {
   .pull-row-enter {
     animation: none;
+  }
+}
+
+/* ——— Encounter leaderboard ——— */
+#board-body {
+  container-type: inline-size;
+}
+#board-scope-note {
+  margin-bottom: 1rem;
+}
+.pull-board-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pull-board-row {
+  border: 1px solid var(--stone-2);
+  background: rgba(10, 16, 29, 0.4);
+}
+.pull-board-row summary {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) minmax(120px, 1fr) minmax(160px, 220px);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.pull-board-row summary::-webkit-details-marker {
+  display: none;
+}
+.pull-board-row[open] summary {
+  border-bottom: 1px solid var(--stone-2);
+}
+.pull-board-rank {
+  color: var(--mist);
+  font-weight: 600;
+}
+.pull-board-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.pull-board-row .pull-board-spec {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pull-board-value {
+  text-align: right;
+}
+.pull-progression-wrap {
+  padding: 12px 14px;
+}
+.pull-progression {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  min-height: 84px;
+  overflow-x: auto;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.pull-progression-point {
+  display: flex;
+  flex: none;
+  white-space: nowrap;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--mist);
+}
+.pull-progression-bar {
+  display: block;
+  width: 14px;
+  min-height: 6px;
+  border-radius: 2px 2px 0 0;
+  background: var(--mist);
+}
+.pull-progression-latest .pull-progression-bar {
+  background: var(--gold);
+}
+.pull-progression-value {
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 700px) {
+  .pull-board-row summary {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "rank name" "rank spec" "value value";
+    row-gap: 2px;
+  }
+  .pull-board-rank {
+    grid-area: rank;
+  }
+  .pull-board-name {
+    grid-area: name;
+  }
+  .pull-board-spec {
+    grid-area: spec;
+  }
+  .pull-board-value {
+    grid-area: value;
+    text-align: left;
   }
 }

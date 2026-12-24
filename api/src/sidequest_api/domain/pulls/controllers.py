@@ -19,11 +19,12 @@ from litestar.status_codes import HTTP_204_NO_CONTENT
 from wow import AsyncClient
 
 from sidequest_api.domain.pulls.dependencies import provide_pulls_service
+from sidequest_api.domain.pulls.parses import ParseBoard
 from sidequest_api.domain.pulls.rotation_sim import RotationSimResult, run_rotation_sim
 from sidequest_api.domain.pulls.services import PullsService
 from sidequest_api.domain.talents.dependencies import provide_talent_builds_service
 from sidequest_api.domain.talents.services import TalentBuildsService
-from sidequest_api.lib.game_data import provide_game_data
+from sidequest_api.lib.game_data import provide_game_data, provide_optional_game_data
 from sidequest_api.lib.openapi import (
     BAD_SYNC_OR_SESSION,
     NOT_A_MEMBER,
@@ -88,7 +89,8 @@ class PullsController(Controller):
         summary="Upload a pull",
         description=(
             "Body is a PullSummary v1 JSON document; `Content-Encoding: gzip` is accepted and recommended. "
-            "Dedupes by guild + encounter + started_at (±10s): a repeat upload for the same attempt with more "
+            "Set pug=true for an unlisted pickup run (shareable link, no guild feed, Discord or AI). "
+            "Dedupes by guild or pickup uploader + encounter + started_at (±10s): the same attempt with more "
             "track samples replaces the stored payload and returns 200 `duplicate: true` instead of 201. Rate "
             "limited to 240 uploads/hour per sync token (or per member session)."
         ),
@@ -145,6 +147,7 @@ class PullsController(Controller):
     )
     async def list_pulls(
         self,
+        *,
         current_member: NamedDependency[Member],
         pulls_service: NamedDependency[PullsService],
         web_settings: NamedDependency[WebSettings],
@@ -154,11 +157,49 @@ class PullsController(Controller):
         before: Annotated[
             datetime | None, QueryParameter(description="Only return pulls that started before this timestamp.")
         ] = None,
+        pug: Annotated[bool, QueryParameter(description="Show only my pickup runs instead of guild raids.")] = False,
     ) -> list[PullListItem]:
-        del current_member
         return await pulls_service.list_for_guild(
-            web_settings.GUILD_ID, limit=limit, before=before, base_url=web_settings.BASE_URL
+            web_settings.GUILD_ID,
+            limit=limit,
+            before=before,
+            base_url=web_settings.BASE_URL,
+            pug_owner=current_member.id if pug else None,
         )
+
+    @get(
+        "/{public_id:str}/parses",
+        operation_id="GetPullParses",
+        summary="Compare the players on this pull with earlier kills in the same log collection",
+        responses={404: _PULL_NOT_FOUND},
+        dependencies={"game_data": Provide(provide_optional_game_data)},
+    )
+    async def get_parses(
+        self,
+        public_id: _PublicIdPath,
+        pulls_service: NamedDependency[PullsService],
+        web_settings: NamedDependency[WebSettings],
+        game_data: NamedDependency[AsyncClient | None],
+    ) -> ParseBoard:
+        return await pulls_service.parse_board(web_settings.GUILD_ID, public_id, game_data)
+
+    @get(
+        "/{public_id:str}/leaderboard",
+        operation_id="GetPullLeaderboard",
+        summary="Personal bests for this boss, difficulty and group size across guild or personal PUG kills",
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER, 404: _PULL_NOT_FOUND},
+        security=SECURITY_SESSION,
+        dependencies={"game_data": Provide(provide_optional_game_data)},
+    )
+    async def get_leaderboard(
+        self,
+        public_id: _PublicIdPath,
+        current_member: NamedDependency[Member],
+        pulls_service: NamedDependency[PullsService],
+        web_settings: NamedDependency[WebSettings],
+        game_data: NamedDependency[AsyncClient | None],
+    ) -> ParseBoard:
+        return await pulls_service.parse_board(web_settings.GUILD_ID, public_id, game_data, viewer=current_member)
 
     @post(
         "/{public_id:str}/rotation/{unit:int}",
@@ -229,15 +270,17 @@ class PullsBotController(Controller):
             "max 10. Includes earlier pulls of the same raid night for context."
         ),
         response_description="The pending pulls.",
+        dependencies={"game_data": Provide(provide_optional_game_data)},
     )
     async def list_pending(
         self,
         guild_id: GuildIdPath,
         pulls_service: NamedDependency[PullsService],
         web_settings: NamedDependency[WebSettings],
+        game_data: NamedDependency[AsyncClient | None],
     ) -> list[PullPending]:
         _require_site_guild(guild_id, web_settings)
-        return await pulls_service.list_pending(guild_id, base_url=web_settings.BASE_URL)
+        return await pulls_service.list_pending(guild_id, base_url=web_settings.BASE_URL, game_data=game_data)
 
     @put(
         "/{public_id:str}/review",

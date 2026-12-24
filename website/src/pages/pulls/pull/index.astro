@@ -8,6 +8,7 @@ const outlineEntries = [
   { id: "pull-overview", label: "Overview" },
   { id: "pull-coach-chamber", label: "Coach's notes" },
   { id: "pull-analysis-chamber", label: "DPS and healing" },
+  { id: "pull-tanks-chamber", label: "Tank performance" },
   { id: "pull-replay", label: "Replay" },
   { id: "pull-breakdowns", label: "Breakdowns" },
 ];
@@ -77,6 +78,9 @@ const outlineEntries = [
             <a class="btn-quiet" id="pull-softres-link" href="#" hidden>
               Soft reserve sheet
             </a>
+            <a class="btn-quiet" id="pull-leaderboard-link" href="#" hidden>
+              Encounter leaderboard
+            </a>
             <button type="button" class="btn-quiet" id="pull-copy-link-btn">
               Copy link
             </button>
@@ -115,6 +119,10 @@ const outlineEntries = [
           <h2 class="chamber-title" id="h-pull-analysis">
             DPS and healing
           </h2>
+          <p class="aside">
+            SideQuest compares kills against each character’s best for the same class and talent tree. Percentiles need
+            five players. Guild and PUG runs are ranked separately.
+          </p>
           <p class="aside" id="pull-analysis-targets"></p>
           <p class="status" id="pull-analysis-empty" hidden>
             Not available for this pull.
@@ -124,7 +132,9 @@ const outlineEntries = [
             <ul class="pull-analysis-rows" id="pull-analysis-dps"></ul>
           </div>
           <div class="pull-analysis-group" id="pull-analysis-healers-group" hidden>
-            <h3 class="sub-title">Healers</h3>
+            <h3 class="sub-title" id="pull-healing-label">
+              Healers
+            </h3>
             <ul class="pull-analysis-rows" id="pull-analysis-healers"></ul>
           </div>
           <div class="pull-analysis-group" id="pull-analysis-tanks-group" hidden>
@@ -132,6 +142,17 @@ const outlineEntries = [
             <p class="aside">No DPS/HPS target. Expected frontal hits aren’t called out.</p>
             <ul class="pull-analysis-rows" id="pull-analysis-tanks"></ul>
           </div>
+        </section>
+
+        <section class="chamber pull-tanks" id="pull-tanks-chamber" aria-labelledby="h-pull-tanks" hidden>
+          <h2 class="chamber-title" id="h-pull-tanks">
+            Tank performance
+          </h2>
+          <p class="aside">Recorded hits, defenses and taunts. The combat log doesn’t report threat.</p>
+          <p class="status" id="pull-tanks-empty" hidden>
+            No tanks identified for this pull.
+          </p>
+          <ul class="pull-tank-cards" id="pull-tank-cards"></ul>
         </section>
 
         <section class="chamber pull-replay-chamber" id="pull-replay" aria-labelledby="h-pull-replay">
@@ -419,8 +440,10 @@ const outlineEntries = [
     escapeHtml,
     requireElement,
     statusMessage,
+    type ParsePlayer,
     type PlayerThroughput,
     type PullDetail,
+    type PullParses,
     classLabel,
     type RaidGuideData,
     type RaidGuideDataRaid,
@@ -430,9 +453,11 @@ const outlineEntries = [
     specClass,
     formatDuration,
     formatPercent,
+    percentileBadge,
     isAvoidableHit,
     matchGuideAbility,
     matchGuideBoss,
+    TANK_COOLDOWN_CASTS,
     type GuideMatch,
   } from "../../../scripts/pull-review-helpers";
   import { PullReplay, ROLE_PATHS } from "../../../scripts/pull-review-replay";
@@ -470,23 +495,30 @@ const outlineEntries = [
       .join("");
   }
 
-  function renderAnalysisRows(el: HTMLElement, players: PlayerThroughput[], unit: "DPS" | "HPS"): void {
+  function renderAnalysisRows(
+    el: HTMLElement,
+    players: (PlayerThroughput | ParsePlayer)[],
+    unit: "DPS" | "HPS",
+    parses: PullParses | null,
+  ): void {
     el.innerHTML = players
       .map((p) => {
         const value = unit === "DPS" ? p.dps : p.hps;
         // No verdict: nothing to measure against (a lone healer, or no kill target).
-        const verdict = p.verdict ?? "";
+        const verdict = "verdict" in p ? (p.verdict ?? "") : "";
+        const parsed = parses?.players.find((pp) => pp.unit === p.unit) ?? null;
+        const metric = unit === "DPS" ? (parsed?.damage ?? null) : (parsed?.healing ?? null);
         return `
         <li class="pull-analysis-row" data-verdict="${verdict || "none"}">
           <span class="pull-analysis-name">${escapeHtml(p.name)}</span>
-          <span class="pull-analysis-value">${value.toLocaleString()} ${unit}</span>
+          <span class="pull-analysis-value">${Math.round(value).toLocaleString()} ${unit} ${percentileBadge(metric)}</span>
           <span class="pull-analysis-need">${
-            p.need
+            "need" in p && p.need
               ? `needs ${p.need.reasonable.toLocaleString()} / ${p.need.stretch.toLocaleString()} / ${p.need.optimal.toLocaleString()}`
               : ""
           }</span>
           <span class="pull-analysis-verdict">${escapeHtml(capitalize(verdict))}</span>
-          ${rotationButton(p.unit, p.name, verdict === "short")}
+          ${"role" in p ? rotationButton(p.unit, p.name, verdict === "short") : ""}
         </li>`;
       })
       .join("");
@@ -577,6 +609,11 @@ const outlineEntries = [
     const analysisTanksGroupEl = requireElement("pull-analysis-tanks-group");
     const analysisTanksEl = requireElement("pull-analysis-tanks");
 
+    const leaderboardLinkEl = requireElement<HTMLAnchorElement>("pull-leaderboard-link");
+    const tanksChamberEl = requireElement("pull-tanks-chamber");
+    const tanksEmptyEl = requireElement("pull-tanks-empty");
+    const tankCardsEl = requireElement("pull-tank-cards");
+
     if (!pullId) {
       statusEl.dataset.tone = "error";
       statusEl.textContent = "No pull id given.";
@@ -584,6 +621,7 @@ const outlineEntries = [
     }
 
     let detail: PullDetail | null = null;
+    let parses: PullParses | null = null;
     let match: GuideMatch | null = null;
     let replay: PullReplay | null = null;
     let pendingSeek: number | null = null;
@@ -1072,8 +1110,18 @@ const outlineEntries = [
       }
 
       const analysis = detail.review?.analysis ?? null;
+      requireElement("pull-healing-label").textContent = analysis ? "Healers" : "Healing";
       if (!analysis) {
-        analysisEmptyEl.hidden = false;
+        // Pickup reports have no coach. Show measured rates, not invented roles or targets.
+        const players = parses?.players ?? [];
+        const damage = players.filter((p) => p.dps > 0).toSorted((a, b) => b.dps - a.dps);
+        const healing = players.filter((p) => p.hps > 0).toSorted((a, b) => b.hps - a.hps);
+        analysisDpsGroupEl.hidden = !damage.length;
+        analysisHealersGroupEl.hidden = !healing.length;
+        analysisEmptyEl.hidden = !!(damage.length || healing.length);
+        if (detail.pug) analysisTargetsEl.textContent = "PUG run · Anyone with the link can view this night.";
+        renderAnalysisRows(analysisDpsEl, damage, "DPS", parses);
+        renderAnalysisRows(analysisHealersEl, healing, "HPS", parses);
         return;
       }
 
@@ -1096,16 +1144,80 @@ const outlineEntries = [
 
       if (dpsPlayers.length > 0) {
         analysisDpsGroupEl.hidden = false;
-        renderAnalysisRows(analysisDpsEl, dpsPlayers, "DPS");
+        renderAnalysisRows(analysisDpsEl, dpsPlayers, "DPS", parses);
       }
       if (healers.length > 0) {
         analysisHealersGroupEl.hidden = false;
-        renderAnalysisRows(analysisHealersEl, healers, "HPS");
+        renderAnalysisRows(analysisHealersEl, healers, "HPS", parses);
       }
       if (tanks.length > 0) {
         analysisTanksGroupEl.hidden = false;
-        renderAnalysisRows(analysisTanksEl, tanks, "DPS");
+        renderAnalysisRows(analysisTanksEl, tanks, "DPS", parses);
       }
+    }
+
+    function renderTankPerformance(): void {
+      if (!detail) return;
+      const { summary, fight_ms } = detail;
+      const analysis = detail.review_status === "pending" ? null : (detail.review?.analysis ?? null);
+      const tankUnits =
+        analysis?.tanks ??
+        summary.totals
+          .filter((t) => t.mitigation?.melee_hits && summary.units[t.unit]?.kind === "player")
+          .toSorted((a, b) => b.mitigation!.melee_hits - a.mitigation!.melee_hits)
+          .map((t) => t.unit);
+      requireElement("h-pull-tanks").textContent = analysis ? "Tank performance" : "Players taking melee hits";
+      tanksChamberEl.hidden = !analysis && !tankUnits.length;
+      if (tankUnits.length === 0) {
+        tanksEmptyEl.hidden = false;
+        tankCardsEl.innerHTML = "";
+        return;
+      }
+      tanksEmptyEl.hidden = true;
+      const fightMinutes = fight_ms / 60000;
+      const totalsByUnit = new Map(summary.totals.map((t) => [t.unit, t]));
+      const deathByUnit = new Map(summary.deaths.map((d) => [d.unit, d]));
+      const castsByUnit = new Map<number, Map<string, number>>();
+      for (const cast of summary.player_casts ?? []) {
+        if (!TANK_COOLDOWN_CASTS[cast.spell]) continue;
+        const counts = castsByUnit.get(cast.unit) ?? new Map<string, number>();
+        counts.set(cast.spell, (counts.get(cast.spell) ?? 0) + 1);
+        castsByUnit.set(cast.unit, counts);
+      }
+      tankCardsEl.innerHTML = tankUnits
+        .map((unit) => {
+          const total = totalsByUnit.get(unit);
+          const death = deathByUnit.get(unit);
+          const casts = [...(castsByUnit.get(unit) ?? new Map())].toSorted(([, a], [, b]) => b - a);
+          const castTotal = casts.reduce((sum, [, count]) => sum + count, 0);
+          const rate = fightMinutes > 0 ? (castTotal / fightMinutes).toFixed(1) : "—";
+          const survival = death ? `Died at ${formatDuration(death.t)}` : "Survived the full pull";
+          const mitigation = total?.mitigation;
+          return `
+        <li class="pull-tank-card">
+          <h3 class="sub-title">${escapeHtml(unitName(unit))}</h3>
+          <dl class="pull-tank-facts">
+            <div><dt>Damage taken</dt><dd>${(total?.damage_taken ?? 0).toLocaleString()}</dd></div>
+            <div><dt>Survival</dt><dd class="${death ? "pull-tank-died" : ""}">${escapeHtml(survival)}</dd></div>
+            <div><dt>Defensive/taunt casts</dt><dd>${castTotal} <span class="aside">(${rate}/min)</span></dd></div>
+            ${
+              mitigation
+                ? `
+            <div><dt>Blocked</dt><dd>${mitigation.blocked.toLocaleString()}</dd></div>
+            <div><dt>Resisted</dt><dd>${mitigation.resisted.toLocaleString()}</dd></div>
+            <div><dt>Absorbed</dt><dd>${mitigation.absorbed.toLocaleString()}</dd></div>
+            <div><dt>Melee hits taken</dt><dd>${mitigation.melee_hits.toLocaleString()} <span class="aside">(pressure, not a threat score)</span></dd></div>`
+                : ""
+            }
+          </dl>
+          ${
+            casts.length > 0
+              ? `<p class="aside pull-tank-casts">${casts.map(([spell, count]) => `${escapeHtml(spell)} ×${count}`).join(" · ")}</p>`
+              : `<p class="aside">No tracked defensive or taunt casts recorded.</p>`
+          }
+        </li>`;
+        })
+        .join("");
     }
 
     function stopCoachPoll(): void {
@@ -1138,6 +1250,7 @@ const outlineEntries = [
           renderPlayers();
           renderCoach();
           renderAnalysis();
+          renderTankPerformance();
           renderAvoidable();
         }
       } catch {
@@ -1252,7 +1365,22 @@ const outlineEntries = [
         contentEl.hidden = false;
         renderHead();
         renderCoach();
+        leaderboardLinkEl.hidden = false;
+        leaderboardLinkEl.href = `/pulls/leaderboard/?id=${pullId}&encounter=${encodeURIComponent(detail.encounter_name)}`;
+        // Parses are deterministic (no AI involved) but computed server-side from this encounter's whole history;
+        // never block the rest of the page on them, and quietly go without percentiles if they fail (an older
+        // deployment, or a transient error).
+        void apiFetch<PullParses>(`/api/pulls/${pullId}/parses`, { signal })
+          .then((result) => {
+            if (signal.aborted) return;
+            parses = result;
+            renderAnalysis();
+          })
+          .catch(() => {
+            // No percentiles this time; the DPS/healing rows still render without them.
+          });
         renderAnalysis();
+        renderTankPerformance();
         let guides: RaidGuideDataRaid[] = [];
         let arenas: RaidGuideData["arenas"] = [];
         try {

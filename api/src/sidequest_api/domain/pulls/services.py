@@ -23,6 +23,7 @@ from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import defer
 
+from sidequest_api.domain.pulls import parses
 from sidequest_api.domain.softres.services import character_key as softres_character_key
 from sidequest_api.domain.softres.services import list_raids
 from sidequest_common.models import GuildConfig, Member, PullUploadAttempt
@@ -57,6 +58,9 @@ if TYPE_CHECKING:
     from uuid import UUID
 
     from sqlalchemy import ColumnElement
+    from wow import AsyncClient
+
+    from sidequest_common.schemas.pulls import PersonalRecord
 
 _PUBLIC_ID_ALPHABET = string.ascii_letters + string.digits
 _PUBLIC_ID_LENGTH = 14
@@ -110,13 +114,14 @@ def _raid_names() -> dict[str, str]:
     return {raid.slug: raid.name for raid in list_raids()}
 
 
-def _retained_detail(summary: PullSummary) -> tuple[int, int, int, int]:
+def _retained_detail(summary: PullSummary) -> tuple[int, int, int, int, int]:
     """Break sample-count ties by actual retained evidence, never self-reported totals."""
     return (
         len(summary.damage_hits.hits) if summary.damage_hits else 0,
         len(summary.debuff_windows or ()),
         len(summary.player_casts or ()),
         sum(len(unit.talents or ()) + len(unit.gear or ()) for unit in summary.units),
+        sum(row.mitigation is not None for row in summary.totals),
     )
 
 
@@ -127,8 +132,22 @@ def _pull_zone(encounter: PullEncounter) -> str:
 
 
 def raid_filter() -> ColumnElement[bool]:
-    """Restrict combat logs to catalogued raids, excluding even ten-player dungeons."""
-    return func.lower(func.trim(PullRow.zone)).in_(tuple(_raid_zones()))
+    """Only guild raids count toward Discord posts, weekly stories and the guild feed."""
+    return PullRow.pug.is_(False) & func.lower(func.trim(PullRow.zone)).in_(tuple(_raid_zones()))
+
+
+def _scope(guild_id: int, pug_owner: int | None) -> ColumnElement[bool]:
+    visibility = (
+        PullRow.pug.is_(False) if pug_owner is None else PullRow.pug.is_(True) & (PullRow.uploaded_by == pug_owner)
+    )
+    return (PullRow.guild_id == guild_id) & visibility
+
+
+def _pull_scope(pull: PullRow) -> ColumnElement[bool]:
+    if pull.pug and pull.uploaded_by is None:
+        # An orphaned share link must not join another deleted logger's history.
+        return PullRow.id == pull.id
+    return _scope(pull.guild_id, pull.uploaded_by if pull.pug else None)
 
 
 class PullRepository(SQLAlchemyAsyncRepository[PullRow]):
@@ -181,7 +200,8 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         death_count = len(payload.deaths)
 
         session = self.repository.session
-        existing = await self._find_duplicate(guild_id, payload.encounter.id, payload.started_at)
+        scope = _scope(guild_id, uploader.id if payload.pug else None)
+        existing = await self._find_duplicate(scope, payload.encounter.id, payload.started_at)
         if existing is not None:
             duplicate = True
             richer = sample_count > existing.track_sample_count
@@ -201,12 +221,16 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             duplicate = False
             pull = PullRow(public_id=await self._generate_public_id(), guild_id=guild_id, uploaded_by=uploader.id)
             self._apply_payload(pull, payload, gz_bytes, death_count=death_count, sample_count=sample_count)
-            pull.softres_sheet_id = await self._find_softres_sheet(
-                uploader=uploader,
-                logger_name=payload.source.logger.name,
-                zone=pull.zone,
-                pull_started_at=payload.started_at,
-            )
+            if payload.pug:
+                pull.pug = True
+                pull.review_status = ReviewStatus.SKIPPED.value
+            else:
+                pull.softres_sheet_id = await self._find_softres_sheet(
+                    uploader=uploader,
+                    logger_name=payload.source.logger.name,
+                    zone=pull.zone,
+                    pull_started_at=payload.started_at,
+                )
             session.add(pull)
             await session.commit()
             status_code = 201
@@ -231,10 +255,12 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         pull.track_sample_count = sample_count
         pull.payload_gz = gz_bytes
 
-    async def _find_duplicate(self, guild_id: int, encounter_id: int, started_at: datetime) -> PullRow | None:
+    async def _find_duplicate(
+        self, scope: ColumnElement[bool], encounter_id: int, started_at: datetime
+    ) -> PullRow | None:
         window = timedelta(seconds=DEDUPE_WINDOW_SECONDS)
         stmt = select(PullRow).where(
-            PullRow.guild_id == guild_id,
+            scope,
             PullRow.encounter_id == encounter_id,
             PullRow.started_at >= started_at - window,
             PullRow.started_at <= started_at + window,
@@ -299,10 +325,13 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
 
     # --- Night/attempt math, shared by the public detail/list reads and the bot's pending route ------------------
 
-    async def _night_pulls(self, guild_id: int, zone: str, *, metadata_only: bool = False) -> list[PullRow]:
-        stmt = select(PullRow).where(PullRow.guild_id == guild_id, PullRow.zone == zone).order_by(PullRow.started_at)
-        if metadata_only:
-            stmt = stmt.options(defer(PullRow.payload_gz), defer(PullRow.review))
+    async def _night_pulls(self, scope: ColumnElement[bool], zone: str) -> list[PullRow]:
+        stmt = (
+            select(PullRow)
+            .where(scope, PullRow.zone == zone)
+            .order_by(PullRow.started_at)
+            .options(defer(PullRow.payload_gz), defer(PullRow.review))
+        )
         return list((await self.repository.session.execute(stmt)).scalars().all())
 
     @staticmethod
@@ -318,7 +347,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
 
     async def _night_context(self, pull: PullRow) -> tuple[list[PullRow], int]:
         """``(segment, index)``: every pull of the night containing ``pull``, and ``pull``'s position in it."""
-        pulls = await self._night_pulls(pull.guild_id, pull.zone)
+        pulls = await self._night_pulls(_pull_scope(pull), pull.zone)
         for segment in self._segment_nights(pulls):
             for index, candidate in enumerate(segment):
                 if candidate.id == pull.id:
@@ -344,6 +373,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             )
         return PullDetail(
             id=pull.public_id,
+            pug=pull.pug,
             url=f"{base_url}/pulls/pull/?id={pull.public_id}",
             zone=pull.zone,
             encounter_name=pull.encounter_name,
@@ -362,17 +392,31 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             review_status=ReviewStatus(pull.review_status),
         )
 
+    async def parse_board(
+        self, guild_id: int, public_id: str, game_data: AsyncClient | None, *, viewer: Member | None = None
+    ) -> parses.ParseBoard:
+        """A share URL shows its participants; only the signed-in audience may browse the full board."""
+        pull = await self._get_guild_pull(guild_id, public_id)
+        if viewer is not None and pull.pug and viewer.id != pull.uploaded_by:
+            raise NotFoundException(detail=f"No pull {public_id}")
+        return await parses.board(
+            self.repository.session,
+            pull,
+            _pull_scope(pull) & (PullRow.zone == pull.zone),
+            game_data,
+            leaderboard=viewer is not None,
+        )
+
     async def list_for_guild(
-        self, guild_id: int, *, limit: int, before: datetime | None, base_url: str
+        self, guild_id: int, *, limit: int, before: datetime | None, base_url: str, pug_owner: int | None = None
     ) -> list[PullListItem]:
         """``GET /api/pulls`` (member session), newest first, capped at ``MAX_PULL_LIST_LIMIT``."""
         limit = min(limit, MAX_PULL_LIST_LIMIT)
         # The live list only displays metadata. Never reload an entire raid night's tracks on every refresh.
-        stmt = (
-            select(PullRow)
-            .options(defer(PullRow.payload_gz), defer(PullRow.review))
-            .where(PullRow.guild_id == guild_id, raid_filter())
-        )
+        scope = _scope(guild_id, pug_owner)
+        stmt = select(PullRow).options(defer(PullRow.payload_gz), defer(PullRow.review)).where(scope)
+        if pug_owner is None:
+            stmt = stmt.where(raid_filter())
         if before is not None:
             stmt = stmt.where(PullRow.started_at < before)
         stmt = stmt.order_by(PullRow.started_at.desc()).limit(limit)
@@ -382,7 +426,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         for pull in pulls:
             segments = night_cache.get(pull.zone)
             if segments is None:
-                segments = self._segment_nights(await self._night_pulls(guild_id, pull.zone, metadata_only=True))
+                segments = self._segment_nights(await self._night_pulls(scope, pull.zone))
                 night_cache[pull.zone] = segments
             segment, index = next(
                 ((seg, i) for seg in segments for i, p in enumerate(seg) if p.id == pull.id), ([pull], 0)
@@ -391,6 +435,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             items.append(
                 PullListItem(
                     id=pull.public_id,
+                    pug=pull.pug,
                     url=f"{base_url}/pulls/pull/?id={pull.public_id}",
                     zone=pull.zone,
                     encounter_name=pull.encounter_name,
@@ -408,7 +453,9 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
 
     # --- Bot routes ----------------------------------------------------------------------------------------------
 
-    async def list_pending(self, guild_id: int, *, base_url: str) -> list[PullPending]:
+    async def list_pending(
+        self, guild_id: int, *, base_url: str, game_data: AsyncClient | None = None
+    ) -> list[PullPending]:
         """``GET /api/guilds/{guild_id}/pulls/pending`` (bot), oldest first, max 10.
 
         A pull is pending while its review is, or while it still has no Discord post, has somewhere to post, and is
@@ -420,7 +467,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         stmt = (
             select(PullRow, raid)
             .where(
-                PullRow.guild_id == guild_id,
+                _scope(guild_id, None),
                 (PullRow.review_status == ReviewStatus.PENDING.value)
                 | (raid & PullRow.discord_message_id.is_(None) & (PullRow.created_at >= post_cutoff)),
             )
@@ -431,6 +478,8 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         config = await self._get_guild_config(guild_id)
         default_channel_id = config.pull_channel_id if config else None
         results = []
+        records_by_night: dict[UUID, dict[UUID, list[PersonalRecord]]] = {}
+        previous_entries: dict[UUID, PullNightEntry] = {}
         for pull, is_raid in pulls:
             if len(results) >= PENDING_RESULT_LIMIT:
                 break
@@ -449,18 +498,13 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
                 continue
             segment, index = await self._night_context(pull)
             attempt = sum(1 for p in segment[: index + 1] if p.encounter_id == pull.encounter_id)
-            night = [
-                PullNightEntry(
-                    id=earlier.public_id,
-                    attempt=sum(1 for p in segment[: i + 1] if p.encounter_id == earlier.encounter_id),
-                    encounter_name=earlier.encounter_name,
-                    success=earlier.success,
-                    boss_hp_pct_end=earlier.boss_hp_pct_end,
-                    death_count=earlier.death_count,
-                    deaths=self._night_deaths(earlier),
+            night_id = segment[0].id
+            if channel_id is not None and night_id not in records_by_night:
+                records_by_night[night_id] = await parses.night_records(
+                    self.repository.session, segment, _pull_scope(pull) & (PullRow.zone == pull.zone), game_data
                 )
-                for i, earlier in enumerate(segment[:index])
-            ]
+            records = records_by_night.get(night_id, {})
+            night = await self._earlier_entries(segment[:index], previous_entries)
             results.append(
                 PullPending(
                     id=pull.public_id,
@@ -471,13 +515,40 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
                     review_status=ReviewStatus(pull.review_status),
                     summary=self._decode_payload(pull),
                     night=night,
+                    records=records.get(pull.id, []),
+                    night_records=sum(len(records.get(previous.id, ())) for previous in segment[:index]),
                 )
             )
         return results
 
+    async def _earlier_entries(
+        self, earlier: Sequence[PullRow], entries: dict[UUID, PullNightEntry]
+    ) -> list[PullNightEntry]:
+        # Only fetch payloads for the actual night, not every historical attempt in the zone.
+        missing = {p.id for p in earlier if p.id not in entries and p.death_count}
+        deaths = {}
+        if missing:
+            query = select(PullRow.id, PullRow.payload_gz).where(PullRow.id.in_(missing)).execution_options(yield_per=8)
+            async for uid, payload in await self.repository.session.stream(query):
+                deaths[uid] = self._night_deaths(payload)
+        attempts: dict[int, int] = {}
+        for p in earlier:
+            attempts[p.encounter_id] = attempts.get(p.encounter_id, 0) + 1
+            if p.id not in entries:
+                entries[p.id] = PullNightEntry(
+                    id=p.public_id,
+                    attempt=attempts[p.encounter_id],
+                    encounter_name=p.encounter_name,
+                    success=p.success,
+                    boss_hp_pct_end=p.boss_hp_pct_end,
+                    death_count=p.death_count,
+                    deaths=deaths.get(p.id, []),
+                )
+        return [entries[p.id] for p in earlier]
+
     @staticmethod
-    def _night_deaths(pull: PullRow) -> list[PullNightDeath]:
-        summary = PullsService._decode_payload(pull)
+    def _night_deaths(payload: bytes) -> list[PullNightDeath]:
+        summary = PullSummary.model_validate_json(gzip.decompress(payload))
         units = summary.units
         deaths = []
         for death in summary.deaths:
@@ -500,6 +571,8 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
     async def update_discord(self, guild_id: int, public_id: str, data: PullDiscordUpdate) -> None:
         """``PUT /api/guilds/{guild_id}/pulls/{id}/discord`` (bot)."""
         pull = await self._get_guild_pull(guild_id, public_id)
+        if pull.pug:
+            raise NotFoundException(detail=f"No pull {public_id}")
         pull.discord_message_id = int(data.message_id)
         pull.discord_channel_id = int(data.channel_id)
         await self.repository.session.commit()

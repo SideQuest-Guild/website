@@ -87,7 +87,11 @@ import {
   PROFESSIONS,
   PROFESSION_SKILL_TIERS,
   PULL_DETAIL,
+  PULL_DETAIL_PUG,
+  PULL_LEADERBOARD,
+  PULL_PARSES,
   PULLS_LIST,
+  PULLS_PUG_LIST,
   PVP_BOARDS,
   PVP_MATCHES,
   QUEST_AREA_SUMMARIES,
@@ -1372,13 +1376,25 @@ export const test = base.extend<{ site: Site }>({
         if (!me?.is_guild_member) {
           return json(route, { detail: "Not signed in" }, 401);
         }
-        return json(route, PULLS_LIST);
+        return json(route, url.searchParams.get("pug") === "true" ? PULLS_PUG_LIST : PULLS_LIST);
       }
       const pullDetailMatch = /^\/api\/pulls\/([^/]+)$/.exec(path);
       if (pullDetailMatch && method === "GET") {
-        return pullDetailMatch[1] === PULL_DETAIL.id
-          ? json(route, PULL_DETAIL)
-          : json(route, { detail: "No such pull" }, 404);
+        const detail = [PULL_DETAIL, PULL_DETAIL_PUG].find((d) => d.id === pullDetailMatch[1]);
+        return detail ? json(route, detail) : json(route, { detail: "No such pull" }, 404);
+      }
+      const pullParsesMatch = /^\/api\/pulls\/([^/]+)\/parses$/.exec(path);
+      if (pullParsesMatch && method === "GET") {
+        const detail = [PULL_DETAIL, PULL_DETAIL_PUG].find((d) => d.id === pullParsesMatch[1]);
+        return detail ? json(route, PULL_PARSES) : json(route, { detail: "No such pull" }, 404);
+      }
+      const pullLeaderboardMatch = /^\/api\/pulls\/([^/]+)\/leaderboard$/.exec(path);
+      if (pullLeaderboardMatch && method === "GET") {
+        if (!me?.is_guild_member) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        const detail = [PULL_DETAIL, PULL_DETAIL_PUG].find((d) => d.id === pullLeaderboardMatch[1]);
+        return detail ? json(route, PULL_LEADERBOARD) : json(route, { detail: "No such pull" }, 404);
       }
       const talentsClassMatch = /^\/api\/talents\/([^/]+)$/.exec(path);
       if (talentsClassMatch && method === "GET") {

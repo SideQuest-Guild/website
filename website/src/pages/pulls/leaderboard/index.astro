@@ -1,0 +1,267 @@
+---
+import Room from "../../../layouts/Room.astro";
+import raidHall from "../../../../assets/rooms/raid-hall.webp";
+import "../../../styles/room-pulls.css";
+---
+
+<Room
+  title="Encounter leaderboard · SideQuest"
+  description="The guild's best parses for one encounter: DPS, HPS and personal bests, filterable by class, spec and metric."
+  heading="ENCOUNTER LEADERBOARD"
+  lede="Best parses for this encounter, filtered by class, spec and metric. A within-scope comparison, not an official rank."
+  art={raidHall}
+  artPosition="50% 55%"
+  current="pulls"
+>
+  <p class="status" id="board-status" role="status" aria-live="polite"></p>
+
+  <div id="board-gate" hidden>
+    <section class="chamber" aria-labelledby="h-board-gate">
+      <h2 class="chamber-title" id="h-board-gate">
+        Encounter leaderboard
+      </h2>
+      <p class="aside" id="board-gate-message"></p>
+    </section>
+  </div>
+
+  <div id="board-body" hidden>
+    <section class="chamber" aria-labelledby="h-board-title">
+      <h2 class="chamber-title" id="h-board-title">
+        <span id="board-encounter"></span>
+      </h2>
+      <p class="aside" id="board-scope-note"></p>
+      <div class="pull-list-filters" id="board-filters">
+        <div class="field">
+          <label for="board-class">Class</label>
+          <select id="board-class">
+            <option value="">Any class</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="board-spec">Spec</label>
+          <select id="board-spec">
+            <option value="">Any spec</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="board-metric">Metric</label>
+          <select id="board-metric">
+            <option value="dps">DPS</option>
+            <option value="hps">HPS</option>
+          </select>
+        </div>
+      </div>
+      <p class="aside" id="board-caveat">
+        Select a player to see their progress. For rankings outside SideQuest, visit{" "}
+        <a href="https://foreverlogs.gg/" target="_blank" rel="noopener noreferrer">
+          Forever Logs
+        </a>
+        {" or "}
+        <a href="https://forever.warcraftlogs.com/" target="_blank" rel="noopener noreferrer">
+          Warcraft Logs Forever
+        </a>
+        .
+      </p>
+      <p class="status" id="board-count" role="status"></p>
+      <ol class="pull-board-rows" id="board-rows"></ol>
+    </section>
+  </div>
+
+  <noscript>
+    <p class="aside">Enable JavaScript to see the leaderboard.</p>
+  </noscript>
+</Room>
+
+<script>
+  import {
+    ApiError,
+    apiFetch,
+    capitalize,
+    classLabel,
+    escapeHtml,
+    fetchMe,
+    requireElement,
+    statusMessage,
+    type CharClass,
+    type Me,
+    type ParsePlayer,
+    type PullLeaderboard,
+  } from "../../../scripts/api";
+  import { percentileBadge } from "../../../scripts/pull-review-helpers";
+  import { onPage } from "../../../scripts/page";
+
+  type Metric = "dps" | "hps";
+
+  function metricOf(player: ParsePlayer, metric: Metric): { value: number; parse: ParsePlayer["damage"] } {
+    return metric === "dps"
+      ? { value: player.dps, parse: player.damage }
+      : { value: player.hps, parse: player.healing };
+  }
+
+  function progressionHtml(parse: ParsePlayer["damage"]): string {
+    if (!parse || parse.history.length === 0) {
+      return `<p class="aside">No earlier kills recorded in this scope yet.</p>`;
+    }
+    const max = Math.max(...parse.history.map((p) => p.value), 1);
+    const dateFormat = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+    return `
+      <ol class="pull-progression">
+        ${parse.history
+          .map((point, i) => {
+            const isLast = i === parse.history.length - 1;
+            return `
+          <li class="pull-progression-point${isLast ? " pull-progression-latest" : ""}">
+            <span class="pull-progression-bar" style="height:${Math.max(6, (point.value / max) * 48)}px"></span>
+            <span class="pull-progression-value">${Math.round(point.value).toLocaleString()}</span>
+            <span class="pull-progression-date">${escapeHtml(dateFormat.format(new Date(point.started_at)))}</span>
+          </li>`;
+          })
+          .join("")}
+      </ol>
+      <p class="aside">
+        Personal best: ${Math.round(parse.best).toLocaleString()}${parse.previous_best != null && parse.best > parse.previous_best ? ` (up from ${Math.round(parse.previous_best).toLocaleString()})` : ""}
+      </p>`;
+  }
+
+  onPage("#board-body", (signal) => {
+    const params = new URLSearchParams(location.search);
+    const pullId = params.get("id");
+    const encounterName = params.get("encounter") ?? "";
+
+    const statusEl = requireElement("board-status");
+    const gateEl = requireElement("board-gate");
+    const gateMessageEl = requireElement("board-gate-message");
+    const bodyEl = requireElement("board-body");
+    const encounterEl = requireElement("board-encounter");
+    const scopeNoteEl = requireElement("board-scope-note");
+    const classSelect = requireElement<HTMLSelectElement>("board-class");
+    const specSelect = requireElement<HTMLSelectElement>("board-spec");
+    const metricSelect = requireElement<HTMLSelectElement>("board-metric");
+    const countEl = requireElement("board-count");
+    const rowsEl = requireElement("board-rows");
+
+    encounterEl.textContent = encounterName || "Encounter leaderboard";
+
+    if (!pullId) {
+      statusEl.dataset.tone = "error";
+      statusEl.textContent = "No pull given — open a leaderboard from a pull's own page or list row.";
+      return;
+    }
+
+    let board: PullLeaderboard | null = null;
+
+    function render(): void {
+      if (!board) return;
+      const metric = metricSelect.value as Metric;
+      const cls = classSelect.value;
+      const spec = specSelect.value;
+      const rows = board.players
+        .map((player) => ({ player, ...metricOf(player, metric) }))
+        .filter(
+          ({ player, parse, value }) =>
+            value > 0 && parse != null && (!cls || player.character_class === cls) && (!spec || player.spec === spec),
+        )
+        .toSorted((a, b) => b.value - a.value);
+      countEl.textContent =
+        rows.length === 0 ? "No parses match these filters." : `${rows.length} player${rows.length === 1 ? "" : "s"}`;
+      rowsEl.innerHTML = rows
+        .map(
+          ({ player, value, parse }, i) => `
+        <li class="pull-board-row-wrap">
+          <details class="pull-board-row">
+            <summary>
+              <span class="pull-board-rank">${i + 1}</span>
+              <span class="pull-board-name ${player.character_class ? `cls-${player.character_class}` : ""}">${escapeHtml(player.name)}</span>
+              <span class="pull-board-spec aside">${player.character_class ? classLabel(player.character_class) : "Unknown class"}${player.spec ? ` · ${escapeHtml(player.spec)}` : ""}</span>
+              <span class="pull-board-value">${Math.round(value).toLocaleString()} ${metric.toUpperCase()} ${percentileBadge(parse)}</span>
+            </summary>
+            <div class="pull-progression-wrap">${progressionHtml(parse)}</div>
+          </details>
+        </li>`,
+        )
+        .join("");
+    }
+
+    function populateFilters(): void {
+      if (!board) return;
+      const classes = [
+        ...new Set(board.players.map((p) => p.character_class).filter((c): c is CharClass => c != null)),
+      ].toSorted();
+      classSelect.innerHTML =
+        `<option value="">Any class</option>` +
+        classes.map((c) => `<option value="${c}">${capitalize(c)}</option>`).join("");
+      updateSpecOptions();
+    }
+
+    function updateSpecOptions(): void {
+      if (!board) return;
+      const cls = classSelect.value;
+      const specs = [
+        ...new Set(
+          board.players
+            .filter((p) => !cls || p.character_class === cls)
+            .map((p) => p.spec)
+            .filter((s): s is string => s != null),
+        ),
+      ].toSorted();
+      const current = specSelect.value;
+      specSelect.innerHTML =
+        `<option value="">Any spec</option>` +
+        specs.map((s) => `<option value="${s}">${escapeHtml(s)}</option>`).join("");
+      if (specs.includes(current)) specSelect.value = current;
+    }
+
+    classSelect.addEventListener(
+      "change",
+      () => {
+        updateSpecOptions();
+        render();
+      },
+      { signal },
+    );
+    specSelect.addEventListener("change", render, { signal });
+    metricSelect.addEventListener("change", render, { signal });
+
+    async function init(): Promise<void> {
+      let me: Me | null = null;
+      try {
+        me = await fetchMe();
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 0) statusEl.textContent = statusMessage(err);
+        me = null;
+      }
+      if (!me || !me.is_guild_member) {
+        gateEl.hidden = false;
+        statusEl.textContent = "";
+        const next = encodeURIComponent(location.pathname + location.search);
+        gateMessageEl.innerHTML = `The encounter leaderboard is for signed-in members (and, for a PUG pull, its uploader only).
+          <a href="/auth/discord/login?next=${next}">Sign in with Discord</a> to see it.`;
+        return;
+      }
+      statusEl.dataset.tone = "loading";
+      statusEl.textContent = "Loading…";
+      try {
+        board = await apiFetch<PullLeaderboard>(`/api/pulls/${pullId}/leaderboard`, { signal });
+        if (signal.aborted) return;
+        statusEl.textContent = "";
+        bodyEl.hidden = false;
+        scopeNoteEl.textContent = `${board.pug ? "My PUGs" : "Guild"} · ${board.kills} kill${board.kills === 1 ? "" : "s"} · Best per player and spec`;
+        populateFilters();
+        render();
+      } catch (err) {
+        if (signal.aborted) return;
+        statusEl.dataset.tone = "error";
+        if (err instanceof ApiError && (err.status === 403 || err.status === 404)) {
+          gateEl.hidden = false;
+          gateMessageEl.textContent =
+            "Leaderboard unavailable. For PUGs, only the member who uploaded this PUG pull can open it.";
+          statusEl.textContent = "";
+        } else {
+          statusEl.textContent = statusMessage(err);
+        }
+      }
+    }
+
+    void init();
+  });
+</script>
