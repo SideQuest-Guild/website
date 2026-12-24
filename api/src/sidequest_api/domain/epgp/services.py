@@ -532,6 +532,10 @@ class EpgpService:
                 result.softres_update = await SoftresService(session=self._session).apply_addon_update(
                     payload.softres_update, actor, acting_as_officer=acting_as_officer
                 )
+            except PermissionDeniedException as exc:
+                # Sync is on by default in the addon, so a raider who took over a run may send someone else's sheet.
+                await self._session.rollback()
+                result.softres_update = {"status": "unchanged", "message": exc.detail}
             except HTTPException as exc:
                 await self._session.rollback()
                 reason = (

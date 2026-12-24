@@ -708,7 +708,8 @@ async def test_companion_sheet_sync_uses_token_owner_and_preserves_newer_site_ch
 
     stranger = await _create_member_sync_token(member_client, discord_state, discord_id=6491)
     rejected = await upload(stranger, 1)
-    assert rejected.status_code == 409, rejected.text
+    assert rejected.status_code == 200, rejected.text
+    assert rejected.json()["softres_update"]["status"] == "unchanged"
     assert (await member_client.get(url)).json()["downed_bosses"] == []
     synced = await upload(token, 1)
     assert synced.status_code == 200, synced.text
