@@ -63,7 +63,7 @@ test("ending a raid shows who got what from each boss, in kill order", async ({ 
   site.signIn(OFFICER);
   await page.goto(`/softres/sheet/?id=${SOFTRES_SHEET.code}`);
   const recap = page.locator("#recap-chamber");
-  await expect(recap.getByRole("heading", { level: 3 })).toHaveText([
+  await expect(recap.locator(".recap-boss h3")).toHaveText([
     "Ancient of Decay",
     "Bandalar",
     "Elder Minderel",
@@ -84,11 +84,13 @@ test("ending a raid shows who got what from each boss, in kill order", async ({ 
   await page.getByRole("button", { name: "End raid" }).click();
   await expect(page.locator("#sheet-lock-state")).toHaveText("Raid ended");
   await expect(page.locator("#identity-chamber")).toBeHidden();
+  await expect(page.locator("#sheet-content > section").first()).toHaveId("recap-chamber");
   await expect(page.locator("#save-picks-btn")).toBeHidden();
   expect(await recap.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   await page.getByRole("button", { name: "Reopen raid" }).click();
   await expect(page.locator("#sheet-lock-state")).toHaveText("Locked");
   await expect(page.locator("#identity-chamber")).toBeVisible();
+  await expect(page.locator("#sheet-content > section").first()).not.toHaveId("recap-chamber");
 });
 
 test("leader tools open above the roster and keep player picks while switching panels", async ({ page, site }) => {
@@ -114,8 +116,17 @@ test("leader tools open above the roster and keep player picks while switching p
   await expect(pick).toHaveValue("Dreampiercer");
   await tools.getByRole("button", { name: "History" }).click();
   await expect(tools.locator("#history-list")).toBeVisible();
-  await expect(tools.locator("#history-list")).toContainText("HR added: Dreampiercer. Bandalar down");
-  await expect(tools.locator("#history-list")).toContainText("Added Dreampiercer");
+  await expect(tools.locator("#history-list")).toContainText(/HR added\s*Dreampiercer\s*Bandalar down/);
+  const log = tools.locator("#history-list");
+  await expect(log.locator("img")).not.toHaveCount(0);
+  await expect(log.getByRole("link", { name: "Nox Zul" })).toHaveAttribute("href", "/characters/detail/?slug=nox-zul");
+  await expect(log.locator('[data-change="added"]', { hasText: "Dreampiercer" })).toBeVisible();
+  await expect(log.locator('[data-change="removed"]', { hasText: "Wyr'raendor" })).toBeVisible();
+  // One import is one line until it is opened.
+  await expect(log.getByRole("link", { name: "Kaz Rothgalion" })).toBeHidden();
+  await log.getByText(/added 3 players/).click();
+  await expect(log.getByRole("link", { name: "Kaz Rothgalion" })).toBeVisible();
+  expect(await log.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   await tools.getByRole("button", { name: "History" }).click();
   await expect(tools.locator("#history-list")).toBeHidden();
   await tools.getByRole("button", { name: "Add item" }).click();

@@ -133,6 +133,7 @@ def list_raids() -> list[SoftresRaid]:
                         slot=item["slot"],
                         quality=QUALITY_LABELS.get(item["quality"], _UNKNOWN_QUALITY),
                         boss=boss["name"],
+                        icon=item.get("icon"),
                     )
                     for item in boss["loot"]
                 ],

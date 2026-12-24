@@ -55,6 +55,7 @@ class SoftresItem(BaseModel):
     slot: str
     quality: str = Field(description="Upper-case quality constant, e.g. `EPIC`.")
     boss: str | None = Field(description="The boss it drops from; `null` for a leader-added item, `Trash` for trash.")
+    icon: str | None = Field(default=None, description="Wowhead icon name; `null` for a leader-added item.")
 
 
 class SoftresBoss(BaseModel):
@@ -357,13 +358,13 @@ class SoftresAddonEntryIn(BaseModel):
 
 
 class SoftresAddonLoot(BaseModel):
-    """One drop in the addon's loot log: awarded, set aside to disenchant, or just looted or traded."""
+    """One drop in the addon's loot log: awarded, disenchanted, just looted or traded, or seen on a corpse."""
 
     model_config = ConfigDict(populate_by_name=True)
 
     id: int = Field(ge=1, le=2_147_483_647)
     name: str | None = Field(default=None, max_length=100)
-    kind: Literal["award", "de", "looted", "traded"]
+    kind: Literal["award", "de", "looted", "traded", "dropped"]
     to: str | None = Field(default=None, max_length=60)
     from_: str | None = Field(alias="from", default=None, max_length=60)
     how: str | None = Field(default=None, max_length=60, description="e.g. `SR roll 87`.")
@@ -378,8 +379,8 @@ class SoftresLoot(BaseModel):
     slot: str
     quality: str = Field(description="Upper-case quality constant, e.g. `EPIC`.")
     icon: str | None = Field(description="Wowhead icon name; `null` for an item outside the raid's loot table.")
-    kind: Literal["award", "de", "looted", "traded"]
-    character: str | None = Field(description="Who has it; `null` for an item set aside to disenchant.")
+    kind: Literal["award", "de", "looted", "traded", "dropped"]
+    character: str | None = Field(description="Who has it; `null` for an item disenchanted or not handed out.")
     wow_class: WowClass | None = Field(default=None, description="From the character's reserve, if they made one.")
     from_character: str | None = Field(default=None, description="Who handed it over in a trade.")
     detail: str | None = Field(default=None, description="How it was won, e.g. `SR roll 87`.")

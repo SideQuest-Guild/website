@@ -112,6 +112,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       <h2 class="chamber-title" id="h-recap">
         Raid recap
       </h2>
+      <p class="recap-title" id="recap-title"></p>
       <p class="chamber-intro" id="recap-summary"></p>
       <ol class="recap" id="recap-bosses"></ol>
     </section>
@@ -529,8 +530,63 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   }
 
-  function historyRowHtml(change: SoftresChange, items: Map<number, SoftresItem>): string {
-    const action = change.action.replaceAll("_", " ");
+  /** An item's icon beside its link. Wowhead's own tiny icon is hidden for these (`.softres-item-tile`). */
+  function itemTileHtml(id: number, item: { name: string; quality: string; icon?: string | null } | undefined): string {
+    if (!item) return `<span class="softres-item-tile">Item #${id}</span>`;
+    const quality = qualityClass(item.quality);
+    const icon = item.icon
+      ? `<img src="https://wow.zamimg.com/images/wow/icons/medium/${encodeURIComponent(item.icon)}.jpg" alt="" width="24" height="24" loading="lazy" />`
+      : "";
+    return `<span class="softres-item-tile q-${quality}">${icon}${itemLink(id, item.name, quality)}</span>`;
+  }
+
+  /** A character's name in its class color, linked to its page when the name has a surname to look it up by. */
+  function characterHtml(name: string, wowClass: CharClass | null | undefined): string {
+    const cls = `softres-character${wowClass ? ` cls-${wowClass}` : ""}`;
+    const slug = parseCharacterSlug(name);
+    return slug
+      ? `<a class="${cls}" href="/characters/detail/?slug=${encodeURIComponent(slug)}">${escapeHtml(name)}</a>`
+      : `<span class="${cls}">${escapeHtml(name)}</span>`;
+  }
+
+  const SHEET_ACTIONS: Partial<Record<SoftresChange["action"], string>> = {
+    created: "created this sheet",
+    settings: "changed the sheet",
+    locked: "locked the sheet",
+    unlocked: "unlocked the sheet",
+    ended: "ended the raid",
+    reopened: "reopened the raid",
+    deleted: "deleted the sheet",
+    restored: "restored the sheet",
+    discord_requested: "asked for a Discord group",
+    discord_ready: "opened the Discord group",
+    discord_failed: "couldn't open the Discord group",
+  };
+  const PLAYER_ACTIONS: Partial<Record<SoftresChange["action"], string>> = {
+    reserved: "made reserves",
+    changed: "changed their reserves",
+    removed: "removed their reserves",
+    claimed: "claimed their reserves",
+    leader_added: "was added",
+    leader_changed: "was changed",
+    leader_removed: "was removed",
+  };
+
+  /** "Addon: Coffee" and friends, as a name plus where the change came from. */
+  function actorParts(actor: string): { name: string; source: string } {
+    const match = /^(Addon|Discord|Battle\.net): (.+)$/.exec(actor);
+    if (!match) return { name: actor === "Name only" ? "" : actor, source: "" };
+    return { name: match[2], source: match[1] === "Addon" ? "from the addon" : "" };
+  }
+
+  interface HistoryContext {
+    items: Map<number, SoftresItem>;
+    itemsByName: Map<string, SoftresItem>;
+    classes: Map<string, CharClass | null>;
+    time: Intl.DateTimeFormat;
+  }
+
+  function historyPicksHtml(change: SoftresChange, { items }: HistoryContext): string {
     // Pair off unchanged picks, keeping doubles: [A, A] to [A] removes one A.
     const added = [...change.items_after];
     const removed = change.items_before.filter((id) => {
@@ -538,17 +594,93 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       if (kept !== -1) added.splice(kept, 1);
       return kept === -1;
     });
-    const names = (ids: number[]) => ids.map((id) => items.get(id)?.name ?? `#${id}`).join(", ");
-    const detail = [
-      removed.length > 0 ? `Removed ${names(removed)}` : null,
-      added.length > 0 ? `Added ${names(added)}` : null,
-      change.detail,
-    ]
-      .filter(Boolean)
-      .join(". ");
-    const detailHtml = detail ? `<span class="softres-history-detail">${escapeHtml(detail)}</span>` : "";
-    const who = change.character ? `${escapeHtml(change.character)} — ` : "";
-    return `<li class="softres-history-row"><time>${new Date(change.at).toLocaleString()}</time>${who}${escapeHtml(action)} by ${escapeHtml(change.actor)}${detailHtml}</li>`;
+    const tiles = (ids: number[], kind: string, label: string) =>
+      ids
+        .map((id) => `<li data-change="${kind}" aria-label="${label}">${itemTileHtml(id, items.get(id))}</li>`)
+        .join("");
+    const list = tiles(removed, "removed", "Removed") + tiles(added, "added", "Added");
+    return list ? `<ul class="softres-history-items">${list}</ul>` : "";
+  }
+
+  /** The API's sentences about a sheet edit, one per line, with any item they name shown as an item. */
+  function historyDetailHtml(detail: string, { itemsByName }: HistoryContext): string {
+    const lines = detail.split(/\. (?=[A-Z])/).map((line) => {
+      const match = /^((?:HR|Item) (?:added|removed)): (.+)$/.exec(line);
+      const item = match && itemsByName.get(match[2]);
+      return `<li>${item ? `${escapeHtml(match[1])} ${itemTileHtml(item.id, item)}` : escapeHtml(line)}</li>`;
+    });
+    return `<ul class="softres-history-notes">${lines.join("")}</ul>`;
+  }
+
+  /** `folded` rows sit under a line that already says what happened and who did it. */
+  function historyRowHtml(change: SoftresChange, context: HistoryContext, folded = false): string {
+    const actor = actorParts(change.actor);
+    const by = actor.name ? escapeHtml(actor.name) : "";
+    const source = actor.source ? ` <small>${actor.source}</small>` : "";
+    let line: string;
+    if (change.character) {
+      const player = characterHtml(change.character, context.classes.get(change.character.toLowerCase()));
+      const leader = change.action.startsWith("leader_") && by ? ` by ${by}` : "";
+      line = folded ? player : `${player} ${PLAYER_ACTIONS[change.action] ?? change.action}${leader}${source}`;
+    } else {
+      line = `<strong>${by || "Someone"}</strong> ${SHEET_ACTIONS[change.action] ?? change.action}${source}`;
+    }
+    return `
+      <li class="softres-history-row" data-action="${change.action}">
+        <time datetime="${change.at}">${context.time.format(new Date(change.at))}</time>
+        <div>
+          <p>${line}</p>
+          ${historyPicksHtml(change, context)}
+          ${change.detail ? historyDetailHtml(change.detail, context) : ""}
+        </div>
+      </li>`;
+  }
+
+  /** Changes by day, newest first. A leader's import or sync touches many players at once, so three or more of the
+   * same change in a row fold into one line. */
+  function historyHtml(changes: SoftresChange[], context: HistoryContext): string {
+    const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+    const days = new Map<string, SoftresChange[][]>();
+    for (const change of changes) {
+      const day = dayFormat.format(new Date(change.at));
+      const runs = days.get(day) ?? [];
+      days.set(day, runs);
+      const run = runs.at(-1);
+      const last = run?.at(-1);
+      const together =
+        last?.character &&
+        change.character &&
+        last.action === change.action &&
+        last.actor === change.actor &&
+        Math.abs(new Date(last.at).getTime() - new Date(change.at).getTime()) < 60_000;
+      if (run && together) run.push(change);
+      else runs.push([change]);
+    }
+    const verbs: Partial<Record<SoftresChange["action"], string>> = {
+      leader_added: "added",
+      leader_changed: "changed",
+      leader_removed: "removed",
+    };
+    return [...days]
+      .map(([day, runs]) => {
+        const rows = runs.map((run) => {
+          const verb = verbs[run[0].action];
+          const folded = run.length >= 3 && verb !== undefined;
+          const list = run.map((change) => historyRowHtml(change, context, folded)).join("");
+          if (!folded) return list;
+          const actor = actorParts(run[0].actor);
+          return `
+          <li class="softres-history-row">
+            <time datetime="${run[0].at}">${context.time.format(new Date(run[0].at))}</time>
+            <details>
+              <summary><strong>${escapeHtml(actor.name || "Someone")}</strong> ${verb} ${run.length} players${actor.source ? ` <small>${actor.source}</small>` : ""}</summary>
+              <ul>${list}</ul>
+            </details>
+          </li>`;
+        });
+        return `<li class="softres-history-day"><h4>${escapeHtml(day)}</h4><ul>${rows.join("")}</ul></li>`;
+      })
+      .join("");
   }
 
   function recapLootHtml(loot: SoftresLoot, time: Intl.DateTimeFormat): string {
@@ -557,20 +689,22 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       ? `<img src="https://wow.zamimg.com/images/wow/icons/large/${encodeURIComponent(loot.icon)}.jpg" alt="" width="40" height="40" loading="lazy" />`
       : "";
     const winner = loot.character
-      ? `<strong class="${loot.wow_class ? `cls-${loot.wow_class}` : ""}">${escapeHtml(loot.character)}</strong>`
-      : "<strong>Disenchant</strong>";
+      ? characterHtml(loot.character, loot.wow_class)
+      : `<strong>${loot.kind === "dropped" ? "Unclaimed" : "Disenchant"}</strong>`;
     const how =
       loot.kind === "traded"
         ? `Traded by ${loot.from_character ?? "the raid"}`
         : loot.kind === "looted"
           ? "Looted, no roll recorded"
           : loot.kind === "de"
-            ? "Set aside"
-            : (loot.detail ?? "Awarded");
+            ? (loot.detail ?? "Set aside")
+            : loot.kind === "dropped"
+              ? "Not handed out"
+              : (loot.detail ?? "Awarded");
     return `
       <li class="recap-loot">
         <span class="recap-icon q-${quality}">${icon}</span>
-        <span class="recap-item">${itemLink(loot.item_id, loot.name, quality)}<small>${escapeHtml(loot.slot)}</small></span>
+        <span class="recap-item softres-item-tile">${itemLink(loot.item_id, loot.name, quality)}<small>${escapeHtml(loot.slot)}</small></span>
         <span class="recap-winner">${winner}<small>${escapeHtml(how)}</small></span>
         <time datetime="${loot.at}">${time.format(new Date(loot.at))}</time>
       </li>`;
@@ -735,6 +869,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const endRaidBtn = requireElement<HTMLButtonElement>("end-raid-btn");
     const recapChamber = requireElement("recap-chamber");
     const recapSummary = requireElement("recap-summary");
+    const recapTitle = requireElement("recap-title");
     const recapBosses = requireElement("recap-bosses");
     const recapShortcut = requireElement("recap-shortcut");
     const addItemForm = requireElement<HTMLFormElement>("add-item-form");
@@ -823,6 +958,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       lockStateEl.textContent = sheet.ended_at ? "Raid ended" : sheet.locked ? "Locked" : "Open";
       requireElement("identity-chamber").hidden = Boolean(sheet.ended_at);
       requireElement("identity-shortcut").hidden = Boolean(sheet.ended_at);
+      // Once the raid is over, what happened matters more than how to sign up.
+      const head = raidNameEl.closest("section");
+      if (sheet.ended_at) head?.before(recapChamber);
+      else head?.after(recapChamber);
       savePicksBtn.hidden = Boolean(sheet.ended_at);
       emptySheetImport.hidden = !sheet.can_manage || sheet.entry_count !== 0;
       requireElement("sheet-shortcuts").hidden = !sheet.can_manage;
@@ -856,6 +995,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       recapChamber.hidden = !sheet.ended_at && drops === 0 && !recap.bosses.some((boss) => boss.pulls > 0);
       recapShortcut.hidden = recapChamber.hidden;
       if (recapChamber.hidden) return;
+      recapTitle.textContent = sheet.title;
       const summary = [
         recap.started_at ? dateFormat.format(new Date(recap.started_at)) : null,
         `${killed.length} ${killed.length === 1 ? "boss" : "bosses"} down`,
@@ -1522,7 +1662,6 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     // ——— Everyone list ———
 
     function everyoneRowHtml(entry: SoftresEntry): string {
-      const cls = entry.class ? ` cls-${entry.class}` : "";
       const marks: string[] = [];
       if (entry.battlenet) {
         marks.push("Verified");
@@ -1548,7 +1687,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       return `
       <li>
         <div class="everyone-row">
-          <span class="everyone-name${cls}">${escapeHtml(entry.character)}</span>
+          <span class="everyone-name">${characterHtml(entry.character, entry.class)}</span>
           ${marks.length > 0 ? `<span class="everyone-marks">${marks.join(" · ")}</span>` : ""}
           <span class="everyone-updated">${timeFormat.format(new Date(entry.updated_at))}</span>
           ${actions}
@@ -2148,10 +2287,15 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         void (async () => {
           try {
             const history = await apiFetch<SoftresChange[]>(`/api/softres/${code}/history`, { signal });
+            const context: HistoryContext = {
+              items: itemsById,
+              itemsByName: new Map([...itemsById.values()].map((item) => [item.name, item])),
+              classes: new Map(sheet?.entries.map((entry) => [entry.character.toLowerCase(), entry.class])),
+              time: timeFormat,
+            };
             historyListEl.innerHTML =
-              history.length > 0
-                ? history.map((change) => historyRowHtml(change, itemsById)).join("")
-                : '<li class="aside">No changes yet.</li>';
+              history.length > 0 ? historyHtml(history, context) : '<li class="aside">No changes yet.</li>';
+            refreshWowheadLinks();
           } catch (err) {
             historyListEl.innerHTML = `<li class="aside">${escapeHtml(statusMessage(err))}</li>`;
           }

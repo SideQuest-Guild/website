@@ -885,11 +885,6 @@
   font-size: 14px;
   text-align: right;
 }
-/* Wowhead's script adds its own tiny icon to every item link; this list already has a full-size one. */
-.recap-item .item-link {
-  padding-left: 0 !important;
-  background-image: none !important;
-}
 @media (max-width: 640px) {
   .recap-boss {
     padding-left: 18px;
@@ -938,33 +933,118 @@
     gap: 12px;
   }
 }
-.softres-history-list {
-  display: grid;
+.softres-history-list,
+.softres-history-list ul {
   margin: 0;
   padding: 0;
   list-style: none;
-  gap: 2px;
-  max-height: 360px;
-  overflow-y: auto;
 }
-.softres-history-list > li + li {
-  border-top: 1px solid var(--stone-2);
+.softres-history-list {
+  max-height: 560px;
+  overflow-y: auto;
+  padding-right: 10px;
+}
+.softres-history-day + .softres-history-day {
+  margin-top: 18px;
+}
+.softres-history-day h4 {
+  margin: 0;
+  padding: 8px 0;
+  font: 500 15px var(--display);
+  letter-spacing: 0.08em;
+  color: var(--gold);
 }
 .softres-history-row {
-  padding: 8px 4px;
-  font-size: 14px;
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--stone-2);
+  font-size: 16px;
   color: var(--mist);
 }
-.softres-history-detail {
-  display: block;
-  margin-top: 2px;
-  color: var(--ink);
+.softres-history-row > time {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--mist-2);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.softres-history-row :is(p, summary) {
+  margin: 0;
   overflow-wrap: anywhere;
 }
-.softres-history-row time {
+.softres-history-row strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.softres-history-row small {
+  font-size: 14px;
   color: var(--mist-2);
-  margin-right: 8px;
-  font-variant-numeric: tabular-nums lining-nums;
+}
+.softres-history-row summary {
+  cursor: pointer;
+}
+.softres-history-row details ul .softres-history-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+.softres-history-row details .softres-history-row > time {
+  display: none;
+}
+@media (max-width: 560px) {
+  .softres-history-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.softres-history-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding-top: 6px !important;
+}
+.softres-history-items > li::before {
+  content: "+";
+  margin-right: 6px;
+  color: #8edabb;
+}
+.softres-history-items > li[data-change="removed"]::before {
+  content: "−";
+  color: #f0a58a;
+}
+.softres-history-items > li[data-change="removed"] .item-link {
+  text-decoration: line-through;
+}
+.softres-history-notes > li {
+  padding-top: 4px;
+  color: var(--ink);
+}
+.softres-item-tile img {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin-right: 7px;
+  vertical-align: -6px;
+  border: 1px solid currentColor;
+}
+/* Wowhead's script adds its own tiny icon to every item link; these already have one. */
+.softres-item-tile .item-link {
+  padding-left: 0 !important;
+  background-image: none !important;
+}
+.softres-character {
+  font-weight: 600;
+  text-decoration: none;
+}
+.softres-character:not([class*="cls-"]) {
+  color: var(--ink);
+}
+a.softres-character:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.recap-title {
+  margin: 0 0 4px;
+  text-align: center;
+  font: 500 22px var(--display);
+  color: var(--ink);
 }
 
 @media (max-width: 560px) {

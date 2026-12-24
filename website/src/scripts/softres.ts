@@ -4,7 +4,15 @@
 // by those two page scripts only.
 import { type CharClass, apiFetch } from "./api";
 
-export type SoftresItem = { id: number; name: string; slot: string; quality: string; boss: string | null };
+export type SoftresItem = {
+  id: number;
+  name: string;
+  slot: string;
+  quality: string;
+  boss: string | null;
+  /** Wowhead icon name. Missing on leader-added items. */
+  icon?: string | null;
+};
 
 /** One boss's loot on a raid's reference table; bosses in kill order. Barrow Deeps' trash loot is a last
  * pseudo-boss named "Trash". */
@@ -71,14 +79,14 @@ export type SoftresSheet = {
   ended_at: string | null;
 };
 
-/** One drop in a raid recap. `character` is null for an item set aside to disenchant. */
+/** One drop in a raid recap. `character` is null for an item disenchanted or not handed out. */
 export type SoftresLoot = {
   item_id: number;
   name: string;
   slot: string;
   quality: string;
   icon: string | null;
-  kind: "award" | "de" | "looted" | "traded";
+  kind: "award" | "de" | "looted" | "traded" | "dropped";
   character: string | null;
   wow_class: CharClass | null;
   from_character: string | null;
@@ -151,7 +159,10 @@ export type SoftresChangeAction =
   | "ended"
   | "reopened"
   | "deleted"
-  | "restored";
+  | "restored"
+  | "discord_requested"
+  | "discord_ready"
+  | "discord_failed";
 
 /** One row of `GET /api/softres/{code}/history` (manager only), newest first. */
 export type SoftresChange = {

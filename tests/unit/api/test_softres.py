@@ -363,7 +363,7 @@ async def test_create_sheet_resolves_extra_items_and_accepts_them_on_an_entry(
     battlenet["documents"]["/data/wow/item/90001"] = _rare_item_document(90001, "Leader's Trinket", version)
     sheet = await _create_sheet(softres_client, discord_state, discord_id=9008, extra_items=[90001])
     assert sheet["extra_items"] == [
-        {"id": 90001, "name": "Leader's Trinket", "slot": "Trinket", "quality": "RARE", "boss": None}
+        {"id": 90001, "name": "Leader's Trinket", "slot": "Trinket", "quality": "RARE", "boss": None, "icon": None}
     ]
     response = await softres_client.put(
         f"/api/softres/{sheet['code']}/entry", json={"character": "Extra Item", "items": [90001]}
@@ -2057,6 +2057,7 @@ async def test_recap_lists_bosses_in_kill_order_with_who_got_what(
             _loot(DREAMPIERCER, "Red-Fox", 37, how="SR roll 87"),
             _loot(SEED_OF_ETERNITY, "Blue-Moon", 36),
             _loot(WYRRAENDOR, None, 16, kind="de", how=None),
+            _loot(SEED_OF_UNREASON, None, 15, kind="dropped", how=None),
         ],
     )
     applied = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json={"payload": payload})
@@ -2068,7 +2069,7 @@ async def test_recap_lists_bosses_in_kill_order_with_who_got_what(
     decay, bandalar, minderel, other = recap["bosses"]
     assert (decay["down"], decay["pulls"], decay["best_pct"]) == (True, 2, None)
     assert datetime.fromisoformat(decay["killed_at"]) == _at(15)
-    assert [(row["kind"], row["character"]) for row in decay["loot"]] == [("de", None)]
+    assert [(row["kind"], row["character"]) for row in decay["loot"]] == [("dropped", None), ("de", None)]
     assert [row["item_id"] for row in bandalar["loot"]] == [SEED_OF_ETERNITY, DREAMPIERCER]
     assert bandalar["pulls"] == 1
     won = bandalar["loot"][1]
