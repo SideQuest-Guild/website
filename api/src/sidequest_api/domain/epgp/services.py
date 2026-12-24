@@ -26,6 +26,7 @@ from sqlalchemy import delete, func, or_, select, union
 
 from sidequest_api.domain.characters.services import character_display_name, upsert_character_profession
 from sidequest_api.domain.recruitment.services import RecruitmentService, build_leaders, winning_groups
+from sidequest_api.domain.softres.services import SoftresService
 from sidequest_api.domain.weekly.services import latest_issue
 from sidequest_api.lib.discord import avatar_url
 from sidequest_api.lib.member_auth import is_officer
@@ -509,9 +510,7 @@ class EpgpService:
         session_id_map[external_id] = row_id
         return row_id
 
-    async def import_payload(  # noqa: C901, PLR0912, PLR0915 - one linear upsert pass per contract section
-        self, raw_text: str, actor: Member, *, acting_as_officer: bool = True
-    ) -> EpgpImportResult:
+    async def import_payload(self, raw_text: str, actor: Member, *, acting_as_officer: bool) -> EpgpImportResult:
         """Decode, validate, and upsert one ``SQX1:`` export string. Readable ``ValidationException`` on bad input.
 
         Idempotent by each record's ``external_id``: re-importing the same string creates no new rows. Sessions
@@ -521,9 +520,33 @@ class EpgpService:
         payload = self._decode_payload(raw_text)
         character_cache: dict[str, WowCharacter] = {}
 
-        if not acting_as_officer:
-            return await self._import_member_scope(payload, actor, character_cache)
+        if acting_as_officer:
+            result = await self._import_officer_scope(payload, actor, character_cache)
+        else:
+            result = await self._import_member_scope(payload, actor, character_cache)
 
+        # Both guild scopes commit first: a stale raid sheet must not block the
+        # roster. Companion treats 401/403 as a broken login, not a sheet error.
+        if payload.softres_update is not None:
+            try:
+                result.softres_update = await SoftresService(session=self._session).apply_addon_update(
+                    payload.softres_update, actor, acting_as_officer=acting_as_officer
+                )
+            except HTTPException as exc:
+                await self._session.rollback()
+                reason = (
+                    "The website has newer edits. Save your local picks before importing again."
+                    if exc.status_code == HTTP_409_CONFLICT
+                    else exc.detail
+                )
+                detail = f"Guild data synced. SoftRes not updated: {reason} Pause sync in Raids > Reserves > Sheet."
+                raise HTTPException(status_code=HTTP_409_CONFLICT, detail=detail) from exc
+            await self._session.commit()
+        return result
+
+    async def _import_officer_scope(  # noqa: C901, PLR0912, PLR0915 - one linear upsert pass per contract section
+        self, payload: ExportPayload, actor: Member, character_cache: dict[str, WowCharacter]
+    ) -> EpgpImportResult:
         session_counts = ImportCounts()
         session_id_map: dict[str, UUID | None] = {}
         conflicts: list[str] = []

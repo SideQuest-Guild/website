@@ -96,15 +96,15 @@ class EpgpController(Controller):
         description=(
             "Decodes and upserts one `SQX1:` export string from the addon. An officer session or a valid "
             "Bearer sync token works, in which case the officer's token/session applies every section. A "
-            "non-officer guild member's session or sync token also works: only `directory` entries and "
-            "`signups` rows for the holder's own linked characters are applied; every other section is "
-            "ignored without error, and the response's `scope` field says which happened."
+            "non-officer guild member can sync their linked characters' `directory` and `signups`. "
+            "The optional `softres_update` applies separately for a sheet creator or officer."
         ),
         response_description="A summary of the rows the import created or updated.",
         responses={
             401: BAD_SYNC_OR_SESSION,
             403: ResponseSpec(None, description="The sync token's holder is not a guild member."),
             400: ResponseSpec(None, description="The `SQX1:` export string is missing or not valid."),
+            409: ResponseSpec(None, description="Guild data synced, but the SoftRes sheet update was rejected."),
         },
     )
     async def import_payload(

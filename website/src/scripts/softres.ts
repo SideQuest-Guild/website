@@ -190,6 +190,26 @@ export function startSoftresDiscord(code: string, init?: RequestInit): Promise<S
   return apiFetch<SoftresSheet>(`/api/softres/${code}/discord`, { ...init, method: "POST" });
 }
 
+/** `POST /api/softres/{code}/addon` (manager) response: whether a manually-pasted `SQR1:` export changed the
+ * sheet. */
+export type SoftresAddonApplyResult = { status: "applied" | "unchanged"; message: string };
+
+/** `POST /api/softres/{code}/addon` (manager): manually applies a copied `SQR1:` addon export string to this
+ * sheet — the same update Companion otherwise pushes on its own on `/reload` or logout once this sheet has addon
+ * sync turned on. Replaces reserves, hard reserves and the boss plan; boss kills only merge in, never undone by an
+ * older export. 409 (no overwrite) on a stale or mismatched payload. */
+export function applySoftresAddonPayload(
+  code: string,
+  payload: string,
+  init?: RequestInit,
+): Promise<SoftresAddonApplyResult> {
+  return apiFetch<SoftresAddonApplyResult>(`/api/softres/${code}/addon`, {
+    ...init,
+    method: "POST",
+    body: JSON.stringify({ payload }),
+  });
+}
+
 /** `PUT /api/softres/{code}/entry` (anyone): create/replace the viewer's own entry. Stores the returned token (set
  * only on create) under `softres:<code>` so later visits still resolve to this entry. */
 export async function saveMySoftresEntry(

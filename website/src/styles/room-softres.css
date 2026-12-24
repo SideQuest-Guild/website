@@ -753,6 +753,12 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr));
   gap: 0 16px;
 }
+#addon-apply-form {
+  margin-top: 10px;
+}
+.softres-addon-warn {
+  color: var(--gold-2);
+}
 #leader-chamber .field-check {
   margin-top: 16px;
 }

@@ -1805,6 +1805,53 @@ export const test = base.extend<{ site: Site }>({
         const payload = `SQS1:${Buffer.from(JSON.stringify({ v: 1, code: softresSheet.code })).toString("base64")}`;
         return json(route, { payload, generated_at: new Date().toISOString() });
       }
+      if (softresAddonMatch && method === "POST") {
+        if (softresAddonMatch[1] !== softresSheet.code) {
+          return json(route, { detail: "No such soft reserve sheet" }, 404);
+        }
+        if (!me) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        if (!me.is_officer) {
+          return json(route, { detail: "Officers only" }, 403);
+        }
+        const body = JSON.parse(request.postData() ?? "{}") as { payload?: string };
+        const payload = body.payload ?? "";
+        if (!payload.startsWith("SQR1:")) {
+          return json(route, { detail: "That isn't an SQR1: addon export string." }, 422);
+        }
+        let decoded: { code?: string; entries?: { name: string; items: number[] }[]; hard_reserves?: number[] };
+        try {
+          decoded = JSON.parse(Buffer.from(payload.slice("SQR1:".length), "base64").toString("utf8"));
+        } catch {
+          return json(route, { detail: "That export string is corrupted." }, 422);
+        }
+        if (decoded.code !== softresSheet.code) {
+          return json(route, { detail: "That export is for a different sheet and wasn't applied." }, 409);
+        }
+        const entries = decoded.entries ?? [];
+        softresSheet = {
+          ...softresSheet,
+          entries: entries.map((e, i) => ({
+            id: softresSheet.entries[i]?.id ?? `addon-entry-${i}`,
+            character: e.name.replace("-", " "),
+            class: softresSheet.entries[i]?.class ?? null,
+            items: e.items,
+            note: softresSheet.entries[i]?.note ?? "",
+            discord: softresSheet.entries[i]?.discord ?? false,
+            battlenet: softresSheet.entries[i]?.battlenet ?? false,
+            discord_name: softresSheet.entries[i]?.discord_name ?? null,
+            created_at: softresSheet.entries[i]?.created_at ?? new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          })),
+          hard_reserves: decoded.hard_reserves ?? softresSheet.hard_reserves,
+          entry_count: entries.length,
+          updated_at: new Date().toISOString(),
+        };
+        softresMyEntryId = null;
+        softresMyToken = null;
+        return json(route, { status: "applied", message: `Applied ${entries.length} reserves from the addon.` });
+      }
       if (softresCsvMatch && method === "GET") {
         if (!me) {
           return json(route, { detail: "Not signed in" }, 401);

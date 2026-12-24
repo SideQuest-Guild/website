@@ -30,6 +30,7 @@ from sidequest_common.models import SoftresEntry as SoftresEntryRow
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
 from sidequest_common.schemas import (
     MAX_SOFTRES_ENTRIES,
+    SOFTRES_ADDON_RETURN_PREFIX,
     SOFTRES_DISCORD_TIMEOUT_MESSAGE,
     SoftresEntryIn,
     SoftresItem,
@@ -109,6 +110,36 @@ async def _create_sheet(client: AsyncTestClient, discord_state: dict, *, discord
 async def _sheet_row_id(db_sessionmaker: async_sessionmaker[AsyncSession], code: str):
     async with db_sessionmaker() as session:
         return (await session.execute(select(SoftresSheetRow.id).where(SoftresSheetRow.code == code))).scalar_one()
+
+
+def _sqr1(
+    *,
+    code: str,
+    raid: str = "Hyjal Summit",
+    generated_at: str | None = None,
+    seq: int,
+    entries: list[dict],
+    hard_reserves: list[int] | None = None,
+    downed_bosses: list[str] | None = None,
+    revived_bosses: list[str] | None = None,
+    boss_plan: dict | None = None,
+) -> str:
+    """Builds a ``SQR1:`` addon-return string, like the SideQuest addon would upload."""
+    payload: dict = {
+        "v": 1,
+        "code": code,
+        "raid": raid,
+        "generated_at": generated_at or datetime.now(UTC).isoformat(),
+        "seq": seq,
+        "entries": entries,
+        "hard_reserves": hard_reserves or [],
+        "downed_bosses": downed_bosses or [],
+        "revived_bosses": revived_bosses or [],
+    }
+    if boss_plan is not None:
+        payload["boss_plan"] = boss_plan
+    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+    return f"{SOFTRES_ADDON_RETURN_PREFIX}{encoded}"
 
 
 async def _softres_characters_document(characters: list[dict]) -> dict:
@@ -974,6 +1005,7 @@ async def test_addon_export_matches_the_reference_fixture_structurally(
     reference_raw = FIXTURE_PAYLOAD.read_text().strip()
     reference = json.loads(base64.b64decode(reference_raw.removeprefix("SQS1:")))
 
+    assert ours.pop("downed_bosses") == []
     for field in ("code", "url", "generated_at"):
         ours.pop(field, None)
         reference.pop(field, None)
@@ -1468,3 +1500,323 @@ async def test_create_sheet_from_discord_group_creator_gets_can_manage_when_sign
     await login_as(softres_client, discord_state, discord_id=9206)
     sheet = (await softres_client.get(f"/api/softres/{code}")).json()
     assert sheet["can_manage"] is True
+
+
+# --- Addon return (SQR1:) apply ------------------------------------------------------------------------------
+
+ADDON_PATH_TEMPLATE = "/api/softres/{code}/addon"
+
+
+async def test_apply_addon_update_anonymous_is_401(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9300)
+    body = {"payload": _sqr1(code=sheet["code"], seq=1, entries=[])}
+    async with AsyncTestClient(app=new_softres_app()) as anonymous_client:
+        response = await anonymous_client.post(ADDON_PATH_TEMPLATE.format(code=sheet["code"]), json=body)
+    assert response.status_code == 401
+
+
+async def test_apply_addon_update_non_manager_is_403(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9301)
+    body = {"payload": _sqr1(code=sheet["code"], seq=1, entries=[])}
+    await login_as(softres_client, discord_state, discord_id=9302)  # a different, non-officer member
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=sheet["code"]), json=body)
+    assert response.status_code == 403
+
+
+async def test_apply_addon_update_officer_may_apply_another_members_sheet(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9303)
+    body = {"payload": _sqr1(code=sheet["code"], seq=1, entries=[{"name": "Officer-Added", "items": [DREAMPIERCER]}])}
+    async with AsyncTestClient(app=new_softres_app()) as officer:
+        await login_as(officer, discord_state, discord_id=9304, roles=[OFFICER_ROLE_ID])
+        response = await officer.post(ADDON_PATH_TEMPLATE.format(code=sheet["code"]), json=body)
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "applied"
+
+
+async def test_apply_addon_update_rejects_malformed_payload(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9305)
+    response = await softres_client.post(
+        ADDON_PATH_TEMPLATE.format(code=sheet["code"]), json={"payload": "not-an-addon-payload"}
+    )
+    assert response.status_code == 400
+
+
+async def test_apply_addon_update_rejects_wrong_sheet_code(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9306)
+    body = {"payload": _sqr1(code="wrongcod", seq=1, entries=[])}
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=sheet["code"]), json=body)
+    assert response.status_code == 400
+
+
+async def test_apply_addon_update_rejects_wrong_raid_display_name(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9307)
+    body = {"payload": _sqr1(code=sheet["code"], raid="Onyxia's Lair", seq=1, entries=[])}
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=sheet["code"]), json=body)
+    assert response.status_code == 400
+
+
+async def test_apply_addon_update_rejects_unknown_item_and_unknown_hard_reserve(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9308)
+    bad_entry = {"payload": _sqr1(code=sheet["code"], seq=1, entries=[{"name": "Bad-Picker", "items": [UNKNOWN_ITEM]}])}
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=sheet["code"]), json=bad_entry)
+    assert response.status_code == 400
+
+    bad_hard = {"payload": _sqr1(code=sheet["code"], seq=1, entries=[], hard_reserves=[UNKNOWN_ITEM])}
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=sheet["code"]), json=bad_hard)
+    assert response.status_code == 400
+
+    # Nothing from the rejected uploads was applied.
+    listing = await softres_client.get(f"/api/softres/{sheet['code']}")
+    assert listing.json()["entries"] == []
+    assert listing.json()["hard_reserves"] == []
+
+
+async def test_apply_addon_update_creates_updates_deletes_and_preserves_identity(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9309, reserves_per_player=2)
+    code = sheet["code"]
+    entries_path = f"/api/softres/{code}/entries"
+
+    keep = await softres_client.post(
+        entries_path, json={"character": "Addon Keep", "items": [DREAMPIERCER], "note": "Has prio"}
+    )
+    assert keep.status_code == 201, keep.text
+    keep_id = keep.json()["id"]
+    doomed = await softres_client.post(entries_path, json={"character": "Doomed Entry", "items": [WYRRAENDOR]})
+    assert doomed.status_code == 201, doomed.text
+
+    body = {
+        "payload": _sqr1(
+            code=code,
+            seq=1,
+            entries=[
+                {"name": "Addon-Keep", "class": "HUNTER", "items": [SEED_OF_ETERNITY]},
+                {"name": "New-Comer", "items": [SEED_OF_UNREASON]},
+            ],
+        )
+    }
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=body)
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "applied"
+
+    sheet_after = (await softres_client.get(f"/api/softres/{code}")).json()
+    by_character = {entry["character"]: entry for entry in sheet_after["entries"]}
+    assert set(by_character) == {"Addon Keep", "New Comer"}
+
+    kept = by_character["Addon Keep"]
+    assert kept["id"] == keep_id  # identity preserved, not recreated
+    assert kept["items"] == [SEED_OF_ETERNITY]
+    assert kept["note"] == "Has prio"  # the addon payload carries no note; the site's is kept
+    assert kept["class"] == "hunter"
+
+    new_comer = by_character["New Comer"]
+    assert new_comer["items"] == [SEED_OF_UNREASON]
+
+
+async def test_apply_addon_update_merges_kills_as_union_and_revives_only_explicit(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9310)
+    code = sheet["code"]
+    sheet_path = f"/api/softres/{code}"
+    marked = await softres_client.patch(sheet_path, json={"boss_status": {"name": "Bandalar", "down": True}})
+    assert marked.json()["downed_bosses"] == ["Bandalar"]
+
+    exported = await softres_client.get(f"{sheet_path}/addon")
+    data = json.loads(base64.b64decode(exported.json()["payload"][5:]))
+    assert data["downed_bosses"] == ["Bandalar"]
+    gen = data["generated_at"]
+    first = {
+        "payload": _sqr1(code=code, generated_at=gen, seq=1, entries=[], downed_bosses=["Ancient of Decay"]),
+    }
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=first)
+    assert response.status_code == 200, response.text
+    view = (await softres_client.get(sheet_path)).json()
+    assert set(view["downed_bosses"]) == {"Bandalar", "Ancient of Decay"}
+
+    # Now the addon explicitly revives Bandalar (a wipe after an earlier false "down"); it alone goes away.
+    second = {
+        "payload": _sqr1(
+            code=code,
+            seq=2,
+            generated_at=gen,
+            entries=[],
+            downed_bosses=["Ancient of Decay"],
+            revived_bosses=["Bandalar"],
+        ),
+    }
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=second)
+    assert response.status_code == 200, response.text
+    view = (await softres_client.get(sheet_path)).json()
+    assert view["downed_bosses"] == ["Ancient of Decay"]
+
+
+async def test_apply_addon_update_repeated_increasing_seq_from_same_import_applies_each(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9311)
+    code = sheet["code"]
+    gen = "2026-02-01T00:00:00Z"
+
+    first_entries = [{"name": "First-One", "items": [DREAMPIERCER]}]
+    first = {"payload": _sqr1(code=code, generated_at=gen, seq=1, entries=first_entries)}
+    second = {
+        "payload": _sqr1(
+            code=code,
+            generated_at=gen,
+            seq=2,
+            entries=[
+                {"name": "First-One", "items": [DREAMPIERCER]},
+                {"name": "Second-One", "items": [SEED_OF_ETERNITY]},
+            ],
+        )
+    }
+    r1 = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=first)
+    r2 = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=second)
+    assert r1.status_code == 200
+    assert r1.json()["status"] == "applied"
+    assert r2.status_code == 200
+    assert r2.json()["status"] == "applied"
+
+    characters = {e["character"] for e in (await softres_client.get(f"/api/softres/{code}")).json()["entries"]}
+    assert characters == {"First One", "Second One"}
+
+
+async def test_apply_addon_update_identical_seq_replay_never_mutates_even_after_a_site_edit(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9312)
+    code = sheet["code"]
+    gen = "2026-02-02T00:00:00Z"
+    entries = [{"name": "Replay-One", "items": [DREAMPIERCER]}]
+    body = {"payload": _sqr1(code=code, generated_at=gen, seq=1, entries=entries)}
+    first = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=body)
+    assert first.json()["status"] == "applied"
+
+    # A real site edit happens after this addon update, unrelated to the addon's own next edit.
+    site_edit = await softres_client.post(
+        f"/api/softres/{code}/entries", json={"character": "Site Added", "items": [WYRRAENDOR]}
+    )
+    assert site_edit.status_code == 201, site_edit.text
+
+    replay = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=body)
+    assert replay.status_code == 200, replay.text
+    assert replay.json()["status"] == "unchanged"
+
+    # Neither the original entry nor the intervening site edit was touched by the replay.
+    characters = {e["character"] for e in (await softres_client.get(f"/api/softres/{code}")).json()["entries"]}
+    assert characters == {"Replay One", "Site Added"}
+
+
+async def test_apply_addon_update_out_of_order_seq_is_409_stale(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9313)
+    code = sheet["code"]
+    gen = "2026-02-03T00:00:00Z"
+    ahead_entries = [{"name": "Ahead-One", "items": [DREAMPIERCER]}]
+    ahead = {"payload": _sqr1(code=code, generated_at=gen, seq=2, entries=ahead_entries)}
+    behind_entries = [{"name": "Behind-One", "items": [DREAMPIERCER]}]
+    behind = {"payload": _sqr1(code=code, generated_at=gen, seq=1, entries=behind_entries)}
+    first = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=ahead)
+    assert first.json()["status"] == "applied"
+    second = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=behind)
+    assert second.status_code == 409
+    assert second.json()["detail"] == "stale"
+
+
+async def test_apply_addon_update_conflicts_with_a_second_client_or_website_edit(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9314)
+    code = sheet["code"]
+    gen = "2026-02-04T00:00:00Z"
+    first_entries = [{"name": "Race-One", "items": [DREAMPIERCER]}]
+    first = {"payload": _sqr1(code=code, generated_at=gen, seq=1, entries=first_entries)}
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=first)
+    assert response.json()["status"] == "applied"
+    sheet_view = (await softres_client.get(f"/api/softres/{code}")).json()
+    entry_id = next(e["id"] for e in sheet_view["entries"] if e["character"] == "Race One")
+
+    # A second client (the website, or another officer) changes the sheet directly in between.
+    edited = await softres_client.put(
+        f"/api/softres/{code}/entries/{entry_id}", json={"character": "Race One", "items": [SEED_OF_ETERNITY]}
+    )
+    assert edited.status_code == 200, edited.text
+
+    second_entries = [{"name": "Race-One", "items": [WYRRAENDOR]}]
+    second = {"payload": _sqr1(code=code, generated_at=gen, seq=2, entries=second_entries)}
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=second)
+    assert response.status_code == 409
+    assert response.json()["detail"] == "conflict"
+
+    # The site's intervening edit was not clobbered by the rejected addon update.
+    sheet_view = (await softres_client.get(f"/api/softres/{code}")).json()
+    assert sheet_view["entries"][0]["items"] == [SEED_OF_ETERNITY]
+
+
+async def test_addon_first_upload_does_not_remove_new_site_picks(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9316)
+    path = f"/api/softres/{sheet['code']}"
+    export = (await softres_client.get(f"{path}/addon")).json()
+    old = _sqr1(code=sheet["code"], generated_at=export["generated_at"], seq=1, entries=[])
+    added = await softres_client.post(f"{path}/entries", json={"character": "Site Added", "items": [WYRRAENDOR]})
+    assert added.status_code == 201
+    assert (await softres_client.post(f"{path}/addon", json={"payload": old})).status_code == 409
+    assert (await softres_client.get(path)).json()["entries"][0]["items"] == [WYRRAENDOR]
+
+
+async def test_addon_checks_incoming_hard_reserves_and_replay_identity(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    code = (await _create_sheet(softres_client, discord_state, discord_id=9317))["code"]
+    path = f"/api/softres/{code}/addon"
+    gen = (await softres_client.get(path)).json()["generated_at"]
+    pick = {"name": "New-One", "items": [DREAMPIERCER]}
+
+    async def send(seq, entries, hard):
+        payload = _sqr1(code=code, generated_at=gen, seq=seq, entries=entries, hard_reserves=hard)
+        return (await softres_client.post(path, json={"payload": payload})).status_code
+
+    assert await send(1, [], [DREAMPIERCER]) == 200
+    assert await send(1, [pick], []) == 409
+    assert await send(2, [pick], [DREAMPIERCER]) == 400
+    assert await send(2, [pick, {**pick, "name": "new one"}], []) == 400
+    assert await send(2, [pick], []) == 200
+    assert (await softres_client.get(f"/api/softres/{code}")).json()["entries"][0]["items"] == [DREAMPIERCER]
+
+
+async def test_apply_addon_update_legacy_imported_sheet_accepts_first_update_with_retained_generated_at(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    """A sheet never touched by the addon before (as any legacy Softres.it import would be) has no addon
+    baseline; its first `SQR1:` upload is accepted with whatever `generated_at` the addon retained, however old.
+    """
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9315)
+    code = sheet["code"]
+    old_generated_at = "2020-01-01T00:00:00Z"
+    body = {
+        "payload": _sqr1(
+            code=code, generated_at=old_generated_at, seq=1, entries=[{"name": "Legacy-One", "items": [DREAMPIERCER]}]
+        )
+    }
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=code), json=body)
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "applied"
+    characters = {e["character"] for e in (await softres_client.get(f"/api/softres/{code}")).json()["entries"]}
+    assert characters == {"Legacy One"}

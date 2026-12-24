@@ -279,8 +279,37 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         <button type="button" class="btn" id="copy-addon-btn">
           Copy for addon
         </button>
+        <button
+          type="button"
+          class="btn-quiet"
+          id="addon-apply-toggle"
+          aria-controls="addon-apply-form"
+          aria-expanded="false"
+        >
+          From addon
+        </button>
       </div>
       <p class="status" id="export-status" role="status"></p>
+      <form id="addon-apply-form" class="form" hidden>
+        <p class="aside">
+          In <code>/sq sr</code>, choose <strong>Export to website</strong>. Companion sends changes on{" "}
+          <code>/reload</code> or logout. To pause sync, open <strong>Sheet</strong>.
+        </p>
+        <p class="aside softres-addon-warn">
+          A manual update replaces SRs and HRs, removes absent entries and updates the boss plan and kills. Newer
+          website edits block the update.
+        </p>
+        <div class="field">
+          <label for="addon-apply-payload">Addon export</label>
+          <textarea id="addon-apply-payload" rows="4" placeholder="SQR1:..." required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn" id="addon-apply-submit">
+            Apply to this sheet
+          </button>
+        </div>
+        <p class="status" id="addon-apply-status" role="status" aria-live="polite"></p>
+      </form>
       <div class="leader-options">
         <button type="button" id="plan-shortcut">
           Boss order & skips
@@ -414,6 +443,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
   import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../../scripts/items";
   import { onPage } from "../../../scripts/page";
   import {
+    applySoftresAddonPayload,
     clearSoftresToken,
     downloadSoftresCsv,
     isSingleToken,
@@ -622,6 +652,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const copyAddonBtn = requireElement<HTMLButtonElement>("copy-addon-btn");
     const downloadCsvBtn = requireElement<HTMLButtonElement>("download-csv-btn");
     const exportStatusEl = requireElement("export-status");
+    const addonApplyForm = requireElement<HTMLFormElement>("addon-apply-form");
+    const addonApplyPayload = requireElement<HTMLTextAreaElement>("addon-apply-payload");
+    const addonApplySubmit = requireElement<HTMLButtonElement>("addon-apply-submit");
+    const addonApplyStatusEl = requireElement("addon-apply-status");
     const loadHistoryBtn = requireElement<HTMLButtonElement>("load-history-btn");
     const historyListEl = requireElement("history-list");
     const deleteSheetBtn = requireElement<HTMLButtonElement>("delete-sheet-btn");
@@ -1871,6 +1905,39 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           exportStatusEl.dataset.tone = "error";
           exportStatusEl.textContent = err instanceof Error ? err.message : "Couldn't download the CSV.";
         });
+      },
+      { signal },
+    );
+
+    addonApplyForm.addEventListener(
+      "submit",
+      (event) => {
+        event.preventDefault();
+        if (addonApplySubmit.disabled) return;
+        const payload = addonApplyPayload.value.trim();
+        if (!payload.startsWith("SQR1:")) {
+          addonApplyStatusEl.dataset.tone = "error";
+          addonApplyStatusEl.textContent = "Paste the SQR1: export string from the addon.";
+          return;
+        }
+        addonApplySubmit.disabled = true;
+        addonApplyStatusEl.dataset.tone = "loading";
+        addonApplyStatusEl.textContent = "Applying…";
+        void (async () => {
+          try {
+            const result = await applySoftresAddonPayload(code, payload, { signal });
+            await refresh();
+            addonApplyStatusEl.dataset.tone = "";
+            addonApplyStatusEl.textContent =
+              result.status === "unchanged" ? "Already up to date. " + result.message : result.message;
+            addonApplyPayload.value = "";
+          } catch (err) {
+            addonApplyStatusEl.dataset.tone = "error";
+            addonApplyStatusEl.textContent = statusMessage(err);
+          } finally {
+            addonApplySubmit.disabled = false;
+          }
+        })();
       },
       { signal },
     );

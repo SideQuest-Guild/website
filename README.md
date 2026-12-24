@@ -259,7 +259,7 @@ Discord name. The guild can submit two posts per rolling second.
 
 **Soft reserves.** A signed-in guild member can start a sheet at `/softres/` or paste a public Softres.it raid
 link for Barrow Deeps, Hyjal Summit or Onyxia's Lair. The import makes a separate copy of the visible picks and
-hard reserves. Changes do not sync. Import after locking the original if you want the final roster. Choose
+hard reserves. Changes do not sync back to Softres.it. Import after locking the original if you want the final roster. Choose
 **Copy for addon** on the sheet to use it in game. If you already shared an empty sheet, open it and use
 **Import reserves** to keep its link. This won't overwrite anyone's picks. A raid with no visible picks or
 hard reserves won't create a blank sheet.
@@ -271,6 +271,12 @@ locking the sheet. Defeated bosses collapse without losing picks. Anyone can sel
 again without changing the kill status. Under **Leader tools → Boss order & skips**, use **Up** and **Down**
 to set the route. **Not this run** hides a boss without marking it dead or deleting reserves. For one wing,
 choose **Skip all** and then **Include** its bosses. Use **Copy for addon** again to bring the plan into the game.
+
+To send changes back, the sheet creator or an officer can select **Raids → Reserves → Export to website**
+in game, then `/reload` or log out with Companion running. This sends the players, soft and hard reserves,
+boss order, skips and kills. For a manual update, paste the `SQR1:` text into **From addon** on the same sheet.
+If the website has newer changes, compare the two versions before importing a fresh copy into the addon.
+
 When adding or editing a player, search by item name, boss, slot or item ID. The leader can fix a name or class, see
 the full change history, and copy either the `SQS1:` string for the SideQuest addon (shows reservations against the
 live raid roster and announces reservers when loot drops) or a CSV. `make softres-loot` refreshes the raid guides

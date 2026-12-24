@@ -7,7 +7,7 @@ from datetime import datetime  # pydantic needs it at runtime
 from typing import Literal
 from uuid import UUID  # pydantic needs it at runtime
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from sidequest_common.schemas.events import WowClass
 
@@ -26,6 +26,17 @@ QUALITY_LABELS: dict[int, str] = {2: "UNCOMMON", 3: "RARE", 4: "EPIC", 5: "LEGEN
 """OneForAll's quality ints, mapped to the site's upper-case quality constant strings (``qualityClass()``)."""
 
 SOFTRES_ADDON_PREFIX = "SQS1:"
+SOFTRES_ADDON_RETURN_PREFIX = "SQR1:"
+
+MAX_ADDON_ITEMS_PER_ENTRY = 12
+"""Loose upper bound on one addon-return entry's `items`; the sheet's `reserves_per_player`/`allow_double` are
+the real limit, enforced at apply time."""
+MAX_ADDON_HARD_RESERVES = 200
+MAX_ADDON_BOSS_NAMES = 60
+MAX_ADDON_PAYLOAD_CHARS = 400_000
+"""Bounds the raw `SQR1:` string before it's even base64-decoded."""
+MAX_ADDON_PAYLOAD_BYTES = 300_000
+"""Bounds the decoded JSON bytes, defense in depth under `MAX_ADDON_PAYLOAD_CHARS`."""
 
 SOFTRES_DISCORD_STALE_MINUTES = 10
 """A `discord_status == "requested"` older than this reads as `failed` with ``SOFTRES_DISCORD_TIMEOUT_MESSAGE``."""
@@ -306,6 +317,56 @@ class SoftresAddonExport(BaseModel):
 
     payload: str
     generated_at: datetime
+
+
+class SoftresAddonEntryIn(BaseModel):
+    """One character's reserve in a decoded `SQR1:` addon-return payload's `entries`."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    name: str = Field(
+        min_length=1,
+        max_length=SOFTRES_CHARACTER_MAX_LENGTH,
+        description="First-Surname (or a single typed name); the API converts the first `-` back to a space.",
+    )
+    wow_class: str | None = Field(
+        alias="class", default=None, description="Matched case-insensitively; an unknown value is dropped, not 400."
+    )
+    items: list[int] = Field(min_length=1, max_length=MAX_ADDON_ITEMS_PER_ENTRY)
+
+
+class SoftresAddonUpdate(BaseModel):
+    """A decoded `SQR1:` addon-return payload: a GM's offline soft-reserve edits and boss kills, merged back.
+
+    `boss_plan` is only sent when the leader planned a run order; `downed_bosses`/`revived_bosses` merge onto the
+    sheet's own as a union-minus-revived, so an older client's replay can never undo a kill the site already has.
+    """
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    v: Literal[1]
+    code: str = Field(pattern=r"^[a-zA-Z0-9]{8}$")
+    raid: str = Field(min_length=1, max_length=60, description="Display name, e.g. `Hyjal Summit`.")
+    generated_at: AwareDatetime = Field(description="The timestamp on the original `SQS1:` export.")
+    seq: int = Field(ge=1, le=2_147_483_647, description="Edit counter since the original export.")
+    entries: list[SoftresAddonEntryIn] = Field(max_length=MAX_SOFTRES_ENTRIES)
+    hard_reserves: list[int] = Field(max_length=MAX_ADDON_HARD_RESERVES)
+    boss_plan: SoftresBossPlan | None = None
+    downed_bosses: list[str] = Field(default_factory=list, max_length=MAX_ADDON_BOSS_NAMES)
+    revived_bosses: list[str] = Field(default_factory=list, max_length=MAX_ADDON_BOSS_NAMES)
+
+
+class SoftresAddonUpload(BaseModel):
+    """Body for `POST /api/softres/{code}/addon` (manager): the addon's `SQR1:` return string."""
+
+    payload: str = Field(min_length=1, max_length=MAX_ADDON_PAYLOAD_CHARS)
+
+
+class SoftresAddonApplyResult(BaseModel):
+    """Response for `POST /api/softres/{code}/addon`."""
+
+    status: Literal["applied", "unchanged"]
+    message: str
 
 
 class SoftresDiscordRequest(BaseModel):

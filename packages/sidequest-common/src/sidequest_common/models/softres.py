@@ -27,6 +27,13 @@ class SoftresSheet(UUIDAuditBase):
     ``discord_channel_id`` and ``discord_session_id`` (the ``GroupSession`` row it opened), or ``discord_error``.
     The API derives ``ended`` on read when ``discord_session_id``'s ``GroupSession.ended_at`` is set, and treats a
     ``requested`` status stale after ``SOFTRES_DISCORD_STALE_MINUTES`` as ``failed``.
+
+    ``addon_seq``/``addon_generated_at`` are the ``seq``/``generated_at`` of the last accepted SideQuest addon
+    ``SQR1:`` return payload (``SoftresService.apply_addon_update``). Only an exact replay matching
+    ``addon_payload_hash`` is a no-op. Older updates are rejected as stale. Once a sheet
+    has an accepted addon update, ``addon_fingerprint`` is a hash of the sheet's own data (entries, hard reserves,
+    boss plan, downed bosses...) as it stood right after that apply; a later apply in the same generation 409s if
+    the live fingerprint no longer matches it (a site edit raced the addon).
     """
 
     __tablename__ = "softres_sheet"
@@ -58,6 +65,10 @@ class SoftresSheet(UUIDAuditBase):
         ForeignKey("group_session.id", ondelete="SET NULL"), default=None
     )
     discord_error: Mapped[str | None] = mapped_column(Text, default=None)
+    addon_seq: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    addon_generated_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
+    addon_fingerprint: Mapped[str | None] = mapped_column(String(64), default=None)
+    addon_payload_hash: Mapped[str | None] = mapped_column(String(64), default=None)
 
 
 class SoftresEntry(UUIDAuditBase):

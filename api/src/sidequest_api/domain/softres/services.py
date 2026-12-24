@@ -6,6 +6,7 @@ See ``local://softres-contract.md`` for the full HTTP contract and identity rule
 from __future__ import annotations
 
 import base64
+import binascii
 import hashlib
 import json
 import secrets
@@ -19,9 +20,10 @@ from typing import TYPE_CHECKING
 
 from advanced_alchemy.repository import SQLAlchemyAsyncRepository
 from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
-from litestar.exceptions import HTTPException, NotFoundException, ValidationException
+from litestar.exceptions import HTTPException, NotFoundException, PermissionDeniedException, ValidationException
 from litestar.status_codes import HTTP_409_CONFLICT
 from pydantic import BaseModel
+from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -31,13 +33,16 @@ from sidequest_common.models import SoftresChange as SoftresChangeRow
 from sidequest_common.models import SoftresEntry as SoftresEntryRow
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
 from sidequest_common.schemas import (
+    MAX_ADDON_PAYLOAD_BYTES,
     MAX_EXTRA_ITEMS,
     MAX_SOFTRES_ENTRIES,
     QUALITY_LABELS,
     SOFTRES_ADDON_PREFIX,
+    SOFTRES_ADDON_RETURN_PREFIX,
     SOFTRES_DISCORD_STALE_MINUTES,
     SOFTRES_DISCORD_TIMEOUT_MESSAGE,
     SoftresAddonExport,
+    SoftresAddonUpdate,
     SoftresBattlenetIdentity,
     SoftresBoss,
     SoftresBossPlan,
@@ -197,6 +202,24 @@ _CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 def _csv_safe(value: str) -> str:
     """Neutralises spreadsheet formula injection in a cell sourced from anonymous typed input."""
     return f"'{value}" if value.startswith(_CSV_FORMULA_PREFIXES) else value
+
+
+def _sheet_fingerprint(sheet: SoftresSheetRow, entries: list[SoftresEntryRow]) -> str:
+    """A hash of everything a SideQuest addon `SQR1:` apply could race with.
+
+    Entries, hard reserves, boss plan, kills, and the settings that gate what an entry may reserve. Two
+    fingerprints for the same sheet match if and only if none of that data changed between them; used to detect
+    a site edit that raced a later addon apply in the same `generated_at` generation.
+    """
+    state = {
+        "entries": sorted([entry.character_key, list(entry.items), entry.wow_class, entry.note] for entry in entries),
+        "hard_reserves": sorted(sheet.hard_reserves),
+        "boss_plan": sheet.boss_plan,
+        "downed_bosses": sorted(sheet.downed_bosses),
+        "reserves_per_player": sheet.reserves_per_player,
+        "allow_double": sheet.allow_double,
+    }
+    return hashlib.sha256(json.dumps(state, sort_keys=True, default=str).encode()).hexdigest()
 
 
 class SoftresSheetRepository(SQLAlchemyAsyncRepository[SoftresSheetRow]):
@@ -690,7 +713,9 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
     def _all_item_ids(self, sheet: SoftresSheetRow) -> set[int]:
         return _raid_item_ids(sheet.raid) | {item["id"] for item in sheet.extra_items}
 
-    def _validate_entry_items(self, sheet: SoftresSheetRow, items: list[int]) -> None:
+    def _validate_entry_items(
+        self, sheet: SoftresSheetRow, items: list[int], *, hard_reserves: set[int] | None = None
+    ) -> None:
         if not items:
             msg = "items must not be empty"
             raise ValidationException(msg)
@@ -701,7 +726,8 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             msg = "Repeats are not allowed on this sheet"
             raise ValidationException(msg)
         allowed = self._all_item_ids(sheet)
-        hard_reserves = set(sheet.hard_reserves)
+        if hard_reserves is None:
+            hard_reserves = set(sheet.hard_reserves)
         for item_id in items:
             if item_id not in allowed:
                 msg = f"Unknown item {item_id}"
@@ -712,11 +738,13 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
 
     # --- Entries: lookups --------------------------------------------------------------------------------------
 
-    async def _entries(self, sheet_id: UUID) -> list[SoftresEntryRow]:
+    async def _entries(self, sheet_id: UUID, *, lock: bool = False) -> list[SoftresEntryRow]:
         session = self.repository.session
         statement = (
             select(SoftresEntryRow).where(SoftresEntryRow.sheet_id == sheet_id).order_by(SoftresEntryRow.created_at)
         )
+        if lock:
+            statement = statement.with_for_update()
         return list((await session.execute(statement)).scalars())
 
     async def _entry_count(self, sheet_id: UUID) -> int:
@@ -1263,6 +1291,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             "allow_double": sheet.allow_double,
             "locked": self.is_locked(sheet, now=now),
             "generated_at": now.isoformat().replace("+00:00", "Z"),
+            "downed_bosses": list(sheet.downed_bosses),
             "items": items,
             "hard_reserves": list(sheet.hard_reserves),
             "entries": [
@@ -1311,3 +1340,282 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                     ]
                 )
         return buffer.getvalue()
+
+    # --- Addon return (SQR1:) --------------------------------------------------------------------------------
+
+    @staticmethod
+    def _parse_addon_payload(payload: str) -> SoftresAddonUpdate:
+        """Decodes and validates a `SQR1:` string into a bounded DTO. 400 on anything malformed."""
+        if not payload.startswith(SOFTRES_ADDON_RETURN_PREFIX):
+            msg = "Not a SideQuest addon return payload"
+            raise ValidationException(msg)
+        encoded = payload[len(SOFTRES_ADDON_RETURN_PREFIX) :]
+        try:
+            decoded = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            msg = "Malformed addon payload"
+            raise ValidationException(msg) from exc
+        if len(decoded) > MAX_ADDON_PAYLOAD_BYTES:
+            msg = "Addon payload too large"
+            raise ValidationException(msg)
+        try:
+            return SoftresAddonUpdate.model_validate_json(decoded)
+        except PydanticValidationError as exc:
+            msg = "Malformed addon payload"
+            raise ValidationException(msg) from exc
+
+    async def _addon_update_base(
+        self, sheet: SoftresSheetRow, update: SoftresAddonUpdate, payload_hash: str
+    ) -> list[SoftresEntryRow] | None:
+        """Protect the first upload using the export time, then compare against the accepted sheet."""
+        generation = sheet.addon_generated_at
+        if update.generated_at > datetime.now(UTC):
+            msg = "The export date is in the future"
+            raise ValidationException(msg)
+        if generation == update.generated_at and update.seq == sheet.addon_seq:
+            if sheet.addon_payload_hash == payload_hash:
+                return None
+            raise HTTPException(status_code=HTTP_409_CONFLICT, detail="conflict")
+        if generation is not None and (
+            update.generated_at < generation or (generation == update.generated_at and update.seq < sheet.addon_seq)
+        ):
+            raise HTTPException(status_code=HTTP_409_CONFLICT, detail="stale")
+
+        entries = await self._entries(sheet.id, lock=True)
+        if generation == update.generated_at:
+            changed = _sheet_fingerprint(sheet, entries) != sheet.addon_fingerprint
+        else:
+            # The history also covers a player who removed their entry after the export.
+            changes = (
+                select(SoftresChangeRow.id)
+                .where(
+                    SoftresChangeRow.sheet_id == sheet.id,
+                    SoftresChangeRow.at > update.generated_at,
+                    (SoftresChangeRow.character.is_not(None)) | (SoftresChangeRow.action == "settings"),
+                )
+                .limit(1)
+            )
+            changed = any(row.updated_at > update.generated_at for row in entries) or (
+                await self.repository.session.scalar(changes) is not None
+            )
+        if changed:
+            raise HTTPException(status_code=HTTP_409_CONFLICT, detail="conflict")
+        return entries
+
+    def _validate_addon_update(self, sheet: SoftresSheetRow, update: SoftresAddonUpdate) -> dict | None:
+        """Validate against the incoming HR list: a leader may lift an HR and assign that item in one edit."""
+        names: set[str] = set()
+        hard = set(update.hard_reserves)
+        for incoming in update.entries:
+            key = character_key(incoming.name.replace("-", " ", 1))
+            if not key or key in names or "\x00" in key:
+                msg = "Each player must have a distinct, non-empty name"
+                raise ValidationException(msg)
+            names.add(key)
+            try:
+                self._validate_entry_items(sheet, incoming.items, hard_reserves=hard)
+            except ValidationException as exc:
+                msg = f"{incoming.name}: {exc.detail}"
+                raise ValidationException(msg) from exc
+        allowed_items = self._all_item_ids(sheet)
+        for item_id in update.hard_reserves:
+            if item_id not in allowed_items:
+                msg = f"Unknown hard-reserved item {item_id}"
+                raise ValidationException(msg)
+        validated_plan = self._validate_boss_plan(sheet, update.boss_plan) if update.boss_plan is not None else None
+        encounters = set(_encounter_names(sheet.raid))
+        for name in (*update.downed_bosses, *update.revived_bosses):
+            if name not in encounters:
+                msg = f"Unknown boss {name}"
+                raise ValidationException(msg)
+        return validated_plan
+
+    async def _merge_addon_entries(
+        self,
+        sheet: SoftresSheetRow,
+        update: SoftresAddonUpdate,
+        entries: list[SoftresEntryRow],
+        *,
+        actor_label: str,
+        at: datetime,
+    ) -> tuple[int, int, int]:
+        """Upserts/removes ``sheet``'s entries to match ``update.entries`` exactly, logging each diff.
+
+        Preserves id, note, and verification (member/Battle.net/token) on an existing match; the addon payload
+        carries neither, so it can only ever touch ``items`` and ``class``. Matched by `character_key`, so a
+        rename shows as a remove plus an add (the contract carries no stable entry id).
+        """
+        session = self.repository.session
+        by_key = {entry.character_key: entry for entry in entries}
+        incoming_keys: set[str] = set()
+        added = updated = 0
+
+        for incoming in update.entries:
+            character = incoming.name.replace("-", " ", 1) if "-" in incoming.name else incoming.name
+            key = character_key(character)
+            incoming_keys.add(key)
+            wow_class = _safe_wow_class(incoming.wow_class.lower()) if incoming.wow_class else None
+            wow_class_value = wow_class.value if wow_class is not None else None
+            existing = by_key.get(key)
+            if existing is None:
+                session.add(
+                    SoftresEntryRow(
+                        sheet_id=sheet.id,
+                        character=character,
+                        character_key=key,
+                        wow_class=wow_class_value,
+                        items=list(incoming.items),
+                        note="",
+                    )
+                )
+                await self._log(
+                    sheet.id,
+                    action="leader_added",
+                    character=character,
+                    before=[],
+                    after=incoming.items,
+                    actor=actor_label,
+                    at=at,
+                    commit=False,
+                )
+                added += 1
+                continue
+            class_changed = wow_class_value is not None and existing.wow_class != wow_class_value
+            if list(existing.items) == list(incoming.items) and not class_changed:
+                continue
+            before = list(existing.items)
+            existing.items = list(incoming.items)
+            if class_changed:
+                existing.wow_class = wow_class_value
+            await self._log(
+                sheet.id,
+                action="leader_changed",
+                character=existing.character,
+                before=before,
+                after=incoming.items,
+                actor=actor_label,
+                at=at,
+                commit=False,
+            )
+            updated += 1
+
+        removed = 0
+        for key, existing in by_key.items():
+            if key in incoming_keys:
+                continue
+            await self._log(
+                sheet.id,
+                action="leader_removed",
+                character=existing.character,
+                before=list(existing.items),
+                after=[],
+                actor=actor_label,
+                at=at,
+                commit=False,
+            )
+            await session.delete(existing)
+            removed += 1
+        return added, updated, removed
+
+    def _merge_addon_sheet_fields(
+        self, sheet: SoftresSheetRow, update: SoftresAddonUpdate, validated_plan: dict | None
+    ) -> bool:
+        """Applies ``update``'s hard reserves, boss plan and kill merge onto ``sheet``.
+
+        Returns whether anything changed. Kills merge as a union minus ``revived_bosses``, so a stale client can
+        never undo a kill.
+        """
+        changed = False
+        new_hard = list(dict.fromkeys(update.hard_reserves))
+        if new_hard != list(sheet.hard_reserves):
+            sheet.hard_reserves = new_hard
+            changed = True
+        if validated_plan is not None and validated_plan != sheet.boss_plan:
+            sheet.boss_plan = validated_plan
+            changed = True
+        merged_downed = (set(sheet.downed_bosses) | set(update.downed_bosses)) - set(update.revived_bosses)
+        ordered_downed = [name for name in _encounter_names(sheet.raid) if name in merged_downed]
+        if ordered_downed != list(sheet.downed_bosses):
+            sheet.downed_bosses = ordered_downed
+            changed = True
+        return changed
+
+    @staticmethod
+    def _addon_result_message(added: int, updated: int, removed: int, *, sheet_changed: bool) -> dict[str, str]:
+        if not (added or updated or removed or sheet_changed):
+            return {"status": "unchanged", "message": "No changes to apply."}
+        parts = [f"{n} {label}" for n, label in ((added, "added"), (updated, "updated"), (removed, "removed")) if n]
+        if sheet_changed:
+            parts.append("settings/kills updated")
+        return {"status": "applied", "message": "Applied: " + ", ".join(parts) + "."}
+
+    async def apply_addon_update(
+        self,
+        payload: str,
+        actor: Member,
+        *,
+        acting_as_officer: bool,
+        expected_code: str | None = None,
+    ) -> dict[str, str]:
+        """Merges a SideQuest addon's offline SR/kill edits (a decoded `SQR1:` payload) back into its sheet.
+
+        Authority is strictly ``sheet.created_by == actor.id`` or ``acting_as_officer`` -- the caller computes
+        the latter from the real guild roles, never the payload. Everything is validated (raid match, item
+        catalog, hard reserves, boss plan, boss names) before anything is written, so a reject never applies
+        part of the update. Does not commit; the manual endpoint commits once it returns, and a caller with its
+        own session (Companion) commits on its own terms. See ``_addon_update_base`` for the ordering/conflict
+        rules and ``_merge_addon_entries``/``_merge_addon_sheet_fields`` for the merge itself.
+        """
+        update = self._parse_addon_payload(payload)
+        if expected_code is not None and update.code != expected_code:
+            msg = "This payload is for a different sheet"
+            raise ValidationException(msg)
+
+        session = self.repository.session
+        statement = select(SoftresSheetRow).where(SoftresSheetRow.code == update.code).with_for_update()
+        sheet = (await session.execute(statement)).scalar_one_or_none()
+        if sheet is None:
+            msg = f"No soft-reserves sheet {update.code}"
+            raise NotFoundException(msg)
+        if sheet.created_by != actor.id and not acting_as_officer:
+            msg = "Not this sheet's creator or an officer"
+            raise PermissionDeniedException(msg)
+
+        name_size = raid_name_and_size(sheet.raid)
+        if name_size is None or update.raid != name_size[0]:
+            msg = "This payload is for a different raid"
+            raise ValidationException(msg)
+
+        payload_hash = hashlib.sha256(update.model_dump_json().encode()).hexdigest()
+        entries = await self._addon_update_base(sheet, update, payload_hash)
+        if entries is None:
+            return {"status": "unchanged", "message": "This update was already applied."}
+        validated_plan = self._validate_addon_update(sheet, update)
+
+        actor_label = f"Addon: {actor.display_name}"
+        now = datetime.now(UTC)
+        added, updated, removed = await self._merge_addon_entries(
+            sheet, update, entries, actor_label=actor_label, at=now
+        )
+        sheet_changed = self._merge_addon_sheet_fields(sheet, update, validated_plan)
+        if sheet_changed:
+            await self._log(
+                sheet.id,
+                action="settings",
+                character=None,
+                before=[],
+                after=[],
+                actor=actor_label,
+                at=now,
+                commit=False,
+            )
+
+        sheet.addon_seq = update.seq
+        sheet.addon_payload_hash = payload_hash
+        sheet.addon_generated_at = update.generated_at
+        await session.flush()
+        fresh_entries = await self._entries(sheet.id)
+        sheet.addon_fingerprint = _sheet_fingerprint(sheet, fresh_entries)
+        await session.flush()
+
+        return self._addon_result_message(added, updated, removed, sheet_changed=sheet_changed)

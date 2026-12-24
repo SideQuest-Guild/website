@@ -32,7 +32,9 @@ from sidequest_api.lib.website import EDGE_CACHE_HEADER, SKIP_SESSION
 from sidequest_common.models import Member
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
 from sidequest_common.schemas import (
+    SoftresAddonApplyResult,
     SoftresAddonExport,
+    SoftresAddonUpload,
     SoftresChange,
     SoftresDiscordAck,
     SoftresDiscordGroup,
@@ -613,6 +615,56 @@ class SoftresController(Controller):
     ) -> SoftresAddonExport:
         sheet = await _require_manager(softres_service, code, current_member, web_settings)
         return await softres_service.build_addon_export(sheet, base_url=web_settings.BASE_URL)
+
+    @post(
+        "/{code:str}/addon",
+        operation_id="ApplySoftresAddonUpdate",
+        status_code=200,
+        security=SECURITY_SESSION,
+        responses={
+            400: ResponseSpec(None, description="Malformed payload, wrong sheet/raid, or invalid SR/HR/boss data."),
+            401: NOT_SIGNED_IN,
+            403: NOT_A_MANAGER,
+            404: SHEET_NOT_FOUND,
+            409: ResponseSpec(
+                None, description="A stale/out-of-order replay, or the sheet changed on the site since this update."
+            ),
+        },
+        summary="Apply the addon's offline edits",
+        description=(
+            "Merges a SideQuest addon's offline soft-reserve edits and boss kills (the `SQR1:` return string, "
+            "pasted or auto-uploaded from the addon) back into the sheet (manager: its creator or an officer). "
+            "Kills merge as a union with the site's, minus any boss the payload explicitly revives, so an older "
+            "client's replay can never undo a kill the site already recorded. A duplicate upload of an update "
+            "already applied is a no-op (`unchanged`)."
+        ),
+        response_description="Whether the update changed the sheet.",
+    )
+    async def apply_addon_update(
+        self,
+        code: _CODE_PATH,
+        data: JSONBody[SoftresAddonUpload],
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresAddonApplyResult:
+        result = await softres_service.apply_addon_update(
+            data.payload,
+            current_member,
+            acting_as_officer=is_officer(current_member, web_settings.OFFICER_ROLE_IDS),
+            expected_code=code,
+        )
+        await softres_service.repository.session.commit()
+        sheet = await softres_service.get_sheet(code)
+        await _audit_if_officer(
+            softres_service,
+            sheet,
+            actor=current_member,
+            web_settings=web_settings,
+            action="softres.addon",
+            summary=f"Applied an addon update to soft-reserves sheet {code}: {result['message']}",
+        )
+        return SoftresAddonApplyResult.model_validate(result)
 
     @get(
         "/{code:str}/csv",

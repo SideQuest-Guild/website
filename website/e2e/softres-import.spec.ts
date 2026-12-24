@@ -136,6 +136,80 @@ test("boss order and skipped bosses persist without changing reserves or kills",
   await expect(loot.first()).toHaveText("Ancient of Decay");
 });
 
+function sqr1Payload(data: Record<string, unknown>): string {
+  const update = {
+    v: 1,
+    seq: 1,
+    raid: "Hyjal Summit",
+    generated_at: "2026-12-23T17:21:22Z",
+    downed_bosses: [],
+    revived_bosses: [],
+    hard_reserves: [],
+    ...data,
+  };
+  return `SQR1:${Buffer.from(JSON.stringify(update)).toString("base64")}`;
+}
+
+test("a manager applies a pasted addon export and the sheet refreshes with its reserves", async ({ page, site }) => {
+  site.signIn(OFFICER);
+  await page.goto("/softres/?softres=Pdy8KL6b");
+  await page.getByRole("button", { name: "Import sheet" }).click();
+  await expect(page.locator("#sheet-entry-count")).toHaveText("2 players · 3 soft reserves · 1 HR");
+  await page.getByRole("button", { name: "From addon" }).click();
+  const textarea = page.getByLabel("Addon export");
+  await textarea.fill(
+    sqr1Payload({
+      code: "AbCd0123",
+      entries: [
+        { name: "Nox-Zul", items: [278202] },
+        { name: "Zoe-Dawnfeather", items: [278208] },
+        { name: "Bron-Ironfist", items: [278202, 278208] },
+      ],
+      hard_reserves: [278217, 278271],
+    }),
+  );
+  await page.getByRole("button", { name: "Apply to this sheet" }).click();
+  await expect(page.locator("#addon-apply-status")).toHaveText("Applied 3 reserves from the addon.");
+  await expect(page.locator("#sheet-entry-count")).toHaveText("3 players · 4 soft reserves · 2 HR");
+  await expect(page.locator("#everyone-list")).toContainText("Bron Ironfist");
+  await expect(textarea).toHaveValue("");
+});
+
+test("a conflicting addon export is rejected and the pasted text stays put", async ({ page, site }) => {
+  site.signIn(OFFICER);
+  await page.goto("/softres/?softres=Pdy8KL6b");
+  await page.getByRole("button", { name: "Import sheet" }).click();
+  await page.getByRole("button", { name: "From addon" }).click();
+  const textarea = page.getByLabel("Addon export");
+  const pasted = sqr1Payload({ code: "ZxYw5678", entries: [{ name: "Bron-Ironfist", items: [278202] }] });
+  await textarea.fill(pasted);
+  const rejection = page.waitForResponse("**/api/softres/AbCd0123/addon");
+  await page.getByRole("button", { name: "Apply to this sheet" }).click();
+  expect((await rejection).status()).toBe(409);
+  await expect(page.locator("#addon-apply-status")).toHaveText(
+    "That export is for a different sheet and wasn't applied.",
+  );
+  await expect(textarea).toHaveValue(pasted);
+  await expect(page.locator("#sheet-entry-count")).toHaveText("2 players · 3 soft reserves · 1 HR");
+  if (site.errors.length) {
+    expect(site.errors).toEqual([expect.stringMatching(/Failed to load resource: .*status of 409\b/)]);
+    site.errors.pop();
+  }
+});
+
+test("pasting something other than an SQR1 export shows an error and keeps the pasted text", async ({ page, site }) => {
+  site.signIn(OFFICER);
+  await page.goto("/softres/?softres=Pdy8KL6b");
+  await page.getByRole("button", { name: "Import sheet" }).click();
+  await page.getByRole("button", { name: "From addon" }).click();
+  const textarea = page.getByLabel("Addon export");
+  await textarea.fill("not an export string");
+  await page.getByRole("button", { name: "Apply to this sheet" }).click();
+  await expect(page.locator("#addon-apply-status")).toHaveText("Paste the SQR1: export string from the addon.");
+  await expect(textarea).toHaveValue("not an export string");
+  await expect(page.locator("#sheet-entry-count")).toHaveText("2 players · 3 soft reserves · 1 HR");
+});
+
 test("an unparsable link shows an error instead of submitting", async ({ page, site }) => {
   site.signIn(MEMBER);
   await page.goto("/softres/");

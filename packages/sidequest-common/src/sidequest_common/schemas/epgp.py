@@ -315,6 +315,8 @@ class ExportPayload(BaseModel):
     guild: str
     realm: str
     recorder: str = Field(max_length=MAX_NAME_LENGTH)
+    softres_update: str | None = None
+    """Optional SQR1 update. Sheet ownership is checked independently of character ownership."""
     sessions: list[ExportSession] = Field(default_factory=list, max_length=MAX_SESSIONS)
     encounters: list[ExportEncounter] = Field(default_factory=list, max_length=MAX_ENCOUNTERS)
     loot: list[ExportLoot] = Field(default_factory=list, max_length=MAX_LOOT)
@@ -476,6 +478,8 @@ class ImportAttendanceResult(BaseModel):
 class EpgpImportResult(BaseModel):
     """Response for ``POST /api/epgp/imports``."""
 
+    softres_update: dict[str, str] | None = None
+
     recorder: str
     sessions: ImportCounts
     encounters: ImportCounts
@@ -499,8 +503,8 @@ class EpgpImportResult(BaseModel):
     scope: Literal["officer", "member"] = Field(
         default="officer",
         description=(
-            "Whether this import applied as an officer (every section) or a member (only their linked "
-            "characters' directory and signups). Defaults to `officer` for older clients that predate this field."
+            "Officer or member guild-data scope. Members sync their own directory and signups. "
+            "SoftRes updates separately require management rights on the sheet."
         ),
     )
 

@@ -677,6 +677,65 @@ async def test_import_accepts_a_signed_in_non_officer_member_in_member_scope(
 # --- sync-token auth --------------------------------------------------------------------------------------------
 
 
+async def test_companion_sheet_sync_uses_token_owner_and_preserves_newer_site_changes(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    token = await _create_member_sync_token(member_client, discord_state, discord_id=6490)
+    sheet = await member_client.post("/api/softres", json={"raid": "hyjal-summit", "title": "Hyjal"})
+    assert sheet.status_code == 201, sheet.text
+    code = sheet.json()["code"]
+    url = f"/api/softres/{code}"
+    exported = (await member_client.get(f"{url}/addon")).json()["payload"]
+    source = json.loads(base64.b64decode(exported.removeprefix("SQS1:")))
+    update = {
+        "v": 1,
+        "code": code,
+        "generated_at": source["generated_at"],
+        "raid": source["raid"],
+        "entries": [{"name": "Legs-Behindhead", "class": "PALADIN", "items": [278202]}],
+        "hard_reserves": [278208],
+        "downed_bosses": ["Bandalar"],
+        "revived_bosses": [],
+    }
+
+    async def upload(key: str, seq: int):
+        text = "SQR1:" + base64.b64encode(json.dumps({**update, "seq": seq}).encode()).decode()
+        return await member_client.post(
+            "/api/epgp/imports",
+            json={"payload": _export_string(_base_payload(v=2, softres_update=text))},
+            headers={"Authorization": f"Bearer {key}"},
+        )
+
+    stranger = await _create_member_sync_token(member_client, discord_state, discord_id=6491)
+    rejected = await upload(stranger, 1)
+    assert rejected.status_code == 409, rejected.text
+    assert (await member_client.get(url)).json()["downed_bosses"] == []
+    synced = await upload(token, 1)
+    assert synced.status_code == 200, synced.text
+    assert synced.json()["scope"] == "member"
+    assert synced.json()["softres_update"]["status"] == "applied"
+    current = (await member_client.get(url)).json()
+    assert current["entries"][0]["character"] == "Legs Behindhead"
+    assert current["hard_reserves"] == [278208]
+    assert current["downed_bosses"] == ["Bandalar"]
+
+    await _login_officer(member_client, discord_state, discord_id=6492)
+    officer = (await member_client.post("/api/epgp/sync-tokens", json={"name": "Raid lead"})).json()["token"]
+    fresh = (await member_client.get(f"{url}/addon")).json()["payload"]
+    update["generated_at"] = json.loads(base64.b64decode(fresh.removeprefix("SQS1:")))["generated_at"]
+    update["hard_reserves"] = []
+    result = await upload(officer, 1)
+    assert result.status_code == 200, result.text
+    assert result.json()["scope"] == "officer"
+    assert (await member_client.get(url)).json()["hard_reserves"] == []
+    edit = await member_client.patch(url, json={"hard_reserves": [278271]})
+    assert edit.status_code == 200, edit.text
+    conflict = await upload(officer, 2)
+    assert conflict.status_code == 409, conflict.text
+    assert "SoftRes not updated" in conflict.json()["detail"]
+    assert (await member_client.get(url)).json()["hard_reserves"] == [278271]
+
+
 async def test_sync_token_authorizes_import(member_client: AsyncTestClient, discord_state: dict) -> None:
     await _login_officer(member_client, discord_state, discord_id=6401)
     created = await member_client.post("/api/epgp/sync-tokens", json={"name": "Raid PC"})
