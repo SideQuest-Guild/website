@@ -128,6 +128,8 @@ test("no guide reminds players of buffs or creature-type spells, which a recordi
   for (const guide of guides) {
     assert.doesNotMatch(priorityText(guide, null), unknowable, `${guide.className}/${guide.tree}`);
     assert.ok(!guide.spells.some((name) => unknowable.test(name)), `${guide.className}/${guide.tree} spells`);
+    // Any step may be the first one shown, so none can lean on the step before it.
+    for (const step of guide.priority) assert.doesNotMatch(step.text, /^(Or|Then|And) /);
   }
 });
 

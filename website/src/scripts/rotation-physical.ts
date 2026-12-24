@@ -221,7 +221,7 @@ export const physical: RotationGuide[] = [
       {
         text: "Pre-pull: Enrage a few seconds before the pull (it drops base armor 16% while active, so time it before the hit lands, not mid-swing), queue Maul, Faerie Fire to open.",
       },
-      { needs: ["Feral Charge"], text: "Or Feral Charge (Bear) to open." },
+      { needs: ["Feral Charge"], text: "Feral Charge (Bear) can open instead." },
       { needs: ["Lacerate"], text: "Single target: refresh Lacerate at 5 stacks with 3s or less left." },
       { text: "Faerie Fire if the armor debuff is missing." },
       { needs: ["Primal Bite"], text: "Primal Bite whenever off cooldown." },
@@ -261,7 +261,7 @@ export const physical: RotationGuide[] = [
     tree: "Protection",
     priority: [
       { text: "Pre-pull: Seal of Fury with a shield equipped, open with Judgement on the main target." },
-      { needs: ["Holy Shield"], text: "Then Holy Shield as the pack reaches you." },
+      { needs: ["Holy Shield"], text: "Holy Shield as the pack reaches you." },
       { needs: ["Holy Shield"], text: "Single target: Holy Shield on cooldown (recast the instant it is up)." },
       { text: "Judgement on cooldown (does not consume the Seal) > Holy Strike on cooldown." },
       {
@@ -304,7 +304,7 @@ export const physical: RotationGuide[] = [
       {
         text: "Single target: Seal of the Crusader judged on a target that will live a few seconds.",
       },
-      { needs: ["Seal of Command"], text: "Then switch to Seal of Command and keep it up." },
+      { needs: ["Seal of Command"], text: "Switch to Seal of Command and keep it up." },
       {
         text: "Judgement on cooldown > Hammer of Wrath below 20% health > Holy Strike on cooldown (refreshes Judgement effects).",
       },
@@ -437,7 +437,7 @@ export const physical: RotationGuide[] = [
     tree: "Marksmanship",
     priority: [
       { text: "Pre-pull: pet." },
-      { needs: ["Lone Wolf"], text: "Or Lone Wolf instead of a pet." },
+      { needs: ["Lone Wolf"], text: "With Lone Wolf, go without a pet." },
       {
         needs: ["Improved Tracking"],
         text: "Pre-pull: the tracking that matches the pull, for Improved Tracking's 5%.",

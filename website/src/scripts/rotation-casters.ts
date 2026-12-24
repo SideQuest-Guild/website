@@ -104,8 +104,8 @@ export const casters: RotationGuide[] = [
     priority: [
       { needs: ["Arcane Blast"], text: "Build Arcane Blast stacks." },
       { needs: ["Pyroblast", "Heating Up"], text: "Dump into Pyroblast at 3 stacks of Heating Up." },
-      { needs: ["Arcane Wrath"], text: "Or Arcane Wrath at 4 Blast stacks." },
-      { needs: ["Presence of Mind"], text: "Presence of Mind skips the cast time on either." },
+      { needs: ["Arcane Wrath", "Arcane Blast"], text: "Cast Arcane Wrath at 4 Arcane Blast stacks." },
+      { needs: ["Presence of Mind"], text: "Use Presence of Mind to skip a long cast." },
       { needs: ["Missile Barrage"], text: "Spend Missile Barrage procs on Arcane Missiles." },
       { needs: ["Arcane Power"], text: "Time Arcane Power around your biggest hits." },
     ],
