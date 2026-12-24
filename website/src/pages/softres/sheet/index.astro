@@ -510,10 +510,26 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   }
 
-  function historyRowHtml(change: SoftresChange): string {
+  function historyRowHtml(change: SoftresChange, items: Map<number, SoftresItem>): string {
     const action = change.action.replaceAll("_", " ");
+    // Pair off unchanged picks, keeping doubles: [A, A] to [A] removes one A.
+    const added = [...change.items_after];
+    const removed = change.items_before.filter((id) => {
+      const kept = added.indexOf(id);
+      if (kept !== -1) added.splice(kept, 1);
+      return kept === -1;
+    });
+    const names = (ids: number[]) => ids.map((id) => items.get(id)?.name ?? `#${id}`).join(", ");
+    const detail = [
+      removed.length > 0 ? `Removed ${names(removed)}` : null,
+      added.length > 0 ? `Added ${names(added)}` : null,
+      change.detail,
+    ]
+      .filter(Boolean)
+      .join(". ");
+    const detailHtml = detail ? `<span class="softres-history-detail">${escapeHtml(detail)}</span>` : "";
     const who = change.character ? `${escapeHtml(change.character)} — ` : "";
-    return `<li class="softres-history-row"><time>${new Date(change.at).toLocaleString()}</time>${who}${escapeHtml(action)} by ${escapeHtml(change.actor)}</li>`;
+    return `<li class="softres-history-row"><time>${new Date(change.at).toLocaleString()}</time>${who}${escapeHtml(action)} by ${escapeHtml(change.actor)}${detailHtml}</li>`;
   }
 
   /** Content for the share panel's Discord-group area: a start/retry/restart button, a "working on it" message
@@ -1988,7 +2004,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           try {
             const history = await apiFetch<SoftresChange[]>(`/api/softres/${code}/history`, { signal });
             historyListEl.innerHTML =
-              history.length > 0 ? history.map(historyRowHtml).join("") : '<li class="aside">No changes yet.</li>';
+              history.length > 0
+                ? history.map((change) => historyRowHtml(change, itemsById)).join("")
+                : '<li class="aside">No changes yet.</li>';
           } catch (err) {
             historyListEl.innerHTML = `<li class="aside">${escapeHtml(statusMessage(err))}</li>`;
           }

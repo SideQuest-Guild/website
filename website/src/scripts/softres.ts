@@ -112,6 +112,8 @@ export type SoftresChange = {
   character: string | null;
   items_before: number[];
   items_after: number[];
+  /** What a sheet-level change did, in words. Null on older rows. */
+  detail: string | null;
   actor: string;
 };
 

@@ -309,6 +309,7 @@ class SoftresChange(BaseModel):
     character: str | None
     items_before: list[int]
     items_after: list[int]
+    detail: str | None = None
     actor: str
 
 

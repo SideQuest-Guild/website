@@ -892,6 +892,49 @@ async def test_history_logs_reserved_changed_removed_claimed_and_leader_actions(
     assert changed_row["items_after"] == [SEED_OF_ETERNITY]
 
 
+async def test_history_says_what_each_sheet_edit_changed(softres_client: AsyncTestClient, discord_state: dict) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9031)
+    path = f"/api/softres/{sheet['code']}"
+    order = await _hyjal_encounters(softres_client)
+
+    async def edit(body: dict) -> dict:
+        response = await softres_client.patch(path, json=body)
+        assert response.status_code == 200, response.text
+        return (await softres_client.get(f"{path}/history")).json()[0]
+
+    assert (await edit({"hard_reserves": [DREAMPIERCER]}))["detail"] == "HR added: Dreampiercer"
+    assert (await edit({"hard_reserves": []}))["detail"] == "HR removed: Dreampiercer"
+    assert (await edit({"boss_status": {"name": order[0], "down": True}}))["detail"] == f"{order[0]} down"
+    assert (await edit({"boss_status": {"name": order[0], "down": False}}))["detail"] == f"{order[0]} kill undone"
+    plan = {"order": [order[1], order[0], *order[2:]], "skipped": [order[2]]}
+    assert (await edit({"boss_plan": plan}))["detail"] == f"{order[2]} skipped. Boss order changed"
+    row = await edit({"title": "New night", "reserves_per_player": 3, "locked": True})
+    assert row["action"] == "locked"
+    assert "to “New night”" in row["detail"]
+    assert "SR limit changed from 2 to 3" in row["detail"]
+    assert (await edit({"locked": False}))["detail"] is None
+
+    added = await softres_client.post(f"{path}/entries", json={"character": "Typo Name", "items": [DREAMPIERCER]})
+    await softres_client.put(
+        f"{path}/entries/{added.json()['id']}", json={"character": "Right Name", "items": [DREAMPIERCER]}
+    )
+    history = (await softres_client.get(f"{path}/history")).json()
+    assert history[0]["detail"] == "Renamed from Typo Name"
+
+    payload = _sqr1(
+        code=sheet["code"],
+        seq=1,
+        entries=[{"name": "Right-Name", "items": [WYRRAENDOR]}],
+        hard_reserves=[DREAMPIERCER],
+        downed_bosses=[order[1]],
+    )
+    response = await softres_client.post(ADDON_PATH_TEMPLATE.format(code=sheet["code"]), json={"payload": payload})
+    assert response.status_code == 200, response.text
+    settings = next(row for row in (await softres_client.get(f"{path}/history")).json() if row["action"] == "settings")
+    assert settings["detail"] == f"HR added: Dreampiercer. {order[1]} down"
+    assert settings["actor"].startswith("Addon: ")
+
+
 # --- 100-entry cap -----------------------------------------------------------------------------------------------
 
 

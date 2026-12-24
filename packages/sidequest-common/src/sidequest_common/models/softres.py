@@ -107,6 +107,7 @@ class SoftresChange(UUIDAuditBase):
     ``character``/``items_before``/``items_after`` are ``null``/``[]`` for sheet-level actions (``created``,
     ``settings``, ``locked``, ``unlocked``). ``actor`` is a human-readable label: ``"Discord: <name>"``,
     ``"Battle.net: <battletag>"``, ``"Name only"``, or the leader's display name for a sheet-level action.
+    ``detail`` says in words what a sheet-level action changed; ``null`` on older rows and plain pick changes.
     """
 
     __tablename__ = "softres_change"
@@ -117,5 +118,6 @@ class SoftresChange(UUIDAuditBase):
     character: Mapped[str | None] = mapped_column(Text, default=None)
     items_before: Mapped[list[int]] = mapped_column(JsonB, default=list)
     items_after: Mapped[list[int]] = mapped_column(JsonB, default=list)
+    detail: Mapped[str | None] = mapped_column(Text, default=None)
     actor: Mapped[str] = mapped_column(Text)
     at: Mapped[datetime] = mapped_column(DateTimeUTC(timezone=True), index=True)

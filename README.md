@@ -278,8 +278,9 @@ boss order, skips and kills. For a manual update, paste the `SQR1:` text into **
 If the website has newer changes, compare the two versions before importing a fresh copy into the addon.
 
 When adding or editing a player, search by item name, boss, slot or item ID. The leader can fix a name or class, see
-the full change history, and copy either the `SQS1:` string for the SideQuest addon (shows reservations against the
-live raid roster and announces reservers when loot drops) or a CSV. `make softres-loot` refreshes the raid guides
+who changed what and when under **Leader tools → History**, and copy either the `SQS1:` string for the SideQuest
+addon (shows reservations against the live raid roster and announces reservers when loot drops) or a CSV.
+`make softres-loot` refreshes the raid guides
 and reserve lists together from OneForAll and [wowtbc.gg](https://wowtbc.gg/warcraftforever/loot-tables/raids/).
 Unassigned drops have a known raid but no confirmed boss. When Battle.net doesn't list a drop yet, its item page
 shows the raid and slot. A leader can add a missing item to a sheet. The leader (or an officer) can also click **Start

@@ -4112,11 +4112,21 @@ export const SOFTRES_SHEETS: SoftresSheetSummary[] = [
 
 export const SOFTRES_HISTORY: SoftresChange[] = [
   {
+    at: inDays(0),
+    action: "settings",
+    character: null,
+    items_before: [],
+    items_after: [],
+    detail: "HR added: Dreampiercer. Bandalar down",
+    actor: "Addon: Coffee",
+  },
+  {
     at: inDays(-1),
     action: "reserved",
     character: "Nox Zul",
     items_before: [],
     items_after: [278202],
+    detail: null,
     actor: "Name only",
   },
   {
@@ -4125,6 +4135,7 @@ export const SOFTRES_HISTORY: SoftresChange[] = [
     character: null,
     items_before: [],
     items_after: [],
+    detail: null,
     actor: SOFTRES_SHEET.leader_name,
   },
 ];

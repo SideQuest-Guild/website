@@ -60,6 +60,8 @@ test("leader tools open above the roster and keep player picks while switching p
   await expect(pick).toHaveValue("Dreampiercer");
   await tools.getByRole("button", { name: "History" }).click();
   await expect(tools.locator("#history-list")).toBeVisible();
+  await expect(tools.locator("#history-list")).toContainText("HR added: Dreampiercer. Bandalar down");
+  await expect(tools.locator("#history-list")).toContainText("Added Dreampiercer");
   await tools.getByRole("button", { name: "History" }).click();
   await expect(tools.locator("#history-list")).toBeHidden();
   await tools.getByRole("button", { name: "Add item" }).click();

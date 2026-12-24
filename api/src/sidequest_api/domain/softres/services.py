@@ -16,7 +16,7 @@ from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from io import StringIO
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from advanced_alchemy.repository import SQLAlchemyAsyncRepository
 from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
@@ -68,6 +68,7 @@ from sidequest_common.schemas import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from uuid import UUID
 
     from wow import AsyncClient
@@ -152,6 +153,68 @@ def _encounter_names(slug: str) -> list[str]:
     if raid is None:
         return []
     return [boss["name"] for boss in raid["bosses"] if boss["name"] not in _PSEUDO_BOSS_NAMES]
+
+
+def _sheet_state(sheet: SoftresSheetRow) -> dict[str, Any]:
+    """The leader-editable parts of ``sheet``, detached from the row so an edit can be described afterwards."""
+    plan = sheet.boss_plan or {}
+    return {
+        "title": sheet.title,
+        "note": sheet.note,
+        "starts_at": sheet.starts_at,
+        "locks_at": sheet.locks_at,
+        "reserves": sheet.reserves_per_player,
+        "double": sheet.allow_double,
+        "hidden": sheet.hide_reserves,
+        "hard": set(sheet.hard_reserves),
+        "extra": {item["id"]: item["name"] for item in sheet.extra_items},
+        "downed": set(sheet.downed_bosses),
+        "order": list(plan.get("order") or _encounter_names(sheet.raid)),
+        "skipped": set(plan.get("skipped") or []),
+    }
+
+
+def _describe_sheet_change(sheet: SoftresSheetRow, before: dict[str, Any]) -> str | None:
+    """What changed on ``sheet`` since ``before`` (a ``_sheet_state``), one sentence per change."""
+    after = _sheet_state(sheet)
+    names = {item["id"]: item["name"] for boss in _raid_catalog()[sheet.raid]["bosses"] for item in boss["loot"]}
+    names |= before["extra"] | after["extra"]
+    lines: list[str] = []
+
+    def compare(key: str, added: str, removed: str, label: Callable[[Any], str] = str) -> None:
+        lines.extend(added.format(name) for name in sorted(label(x) for x in after[key] - before[key]))
+        lines.extend(removed.format(name) for name in sorted(label(x) for x in before[key] - after[key]))
+
+    def item_name(item_id: int) -> str:
+        return names.get(item_id, f"#{item_id}")
+
+    compare("hard", "HR added: {}", "HR removed: {}", item_name)
+    compare("downed", "{} down", "{} kill undone")
+    compare("skipped", "{} skipped", "{} included")
+    lines.extend(f"Item added: {name}" for item, name in after["extra"].items() if item not in before["extra"])
+    lines.extend(f"Item removed: {name}" for item, name in before["extra"].items() if item not in after["extra"])
+    if after["order"] != before["order"]:
+        lines.append("Boss order changed")
+    if after["title"] != before["title"]:
+        lines.append(f"Title changed from “{before['title']}” to “{after['title']}”")
+    if after["reserves"] != before["reserves"]:
+        lines.append(f"SR limit changed from {before['reserves']} to {after['reserves']}")
+    for key, on, off in (
+        ("double", "Double reserves on", "Double reserves off"),
+        ("hidden", "Reserves hidden", "Reserves visible"),
+    ):
+        if after[key] != before[key]:
+            lines.append(on if after[key] else off)
+    lines.extend(
+        text
+        for key, text in (
+            ("note", "Note changed"),
+            ("starts_at", "Start time changed"),
+            ("locks_at", "Lock time changed"),
+        )
+        if after[key] != before[key]
+    )
+    return ". ".join(lines) or None
 
 
 def _raid_item_ids(slug: str) -> set[int]:
@@ -341,6 +404,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         sheet.allow_double = sheet.allow_double or raid.allow_double
         if raid.locked and not sheet.locked_at:
             sheet.locked_at = now
+        before = _sheet_state(sheet) if target is not None else None
         sheet.hard_reserves = hard
         if extra_ids:
             extras = [raid.items[i].model_dump(exclude={"boss"}) for i in sorted(extra_ids)]
@@ -349,10 +413,13 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         await session.flush()
         await self._log(
             sheet.id,
-            action="created" if target is None else "settings",
+            action="created" if before is None else "settings",
             character=None,
             before=[],
             after=[],
+            detail=". ".join(
+                filter(None, ("Imported from Softres.it", _describe_sheet_change(sheet, before) if before else None))
+            ),
             actor=creator.display_name,
             at=now,
             commit=False,
@@ -405,13 +472,12 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             return False
         return sheet.created_by == member.id or is_officer(member, officer_role_ids)
 
-    async def _set_boss_status(self, sheet: SoftresSheetRow, name: str, *, down: bool) -> None:
+    @staticmethod
+    def _set_boss_status(sheet: SoftresSheetRow, name: str, *, down: bool) -> None:
         bosses = _raid_catalog()[sheet.raid]["bosses"]
         if name in _PSEUDO_BOSS_NAMES or not any(boss["name"] == name for boss in bosses):
             msg = "Choose a boss from this raid."
             raise ValidationException(msg)
-        # Two officers can mark different kills from stale copies of the same sheet.
-        await self.repository.session.refresh(sheet, attribute_names=["downed_bosses"], with_for_update=True)
         marked = set(sheet.downed_bosses)
         if down:
             marked.add(name)
@@ -460,7 +526,11 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         """Applies the present fields of ``data`` to ``sheet``, logging a `settings`/`locked`/`unlocked` change."""
         now = datetime.now(UTC)
         if data.boss_status is not None:
-            await self._set_boss_status(sheet, data.boss_status.name, down=data.boss_status.down)
+            # Two officers can mark different kills from stale copies of the same sheet.
+            await self.repository.session.refresh(sheet, attribute_names=["downed_bosses"], with_for_update=True)
+        before = _sheet_state(sheet)
+        if data.boss_status is not None:
+            self._set_boss_status(sheet, data.boss_status.name, down=data.boss_status.down)
         if data.boss_plan is not None:
             sheet.boss_plan = self._validate_boss_plan(sheet, data.boss_plan)
         if data.title is not None:
@@ -482,8 +552,18 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 data.extra_items, items_service=items_service, game_data=game_data
             )
         action = self._apply_lock(sheet, data, now)
+        detail = _describe_sheet_change(sheet, before)
         await self.update(sheet, auto_commit=True)
-        await self._log(sheet.id, action=action, character=None, before=[], after=[], actor=actor.display_name, at=now)
+        await self._log(
+            sheet.id,
+            action=action,
+            character=None,
+            before=[],
+            after=[],
+            detail=detail,
+            actor=actor.display_name,
+            at=now,
+        )
         return sheet
 
     async def delete_sheet(self, sheet: SoftresSheetRow) -> None:
@@ -1049,6 +1129,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             msg = "taken"
             raise HTTPException(status_code=HTTP_409_CONFLICT, detail=msg)
         before = list(entry.items)
+        renamed = f"Renamed from {entry.character}" if entry.character != data.character else None
         entry.character = data.character
         entry.character_key = key
         entry.wow_class = data.wow_class.value if data.wow_class else None
@@ -1061,6 +1142,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             character=data.character,
             before=before,
             after=data.items,
+            detail=renamed,
             actor=actor.display_name,
         )
         return entry
@@ -1086,6 +1168,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         before: list[int],
         after: list[int],
         actor: str,
+        detail: str | None = None,
         at: datetime | None = None,
         commit: bool = True,
     ) -> None:
@@ -1097,6 +1180,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 character=character,
                 items_before=before,
                 items_after=after,
+                detail=detail,
                 actor=actor,
                 at=at or datetime.now(UTC),
             )
@@ -1597,6 +1681,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         added, updated, removed = await self._merge_addon_entries(
             sheet, update, entries, actor_label=actor_label, at=now
         )
+        before = _sheet_state(sheet)
         sheet_changed = self._merge_addon_sheet_fields(sheet, update, validated_plan)
         if sheet_changed:
             await self._log(
@@ -1605,6 +1690,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 character=None,
                 before=[],
                 after=[],
+                detail=_describe_sheet_change(sheet, before),
                 actor=actor_label,
                 at=now,
                 commit=False,

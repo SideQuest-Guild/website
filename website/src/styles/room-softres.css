@@ -806,6 +806,12 @@
   font-size: 14px;
   color: var(--mist);
 }
+.softres-history-detail {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
 .softres-history-row time {
   color: var(--mist-2);
   margin-right: 8px;
