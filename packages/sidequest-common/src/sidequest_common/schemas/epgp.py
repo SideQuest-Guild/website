@@ -437,6 +437,9 @@ class GameImportPayload(BaseModel):
     prices: list[GameImportPrice] = Field(default_factory=list)
     recruiting: GameImportRecruiting | None = None
     """The Recruiting tab's drives and all-time recruiter stats; additive, wrapped so a build failure omits it."""
+    softres_sheets: list[dict] = Field(default_factory=list)
+    """The importing member's own open soft-reserve sheets, as decoded ``SQS1:`` payloads plus ``addon`` (the last
+    update the site took from that member's addon). Never broadcast."""
     officer: GameImportOfficerPart
 
 

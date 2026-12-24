@@ -192,8 +192,8 @@ class EpgpController(Controller):
         security=SECURITY_SESSION_OR_SYNC_TOKEN,
         summary="Get the addon game-import string",
         description=(
-            "Returns the `SQI1:` string for the addon's `/sq import` command. An officer session or a valid Bearer "
-            "sync token works."
+            "Returns the `SQI1:` string for the addon's `/sq import` command, with the caller's own open "
+            "soft-reserve sheets. An officer session or a valid Bearer sync token works."
         ),
         response_description="The game-import payload.",
         responses={
@@ -202,10 +202,12 @@ class EpgpController(Controller):
         },
     )
     async def get_game_import(
-        self, import_actor: NamedDependency[Member], epgp_service: NamedDependency[EpgpService]
+        self,
+        import_actor: NamedDependency[Member],
+        epgp_service: NamedDependency[EpgpService],
+        web_settings: NamedDependency[WebSettings],
     ) -> EpgpGameImport:
-        del import_actor
-        return await epgp_service.build_game_import()
+        return await epgp_service.build_game_import(member=import_actor, base_url=web_settings.BASE_URL)
 
     @post(
         "/adjustments",

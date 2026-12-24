@@ -2098,11 +2098,13 @@ class EpgpService:
 
     # --- Game-import string -----------------------------------------------------------------------------------
 
-    async def build_game_import(self, *, now: datetime | None = None) -> EpgpGameImport:
+    async def build_game_import(
+        self, *, now: datetime | None = None, member: Member | None = None, base_url: str = ""
+    ) -> EpgpGameImport:
         """Build the ``SQI1:`` string: rules, standings, killed encounters, upcoming and recent past events.
 
         Upcoming events (including running drives) carry ``GameImportEvent.recruitment`` for recruitment-kind
-        drives; past events never do.
+        drives; past events never do. ``member``'s own open soft-reserve sheets are added when given.
         """
         reference = now or datetime.now(UTC)
         standings = await self.get_standings(now=reference)
@@ -2194,6 +2196,11 @@ class EpgpService:
             recipe_names=recipe_names,
             prices=prices,
             recruiting=recruiting,
+            softres_sheets=(
+                await SoftresService(session=self._session).member_addon_sheets(member, base_url=base_url)
+                if member is not None
+                else []
+            ),
             officer=officer,
         )
         encoded = base64.b64encode(json.dumps(payload.model_dump(mode="json", by_alias=True)).encode()).decode()

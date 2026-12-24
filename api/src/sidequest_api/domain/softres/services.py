@@ -156,6 +156,11 @@ def raid_loot(slug: str) -> dict:
     return raid
 
 
+def _raid_slug(name: str) -> str | None:
+    """The slug of the raid with this display name, e.g. ``hyjal-summit`` for ``Hyjal Summit``."""
+    return next((slug for slug, raid in _raid_catalog().items() if raid["name"] == name), None)
+
+
 def raid_name_and_size(slug: str) -> tuple[str, int] | None:
     """``(name, size)`` for a known raid slug, or ``None`` if ``slug`` is unknown."""
     raid = _raid_catalog().get(slug)
@@ -339,6 +344,12 @@ def _quality_int(label: str) -> int:
     """A Battle.net-resolved extra item's quality label back to the SQS1 export's OneForAll int."""
     return _QUALITY_INT_BY_LABEL.get(label, 1)
 
+
+_UNHASHED_ADDON_FIELDS = {"loot", "ended_at", "loot_only", "create", "items"}
+"""Not part of an addon update's identity: saved separately, or only describe the picks that are."""
+
+_ADDON_SHEET_AGE = timedelta(days=14)
+_ADDON_SHEET_LIMIT = 3
 
 _CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
@@ -1603,11 +1614,44 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
     # --- Addon/CSV exports ---------------------------------------------------------------------------------------
 
     async def build_addon_export(self, sheet: SoftresSheetRow, *, base_url: str) -> SoftresAddonExport:
-        """Builds the ``SQS1:`` string the leader pastes into the SideQuest addon.
+        """Builds the ``SQS1:`` string the leader pastes into the SideQuest addon."""
+        now = datetime.now(UTC)
+        payload = await self._addon_payload(sheet, base_url=base_url, now=now)
+        encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+        return SoftresAddonExport(payload=f"{SOFTRES_ADDON_PREFIX}{encoded}", generated_at=now)
 
-        ``url`` is absolute: the addon whispers it to players, who are never on the site.
+    async def member_addon_sheets(self, member: Member, *, base_url: str) -> list[dict[str, object]]:
+        """``member``'s newest open sheets for their addon, each saying what the site last took from it.
+
+        ``addon.changed`` is true when someone changed the sheet on the site since that update, so the addon knows
+        whether its own copy is still the newest.
         """
         now = datetime.now(UTC)
+        sheets = await self.repository.session.scalars(
+            select(SoftresSheetRow)
+            .where(
+                SoftresSheetRow.created_by == member.id,
+                SoftresSheetRow.deleted_at.is_(None),
+                SoftresSheetRow.ended_at.is_(None),
+                SoftresSheetRow.created_at > now - _ADDON_SHEET_AGE,
+            )
+            .order_by(SoftresSheetRow.created_at.desc())
+            .limit(_ADDON_SHEET_LIMIT)
+        )
+        payloads = []
+        for sheet in sheets.all():
+            payload = await self._addon_payload(sheet, base_url=base_url, now=now)
+            if sheet.addon_generated_at is not None:
+                payload["addon"] = {
+                    "generated_at": sheet.addon_generated_at.astimezone(UTC).isoformat().replace("+00:00", "Z"),
+                    "seq": sheet.addon_seq,
+                    "changed": _sheet_fingerprint(sheet, await self._entries(sheet.id)) != sheet.addon_fingerprint,
+                }
+            payloads.append(payload)
+        return payloads
+
+    async def _addon_payload(self, sheet: SoftresSheetRow, *, base_url: str, now: datetime) -> dict[str, object]:
+        """``url`` is absolute: the addon whispers it to players, who are never on the site."""
         entries = await self._entries(sheet.id)
         item_by_id: dict[int, dict] = {}
         raid = _raid_catalog().get(sheet.raid, {})
@@ -1658,8 +1702,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         discord_status = await self._discord_status(sheet, now=now)
         if discord_status == "ready" and sheet.discord_invite_url:
             payload["discord"] = sheet.discord_invite_url
-        encoded = base64.b64encode(json.dumps(payload).encode()).decode()
-        return SoftresAddonExport(payload=f"{SOFTRES_ADDON_PREFIX}{encoded}", generated_at=now)
+        return payload
 
     async def build_gargul_export(self, sheet: SoftresSheetRow, *, base_url: str) -> SoftresAddonExport:
         """Builds the string Gargul imports: base64 of zlib-compressed JSON, as softres.it's own Gargul export.
@@ -1967,6 +2010,70 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             await self.repository.session.flush()
         return changed
 
+    async def _create_from_addon(self, update: SoftresAddonUpdate, actor: Member) -> SoftresSheetRow:
+        """Adds the sheet ``actor`` started in game under the code their addon already shared with the raid."""
+        slug = _raid_slug(update.raid)
+        if update.create is None or slug is None:
+            msg = f"No soft-reserves sheet {update.code}"
+            raise NotFoundException(msg)
+        session = self.repository.session
+        sheet = SoftresSheetRow(
+            code=update.code,
+            raid=slug,
+            title=update.create.title,
+            reserves_per_player=update.create.reserves,
+            allow_double=update.create.allow_double,
+            created_by=actor.id,
+        )
+        session.add(sheet)
+        try:
+            await session.flush()
+        except IntegrityError as exc:  # The code belongs to a deleted sheet, or to one made this instant.
+            await session.rollback()
+            msg = f"The website can't use the code {update.code}. Start a new sheet."
+            raise HTTPException(status_code=HTTP_409_CONFLICT, detail=msg) from exc
+        await session.refresh(sheet)
+        await self._log(
+            sheet.id,
+            action="created",
+            character=None,
+            before=[],
+            after=[],
+            actor=f"Addon: {actor.display_name}",
+            commit=False,
+        )
+        return sheet
+
+    async def _save_loot_only(self, update: SoftresAddonUpdate, actor: Member) -> dict[str, str]:
+        """Keeps the loot log of ``actor``'s own sheet. Raiders with the same sheet send theirs too; ignore those."""
+        sheet = await self.repository.session.scalar(
+            select(SoftresSheetRow)
+            .where(SoftresSheetRow.code == update.code, SoftresSheetRow.deleted_at.is_(None))
+            .with_for_update()
+        )
+        if sheet is None or sheet.created_by != actor.id or update.loot is None:
+            return self._addon_unchanged(None, "No sheet of yours to add this loot to.")
+        loot = [row.model_dump(by_alias=True, exclude_none=True) for row in update.loot]
+        if loot == sheet.loot:
+            return self._addon_unchanged(None, "This loot was already saved.")
+        sheet.loot, sheet.loot_by = loot, actor.id
+        await self.repository.session.flush()
+        return {"status": "applied", "message": "Loot saved."}
+
+    def _add_addon_items(self, sheet: SoftresSheetRow, update: SoftresAddonUpdate) -> None:
+        """Lists items reserved in game that aren't raid drops, so their reserves are valid here too."""
+        known = self._all_item_ids(sheet)
+        extra = [
+            {"id": item.id, "name": item.name, "slot": "", "quality": QUALITY_LABELS.get(item.quality, "COMMON")}
+            for item in {item.id: item for item in update.items}.values()
+            if item.id not in known
+        ]
+        if len(sheet.extra_items) + len(extra) > MAX_EXTRA_ITEMS:
+            msg = f"At most {MAX_EXTRA_ITEMS} extra items"
+            raise ValidationException(msg)
+        if extra:
+            sheet.extra_items = [*sheet.extra_items, *extra]
+
     async def apply_addon_update(
         self,
         payload: str,
@@ -1989,6 +2096,8 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         if expected_code is not None and update.code != expected_code:
             msg = "This payload is for a different sheet"
             raise ValidationException(msg)
+        if update.loot_only:
+            return await self._save_loot_only(update, actor)
 
         session = self.repository.session
         statement = (
@@ -1998,8 +2107,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         )
         sheet = (await session.execute(statement)).scalar_one_or_none()
         if sheet is None:
-            msg = f"No soft-reserves sheet {update.code}"
-            raise NotFoundException(msg)
+            sheet = await self._create_from_addon(update, actor)
         if sheet.created_by != actor.id and not acting_as_officer:
             msg = "Not this sheet's creator or an officer"
             raise PermissionDeniedException(msg)
@@ -2016,7 +2124,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             await session.commit()
             sheet = (await session.execute(statement.execution_options(populate_existing=True))).scalar_one()
 
-        payload_hash = hashlib.sha256(update.model_dump_json(exclude={"loot", "ended_at"}).encode()).hexdigest()
+        payload_hash = hashlib.sha256(update.model_dump_json(exclude=_UNHASHED_ADDON_FIELDS).encode()).hexdigest()
         kept = "Loot saved." if saved else None
         try:
             entries = await self._addon_update_base(sheet, update, payload_hash)
@@ -2027,6 +2135,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             return self._addon_unchanged(kept, "This raid has ended. The website kept its own reserves.")
         if entries is None:
             return self._addon_unchanged(kept, "This update was already applied.")
+        self._add_addon_items(sheet, update)
         validated_plan = self._validate_addon_update(sheet, update)
 
         now = datetime.now(UTC)

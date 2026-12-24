@@ -451,6 +451,22 @@ class SoftresRecap(BaseModel):
     bosses: list[SoftresRecapBoss]
 
 
+class SoftresAddonCreate(BaseModel):
+    """Settings of a sheet the leader started in game, used once if the site doesn't have its code yet."""
+
+    title: str = Field(min_length=1, max_length=SOFTRES_SHEET_TITLE_MAX_LENGTH)
+    reserves: int = Field(ge=MIN_RESERVES_PER_PLAYER, le=MAX_RESERVES_PER_PLAYER)
+    allow_double: bool = False
+
+
+class SoftresAddonItem(BaseModel):
+    """An item reserved in game that isn't in the raid's loot table."""
+
+    id: int = Field(ge=1, le=2_147_483_647)
+    name: str = Field(min_length=1, max_length=100)
+    quality: int = Field(default=1, ge=0, le=5)
+
+
 class SoftresAddonUpdate(BaseModel):
     """A decoded `SQR1:` addon-return payload: a GM's offline soft-reserve edits and boss kills, merged back.
 
@@ -476,6 +492,9 @@ class SoftresAddonUpdate(BaseModel):
     ended_at: int | None = Field(
         default=None, ge=1_700_000_000, le=4_000_000_000, description="Unix seconds when the leader ended the raid."
     )
+    loot_only: bool = Field(default=False, description="Save `loot` and nothing else. Sent without website sync on.")
+    create: SoftresAddonCreate | None = None
+    items: list[SoftresAddonItem] = Field(default_factory=list, max_length=MAX_EXTRA_ITEMS)
 
 
 class SoftresAddonUpload(BaseModel):

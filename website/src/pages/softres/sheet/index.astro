@@ -333,8 +333,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       <p class="status" id="export-status" role="status"></p>
       <form id="addon-apply-form" class="form" hidden>
         <p class="aside">
-          In <code>/sq sr</code>, choose <strong>Export to website</strong>. Companion sends changes on{" "}
-          <code>/reload</code> or logout. To pause sync, open <strong>Sheet</strong>.
+          With Companion running, your in-game changes arrive here on <code>/reload</code> or logout. Without it, open{" "}
+          <strong>Sheet</strong> in <code>/sq sr</code>, copy the export and paste it below.
         </p>
         <p class="aside softres-addon-warn">
           A manual update replaces SRs and HRs, removes absent entries and updates the boss plan and kills. Newer
@@ -1051,7 +1051,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       recapSummary.textContent = summary.join(" · ");
       if (drops === 0 && sheet.can_manage) {
         recapSummary.textContent +=
-          ". To add loot, open Reserves > History in SideQuest, click End raid, then type /reload.";
+          ". Loot arrives when whoever made this sheet types /reload in game with Companion running.";
       }
       recapBosses.innerHTML = recap.bosses.map((boss) => recapBossHtml(boss, timeFormat)).join("");
       refreshWowheadLinks();
