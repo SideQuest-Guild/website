@@ -40,6 +40,7 @@ from sidequest_common.schemas import (
     SoftresAddonExport,
     SoftresBattlenetIdentity,
     SoftresBoss,
+    SoftresBossPlan,
     SoftresChange,
     SoftresCharacter,
     SoftresDiscordAck,
@@ -134,6 +135,18 @@ def raid_name_and_size(slug: str) -> tuple[str, int] | None:
     """``(name, size)`` for a known raid slug, or ``None`` if ``slug`` is unknown."""
     raid = _raid_catalog().get(slug)
     return (raid["name"], raid["size"]) if raid is not None else None
+
+
+_PSEUDO_BOSS_NAMES = {"Trash", "Unassigned", "Added by the leader"}
+"""Boss-group labels that are never real encounters: never valid in a boss plan or boss-kill status."""
+
+
+def _encounter_names(slug: str) -> list[str]:
+    """Every real encounter for raid ``slug``, in catalog order (excludes trash/unassigned/leader-added loot)."""
+    raid = _raid_catalog().get(slug)
+    if raid is None:
+        return []
+    return [boss["name"] for boss in raid["bosses"] if boss["name"] not in _PSEUDO_BOSS_NAMES]
 
 
 def _raid_item_ids(slug: str) -> set[int]:
@@ -371,7 +384,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
 
     async def _set_boss_status(self, sheet: SoftresSheetRow, name: str, *, down: bool) -> None:
         bosses = _raid_catalog()[sheet.raid]["bosses"]
-        if name in {"Trash", "Unassigned"} or not any(boss["name"] == name for boss in bosses):
+        if name in _PSEUDO_BOSS_NAMES or not any(boss["name"] == name for boss in bosses):
             msg = "Choose a boss from this raid."
             raise ValidationException(msg)
         # Two officers can mark different kills from stale copies of the same sheet.
@@ -382,6 +395,22 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         else:
             marked.discard(name)
         sheet.downed_bosses = [boss["name"] for boss in bosses if boss["name"] in marked]
+
+    @staticmethod
+    def _validate_boss_plan(sheet: SoftresSheetRow, plan: SoftresBossPlan) -> dict:
+        """Validates ``plan`` against the sheet's raid.
+
+        ``order`` must be exactly its real encounters, once each; ``skipped`` may only name encounters already in
+        ``order``. Never touches picks or kills.
+        """
+        encounters = set(_encounter_names(sheet.raid))
+        if len(set(plan.order)) != len(plan.order) or set(plan.order) != encounters:
+            msg = "The boss plan must list each of this raid's bosses exactly once."
+            raise ValidationException(msg)
+        if len(set(plan.skipped)) != len(plan.skipped) or not set(plan.skipped) <= set(plan.order):
+            msg = "Skipped bosses must be drawn from the boss plan's order, without duplicates."
+            raise ValidationException(msg)
+        return {"order": list(plan.order), "skipped": list(plan.skipped)}
 
     @staticmethod
     def _apply_lock(sheet: SoftresSheetRow, data: SoftresSheetUpdate, now: datetime) -> str:
@@ -409,6 +438,8 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         now = datetime.now(UTC)
         if data.boss_status is not None:
             await self._set_boss_status(sheet, data.boss_status.name, down=data.boss_status.down)
+        if data.boss_plan is not None:
+            sheet.boss_plan = self._validate_boss_plan(sheet, data.boss_plan)
         if data.title is not None:
             sheet.title = data.title
         if "starts_at" in data.model_fields_set:
@@ -1125,6 +1156,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             note=sheet.note,
             hard_reserves=list(sheet.hard_reserves),
             downed_bosses=sheet.downed_bosses,
+            boss_plan=SoftresBossPlan(**sheet.boss_plan) if sheet.boss_plan else None,
             extra_items=[
                 SoftresItem(id=item["id"], name=item["name"], slot=item["slot"], quality=item["quality"], boss=None)
                 for item in sheet.extra_items
@@ -1220,7 +1252,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             for item_id in sorted(wanted_ids)
         ]
         name_size = raid_name_and_size(sheet.raid)
-        payload = {
+        payload: dict[str, object] = {
             "v": 1,
             "code": sheet.code,
             "url": f"{base_url}/softres/sheet/?id={sheet.code}",
@@ -1243,6 +1275,8 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 for entry in entries
             ],
         }
+        if sheet.boss_plan:
+            payload["boss_plan"] = sheet.boss_plan
         discord_status = await self._discord_status(sheet, now=now)
         if discord_status == "ready" and sheet.discord_invite_url:
             payload["discord"] = sheet.discord_invite_url

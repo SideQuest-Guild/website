@@ -268,7 +268,10 @@ Players pick their reserves from that raid's loot table, identifying with Discor
 Battle.net, both, or just a typed character name. Members who linked Battle.net through the guild don't need a second
 sign-in. The leader and officers can mark bosses down or undo a kill beside the guide and video links, even after
 locking the sheet. Defeated bosses collapse without losing picks. Anyone can select a boss's name to see the loot
-again without changing the kill status. The leader can fix a name or class, see
+again without changing the kill status. Under **Leader tools → Boss order & skips**, use **Up** and **Down**
+to set the route. **Not this run** hides a boss without marking it dead or deleting reserves. For one wing,
+choose **Skip all** and then **Include** its bosses. Use **Copy for addon** again to bring the plan into the game.
+When adding or editing a player, search by item name, boss, slot or item ID. The leader can fix a name or class, see
 the full change history, and copy either the `SQS1:` string for the SideQuest addon (shows reservations against the
 live raid roster and announces reservers when loot drops) or a CSV. `make softres-loot` refreshes the raid guides
 and reserve lists together from OneForAll and [wowtbc.gg](https://wowtbc.gg/warcraftforever/loot-tables/raids/).

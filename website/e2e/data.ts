@@ -4083,6 +4083,7 @@ export const SOFTRES_SHEET: SoftresSheet = {
   note: "Bring flasks and be on time.",
   hard_reserves: [278208],
   downed_bosses: [],
+  boss_plan: null,
   extra_items: [],
   leader_name: "Wanderer",
   can_manage: false,

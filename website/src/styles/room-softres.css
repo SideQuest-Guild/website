@@ -204,6 +204,84 @@
 }
 
 /* ——— Loot table ——— */
+.run-actions:not([hidden]),
+#run-rows li {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+}
+.run-actions .aside {
+  margin: 0;
+}
+#boss-plan {
+  margin-top: 16px;
+  scroll-margin-block: 80px;
+}
+#run-rows button {
+  scroll-margin-block: 76px;
+}
+#run-rows {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 16px;
+  counter-reset: encounter;
+}
+#run-rows li {
+  padding: 4px 0;
+  border-top: 1px solid var(--stone-2);
+  counter-increment: encounter;
+}
+#run-rows span {
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+}
+#run-rows span::before {
+  content: counter(encounter, decimal-leading-zero);
+  display: inline-block;
+  width: 2em;
+  font-variant-numeric: tabular-nums;
+  color: var(--mist-2);
+}
+#boss-plan button {
+  background: transparent;
+  border: 1px solid var(--stone);
+  padding: 6px 12px;
+  min-height: 40px;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+#boss-plan button[data-plan="skip"] {
+  min-width: 126px;
+}
+#boss-plan button:disabled,
+#run-rows .skipped span {
+  color: var(--mist-2);
+  cursor: default;
+}
+#boss-plan button:enabled:is(:hover, :focus-visible),
+#run-rows .skipped [data-plan="skip"] {
+  color: var(--gold-hi);
+  border-color: var(--gold-2);
+}
+@media (max-width: 640px) {
+  #run-rows span {
+    flex-basis: 100%;
+  }
+  #run-rows li {
+    gap: 6px;
+    padding: 10px 0;
+  }
+  #boss-plan button {
+    padding: 6px 8px;
+    min-height: 44px;
+  }
+  #boss-plan button[data-plan="skip"] {
+    min-width: 0;
+    margin-left: auto;
+  }
+}
 .softres-filters {
   display: flex;
   flex-wrap: wrap;
@@ -510,6 +588,48 @@
 }
 #sheet-content .chamber-title {
   scroll-margin-top: 90px;
+}
+.reserve-search {
+  position: relative;
+}
+.reserve-search [role="listbox"] {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 3px);
+  inset-inline: 0;
+  max-height: min(230px, 40vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--night-2);
+  border: 1px solid var(--stone);
+  box-shadow: 0 8px 20px rgba(4, 8, 16, 0.4);
+}
+.reserve-search [role="listbox"].above {
+  top: auto;
+  bottom: 50px;
+}
+.reserve-search :is([role="option"], [role="status"]) {
+  margin: 0;
+  padding: 9px 12px;
+  color: var(--ink);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.reserve-search [role="option"] {
+  cursor: pointer;
+}
+.reserve-search [role="option"] + [role="option"] {
+  border-top: 1px solid var(--stone-2);
+}
+.reserve-search [role="option"]:is(:hover, [aria-selected="true"]) {
+  color: var(--gold-hi);
+  background: var(--royal);
+}
+.reserve-search small {
+  display: block;
+  margin-top: 3px;
+  color: var(--mist);
+  font-size: 0.875em;
 }
 .roster-editor {
   padding: 12px 0 20px;

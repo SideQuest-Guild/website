@@ -169,6 +169,27 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       <p class="aside" id="loot-hidden-note" hidden>
         Other players' reserves are hidden until this sheet locks.
       </p>
+      <div class="run-actions" id="run-actions" hidden>
+        <button type="button" class="btn-quiet" aria-controls="boss-plan" aria-expanded="false" id="plan-run">
+          Plan run
+        </button>
+        <span id="run-summary" class="aside"></span>
+      </div>
+      <p class="status" id="plan-status" role="status"></p>
+      <div id="boss-plan" hidden>
+        <div class="run-actions">
+          <button type="button" data-plan="all">
+            Include all
+          </button>
+          <button type="button" data-plan="none">
+            Skip all
+          </button>
+          <button type="button" data-plan="reset">
+            Reset order
+          </button>
+        </div>
+        <ol id="run-rows"></ol>
+      </div>
       <div class="softres-filters">
         <div class="field">
           <label for="loot-search">Search</label>
@@ -261,6 +282,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       </div>
       <p class="status" id="export-status" role="status"></p>
       <div class="leader-options">
+        <button type="button" id="plan-shortcut">
+          Boss order & skips
+        </button>
         <button type="button" aria-controls="add-entry-form" aria-expanded="false">
           Add player
         </button>
@@ -538,6 +562,11 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const picksStatusEl = requireElement("picks-status");
     const bossesEl = requireElement("loot-bosses");
     const bossProgressEl = requireElement("boss-progress");
+    const planButton = requireElement<HTMLButtonElement>("plan-run");
+    const planShortcut = requireElement<HTMLButtonElement>("plan-shortcut");
+    const planPanel = requireElement("boss-plan");
+    const planRows = requireElement("run-rows");
+    const planStatus = requireElement("plan-status");
     const raidGuideLookupEl = document.getElementById("raid-guide-lookup");
     const raidGuideLookup: Record<
       string,
@@ -912,6 +941,112 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       return [...matched.map((m) => m.boss), ...unmatched, ...trash];
     }
 
+    let savingPlan = false;
+    function togglePlan(open: boolean) {
+      planPanel.hidden = !open;
+      planButton.setAttribute("aria-expanded", String(open));
+      planButton.textContent = open ? "Done planning" : "Plan run";
+    }
+    planButton.addEventListener("click", () => togglePlan(Boolean(planPanel.hidden)), { signal });
+    planShortcut.addEventListener(
+      "click",
+      () => {
+        togglePlan(true);
+        planButton.focus({ preventScroll: true });
+        planButton.scrollIntoView({ block: "center" });
+      },
+      { signal },
+    );
+
+    function runOrder(bosses: SoftresBoss[]) {
+      const order = sheet?.boss_plan?.order;
+      if (!order) return bosses;
+      const rank = new Map(order.map((name, i) => [name, i]));
+      return bosses.toSorted((a, b) => (rank.get(a.name) ?? Infinity) - (rank.get(b.name) ?? Infinity));
+    }
+
+    function renderPlan(bosses: SoftresBoss[], skipped: Set<string>) {
+      const encounters = bosses.filter(isEncounter);
+      const canPlan = sheet?.can_manage && encounters.length > 0;
+      requireElement("run-actions").hidden = !canPlan;
+      planShortcut.hidden = !canPlan;
+      if (!canPlan) {
+        togglePlan(false);
+        return;
+      }
+      const left = encounters.filter((boss) => !skipped.has(boss.name)).length;
+      requireElement("run-summary").textContent =
+        `${left} of ${encounters.length} included · Reorder or skip bosses without losing picks.`;
+      planRows.innerHTML = encounters
+        .map(({ name }, i) => {
+          const title = escapeHtml(name);
+          const omit = skipped.has(name);
+          return `<li data-name="${title}" class="${omit ? "skipped" : ""}">
+          <span>${title}</span>
+          <button type="button" data-plan="up" aria-label="Move ${title} up" ${i === 0 ? "disabled" : ""}>Up</button>
+          <button type="button" data-plan="down" aria-label="Move ${title} down" ${i === encounters.length - 1 ? "disabled" : ""}>Down</button>
+          <button type="button" data-plan="skip" aria-label="${omit ? `Include ${title}` : `${title}: Not this run`}">${omit ? "Include" : "Not this run"}</button>
+        </li>`;
+        })
+        .join("");
+    }
+
+    async function updatePlan(button: HTMLButtonElement) {
+      if (!sheet?.can_manage || !raid || savingPlan) return;
+      const action = button.dataset.plan;
+      const name = button.closest<HTMLElement>("[data-name]")?.dataset.name ?? "";
+      const standard = orderedBosses(raid).filter(isEncounter);
+      const order = (action === "reset" ? standard : runOrder(standard)).map((boss) => boss.name);
+      const skipped = new Set(sheet.boss_plan?.skipped);
+      const i = order.indexOf(name);
+      if (action === "all") skipped.clear();
+      else if (action === "none") order.forEach((boss) => skipped.add(boss));
+      else if (action === "skip") {
+        if (skipped.has(name)) skipped.delete(name);
+        else skipped.add(name);
+      } else if (action === "up" || action === "down") {
+        const next = i + (action === "up" ? -1 : 1);
+        if (i < 0 || !order[next]) return;
+        [order[i], order[next]] = [order[next], order[i]];
+      }
+      savingPlan = true;
+      planStatus.dataset.tone = "loading";
+      planStatus.textContent = "Saving boss plan…";
+      planPanel.inert = true;
+      try {
+        const updated = await apiFetch<SoftresSheet>(`/api/softres/${code}`, {
+          method: "PATCH",
+          body: JSON.stringify({ boss_plan: { order, skipped: order.filter((boss) => skipped.has(boss)) } }),
+          signal,
+        });
+        if (!updated.boss_plan) throw new Error("The server did not save this plan.");
+        sheet.boss_plan = updated.boss_plan;
+        planStatus.dataset.tone = "";
+        planStatus.textContent = "Boss plan saved.";
+        renderLoot();
+      } catch (err) {
+        planStatus.dataset.tone = "error";
+        planStatus.textContent = `Could not save the boss plan. ${statusMessage(err)}`;
+      } finally {
+        savingPlan = false;
+        planPanel.inert = false;
+        const row = name ? `[data-name="${CSS.escape(name)}"] ` : "";
+        const focus =
+          planPanel.querySelector<HTMLButtonElement>(`${row}[data-plan="${action}"]:enabled`) ??
+          planPanel.querySelector<HTMLButtonElement>(`${row}[data-plan="skip"]`);
+        focus?.focus({ preventScroll: true });
+        focus?.scrollIntoView({ block: "nearest" });
+      }
+    }
+    planPanel.addEventListener(
+      "click",
+      (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>("button[data-plan]");
+        if (button) void updatePlan(button);
+      },
+      { signal },
+    );
+
     let savingBoss = false;
     const expandedKills = new Set<string>();
 
@@ -991,16 +1126,19 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         return;
       }
       lootHiddenNoteEl.hidden = !sheet.hidden;
-      const count = raid.bosses.filter(isEncounter).length;
-      bossProgressEl.textContent = count ? `${sheet.downed_bosses.length} of ${count} bosses down` : "";
+      const bosses = runOrder(orderedBosses(raid));
+      const skipped = new Set(sheet.boss_plan?.skipped);
+      renderPlan(bosses, skipped);
+      const included = bosses.filter((boss) => !skipped.has(boss.name));
+      const count = included.filter(isEncounter).length;
+      const down = sheet.downed_bosses.filter((name) => !skipped.has(name)).length;
+      bossProgressEl.textContent = count ? `${down} of ${count} bosses down` : skipped.size ? "No bosses planned" : "";
       const query = searchInput.value.trim().toLowerCase();
       const slot = slotSelect.value;
       const qualities = new Set(
         Array.from(qualityOptionsEl.querySelectorAll<HTMLInputElement>("input:checked")).map((el) => el.value),
       );
-      const groups = orderedBosses(raid)
-        .map((boss) => bossGroupHtml(boss, query, slot, qualities))
-        .filter(Boolean);
+      const groups = included.map((boss) => bossGroupHtml(boss, query, slot, qualities)).filter(Boolean);
       if (sheet.extra_items.length > 0) {
         const addedBoss: SoftresBoss = { name: "Added by the leader", loot: sheet.extra_items };
         const added = bossGroupHtml(addedBoss, query, slot, qualities);
@@ -1307,7 +1445,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       async (event) => {
         event.preventDefault();
         if (editSave.disabled) return;
-        const items = Array.from(editReserves.querySelectorAll("select"), (s) => Number(s.value)).filter(Boolean);
+        const items = readPicks(editReserves);
+        if (!items) return;
         if (!items.length || (!sheet?.allow_double && new Set(items).size !== items.length)) {
           editError.textContent = !items.length ? "Pick at least one item." : "Pick different items on this sheet.";
           return;
@@ -1353,22 +1492,130 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
 
     // ——— Leader tools ———
 
+    function readPicks(container: HTMLElement): number[] | null {
+      const picks: number[] = [];
+      for (const input of container.querySelectorAll("input")) {
+        if (!input.value.trim()) continue;
+        const id = Number(input.dataset.itemId);
+        if (!itemsById.has(id) || sheet?.hard_reserves.includes(id)) {
+          input.setCustomValidity("Select a matching item or clear this reserve.");
+          input.reportValidity();
+          return null;
+        }
+        picks.push(id);
+      }
+      return picks;
+    }
+
     function renderPickFields(container: HTMLElement, picks: number[]): void {
       if (!sheet) return;
-      const hard = sheet.hard_reserves;
-      const options = [...itemsById.values()]
-        .filter((item) => !hard.includes(item.id))
-        .toSorted((a, b) => a.name.localeCompare(b.name))
-        .map((item) => `<option value="${item.id}">${escapeHtml(item.name)}</option>`)
-        .join("");
-      container.innerHTML = Array.from({ length: sheet.reserves_per_player }, (_, i) => {
+      container.replaceChildren();
+      for (let i = 0; i < sheet.reserves_per_player; i++) {
         const id = `${container.id}-${i}`;
-        return `<div class="field"><label for="${id}">Reserve ${i + 1}</label>
-          <select id="${id}"><option value="">No pick</option>${options}</select></div>`;
-      }).join("");
-      container.querySelectorAll("select").forEach((select, i) => {
-        select.value = String(picks[i] || "");
-      });
+        const field = document.createElement("div");
+        field.className = "field reserve-search";
+        field.innerHTML = `<label for="${id}">Reserve ${i + 1}</label>
+          <input id="${id}" type="search" role="combobox" autocomplete="off" spellcheck="false"
+            placeholder="Item, boss, slot or ID" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-results" />
+          <div id="${id}-results" role="listbox" aria-label="Reserve ${i + 1} items" hidden></div>`;
+        const input = field.querySelector("input")!;
+        const results = field.querySelector("div")!;
+        let active = -1;
+        function close() {
+          results.hidden = true;
+          input.setAttribute("aria-expanded", "false");
+          input.removeAttribute("aria-activedescendant");
+          active = -1;
+        }
+        function select(item: SoftresItem) {
+          input.value = item.name;
+          input.dataset.itemId = String(item.id);
+          input.setCustomValidity("");
+          close();
+        }
+        function highlight(index: number) {
+          results.children[active]?.setAttribute("aria-selected", "false");
+          const option = results.children[index];
+          if (!option) return;
+          active = index;
+          option.setAttribute("aria-selected", "true");
+          input.setAttribute("aria-activedescendant", option.id);
+          option.scrollIntoView({ block: "nearest" });
+        }
+        function search() {
+          const query = input.dataset.itemId ? "" : input.value.trim().toLowerCase();
+          const terms = query.split(/\s+/);
+          const matches = [...itemsById.values()]
+            .filter((item) => {
+              if (sheet?.hard_reserves.includes(item.id)) return false;
+              if (item.boss && sheet?.boss_plan?.skipped.includes(item.boss)) return false;
+              const text = `${item.name} ${item.boss ?? ""} ${item.slot} ${item.id}`.toLowerCase();
+              return terms.every((term) => text.includes(term));
+            })
+            .toSorted((a, b) => a.name.localeCompare(b.name));
+          results.innerHTML =
+            matches
+              .map((item) => {
+                const detail = [item.boss, item.slot, `#${item.id}`].filter(Boolean).join(" · ");
+                return `<div role="option" id="${id}-${item.id}" data-id="${item.id}" aria-selected="false">
+              <span>${escapeHtml(item.name)}</span><small>${escapeHtml(detail)}</small></div>`;
+              })
+              .join("") || `<p role="status">No matching items.</p>`;
+          active = -1;
+          input.removeAttribute("aria-activedescendant");
+          const rect = input.getBoundingClientRect();
+          results.classList.toggle("above", innerHeight - rect.bottom < 230 && rect.top > 260);
+          results.hidden = false;
+          results.scrollTop = 0;
+          input.setAttribute("aria-expanded", "true");
+        }
+        input.addEventListener("focus", () => {
+          const rect = input.getBoundingClientRect();
+          if (rect.top < 64 || rect.bottom > innerHeight - 64)
+            input.scrollIntoView({ block: "center", behavior: "instant" });
+          if (input.dataset.itemId) input.select();
+          search();
+        });
+        input.addEventListener("click", () => {
+          if (results.hidden) search();
+        });
+        input.addEventListener("input", () => {
+          delete input.dataset.itemId;
+          input.setCustomValidity("");
+          search();
+        });
+        input.addEventListener("blur", close);
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !results.hidden) {
+            event.preventDefault();
+            close();
+          } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            if (results.hidden) search();
+            const count = results.querySelectorAll('[role="option"]').length;
+            if (count)
+              highlight(event.key === "ArrowDown" ? (active + 1) % count : active <= 0 ? count - 1 : active - 1);
+          } else if (event.key === "Enter" && !results.hidden) {
+            if (input.dataset.itemId && active < 0) {
+              close();
+              return;
+            }
+            event.preventDefault();
+            const option = results.children[Math.max(0, active)];
+            const item = itemsById.get(Number(option?.getAttribute("data-id")));
+            if (item) select(item);
+          }
+        });
+        results.addEventListener("mousedown", (event) => event.preventDefault());
+        results.addEventListener("click", (event) => {
+          const option = (event.target as Element).closest<HTMLElement>("[data-id]");
+          const item = itemsById.get(Number(option?.dataset.id));
+          if (item) select(item);
+        });
+        const existing = itemsById.get(picks[i]);
+        if (existing) select(existing);
+        container.append(field);
+      }
     }
 
     const tools = leaderChamberEl.querySelectorAll<HTMLButtonElement>("button[aria-controls]");
@@ -1382,10 +1629,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
             other.setAttribute("aria-expanded", String(expanded));
             requireElement(other.getAttribute("aria-controls")!).hidden = !expanded;
           }
-          if (opening && !addEntryForm.hidden) {
+          if (opening && !addEntryForm.hidden && aeItemsInput.childElementCount !== sheet?.reserves_per_player) {
             renderPickFields(
               aeItemsInput,
-              Array.from(aeItemsInput.querySelectorAll("select"), (el) => Number(el.value)),
+              Array.from(aeItemsInput.querySelectorAll("input"), (el) => Number(el.dataset.itemId)),
             );
           }
         },
@@ -1558,7 +1805,13 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       "submit",
       (event) => {
         event.preventDefault();
-        const items = Array.from(aeItemsInput.querySelectorAll("select"), (el) => Number(el.value)).filter(Boolean);
+        const items = readPicks(aeItemsInput);
+        if (!items) return;
+        if (!sheet?.allow_double && new Set(items).size !== items.length) {
+          addEntryStatusEl.dataset.tone = "error";
+          addEntryStatusEl.textContent = "Pick different items on this sheet.";
+          return;
+        }
         if (items.length === 0) {
           addEntryStatusEl.dataset.tone = "error";
           addEntryStatusEl.textContent = "Choose at least one reserve.";
@@ -1576,6 +1829,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           try {
             await apiFetch(`/api/softres/${code}/entries`, { method: "POST", body: JSON.stringify(body), signal });
             addEntryForm.reset();
+            renderPickFields(aeItemsInput, []);
             addEntryStatusEl.dataset.tone = "";
             addEntryStatusEl.textContent = "Added.";
             await refresh();

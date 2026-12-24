@@ -44,6 +44,7 @@ class SoftresSheet(UUIDAuditBase):
     note: Mapped[str] = mapped_column(Text, default="")
     hard_reserves: Mapped[list[int]] = mapped_column(JsonB, default=list)
     downed_bosses: Mapped[list[str]] = mapped_column(JsonB, default=list, server_default="[]")
+    boss_plan: Mapped[dict | None] = mapped_column(JsonB, default=None)
     extra_items: Mapped[list[dict]] = mapped_column(JsonB, default=list)
     created_by: Mapped[int] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
     discord_status: Mapped[str | None] = mapped_column(String(20), default=None)

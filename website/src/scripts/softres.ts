@@ -57,6 +57,7 @@ export type SoftresSheet = {
   note: string;
   hard_reserves: number[];
   downed_bosses: string[];
+  boss_plan: { order: string[]; skipped: string[] } | null;
   extra_items: SoftresItem[];
   leader_name: string;
   can_manage: boolean;
@@ -126,6 +127,7 @@ export type SoftresSettingsBody = {
   note?: string;
   hard_reserves?: number[];
   boss_status?: { name: string; down: boolean };
+  boss_plan?: NonNullable<SoftresSheet["boss_plan"]>;
   extra_items?: number[];
   /** PATCH only: `true` sets `locked_at` now, `false` clears `locked_at` AND `locks_at`. */
   locked?: boolean;

@@ -50,12 +50,14 @@ test("leader tools open above the roster and keep player picks while switching p
   ).toBe(true);
   await tools.getByRole("button", { name: "Add player" }).click();
   const pick = tools.getByLabel("Reserve 1", { exact: true });
-  await pick.selectOption({ label: "Dreampiercer" });
+  await pick.fill("bandalar");
+  await expect(tools.getByRole("option", { name: /Seed of Eternity/ })).toHaveCount(0);
+  await tools.getByRole("option", { name: /Dreampiercer/ }).click();
   await tools.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(pick).toBeHidden();
   await expect(tools.getByLabel("Start time")).toBeVisible();
   await tools.getByRole("button", { name: "Add player" }).click();
-  await expect(pick).toHaveValue("278202");
+  await expect(pick).toHaveValue("Dreampiercer");
   await tools.getByRole("button", { name: "History" }).click();
   await expect(tools.locator("#history-list")).toBeVisible();
   await tools.getByRole("button", { name: "History" }).click();
@@ -65,8 +67,9 @@ test("leader tools open above the roster and keep player picks while switching p
   await tools.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.locator('.softres-item-btn[data-item-id="12345"]')).toBeVisible();
   await tools.getByRole("button", { name: "Add player" }).click();
-  await pick.selectOption({ label: "Item 12345" });
-  await expect(pick).toHaveValue("12345");
+  await pick.fill("12345");
+  await pick.press("Enter");
+  await expect(pick).toHaveValue("Item 12345");
 });
 
 test("managers edit and remove the selected UUID without touching other reserves", async ({ page, site }) => {
@@ -79,7 +82,18 @@ test("managers edit and remove the selected UUID without touching other reserves
   const nox = roster.locator("li").filter({ hasText: "Nox Zul" });
   await nox.getByRole("button", { name: "Edit" }).click();
   await expect(page.locator("#edit-character")).toHaveValue("Nox Zul");
-  await page.getByLabel("Reserve 1", { exact: true }).selectOption({ label: "Seed of Unreason" });
+  const pick = page.getByLabel("Reserve 1", { exact: true });
+  await expect(pick).toHaveValue("Dreampiercer");
+  await pick.fill("not a drop");
+  await expect(page.getByText("No matching items.")).toBeVisible();
+  await pick.press("Escape");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(pick).toBeFocused();
+  await pick.fill("trinket unreason");
+  await expect(page.getByRole("option", { name: /Seed of Unreason/ })).toContainText("Ancient of Decay");
+  await pick.press("ArrowDown");
+  await pick.press("Enter");
+  await expect(pick).toHaveValue("Seed of Unreason");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(nox.locator(".everyone-picks")).toHaveText("Seed of Unreason, Dreampiercer");
   await page.reload();
@@ -89,6 +103,37 @@ test("managers edit and remove the selected UUID without touching other reserves
   await expect(nox).toHaveCount(0);
   await expect(roster).toContainText("Zoe Dawnfeather");
   await expect(page.locator("#sheet-entry-count")).toContainText("1 player · 1 soft reserve");
+});
+
+test("boss order and skipped bosses persist without changing reserves or kills", async ({ page, site }) => {
+  site.signIn(OFFICER);
+  await page.goto("/softres/?softres=Pdy8KL6b");
+  await page.getByRole("button", { name: "Import sheet" }).click();
+  await page.getByRole("button", { name: "Boss order & skips" }).click();
+  const plan = page.locator("#run-rows");
+  const loot = page.locator(".softres-boss-heading h3");
+  await plan.getByRole("button", { name: "Move Bandalar down" }).click();
+  await expect(loot.first()).toHaveText("Ancient of Decay");
+  await plan.getByRole("button", { name: "Bandalar: Not this run" }).click();
+  await expect(loot).toHaveCount(1);
+  await expect(page.locator("#boss-progress")).toHaveText("0 of 1 bosses down");
+  await page.reload();
+  await expect(loot).toHaveCount(1);
+  await expect(page.locator("#sheet-entry-count")).toContainText("3 soft reserves");
+  await page.getByRole("button", { name: "Plan run" }).click();
+  await plan.getByRole("button", { name: "Include Bandalar" }).click();
+  await expect(loot.last()).toHaveText("Bandalar");
+  await expect(page.locator("#boss-progress")).toHaveText("0 of 2 bosses down");
+  await page.getByRole("button", { name: "Reset order" }).click();
+  await expect(loot.first()).toHaveText("Bandalar");
+  await page.getByRole("button", { name: "Skip all", exact: true }).click();
+  await expect(loot).toHaveCount(0);
+  await plan.getByRole("button", { name: "Include Ancient of Decay" }).click();
+  await expect(loot).toHaveText(["Ancient of Decay"]);
+  await page.getByRole("button", { name: "Include all", exact: true }).click();
+  await expect(loot).toHaveCount(2);
+  await plan.getByRole("button", { name: "Move Ancient of Decay up" }).click();
+  await expect(loot.first()).toHaveText("Ancient of Decay");
 });
 
 test("an unparsable link shows an error instead of submitting", async ({ page, site }) => {

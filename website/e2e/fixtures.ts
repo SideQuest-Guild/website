@@ -1531,6 +1531,7 @@ export const test = base.extend<{ site: Site }>({
           note: body.note ?? "",
           hard_reserves: [],
           downed_bosses: [],
+          boss_plan: null,
           extra_items: [],
           leader_name: me.display_name,
           can_manage: true,
@@ -1634,6 +1635,7 @@ export const test = base.extend<{ site: Site }>({
         if (body.note !== undefined) {
           softresSheet.note = body.note;
         }
+        if (body.boss_plan) softresSheet.boss_plan = body.boss_plan;
         if (body.boss_status) {
           const { name, down } = body.boss_status;
           softresSheet.downed_bosses = softresSheet.downed_bosses.filter((boss) => boss !== name);

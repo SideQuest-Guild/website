@@ -686,6 +686,85 @@ async def test_boss_progress_is_shared_reversible_and_does_not_change_locked_res
     assert undo.json()["locked"] is True
 
 
+async def _hyjal_encounters(client: AsyncTestClient) -> list[str]:
+    raids = {raid["slug"]: raid for raid in (await client.get("/api/softres/raids")).json()}
+    return [boss["name"] for boss in raids["hyjal-summit"]["bosses"] if boss["name"] != "Trash"]
+
+
+async def test_boss_plan_requires_manager(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9113)
+    path = f"/api/softres/{sheet['code']}"
+    encounters = await _hyjal_encounters(softres_client)
+    plan = {"boss_plan": {"order": encounters, "skipped": []}}
+    async with AsyncTestClient(app=new_softres_app()) as anonymous_client:
+        assert (await anonymous_client.patch(path, json=plan)).status_code == 401
+    async with AsyncTestClient(app=new_softres_app()) as other_member:
+        await login_as(other_member, discord_state, discord_id=9114)
+        assert (await other_member.patch(path, json=plan)).status_code == 403
+    assert (await softres_client.get(path)).json()["boss_plan"] is None
+
+
+async def test_boss_plan_rejects_duplicate_unknown_or_missing_bosses(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9115)
+    path = f"/api/softres/{sheet['code']}"
+    encounters = await _hyjal_encounters(softres_client)
+
+    missing = await softres_client.patch(path, json={"boss_plan": {"order": encounters[:-1], "skipped": []}})
+    assert missing.status_code == 400
+
+    duplicated = [*encounters, encounters[0]]
+    dup_response = await softres_client.patch(path, json={"boss_plan": {"order": duplicated, "skipped": []}})
+    assert dup_response.status_code == 400
+
+    unknown = [*encounters[:-1], "Onyxia"]
+    unknown_response = await softres_client.patch(path, json={"boss_plan": {"order": unknown, "skipped": []}})
+    assert unknown_response.status_code == 400
+
+    for pseudo in ("Trash", "Unassigned", "Added by the leader"):
+        with_pseudo = [*encounters, pseudo]
+        response = await softres_client.patch(path, json={"boss_plan": {"order": with_pseudo, "skipped": []}})
+        assert response.status_code == 400
+
+    not_in_order = await softres_client.patch(path, json={"boss_plan": {"order": encounters, "skipped": ["Onyxia"]}})
+    assert not_in_order.status_code == 400
+
+    duplicate_skip = await softres_client.patch(
+        path, json={"boss_plan": {"order": encounters, "skipped": [encounters[0], encounters[0]]}}
+    )
+    assert duplicate_skip.status_code == 400
+
+    assert (await softres_client.get(path)).json()["boss_plan"] is None
+
+
+async def test_boss_plan_round_trip_reorders_and_skips_without_losing_picks(
+    softres_client: AsyncTestClient, discord_state: dict, new_softres_app
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9116)
+    code = sheet["code"]
+    path = f"/api/softres/{code}"
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        await visitor.put(f"{path}/entry", json={"character": "Plan Picker", "items": [DREAMPIERCER]})
+
+    encounters = await _hyjal_encounters(softres_client)
+    reordered = [encounters[1], encounters[0], *encounters[2:]]
+    skipped = [encounters[1]]
+    saved = await softres_client.patch(path, json={"boss_plan": {"order": reordered, "skipped": skipped}})
+    assert saved.status_code == 200
+    body = saved.json()
+    assert body["boss_plan"] == {"order": reordered, "skipped": skipped}
+    assert body["entries"][0]["items"] == [DREAMPIERCER]
+
+    fetched = await softres_client.get(path)
+    assert fetched.json()["boss_plan"] == {"order": reordered, "skipped": skipped}
+
+    reset = await softres_client.patch(path, json={"boss_plan": {"order": encounters, "skipped": []}})
+    assert reset.json()["boss_plan"] == {"order": encounters, "skipped": []}
+
+
 async def test_manager_route_is_401_when_signed_out(
     softres_client: AsyncTestClient, discord_state: dict, new_softres_app
 ) -> None:
@@ -830,6 +909,26 @@ async def test_addon_export_extra_item_quality_is_mapped_to_an_int(
     decoded = json.loads(base64.b64decode(response.json()["payload"].removeprefix("SQS1:")))
     item = next(item for item in decoded["items"] if item["id"] == 90002)
     assert item["quality"] == 3  # RARE
+
+
+async def test_addon_export_includes_boss_plan_only_when_set(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9037)
+    code = sheet["code"]
+    path = f"/api/softres/{code}"
+
+    unset = await softres_client.get(f"{path}/addon")
+    decoded = json.loads(base64.b64decode(unset.json()["payload"].removeprefix("SQS1:")))
+    assert "boss_plan" not in decoded
+
+    encounters = await _hyjal_encounters(softres_client)
+    skipped = [encounters[-1]]
+    await softres_client.patch(path, json={"boss_plan": {"order": encounters, "skipped": skipped}})
+
+    response = await softres_client.get(f"{path}/addon")
+    decoded = json.loads(base64.b64decode(response.json()["payload"].removeprefix("SQS1:")))
+    assert decoded["boss_plan"] == {"order": encounters, "skipped": skipped}
 
 
 async def test_addon_export_matches_the_reference_fixture_structurally(

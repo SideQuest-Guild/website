@@ -127,6 +127,17 @@ class SoftresSheetDiscord(BaseModel):
     error: str | None = Field(default=None, description="Shown to the leader verbatim; only set when failed.")
 
 
+class SoftresBossPlan(BaseModel):
+    """A leader's reorder/skip plan for a raid's encounters (`SoftresSheet.boss_plan`, `PATCH` body).
+
+    `order` is every real encounter (excluding `Trash`, `Unassigned` and leader-added items), in run order;
+    `skipped` is the subset not run this time. Only changes route and visibility, never picks or kills.
+    """
+
+    order: list[str]
+    skipped: list[str]
+
+
 class SoftresSheet(BaseModel):
     """One soft-reserves sheet, as returned by `GET/POST/PATCH /api/softres[/{code}]`."""
 
@@ -147,6 +158,9 @@ class SoftresSheet(BaseModel):
     note: str
     hard_reserves: list[int]
     downed_bosses: list[str]
+    boss_plan: SoftresBossPlan | None = Field(
+        description="The leader's run order/skip plan for this raid's encounters; `null` until one is saved."
+    )
     extra_items: list[SoftresItem]
     leader_name: str
     can_manage: bool = Field(description="Whether the viewer is the sheet's creator or an officer.")
@@ -236,6 +250,7 @@ class SoftresSheetUpdate(BaseModel):
     note: str | None = Field(default=None, max_length=SOFTRES_SHEET_NOTE_MAX_LENGTH)
     hard_reserves: list[int] | None = None
     boss_status: SoftresBossStatus | None = None
+    boss_plan: SoftresBossPlan | None = None
     extra_items: list[int] | None = Field(default=None, max_length=MAX_EXTRA_ITEMS)
     locked: bool | None = None
 
