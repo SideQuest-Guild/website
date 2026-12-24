@@ -163,7 +163,11 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
   );
 
   function intro({ sheet, items, bosses }: Draft) {
-    const limit = sheet.reserves_per_player;
+    const limit = pickLimit(sheet);
+    const kinds = sheet.boss_plan?.hr_kinds ?? [];
+    const late = ruleLines(sheet)
+      .slice(kinds.length ? 1 : 0)
+      .join(" ");
     el("sr-raid").textContent = sheet.raid_name;
     el("sr-event").textContent = [
       sheet.title,
@@ -172,13 +176,15 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
     ]
       .filter(Boolean)
       .join(" · ");
-    el("sr-allowance").textContent =
-      `You have ${limit} soft reserve${limit === 1 ? "" : "s"} (SR). If your item drops, you get priority. If others reserve it too, you roll against them.` +
-      (limit > 1
-        ? sheet.allow_double
-          ? " You can use more than one pick on the same item."
-          : " Pick different items."
-        : "");
+    el("sr-allowance").textContent = !limit
+      ? "The raid has started, so late players get no soft reserves. Roll MS > OS on items nobody reserved."
+      : `You have ${limit} soft reserve${limit === 1 ? "" : "s"} (SR). If your item drops, you get priority. If others reserve it too, you roll against them.` +
+        (limit > 1
+          ? sheet.allow_double
+            ? " You can use more than one pick on the same item."
+            : " Pick different items."
+          : "") +
+        (late && !sheet.downed_bosses.length ? ` ${late}` : "");
     el("sr-leader-note").textContent = sheet.note;
     el("sr-hr").innerHTML = sheet.hard_reserves.length
       ? "The leader set these aside (HR). You can’t pick them." +

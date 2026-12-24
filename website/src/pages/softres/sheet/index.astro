@@ -220,6 +220,30 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           </select>
           <p class="aside">Shown in guided setup. Collect any extra picks separately.</p>
         </div>
+        <div class="field">
+          <label for="late-rule">Players who join after the first kill</label>
+          <select id="late-rule">
+            <option value="full">Full soft reserves</option>
+            <option value="half">Half the soft reserves, rounded up</option>
+            <option value="one">1 soft reserve</option>
+            <option value="none">No reserves: MS &gt; OS on items nobody reserved</option>
+          </select>
+        </div>
+        <fieldset class="hr-kinds" id="hr-kinds">
+          <legend>Hard reserve every</legend>
+          <div class="softres-checks">
+            {Object.entries(HARD_KINDS).map(([kind, label]) => (
+              <label class="field-check">
+                <input type="checkbox" value={kind} />
+                {label}
+              </label>
+            ))}
+          </div>
+          <p class="aside">
+            Works by item type in the SideQuest addon, including drops not listed here. Anything a player already
+            reserved still goes to a roll.
+          </p>
+        </fieldset>
       </div>
       <div class="softres-filters">
         <div class="field">
@@ -1422,10 +1446,13 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         if (!action) button.focus({ preventScroll: true });
         const row = name ? `[data-name="${CSS.escape(name)}"] ` : "";
         const focus =
-          planPanel.querySelector<HTMLButtonElement>(`${row}[data-plan="${action}"]:enabled`) ??
-          planPanel.querySelector<HTMLButtonElement>(`${row}[data-plan="skip"]`);
-        focus?.focus({ preventScroll: true });
-        focus?.scrollIntoView({ block: "nearest" });
+          action &&
+          (planPanel.querySelector<HTMLButtonElement>(`${row}[data-plan="${action}"]:enabled`) ??
+            planPanel.querySelector<HTMLButtonElement>(`${row}[data-plan="skip"]`));
+        if (focus) {
+          focus.focus({ preventScroll: true });
+          focus.scrollIntoView({ block: "nearest" });
+        }
       }
     }
     for (const rule of [extraRule, lateRule, ...kindBoxes]) {

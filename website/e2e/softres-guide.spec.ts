@@ -153,7 +153,10 @@ test("a linked player can switch builds and search off-spec gear without changin
   await expect(page.locator("#sr-drops")).toContainText("Rotcleaver");
 });
 
-test("the spec list follows the character's class, comes from Battle.net and keeps an old note", async ({ page, site }) => {
+test("the spec list follows the character's class, comes from Battle.net and keeps an old note", async ({
+  page,
+  site,
+}) => {
   site.signIn(null);
   await page.route("**/api/softres/me", (route) =>
     route.fulfill({
@@ -174,13 +177,7 @@ test("the spec list follows the character's class, comes from Battle.net and kee
   const spec = page.locator("#id-spec");
   await expect(spec.locator("option")).toHaveText(["Not set", "Beast Mastery", "Marksmanship", "Survival"]);
   await page.locator("label.character-pick", { hasText: "Mossy Paw" }).click();
-  await expect(spec.locator("option")).toHaveText([
-    "Not set",
-    "Balance",
-    "Feral (cat)",
-    "Feral (bear)",
-    "Restoration",
-  ]);
+  await expect(spec.locator("option")).toHaveText(["Not set", "Balance", "Feral (cat)", "Feral (bear)", "Restoration"]);
   await expect(spec).toHaveValue("");
   await spec.selectOption("Feral (bear)");
   await page.locator("label.character-pick", { hasText: "Another character" }).click();
