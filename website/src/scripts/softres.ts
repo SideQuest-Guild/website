@@ -65,7 +65,7 @@ export type SoftresSheet = {
   note: string;
   hard_reserves: number[];
   downed_bosses: string[];
-  boss_plan: { order: string[]; skipped: string[] } | null;
+  boss_plan: { order: string[]; skipped: string[]; extra_rule: "ms_os" | "one_sr" } | null;
   extra_items: SoftresItem[];
   leader_name: string;
   can_manage: boolean;
@@ -341,11 +341,6 @@ export function parseCharacterSlug(value: string): string | null {
     return `${twoWords[1]}-${twoWords[2]}`.toLowerCase();
   }
   return /^[^\s/?#-]+-[^\s/?#-]+$/.test(trimmed) ? trimmed.toLowerCase() : null;
-}
-
-/** True when a typed character name is a single token ("Nox" rather than "Nox Zul") — allowed, but flagged. */
-export function isSingleToken(value: string): boolean {
-  return value.trim().length > 0 && !/\s/.test(value.trim());
 }
 
 /** Every item named on a raid's loot table (every boss, including a trash pseudo-boss), keyed by id. */

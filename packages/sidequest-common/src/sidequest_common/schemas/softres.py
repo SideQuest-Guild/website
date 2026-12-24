@@ -189,6 +189,9 @@ class SoftresBossPlan(BaseModel):
 
     order: list[str]
     skipped: list[str]
+    extra_rule: Literal["ms_os", "one_sr"] = Field(
+        default="ms_os", description="Loot policy announced for extra bosses, separate from this sheet's picks."
+    )
 
 
 class SoftresSheet(BaseModel):
@@ -373,7 +376,7 @@ class SoftresChange(BaseModel):
 
 
 class SoftresAddonExport(BaseModel):
-    """`GET /api/softres/{code}/addon` (manager): the `SQS1:` string the leader pastes into the SideQuest addon."""
+    """The string a leader pastes into an addon: SideQuest's `SQS1:` export, or Gargul's."""
 
     payload: str
     generated_at: datetime

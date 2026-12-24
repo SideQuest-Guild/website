@@ -790,17 +790,19 @@ async def test_boss_plan_round_trip_reorders_and_skips_without_losing_picks(
     encounters = await _hyjal_encounters(softres_client)
     reordered = [encounters[1], encounters[0], *encounters[2:]]
     skipped = [encounters[1]]
-    saved = await softres_client.patch(path, json={"boss_plan": {"order": reordered, "skipped": skipped}})
+    plan = {"order": reordered, "skipped": skipped}
+    saved = await softres_client.patch(path, json={"boss_plan": plan})
     assert saved.status_code == 200
     body = saved.json()
-    assert body["boss_plan"] == {"order": reordered, "skipped": skipped}
+    assert body["boss_plan"] == {**plan, "extra_rule": "ms_os"}
     assert body["entries"][0]["items"] == [DREAMPIERCER]
 
+    await softres_client.patch(path, json={"boss_plan": {**plan, "extra_rule": "one_sr"}})
     fetched = await softres_client.get(path)
-    assert fetched.json()["boss_plan"] == {"order": reordered, "skipped": skipped}
+    assert fetched.json()["boss_plan"] == {**plan, "extra_rule": "one_sr"}
 
     reset = await softres_client.patch(path, json={"boss_plan": {"order": encounters, "skipped": []}})
-    assert reset.json()["boss_plan"] == {"order": encounters, "skipped": []}
+    assert reset.json()["boss_plan"] == {"order": encounters, "skipped": [], "extra_rule": "one_sr"}
 
 
 async def test_manager_route_is_401_when_signed_out(

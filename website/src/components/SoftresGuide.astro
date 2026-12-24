@@ -1,0 +1,115 @@
+<section class="chamber sr-guide" id="sr-guide" aria-labelledby="sr-raid" hidden>
+  <h2 class="chamber-title" id="sr-raid"></h2>
+  <div class="sr-topline">
+    <span id="sr-event"></span>
+    <button type="button" class="sr-link" data-go="advanced">
+      Advanced mode
+    </button>
+  </div>
+  <ol id="sr-steps" aria-label="Reservation steps">
+    {["Character", "Bosses", "Loot", "Review"].map((label) => (
+      <li>{label}</li>
+    ))}
+  </ol>
+  <div id="sr-step" tabindex="-1">
+    <div id="sr-character">
+      <div class="sr-rules">
+        <div>
+          <h3>Loot rules</h3>
+          <p id="sr-allowance"></p>
+          <p id="sr-leader-note"></p>
+        </div>
+        <div>
+          <h3>Hard reserves</h3>
+          <p id="sr-hr"></p>
+        </div>
+      </div>
+      <h3>Who are you playing?</h3>
+      <p id="sr-identity-help"></p>
+      <div id="sr-fields"></div>
+      <div class="sr-actions">
+        <button type="button" class="btn" data-go="bosses">
+          See the boss plan
+        </button>
+      </div>
+    </div>
+    <div id="sr-bosses" hidden>
+      <h3 id="sr-plan-heading"></h3>
+      <ol id="sr-route"></ol>
+      <p id="sr-skipped"></p>
+      <h3>Going further?</h3>
+      <p id="sr-extra"></p>
+      <div class="sr-actions">
+        <button type="button" class="sr-link" data-go="character">
+          Back to character
+        </button>
+        <button type="button" class="btn" data-go="loot">
+          Choose loot
+        </button>
+      </div>
+    </div>
+    <div id="sr-loot" hidden>
+      <h3 id="sr-loot-title"></h3>
+      <p id="sr-advice" role="status"></p>
+      <div class="sr-filters">
+        <div class="field" id="sr-build" hidden>
+          <label for="sr-spec">Specialization</label>
+          <select id="sr-spec"></select>
+        </div>
+        <button type="button" class="btn-quiet" id="sr-suggested">
+          Suggested
+        </button>
+        <button type="button" class="btn-quiet" id="sr-all">
+          All loot
+        </button>
+        <div class="field">
+          <input
+            type="search"
+            id="sr-search"
+            aria-label="Find item, slot or boss"
+            placeholder="Find item, slot or boss"
+          />
+        </div>
+      </div>
+      <div id="sr-drops"></div>
+      <div class="sr-tray">
+        <button type="button" class="sr-link" data-go="bosses">
+          Back
+        </button>
+        <div id="sr-picked" aria-live="polite"></div>
+        <button type="button" class="btn" id="sr-review-btn" data-go="review">
+          Review
+        </button>
+      </div>
+    </div>
+    <div id="sr-summary" hidden>
+      <h3 id="sr-result" role="status"></h3>
+      <p id="sr-player"></p>
+      <ul class="sr-list" id="sr-receipt"></ul>
+      <p id="sr-drop-tip">
+        When the leader calls one of your items, type <code>/roll</code> in chat.
+      </p>
+      <p id="sr-next"></p>
+      <div class="sr-actions" id="sr-confirm">
+        <button type="button" class="sr-link" data-go="loot">
+          Change picks
+        </button>
+        <button type="button" class="btn" id="sr-submit">
+          Save my reserves
+        </button>
+      </div>
+      <div class="sr-actions" id="sr-complete">
+        <button type="button" class="sr-link" data-go="character">
+          Edit reserves
+        </button>
+        <button type="button" class="btn-quiet" data-go="advanced">
+          View full sheet
+        </button>
+        <a class="btn" id="sr-join" target="_blank" rel="noopener">
+          Join raid Discord
+        </a>
+      </div>
+    </div>
+    <p class="status" data-tone="error" id="sr-error" role="alert"></p>
+  </div>
+</section>

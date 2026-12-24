@@ -1,6 +1,8 @@
 ---
 import Room from "../../../layouts/Room.astro";
 import SoftresImport from "../../../components/SoftresImport.astro";
+import SoftresGuide from "../../../components/SoftresGuide.astro";
+import "../../../styles/softres-guide.css";
 import raidHall from "../../../../assets/rooms/raid-hall.webp";
 import { CLASSES } from "../../../scripts/api";
 import { formatVideoTime, stopId } from "../../../data/dungeons";
@@ -53,15 +55,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
   current="softres"
   longTitle
 >
-  <!-- Ask for the sheet with the HTML, not after the page script loads; the URL matches refresh() below. -->
-  <script is:inline slot="head">
-    const code = new URLSearchParams(location.search).get("id");
-    if (code) {
-      const link = document.createElement("link");
-      Object.assign(link, { rel: "preload", as: "fetch", href: `/api/softres/${code}`, crossOrigin: "anonymous" });
-      document.head.append(link);
-    }
-  </script>
+  <!-- Only preload public loot. A sheet fetch must carry the returning guest's X-Softres-Token. -->
+  <link slot="head" rel="preload" as="fetch" href="/api/softres/raids" crossorigin="anonymous" />
 
   <p class="status" id="sheet-status" role="status" aria-live="polite"></p>
 
@@ -75,6 +70,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           <p class="sheet-name" id="sheet-title-line"></p>
           <p class="aside" id="sheet-leader-line"></p>
           <p class="aside" id="sheet-note-line" hidden></p>
+          <button type="button" class="sr-link" id="start-guide" hidden>
+            Guided setup
+          </button>
         </div>
         <div class="softres-head-stats">
           <span class="softres-state" id="sheet-lock-state"></span>
@@ -108,6 +106,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       </div>
     </section>
 
+    <SoftresGuide />
     <section class="chamber" aria-labelledby="h-recap" id="recap-chamber" hidden>
       <h2 class="chamber-title" id="h-recap">
         Raid recap
@@ -143,36 +142,44 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       <h2 class="chamber-title" id="h-identity">
         Who are you?
       </h2>
-      <p class="status" id="identity-status" role="status" aria-live="polite"></p>
-      <div class="identity-signed-in" id="identity-signed-in" hidden></div>
-      <div class="identity-cta" id="identity-cta"></div>
+      <div id="identity-fields">
+        <p class="status" id="identity-status" role="status" aria-live="polite"></p>
+        <div class="identity-signed-in" id="identity-signed-in" hidden></div>
+        <div class="identity-cta" id="identity-cta"></div>
 
-      <div id="identity-character-pick" hidden>
-        <div class="character-pick-options" id="character-pick-options" role="radiogroup" aria-label="Character"></div>
-      </div>
-
-      <div id="identity-typed-name">
-        <div class="form-row">
-          <div class="field">
-            <label for="id-character">Character name</label>
-            <input id="id-character" type="text" maxlength="24" placeholder="First Surname" autocomplete="off" />
-          </div>
-          <div class="field">
-            <label for="id-class">Class</label>
-            <select id="id-class">
-              <option value="">Unknown</option>
-              {CLASSES.map((c) => (
-                <option value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
-              ))}
-            </select>
-          </div>
+        <div id="identity-character-pick" hidden>
+          <div
+            class="character-pick-options"
+            id="character-pick-options"
+            role="radiogroup"
+            aria-label="Character"
+          ></div>
         </div>
-        <p class="aside" id="id-character-hint" role="status" aria-live="polite"></p>
-      </div>
 
-      <div class="field">
-        <label for="id-note">Note</label>
-        <input id="id-note" type="text" maxlength="140" placeholder="Optional, e.g. your spec" />
+        <div id="identity-typed-name">
+          <div class="form-row">
+            <div class="field">
+              <label for="id-character">Character name</label>
+              <input id="id-character" type="text" maxlength="24" placeholder="First Surname" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="id-class">Class</label>
+              <select id="id-class">
+                <option value="">Unknown</option>
+                {CLASSES.map((c) => (
+                  <option value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <p class="aside" id="id-character-hint" role="status" aria-live="polite"></p>
+          <div id="id-matches" aria-label="Similar character names" role="group"></div>
+        </div>
+
+        <div class="field">
+          <label for="id-note">Note</label>
+          <input id="id-note" type="text" maxlength="140" placeholder="Optional, e.g. your spec" />
+        </div>
       </div>
     </section>
 
@@ -203,6 +210,14 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           </button>
         </div>
         <ol id="run-rows"></ol>
+        <div class="field">
+          <label for="extra-rule">Loot rule if we add more bosses</label>
+          <select id="extra-rule">
+            <option value="ms_os">Main spec before off spec (MS &gt; OS)</option>
+            <option value="one_sr">One new soft reserve per player for the added wing</option>
+          </select>
+          <p class="aside">Shown in guided setup. Collect any extra picks separately.</p>
+        </div>
       </div>
       <div class="softres-filters">
         <div class="field">
@@ -251,6 +266,12 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       </div>
       <p class="status" id="roster-status" role="status"></p>
       <ul class="everyone-list" id="everyone-list"></ul>
+      <div class="form-actions" id="everyone-gargul" hidden>
+        <button type="button" class="btn-quiet" data-copy-gargul>
+          Copy for Gargul
+        </button>
+        <p class="status" id="everyone-gargul-status" role="status"></p>
+      </div>
       <form class="form roster-editor" id="roster-editor" hidden>
         <div class="form-row">
           <div class="field">
@@ -295,6 +316,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         </button>
         <button type="button" class="btn" id="copy-addon-btn">
           Copy for addon
+        </button>
+        <button type="button" class="btn-quiet" data-copy-gargul>
+          Copy for Gargul
         </button>
         <button
           type="button"
@@ -454,22 +478,20 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     apiFetch,
     ApiError,
     capitalize,
-    classLabel,
     escapeHtml,
     normalizeClass,
     qualityClass,
     requireElement,
     statusMessage,
     type CharClass,
-    type CharacterPage,
   } from "../../../scripts/api";
   import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../../scripts/items";
   import { onPage } from "../../../scripts/page";
+  import { reserveGuide } from "../../../scripts/softres-guide";
   import {
     applySoftresAddonPayload,
     clearSoftresToken,
     downloadSoftresCsv,
-    isSingleToken,
     parseCharacterSlug,
     parseItemIdInput,
     raidItemMap,
@@ -814,7 +836,6 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const typedNameWrap = requireElement("identity-typed-name");
     const characterInput = requireElement<HTMLInputElement>("id-character");
     const classSelect = requireElement<HTMLSelectElement>("id-class");
-    const characterHintEl = requireElement("id-character-hint");
     const noteInput = requireElement<HTMLInputElement>("id-note");
 
     const lootHiddenNoteEl = requireElement("loot-hidden-note");
@@ -828,6 +849,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const planShortcut = requireElement<HTMLButtonElement>("plan-shortcut");
     const planPanel = requireElement("boss-plan");
     const planRows = requireElement("run-rows");
+    const extraRule = requireElement<HTMLSelectElement>("extra-rule");
     const planStatus = requireElement("plan-status");
     const raidGuideLookupEl = document.getElementById("raid-guide-lookup");
     const raidGuideLookup: Record<
@@ -922,6 +944,24 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     let myPicks: number[] = [];
     let countdownTimer: ReturnType<typeof setInterval> | null = null;
     let discordPollTimer: ReturnType<typeof setInterval> | null = null;
+    const guide = reserveGuide({
+      signal,
+      identity: () => identity,
+      draft: () => {
+        if (!sheet || !raid) throw new Error("The raid is not loaded.");
+        return { sheet, items: itemsById, picks: myPicks, bosses: runOrder(orderedBosses(raid)).filter(isEncounter) };
+      },
+      setGuided: (guided) => {
+        if (guided) stopDiscordPoll();
+        else {
+          renderLoot();
+          renderEveryone();
+          renderShare();
+        }
+      },
+      save: saveEntry,
+      tile: itemTileHtml,
+    });
 
     function itemReservers(itemId: number): SoftresEntry[] {
       if (!sheet || sheet.hidden) {
@@ -968,7 +1008,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       const head = raidNameEl.closest("section");
       if (sheet.ended_at) head?.before(recapChamber);
       else head?.after(recapChamber);
-      savePicksBtn.hidden = Boolean(sheet.ended_at);
+      savePicksBtn.hidden = sheet.locked || Boolean(sheet.ended_at);
+      requireElement("start-guide").hidden = !raid || sheet.locked || Boolean(sheet.ended_at);
       emptySheetImport.hidden = !sheet.can_manage || sheet.entry_count !== 0;
       requireElement("sheet-shortcuts").hidden = !sheet.can_manage;
       const players = `${sheet.entry_count} ${sheet.entry_count === 1 ? "player" : "players"}`;
@@ -1084,7 +1125,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
             try {
               await apiFetch("/api/softres/me/battlenet/forget", { method: "POST", signal });
               identity = await apiFetch<SoftresIdentity>("/api/softres/me", { signal });
+              guide.cancelLookup();
+              applyIdentitySelection("", null);
               renderIdentity();
+              if (guide.active) guide.open();
             } catch (err) {
               identityStatusEl.dataset.tone = "error";
               identityStatusEl.textContent = statusMessage(err);
@@ -1157,43 +1201,6 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         noteInput.value = sheet.mine.note;
       }
     }
-
-    let characterCheckTimer: ReturnType<typeof setTimeout> | null = null;
-    characterInput.addEventListener(
-      "input",
-      () => {
-        characterHintEl.textContent = "";
-        if (characterCheckTimer !== null) {
-          clearTimeout(characterCheckTimer);
-        }
-        const value = characterInput.value;
-        if (isSingleToken(value)) {
-          characterHintEl.textContent =
-            "Single-word names can't be verified against Battle.net, but are still allowed.";
-        }
-        const slug = parseCharacterSlug(value);
-        if (!slug) {
-          return;
-        }
-        characterCheckTimer = setTimeout(() => {
-          void (async () => {
-            try {
-              const page = await apiFetch<CharacterPage>(`/api/characters/${slug}`, { signal });
-              if (page.class) {
-                classSelect.value = page.class;
-              }
-              characterHintEl.textContent = `Found on Battle.net${page.class ? ` (${classLabel(page.class)})` : ""}.`;
-            } catch (err) {
-              if (err instanceof ApiError && err.status === 404) {
-                characterHintEl.textContent =
-                  "Battle.net doesn't know this character yet — that's fine, just type it in.";
-              }
-            }
-          })();
-        }, 500);
-      },
-      { signal },
-    );
 
     // ——— Loot table ———
 
@@ -1314,6 +1321,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         togglePlan(false);
         return;
       }
+      extraRule.value = sheet?.boss_plan?.extra_rule ?? "ms_os";
       const left = encounters.filter((boss) => !skipped.has(boss.name)).length;
       requireElement("run-summary").textContent =
         `${left} of ${encounters.length} included · Reorder or skip bosses without losing picks.`;
@@ -1331,7 +1339,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         .join("");
     }
 
-    async function updatePlan(button: HTMLButtonElement) {
+    async function updatePlan(button: HTMLButtonElement | HTMLSelectElement) {
       if (!sheet?.can_manage || !raid || savingPlan) return;
       const action = button.dataset.plan;
       const name = button.closest<HTMLElement>("[data-name]")?.dataset.name ?? "";
@@ -1356,7 +1364,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       try {
         const updated = await apiFetch<SoftresSheet>(`/api/softres/${code}`, {
           method: "PATCH",
-          body: JSON.stringify({ boss_plan: { order, skipped: order.filter((boss) => skipped.has(boss)) } }),
+          body: JSON.stringify({
+            boss_plan: { order, skipped: order.filter((boss) => skipped.has(boss)), extra_rule: extraRule.value },
+          }),
           signal,
         });
         if (!updated.boss_plan) throw new Error("The server did not save this plan.");
@@ -1367,9 +1377,11 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       } catch (err) {
         planStatus.dataset.tone = "error";
         planStatus.textContent = `Could not save the boss plan. ${statusMessage(err)}`;
+        extraRule.value = sheet.boss_plan?.extra_rule ?? "ms_os";
       } finally {
         savingPlan = false;
         planPanel.inert = false;
+        if (button === extraRule) extraRule.focus({ preventScroll: true });
         const row = name ? `[data-name="${CSS.escape(name)}"] ` : "";
         const focus =
           planPanel.querySelector<HTMLButtonElement>(`${row}[data-plan="${action}"]:enabled`) ??
@@ -1378,6 +1390,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         focus?.scrollIntoView({ block: "nearest" });
       }
     }
+    extraRule.addEventListener("change", () => void updatePlan(extraRule), { signal });
     planPanel.addEventListener(
       "click",
       (event) => {
@@ -1596,6 +1609,33 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       }
     }
 
+    async function saveEntry(): Promise<SoftresEntry> {
+      const entry = await saveMySoftresEntry(
+        code,
+        {
+          character: characterInput.value.trim(),
+          wow_class: normalizeClass(classSelect.value),
+          items: myPicks,
+          note: noteInput.value.trim(),
+        },
+        { signal },
+      );
+      // A successful PUT is authoritative, even if the next sheet fetch fails.
+      if (sheet) {
+        if (!sheet.mine) sheet.entry_count++;
+        sheet.mine = entry;
+        myPicks = [...entry.items];
+        if (!sheet.hidden) {
+          const index = sheet.entries.findIndex((e) => e.id === entry.id);
+          if (index < 0) sheet.entries.push(entry);
+          else sheet.entries[index] = entry;
+        }
+        renderHead();
+        removePicksBtn.hidden = false;
+      }
+      return entry;
+    }
+
     savePicksBtn.addEventListener(
       "click",
       () => {
@@ -1613,17 +1653,11 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           picksStatusEl.textContent = "Pick at least one item from the table below.";
           return;
         }
-        const body: SoftresEntryBody = {
-          character,
-          wow_class: normalizeClass(classSelect.value) || null,
-          items: myPicks,
-          note: noteInput.value.trim(),
-        };
         picksStatusEl.dataset.tone = "loading";
         picksStatusEl.textContent = "Saving…";
         void (async () => {
           try {
-            await saveMySoftresEntry(code, body, { signal });
+            await saveEntry();
             picksStatusEl.dataset.tone = "";
             picksStatusEl.textContent = "Saved.";
             await refresh();
@@ -1707,6 +1741,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         return;
       }
       requireElement("roster-search-field").hidden = sheet.hidden || !sheet.entries.length;
+      requireElement("everyone-gargul").hidden = sheet.can_manage || sheet.hidden || !sheet.entries.length;
       if (!sheet.entries.length) rosterSearch.value = "";
       rosterStatus.dataset.tone = "";
       rosterStatus.textContent = "";
@@ -2051,7 +2086,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           { signal },
         );
       }
-      if (sheet.discord?.status === "requested") {
+      if (sheet.can_manage && sheet.discord?.status === "requested" && !guide.active) {
         startDiscordPoll();
       } else {
         stopDiscordPoll();
@@ -2204,6 +2239,28 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       { signal },
     );
 
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy-gargul]")) {
+      const status = button.closest("#everyone-gargul") ? requireElement("everyone-gargul-status") : exportStatusEl;
+      button.addEventListener(
+        "click",
+        () => {
+          void (async () => {
+            try {
+              const { payload } = await apiFetch<{ payload: string }>(`/api/softres/${code}/gargul`, { signal });
+              await navigator.clipboard.writeText(payload);
+              status.dataset.tone = "";
+              status.textContent =
+                "Copied. In game, type /gl softreserves, paste and import. Copy again after anyone changes their picks.";
+            } catch (err) {
+              status.dataset.tone = "error";
+              status.textContent = statusMessage(err);
+            }
+          })();
+        },
+        { signal },
+      );
+    }
+
     downloadCsvBtn.addEventListener(
       "click",
       () => {
@@ -2338,8 +2395,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       }
       renderHead();
       renderIdentity();
-      renderLoot();
-      renderEveryone();
+      if (!guide.active) {
+        renderLoot();
+        renderEveryone();
+      }
       renderLeaderTools();
       renderShare();
       removePicksBtn.hidden = !sheet.mine;
@@ -2352,7 +2411,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       sheet = await fetchSoftresSheet(code, { signal });
       void loadRecap();
       if (raid) itemsById = raidItemMap(raid, sheet.extra_items);
-      myPicks = sheet.mine?.items ?? [];
+      myPicks = [...(sheet.mine?.items ?? [])];
       renderAll();
     }
 
@@ -2377,7 +2436,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         }
         raid = raids.find((r) => r.slug === sheet?.raid) ?? null;
         identity = loadedIdentity;
-        myPicks = sheet.mine?.items ?? [];
+        myPicks = [...(sheet.mine?.items ?? [])];
         itemsById = raid ? raidItemMap(raid, sheet.extra_items) : new Map();
         if (raid) {
           const slots = Array.from(
@@ -2404,7 +2463,15 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         statusEl.textContent = "";
         contentEl.hidden = false;
         void loadWowheadTooltips();
-        renderAll();
+        if (raid && !sheet.can_manage && !sheet.locked && !sheet.ended_at && !location.hash) {
+          renderHead();
+          renderIdentity();
+          guide.open(true);
+          removePicksBtn.hidden = !sheet.mine;
+          renderShare();
+        } else {
+          renderAll();
+        }
         void loadRecap();
       } catch (err) {
         statusEl.dataset.tone = "error";

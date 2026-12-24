@@ -482,6 +482,7 @@ test.describe("soft-reserve sheet boss links", () => {
 
     const bandalarGroup = page.locator(".softres-boss-group", { has: page.getByRole("heading", { name: "Bandalar" }) });
     await expect(page.getByRole("link", { name: "Sign in with Battle.net" })).toBeVisible();
+    await page.getByRole("button", { name: "Advanced mode" }).click();
     await expect(page.locator(".boss-toggle")).toHaveCount(0);
     const guideLink = bandalarGroup.getByRole("link", { name: "Guide" });
     await expect(guideLink).toHaveAttribute("href", "/raid-guides/hyjal-summit/#stop-1");

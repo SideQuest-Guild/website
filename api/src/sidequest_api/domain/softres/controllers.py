@@ -817,6 +817,37 @@ class SoftresController(Controller):
         return SoftresAddonApplyResult.model_validate(result)
 
     @get(
+        "/{code:str}/gargul",
+        operation_id="GetSoftresGargulExport",
+        responses={
+            403: ResponseSpec(None, description="The sheet hides its reserves from you until it locks."),
+            404: SHEET_NOT_FOUND,
+        },
+        summary="Get the Gargul import string",
+        description=(
+            "Returns the string to paste into the Gargul addon's soft-reserves import. Anyone who can see the "
+            "sheet's reserves may copy it."
+        ),
+        response_description="The Gargul import string.",
+    )
+    async def get_gargul_export(
+        self,
+        code: _CODE_PATH,
+        softres_service: NamedDependency[SoftresService],
+        optional_member: NamedDependency[Member | None],
+        web_settings: NamedDependency[WebSettings],
+    ) -> SoftresAddonExport:
+        sheet = await softres_service.get_sheet(code)
+        if (
+            sheet.hide_reserves
+            and not softres_service.is_locked(sheet)
+            and not softres_service.can_manage(sheet, optional_member, web_settings.OFFICER_ROLE_IDS)
+        ):
+            msg = "Reserves are hidden until this sheet locks."
+            raise PermissionDeniedException(msg)
+        return await softres_service.build_gargul_export(sheet, base_url=web_settings.BASE_URL)
+
+    @get(
         "/{code:str}/csv",
         operation_id="GetSoftresCsv",
         security=SECURITY_SESSION,

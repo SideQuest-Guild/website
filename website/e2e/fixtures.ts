@@ -279,6 +279,7 @@ export const test = base.extend<{ site: Site }>({
     // Soft reserves: one mutable sheet (deep-cloned so a settings/entry mutation in one test never leaks into the
     // next) and the viewer's token-identified entry (set by PUT /entry when they're not signed in).
     let softresSheet: SoftresSheet = JSON.parse(JSON.stringify(SOFTRES_SHEET));
+    let creatorDiscordId: string | null = null;
     let softresDeleted = false;
     const softresSummary = () => ({
       code: softresSheet.code,
@@ -307,7 +308,7 @@ export const test = base.extend<{ site: Site }>({
       return me || (token && token === softresMyToken) ? entry : null;
     };
     const softresView = (token: string | null): SoftresSheet => {
-      const canManage = Boolean(me?.is_officer);
+      const canManage = Boolean(me && (me.is_officer || me.discord_id === creatorDiscordId));
       const hidden = softresSheet.hide_reserves && !softresSheet.locked && !canManage;
       return {
         ...softresSheet,
@@ -1505,6 +1506,9 @@ export const test = base.extend<{ site: Site }>({
       if (path === "/api/softres/raids" && method === "GET") {
         return json(route, SOFTRES_RAIDS);
       }
+      if (path === "/api/softres/characters" && method === "GET") {
+        return json(route, []);
+      }
       if (path === "/api/softres/me" && method === "GET") {
         return json(route, me ? softresIdentitySignedIn(me) : SOFTRES_IDENTITY_SIGNED_OUT);
       }
@@ -1545,6 +1549,7 @@ export const test = base.extend<{ site: Site }>({
         }
         const body = JSON.parse(request.postData() ?? "{}") as SoftresSettingsBody;
         const raid = SOFTRES_RAIDS.find((r) => r.slug === body.raid);
+        creatorDiscordId = me.discord_id;
         softresSheet = {
           code: `mock-${Date.now()}`,
           title: body.title ?? "",
@@ -1598,6 +1603,7 @@ export const test = base.extend<{ site: Site }>({
         if (match[1] === "DdwjyBmb") {
           return json(route, { detail: "That raid isn't one this site tracks." }, 400);
         }
+        if (!body.sheet_code) creatorDiscordId = me.discord_id;
         softresSheet = {
           ...softresSheet,
           code: body.sheet_code ?? "AbCd0123",

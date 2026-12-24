@@ -11,6 +11,7 @@ import hashlib
 import json
 import secrets
 import string
+import zlib
 from csv import writer as csv_writer
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
@@ -220,6 +221,7 @@ def _sheet_state(sheet: SoftresSheetRow) -> dict[str, Any]:
         "downed": set(sheet.downed_bosses),
         "order": list(plan.get("order") or _encounter_names(sheet.raid)),
         "skipped": set(plan.get("skipped") or []),
+        "extra_rule": plan.get("extra_rule", "ms_os"),
     }
 
 
@@ -240,6 +242,8 @@ def _describe_sheet_change(sheet: SoftresSheetRow, before: dict[str, Any]) -> st
     compare("hard", "HR added: {}", "HR removed: {}", item_name)
     compare("downed", "{} down", "{} kill undone")
     compare("skipped", "{} skipped", "{} included")
+    if after["extra_rule"] != before["extra_rule"]:
+        lines.append("Extra bosses: 1 SR" if after["extra_rule"] == "one_sr" else "Extra bosses: MS > OS")
     lines.extend(f"Item added: {name}" for item, name in after["extra"].items() if item not in before["extra"])
     lines.extend(f"Item removed: {name}" for item, name in before["extra"].items() if item not in after["extra"])
     if after["order"] != before["order"]:
@@ -620,7 +624,9 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         if len(set(plan.skipped)) != len(plan.skipped) or not set(plan.skipped) <= set(plan.order):
             msg = "Skipped bosses must be drawn from the boss plan's order, without duplicates."
             raise ValidationException(msg)
-        return {"order": list(plan.order), "skipped": list(plan.skipped)}
+        # Older clients and the addon only edit the route. Keep the leader's extra-boss policy.
+        rule = plan.extra_rule if "extra_rule" in plan.model_fields_set else (sheet.boss_plan or {}).get("extra_rule")
+        return {"order": list(plan.order), "skipped": list(plan.skipped), **({"extra_rule": rule} if rule else {})}
 
     @staticmethod
     def _apply_lock(sheet: SoftresSheetRow, data: SoftresSheetUpdate, now: datetime) -> str:
@@ -1648,12 +1654,43 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             ],
         }
         if sheet.boss_plan:
-            payload["boss_plan"] = sheet.boss_plan
+            payload["boss_plan"] = {key: sheet.boss_plan[key] for key in ("order", "skipped")}
         discord_status = await self._discord_status(sheet, now=now)
         if discord_status == "ready" and sheet.discord_invite_url:
             payload["discord"] = sheet.discord_invite_url
         encoded = base64.b64encode(json.dumps(payload).encode()).decode()
         return SoftresAddonExport(payload=f"{SOFTRES_ADDON_PREFIX}{encoded}", generated_at=now)
+
+    async def build_gargul_export(self, sheet: SoftresSheetRow, *, base_url: str) -> SoftresAddonExport:
+        """Builds the string Gargul imports: base64 of zlib-compressed JSON, as softres.it's own Gargul export.
+
+        Gargul reads any import with a comma in it as CSV, errors on an entry without a class or a sheet without
+        ``hardreserves``, and prints a missing ``discordUrl`` as "nil", so all of them are always sent.
+        """
+        payload = {
+            "metadata": {
+                "id": sheet.code,
+                "url": f"{base_url}/softres/sheet/?id={sheet.code}",
+                "createdAt": int(sheet.created_at.timestamp()),
+                "updatedAt": int(sheet.updated_at.timestamp()),
+                "raidStartsAt": int(sheet.starts_at.timestamp()) if sheet.starts_at else 0,
+                "discordUrl": "",
+                "hidden": sheet.hide_reserves,  # Gargul then doesn't share the reserves with the raid.
+            },
+            "softreserves": [
+                {
+                    "name": entry.character,
+                    "class": entry.wow_class or "",
+                    "note": entry.note or "",
+                    "plusOnes": 0,
+                    "items": [{"id": item_id} for item_id in entry.items],
+                }
+                for entry in await self._entries(sheet.id)
+            ],
+            "hardreserves": [{"id": item_id, "for": "", "note": ""} for item_id in sheet.hard_reserves],
+        }
+        encoded = base64.b64encode(zlib.compress(json.dumps(payload).encode())).decode()
+        return SoftresAddonExport(payload=encoded, generated_at=datetime.now(UTC))
 
     async def build_csv(self, sheet: SoftresSheetRow) -> str:
         """``character,class,item_id,item,boss,note,updated_at`` rows, one per soft reserve."""
