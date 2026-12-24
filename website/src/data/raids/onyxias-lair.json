@@ -149,7 +149,13 @@
           ]
         }
       ],
-      "summary": "Phase 1, 100% to roughly 65%: Onyxia fights on the ground and can be tanked normally. She cleaves and breathes fire in front of her and sweeps her tail behind her, so the raid stacks at her flanks - never her front, never her tail. This is the only stretch of the fight where you hold full aggro on her, so build a threat lead before she takes off into phase 2.",
+      "summary": "Phase 1, from 100% to about 65%. She stays on the ground and can be tanked.",
+      "calls": [
+        { "when": "Stack", "what": "Stand at her flanks. Never at her front or her tail." },
+        { "when": "In front", "what": "Cleave, Wing Buffet and Flame Breath. Only the tank belongs there." },
+        { "when": "Behind", "what": "Tail Sweep knocks you back, sometimes into the whelp caves." },
+        { "when": "Threat", "what": "Build a lead now, before she takes off." }
+      ],
       "abilities": [
         {
           "name": "Cleave",
@@ -365,7 +371,15 @@
       "x": null,
       "y": null,
       "where": "Same chamber; Onyxia takes to the air above the raid.",
-      "summary": "Around 65% health she lifts off and stays airborne until roughly 40%. She can't be tanked or melee'd during this stretch. Whelps hatch out of the egg caves on both sides of the room and have to be picked up and burned down, a ground-targeted Fireball lands on the raid, and a few times during the phase she flies to one wall and Deep Breathes a line of fire straight across the room.",
+      "summary": "From about 65% to 40% she's in the air. She can't be tanked or hit in melee.",
+      "calls": [
+        { "when": "Whelps", "what": "They hatch on both sides of the room. Pick them up and burn them down." },
+        { "when": "Fireball", "what": "It lands on the ground under the raid. Spread out." },
+        {
+          "when": "Deep Breath",
+          "what": "A few times she flies to one wall and breathes fire straight across the room. Move to the side."
+        }
+      ],
       "abilities": [
         {
           "name": "Fireball",

@@ -430,6 +430,19 @@ const clipLabel = (clip: VideoClip): string =>
               <p class="stat-summary">
                 <LinkedText parts={linkSpells(stop.summary)} />
               </p>
+              {stop.calls && (
+                <dl class="fight-calls">
+                  {stop.calls.map(({ when, what }) => (
+                    <div>
+                      <dt>{when}</dt>
+                      <dd>
+                        <LinkedText parts={linkSpells(what)} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {stop.calls_note && <p class="calls-note">{stop.calls_note}</p>}
               <p class="stat-where">{stop.where}</p>
             </div>
           </div>

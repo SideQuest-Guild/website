@@ -70,7 +70,24 @@
       "x": 537,
       "y": 338,
       "where": "The Shimmering Cavern, just inside the Winterspring entrance.",
-      "summary": "A frost yeti with about 780,000 health (10-player), first killed within hours of the raid opening. It's a spread-out, heavy-raid-damage fight with no phase change: the same handful of abilities repeat on fixed timers from the opening seconds to the kill. Stalagmite Upheaval, which bursts under a random player and hits everyone within 5 yards, causes more wipes on its own than every other ability combined - the fix is simply standing 5 or more yards from everyone else. Every 51 seconds he pulls the whole raid toward him for 10 seconds inside a damaging Blizzard, then slams down 11 seconds later for heavy frost damage in a 20-yard radius: run against the pull and be clear of 20 yards when he lands. A stacking tank debuff never falls off, so tanks swap around 10 stacks rather than holding the boss the whole fight. Known on most other Forever sites by its older beta name, Chillhowl.",
+      "summary": "Stand 5 yards from everyone else. That alone prevents most wipes.",
+      "calls": [
+        {
+          "when": "Every 10 sec",
+          "what": "Stalagmite Upheaval bursts under a random player and hits everyone within 5 yards."
+        },
+        {
+          "when": "Every 51 sec",
+          "what": "Frigid Squall pulls the raid in for 10 seconds under a Blizzard. Run against the pull."
+        },
+        {
+          "when": "11 sec into it",
+          "what": "Furious Smash hits everyone within 20 yards. Be farther out than that when he lands."
+        },
+        { "when": "Tanks", "what": "Swap around 10 stacks of Rime Slam. The stacks never fall off." },
+        { "when": "Phases", "what": "None. The same abilities repeat from pull to kill." }
+      ],
+      "calls_note": "About 780,000 health. Most other sites use the older beta name, Chillhowl.",
       "positions": [
         {
           "name": "Spread out",
@@ -231,7 +248,21 @@
       "x": 797,
       "y": 515,
       "where": "The Lair of the Seer, a side cave east of Blackmaw Den, reached from the Blackmaw Hold entrance; a community walkthrough places him there, but it isn't Blizzard-confirmed.",
-      "summary": "A furbolg shaman with about 715,000 health who summons two elemental totems at a time - fire, wind, water or earth, in a random pair - each with its own mechanic that should die fast, since totems only take single-target damage. Fire's Flame Nova hits the whole raid and gets stronger with every cast if left up; Wind's Furious Assault stacks the boss's own attack speed until it's killed; Water's Crushing Waters locks a random player, any role, in a damaging bubble that must be broken by force rather than by killing the totem; Earth's Call of the Earth keeps summoning adds until it dies. At about 30% health he casts Totemic Resurgence once, bringing back every totem he's missing and healing the standing ones to full - the hardest moment of the fight, so cooldowns and consumables are saved for it. No other phase change follows; first kills took under five minutes.",
+      "summary": "Kill his totems as they appear. He drops two at a time in a random pair, and only single-target damage hurts them.",
+      "calls": [
+        { "when": "Fire", "what": "Flame Nova hits the whole raid, harder with every cast. Kill it first." },
+        { "when": "Wind", "what": "Furious Assault speeds up the boss's attacks until the totem dies." },
+        {
+          "when": "Water",
+          "what": "Crushing Waters traps a random player. Break the bubble itself, because killing the totem doesn't free them."
+        },
+        { "when": "Earth", "what": "Call of the Earth keeps summoning adds until the totem dies." },
+        {
+          "when": "At 30%",
+          "what": "Totemic Resurgence brings every totem back at full health, once. Save cooldowns and consumables for this."
+        }
+      ],
+      "calls_note": "About 715,000 health. First kills took under five minutes.",
       "positions": [
         {
           "name": "Totem priority",
@@ -393,7 +424,17 @@
       "x": 594,
       "y": 131,
       "where": "Silken Hollow, north of the Fungi Forest reached from the Mount Hyjal entrance; a community walkthrough places his spider lair there, but it isn't Blizzard-confirmed.",
-      "summary": "Two spiders fight at once, bound together: Broodweaver Arrax (about 575,000 health), the big one, is tanked and covers the raid in a stacking poison; Khalith the Dreadspinner (about 385,000 health), the small one, can't be tanked and instead fixates a random player for 20 seconds, webbing them in a cocoon if she catches them. A shared-health effect means damage on Arrax brings Khalith down too, so the raid focuses Arrax entirely, keeps Khalith's victim alive and moving, and the two die within seconds of each other. A clean kill takes about three and a half minutes; keeping the spiders near each other seems to matter for the health link to hold, though exactly why it sometimes doesn't isn't confirmed yet.",
+      "summary": "Put all damage on Arrax, the big spider. The two share damage, so Khalith dies with her.",
+      "calls": [
+        { "when": "Arrax", "what": "Tank her. Ruinous Blight covers the raid in a stacking poison." },
+        { "when": "Khalith", "what": "She can't be tanked. She fixates a random player for 20 seconds." },
+        { "when": "If fixated", "what": "Keep moving. She webs you in a cocoon if she catches you." },
+        {
+          "when": "Both",
+          "what": "Keep the spiders close together. The damage link sometimes drops, and we haven't confirmed why."
+        }
+      ],
+      "calls_note": "Arrax has about 575,000 health and Khalith about 385,000. A clean kill takes about three and a half minutes.",
       "positions": [
         {
           "name": "Tank Arrax, link Khalith",
@@ -555,7 +596,18 @@
       "x": 690,
       "y": 131,
       "where": "A chamber built around a corrupted moonwell, which is the boss itself; pinned at the pond drawn beside Silken Hollow, not a confirmed room name.",
-      "summary": "A corrupted moonwell with about 1.1 million health and a hard enrage around the four-minute mark. Its signature, Power Overwhelming, empowers the whole raid so every spell and ability costs no resource and haste rises - but every 3 seconds it adds a stack that deals frost damage to you and anyone within 8 yards, so the raid spreads out and burns everything it has rather than pacing itself. Raid-wide Merciless Flood lands on top roughly every 30 seconds, and the boss keeps summoning Corrupted Tears that need to die quickly. At around four minutes the tank dies to a single hit and the raid-wide enrage, Violent Swell, finishes everyone else - so this fight is a straight damage race against that clock.",
+      "summary": "A damage race. You have about four minutes, so spread out and burn everything.",
+      "calls": [
+        { "when": "Whole fight", "what": "Power Overwhelming makes every spell and ability free and raises haste." },
+        {
+          "when": "Every 3 sec",
+          "what": "It also adds a stack that damages you and anyone within 8 yards. Stay spread."
+        },
+        { "when": "Every 30 sec", "what": "Merciless Flood hits the whole raid." },
+        { "when": "Adds", "what": "Kill Corrupted Tears quickly. They keep coming." },
+        { "when": "About 4 min", "what": "The tank dies in one hit and Violent Swell finishes the raid." }
+      ],
+      "calls_note": "About 1.1 million health.",
       "positions": [
         {
           "name": "Spread & soak tears",
@@ -703,7 +755,23 @@
       "x": 716,
       "y": 232,
       "where": "The Lucent Grotto, a cave full of amethyst crystal, near the reputation door into Vord'anaar Prison.",
-      "summary": "A crystal giant with about 860,000 health, fought as a straightforward tank-and-spank on a repeating one-minute cycle with no phase change. Every cycle he hits the raid with Geode Pulse (about half of all damage in a kill), punches the tank side with the knockback cone Crystal Breaker twice, then attunes to the room's crystals and leaves behind a huge amethyst crystal that damages anyone standing near it. Each cycle adds another crystal, so the room slowly fills up - the fight is a race to kill him before the group runs out of floor space. First kills took under three minutes with no deaths to the amethyst mechanics at all; the only wipe recorded came from a Frost Giant trash add joining the pull, not from Amethrax himself.",
+      "summary": "Kill him before his crystals fill the room. There are no phases, only a cycle that repeats every minute.",
+      "calls": [
+        { "when": "Each cycle", "what": "Geode Pulse hits the whole raid. It's about half of all damage in a kill." },
+        {
+          "when": "Twice a cycle",
+          "what": "Crystal Breaker knocks back everyone in front of him. Only the tank should be there."
+        },
+        {
+          "when": "Once a minute",
+          "what": "Amethyst Expulsion leaves a huge crystal behind. Stay away from every crystal."
+        },
+        {
+          "when": "Before the pull",
+          "what": "Clear the Frost Giants. The one wipe we have on record came from one joining the fight."
+        }
+      ],
+      "calls_note": "About 860,000 health. First kills took under three minutes.",
       "positions": [
         {
           "name": "Tank at the wall",
@@ -861,7 +929,26 @@
       "x": null,
       "y": null,
       "where": "Inside Vord'anaar Prison, behind the reputation door; the game files name two rooms inside (Prison of Desire, Enfeeblement Chamber) but which belongs to this boss isn't confirmed.",
-      "summary": "He never actually dies: the fight ends when Time Stop locks the raid out at 10% health. Every 22 seconds a four-charge Arcane Orb flies at the tank, who should walk straight away from the boss through three soaking players (one per role) so the tank is always last in line; a second orb within 30 seconds of the first is far more dangerous thanks to the stacking Arcane Vulnerability it leaves. His four Arcane Images jump onto players near the entrance at the pull and again every so often, burning 8 yards around them. Once a minute he and the images line up at one wall and blast the room in four rows, so the raid runs to the opposite wall and waits there. Checked against 26 logged kills and 14 wipes after the 16 and 22 December hotfixes.",
+      "summary": "Get him to 10% health. He never dies: Time Stop locks the raid out and ends the fight there.",
+      "calls": [
+        {
+          "when": "At the pull",
+          "what": "Four Arcane Images jump onto players near the entrance and burn 8 yards around them. They come back during the fight."
+        },
+        {
+          "when": "Every 22 sec",
+          "what": "Arcane Orb flies at the tank with four charges. The tank walks straight away from the boss, through three soakers (one per role), and takes the last charge."
+        },
+        {
+          "when": "Within 30 sec",
+          "what": "A second orb hits much harder, because the first leaves Arcane Vulnerability."
+        },
+        {
+          "when": "Every minute",
+          "what": "He and the images line up at one wall and blast four rows. Run to the opposite wall and wait there."
+        }
+      ],
+      "calls_note": "Checked against 26 logged kills and 14 wipes after the 16 and 22 December hotfixes.",
       "positions": [
         {
           "name": "Pull - clear the door",
@@ -1038,7 +1125,19 @@
       "x": null,
       "y": null,
       "where": "Inside Vord'anaar Prison, behind the reputation door; the game files name two rooms inside (Prison of Desire, Enfeeblement Chamber) but which belongs to this boss isn't confirmed.",
-      "summary": "Ravus and Darlissa share one health pool and die together, so damage on either counts for both. Both tanks drag their boss to opposite walls right away - within 15 yards of each other, both go Love Crazed and swing 50% faster and harder. Every 40 seconds each boss charms one of the players standing farthest from it; the charmed player walks in and dies to Heartbreak about 10 yards short unless the raid hits, slows, roots or stuns them free first. Marked players also carry a timed bomb to a wall every 30 seconds. Checked against 26 logged kills and 14 wipes after the 16 and 22 December hotfixes.",
+      "summary": "Keep them apart at opposite walls. They share one health pool, so damage on either counts.",
+      "calls": [
+        {
+          "when": "At the pull",
+          "what": "Each tank drags a boss to an opposite wall. Within 15 yards of each other, both swing 50% faster and harder."
+        },
+        {
+          "when": "Every 40 sec",
+          "what": "Each boss charms one of the players farthest away. Hit, slow, root or stun them before they walk in and die."
+        },
+        { "when": "Every 30 sec", "what": "Marked players carry a timed bomb to a wall." }
+      ],
+      "calls_note": "Checked against 26 logged kills and 14 wipes after the 16 and 22 December hotfixes.",
       "positions": [
         {
           "name": "Split to walls",
@@ -1570,7 +1669,24 @@
       "x": null,
       "y": null,
       "where": "After Sonya Darkhallow, have a healer resurrect her corpse.",
-      "summary": "Umbrinoth berserks around 8:34, so steady damage matters from the pull. Roughly every 21 seconds Infernal Slash hits whoever stands in front of him, split evenly - a player who solos it takes 50% more on the next one, so the whole raid stacks in front together. Every 32 seconds Rain of Chaos burns everyone no matter where they stand, and every 41 seconds Marks of the Legion hands out a Mark of Doom (step 5 yards from the group and remove it fast) and a Mark of Chaos (run to a wall before it's dispelled). Portals open by health threshold - imps from the north at 80% and 20%, an Enraged Felguard from the east at 60%, four Felhunters from the west at 40% and 20% who heal him if not stunned immediately - and at 20% everything returns at once while the boss attacks 15% faster. Checked against 20 logged kills and 14 wipes after the 16 and 22 December hotfixes.",
+      "summary": "Stack in front of him, carry the marks away, and stun what comes out of the portals.",
+      "calls": [
+        {
+          "when": "Every 21 sec",
+          "what": "Infernal Slash splits between everyone in front. Stack the whole raid there. Anyone who takes it alone takes 50% more from the next one."
+        },
+        { "when": "Every 32 sec", "what": "Rain of Chaos burns everyone, wherever they stand." },
+        {
+          "when": "Every 41 sec",
+          "what": "Mark of Doom: step 5 yards out and get it removed fast. Mark of Chaos: run to a wall before it's dispelled."
+        },
+        { "when": "80% and 20%", "what": "Imps come from the north." },
+        { "when": "60%", "what": "An Enraged Felguard comes from the east." },
+        { "when": "40% and 20%", "what": "Four Felhunters come from the west. Stun them at once or they heal him." },
+        { "when": "At 20%", "what": "Every portal opens again and he attacks 15% faster." },
+        { "when": "8:34", "what": "He berserks." }
+      ],
+      "calls_note": "Checked against 20 logged kills and 14 wipes after the 16 and 22 December hotfixes.",
       "positions": [
         {
           "name": "Stack for Infernal Slash",

@@ -483,3 +483,17 @@ test.describe("soft-reserve sheet boss links", () => {
     await expect(videoLink).toHaveAttribute("href", "/raid-guides/hyjal-summit/#stop-1");
   });
 });
+
+test("a long fight reads as a list of moments, not a wall of text", async ({ page }, testInfo) => {
+  await page.goto("/raid-guides/barrow-deeps/");
+  const umbrinoth = page.locator("article[data-spread]").filter({ has: page.locator("h2", { hasText: "Umbrinoth" }) });
+  await page.goto(`/raid-guides/barrow-deeps/#${await umbrinoth.getAttribute("id")}`);
+  await expect(umbrinoth.locator(".fight-calls dt")).toHaveCount(8);
+  // Spells we have an id for are still linked inside the list.
+  await expect(page.locator('.fight-calls a[href*="spell="]').first()).toBeAttached();
+  // No paragraph above the mechanics runs past a few lines.
+  for (const text of await page.locator("article .stat-summary").allTextContents()) {
+    expect(text.trim().length, text).toBeLessThan(290);
+  }
+  await umbrinoth.locator(".spread-top").screenshot({ path: testInfo.outputPath("calls.png"), scale: "css" });
+});

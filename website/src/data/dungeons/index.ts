@@ -53,7 +53,12 @@ export interface Stop {
   x: number | null;
   y: number | null;
   where: string;
+  /** What matters most, in a sentence or two. */
   summary: string;
+  /** The rest of a longer fight, one line per moment: `when` is a timer, a health point, a role or a thing. */
+  calls?: { when: string; what: string }[];
+  /** Health, kill times or where the numbers come from. Shown small under the calls. */
+  calls_note?: string;
   /** Raid overhead asset. Dungeons instead show a window of the route map in the same 640 × 360 space. */
   arena?: string;
   arenaWidth?: number;

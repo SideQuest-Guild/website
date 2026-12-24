@@ -604,6 +604,36 @@ a.key-name:focus-visible {
   line-height: 1.45;
   text-wrap: pretty;
 }
+.fight-calls {
+  max-width: 50rem;
+  margin: 14px 0;
+}
+.fight-calls > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 2px 18px;
+  padding: 9px 0;
+  border-top: 1px solid var(--stone-2);
+}
+.fight-calls dt {
+  color: var(--gold);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.fight-calls dd {
+  margin: 0;
+  text-wrap: pretty;
+}
+.calls-note {
+  margin: 0 0 6px;
+  max-width: 76ch;
+  color: var(--mist);
+}
+@media (max-width: 640px) {
+  .fight-calls > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .stat-where {
   margin: 0;
   max-width: 76ch;
