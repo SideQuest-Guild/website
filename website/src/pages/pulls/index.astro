@@ -57,8 +57,8 @@ import "../../styles/room-pulls.css";
         </button>
       </div>
       <p class="aside" id="pulls-pug-caution" hidden>
-        Pick-up group pulls aren't listed with the guild's — only you can see this list. Each pull still has its own
-        shareable link, so anyone you send it to (in your group or not) can open it.
+        Raids with fewer than half the group in the guild land here by themselves. Only you can see this list. Each pull
+        still has its own link, so anyone you send it to can open it.
       </p>
       <div class="pull-list-filters" id="pulls-filters" hidden>
         <div class="field">
@@ -78,6 +78,7 @@ import "../../styles/room-pulls.css";
         </button>
       </div>
       <p class="status" id="pulls-count" role="status"></p>
+      <p class="status" id="pulls-moved" role="status"></p>
       <div id="pulls-nights" aria-live="polite"></div>
     </section>
   </div>
@@ -97,6 +98,7 @@ import "../../styles/room-pulls.css";
     statusMessage,
     type Me,
     type PullListItem,
+    type PullMoved,
   } from "../../scripts/api";
   import { formatDuration, formatPercent, groupPullsByNight, type NightGroup } from "../../scripts/pull-review-helpers";
   import { onPage } from "../../scripts/page";
@@ -156,6 +158,7 @@ import "../../styles/room-pulls.css";
       `${formatDuration(pulls.reduce((sum, pull) => sum + pull.fight_ms, 0))} fighting`,
     ];
     return `<p>${parts.filter(Boolean).join(" · ")}</p>
+      ${pulls.some((pull) => pull.can_move) ? `<button type="button" class="btn-quiet" data-move="${pulls.find((pull) => pull.can_move)!.id}">${pulls[0]!.pug ? "Move to guild raids" : "Move to PUGs"}</button>` : ""}
       <a class="btn-quiet" href="/pulls/pull/?id=${pulls[0]!.id}&fights=${kills ? "kills" : "all"}">Raid report</a>`;
   }
 
@@ -237,6 +240,44 @@ import "../../styles/room-pulls.css";
       { signal },
     );
 
+    const movedEl = requireElement("pulls-moved");
+
+    /** Moves a whole night to the other list. Every visible change comes from reloading the list it left. */
+    async function move(id: string, pug: boolean): Promise<void> {
+      movedEl.dataset.tone = "loading";
+      movedEl.textContent = "Moving…";
+      try {
+        const { moved, owners } = await apiFetch<PullMoved>(`/api/pulls/${id}/run`, {
+          method: "PUT",
+          body: JSON.stringify({ pug }),
+          signal,
+        });
+        const pulls = `${moved} ${moved === 1 ? "pull" : "pulls"}`;
+        const place = pug ? `${owners.join(" and ")}'s PUGs` : "the guild's raids";
+        movedEl.dataset.tone = "";
+        movedEl.innerHTML = moved
+          ? `Moved ${pulls} to ${escapeHtml(place)}. <button type="button" class="btn-small" data-undo="${id}" data-pug="${!pug}">Undo</button>`
+          : "Nothing to move: that list already has these pulls.";
+        stopRefresh();
+        await loadPulls();
+      } catch (err) {
+        if (signal.aborted) return;
+        movedEl.dataset.tone = "error";
+        movedEl.textContent = statusMessage(err);
+      }
+    }
+    bodyEl.addEventListener(
+      "click",
+      (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>("button[data-move], button[data-undo]");
+        if (!button) return;
+        button.disabled = true;
+        if (button.dataset.move) void move(button.dataset.move, scope !== "pug");
+        else void move(button.dataset.undo!, button.dataset.pug === "true");
+      },
+      { signal },
+    );
+
     function stopRefresh(): void {
       clearTimeout(refreshTimer);
     }
@@ -253,6 +294,7 @@ import "../../styles/room-pulls.css";
       nightsEl.innerHTML = "";
       filters.hidden = true;
       count.textContent = "";
+      movedEl.textContent = "";
       void loadPulls();
     });
 

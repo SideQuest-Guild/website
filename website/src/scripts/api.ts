@@ -2313,7 +2313,18 @@ export type PullReportFight = Pick<
   players: { name: string | null; character_class: CharClass | null; damage: number; healing: number }[];
   taken: { spell_id: number; spell: string; hits: number; amount: number }[];
   deaths: { name: string; character_class: CharClass | null; t: number; spell: string | null }[];
+  /** Amounts in each `step_ms` of the fight. `estimated`: an older log, where damage is the boss's lost health. */
+  timeline: {
+    step_ms: number;
+    damage: number[];
+    healing: number[] | null;
+    taken: number[] | null;
+    estimated: boolean;
+  } | null;
 };
+
+/** `PUT /api/pulls/{id}/run` (member): the night's pulls went to the other list. `owners` are whose PUGs they are. */
+export type PullMoved = { moved: number; owners: string[] };
 
 /** One row of `GET /api/pulls/{id}/gear` (public): an item somebody wore. */
 export type PullGearItem = {
@@ -2339,6 +2350,8 @@ export type PullListItem = {
   death_count: number;
   review_status: ReviewStatus;
   pug: boolean;
+  /** Officers, and whoever uploaded it, can move the night between guild raids and PUGs. */
+  can_move?: boolean;
 };
 
 // ——— Parses: GET /api/pulls/{public_id}/parses (public), GET /api/pulls/{public_id}/leaderboard (member). A

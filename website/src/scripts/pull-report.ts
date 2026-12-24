@@ -7,10 +7,12 @@ import {
   requireElement,
   type GameClass,
   type PullDetail,
+  type PullParses,
   type PullReportFight,
 } from "./api";
-import { classIconHtml, loadGameArt } from "./art";
+import { classIconHtml, loadGameArt, specIconHtml } from "./art";
 import { loadWowheadTooltips, refreshWowheadLinks } from "./items";
+import { setupGraph } from "./pull-report-chart";
 import { combineFights, fightOf } from "./pull-report-totals";
 import { formatDuration, formatPercent } from "./pull-review-helpers";
 
@@ -21,10 +23,20 @@ const clock = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-d
 
 type Row = { label: string; css: string; amount: number; detail: string };
 
-/** A class icon in a square that already has its size, so rows don't move when the art arrives. */
-export function portrait(classes: GameClass[], klass: string | null | undefined, size: number): string {
+/** A spec or class icon in a square that already has its size, so rows don't move when the art arrives. */
+export function portrait(classes: GameClass[], klass: string | null | undefined, size: number, spec?: string): string {
   const label = klass ? classLabel(klass) : "";
-  return `<span class="pull-portrait" aria-hidden="true" data-class="${klass ?? ""}" data-size="${size}" title="${label}">${classIconHtml(classes, klass, size) || label.slice(0, 2)}</span>`;
+  const icon = specIconHtml(classes, klass, spec, size) || classIconHtml(classes, klass, size);
+  return `<span class="pull-portrait" aria-hidden="true" data-class="${klass ?? ""}" data-spec="${escapeHtml(spec ?? "")}" data-size="${size}" title="${escapeHtml(spec ? `${spec} ${label}` : label)}">${icon || label.slice(0, 2)}</span>`;
+}
+
+/** Fills the squares already on the page. Rows aren't redrawn: that would close an open recap. */
+export function fillPortraits(root: ParentNode, classes: GameClass[]): void {
+  for (const slot of root.querySelectorAll<HTMLElement>(".pull-portrait")) {
+    const { class: klass, spec, size } = slot.dataset;
+    const icon = specIconHtml(classes, klass, spec, Number(size)) || classIconHtml(classes, klass, Number(size));
+    if (icon) slot.innerHTML = icon;
+  }
 }
 
 /** A spell name that Wowhead's script gives an icon and a tooltip. Melee and falling have no spell to show. */
@@ -41,7 +53,7 @@ export function setupReport(
   unitName: (index: number) => string,
   jump: (ms: number) => void,
   signal: AbortSignal,
-): void {
+): (parses: PullParses) => void {
   const list = requireElement("report-fights");
   const presets = requireElement("report-presets");
   const scope = requireElement("report-scope");
@@ -54,6 +66,8 @@ export function setupReport(
   let picked = new Set([current.id]);
   let classes: GameClass[] = [];
   const open = new Set<string>();
+  const specs = new Map<string | null, string>();
+  const drawGraph = setupGraph(signal);
 
   const wanted = new URLSearchParams(location.search).get("fights");
 
@@ -126,7 +140,7 @@ export function setupReport(
           .slice(0, shown)
           .map(
             (row) => `<li class="report-loss cls-${row.character_class ?? "unrecorded"}">
-              <span class="report-name">${portrait(classes, row.character_class, 22)}<span>${escapeHtml(row.name)}</span></span>
+              <span class="report-name">${portrait(classes, row.character_class, 22, specs.get(row.name))}<span>${escapeHtml(row.name)}</span></span>
               <span class="aside">${row.spells.map(escapeHtml).join(", ")}</span><strong>${row.count}</strong></li>`,
           )
           .join("") || none;
@@ -146,7 +160,7 @@ export function setupReport(
               <span>${formatPercent(row.hp_pct)} HP</span></li>`,
             )
             .join("");
-          const info = `<span class="report-name cls-${klass ?? "unrecorded"}">${portrait(classes, klass, 22)}<span>${escapeHtml(name)}</span></span>
+          const info = `<span class="report-name cls-${klass ?? "unrecorded"}">${portrait(classes, klass, 22, specs.get(name))}<span>${escapeHtml(name)}</span></span>
             <span class="pull-death-blow">${escapeHtml(death.killing_blow?.spell ?? "Unknown")}</span>`;
           return `<li class="pull-death"><button type="button" class="pull-death-jump" data-jump="${death.t}" aria-label="Replay ${escapeHtml(name)} at ${time}">${time}</button>
           ${recap ? `<details><summary title="Last 10 seconds">${info}</summary><div class="pull-death-recap">Last 10 seconds<ul>${recap}</ul></div></details>` : `<div class="pull-fatal">${info}</div>`}</li>`;
@@ -173,7 +187,7 @@ export function setupReport(
         .filter((player) => player[stat] > 0)
         .toSorted((a, b) => b[stat] - a[stat])
         .map((player) => ({
-          label: `${portrait(classes, player.character_class, 22)}<span>${escapeHtml(player.name ?? "Unowned summons")}</span>`,
+          label: `${portrait(classes, player.character_class, 22, specs.get(player.name))}<span>${escapeHtml(player.name ?? "Unowned summons")}</span>`,
           css: `cls-${player.character_class ?? "unrecorded"}`,
           amount: player[stat],
           detail: `${player.name ?? "Summons with no recorded owner"}${player.character_class ? ` · ${classLabel(player.character_class)}` : ""}`,
@@ -196,6 +210,11 @@ export function setupReport(
     refreshWowheadLinks();
   }
 
+  function renderAll(): void {
+    render();
+    drawGraph(fights.filter(({ id }) => picked.has(id)));
+  }
+
   function pick(next: Set<string>): void {
     picked = next.size ? next : new Set([current.id]);
     const url = new URL(location.href);
@@ -205,7 +224,7 @@ export function setupReport(
     else url.searchParams.delete("fights");
     history.replaceState(history.state, "", url);
     for (const box of list.querySelectorAll("input")) box.checked = picked.has(box.value);
-    render();
+    renderAll();
   }
 
   list.addEventListener(
@@ -242,25 +261,30 @@ export function setupReport(
   void loadGameArt().then((art) => {
     if (signal.aborted || !art.length) return;
     classes = art;
-    // Fill just the reserved squares: a slow catalog must not close an open recap.
-    for (const slot of document.querySelectorAll<HTMLElement>(".pull-portrait")) {
-      const icon = classIconHtml(art, slot.dataset.class, Number(slot.dataset.size));
-      if (icon) slot.innerHTML = icon;
-    }
+    fillPortraits(document, art);
   });
-  if (!detail.prev_id && !detail.next_id) return;
   void apiFetch<PullReportFight[]>(`/api/pulls/${detail.id}/night`, { signal })
     .then((night) => {
-      if (signal.aborted || !night.some(({ id }) => id === current.id)) return;
-      fights = night.map((fight) => (fight.id === current.id ? current : fight));
+      if (signal.aborted) return;
+      fights = night.map((fight) => (fight.id === current.id ? { ...current, timeline: fight.timeline } : fight));
       renderFights();
       if (wanted === "kills" || wanted === "all") pick(preset(wanted));
-      else render();
+      else renderAll();
       // Only the list scrolls: the page may already be somewhere else.
       const row = list.querySelector<HTMLElement>("[aria-current]")!.closest("li")!;
       list.scrollTop = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
     })
     .catch(() => {
-      if (!signal.aborted) requireElement("report-status").textContent = "Couldn't load the night's other fights.";
+      if (signal.aborted) return;
+      requireElement("report-status").textContent = "Couldn't load the night's other fights.";
+      drawGraph([]);
     });
+  return (parses) => {
+    for (const player of parses.players) if (player.spec) specs.set(unitName(player.unit), player.spec);
+    for (const slot of document.querySelectorAll<HTMLElement>("#pull-report .pull-portrait")) {
+      slot.dataset.spec =
+        specs.get(slot.closest(".report-name")?.querySelector("span:not(.pull-portrait)")?.textContent ?? "") ?? "";
+    }
+    fillPortraits(requireElement("pull-report"), classes);
+  };
 }

@@ -28,6 +28,7 @@ MAX_TOTALS_ROWS = 500
 MAX_BOSS_HP_ROWS = 50_000
 MAX_DAMAGE_HITS = 4096
 MAX_DEBUFF_WINDOWS = 4096
+MAX_TIMELINE_STEPS = 7200
 MAX_NEXT_PULL_ITEMS = 3
 MAX_CALLOUTS = 40
 MAX_PULL_LIST_LIMIT = 200
@@ -88,6 +89,7 @@ class PullEncounter(BaseModel):
 
 
 _GameId = Annotated[int, Field(strict=True, gt=0, le=2**31 - 1)]
+_Amount = Annotated[int, Field(ge=0)]
 _OptionalId = Annotated[int, Field(strict=True, ge=0, le=2**31 - 1)]
 # COMBATANT_INFO triples: node, entry, rank; inventory slot, equipped item, permanent enchant.
 _Talent = tuple[_GameId, _OptionalId, Annotated[int, Field(strict=True, ge=1, le=5)]]
@@ -354,6 +356,27 @@ class PullDamageHits(BaseModel):
         return self
 
 
+class PullTimeline(BaseModel):
+    """``timeline``: what the whole group did in each step of the fight, from the start; absent on older uploads.
+
+    ``damage_done`` leaves out hits on the group itself, and ``damage_taken`` counts only those from outside it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    step_ms: int = Field(ge=500, le=10_000)
+    damage_done: list[_Amount] = Field(max_length=MAX_TIMELINE_STEPS)
+    healing_done: list[_Amount] = Field(max_length=MAX_TIMELINE_STEPS)
+    damage_taken: list[_Amount] = Field(max_length=MAX_TIMELINE_STEPS)
+
+    @model_validator(mode="after")
+    def _check_lengths(self) -> PullTimeline:
+        if not len(self.damage_done) == len(self.healing_done) == len(self.damage_taken):
+            msg = "timeline series must have the same length"
+            raise ValueError(msg)
+        return self
+
+
 class PullSummary(BaseModel):
     """``PullSummary`` v1, Companion -> API (``POST /api/pulls``) and API -> page (nested in ``PullDetail``)."""
 
@@ -381,6 +404,7 @@ class PullSummary(BaseModel):
     events_parsed: int = Field(default=0, ge=0)
     damage_hits: PullDamageHits | None = None
     debuff_windows: list[PullDebuffWindow] | None = Field(default=None, max_length=MAX_DEBUFF_WINDOWS)
+    timeline: PullTimeline | None = None
 
     @field_validator("player_casts")
     @classmethod
@@ -581,6 +605,22 @@ class PullListItem(BaseModel):
     death_count: int
     review_status: ReviewStatus
     pug: bool = False
+    can_move: bool = Field(default=False, description="Whether you can move this pull between guild raids and PUGs.")
+
+
+class PullMove(BaseModel):
+    """Body for ``PUT /api/pulls/{id}/run``: which list the pull's whole night belongs on."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    pug: bool
+
+
+class PullMoved(BaseModel):
+    """What ``PUT /api/pulls/{id}/run`` did."""
+
+    moved: int
+    owners: list[str] = Field(description="Whose PUG list the pulls are on now, or were on before.")
 
 
 class PullNightDeath(BaseModel):

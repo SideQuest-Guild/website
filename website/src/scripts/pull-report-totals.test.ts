@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { PullReportFight, PullSummary } from "./api";
-import { combineFights, consumables } from "./pull-report-totals.ts";
+import { combineFights, consumables, graphOf } from "./pull-report-totals.ts";
 
 const fight = (over: Partial<PullReportFight>): PullReportFight => ({
   id: "a",
@@ -16,6 +16,7 @@ const fight = (over: Partial<PullReportFight>): PullReportFight => ({
   players: [],
   taken: [],
   deaths: [],
+  timeline: null,
   ...over,
 });
 
@@ -72,4 +73,38 @@ test("consumables: counts potions by the effect they log, and tells no casts fro
   });
   assert.equal(consumables(casts(["Rejuvenation"]))?.size, 0);
   assert.equal(consumables({ player_casts: null } as unknown as PullSummary), null);
+});
+
+test("graphOf: per-second rates, a short last step, and long nights thinned without losing damage", () => {
+  const series = { healing: null, taken: null, estimated: false };
+  const graph = graphOf([
+    fight({ fight_ms: 7000, timeline: { step_ms: 3000, damage: [300, 600, 100], ...series } }),
+    fight({ fight_ms: 3000, timeline: null }),
+    fight({ fight_ms: 3000, timeline: { step_ms: 3000, damage: [30], ...series } }),
+  ])!;
+  assert.deepEqual(
+    graph.fights.map((row) => [row.t, row.points.map((p) => [p.t, p.damage, p.healing])]),
+    [
+      [
+        0,
+        [
+          [1500, 100, null],
+          [4500, 200, null],
+          [6500, 100, null],
+        ],
+      ],
+      [7000, []],
+      [10_000, [[11_500, 10, null]]],
+    ],
+  );
+  const long = graphOf([
+    fight({
+      fight_ms: 3_000_000,
+      timeline: { step_ms: 3000, damage: Array.from({ length: 1000 }, () => 3000), ...series },
+    }),
+  ])!;
+  const { points } = long.fights[0]!;
+  assert.ok(points.length <= 400);
+  assert.ok(points.every((p) => p.damage === 1000));
+  assert.equal(graphOf([fight({})]), null);
 });

@@ -79,6 +79,7 @@ export function fightOf(detail: PullDetail, unitName: (index: number) => string)
       healing: row.healing_done,
     })),
     taken: summary.damage_taken.map(({ spell_id, spell, hits, amount }) => ({ spell_id, spell, hits, amount })),
+    timeline: null,
     deaths: summary.deaths.map((death) => ({
       name: unitName(death.unit),
       character_class: klass(death.unit),
@@ -86,6 +87,75 @@ export function fightOf(detail: PullDetail, unitName: (index: number) => string)
       spell: death.killing_blow?.spell ?? null,
     })),
   };
+}
+
+export type Role = "tank" | "healer" | "dps";
+const TANK_SHARE = 0.15;
+const MAX_TANKS = 3;
+
+/** Who tanked, healed and dealt damage: the coach's answer, or the same rule for a pull without one (a PUG). A tank
+ * took at least 15% of the boss's melee hits; a healer healed for more than they hit. */
+export function rolesOf(detail: Pick<PullDetail, "summary" | "review">): Map<number, Role> {
+  const { summary } = detail;
+  const analysis = detail.review?.analysis;
+  const roles = new Map<number, Role>();
+  if (analysis) {
+    for (const index of analysis.dps) roles.set(index, "dps");
+    for (const index of analysis.healers) roles.set(index, "healer");
+    for (const index of analysis.tanks) roles.set(index, "tank");
+    return roles;
+  }
+  const boss = summary.units.find((unit) => unit.kind === "boss" && unit.npc_id);
+  const hits = new Map<number, number>();
+  let all = 0;
+  for (const row of summary.damage_taken) {
+    if (!boss || row.source_npc_id !== boss.npc_id || (row.spell_id !== 1 && row.spell !== "Melee")) continue;
+    if (summary.units[row.unit]?.kind !== "player") continue;
+    hits.set(row.unit, (hits.get(row.unit) ?? 0) + row.hits);
+    all += row.hits;
+  }
+  for (const row of playerTotals(summary)) {
+    if (row.unit != null) roles.set(row.unit, row.healing_done > row.damage_done ? "healer" : "dps");
+  }
+  const tanks = [...hits].filter(([, count]) => count >= TANK_SHARE * all).toSorted((a, b) => b[1] - a[1]);
+  for (const [unit] of tanks.slice(0, MAX_TANKS)) roles.set(unit, "tank");
+  return roles;
+}
+
+export type GraphPoint = { t: number; damage: number; healing: number | null; taken: number | null };
+export type Graph = { ms: number; fights: { t: number; name: string; points: GraphPoint[] }[]; estimated: boolean };
+
+/** The chosen fights end to end, as amounts per second in about `limit` points. Null when none of them recorded
+ * anything over time. */
+export function graphOf(
+  fights: Pick<PullReportFight, "encounter_name" | "fight_ms" | "timeline">[],
+  limit = 400,
+): Graph | null {
+  if (!fights.some((fight) => fight.timeline)) return null;
+  const steps = fights.reduce((sum, fight) => sum + (fight.timeline?.damage.length ?? 0), 0);
+  const every = Math.max(1, Math.ceil(steps / limit));
+  let start = 0;
+  const rows = fights.map((fight) => {
+    const points: GraphPoint[] = [];
+    const { step_ms: step = 0, damage = [], healing = null, taken = null } = fight.timeline ?? {};
+    for (let i = 0; i < damage.length; i += every) {
+      const from = i * step;
+      const width = Math.min(every * step, fight.fight_ms - from);
+      if (width <= 0) break;
+      const rate = (series: number[]) =>
+        (series.slice(i, i + every).reduce((sum, amount) => sum + amount, 0) * 1000) / width;
+      points.push({
+        t: start + from + width / 2,
+        damage: rate(damage),
+        healing: healing && rate(healing),
+        taken: taken && rate(taken),
+      });
+    }
+    const row = { t: start, name: fight.encounter_name, points };
+    start += fight.fight_ms;
+    return row;
+  });
+  return { ms: start, fights: rows, estimated: fights.some((fight) => fight.timeline?.estimated) };
 }
 
 /** Potions are logged by the effect they cast, which often isn't the bottle's name ("Restore Mana"). */

@@ -6,6 +6,7 @@ import asyncio
 import gzip
 from collections import OrderedDict
 from datetime import datetime
+from itertools import pairwise
 from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,7 +15,7 @@ from sqlalchemy import select
 from sidequest_api.domain.pulls.parses import unit_owner
 from sidequest_api.domain.pulls.rotation_sim import SPEC_ID_TO_CLASS
 from sidequest_common.models import Pull
-from sidequest_common.schemas import PullDamageTaken, PullDeath, PullUnit, PullUnitTotals
+from sidequest_common.schemas import PullDamageHits, PullDamageTaken, PullDeath, PullTimeline, PullUnit, PullUnitTotals
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
 _CACHE_SIZE = 256
+STEP_MS = 3000
 
 
 class ReportPlayer(BaseModel):
@@ -52,10 +54,21 @@ class ReportDeath(BaseModel):
     spell: str | None
 
 
+class ReportTimeline(BaseModel):
+    """The whole group's totals in each step of a fight, for the graph."""
+
+    step_ms: int
+    damage: list[int]
+    healing: list[int] | None = Field(description="Null when the log didn't record it over time.")
+    taken: list[int] | None = Field(description="Null when the log didn't record it over time.")
+    estimated: bool = Field(description="Damage is the boss's lost health: an older log without its own timeline.")
+
+
 class _Fight(BaseModel):
     players: list[ReportPlayer] = []
     taken: list[ReportAbility] = []
     deaths: list[ReportDeath] = []
+    timeline: ReportTimeline | None = None
 
 
 class ReportFight(_Fight):
@@ -82,16 +95,66 @@ class GearItem(BaseModel):
     icon_url: str | None
 
 
+class _Length(BaseModel):
+    fight_ms: int
+
+
 class _Projection(BaseModel):
     # Skip validating a whole night's tracks and casts.
     units: list[PullUnit] = []
     totals: list[PullUnitTotals] = []
     damage_taken: list[PullDamageTaken] = []
     deaths: list[PullDeath] = []
+    encounter: _Length
+    boss_hp: list[list[float]] = []
+    damage_hits: PullDamageHits | None = None
+    timeline: PullTimeline | None = None
 
 
 # A richer re-upload changes updated_at, invalidating its old result.
 _cache: OrderedDict[tuple[UUID, datetime], _Fight] = OrderedDict()
+
+
+def _merge(values: list[int], step_ms: int, steps: int) -> list[int]:
+    merged = [0] * steps
+    for i, value in enumerate(values):
+        merged[min(i * step_ms // STEP_MS, steps - 1)] += value
+    return merged
+
+
+def _boss_damage(data: _Projection, steps: int) -> list[int]:
+    """Damage to the boss from its health: what each drop was worth, spread over the time since the last reading."""
+    max_hp = max((unit.max_hp or 0 for unit in data.units if unit.kind == "boss"), default=0)
+    damage = [0.0] * steps
+    for (start, before), (end, after) in pairwise(data.boss_hp):
+        if before <= after:
+            continue
+        lost = (before - after) / 100 * max_hp
+        first, last = (min(int(t) // STEP_MS, steps - 1) for t in (start, max(start, end - 1)))
+        for step in range(first, last + 1):
+            overlap = min(end, (step + 1) * STEP_MS) - max(start, step * STEP_MS)
+            damage[step] += lost * overlap / (end - start) if first != last else lost
+    return [round(value) for value in damage]
+
+
+def _timeline(data: _Projection) -> ReportTimeline | None:
+    steps = -(-data.encounter.fight_ms // STEP_MS)
+    if steps <= 0:
+        return None
+    if recorded := data.timeline:
+        series = (recorded.damage_done, recorded.healing_done, recorded.damage_taken)
+        damage, healing, taken = (_merge(values, recorded.step_ms, steps) for values in series)
+        return ReportTimeline(step_ms=STEP_MS, damage=damage, healing=healing, taken=taken, estimated=False)
+    taken = None
+    # Past its limit an upload keeps only the hardest hits, which would draw a false lull between them.
+    if (hits := data.damage_hits) and hits.total == len(hits.hits):
+        taken = [0] * steps
+        for hit in hits.hits:
+            taken[min(hit.t // STEP_MS, steps - 1)] += hit.amount
+    damage = _boss_damage(data, steps)
+    if not any(damage) and not taken:
+        return None
+    return ReportTimeline(step_ms=STEP_MS, damage=damage, healing=None, taken=taken, estimated=True)
 
 
 def _summarize(payload: bytes) -> _Fight:
@@ -134,7 +197,7 @@ def _summarize(payload: bytes) -> _Fight:
         for death in data.deaths
         if 0 <= death.unit < len(data.units)
     ]
-    return _Fight(players=list(players.values()), taken=list(taken.values()), deaths=deaths)
+    return _Fight(players=list(players.values()), taken=list(taken.values()), deaths=deaths, timeline=_timeline(data))
 
 
 async def night(session: AsyncSession, segment: Sequence[Pull]) -> list[ReportFight]:
@@ -171,6 +234,7 @@ async def night(session: AsyncSession, segment: Sequence[Pull]) -> list[ReportFi
                 players=fight.players,
                 taken=fight.taken,
                 deaths=fight.deaths,
+                timeline=fight.timeline,
             )
         )
     return report

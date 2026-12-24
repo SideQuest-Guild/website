@@ -871,7 +871,9 @@ test.describe("pull review replay", () => {
     await page.route(`**/api/pulls/${pull.id}`, (r) => r.fulfill({ json: pull }));
     const icon =
       "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Ccircle%20cx='13'%20cy='13'%20r='9'/%3E%3C/svg%3E";
-    await page.route("**/api/game/classes", (r) => r.fulfill({ json: [{ class: "rogue", icon_url: icon }] }));
+    await page.route("**/api/game/classes", (r) =>
+      r.fulfill({ json: [{ class: "rogue", icon_url: icon, specs: [] }] }),
+    );
     await page.goto(`/pulls/pull/?id=${pull.id}`);
     const first = page.locator("#report-damage li").first();
     await expect(first).toContainText("Coffee");

@@ -4489,6 +4489,7 @@ export const PULLS_LIST: PullListItem[] = [
     death_count: PULL_SUMMARY.deaths.length,
     review_status: PULL_DETAIL.review_status,
     pug: false,
+    can_move: true,
   },
   {
     id: "pull-deepscar-0",
@@ -4555,6 +4556,13 @@ export const PULL_NIGHT: PullReportFight[] = [
       { name: "Nox Zul", character_class: "shaman", damage: 0, healing: 30000 },
     ],
     taken: [{ spell_id: 1302623, spell: "Rime Slam", hits: 1, amount: 100 }],
+    timeline: {
+      step_ms: 3000,
+      damage: [3000, 3000, 3000],
+      healing: [9000, 12000, 9000],
+      taken: [0, 100, 0],
+      estimated: false,
+    },
     deaths: [{ name: "Nox Zul", character_class: "shaman", t: 5000, spell: "Rime Slam" }],
   },
   {
@@ -4567,6 +4575,7 @@ export const PULL_NIGHT: PullReportFight[] = [
     attempt: 1,
     players: [{ name: "Coffee", character_class: "rogue", damage: 60000, healing: 0 }],
     taken: [],
+    timeline: null,
     deaths: [],
   },
   {
@@ -4579,6 +4588,13 @@ export const PULL_NIGHT: PullReportFight[] = [
     attempt: 2,
     players: [],
     taken: [],
+    timeline: {
+      step_ms: 3000,
+      damage: [90000, 60000, 45000, 30000],
+      healing: null,
+      taken: [0, 0, 220, 900],
+      estimated: true,
+    },
     deaths: [],
   },
 ];

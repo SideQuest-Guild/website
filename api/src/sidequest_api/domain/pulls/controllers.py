@@ -28,6 +28,8 @@ from sidequest_api.domain.pulls.services import PullsService
 from sidequest_api.domain.talents.dependencies import provide_talent_builds_service
 from sidequest_api.domain.talents.services import TalentBuildsService
 from sidequest_api.lib.game_data import provide_game_data, provide_optional_game_data
+from sidequest_api.lib.member_auth import is_officer
+from sidequest_api.lib.officer_audit import record_officer_audit
 from sidequest_api.lib.openapi import (
     BAD_SYNC_OR_SESSION,
     NOT_A_MEMBER,
@@ -46,6 +48,8 @@ from sidequest_common.schemas import (
     PullDetail,
     PullDiscordUpdate,
     PullListItem,
+    PullMove,
+    PullMoved,
     PullPending,
     PullUploadResult,
     Review,
@@ -92,7 +96,8 @@ class PullsController(Controller):
         summary="Upload a pull",
         description=(
             "Body is a PullSummary v1 JSON document; `Content-Encoding: gzip` is accepted and recommended. "
-            "Set pug=true for an unlisted pickup run (shareable link, no guild feed, Discord or AI). "
+            "Set pug=true for an unlisted pickup run (shareable link, no guild feed, Discord or AI); a raid with fewer "
+            "than half its players in the guild becomes one by itself. "
             "Dedupes by guild or pickup uploader + encounter + started_at (±10s): the same attempt with more "
             "track samples replaces the stored payload and returns 200 `duplicate: true` instead of 201. Rate "
             "limited to 240 uploads/hour per sync token (or per member session)."
@@ -167,8 +172,44 @@ class PullsController(Controller):
             limit=limit,
             before=before,
             base_url=web_settings.BASE_URL,
-            pug_owner=current_member.id if pug else None,
+            viewer=current_member,
+            officer=is_officer(current_member, web_settings.OFFICER_ROLE_IDS),
+            pug=pug,
         )
+
+    @put(
+        "/{public_id:str}/run",
+        operation_id="MovePullNight",
+        summary="Move a raid night between the guild's list and PUGs",
+        description=(
+            "Moves every pull of this pull's night. Officers can move any night, members only pulls they uploaded. "
+            "New pulls sort themselves: a raid with fewer than half its players in the guild is a PUG, and a group "
+            "that carries on stays on the list its last pull is on."
+        ),
+        response_description="How many pulls moved, and whose PUGs they are.",
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER, 404: _PULL_NOT_FOUND},
+        security=SECURITY_SESSION,
+    )
+    async def move_night(
+        self,
+        public_id: _PublicIdPath,
+        data: JSONBody[PullMove],
+        current_member: NamedDependency[Member],
+        pulls_service: NamedDependency[PullsService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> PullMoved:
+        officer = is_officer(current_member, web_settings.OFFICER_ROLE_IDS)
+        result = await pulls_service.move_night(public_id, current_member, pug=data.pug, officer=officer)
+        if officer and result.moved:
+            await record_officer_audit(
+                pulls_service.repository.session,
+                actor=current_member,
+                action="pull.move",
+                subject_type="pull",
+                subject_id=public_id,
+                summary=f"Moved {result.moved} pulls to {'PUGs' if data.pug else 'guild raids'}",
+            )
+        return result
 
     @get(
         "/{public_id:str}/parses",

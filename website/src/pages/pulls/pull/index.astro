@@ -123,6 +123,26 @@ const outlineEntries = [
             <h2 id="h-pull-report">Damage and healing</h2>
             <p id="report-scope" role="status"></p>
           </div>
+          <figure class="report-panel report-graph" id="report-graph">
+            <figcaption>
+              <span class="report-legend">
+                <span data-series="damage">Damage done</span>
+                <span data-series="healing">Healing done</span>
+                <span data-series="taken">Damage taken</span>
+              </span>
+              <span id="report-readout" aria-hidden="true"></span>
+            </figcaption>
+            <div class="report-plot" id="report-plot" role="img"></div>
+            <p class="aside" id="report-graph-note" hidden>
+              Older logs have no second-by-second totals. For those, damage is the health the boss lost and healing is
+              missing.
+            </p>
+          </figure>
+          <section class="report-panel report-group-panel" id="report-group-panel" aria-labelledby="h-report-group">
+            <h3 id="h-report-group">Group this pull</h3>
+            <span class="report-total" id="report-ilvl"></span>
+            <dl id="report-group"></dl>
+          </section>
           <div class="report-panels">
             <section class="report-panel" aria-labelledby="h-report-damage">
               <h3 id="h-report-damage">Damage done</h3>
@@ -677,6 +697,7 @@ const outlineEntries = [
     let detail: PullDetail | null = null;
     let parses: PullParses | null = null;
     let updateCharacters: ReturnType<typeof setupCharacters> | undefined;
+    let updateReport: ReturnType<typeof setupReport> | undefined;
     let match: GuideMatch | null = null;
     let replay: PullReplay | null = null;
     let pendingSeek: number | null = null;
@@ -1418,7 +1439,7 @@ const outlineEntries = [
         statusEl.textContent = "";
         contentEl.hidden = false;
         renderHead();
-        setupReport(
+        updateReport = setupReport(
           detail,
           unitName,
           (time) => {
@@ -1440,6 +1461,7 @@ const outlineEntries = [
             parses = result;
             renderAnalysis();
             updateCharacters?.(result);
+            updateReport?.(result);
           })
           .catch(() => {
             // No percentiles this time; the DPS/healing rows still render without them.

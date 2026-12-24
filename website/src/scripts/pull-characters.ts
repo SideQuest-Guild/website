@@ -11,14 +11,13 @@ import {
   type PullGearItem,
   type PullParses,
 } from "./api";
-import { classIconHtml, loadGameArt } from "./art";
+import { loadGameArt } from "./art";
 import { loadWowheadTooltips, refreshWowheadLinks } from "./items";
-import { portrait } from "./pull-report";
-import { consumables } from "./pull-report-totals";
+import { fillPortraits, portrait } from "./pull-report";
+import { consumables, rolesOf, type Role } from "./pull-report-totals";
 import { playerOwner, playerTotals, specClass } from "./pull-review-helpers";
 import { recordedBuild } from "./pull-rotation";
 
-type Role = "tank" | "healer" | "dps";
 type GearIcon = { name: string; quality: string; icon: string | null };
 
 const GROUPS: [Role | null, string][] = [
@@ -66,7 +65,8 @@ export function setupCharacters(
   const items = new Map<number, GearIcon>();
   const catalogs = new Map<string, ClassTalents>();
   let parses: PullParses | null = null;
-  requireElement("pull-characters").hidden = players.length === 0;
+  const specOf = (index: number) => parses?.players.find((player) => player.unit === index)?.spec ?? undefined;
+  requireElement("pull-characters").hidden = requireElement("report-group-panel").hidden = players.length === 0;
   requireElement("report-characters-count").textContent =
     `${players.length} ${players.length === 1 ? "player" : "players"}`;
   requireElement("report-characters-note").hidden = hasGear && hasTalents && !!used;
@@ -84,28 +84,40 @@ export function setupCharacters(
   }
 
   function render(): void {
-    const analysis = detail.review?.analysis;
-    const roles = new Map<number, Role>();
-    for (const index of analysis?.dps ?? []) roles.set(index, "dps");
-    for (const index of analysis?.healers ?? []) roles.set(index, "healer");
-    for (const index of analysis?.tanks ?? []) roles.set(index, "tank");
-    table.innerHTML = GROUPS.map(([role, title]) => {
-      const rows = players
+    const roles = rolesOf(detail);
+    const inRole = (role: Role | null) =>
+      players
         .filter(({ index }) => (roles.get(index) ?? null) === role)
         .toSorted((a, b) => (output.get(b.index) ?? 0) - (output.get(a.index) ?? 0));
+    const levels = players.flatMap(({ unit }) => unit.ilvl ?? []);
+    requireElement("report-ilvl").textContent = levels.length
+      ? `Average item level ${(levels.reduce((sum, level) => sum + level, 0) / levels.length).toFixed(1)}`
+      : "";
+    requireElement("report-group").innerHTML = GROUPS.map(([role, title]) => {
+      const rows = inRole(role);
+      if (!rows.length) return "";
+      return `<div><dt>${title} <span>${rows.length}</span></dt><dd>${rows
+        .map(({ unit, index }) => {
+          const klass = specClass(unit.spec_id);
+          return `<span class="report-member cls-${klass ?? "unrecorded"}">${portrait([], klass, 22, specOf(index))}${escapeHtml(unitName(index))}</span>`;
+        })
+        .join("")}</dd></div>`;
+    }).join("");
+    table.innerHTML = GROUPS.map(([role, title]) => {
+      const rows = inRole(role);
       if (!rows.length) return "";
       return `<tbody><tr class="report-group"><th scope="col">${title}</th>${hasGear ? `<th scope="col">Gear</th>` : ""}${
         hasTalents ? `<th scope="col">Talents</th>` : ""
       }${used ? `<th scope="col">Potions</th><th scope="col">Healthstones</th>` : ""}</tr>${rows
         .map(({ unit, index }) => {
           const klass = specClass(unit.spec_id);
-          const spec = parses?.players.find((player) => player.unit === index)?.spec;
+          const spec = specOf(index);
           const catalog = klass ? catalogs.get(klass) : undefined;
           const build = recordedBuild(unit, catalog ?? null);
           const points = build?.points.map((tree) => tree.points).join(" / ");
           const kind = klass ? `${classLabel(klass)}${spec ? ` · ${escapeHtml(spec)}` : ""}` : "Class not recorded";
           const drunk = used?.get(index);
-          return `<tr><th scope="row"><span class="report-who cls-${klass ?? "unrecorded"}">${portrait([], klass, 36)}
+          return `<tr><th scope="row"><span class="report-who cls-${klass ?? "unrecorded"}">${portrait([], klass, 36, spec)}
             <span>${escapeHtml(unitName(index))}<small>${kind}</small>${unit.ilvl ? `<small class="report-ilvl">Item level ${Math.round(unit.ilvl)}</small>` : ""}</span></span></th>${
               hasGear
                 ? `<td data-label="Gear"><span class="report-gears">${unit.gear?.length ? gearHtml(unit.gear) : `<span class="aside">Not logged</span>`}</span></td>`
@@ -122,18 +134,12 @@ export function setupCharacters(
         })
         .join("")}</tbody>`;
     }).join("");
-    fillPortraits();
-    refreshWowheadLinks();
-  }
-
-  function fillPortraits(): void {
     void loadGameArt().then((art) => {
       if (signal.aborted) return;
-      for (const slot of table.querySelectorAll<HTMLElement>(".pull-portrait")) {
-        const icon = classIconHtml(art, slot.dataset.class, 36);
-        if (icon) slot.innerHTML = icon;
-      }
+      fillPortraits(table, art);
+      fillPortraits(requireElement("report-group"), art);
     });
+    refreshWowheadLinks();
   }
 
   async function lookUp(): Promise<void> {

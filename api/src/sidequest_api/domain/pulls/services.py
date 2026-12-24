@@ -17,13 +17,13 @@ from typing import TYPE_CHECKING
 
 from advanced_alchemy.repository import SQLAlchemyAsyncRepository
 from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
-from litestar.exceptions import HTTPException, NotFoundException, ValidationException
+from litestar.exceptions import HTTPException, NotFoundException, PermissionDeniedException, ValidationException
 from litestar.status_codes import HTTP_429_TOO_MANY_REQUESTS
 from pydantic import ValidationError as PydanticValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import defer
 
-from sidequest_api.domain.pulls import parses, report
+from sidequest_api.domain.pulls import parses, pickup, report
 from sidequest_api.domain.softres.services import character_key as softres_character_key
 from sidequest_api.domain.softres.services import list_raids
 from sidequest_common.models import GuildConfig, Member, PullUploadAttempt
@@ -44,6 +44,7 @@ from sidequest_common.schemas import (
     PullDiscordUpdate,
     PullEncounter,
     PullListItem,
+    PullMoved,
     PullNightDeath,
     PullNightEntry,
     PullPending,
@@ -67,6 +68,8 @@ _PUBLIC_ID_LENGTH = 14
 _PUBLIC_ID_ATTEMPTS = 20
 DISCORD_POST_WINDOW_MINUTES = 30
 """How long after upload a pull's stats embed is still worth posting to Discord."""
+COACH_LATE_REVIEW = timedelta(hours=12)
+"""A raid moved to the guild's list this soon still gets the coach's notes, and its post in Discord."""
 PENDING_SCAN_LIMIT = 50
 PENDING_RESULT_LIMIT = 10
 
@@ -114,7 +117,7 @@ def _raid_names() -> dict[str, str]:
     return {raid.slug: raid.name for raid in list_raids()}
 
 
-def _retained_detail(summary: PullSummary) -> tuple[int, int, int, int, int]:
+def _retained_detail(summary: PullSummary) -> tuple[int, ...]:
     """Break sample-count ties by actual retained evidence, never self-reported totals."""
     return (
         len(summary.damage_hits.hits) if summary.damage_hits else 0,
@@ -122,6 +125,7 @@ def _retained_detail(summary: PullSummary) -> tuple[int, int, int, int, int]:
         len(summary.player_casts or ()),
         sum(len(unit.talents or ()) + len(unit.gear or ()) for unit in summary.units),
         sum(row.mitigation is not None for row in summary.totals),
+        len(summary.timeline.damage_done) if summary.timeline else 0,
     )
 
 
@@ -200,7 +204,11 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         death_count = len(payload.deaths)
 
         session = self.repository.session
-        scope = _scope(guild_id, uploader.id if payload.pug else None)
+        # The Companion only says "pickup" when its owner told it to. A pull this uploader has on their pickup list
+        # anyway was sorted there by us or moved by hand, so a repeat upload finds it there.
+        scope = _scope(guild_id, uploader.id)
+        if not payload.pug:
+            scope |= _scope(guild_id, None)
         existing = await self._find_duplicate(scope, payload.encounter.id, payload.started_at)
         if existing is not None:
             duplicate = True
@@ -221,7 +229,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             duplicate = False
             pull = PullRow(public_id=await self._generate_public_id(), guild_id=guild_id, uploaded_by=uploader.id)
             self._apply_payload(pull, payload, gz_bytes, death_count=death_count, sample_count=sample_count)
-            if payload.pug:
+            if payload.pug or await self._is_pickup(payload, pull.zone, uploader):
                 pull.pug = True
                 pull.review_status = ReviewStatus.SKIPPED.value
             else:
@@ -255,15 +263,79 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         pull.track_sample_count = sample_count
         pull.payload_gz = gz_bytes
 
+    async def _is_pickup(self, payload: PullSummary, zone: str, uploader: Member) -> bool:
+        """Whether an upload nobody marked belongs to a pickup run.
+
+        A group that carries on from the uploader's last pull stays on the same list, so moving a night by hand holds
+        for the rest of it. Only raids are sorted: a dungeon log never reaches the guild's list.
+        """
+        players = pickup.group(payload)
+        if not players or zone.strip().casefold() not in _raid_zones():
+            return False
+        session = self.repository.session
+        previous = await session.scalar(
+            select(PullRow)
+            .where(
+                PullRow.uploaded_by == uploader.id,
+                PullRow.zone == zone,
+                PullRow.started_at < payload.started_at,
+                PullRow.started_at > payload.started_at - timedelta(seconds=NIGHT_GAP),
+            )
+            .order_by(PullRow.started_at.desc())
+            .limit(1)
+        )
+        if previous is not None and pickup.same_group(players, pickup.group(self._decode_payload(previous))):
+            return previous.pug
+        return await pickup.is_pickup(session, players, payload.started_at)
+
+    async def move_night(self, public_id: str, mover: Member, *, pug: bool, officer: bool) -> PullMoved:
+        """Put a pull's whole night on the guild's list or on its uploaders' pickup lists.
+
+        Officers can move any of it, everyone else only what they uploaded. 403 when that leaves nothing.
+        """
+        pull = await self._get_by_public_id(public_id)
+        if pull.zone.strip().casefold() not in _raid_zones():
+            raise ValidationException(detail="Only raids are listed as guild runs or PUGs")
+        segment, _ = await self._night_context(pull)
+        allowed = [p for p in segment if p.uploaded_by is not None and (officer or p.uploaded_by == mover.id)]
+        if not allowed:
+            raise PermissionDeniedException(detail="Only an officer or whoever uploaded these pulls can move them")
+        session = self.repository.session
+        moved = []
+        for row in allowed:
+            if row.pug == pug:
+                continue
+            target = _scope(row.guild_id, row.uploaded_by if pug else None)
+            if await self._find_duplicate(target, row.encounter_id, row.started_at) is not None:
+                continue  # Someone's copy of this pull is already on that list.
+            row.pug = pug
+            if pug and row.review_status == ReviewStatus.PENDING.value:
+                row.review_status = ReviewStatus.SKIPPED.value
+            elif (
+                not pug
+                and row.review_status == ReviewStatus.SKIPPED.value
+                and row.started_at > datetime.now(UTC) - COACH_LATE_REVIEW
+            ):
+                row.review_status = ReviewStatus.PENDING.value
+            moved.append(row)
+        owners = await session.scalars(select(Member).where(Member.id.in_([row.uploaded_by for row in moved])))
+        result = PullMoved(moved=len(moved), owners=sorted(owner.display_name for owner in owners))
+        await session.commit()
+        return result
+
     async def _find_duplicate(
         self, scope: ColumnElement[bool], encounter_id: int, started_at: datetime
     ) -> PullRow | None:
         window = timedelta(seconds=DEDUPE_WINDOW_SECONDS)
-        stmt = select(PullRow).where(
-            scope,
-            PullRow.encounter_id == encounter_id,
-            PullRow.started_at >= started_at - window,
-            PullRow.started_at <= started_at + window,
+        stmt = (
+            select(PullRow)
+            .where(
+                scope,
+                PullRow.encounter_id == encounter_id,
+                PullRow.started_at >= started_at - window,
+                PullRow.started_at <= started_at + window,
+            )
+            .order_by(PullRow.pug)
         )
         return (await self.repository.session.execute(stmt)).scalars().first()
 
@@ -421,14 +493,22 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         return {item for unit in summary.units for _, item, _ in unit.gear or ()}
 
     async def list_for_guild(
-        self, guild_id: int, *, limit: int, before: datetime | None, base_url: str, pug_owner: int | None = None
+        self,
+        guild_id: int,
+        *,
+        limit: int,
+        before: datetime | None,
+        base_url: str,
+        viewer: Member,
+        officer: bool = False,
+        pug: bool = False,
     ) -> list[PullListItem]:
         """``GET /api/pulls`` (member session), newest first, capped at ``MAX_PULL_LIST_LIMIT``."""
         limit = min(limit, MAX_PULL_LIST_LIMIT)
         # The live list only displays metadata. Never reload an entire raid night's tracks on every refresh.
-        scope = _scope(guild_id, pug_owner)
+        scope = _scope(guild_id, viewer.id if pug else None)
         stmt = select(PullRow).options(defer(PullRow.payload_gz), defer(PullRow.review)).where(scope)
-        if pug_owner is None:
+        if not pug:
             stmt = stmt.where(raid_filter())
         if before is not None:
             stmt = stmt.where(PullRow.started_at < before)
@@ -460,6 +540,9 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
                     night_id=segment[0].public_id,
                     death_count=pull.death_count,
                     review_status=ReviewStatus(pull.review_status),
+                    can_move=pull.uploaded_by is not None
+                    and (officer or pull.uploaded_by == viewer.id)
+                    and pull.zone.strip().casefold() in _raid_zones(),
                 )
             )
         return items

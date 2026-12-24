@@ -1,5 +1,5 @@
 // The raid report on the pull page: a night's fights added together, class-colored bars, and what everyone wore.
-import { MEMBER, PULL_DETAIL, TALENTS_DRUID } from "./data";
+import { MEMBER, PULL_DETAIL, PULLS_LIST, TALENTS_DRUID } from "./data";
 import { expect, test } from "./fixtures";
 
 const RAID: [name: string, spec: number][] = [
@@ -107,6 +107,82 @@ test("ticking fights adds the night together, and the address keeps it", async (
   await expect(page.locator("#report-count"), "nothing ticked goes back to the open pull").toHaveText("1 of 3");
   await expect(page).not.toHaveURL(/fights=/);
   await expect(fights.first().getByRole("link")).toHaveAttribute("href", "/pulls/pull/?id=pull-deepscar-0");
+});
+
+test("the graph runs the chosen fights end to end and says when an older log can only estimate", async ({
+  page,
+  site,
+}) => {
+  site.signIn(null);
+  await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+  const lines = page.locator("#report-plot .graph-line");
+  const path = (series: string) => page.locator(`#report-plot [data-series="${series}"]`).getAttribute("d");
+  await expect(lines).toHaveCount(3);
+  await expect(page.locator("#report-plot")).toHaveAttribute(
+    "aria-label",
+    /over 0:12\. Damage peaks at 30,000, 0:02 in/,
+  );
+  await expect(page.locator("#report-graph-note")).toBeVisible();
+  await expect(page.locator(".report-legend [data-series=healing]")).toBeHidden();
+  expect(await path("healing")).toBe("");
+  expect((await path("damage"))!.match(/M/g)).toHaveLength(1);
+
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(page.locator(".graph-split")).toHaveCount(2);
+  expect((await path("damage"))!.match(/M/g), "one line per fight, never joined across the gap").toHaveLength(2);
+  await expect(page.locator(".report-legend [data-series=healing]")).toBeVisible();
+  const box = (await page.locator("#report-plot").boundingBox())!;
+  await page.locator("#report-plot").dispatchEvent("pointermove", { clientX: box.x + 48, clientY: box.y + 50 });
+  await expect(page.locator("#report-readout")).toContainText("Deepscar Matriarch 0:02 1,000 damage3,000 healing");
+  await page.getByRole("button", { name: "Kills" }).click();
+  await expect(page.locator("#report-graph"), "that fight kept nothing over time").toBeHidden();
+});
+
+test("a PUG without coach's notes still knows who tanked and healed", async ({ page, site }) => {
+  site.signIn(null);
+  const pull = raid();
+  pull.review = null;
+  pull.review_status = "skipped";
+  pull.summary.damage_taken.push({
+    unit: 16,
+    spell_id: 1,
+    spell: "Melee",
+    source_npc_id: 259867,
+    hits: 40,
+    amount: 9000,
+  });
+  await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+  await page.goto(`/pulls/pull/?id=${pull.id}`);
+  const group = page.locator("#report-group > div");
+  await expect(group.locator("dt")).toHaveText(["Tanks 1", "Healers 4", "DPS 13"]);
+  await expect(group.first()).toContainText("Tekks");
+  await expect(page.locator("#report-ilvl")).toHaveText("Average item level 61.4");
+});
+
+test("a night moves to PUGs and back from the pull list", async ({ page, site }) => {
+  site.signIn(MEMBER);
+  let pug = false;
+  const asked: unknown[] = [];
+  await page.route("**/api/pulls/*/run", (route) => {
+    pug = route.request().postDataJSON().pug;
+    asked.push([new URL(route.request().url()).pathname, pug]);
+    return route.fulfill({ json: { moved: 2, owners: ["Coffee"] } });
+  });
+  await page.route("**/api/pulls?*", (route) => route.fulfill({ json: pug ? PULLS_LIST.slice(2) : PULLS_LIST }));
+  await page.goto("/pulls/");
+  const nights = page.locator(".pull-night");
+  await expect(nights).toHaveCount(2);
+  await expect(nights.last().locator("[data-move]"), "somebody else's night").toHaveCount(0);
+  await nights.first().getByRole("button", { name: "Move to PUGs" }).click();
+  await expect(page.locator("#pulls-moved")).toContainText("Moved 2 pulls to Coffee's PUGs.");
+  await expect(nights).toHaveCount(1);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator("#pulls-moved")).toContainText("the guild's raids");
+  await expect(nights).toHaveCount(2);
+  expect(asked).toEqual([
+    [`/api/pulls/${PULL_DETAIL.id}/run`, true],
+    [`/api/pulls/${PULL_DETAIL.id}/run`, false],
+  ]);
 });
 
 test("the open pull still reports when the rest of the night can't load", async ({ page, site }) => {
