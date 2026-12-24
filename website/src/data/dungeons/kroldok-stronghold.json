@@ -8,7 +8,7 @@
   "levels": "40-45",
   "players": 5,
   "duration": "about 35 minutes",
-  "summary": "Krol'dok Stronghold is the Twilight's Hammer-occupied capital of the Krol'dok ogre clan, perched on a hill over the new Riverglades zone. Groups run it for the blue gear off its bosses, the Krol'dok Battlegear plate pieces from Nar'gurk, and the long Riverglades Twilight's Hammer campaign that routes you through it more than once. Past Twilight Commander Zarmok's gate the road continues to War Handler Ashka's wolf pen and Tunk's forge, where it forks left uphill to Nar'gurk, before backtracking to the main road and the long wooden bridge up to Overlord Mugg's keep.",
+  "summary": "Krol'dok Stronghold is the Twilight's Hammer-occupied capital of the Krol'dok ogre clan, perched on a hill over the new Riverglades zone. Groups run it for the blue gear off its bosses, the Krol'dok Battlegear plate pieces from Nar'gurk, and the long Riverglades Twilight's Hammer campaign that routes you through it more than once. Past Twilight Commander Zarmok's gate the road runs east to War Handler Ashka's wolf pens and Tunk's forge, doubles back west under the long wooden bridge to Nar'gurk, then crosses that bridge to Bossman Toof and Overlord Mugg's hall.",
   "entrance": "Krol'dok Stronghold's entrance is a small cave west of the fortress's closed main gates, around (37.5, 37.5) in the Riverglades, on the hill above Sunnyglade. Take the path beside the meeting stone to go straight in; the longer path swings through an outdoor ogre camp first. Neither faction needs a key to enter.",
   "keys_and_quests": [
     {
@@ -40,7 +40,7 @@
     {
       "map": "floor-1.jpg",
       "title": "Stronghold Grounds",
-      "note": "One open-air fortress climbing from the cave entrance (the swirl, bottom-left) through the ogre quarry and Zarmok's compound to a fork, then over the long wooden bridge to Overlord Mugg's keep by the river in the north.",
+      "note": "One open-air fortress. From the cave entrance (the swirl, bottom left) the road passes the quarry and climbs to Zarmok's gate, then runs round the inside of the wall to the wolf pens by the river. It doubles back under the bridge to Nar'gurk's platform in the west, crosses that bridge to Toof, and ends at Overlord Mugg's hall in the north.",
       "credit": {
         "name": "Santiago Reyes (Atlas de Azeroth: Forever)",
         "url": "https://sreyesmaps.com/post/proyecto-atlas-de-azeroth-forever"
@@ -54,33 +54,33 @@
       "name": "Slavecrusher Grox",
       "npc_id": 258966,
       "floor": 0,
-      "x": 379,
-      "y": 562,
+      "x": 279,
+      "y": 516,
       "positions": [
         {
           "name": "Quarry pull",
-          "plan": "Clear the quarry before pulling Grox off his patrol. Keep the healer on the cleared approach under the bridge.",
+          "plan": "Clear the quarry before pulling Grox off his patrol. Drag him back toward the way you came in, with the healer on that cleared side.",
           "spots": {
-            "boss": [329, 183],
-            "tank": [283, 189],
-            "melee": [367, 190],
-            "healer": [198, 214]
+            "boss": [366, 189],
+            "tank": [311, 166],
+            "melee": [421, 198],
+            "healer": [210, 125]
           },
-          "moves": [[329, 183, 237, 184]]
+          "moves": [[338, 180, 265, 153]]
         },
         {
           "name": "Force Compliance",
           "plan": "Bring the Redridge Prisoners to the tank. Kill them before returning to Grox and purge Bloodlust when he uses it.",
           "spots": {
-            "boss": [242, 190],
-            "tank": [198, 214],
-            "add": [225, 219],
-            "melee": [268, 210],
-            "healer": [210, 242]
+            "boss": [293, 166],
+            "tank": [238, 153],
+            "add": [247, 207],
+            "melee": [338, 189],
+            "healer": [183, 98]
           }
         }
       ],
-      "where": "Patrols a quarry down a short spur off the main road, just past the entrance.",
+      "where": "In the quarry, down the first right turn from the entrance road. He patrols the quarry floor.",
       "summary": "The road forks almost immediately past the entrance; take the right-and-down branch into the quarry, where Grox patrols. Let his long patrol pass and clear the quarry before pulling him. Afterward, leave the quarry and get back on the main road, which loops north uphill to Zarmok.",
       "abilities": [
         {
@@ -137,35 +137,35 @@
       "name": "Twilight Commander Zarmok",
       "npc_id": 258972,
       "floor": 0,
-      "x": 402,
-      "y": 475,
+      "x": 393,
+      "y": 463,
       "positions": [
         {
           "name": "Gate pull",
           "plan": "Clear the Grunts first and pull Zarmok off the road toward the cleared wall. Keep the party spread for Rending Whirl.",
           "spots": {
-            "boss": [322, 177],
-            "tank": [347, 145],
-            "melee": [292, 213],
-            "ranged": [277, 314],
-            "healer": [407, 257]
+            "boss": [293, 162],
+            "tank": [265, 121],
+            "melee": [325, 203],
+            "ranged": [393, 294],
+            "healer": [329, 285]
           }
         },
         {
           "name": "After Charge",
           "plan": "Let the tank reconnect and return him to the wall. The charge target stays out of the group until the boss turns back.",
           "spots": {
-            "boss": [285, 276],
-            "tank": [315, 252],
-            "melee": [250, 248],
-            "ranged": [277, 314],
-            "healer": [407, 257]
+            "boss": [347, 226],
+            "tank": [315, 185],
+            "melee": [379, 258],
+            "ranged": [430, 322],
+            "healer": [329, 303]
           },
-          "moves": [[288, 270, 322, 177]]
+          "moves": [[347, 226, 293, 162]]
         }
       ],
-      "where": "At the top of the first climb past Grox's quarry, where the road loops back north into a walled compound.",
-      "summary": "Zarmok trains Twilight Grunts at the gate into the ogre city proper; clear the guards around him before pulling, since he patrols and can be pulled into the group by accident. Killing him opens the big gate behind him. Past the gate, the road continues southeast to War Handler Ashka's wolf-pen camp and Tunk's forge, where it forks left uphill to Nar'gurk.",
+      "where": "On the road below the inner gate, after it climbs out of the quarry and loops round.",
+      "summary": "Zarmok trains Twilight Grunts at the gate into the ogre city proper; clear the guards around him before pulling, since he patrols and can be pulled into the group by accident. Killing him opens the big gate behind him. Past the gate, the road runs round the inside of the wall to a fork: right to War Handler Ashka's wolf pens and Tunk's forge by the river, left under the bridge and uphill to Nar'gurk.",
       "abilities": [
         {
           "name": "Strike",
@@ -221,34 +221,34 @@
       "name": "War Handler Ashka",
       "npc_id": 259281,
       "floor": 0,
-      "x": 492,
-      "y": 400,
+      "x": 642,
+      "y": 348,
       "positions": [
         {
           "name": "Wolves",
-          "plan": "Hold Ashka beside the road while the party stuns and kills Snarlfang and Terrorhowl. A fixated player should bring the wolf toward the stun, not toward the next pack.",
+          "plan": "Hold Ashka in the open part of the pens while the party stuns and kills Snarlfang and Terrorhowl. A fixated player should bring the wolf toward the stun, not toward the next pack.",
           "spots": {
-            "boss": [325, 178],
-            "tank": [337, 135],
-            "add": [308, 216],
-            "third": [357, 211],
-            "melee": [329, 252],
-            "healer": [233, 132]
+            "boss": [303, 209],
+            "tank": [337, 172],
+            "add": [333, 251],
+            "third": [253, 234],
+            "melee": [295, 284],
+            "healer": [395, 263]
           }
         },
         {
           "name": "Ashka",
-          "plan": "Once the wolves are down, move in behind Ashka. Keep the fight out of the fork leading uphill.",
+          "plan": "Once the wolves are down, move in behind Ashka and finish her in the pens. Leave Tunk's forge, further up the road, for the next pull.",
           "spots": {
-            "boss": [325, 178],
-            "tank": [337, 135],
-            "melee": [319, 215],
-            "healer": [233, 132]
+            "boss": [303, 209],
+            "tank": [337, 172],
+            "melee": [270, 243],
+            "healer": [395, 263]
           }
         }
       ],
-      "where": "Along the road past Zarmok's gate, in a wolf camp near Tunk's forge, before the road forks left uphill to Nar'gurk.",
-      "summary": "An ogre war handler fighting alongside her two wolves, Snarlfang and Terrorhowl. Kill the wolves before she does serious damage, or they'll keep fixating random players. Tunk's forge is in the same camp — worth a stop for the Krol'dok Moulding before continuing uphill, taking the left fork, to Nar'gurk.",
+      "where": "The fenced wolf pens on the east side, by the river. Take the right branch after Zarmok's gate.",
+      "summary": "An ogre war handler fighting alongside her two wolves, Snarlfang and Terrorhowl. Kill the wolves before she does serious damage, or they'll keep fixating random players. Tunk's forge is in the same camp — worth a stop for the Krol'dok Moulding before heading back west under the bridge to Nar'gurk.",
       "abilities": [
         {
           "name": "Command: Kill!",
@@ -298,10 +298,10 @@
       "name": "Tunk",
       "npc_id": 259256,
       "floor": 0,
-      "x": 556,
-      "y": 385,
-      "where": "The same wolf-pen camp as War Handler Ashka, at a forge where the road forks left uphill to Nar'gurk.",
-      "summary": "An elite ogre blacksmith at a burning forge, not one of the dungeon's required bosses. He drops the Krol'dok Moulding that starts the Compound Key questline. Skip him if nobody in the group wants the key chain; otherwise kill him while you're already at Ashka's camp, before taking the left fork uphill to Nar'gurk.",
+      "x": 680,
+      "y": 309,
+      "where": "At the forge just up the road from Ashka's pens, against the wall by the river.",
+      "summary": "An elite ogre blacksmith at a burning forge, not one of the dungeon's required bosses. He drops the Krol'dok Moulding that starts the Compound Key questline. Skip him if nobody in the group wants the key chain; otherwise kill him while you're already at Ashka's camp, before heading back west under the bridge to Nar'gurk.",
       "abilities": [
         {
           "name": "Melee",
@@ -323,34 +323,34 @@
       "name": "Nar'gurk",
       "npc_id": 258964,
       "floor": 0,
-      "x": 487,
-      "y": 357,
+      "x": 371,
+      "y": 374,
       "positions": [
         {
           "name": "Ritual circle",
           "plan": "Clear or control the cultists and gnolls around the circle before pulling Nar’gurk. Work from the road so the healer can stay back.",
           "spots": {
-            "boss": [389, 201],
-            "tank": [339, 179],
-            "add": [304, 190],
-            "melee": [305, 225],
-            "healer": [224, 229]
+            "boss": [290, 225],
+            "tank": [310, 175],
+            "add": [239, 145],
+            "melee": [360, 246],
+            "healer": [431, 94]
           }
         },
         {
           "name": "Convert",
           "plan": "Keep the tank on Nar’gurk. Turn on the converted player where they stand and stop damaging them around half health when the control breaks.",
           "spots": {
-            "boss": [389, 201],
-            "tank": [356, 183],
-            "target": [317, 225],
-            "melee": [353, 233],
-            "healer": [224, 229]
+            "boss": [290, 225],
+            "tank": [290, 175],
+            "target": [371, 175],
+            "melee": [365, 231],
+            "healer": [441, 94]
           }
         }
       ],
-      "where": "Uphill past Tunk's forge, down the left fork, to a summoning circle at the end of the road.",
-      "summary": "An ogre magi on a ritual platform, surrounded by Twilight's Hammer cultists and Shadowhide Gnolls casting a lot of magic damage. Clear or CC the adds, then deal with his mind-control mechanic on the boss himself. Any adds killed here won't respawn on a wipe, so a second attempt is easier. Drops the Tome of Twilight quest item. Past him, the road backtracks to the main road and climbs up onto the same bridge you walked under near Tunk's forge, the only way to Toof and Mugg without the Compound Key shortcut.",
+      "where": "On the ritual platform at the west end of the upper road. Go under the bridge and follow the road uphill to its end.",
+      "summary": "An ogre magi on a ritual platform, surrounded by Twilight's Hammer cultists and Shadowhide Gnolls casting a lot of magic damage. Clear or CC the adds, then deal with his mind-control mechanic on the boss himself. Any adds killed here won't respawn on a wipe, so a second attempt is easier. Drops the Tome of Twilight quest item. From his platform, the path on the right leads onto the bridge you walked under, the only way to Toof and Mugg without the Compound Key shortcut.",
       "abilities": [
         {
           "name": "Convert",
@@ -400,36 +400,35 @@
       "name": "Bossman Toof",
       "npc_id": 264773,
       "floor": 0,
-      "x": 552,
-      "y": 252,
-      "roomCenter": [589, 306],
+      "x": 628,
+      "y": 268,
       "positions": [
         {
           "name": "Bridge waves",
           "plan": "Start with the two Centurions, then advance along the middle of the planks. Stop for each pair of Brutes and finish the wave before pushing ahead.",
           "spots": {
-            "add": [362, 205],
-            "third": [389, 175],
-            "tank": [336, 235],
-            "melee": [311, 268],
-            "healer": [274, 302]
+            "add": [312, 219],
+            "third": [350, 250],
+            "tank": [289, 269],
+            "melee": [258, 300],
+            "healer": [223, 331]
           },
-          "moves": [[268, 298, 428, 150]]
+          "moves": [[215, 335, 370, 184]]
         },
         {
           "name": "Toof and Shamans",
           "plan": "Clear the last Brutes before turning toward the gatehouse. Control or kill the two shamans first to stop Bloodlust, then finish Toof.",
           "spots": {
-            "boss": [410, 106],
-            "tank": [385, 126],
-            "melee": [407, 153],
-            "add": [432, 133],
-            "third": [388, 79],
-            "healer": [336, 166]
+            "boss": [401, 99],
+            "tank": [394, 141],
+            "add": [452, 60],
+            "third": [397, 48],
+            "melee": [440, 137],
+            "healer": [305, 246]
           }
         }
       ],
-      "where": "At the far end of the long wooden bridge above Nar'gurk, before the climb up to Mugg's keep.",
+      "where": "At the far (north-east) end of the long wooden bridge, where it meets the inner gatehouse.",
       "summary": "One of the dungeon's six named bosses — not a bonus pull — and the most dangerous stretch in the run. The fight starts when you engage two Krol'dok Centurions at the start of the bridge; Toof then sends waves of two Krol'dok Brutes at you as you cross. Cross down the middle of the bridge — side packs join if you drift left, and drifting too far can drop you through a hole, costing a climb back up. At the far end, two Krol'dok Shamans fight alongside Toof himself. A group that already holds the Krol'dok Compound Key from a prior clear can take the shortcut instead and skip Ashka, Nar'gurk, and this fight entirely; otherwise let one more Brute wave land before pulling Toof so you aren't fighting both at once.",
       "abilities": [
         {
@@ -526,7 +525,7 @@
           "danger": [[398, 226, 42]]
         }
       ],
-      "where": "The upper hall at the top of the hill, northeast corner of the fortress, past Toof's bridge. The final stretch from Toof's gatehouse up to the hall isn't clearly traceable on this fan map (only a chain of grey wall towers connects them, with no visible road), so the route line ends at Toof; continue uphill past the fortress wall to the keep.",
+      "where": "The great hall at the very top of the fortress. From Toof's end of the bridge, walk through the gatehouse and follow the road north.",
       "summary": "The final boss, backed by two Krol'dok Centurion adds. Clear the doorway and nearby packs, deal with the Centurions first, then spread out for the rest of the fight. Drops the Eye of Mugg quest item and the Krol'dok Ogre Key.",
       "abilities": [
         {
@@ -643,55 +642,55 @@
       "floor": 0,
       "points": [
         [204, 550],
-        [225, 557],
-        [227, 559],
-        [243, 576],
-        [243, 578],
-        [244, 579],
-        [246, 581],
-        [254, 575],
-        [295, 576],
-        [301, 572],
-        [315, 552],
-        [335, 555],
-        [379, 562],
-        [379, 557],
-        [371, 530],
-        [389, 511],
-        [402, 475],
-        [390, 458],
-        [381, 438],
-        [377, 418],
-        [380, 397],
-        [390, 375],
-        [403, 355],
-        [460, 330],
-        [483, 372],
-        [489, 388],
-        [492, 400],
-        [500, 396],
-        [510, 392],
-        [522, 388],
-        [535, 386],
-        [545, 385],
-        [556, 385],
-        [549, 379],
-        [527, 389],
-        [510, 391],
-        [492, 389],
-        [487, 357],
-        [492, 389],
-        [510, 391],
-        [527, 389],
-        [549, 379],
-        [556, 385],
-        [595, 392],
-        [618, 365],
-        [615, 330],
-        [598, 300],
-        [565, 290],
-        [555, 270],
-        [552, 252]
+        [205, 506],
+        [213, 495],
+        [229, 495],
+        [250, 508],
+        [264, 509],
+        [279, 516],
+        [283, 510],
+        [283, 494],
+        [289, 473],
+        [283, 466],
+        [262, 450],
+        [260, 443],
+        [265, 434],
+        [268, 417],
+        [281, 404],
+        [334, 404],
+        [347, 409],
+        [371, 429],
+        [387, 449],
+        [393, 464],
+        [402, 467],
+        [413, 476],
+        [424, 479],
+        [446, 499],
+        [485, 500],
+        [505, 481],
+        [512, 477],
+        [536, 450],
+        [545, 444],
+        [642, 347],
+        [680, 310],
+        [575, 312],
+        [566, 307],
+        [535, 307],
+        [483, 332],
+        [424, 332],
+        [389, 364],
+        [371, 374],
+        [532, 368],
+        [616, 285],
+        [628, 268],
+        [650, 247],
+        [656, 235],
+        [670, 220],
+        [673, 209],
+        [679, 201],
+        [680, 153],
+        [677, 138],
+        [683, 121]
       ]
     }
   ],
@@ -737,10 +736,16 @@
     "https://legendsofazeroth.com/news/krol-dok-stronghold-shortcut-how-to-get-the-compound-key",
     "https://wowforever.be/guides/dungeons/kroldok-stronghold/guide/",
     "https://www.wowhead.com/forever/npc=262716/kroog",
-    "https://foreverbase.org/en/db/instance/kroldok-stronghold"
+    "https://foreverbase.org/en/db/instance/kroldok-stronghold",
+    "https://www.wowhead.com/forever/npc=258972/twilight-commander-zarmok",
+    "https://www.wowhead.com/forever/npc=259281/war-handler-ashka",
+    "https://www.wowhead.com/forever/npc=259256/tunk",
+    "https://www.wowhead.com/forever/npc=258964/nargurk",
+    "https://www.wowhead.com/forever/npc=264773/bossman-toof",
+    "https://www.wowhead.com/forever/npc=258968/overlord-mugg"
   ],
   "unverified": [
-    "Stop positions and the route line are our reading of a fan-made map against several written walkthroughs; the in-game layout may differ in places. This map has no skull icons or text labels marking which building belongs to which boss — every building is drawn with the same generic icon — so stop placement is our best reading of the route descriptions (entrance, the forge-and-fork past Ashka's camp, the bridges, the hilltop keep) against the map's road layout, not a verified 1:1 match to named rooms.",
+    "The map is fan-made and doesn't mark which building belongs to which boss. Our pins combine player-uploaded sightings on Wowhead (one or two per boss), ForG's and foreverbase's maps and the written walkthroughs, checked against the fortress in the game's own files. The route line was traced over walkable ground in those files. Sightings are accurate to about 20 yards, and Grox and Zarmok patrol.",
     "One community source lists Nar'gurk under npc id 25896, which doesn't match any entry in Forever's item database. That database instead ties a boss with matching abilities (3 adds, a mind-control-and-burn mechanic) to npc id 258964, 'Nar'gurk' — this guide uses 258964 and treats 25896 as a transcription error.",
     "War Handler Ashka, Bossman Toof, Overlord Mugg, and Tunk's npc ids (259281, 264773, 258968, 259256) come from Forever dungeon-quest kill-target data, not the item/loot database (which only tags Grox, Zarmok, and Nar'gurk with this zone's id). They weren't independently cross-checked against a public combat log.",
     "The encounter journal reportedly names the third and sixth bosses 'Handler Ashka' and 'Overseer Mugg', while the NPC nameplate (and most community guides) use 'War Handler Ashka' and 'Overlord Mugg'. This guide follows the nameplate names used by the majority of sources.",
@@ -751,9 +756,6 @@
     "All spell ids are unknown/unconfirmed and left null. Ability names and effects are cross-checked across method.gg, forg.gg, thewowdb.com and Warcraft Tavern, not a parsed spell/combat log.",
     "Levels (40-45), player count (5), and the six-boss roster (Grox, Zarmok, Ashka, Nar'gurk, Toof, Mugg, with Kroog as the only rare/bonus spawn) are taken from Warcraft Wiki's infobox and independently matched by Warcraft Tavern, Method.gg, and thewowdb.com; some unclear-authorship aggregator sites describe this as a 10-player dungeon, which this guide treats as an error.",
     "This is a brand-new Forever-only dungeon with no Classic analogue, so none of these boss tactics could be cross-checked against established Classic mechanics; everything here is Forever-specific as reported by the sources above.",
-    "Nar'gurk's adds are named differently across sources — 'Shadowhide Gnolls and Twilight's Hammer members' (Wowhead-style framing), 'Shadowhide Curseweavers and Twilight Warlocks' (method.gg), and 'Twilight Warlocks and Shadowhide Curseweavers' (Warcraft Tavern) — but all describe the same two adjacent magic-damage add types around his platform; this guide uses the Shadowhide Gnoll / Twilight's Hammer cultist framing as the common ground.",
-    "An earlier pass described a fork with left/right branches starting right at Twilight Commander Zarmok's gate (right to Ashka, left under a bridge to Nar'gurk). Warcraft Tavern's walkthrough instead places the fork later, at Tunk's forge in Ashka's own camp: \"At the forge, kill Tunk... Continue uphill, taking the left forks to Nar'gurk's summoning circle.\" This guide now follows that: Zarmok's gate leads straight on to Ashka's wolf pen and Tunk's forge, and the left fork to Nar'gurk starts there, not at Zarmok's gate. The backtrack to the main road for the bridge happens after Nar'gurk, per the same source's next step for Bossman Toof (\"Backtrack to the main road and head toward the bridges\").",
-    "wowforever.be's text guide (no numbered map pins on this dungeon's page, confirmed by inspecting its markup — only a plain map image) describes Ashka as being \"on the east side near the river\" and Nar'gurk as \"on the west side\" among camps. Our fan map's only visible river is a band along the map's east edge, well away from both stops' plotted position, and Ashka/Nar'gurk sit close together (same small camp cluster near Tunk's forge and the bridge's foot) rather than on opposite sides of a wide east/west split. Both stops are kept where the road-sequence sources (Warcraft Tavern, RestedXP) place them — in sequence past Zarmok, through the wolf pen and forge, then up the left fork — since wowforever's east/west wording reads as flavor text from the zone's name (Riverglades) rather than a precise map reference.",
-    "The route line now ends at Bossman Toof (stop 6) instead of continuing to Overlord Mugg (stop 7): the only visible connection between Toof's gatehouse and Mugg's hall on this fan map is a chain of grey wall towers, which we don't route lines over without a cited source describing a rampart walk, and no such source was found. Stop 7 is still plotted at its best-read position; there's simply a gap in the drawn line between stops 6 and 7."
+    "Nar'gurk's adds are named differently across sources — 'Shadowhide Gnolls and Twilight's Hammer members' (Wowhead-style framing), 'Shadowhide Curseweavers and Twilight Warlocks' (method.gg), and 'Twilight Warlocks and Shadowhide Curseweavers' (Warcraft Tavern) — but all describe the same two adjacent magic-damage add types around his platform; this guide uses the Shadowhide Gnoll / Twilight's Hammer cultist framing as the common ground."
   ]
 }
