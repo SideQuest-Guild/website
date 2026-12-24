@@ -2,58 +2,196 @@
    form-row/field/btn primitives and the quest-log list shape for the sheet list; this file only adds what those
    primitives don't cover — the raid picker, identity panel, loot table and leader tools. */
 
+/* ——— The sheet form: making one on /softres/, its settings on /softres/sheet/ ———
+   Sized by the form, not the window: the leader panel is narrower than the page. */
+.softres-form {
+  container-type: inline-size;
+}
+.form.softres-form legend,
+.softres-form .field label {
+  font-family: inherit;
+  font-weight: 500;
+  font-size: var(--caps);
+  letter-spacing: 0.14em;
+  color: var(--mist);
+}
+.form.softres-form legend {
+  padding-bottom: 10px;
+}
+.softres-form .field {
+  margin-top: 24px;
+}
+.softres-form .form-actions {
+  margin-top: 28px;
+}
+.field-optional {
+  margin-left: 4px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--mist-2);
+}
+.softres-fields {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0 20px;
+}
+.softres-fields .field {
+  grid-column: span 6;
+}
+.softres-checks {
+  display: grid;
+  gap: 0 12px;
+  margin-top: 14px;
+}
+.softres-checks + .field {
+  margin-top: 14px;
+}
+@container (min-width: 520px) {
+  .softres-fields .field {
+    grid-column: span 3;
+  }
+  .softres-fields .field:nth-child(1) {
+    grid-column: span 4;
+  }
+  .softres-fields .field:nth-child(2) {
+    grid-column: span 2;
+  }
+}
+@container (min-width: 900px) {
+  .softres-checks {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+@container (min-width: 960px) {
+  .softres-fields {
+    grid-template-columns: minmax(0, 1fr) 160px repeat(2, 260px);
+  }
+  .softres-fields .field:nth-child(n) {
+    grid-column: auto;
+  }
+}
+/* An empty time reads as a hint, like the other fields' placeholders. */
+.softres-form input[data-empty]:not(:focus) {
+  color: var(--mist-2);
+}
+
 /* ——— /softres/: raid picker ——— */
 .raid-pick-options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
+  min-height: 56px;
 }
 .raid-pick {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 64px;
-  padding: 12px 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 18px;
   border: 1px solid var(--stone);
-  background: rgba(10, 16, 29, 0.55);
+  background: rgba(4, 8, 16, 0.62);
   color: var(--mist);
   cursor: pointer;
   transition:
     border-color 0.25s var(--ease),
     color 0.25s var(--ease);
 }
+@container (min-width: 520px) {
+  .raid-pick-options {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+/* Three across, but too narrow for the name and size on one line. */
+@container (min-width: 520px) and (max-width: 719px) {
+  .raid-pick {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    min-height: 68px;
+  }
+}
 .raid-pick:hover {
   border-color: rgba(168, 132, 73, 0.6);
+  color: var(--ink);
 }
 .raid-pick:has(input:checked) {
   border-color: var(--gold-2);
   color: var(--ink);
   background: linear-gradient(180deg, var(--royal-2), var(--royal));
 }
+.raid-pick:has(input:focus-visible) {
+  outline: 1px solid var(--gold);
+  outline-offset: 3px;
+}
 .raid-pick input {
   position: absolute;
+  inset: 0;
   opacity: 0;
+  cursor: pointer;
 }
 .raid-pick-name {
   font-family: var(--display);
-  letter-spacing: 0.06em;
+  font-size: var(--lede);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
 }
 .raid-pick-size {
+  flex: none;
   font-size: var(--caps);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   color: var(--mist-2);
+}
+.raid-pick:has(input:checked) .raid-pick-size {
+  color: var(--mist);
 }
 
 .field-check {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 0;
   font-size: var(--body);
+  line-height: 1.3;
   color: var(--mist);
+  cursor: pointer;
+  transition: color 0.25s var(--ease);
 }
+.field-check:hover,
+.field-check:has(input:checked) {
+  color: var(--ink);
+}
+/* A small well with a gold check, in place of the browser's rounded box. */
 .field-check input {
-  width: 18px;
-  height: 18px;
+  appearance: none;
+  flex: none;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid rgba(150, 172, 210, 0.6);
+  background: rgba(4, 8, 16, 0.62);
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease);
+}
+.field-check:hover input {
+  border-color: var(--gold-2);
+}
+.field-check input:checked {
+  border-color: var(--gold);
+}
+.field-check input:checked::before {
+  content: "";
+  place-self: center;
+  width: 12px;
+  height: 12px;
+  background: var(--gold);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='m1.5 6.5 3 3 6-7'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 
 /* ——— /softres/: own sheets list — reuses .quest-log/.quest, with a lock state where the "when" column sits. ——— */
@@ -758,9 +896,6 @@
 }
 .softres-addon-warn {
   color: var(--gold-2);
-}
-#leader-chamber .field-check {
-  margin-top: 16px;
 }
 #leader-chamber .field :is(input, select, textarea) {
   min-width: 0;

@@ -82,30 +82,34 @@ import "../../styles/room-softres.css";
       <h2 class="chamber-title" id="h-create">
         Make a sheet
       </h2>
-      <form id="softres-create-form" class="form">
+      <form id="softres-create-form" class="form softres-form">
         <fieldset>
           <legend>Raid</legend>
           <div class="raid-pick-options" id="softres-raid-options" role="radiogroup" aria-label="Raid"></div>
         </fieldset>
-        <div class="form-row">
+        <div class="softres-fields">
           <div class="field">
             <label for="sr-title">Title</label>
             <input id="sr-title" type="text" maxlength="100" placeholder="e.g. Hyjal Summit PUG" required />
-          </div>
-          <div class="field">
-            <label for="sr-starts">Start time</label>
-            <input id="sr-starts" type="datetime-local" />
           </div>
           <div class="field">
             <label for="sr-reserves">SRs per player</label>
             <input id="sr-reserves" type="number" min="1" max="4" value="2" />
           </div>
           <div class="field">
-            <label for="sr-locks">Auto-lock at</label>
-            <input id="sr-locks" type="datetime-local" />
+            <label for="sr-starts">
+              Start time <span class="field-optional">optional</span>
+            </label>
+            <input id="sr-starts" type="datetime-local" data-empty />
+          </div>
+          <div class="field">
+            <label for="sr-locks">
+              Auto-lock at <span class="field-optional">optional</span>
+            </label>
+            <input id="sr-locks" type="datetime-local" data-empty />
           </div>
         </div>
-        <div class="form-row">
+        <div class="softres-checks">
           <label class="field-check" for="sr-allow-double">
             <input id="sr-allow-double" type="checkbox" />
             Allow double reserves (same item twice)
@@ -120,7 +124,9 @@ import "../../styles/room-softres.css";
           </label>
         </div>
         <div class="field">
-          <label for="sr-note">Note</label>
+          <label for="sr-note">
+            Note <span class="field-optional">optional</span>
+          </label>
           <textarea id="sr-note" maxlength="500" rows="2" placeholder="Anything raiders should know"></textarea>
         </div>
         <div class="form-actions">
@@ -219,10 +225,8 @@ import "../../styles/room-softres.css";
     return `
       <label class="raid-pick">
         <input type="radio" name="raid" value="${raid.slug}" ${index === 0 ? "checked" : ""} />
-        <span>
-          <span class="raid-pick-name">${escapeHtml(raid.name)}</span>
-          <span class="raid-pick-size">${raid.size}-player</span>
-        </span>
+        <span class="raid-pick-name">${escapeHtml(raid.name)}</span>
+        <span class="raid-pick-size">${raid.size}-player</span>
       </label>`;
   }
 
@@ -258,12 +262,25 @@ import "../../styles/room-softres.css";
       signinImportNoteEl.hidden = false;
     }
 
+    for (const input of [startsInput, locksInput]) {
+      input.addEventListener("input", () => input.toggleAttribute("data-empty", !input.value), { signal });
+    }
+
     let raids: SoftresRaid[] = [];
+
+    // The example title follows the picked raid.
+    function suggestTitle(): void {
+      const picked = raidOptionsEl.querySelector<HTMLInputElement>("input:checked")?.value;
+      const raid = raids.find((r) => r.slug === picked);
+      if (raid) titleInput.placeholder = `e.g. ${raid.name} PUG`;
+    }
+    raidOptionsEl.addEventListener("change", suggestTitle, { signal });
 
     async function loadRaids(): Promise<void> {
       try {
         raids = await apiFetch<SoftresRaid[]>("/api/softres/raids", { signal });
         raidOptionsEl.innerHTML = raids.map(raidOptionHtml).join("");
+        suggestTitle();
       } catch (err) {
         raidOptionsEl.innerHTML = `<p class="aside">${escapeHtml(statusMessage(err))}</p>`;
       }

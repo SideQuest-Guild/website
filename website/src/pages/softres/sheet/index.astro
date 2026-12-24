@@ -350,26 +350,30 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       </div>
       <p class="status" id="settings-status" role="status"></p>
       <ul class="softres-history-list" id="history-list" hidden></ul>
-      <form id="settings-form" class="form" hidden>
-        <div class="form-row">
+      <form id="settings-form" class="form softres-form" hidden>
+        <div class="softres-fields">
           <div class="field">
             <label for="set-title">Title</label>
             <input id="set-title" type="text" maxlength="100" required />
-          </div>
-          <div class="field">
-            <label for="set-starts">Start time</label>
-            <input id="set-starts" type="datetime-local" />
           </div>
           <div class="field">
             <label for="set-reserves">SRs per player</label>
             <input id="set-reserves" type="number" min="1" max="4" />
           </div>
           <div class="field">
-            <label for="set-locks">Auto-lock at</label>
+            <label for="set-starts">
+              Start time <span class="field-optional">optional</span>
+            </label>
+            <input id="set-starts" type="datetime-local" />
+          </div>
+          <div class="field">
+            <label for="set-locks">
+              Auto-lock at <span class="field-optional">optional</span>
+            </label>
             <input id="set-locks" type="datetime-local" />
           </div>
         </div>
-        <div class="form-row">
+        <div class="softres-checks">
           <label class="field-check" for="set-allow-double">
             <input id="set-allow-double" type="checkbox" />
             Allow double reserves
@@ -380,7 +384,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           </label>
         </div>
         <div class="field">
-          <label for="set-note">Note</label>
+          <label for="set-note">
+            Note <span class="field-optional">optional</span>
+          </label>
           <textarea id="set-note" maxlength="500" rows="2"></textarea>
         </div>
         <div class="form-actions">
