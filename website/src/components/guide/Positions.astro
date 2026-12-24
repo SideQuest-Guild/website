@@ -25,7 +25,7 @@ const width = positionWidth(stop);
 const positions = stop.positions!;
 const overheads = import.meta.glob<ImageMetadata>("../../../assets/arenas/*.webp", { eager: true, import: "default" });
 const floor = !arena && isMapped(stop) ? guide.floors[stop.floor] : undefined;
-const room = floor && roomImage(guide, stop);
+const room = roomImage(guide, stop);
 const image = room ?? (floor ? floorImage(guide, floor) : overheads[`../../../assets/arenas/${arena}.webp`]);
 if (!image) throw new Error(`Missing arena for ${boss}: ${arena}`);
 const roundHall = arena === "sonya-round-hall";
@@ -131,7 +131,7 @@ const hasTabs = positions.length > 1;
                 style={crop}
                 alt={
                   room
-                    ? `${boss}'s room from above, ${floor!.title}`
+                    ? `${boss}'s room from above${floor ? `, ${floor.title}` : ""}`
                     : floor
                       ? `${boss} on the ${floor.title} floor map`
                       : `${boss} arena from above`
@@ -298,7 +298,7 @@ const hasTabs = positions.length > 1;
     <small>
       Suggested positions ·{" "}
       {room ? (
-        <>{floor!.title} · Room drawn from the game's own files</>
+        <>{floor && `${floor.title} · `}Room drawn from the game's own files</>
       ) : floor ? (
         <>
           {floor.title} · Not to scale ·{" "}

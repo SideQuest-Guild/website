@@ -52,7 +52,7 @@
     {
       "map": "floor-1.jpg",
       "title": "Wailing Caverns",
-      "note": "The whole dungeon is one sprawling cave system: a maze of ledges, pools and tunnels. The entrance corridor (where the Disciple of Naralex later waits) opens into Anacondra's stream chamber, where the path splits west into the Pit of Fangs, then loops east and south through the Winding Chasm to a waterfall room, with a jump-shortcut back to the start behind the last boss there. This parchment only draws the western two-thirds of that cave: AzerothCore's spawn coordinates for Lord Pythas, the Deviate Faerie Dragon and Skum all project onto blank parchment past the map's right edge, so those three are pinned from walkthrough descriptions, not from spawn data."
+      "note": "The whole dungeon is one sprawling cave system: a maze of ledges, pools and tunnels. The entrance corridor (where the Disciple of Naralex later waits) opens into Anacondra's stream chamber, where the path splits west into the Pit of Fangs, then loops east and south through the Winding Chasm to a waterfall room, with a jump-shortcut back to the start behind the last boss there. The game's map only draws the western part of the caves; Lord Pythas, the Deviate Faerie Dragon and Skum are past its right edge."
     }
   ],
   "stops": [
@@ -239,19 +239,34 @@
         {
           "name": "At the camp",
           "plan": "Clear the nearby patrols and control the Druid of the Fang away from the kill target. Bring the Shambler to the tank and kill it first.",
-          "spots": {}
+          "spots": {
+            "boss": [364, 75],
+            "third": [400, 100],
+            "add": [345, 150],
+            "tank": [312, 150],
+            "melee": [345, 185],
+            "ranged": [270, 190],
+            "healer": [240, 215]
+          }
         },
         {
           "name": "Pythas",
           "plan": "Leave the healer outside Thunderclap. Keep an interrupter beside Pythas for Sleep and Healing Touch, away from the controlled druid.",
-          "spots": {}
+          "spots": {
+            "boss": [330, 150],
+            "tank": [330, 115],
+            "third": [400, 100],
+            "melee": [300, 172],
+            "ranged": [262, 195],
+            "healer": [225, 225]
+          }
         }
       ],
       "npc_id": 3670,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Not drawn on this map. His AzerothCore spawn projects well east of the cave's right edge, roughly level with Anacondra's stream chamber rather than down in the Pit of Fangs - the opposite side of the dungeon from where Warcraft Wiki's prose puts him (\"the same area\" as Cobrahn). One of those is wrong, or the retail-revamped map simply never drew his room; either way this guide can't pin or route to him with confidence. Expect him somewhere past the stream chamber's east end, not in the Pit of Fangs.",
+      "where": "The wide cavern at the east end of the caves, past the map's right edge, in the alcove on its north side. The game's map only draws the western part of the caves, so he has no pin.",
       "summary": "The third boss, pulling with a Druid of the Fang and a Deviate Shambler. Other patrols wander close to his camp, so clear them first.",
       "abilities": [
         {
@@ -549,14 +564,20 @@
         {
           "name": "At the pen",
           "plan": "Pull the two guards separately. Keep Skum facing away from the party and spread around his flanks to limit Chained Bolt. Leave the drop into the pool for after the kill.",
-          "spots": {}
+          "spots": {
+            "boss": [351, 226],
+            "tank": [385, 250],
+            "melee": [320, 205],
+            "ranged": [290, 235],
+            "healer": [300, 165]
+          }
         }
       ],
       "npc_id": 3674,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "Not drawn on this map. His AzerothCore spawn sits off the cave's right edge, south-east of the last drawn chamber - deeper than anything shown here. The guarded pond room this guide used to pin him in may belong to a retail-revamped boss instead; without a drawn room to anchor him, this guide can't route to an exact spot, only say he's somewhere past the waterfall room.",
+      "where": "The dead-end pen at the far southeast of the caves, behind a low fence, past the map's right edge. The game's map only draws the western part of the caves, so he has no pin.",
       "summary": "An optional thunder lizard whose pen is watched by two Druid of the Fang that can be pulled separately. His only ability is a weak chain bolt. Behind his pen is the hole that drops into a pool linked to the river, the shortcut straight back to the entrance chamber.",
       "abilities": [
         {
@@ -845,9 +866,9 @@
   ],
   "unverified": [
     "Stop positions come from the creature spawn coordinates in a Classic-era server database (AzerothCore), projected onto the game's map, for every boss whose spawn lands on the drawn cave; the skull icons printed on this map belong to the later revamped dungeon's bosses, so they don't mark these fights.",
-    "This parchment's art only covers the western two-thirds of the cave system. Lord Pythas's, the Deviate Faerie Dragon's and Skum's AzerothCore spawns all project well past the map's right edge onto blank parchment (not a second level - their heights overlap the rest of the dungeon's normally, and the trash around them is the same Druid of the Fang/Deviate/Ectoplasm mix found everywhere else). The drawn rooms this guide previously pinned them to came from the retail Adventure Guide's skulls, not from any confirmed classic-era source, so all three now have no map position instead of a guessed one; their `where` text gives direction and distance from the nearest drawn landmark instead. Their route legs end at the last confirmed stop (Serpentis, and the entrance) rather than drawing a line to an unproven room.",
+    "The game's printed map only covers the western part of the caves. Lord Pythas, the Deviate Faerie Dragon and Skum spawn past its right edge (cMaNGOS and AzerothCore, map 43), so they have no pin and the route line stops at the last mapped stop. Forever's own cave geometry does continue there: Pythas' spawn lands in a wide cavern at the east end and Skum's in a fenced dead end at the far southeast, and their room pictures are drawn from those files.",
     "Relative to each other, the spawn geography does still support the existing kill order: Pythas's spawn sits north of the whole Crag of the Everliving cluster, and the Faerie Dragon's and Skum's spawns sit progressively further east than Serpentis's, i.e. deeper into the crag, which matches their stop order even though none of the three can be pinned.",
-    "Warcraft Wiki describes Lord Pythas as being \"in the same area\" as Lord Cobrahn in the Pit of Fangs; his AzerothCore spawn flatly contradicts that (it's on the opposite side of the cave, see above), so this guide doesn't follow either claim with confidence and says so in his `where` text instead of picking one.",
+    "Warcraft Wiki describes Lord Pythas as being \"in the same area\" as Lord Cobrahn in the Pit of Fangs. Both Classic server databases put him on the opposite side of the caves, in a real cavern in Forever's geometry, so this guide follows the spawn. It has not been checked in a live run.",
     "Warcraft Tavern says nothing meaningful changed about the dungeon layout in Forever beyond loot, so the Classic route and trash placement (Icy Veins, Warcraft Tavern) are treated as still accurate.",
     "Spell IDs (Sleep 8399, Druid's Slumber 8040, Healing Touch 5185, Thunderclap 8147, Chained Bolt 6254, Thundercrack 8150, Naralex's Nightmare 7967) come from Classic-era spell links on Icy Veins' Classic guide; Forever is built on the 1.60.x client so these are very likely unchanged, but no Forever-specific spell page was checked for each one individually.",
     "Grasping Vines (Verdan) and Daze (Kresh) have no confirmed spell ID from any source checked.",

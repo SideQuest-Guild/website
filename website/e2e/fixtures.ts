@@ -1558,6 +1558,7 @@ export const test = base.extend<{ site: Site }>({
           hide_reserves: body.hide_reserves ?? false,
           locked: false,
           locked_at: null,
+          ended_at: null,
           note: body.note ?? "",
           hard_reserves: [],
           downed_bosses: [],

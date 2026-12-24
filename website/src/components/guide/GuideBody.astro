@@ -15,6 +15,7 @@ import {
   formatVideoTime,
   isMapped,
   isMappedMove,
+  isPlaced,
   isMove,
   spellLinker,
   stopId,
@@ -434,7 +435,7 @@ const clipLabel = (clip: VideoClip): string =>
             </div>
           </div>
           {stop.positions &&
-            (stop.arena || isMapped(stop) ? (
+            (isPlaced(guide, stop) ? (
               <Positions id={`${stopId(stop)}-positions`} guide={guide} stop={stop} linkSpells={linkSpells} />
             ) : (
               <section id={`${stopId(stop)}-positions`} aria-labelledby={`${stopId(stop)}-positions-h`}>

@@ -153,7 +153,10 @@ class Renderer:
         *,
         supersample: int = 3,
     ) -> Image.Image:
-        """`window` is (north, south, west, east) in world yards; `heights` the lowest and highest kept."""
+        """`window` is (north, south, west, east) in world yards; `heights` the lowest and highest kept.
+
+        The picture is see-through where nothing was drawn.
+        """
         lowest, ceiling = heights
         north, south, west, east = window
         shape = size[0] * supersample, size[1] * supersample
@@ -208,8 +211,6 @@ class Renderer:
                 self.gl.disable(moderngl.BLEND)
                 target.depth_mask = True
         image = Image.frombytes("RGBA", shape, target.read(components=4))
-        background = Image.new("RGBA", shape, (*(round(v * 255) for v in VOID), 255))
-        image = Image.alpha_composite(background, image).convert("RGB")
         return image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).resize(size, Image.Resampling.LANCZOS)
 
 

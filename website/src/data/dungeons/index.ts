@@ -282,6 +282,11 @@ export function roomImage(guide: Guide, stop: Stop): ImageMetadata | undefined {
   return rooms[`../../../assets/arenas/dungeons/${guide.slug}/${name}.webp`];
 }
 
+/** Whether a stop has a picture to put position markers on: a raid arena, a drawn room, or its spot on a floor map. */
+export function isPlaced(guide: Guide, stop: Stop): boolean {
+  return Boolean(stop.arena || isMapped(stop) || roomImage(guide, stop));
+}
+
 /** The floor map's image, or a build error naming the missing file. */
 export function floorImage(guide: Guide, floor: Floor): ImageMetadata {
   const image = maps[`../../../assets/dungeons/${guide.dungeon}/${floor.map}`];
@@ -383,8 +388,8 @@ export function validateGuide(guide: Guide): void {
     const halfWidth = positionWidth(stop) / 2;
     for (const phase of stop.positions ?? []) {
       const where = `${guide.slug}: ${stop.name}, ${phase.name}`;
-      if (!phase.plan || Boolean(stop.arena || isMapped(stop)) !== Boolean(Object.keys(phase.spots).length)) {
-        throw new Error(`${where}: expected a plan with markers only on mapped encounters`);
+      if (!phase.plan || isPlaced(guide, stop) !== Boolean(Object.keys(phase.spots).length)) {
+        throw new Error(`${where}: expected a plan with markers only on encounters with a picture`);
       }
       for (const [role, [x, y]] of Object.entries(phase.spots)) {
         if (Math.abs(x - 320) > halfWidth - 14 || y < 14 || y > 346) {

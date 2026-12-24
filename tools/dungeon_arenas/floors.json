@@ -224,21 +224,47 @@
   "scholomance": {
    "wdt": 790713,
    "floors": {
-    "floor-1.jpg": {
-     "bounds": [104.33, 317.7, -68.64, 251.41],
-     "groups": [17294, 17311, 17312]
+    "floor-1.webp": {
+     "bounds": [62, 338, -116.9, 296.9],
+     "heights": [100, 142],
+     "groups": [17294, 17311, 17312, 17313, 17314, 17316, 17870, 18951],
+     "labels": {
+      "The Reliquary": [150, -6],
+      "Chamber of Summoning": [299, 143],
+      "The Great Ossuary": [132, 232],
+      "Entrance": [176, 107]
+     }
     },
-    "floor-2.jpg": {
-     "bounds": [44.33, 337.7, -128.64, 311.41],
-     "groups": [17311, 17313, 17314, 17315, 17316, 17317, 17319, 17321, 17323, 17870]
+    "floor-2.webp": {
+     "bounds": [44, 300, -75.9, 307.9],
+     "heights": [85, 108],
+     "groups": [17311, 17315, 17316, 17317, 17319, 17321, 18950],
+     "labels": {
+      "The Viewing Room": [80, 60],
+      "The Great Ossuary": [174, 166]
+     }
     },
-    "floor-3.jpg": {
-     "bounds": [34.32, 307.71, -113.64, 296.44],
-     "groups": [17304, 17305, 17306, 17316, 17319, 17320, 18950]
+    "floor-3.webp": {
+     "bounds": [-72, 295, -242, 308],
+     "heights": [82, 95],
+     "groups": [17304, 17305, 17306, 17317, 17318, 17319, 17320],
+     "labels": {
+      "The Laboratory": [8, 200],
+      "The Coven": [100, 45],
+      "Hall of the Damned": [150, -68],
+      "Hall of Secrets": [262, -50]
+     }
     },
-    "floor-4.jpg": {
-     "bounds": [-66.32, 287.71, -174.12, 356.92],
-     "groups": [17307, 17308, 17317, 17318, 17320, 17471]
+    "floor-4.webp": {
+     "bounds": [76, 286, -188.9, 125.9],
+     "heights": [70, 82],
+     "groups": [17307, 17308, 17320, 17471],
+     "labels": {
+      "Headmaster's Study": [204, 52],
+      "Vault of the Ravenian": [140, 48],
+      "Barov Family Vault": [158, -60],
+      "The Shadow Vault": [240, -42]
+     }
     }
    }
   },
@@ -496,25 +522,25 @@
   "scarlet-monastery-graveyard/bloodmage-thalnos": {"z": -7.9},
   "scarlet-monastery-library/houndmaster-loksey": {"z": 18.6},
   "scarlet-monastery-library/arcanist-doan": {"z": 18.5},
-  "scholomance/blood-steward-of-kirtonos": {"z": 115.8},
-  "scholomance/jandice-barov": {"z": 95.9},
-  "scholomance/rattlegore": {"z": 96.0},
-  "scholomance/marduk-blackpool": {"z": 104.7},
-  "scholomance/vectus": {"z": 104.7},
-  "scholomance/ras-frostwhisper": {"z": 83.9, "at": [-25.1, 141.3]},
-  "scholomance/instructor-malicia": {"z": 85.3, "at": [86.7, -2.0], "shift": [0, -90]},
-  "scholomance/doctor-theolen-krastinov": {"z": 85.3, "at": [182.2, -95.4], "shift": [-110, 0]},
-  "scholomance/lorekeeper-polkelt": {"z": 85.3, "at": [274.9, 1.3], "shift": [0, 110]},
-  "scholomance/the-ravenian": {"z": 75.2, "at": [103.3, -1.7]},
-  "scholomance/lord-alexei-barov": {"z": 70.9},
-  "scholomance/lady-illucia-barov": {"z": 75.3, "at": [266.0, 0.9]},
+  "scholomance/blood-steward-of-kirtonos": {"z": 115.8, "at": [164.9, -1.1], "span": 38.1},
+  "scholomance/jandice-barov": {"z": 95.9, "at": [268.4, 73.7], "span": 52.3, "headroom": 12},
+  "scholomance/rattlegore": {"z": 96, "at": [131, 166.5], "span": 96, "headroom": 10},
+  "scholomance/marduk-blackpool": {"z": 104.7, "at": [150.3, 116.0], "span": 52.3},
+  "scholomance/vectus": {"z": 104.7, "at": [143.3, 99.0], "span": 52.3},
+  "scholomance/ras-frostwhisper": {"z": 83.9, "at": [-25.1, 141.3], "span": 48.8},
+  "scholomance/instructor-malicia": {"z": 85.3, "at": [86.7, -2.0], "shift": [0, -90], "span": 48.8},
+  "scholomance/doctor-theolen-krastinov": {"z": 85.3, "at": [182.2, -95.4], "shift": [-110, 0], "span": 48.8},
+  "scholomance/lorekeeper-polkelt": {"z": 85.3, "at": [274.9, 1.3], "shift": [0, 110], "span": 48.8},
+  "scholomance/the-ravenian": {"z": 75.2, "at": [103.3, -1.7], "span": 63.2},
+  "scholomance/lord-alexei-barov": {"z": 70.9, "at": [178.8, -91.0], "span": 63.2},
+  "scholomance/lady-illucia-barov": {"z": 75.3, "at": [266.0, 0.9], "span": 63.2},
   "shadowfang-keep/rethilgore": {"z": 81.2, "headroom": 8},
   "shadowfang-keep/razorclaw-the-butcher": {"z": 76.3},
   "shadowfang-keep/baron-silverlaine": {"z": 76.2},
   "shadowfang-keep/commander-springvale": {"z": 102.8},
   "shadowfang-keep/deathsworn-captain": {"z": 97.4},
-  "shadowfang-keep/odo-the-blindwatcher": {"z": 100.1},
-  "shadowfang-keep/fenrus-the-devourer": {"z": 128.8},
+  "shadowfang-keep/odo-the-blindwatcher": {"z": 100.1, "headroom": 7},
+  "shadowfang-keep/fenrus-the-devourer": {"z": 128.8, "headroom": 8},
   "shadowfang-keep/wolf-master-nandos": {"z": 155.8},
   "stockade/targorr-the-dread": {"z": -25.6},
   "stockade/kam-deepfury": {"z": -34.9},
@@ -531,7 +557,7 @@
   "stratholme/grand-crusader-dathrohan-balnazzar": {"z": 136.8},
   "stratholme/nerubenkan": {"z": 144.3},
   "stratholme/baroness-anastari": {"z": 148.2},
-  "stratholme/maleki-the-pallid": {"z": 135.7},
+  "stratholme/maleki-the-pallid": {"z": 135.7, "headroom": 11},
   "stratholme/magistrate-barthilas": {"z": 138.0},
   "stratholme/baron-rivendare": {"z": 115.1},
   "sunken-temple/jammalan-the-prophet": {"z": -88.1},
@@ -561,7 +587,7 @@
   "zul-farrak/chief-ukorz-sandscalp": {"z": 55.0},
   "blackrock-depths/theldren-company": {"z": -54},
   "blackrock-depths/watchman-doomgrip": {"z": -49.4, "at": [812, -347]},
-  "scholomance/kirtonos-the-herald": {"z": 102.1, "at": [317, 93]},
+  "scholomance/kirtonos-the-herald": {"z": 102.1, "at": [317, 93], "span": 52.3},
   "sunken-temple/weaver-dreamscythe": {"z": -91},
   "upper-blackrock-spire/solakar-flamewreath": {"z": 92, "shift": [-45, 0]},
   "upper-blackrock-spire/lord-valthalak": {"z": 111},
@@ -585,33 +611,26 @@
   "ruins-of-lordaeron/the-baron": {"z": 62},
   "ruins-of-lordaeron/bjork": {"z": 62},
   "ruins-of-lordaeron/rathmael": {"z": 62, "shift": [55, -20]},
-  "drowned-city/zulalai": {
-   "shift": [-66, 0]
-  },
-  "drowned-city/umbra": {
-   "shift": [45, 0]
-  },
+  "drowned-city/zulalai": {"shift": [-66, 0]},
+  "drowned-city/umbra": {"shift": [45, 0]},
   "drowned-city/vartaka": {"z": 42},
   "drowned-city/deathless-marrow": {"at": [-13320, 3345]},
   "drowned-city/minloth-the-serpent": {"at": [-13040, 2714]},
-  "excavation-site-wetlands/highland-horror": {
-   "shift": [-80, 0]
-  },
+  "excavation-site-wetlands/highland-horror": {"shift": [-80, 0]},
   "excavation-site-wetlands/relic-guardian": {"at": [-4013, -1875]},
   "kroldok-stronghold/slavecrusher-grox": {"at": [-7555, -3990]},
   "kroldok-stronghold/war-handler-ashka": {"at": [-7318, -4165]},
   "kroldok-stronghold/bossman-toof": {"at": [-7184, -4428]},
-  "kroldok-stronghold/overlord-mugg": {
-   "shift": [50, -40]
-  },
+  "kroldok-stronghold/overlord-mugg": {"shift": [50, -40]},
   "blackmaw-hold/withermaw": {"at": [3590, 3440], "z": 288, "shift": [55, 78]},
   "blackmaw-hold/bonesnout-the-unbroken": {"at": [3360, 3360]},
-  "shapers-terrace/cinder": {
-   "shift": [82, 55]
-  },
-  "shapers-terrace/torrel-and-izharel": {
-   "shift": [-40, 0]
-  },
-  "stratholme/crimson-hammersmith": {"z": 125}
+  "shapers-terrace/cinder": {"shift": [82, 55]},
+  "shapers-terrace/torrel-and-izharel": {"shift": [-40, 0]},
+  "stratholme/crimson-hammersmith": {"z": 125},
+  "scholomance/kormok": {"z": 84, "at": [-4, 142], "span": 64},
+  "scholomance/darkmaster-gandling": {"at": [180.9, -5.2], "span": 63.2, "z": 75.5},
+  "shadowfang-keep/archmage-arugal": {"z": 155.7, "at": [-96.5, 2143.5], "span": 84},
+  "wailing-caverns/lord-pythas": {"z": -79.5, "at": [15, -232], "span": 100},
+  "wailing-caverns/skum": {"z": -69.2, "at": [-275, -305], "span": 90}
  }
 }

@@ -60,7 +60,7 @@
     {
       "map": "floor-4.jpg",
       "title": "Arugal's Tower",
-      "note": "The circular upper chamber where Archmage Arugal teleports between platforms, reached up a ringed stone stairway. Wolf Master Nandos guards the stairs at the top, at his AzerothCore spawn, right where the walkway opens into the room; Arugal's own single spawn row projects just above this image's drawn room, so no exact dot is placed for him (see unverified)."
+      "note": "The top of the keep. Wolf Master Nandos guards the way up at his Classic server spawn. Archmage Arugal's room is just off this map's edge; his own page shows it."
     }
   ],
   "stops": [
@@ -409,10 +409,10 @@
           "spots": {
             "boss": [320, 180],
             "tank": [320, 140],
-            "add": [266, 206],
+            "add": [292, 242],
             "melee": [300, 210],
             "ranged": [390, 230],
-            "healer": [258, 234],
+            "healer": [332, 264],
             "third": [380, 200]
           }
         }
@@ -584,20 +584,36 @@
         {
           "name": "Tower platforms",
           "plan": "Spread across the upper chamber with a clear sightline from the healer to the tank. Keep ranged away from the melee stuns.",
-          "spots": {}
+          "spots": {
+            "boss": [277, 114],
+            "tank": [300, 145],
+            "melee": [262, 150],
+            "ranged": [375, 170],
+            "healer": [345, 205]
+          }
         },
         {
           "name": "Teleport",
           "plan": "Locate Arugal before crossing to the next platform. The tank follows, but stops short of breaking line of sight until the healer has moved. If the healer turns hostile, have a hybrid cover Void Bolt.",
-          "spots": {}
+          "spots": {
+            "boss": [442, 220],
+            "tank": [408, 205],
+            "ranged": [330, 165],
+            "healer": [350, 215]
+          },
+          "moves": [
+            [277, 114, 254, 232],
+            [254, 232, 442, 220],
+            [442, 220, 277, 114]
+          ]
         }
       ],
       "npc_id": 4275,
       "floor": null,
       "x": null,
       "y": null,
-      "where": "The circular upper chamber at the top of the tower, reached up the stairway Nandos guards. His single AzerothCore spawn row projects outside every one of this instance's seven floor images (closest miss: about 100px above this image's drawn room, where the crop cuts off before the stairway's top landing); he also teleports between several platforms during the fight, so a single point wouldn't represent him well even if one of the images had caught his spawn. See unverified.",
-      "summary": "The final boss. He teleports between platforms around the circular room while hammering the tank at range and stunning anyone near him in melee. His curse can turn a party member hostile to the group for a short time.",
+      "where": "The square room at the top of the tower, past Wolf Master Nandos. He starts on the wooden platform in the north corner and teleports between three of them. The game's floor maps don't draw this room, so it has no pin.",
+      "summary": "The final boss. He teleports between platforms around the room while hammering the tank at range and stunning anyone near him in melee. His curse can turn a party member hostile to the group for a short time.",
       "abilities": [
         {
           "name": "Void Bolt",
@@ -770,7 +786,7 @@
     "Deathsworn Captain, a rare patrol, has exactly one AzerothCore spawn row (map 33, npc 3872) and it lands inside the Entrance Halls' upper-hall structure, so he's now placed there instead of left unpinned; no route line is drawn to him since no source describes the exact corridor he patrols.",
     "Odo the Blindwatcher's old skull-based mark was 59px off his real spawn; the corrected point (556,519) sits further toward the west side of the same small room at the end of the Wall Walk, checked by eye on a zoomed crop.",
     "Fenrus the Devourer's spawn (562,434) was already close (d=15px) and is now snapped exactly onto it. Wolf Master Nandos's old skull-based mark, in the same room, was 165px off his real spawn - which doesn't actually land in that room at all. His spawn (world z=156, 27 units above Fenrus's z=129) instead projects onto the ringed stone stairway drawn around Arugal's circular tower chamber, matching Arugal's own height exactly and the description 'guards the stairs up to Arugal's tower' far better than a shared room with Fenrus. He's moved to the tower floor accordingly, and no connecting route line is drawn between the Observatory floor and the tower floor, since no source or map shows exactly how that stairway links the two crops.",
-    "Archmage Arugal's own position was checked against all seven of map 33's UiMaps, not just the tower floor already in use. floor-5.jpg ('Upper Observatory') shares the exact same world-space region as floor-4.jpg ('Lower Observatory' - the tower image used here), so it projects him to the identical off-frame spot and was not added as a separate floor; it would only duplicate the same room with different shading, not move him. His only in-frame identity projection, on floor-6.jpg (645,135), lands on bare undecorated floor next to that map's own retail skull mark (Lord Godfrey's, not a classic boss) - almost certainly incidental overlap from these UiMaps' generous, overlapping bounds rather than his real room, since nothing there resembles a circular platform chamber. floor-1, floor-2 and floor-7 all project him off-frame too. As a further check, a locally calibrated (non-identity) scale/offset fit for floor-4.jpg - scoring well above identity overall - still lands him outside the drawn room, directly on the 'SHADOWFANG KEEP' title banner text at the top of the image, confirmed on a zoomed crop; it was not adopted as a real position for that reason, and because it would silently put Arugal on a different coordinate system than every other stop on this floor (Nandos's identity-projected doorway spot is already an exact match and wasn't touched). No image gives a position that lands inside a drawn room, so he's left unplaced rather than guessed; the circular tower chamber on floor-4.jpg remains the room he's described fighting in, and the route still walks into it.",
+    "Archmage Arugal's room is off the edge of all seven of the game's floor maps, so he has no pin. His room picture is drawn from the game's files around his Classic server spawn (cMaNGOS, map 33), and the three platforms are the targets of his Shadow Port spells (7136, 7586, 7587) in the same database.",
     "The Wall Walk (Odo's floor) and the room past it (Fenrus's floor) are reached in sequence per wowforever.be's text, but no source or map shows exactly how the walkway ends and that room begins; the route has no connecting line between these two floors.",
     "The Stable (Fel Steed) pull has no AzerothCore spawn row at all and no source precise enough to pin an exact point, so it's listed with floor/x/y set to null, placed only generally ('a side room off the entrance hall') by Zygor's guide and wowforever.be's prose ('three elite horses stand in the stables').",
     "Boss order (Rethilgore, Razorclaw, Baron Silverlaine, Commander Springvale, Deathsworn Captain, Odo the Blindwatcher, Fenrus the Devourer, Wolf Master Nandos, Archmage Arugal) follows wowforever.be's own 'The route' walkthrough text floor-by-floor, corroborated by the Zygor kill-quest order; spawn data doesn't contradict it (Nandos's and Arugal's shared height keeps them adjacent at the end, as that order already has them). Baron Silverlaine's optional flag is sourced from the same page ('he is optional').",

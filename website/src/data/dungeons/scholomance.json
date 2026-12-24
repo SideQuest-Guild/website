@@ -50,24 +50,24 @@
   ],
   "floors": [
     {
-      "map": "floor-1.jpg",
-      "title": "The Reliquary",
-      "note": "Entrance hall. A long side corridor of coffins runs west; the main gate north leads to the Chamber of Summoning, and an unmarked porch to the east is where Kirtonos can be summoned."
+      "map": "floor-1.webp",
+      "title": "The Reliquary & Chamber of Summoning",
+      "note": "The upper level. The way in crosses a walkway over the central hall and drops into the Reliquary. The Chamber of Summoning is through its northwest gate, with Kirtonos' porch on the north side. The Great Ossuary is at the south end of the central hall. We drew these maps from the game's own files, because the game's printed Scholomance maps show the later remake, not this layout."
     },
     {
-      "map": "floor-2.jpg",
-      "title": "Chamber of Summoning, Hall of Illusions & the Viewing Room",
-      "note": "Kirtonos' porch, Jandice Barov's Hall of Illusions, Rattlegore's Butcher's Sanctum, and the Viewing Room with Marduk Blackpool and Vectus."
+      "map": "floor-2.webp",
+      "title": "The Great Ossuary pit & the Viewing Room",
+      "note": "The level below. Stairs at the south end of the Great Ossuary lead down to Rattlegore's bone pit. Stairs on the west side of the central hall lead down to the long skeleton hall, with Jandice Barov's crypt at its far end and the way on to the Viewing Room, where Marduk Blackpool and Vectus teach."
     },
     {
-      "map": "floor-3.jpg",
+      "map": "floor-3.webp",
       "title": "The Laboratory & Upper Study",
-      "note": "Ras Frostwhisper's alchemy lab (with Kormok's optional summoning spot), and the three Upper Study classrooms: Instructor Malicia, Doctor Theolen Krastinov and Lorekeeper Polkelt."
+      "note": "Two separate wings off the Viewing Room. The south stairs go down to the Laboratory, a dead end with Ras Frostwhisper and Kormok's brazier. The east stairs go down to the Upper Study: a gallery with Instructor Malicia to the south, Doctor Theolen Krastinov to the east and Lorekeeper Polkelt to the north."
     },
     {
-      "map": "floor-4.jpg",
-      "title": "The Lower Study & Headmaster's Study",
-      "note": "The three Lower Study chambers (The Ravenian, Lord Alexei Barov, Lady Illucia Barov) ringing the central Headmaster's Study, where Darkmaster Gandling appears once all six guardians are dead."
+      "map": "floor-4.webp",
+      "title": "Headmaster's Study & the Lower Study",
+      "note": "Under the Upper Study's gallery, reached by the stairs in its middle. The Ravenian is south of the Headmaster's Study, Lord Alexei Barov east and Lady Illucia Barov north. Darkmaster Gandling appears in the study itself once all six guardians are dead."
     }
   ],
   "stops": [
@@ -77,9 +77,9 @@
       "name": "Reliquary trash",
       "npc_id": null,
       "floor": 0,
-      "x": 220,
-      "y": 400,
-      "where": "The coffin-lined corridor and the main Reliquary hall just past the entrance.",
+      "x": 663,
+      "y": 344,
+      "where": "The Reliquary, the big hall at the foot of the entrance stairs.",
       "summary": "Packs of Scholomance acolytes, necrolytes and neophytes with casters that can chain-pull the next group if you're not careful. Pull back toward the entrance rather than wading in.",
       "abilities": [
         {
@@ -102,10 +102,10 @@
       "name": "Blood Steward of Kirtonos",
       "npc_id": 14861,
       "floor": 0,
-      "x": 796,
-      "y": 482,
-      "where": "A side chamber of the Reliquary's main hall, east of the entrance corridor.",
-      "summary": "An optional succubus who guards a side chamber of the Reliquary; one of three sources of the Blood of Innocents needed to summon Kirtonos, so a fast run can skip her if the group already has one from Jandice Barov or Doctor Theolen Krastinov. Her curses are easy to remove, but her Paralyzing Poison stun can't be dispelled.",
+      "x": 727,
+      "y": 422,
+      "where": "The southeast corner of the Reliquary.",
+      "summary": "An optional succubus who waits in a corner of the Reliquary; one of three sources of the Blood of Innocents needed to summon Kirtonos, so a fast run can skip her if the group already has one from Jandice Barov or Doctor Theolen Krastinov. Her curses are easy to remove, but her Paralyzing Poison stun can't be dispelled.",
       "abilities": [
         {
           "name": "Curse of Weakness",
@@ -134,8 +134,8 @@
       "optional": true,
       "positions": [
         {
-          "name": "Hallway",
-          "plan": "Pull her into the open floor east of the chamber's furniture wall; nothing about the fight calls for special positioning, so just hold her in place and dispel her curses as they land.",
+          "name": "Out of the corner",
+          "plan": "Pull her out of the corner into open floor. Nothing about the fight calls for special positioning, so just hold her in place and dispel her curses as they land.",
           "spots": {
             "boss": [265, 208],
             "tank": [223, 198],
@@ -151,10 +151,10 @@
       "kind": "boss",
       "name": "Kirtonos the Herald",
       "npc_id": 10506,
-      "floor": 1,
-      "x": 480,
-      "y": 170,
-      "where": "The porch off the Chamber of Summoning, reached from the Reliquary's east side.",
+      "floor": 0,
+      "x": 497,
+      "y": 56,
+      "where": "The porch on the north side of the Chamber of Summoning, behind the gate.",
       "summary": "An optional flying boss, summoned by using a Blood of Innocents on the porch brazier. He dismounts his gargoyle to fight on foot. A fast run skips him entirely unless someone needs the quest or a specific drop.",
       "abilities": [
         {
@@ -234,9 +234,9 @@
       "name": "Jandice Barov",
       "npc_id": 10503,
       "floor": 1,
-      "x": 545,
-      "y": 159,
-      "where": "The Hall of Illusions, down a side stairway off the Chamber of Summoning.",
+      "x": 616,
+      "y": 84,
+      "where": "The small crypt at the east end of the long skeleton hall under the Chamber of Summoning. Take the stairs down from the west side of the central hall.",
       "summary": "An optional boss, and the usual first detour skipped on a fast run; she drops the Blood of Innocents needed for Kirtonos. She vanishes and spreads copies of herself around the room that need to be told apart from the original.",
       "abilities": [
         {
@@ -282,7 +282,7 @@
       "positions": [
         {
           "name": "Opening",
-          "plan": "Engage her in the center of the Hall of Illusions, away from the furniture dividers, so copies don't spawn out of sight when she splits.",
+          "plan": "Engage her in the middle of her crypt with the hall behind you cleared, so there's room to spread when she splits.",
           "spots": {
             "boss": [320, 170],
             "tank": [326, 138],
@@ -310,9 +310,9 @@
       "name": "Great Ossuary packs",
       "npc_id": null,
       "floor": 1,
-      "x": 350,
-      "y": 300,
-      "where": "Butcher's Sanctum, on the way down to Rattlegore.",
+      "x": 347,
+      "y": 518,
+      "where": "The bone pit under the Great Ossuary, around Rattlegore. Take the stairs at the Ossuary's south end.",
       "summary": "Risen Constructs hit hard with a frontal Arcing Smash and surround Rattlegore's room. Clear them before pulling the boss; taking packs and the boss together is a common wipe for undergeared groups.",
       "abilities": [
         {
@@ -335,9 +335,9 @@
       "name": "Rattlegore",
       "npc_id": 11622,
       "floor": 1,
-      "x": 320,
-      "y": 460,
-      "where": "Down a south stub of Butcher's Sanctum, past the Great Ossuary packs.",
+      "x": 358,
+      "y": 428,
+      "where": "The middle of the bone pit under the Great Ossuary.",
       "summary": "A required kill: he drops the Viewing Room Key needed to reach the rest of the dungeon. Heavy single-target melee with a stun and a knockback make tank positioning the main check.",
       "abilities": [
         {
@@ -390,13 +390,13 @@
       "positions": [
         {
           "name": "Tank and spank",
-          "plan": "Fight him with your back against the dead-end wall south of the entrance so Knock Away sends you into stone, not back into the cleared Great Ossuary packs. Healer stays outside War Stomp range.",
+          "plan": "Fight him with your back against the north wall, across from the stairs, so Knock Away sends you into stone and not into packs you haven't cleared. The healer stays outside War Stomp range.",
           "spots": {
-            "boss": [320, 200],
-            "tank": [320, 235],
-            "melee": [290, 165],
-            "ranged": [320, 120],
-            "healer": [320, 90]
+            "boss": [320, 90],
+            "tank": [320, 50],
+            "melee": [288, 122],
+            "ranged": [395, 190],
+            "healer": [320, 240]
           }
         }
       ]
@@ -407,9 +407,9 @@
       "name": "Marduk Blackpool",
       "npc_id": 10433,
       "floor": 1,
-      "x": 448,
-      "y": 430,
-      "where": "The Viewing Room, behind the door Rattlegore's key opens.",
+      "x": 504,
+      "y": 393,
+      "where": "The raised platform in the Viewing Room's northwest corner, behind the door Rattlegore's key opens.",
       "summary": "Optional. The students in this room start neutral; using a Dawn's Gambit turns them hostile and flags Marduk and Vectus to fight. A fast run just walks past everyone here.",
       "abilities": [
         {
@@ -472,9 +472,9 @@
       "name": "Vectus",
       "npc_id": 10432,
       "floor": 1,
-      "x": 487,
-      "y": 446,
-      "where": "Beside Marduk Blackpool, just past the Viewing Room's entrance stairs.",
+      "x": 549,
+      "y": 411,
+      "where": "Beside Marduk Blackpool on the Viewing Room's raised platform.",
       "summary": "Optional, same Dawn's Gambit trigger as Marduk Blackpool. Straightforward fire damage fight once the room is flagged hostile.",
       "abilities": [
         {
@@ -531,9 +531,9 @@
       "name": "Kormok",
       "npc_id": 16118,
       "floor": 2,
-      "x": 460,
-      "y": 480,
-      "where": "The Laboratory, summoned with a Brazier of Invocation near Ras Frostwhisper's room.",
+      "x": 305,
+      "y": 538,
+      "where": "The brazier in the middle of the Laboratory, where a Brazier of Invocation summons him.",
       "summary": "An optional hidden boss, not fought just by walking in. He shields himself and summons waves of bone minions and mages that need to be controlled before they reach the healer.",
       "abilities": [
         {
@@ -587,22 +587,22 @@
           "name": "Add control",
           "plan": "Keep Kormok controlled centrally while the tank collects summoned Bone Minions before they reach the healer; interrupt or burn down Bone Mages immediately.",
           "spots": {
-            "boss": [242, 198],
-            "tank": [200, 201],
-            "add": [283, 175],
-            "third": [302, 222],
-            "healer": [306, 279]
+            "boss": [320, 200],
+            "tank": [290, 165],
+            "add": [262, 195],
+            "third": [365, 165],
+            "healer": [320, 290]
           }
         },
         {
           "name": "Enrage",
           "plan": "Once he enrages, pop a tank defensive and burn remaining health; stop trickling heals and start topping off ahead of the melee pressure spike.",
           "spots": {
-            "boss": [242, 198],
-            "tank": [200, 201],
-            "melee": [285, 192],
-            "ranged": [311, 235],
-            "healer": [304, 300]
+            "boss": [320, 200],
+            "tank": [290, 165],
+            "melee": [350, 228],
+            "ranged": [378, 265],
+            "healer": [320, 290]
           }
         }
       ]
@@ -613,10 +613,10 @@
       "name": "Ras Frostwhisper",
       "npc_id": 10508,
       "floor": 2,
-      "x": 545,
-      "y": 480,
-      "where": "The Laboratory, across from the alchemy station.",
-      "summary": "A Frost caster with a fear and a knockback nova; not required for progress but normally killed for the loot and because his room is hard to avoid on the way to the Upper Study.",
+      "x": 306,
+      "y": 587,
+      "where": "The south half of the Laboratory's center aisle.",
+      "summary": "A Frost caster with a fear and a knockback nova; not required for progress, and the Laboratory is a dead-end wing, so a fast run can skip it; most groups kill him for the loot.",
       "abilities": [
         {
           "name": "Frostbolt Volley",
@@ -684,9 +684,9 @@
       "name": "Instructor Malicia",
       "npc_id": 10505,
       "floor": 2,
-      "x": 760,
-      "y": 210,
-      "where": "The Coven, the first classroom on the right as the group reaches the Upper Study's crypt hall.",
+      "x": 569,
+      "y": 382,
+      "where": "The Coven, the classroom south of the Upper Study's gallery: the first on the right as you come in.",
       "summary": "One of the three required Upper Study guardians. A Holy caster whose healing has to be interrupted or dispelled or the fight drags on indefinitely.",
       "abilities": [
         {
@@ -755,9 +755,9 @@
       "name": "Doctor Theolen Krastinov",
       "npc_id": 11261,
       "floor": 2,
-      "x": 505,
-      "y": 225,
-      "where": "The Hall of the Damned, the Upper Study's central office straight ahead from the stairs up from the Laboratory.",
+      "x": 740,
+      "y": 207,
+      "where": "The Hall of the Damned, the classroom east of the Upper Study's gallery, straight across from where you come in.",
       "summary": "One of the three required Upper Study guardians. A bleed-and-stun melee fight that gets noticeably harder once he enrages.",
       "abilities": [
         {
@@ -831,9 +831,9 @@
       "name": "Lorekeeper Polkelt",
       "npc_id": 10901,
       "floor": 2,
-      "x": 220,
-      "y": 210,
-      "where": "The Hall of Secrets, the last classroom on the left side of the Upper Study.",
+      "x": 563,
+      "y": 37,
+      "where": "The Hall of Secrets, the classroom north of the Upper Study's gallery.",
       "summary": "The third required Upper Study guardian. His diseases spread damage to anyone standing near an infected player.",
       "abilities": [
         {
@@ -897,9 +897,9 @@
       "name": "The Ravenian",
       "npc_id": 10507,
       "floor": 3,
-      "x": 505,
-      "y": 420,
-      "where": "The Vault of the Ravenian, the chamber south of the Headmaster's Study.",
+      "x": 409,
+      "y": 585,
+      "where": "The Vault of the Ravenian, south of the Headmaster's Study.",
       "summary": "One of the three required Lower Study guardians. A sustained-damage melee check: his cleave strips armor over time and his knockback can scatter a tank who isn't braced.",
       "abilities": [
         {
@@ -945,7 +945,7 @@
       "positions": [
         {
           "name": "Tank and spank",
-          "plan": "Use the long north-south carpeted strip to fight with your back against the far wall, containing Knock Away; stay out of Sundering Cleave and Trample range as his armor stacks fall off.",
+          "plan": "Use the length of the vault to fight with your back against the far wall, containing Knock Away; stay out of Sundering Cleave and Trample range as his armor stacks fall off.",
           "spots": {
             "boss": [320, 200],
             "tank": [320, 240],
@@ -962,9 +962,9 @@
       "name": "Lord Alexei Barov",
       "npc_id": 10504,
       "floor": 3,
-      "x": 851,
-      "y": 207,
-      "where": "A small vault at the end of the passage east of the Headmaster's Study, past an antechamber.",
+      "x": 695,
+      "y": 344,
+      "where": "The far end of the Barov Family Vault, east of the Headmaster's Study.",
       "summary": "One of the three required Lower Study guardians. Comes with linked guards that should be controlled before the pull, plus a healing-reduction curse that punishes big heals.",
       "abilities": [
         {
@@ -1038,9 +1038,9 @@
       "name": "Lady Illucia Barov",
       "npc_id": 10502,
       "floor": 3,
-      "x": 230,
-      "y": 210,
-      "where": "The Shadow Vault, the chamber west of the Headmaster's Study.",
+      "x": 401,
+      "y": 64,
+      "where": "The small chamber at the far end of the Shadow Vault, north of the Headmaster's Study.",
       "summary": "The last of the three required Lower Study guardians. Clear the room around her first: a feared player can run straight into another pack, and her nearby Silence can shut down a healer standing too close.",
       "abilities": [
         {
@@ -1109,9 +1109,9 @@
       "name": "Darkmaster Gandling",
       "npc_id": 1853,
       "floor": 3,
-      "x": 688,
-      "y": 203,
-      "where": "Pacing the antechamber east of the Headmaster's Study, between it and Lord Alexei Barov's vault.",
+      "x": 421,
+      "y": 337,
+      "where": "The middle of the Headmaster's Study.",
       "summary": "Scholomance's final boss. He appears only once all six guardians (Malicia, Krastinov, Polkelt, The Ravenian, Alexei Barov and Illucia Barov) are dead. He teleports a random player to one of six side rooms; that player has to clear its weak undead guards and return before they can help again.",
       "abilities": [
         {
@@ -1170,7 +1170,7 @@
       "positions": [
         {
           "name": "Tank and spank",
-          "plan": "Keep him near the center of the antechamber so a teleported player can rejoin quickly; interrupt Arcane Missiles and dispel Shadow Shield and Curse of the Darkmaster where you can.",
+          "plan": "Keep him near the center of the study so a teleported player can rejoin quickly; interrupt Arcane Missiles and dispel Shadow Shield and Curse of the Darkmaster where you can.",
           "spots": {
             "boss": [320, 170],
             "tank": [320, 135],
@@ -1200,222 +1200,419 @@
     {
       "floor": 0,
       "points": [
-        [170, 420],
-        [220, 400],
-        [330, 390],
-        [460, 390],
-        [490, 350],
-        [490, 290],
-        [560, 240],
-        [620, 208],
-        [680, 208],
-        [700, 220],
-        [680, 230],
-        [660, 280],
-        [630, 320],
-        [650, 390],
-        [700, 410],
-        [760, 440],
-        [796, 482]
+        [416, 359],
+        [425, 341],
+        [614, 336]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [614, 336],
+        [609, 341],
+        [609, 364],
+        [615, 377],
+        [616, 404],
+        [688, 404],
+        [697, 409],
+        [721, 409],
+        [727, 422]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [727, 422],
+        [709, 392],
+        [631, 312],
+        [628, 210],
+        [616, 198],
+        [592, 198],
+        [575, 182],
+        [556, 179],
+        [501, 124],
+        [501, 65],
+        [497, 55]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [497, 55],
+        [497, 121],
+        [436, 180],
+        [400, 181],
+        [382, 199],
+        [382, 251],
+        [287, 346],
+        [271, 337],
+        [260, 324],
+        [260, 292]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [480, 130],
-        [480, 170]
+        [309, 214],
+        [309, 168],
+        [320, 156],
+        [333, 156],
+        [391, 98],
+        [391, 68],
+        [397, 62],
+        [570, 62],
+        [589, 77],
+        [616, 83]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [480, 170],
-        [460, 172],
-        [410, 172],
-        [375, 200],
-        [350, 260],
-        [350, 300],
-        [350, 380],
-        [320, 410],
-        [320, 460]
+        [616, 83],
+        [552, 83],
+        [531, 62],
+        [397, 62],
+        [391, 68],
+        [391, 98],
+        [333, 156],
+        [320, 156],
+        [309, 166],
+        [309, 214]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [260, 292],
+        [262, 329],
+        [276, 342],
+        [292, 347],
+        [299, 363],
+        [348, 411],
+        [350, 604],
+        [341, 614],
+        [341, 641]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [320, 460],
-        [320, 410],
-        [350, 380],
-        [350, 300],
-        [400, 300],
-        [445, 320],
-        [520, 320],
-        [535, 360],
-        [541, 387],
-        [510, 415],
-        [480, 430],
-        [448, 430]
+        [396, 592],
+        [396, 608],
+        [386, 617],
+        [359, 617],
+        [349, 607],
+        [345, 562],
+        [336, 553],
+        [336, 534],
+        [346, 517]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [448, 430],
-        [470, 438],
-        [487, 446]
+        [346, 517],
+        [346, 453],
+        [358, 428]
       ]
     },
     {
       "floor": 1,
       "points": [
-        [487, 446],
-        [505, 480],
-        [510, 540],
-        [505, 600]
+        [358, 428],
+        [358, 512],
+        [336, 534],
+        [336, 553],
+        [345, 562],
+        [349, 607],
+        [359, 617],
+        [386, 617],
+        [396, 608],
+        [396, 592]
+      ]
+    },
+    {
+      "floor": 0,
+      "points": [
+        [341, 641],
+        [341, 628],
+        [353, 616],
+        [353, 411],
+        [417, 343],
+        [450, 340]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [516, 266],
+        [533, 267],
+        [585, 320],
+        [602, 321],
+        [610, 329],
+        [612, 379],
+        [579, 413],
+        [579, 423],
+        [571, 430],
+        [513, 430],
+        [513, 413],
+        [504, 394]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [504, 394],
+        [549, 412]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [549, 412],
+        [538, 423],
+        [521, 423],
+        [513, 430],
+        [513, 513],
+        [542, 542],
+        [542, 561],
+        [500, 603]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [505, 600],
-        [505, 530],
-        [460, 480]
+        [348, 411],
+        [314, 411],
+        [304, 421],
+        [304, 548]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [460, 480],
-        [460, 400],
-        [545, 400],
-        [545, 480]
+        [304, 548],
+        [306, 587]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [545, 480],
-        [545, 400],
-        [505, 400],
-        [505, 280],
-        [505, 225],
-        [620, 215],
-        [760, 210]
+        [306, 587],
+        [304, 421],
+        [314, 411],
+        [348, 411]
+      ]
+    },
+    {
+      "floor": 1,
+      "points": [
+        [500, 603],
+        [547, 557],
+        [550, 538],
+        [641, 448],
+        [644, 438],
+        [650, 433],
+        [663, 433],
+        [708, 388],
+        [708, 371]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [760, 210],
-        [620, 215],
-        [505, 225]
+        [494, 247],
+        [496, 226],
+        [505, 219],
+        [515, 219],
+        [516, 232],
+        [537, 254],
+        [562, 261],
+        [562, 275],
+        [552, 285],
+        [552, 346],
+        [568, 382]
       ]
     },
     {
       "floor": 2,
       "points": [
-        [505, 225],
-        [400, 220],
-        [300, 215],
-        [220, 210]
+        [568, 382],
+        [569, 353],
+        [580, 342],
+        [580, 283],
+        [571, 274],
+        [570, 261],
+        [587, 248],
+        [603, 248],
+        [610, 242],
+        [612, 214],
+        [629, 210],
+        [639, 223],
+        [704, 223],
+        [740, 207]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [740, 207],
+        [710, 206],
+        [698, 193],
+        [643, 193],
+        [632, 199],
+        [627, 208],
+        [617, 208],
+        [612, 203],
+        [610, 180],
+        [589, 160],
+        [569, 159],
+        [569, 145],
+        [579, 135],
+        [579, 73],
+        [563, 37]
+      ]
+    },
+    {
+      "floor": 2,
+      "points": [
+        [563, 37],
+        [563, 119],
+        [551, 131],
+        [561, 147],
+        [561, 159],
+        [547, 173],
+        [528, 174],
+        [528, 203],
+        [546, 216]
       ]
     },
     {
       "floor": 3,
       "points": [
-        [505, 150],
-        [505, 300],
-        [505, 345],
-        [460, 345],
-        [460, 430],
-        [505, 420]
+        [372, 349],
+        [392, 349],
+        [392, 393],
+        [400, 401],
+        [400, 565],
+        [409, 586]
       ]
     },
     {
       "floor": 3,
       "points": [
-        [505, 420],
-        [460, 430],
-        [460, 345],
-        [505, 345],
-        [505, 300],
-        [505, 150]
+        [409, 586],
+        [412, 401],
+        [468, 344],
+        [478, 344],
+        [488, 337],
+        [587, 337],
+        [619, 365],
+        [651, 365],
+        [696, 344]
       ]
     },
     {
       "floor": 3,
       "points": [
-        [505, 150],
-        [505, 210],
-        [605, 214],
-        [650, 212],
-        [688, 203],
-        [700, 215],
-        [750, 215],
-        [800, 212],
-        [851, 207]
+        [696, 344],
+        [662, 349],
+        [648, 363],
+        [619, 365],
+        [585, 336],
+        [488, 336],
+        [481, 329],
+        [468, 329],
+        [411, 273],
+        [406, 75],
+        [401, 65]
       ]
     },
     {
       "floor": 3,
       "points": [
-        [851, 207],
-        [800, 212],
-        [750, 215],
-        [700, 215],
-        [688, 203],
-        [650, 212],
-        [605, 214],
-        [505, 210],
-        [505, 150]
-      ]
-    },
-    {
-      "floor": 3,
-      "points": [
-        [505, 150],
-        [505, 210],
-        [400, 215],
-        [350, 190],
-        [260, 190],
-        [230, 210]
-      ]
-    },
-    {
-      "floor": 3,
-      "points": [
-        [230, 210],
-        [260, 190],
-        [350, 190],
-        [400, 215],
-        [505, 210],
-        [605, 214],
-        [650, 212],
-        [688, 203]
+        [401, 65],
+        [401, 257],
+        [411, 267],
+        [411, 316],
+        [420, 337]
       ]
     }
   ],
   "safer_route": {
     "when": "Under-geared or at the bottom of the level range (57-58), or any group worried about pulling Darkmaster Gandling by accident",
-    "how": "From the Viewing Room, take the stairway down on the left wall straight to the Lower Study instead of continuing on to the Laboratory. Clear The Ravenian, Lord Alexei Barov and Lady Illucia Barov first, then climb back up through the Laboratory to fight Kormok (if summoning), Ras Frostwhisper and the three Upper Study instructors. Finishing the Lower Study before the Upper Study is the commonly recommended order, since it means nobody walks back into the Headmaster's Study not realizing it's the last guardian down and pulls Gandling before the group is ready.",
+    "how": "From the Viewing Room, take the east stairs down to the Upper Study and keep going, down the stairs in the middle of its gallery, to the Lower Study. Clear The Ravenian, Lord Alexei Barov and Lady Illucia Barov first. Then climb back to the Viewing Room for the Laboratory (Kormok, if summoning, and Ras Frostwhisper), and finish with the three Upper Study instructors. Finishing the Lower Study before the Upper Study is the commonly recommended order, since it means nobody walks back into the Headmaster's Study not realizing it's the last guardian down and pulls Gandling before the group is ready.",
     "route_paths": [
       {
         "floor": 1,
         "points": [
-          [448, 430],
-          [460, 430],
-          [450, 450]
+          [549, 412],
+          [529, 415],
+          [513, 430],
+          [666, 430],
+          [708, 388],
+          [708, 371]
+        ]
+      },
+      {
+        "floor": 2,
+        "points": [
+          [494, 247],
+          [496, 226],
+          [505, 219],
+          [546, 216]
         ]
       },
       {
         "floor": 3,
         "points": [
-          [450, 450],
-          [460, 430],
-          [460, 345],
-          [505, 345],
-          [505, 300],
-          [505, 150]
+          [372, 349],
+          [392, 349],
+          [392, 393],
+          [400, 401],
+          [400, 565],
+          [409, 586]
+        ]
+      },
+      {
+        "floor": 3,
+        "points": [
+          [401, 65],
+          [398, 273],
+          [392, 280],
+          [392, 328],
+          [372, 347]
+        ]
+      },
+      {
+        "floor": 2,
+        "points": [
+          [546, 216],
+          [505, 219],
+          [474, 250]
+        ]
+      },
+      {
+        "floor": 1,
+        "points": [
+          [679, 373],
+          [679, 413],
+          [675, 421],
+          [663, 433],
+          [648, 434],
+          [577, 505],
+          [547, 542],
+          [545, 559],
+          [500, 603]
+        ]
+      },
+      {
+        "floor": 2,
+        "points": [
+          [348, 411],
+          [314, 411],
+          [304, 421],
+          [304, 548]
         ]
       }
     ]
@@ -1467,17 +1664,16 @@
     "https://warcraft.wiki.gg/wiki/Shadow_Vault_(Scholomance)",
     "https://warcraft.wiki.gg/wiki/Hall_of_the_Damned",
     "https://warcraft.wiki.gg/wiki/Hall_of_Secrets_(Scholomance)",
-    "https://github.com/azerothcore/azerothcore-wotlk (creature spawn positions, map 289)"
+    "https://github.com/cmangos/classic-db (creature spawn positions, map 289)"
   ],
   "unverified": [
-    "Scholomance's map pages don't line up cleanly with the server's spawn coordinates (AzerothCore): projected onto them, much of the trash lands outside the drawn rooms. Seven bosses (Blood Steward, Jandice Barov, Rattlegore, Marduk Blackpool, Vectus, Lord Alexei Barov, Darkmaster Gandling) are placed on their projected spawn because it falls inside the room their sources describe; treat those as good but not certain. The skull icons printed on these pages belong to the later retail revamp and don't mark these bosses. Kirtonos the Herald and Kormok are summon-only encounters with no static row in the creature table, so their positions are a visual read of their described summoning spot rather than a spawn point. Six more named bosses (Instructor Malicia, Doctor Theolen Krastinov, Lorekeeper Polkelt, Ras Frostwhisper, The Ravenian and Lady Illucia Barov) have a real spawn row, but it projects off every floor image's drawn rooms under the identity transform: Malicia's spawn lands in the blank chandelier sketch southeast of the Upper Study; Krastinov's lands about 65px past the Upper Study's east wall; Polkelt's lands north of that same classroom, above the title banner; Ras Frostwhisper's lands off the bottom of the floor-3 image on his assigned floor and well south of the Laboratory on floor-4; Illucia's lands on the floor-4 title banner; and Ravenian's lands in the gap between the Headmaster's Study and its eastern antechamber rather than in the drawn Vault of the Ravenian. None of the six move from their previous Warcraft-Wiki-sourced room positions as a result; the mismatch is logged here rather than forcing them onto undrawn parchment.",
+    "The floor maps are drawn from Forever's own map files (build 1.60.1.71619), because the game's printed Scholomance pages belong to the later remake and don't match this layout. Room names come from the client's area table. Twelve bosses are pinned on their Classic server spawn (cMaNGOS, map 289), and every one lands inside the room its name belongs to. Kirtonos and Kormok are summoned, so they're pinned on their braziers, and Gandling on the middle of the Headmaster's Study. Route lines follow the walkable floor from the entrance through each boss. Forever could have moved a spawn; none was checked in a live run.",
     "Whether Kormok can actually be summoned in the current Forever build, and what the Brazier of Invocation requires exactly, is unconfirmed; a community Forever dungeon guide (not individually reverified against a live client) is the only source found describing him as an active summon rather than a disabled/removed encounter.",
     "Most boss ability names and mechanics come from community Forever sources, cross-checked against Classic sources where they overlap; exact numbers (damage, durations) were not independently reconfirmed against a live Forever client.",
-    "Instructor Malicia and Lorekeeper Polkelt's classrooms, and The Ravenian and Lady Illucia Barov's chambers, were previously swapped; fixed per Warcraft Wiki's Headmaster's Study page (upper level: Malicia=The Coven/south, Krastinov=Hall of the Damned/east, Polkelt=Hall of Secrets/north; lower level: Ravenian=Vault of the Ravenian/south, Alexei=Barov Family Vault/east, Illucia=Shadow Vault/north) and Rabble's Ready Raiders' route text ('Instructor Malicia has the first crypt on the right... Lorekeeper Polkelt has the last crypt' on the upper floor; 'The Ravenian has the first crypt on the right' on the lower floor). The wiki's compass labels don't map simply onto left/right on our drawn pages (our map's 'north' chamber sits on the west side on both floors rather than appearing as a separate direction), so Illucia's and Polkelt's west-wing spots are placed by elimination once the directly-confirmed rooms (Krastinov's central office, and the drawn south and east doorways for Ravenian and Alexei) are fixed, not independently pinned room-by-room.",
+    "Which guardian holds which chamber follows Warcraft Wiki's Headmaster's Study page, and the client's own room names at each spawn agree: Malicia in The Coven, Krastinov in the Hall of the Damned, Polkelt in the Hall of Secrets, The Ravenian in the Vault of the Ravenian, Alexei Barov in the Barov Family Vault and Illucia Barov in The Shadow Vault.",
     "The Brazier of Invocation's item id could not be confirmed and is left null.",
     "The safer route's 'clear bottom three before top three' order is a widely repeated Classic-era recommendation (seen on Icy Veins) to avoid accidentally engaging Darkmaster Gandling early; it has not been separately confirmed for Forever's version of the instance.",
     "Duration and overall difficulty assume a full run including the required six guardians plus Rattlegore, Ras Frostwhisper and Gandling; skipping all six optional bosses (Blood Steward of Kirtonos, Kirtonos, Jandice Barov, Marduk Blackpool, Vectus, Kormok) will run noticeably faster than the 45-minute estimate.",
-    "Blood Steward of Kirtonos was missing from the guide despite a Blizzard skull mark on the floor 0 map in the Reliquary; added there as an optional miniboss per Wowhead's Classic Scholomance boss list, Warcraft Wiki, and the Zygor Forever guide, which kills her (npc 14861) before summoning Kirtonos.",
-    "Likewise, the wall between the Chamber of Summoning and the Hall of Illusions shows no doorway, stairway or gate anywhere along its length, despite the stop text's 'side stairway off the Chamber of Summoning'; the fast route no longer draws a line to or from Jandice Barov's stop for the same reason."
+    "Blood Steward of Kirtonos is included as an optional miniboss per Wowhead's Classic Scholomance boss list, Warcraft Wiki, and the Zygor Forever guide, which kills her (npc 14861) before summoning Kirtonos."
   ]
 }
