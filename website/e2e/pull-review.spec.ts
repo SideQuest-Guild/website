@@ -413,6 +413,33 @@ test.describe("pull review replay", () => {
     await expect(page.locator("#report-healing li", { hasText: "Nox Zul" })).toContainText("15,500");
   });
 
+  test("a view picked while the replay is loading opens once it's ready", async ({ page, site }) => {
+    site.signIn(null);
+    let guides = Promise.withResolvers<void>();
+    await page.route("**/raid-guides/data.json", async (route) => {
+      await guides.promise;
+      await route.continue();
+    });
+    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    const threeD = page.locator('[data-view="3d"]');
+    await threeD.click();
+    const supported = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+    await expect(page.locator("#pull-scene-note")).toHaveText("Loading 3D room…");
+    guides.resolve();
+    if (supported) await expect(page.locator("#pull-scene")).toBeVisible();
+    else await expect(page.locator("#pull-scene-note")).toContainText("WebGL 2");
+
+    // Wide screens open in 3D on their own, unless 2D was picked first.
+    guides = Promise.withResolvers<void>();
+    await page.reload();
+    await page.locator('[data-view="2d"]').click();
+    guides.resolve();
+    await expect(page.locator("#pull-map-note")).not.toBeEmpty();
+    await expect(page.locator(".pull-director")).not.toHaveAttribute("inert");
+    await expect(threeD).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#pull-scene")).toBeHidden();
+  });
+
   test("Onyxia: a crowded raid returns to the same markers after dispersing, orbiting or inspecting a stack", async ({
     page,
     site,

@@ -811,7 +811,8 @@ const outlineEntries = [
       },
       { signal },
     );
-    let requested3D = false;
+    /** The view last asked for; null until someone picks one. */
+    let requested3D: boolean | null = null;
     let loading: AbortController | null = null;
 
     function cancelLoad() {
@@ -845,9 +846,13 @@ const outlineEntries = [
     }
 
     async function setView(threeD: boolean) {
-      if (!replay || !detail) return;
       if (threeD && !sceneCanvas.hidden) return;
       requested3D = threeD;
+      if (!replay || !detail) {
+        // Picked while the replay is still loading: it opens this way once it's ready.
+        sceneNote.textContent = threeD ? "Loading 3D room…" : "";
+        return;
+      }
       if (!threeD) {
         cancelLoad();
         showView(null);
@@ -1551,7 +1556,7 @@ const outlineEntries = [
           else mapNote.textContent = note;
         }
         renderPlayers();
-        if (match && window.matchMedia("(min-width: 760px)").matches) void setView(true);
+        if (requested3D ?? (match && window.matchMedia("(min-width: 760px)").matches)) void setView(true);
         mapToggleBtn.hidden = !replay.hasMap;
         mapToggleBtn.setAttribute("aria-pressed", "false");
         mapToggleBtn.textContent = "Whole map";
