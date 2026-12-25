@@ -24,40 +24,29 @@ const RAID = {
 };
 
 async function open(page: Page) {
+  // Opening the plan scrolls to it. A smooth scroll can start late on a slow machine and finish during a later step.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.route("**/api/softres/raids", (route) => route.fulfill({ json: [RAID] }));
   await page.goto(url);
   await page.getByRole("button", { name: "Boss order & skips" }).click();
 }
-/** Waits out a smooth scroll. */
-async function settled(page: Page) {
-  let last = -1;
-  await expect
-    .poll(
-      async () => {
-        const now = await page.evaluate(() => scrollY);
-        const still = now === last;
-        last = now;
-        return still;
-      },
-      { intervals: [200] },
-    )
-    .toBe(true);
-}
 
-/** Clicks a control and checks that the page stayed where it was. Playwright's own click may scroll to reach a
- * button, so press it from inside the page. */
+/** Clicks a control and checks that the page and the boss list stayed where they were, while saving and after.
+ * Playwright's own click may scroll to reach a button, so press it from inside the page. */
 async function clickInPlace(page: Page, name: string) {
-  await settled(page);
   const moved = await page.getByRole("button", { name }).evaluate(async (node: HTMLElement) => {
+    const list = document.querySelector("#run-rows")!;
     node.scrollIntoView({ block: "center", behavior: "instant" });
     node.focus({ preventScroll: true });
-    const top = scrollY;
+    const { scrollY: scroll } = window;
+    const { top } = list.getBoundingClientRect();
+    const shift = () => ({ page: scrollY - scroll, list: Math.round(list.getBoundingClientRect().top - top) });
     node.click();
-    // Long enough to see the start of a smooth scroll.
+    const saving = shift();
     await new Promise((done) => setTimeout(done, 250));
-    return scrollY - top;
+    return { saving, saved: shift() };
   });
-  expect(moved, name).toBe(0);
+  expect(moved, name).toEqual({ saving: { page: 0, list: 0 }, saved: { page: 0, list: 0 } });
 }
 const names = (page: Page) => page.locator("#run-rows .run-name");
 
@@ -179,7 +168,6 @@ test("on a phone the reserves bar never covers a loot control", async ({ page, s
   site.signIn(OFFICER);
   await open(page);
   await page.getByRole("button", { name: "Done planning" }).click();
-  await settled(page);
   /** Loot controls hidden under the bar when the browser scrolls just far enough to show them. */
   const covered = () =>
     page.evaluate(() => {

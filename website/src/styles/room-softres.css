@@ -352,6 +352,18 @@
 .run-actions .status {
   margin: 0;
 }
+/* One line that is always there, so a save never moves the boss rows under the pointer. */
+#plan-status {
+  display: block;
+  flex: 1 0 9rem;
+  min-height: 1.45em;
+  margin: 0;
+  text-align: start;
+  font-size: var(--body);
+}
+#plan-status::before {
+  content: none;
+}
 #boss-plan {
   margin-top: 16px;
   scroll-margin-block: 80px;
