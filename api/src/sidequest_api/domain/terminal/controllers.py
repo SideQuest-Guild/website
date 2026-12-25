@@ -9,7 +9,7 @@ for these names, even with a sync token or the publisher key (see
 ``private_apps.services.RESERVED_SHARD_NAME_PATTERN``). Only the explicit share action decodes chart data.
 """
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 import httpx
 from litestar import Controller, Request, Response, get, post
@@ -18,6 +18,8 @@ from litestar.exceptions import HTTPException
 from litestar.openapi.datastructures import ResponseSpec
 from litestar.params import JSONBody, Parameter
 from litestar.status_codes import HTTP_304_NOT_MODIFIED, HTTP_422_UNPROCESSABLE_ENTITY
+from pydantic import BaseModel, Field, ValidationError
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sidequest_api.domain.market.gathering import GATHERED
@@ -32,7 +34,7 @@ from sidequest_api.domain.terminal.dependencies import require_terminal_access
 from sidequest_api.domain.terminal.sharing import share_chart
 from sidequest_api.lib.discord import provide_discord_client
 from sidequest_api.lib.openapi import NOT_A_MEMBER, NOT_SIGNED_IN, SECURITY_SESSION
-from sidequest_common.models import Member
+from sidequest_common.models import MarketFeedState, Member
 from sidequest_common.schemas import TerminalGatherPick, TerminalIdentity
 from sidequest_common.schemas.terminal import TerminalPost, TerminalShare
 from sidequest_common.settings import WebSettings
@@ -44,6 +46,24 @@ _BAD_NAME = ResponseSpec(
 )
 _NO_FILE = ResponseSpec(None, description="No shard has this name.")
 _NAME = Annotated[str, Parameter(description="`terminal.json.gz`, or a `terminal-<n>.json.gz` history shard.")]
+
+
+class _ScanHome(BaseModel, strict=True):
+    """Only the terminal member's own house hint, never the scan contents."""
+
+    version: Literal[1]
+    house: int | None = Field(alias="detectedHome", gt=0)
+
+
+async def _detected_house(service: PrivateAppsService, slug: str, member_id: int) -> int | None:
+    scan = await service.get_contribution(slug, member_id, "scan.json")
+    if scan is None:
+        return None
+    try:
+        return _ScanHome.model_validate_json(scan.data).house
+    except ValidationError:
+        # Contributions are opaque uploads. An invalid or older scan must not lock out its owner.
+        return None
 
 
 def _gathering() -> list[TerminalGatherPick]:
@@ -77,10 +97,22 @@ class TerminalController(Controller):
         responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER, 404: _NO_SUCH_TERMINAL},
     )
     async def get_terminal(
-        self, current_member: NamedDependency[Member], web_settings: NamedDependency[WebSettings]
+        self,
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+        private_apps_service: NamedDependency[PrivateAppsService],
+        db_session: NamedDependency[AsyncSession],
     ) -> TerminalIdentity:
         app = require_terminal_access(current_member, web_settings)
-        return TerminalIdentity(name=app.name, member_id=current_member.id, gathering=_gathering())
+        return TerminalIdentity(
+            name=app.name,
+            member_id=current_member.id,
+            detected_house=await _detected_house(private_apps_service, app.slug, current_member.id),
+            report_house=await db_session.scalar(
+                select(MarketFeedState.house_id).order_by(MarketFeedState.received_at.desc()).limit(1)
+            ),
+            gathering=_gathering(),
+        )
 
     @post(
         "/share",

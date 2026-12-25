@@ -70,6 +70,50 @@ const daily = Array.from({ length: 90 }, (_, i): Point => [
   null,
 ]);
 
+test("personal prices follow the detected house, but shared charts keep their own house", async ({
+  page,
+  site,
+}, info) => {
+  site.signIn({ ...MEMBER, terminal_name: "Exchange" });
+  const access = { name: "Exchange", member_id: MEMBER.id, gathering, detected_house: 22, report_house: 11 };
+  await page.route("**/api/terminal", (route) => route.fulfill({ json: access }));
+  const home = { ...catalog.houses[0], id: 22, quotes: { 1: [279999, 299999, 31, 12, 45, 330000, 320000] } };
+  await page.route("**/api/terminal/terminal.json.gz", (route) =>
+    route.fulfill({ json: { ...catalog, houses: [catalog.houses[0], home] } }),
+  );
+  const prices = [
+    [at - 2 * 86400, 400000, 0, 0, 0, null],
+    [at, 310000, 0, 0, 0, null],
+  ];
+  const snapshots = [
+    [at - 86400, 320000, 300000, 40, 14, 3],
+    [at - 3600, 302849, 299999, 35, 14, 2],
+    [at, 299999, 279999, 31, 12, 4],
+  ];
+  await page.route("**/api/terminal/terminal-1.json.gz", (route) =>
+    route.fulfill({ json: { series: { 1: { 11: { hourly, daily: [] }, 22: { hourly: snapshots, daily: prices } } } } }),
+  );
+  await page.goto("/terminal/?item=1");
+  await expect(page.locator("#tm-house")).toHaveValue("22");
+  await expect(page.locator("#tm-market")).toHaveText("34g");
+  await expect(page.locator("#tm-facts")).toContainText("Recent price29g 99s 99c");
+  await expect(page.locator("#tm-facts")).toContainText("Lowest ask27g 99s 99c");
+  if (process.env.TERMINAL_SHOTS)
+    await page.screenshot({ path: `${process.env.TERMINAL_SHOTS}/${info.project.name}-prices.png`, scale: "css" });
+  await page.goto("/terminal/?house=11&item=1");
+  await expect(page.locator("#tm-house")).toHaveValue("11");
+  await expect(page.locator("#tm-facts")).toContainText("Market · last price3g 49s");
+  await page.getByRole("button", { name: "Your AH #22" }).click();
+  await expect(page.locator("#tm-market")).toHaveText("34g");
+
+  access.detected_house = 999;
+  await page.goto("/terminal/");
+  await expect(page.locator("#tm-house")).toHaveValue("11");
+  await page.locator("#tm-house").selectOption("22");
+  await page.goto("/terminal/");
+  await expect(page.locator("#tm-house")).toHaveValue("22");
+});
+
 test("a Discord chart link restores the selection and posts only its selectors", async ({ page, site }, info) => {
   site.signIn({ ...MEMBER, terminal_name: "Exchange" });
   await page.route("**/api/terminal", (route) =>

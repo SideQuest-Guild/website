@@ -18,6 +18,7 @@ import {
   scan,
   search,
   summarize,
+  weightedMarket,
   type Access,
   type Book,
   type Catalog,
@@ -31,7 +32,7 @@ import {
 const money = (price: number) => (price ? copperToGoldCompact(Math.round(price)) : "—");
 const count = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const marketMetrics = ["Market index", "Est. turnover", "Est. sold", "Listings", "Listed value"];
-const itemMetrics = ["Market price", "Lowest ask", "Supply", "Listings", "Est. sold"];
+const itemMetrics = ["Recent price", "Lowest ask", "Supply", "Listings", "Est. sold"];
 const PAGE = 40;
 
 function delta(n: number | null) {
@@ -83,14 +84,14 @@ function marketOverview(book: Book, house: House, profession: string) {
   el("tm-lower").innerHTML =
     `<div class="tm-breadth"><h3>Market breadth · 24h</h3><div><span class="tm-up">${count.format(gainers.length)} up</span><span>${count.format(steady)} flat</span><span class="tm-down">${count.format(losers.length)} down</span></div></div>
   ${total ? `<div class="tm-ratio"><i style="width:${(gainers.length / total) * 100}%"></i><i style="width:${(losers.length / total) * 100}%"></i></div>` : ""}
-  <details><summary>Which items count?</summary><p>We count items with at least 3 listings and 10 estimated sales per day. Both the current market price and the price 24 hours ago must be at least 5s and between half and twice the estimated sale price over the last 15 days. You can still search for other items and see their price history.</p></details>
+  <details><summary>Which items count?</summary><p>We count items with at least 3 listings and 10 estimated sales per day. Both the latest snapshot price and the price 24 hours ago must be at least 5s and between half and twice the estimated sale price over the last 15 days. You can still search for other items and see their price history.</p></details>
   <div class="tm-movers">${moverList("Top gainers", gainers, "gainers")}${moverList("Top losers", losers, "losers")}</div>`;
   const picks = profession ? (farms.get(profession) ?? []) : [...farms.values()].flatMap((rows) => rows.slice(0, 1));
   el("tm-side").innerHTML =
     `<section><div class="tm-bar"><h3>Top flips</h3><button data-sort="flips">View all</button></div>
     <div class="tm-columns"><span>Item / buy</span><span>Net per unit</span></div>
     ${flips.slice(0, 5).map(flipRow).join("") || "<p>No positive spreads with enough demand.</p>"}
-    <details><summary>How flips are estimated</summary><p>Buy at the lowest ask. Relist at the lower of market and estimated sale price. Net includes the ${count.format(house.cut * 100)}% fee, not lost deposits. At least three listings and one estimated sale a day. A sale isn’t guaranteed.</p></details></section>
+    <details><summary>How flips are estimated</summary><p>Buy at the lowest ask. Relist at the lower of the recent price and estimated sale price. Net includes the ${count.format(house.cut * 100)}% fee, not lost deposits. At least three listings and one estimated sale a day. A sale isn’t guaranteed.</p></details></section>
     <section><div class="tm-bar"><h3>What to farm</h3><select id="tm-profession" aria-label="Gathering profession"><option value="">All professions</option>${[...farms.keys()].map((name) => `<option ${name === profession ? "selected" : ""}>${esc(name)}</option>`).join("")}</select></div>
     <div class="tm-columns"><span>Material / best zone</span><span>Sale / sold daily</span></div>
     ${picks.map(({ material, stock }) => `<button class="tm-row" data-stock="${stock.id}"><span>${itemName(stock)}<small>${esc(material.profession)} ${material.skill || ""} · ${esc(material.zones[0] ?? "")}</small></span><span>${money(stock.quote[5])}<small>${formatCount(stock.quote[4])} / day</small></span></button>`).join("") || "<p>No measured sales for these materials.</p>"}
@@ -98,12 +99,13 @@ function marketOverview(book: Book, house: House, profession: string) {
 }
 
 function itemDetails(stock: Stock, catalog: Catalog, house: House, saved: boolean, access: Access) {
-  const [ask, market, qty, listings, sold, sale] = stock.quote;
+  const [ask, recent, qty, listings, sold, sale] = stock.quote;
   const source = access.gathering.find((m) => m.item_id === stock.id);
   el("tm-title").innerHTML =
     `<h2 id="tm-heading">${itemName(stock)}</h2><span>${delta(stock.change)} · 24h</span><button id="tm-save" aria-pressed="${saved}">${saved ? "Watching" : "Watch"}</button><a href="/items/detail/?id=${stock.id}&amp;house=${house.id}">Item details</a>`;
   el("tm-facts").innerHTML =
-    fact(ask ? "Market" : "Last market", money(market)) +
+    `<div><span>Market · 14d</span><strong id="tm-market">—</strong></div>` +
+    fact(ask ? "Recent price" : "Last price", money(recent)) +
     fact("Lowest ask", money(ask)) +
     fact("Supply", count.format(qty)) +
     fact("Listings", count.format(listings)) +
@@ -114,7 +116,7 @@ function itemDetails(stock: Stock, catalog: Catalog, house: House, saved: boolea
       .toSorted((a, b) => (a.quotes[stock.id]?.[0] || Infinity) - (b.quotes[stock.id]?.[0] || Infinity))
       .map((other) => {
         const q = other.quotes[stock.id];
-        return `<button class="tm-row" data-house="${other.id}" aria-pressed="${house.id === other.id}"><span>${houseName(other)}<small>${count.format(q?.[2] ?? 0)} units · ${timestamp(other.at)}</small></span><span>${money(q?.[0] ?? 0)}</span></button>`;
+        return `<button class="tm-row" data-house="${other.id}" aria-pressed="${house.id === other.id}"><span>${houseName(other)}${other.id === access.detected_house ? " · Your AH" : ""}<small>${count.format(q?.[2] ?? 0)} units · ${timestamp(other.at)}</small></span><span>${money(q?.[0] ?? 0)}</span></button>`;
       })
       .join("")}</section>
     <section><div class="tm-bar"><h3>Flip calculator</h3><span>${count.format(house.cut * 100)}% fee</span></div>
@@ -140,7 +142,7 @@ function calculate(cut: number) {
 
 function historyTable(rows: Point[], daily: boolean) {
   return `<section><div class="tm-bar"><h3>${daily ? "Daily history" : "Snapshot history"}</h3><span>${rows.length} observations</span></div>
-  <div class="tm-scroll"><table><thead><tr><th>Time (UTC)</th><th>Market</th><th>Lowest ask</th><th>Supply</th><th>Listings</th><th>Est. sold</th></tr></thead><tbody>${rows
+  <div class="tm-scroll"><table><thead><tr><th>Time (UTC)</th><th>${daily ? "Daily price" : "Recent price"}</th><th>Lowest ask</th><th>Supply</th><th>Listings</th><th>Est. sold</th></tr></thead><tbody>${rows
     .toReversed()
     .map(
       (p) =>
@@ -161,6 +163,8 @@ export function setupTerminal(signal: AbortSignal) {
     metric = el<HTMLSelectElement>("tm-metric");
   const graph = mountChart(el("tm-graph"), signal);
   const params = new URLSearchParams(location.search);
+  const homeButton = el<HTMLButtonElement>("tm-my-house");
+  let detected: House | undefined;
   let houseId = Number(params.get("house")),
     itemId = Number(params.get("item"));
   let access: Access, catalog: Catalog, house: House, book: Book;
@@ -311,6 +315,7 @@ export function setupTerminal(signal: AbortSignal) {
     const field = metric.selectedIndex + 1;
     const isItem = Boolean(itemId);
     const labels = isItem ? itemMetrics : marketMetrics;
+    if (isItem) metric.options[0]!.text = daily ? "Daily price" : itemMetrics[0]!;
     const points = inRange(daily ? (series?.daily ?? []) : (series?.hourly ?? []), house.at, days, daily);
     const rows = isItem ? points : inRange(house.history, house.at, days);
     const unit = isItem ? (field <= 2 ? "price" : "number") : field === 2 || field === 5 ? "gold" : "number";
@@ -328,7 +333,7 @@ export function setupTerminal(signal: AbortSignal) {
       unit,
       daily,
       average,
-      label: labels[field - 1]!,
+      label: metric.value,
       volumeLabel: labels[volumeField - 1]!,
       samples: rows.map((row) => {
         const v = row[field] ?? null;
@@ -417,6 +422,7 @@ export function setupTerminal(signal: AbortSignal) {
     houseSelect.value = String(house.id);
     el("tm-home").setAttribute("aria-pressed", String(!itemId));
     metric.innerHTML = (stock ? itemMetrics : marketMetrics).map((label) => `<option>${label}</option>`).join("");
+    homeButton.hidden = !detected || detected.id === house.id;
     if (Number.isInteger(initialMetric) && initialMetric >= 1 && initialMetric <= metric.length)
       metric.selectedIndex = initialMetric - 1;
     initialMetric = 0;
@@ -456,6 +462,13 @@ export function setupTerminal(signal: AbortSignal) {
         el("tm-chart").hidden = false;
       }
       series = shard.series[itemId]?.[house.id];
+      const market = weightedMarket(series?.daily ?? [], house.at);
+      const value = el("tm-market");
+      if (market !== null) value.textContent = money(market);
+      else if (stock.quote[1]) {
+        value.textContent = money(stock.quote[1]);
+        value.previousElementSibling!.textContent = "Market · last price";
+      }
     } else marketOverview(book, house, profession);
     renderChart();
   }
@@ -466,9 +479,20 @@ export function setupTerminal(signal: AbortSignal) {
       gateMessage('This auction house is not tracked. <a href="/terminal/">Open market overview</a>');
       return;
     }
-    // A watch covers all houses. Without an explicit house, prefer the lowest current ask.
-    house = requested ?? catalog.houses[0]!;
-    if (!requested && itemId) {
+    // Shared links pin their house. A cheaper listing elsewhere isn't a price at the player's AH.
+    let preferred = requested ?? detected;
+    if (!preferred) {
+      let saved: number | undefined;
+      try {
+        saved = Number(localStorage.getItem(`sq-terminal-house-${access.member_id}`));
+      } catch {
+        // Storage may be disabled.
+      }
+      preferred =
+        catalog.houses.find((h) => h.id === saved) ?? catalog.houses.find((h) => h.id === access.report_house);
+    }
+    house = preferred ?? catalog.houses[0]!;
+    if (!preferred && itemId) {
       for (const other of catalog.houses) {
         const ask = other.quotes[itemId]?.[0];
         if (ask && ask < (house.quotes[itemId]?.[0] || Infinity)) house = other;
@@ -516,7 +540,15 @@ export function setupTerminal(signal: AbortSignal) {
       }
       el("tm-name").textContent = access.name;
       document.title = `${access.name} · SideQuest`;
-      houseSelect.innerHTML = catalog.houses.map((h) => `<option value="${h.id}">${houseName(h)}</option>`).join("");
+      detected = catalog.houses.find((h) => h.id === access.detected_house);
+      homeButton.textContent = detected ? `Your AH #${detected.id}` : "";
+      homeButton.dataset.house = detected ? String(detected.id) : "";
+      houseSelect.innerHTML = catalog.houses
+        .map(
+          (h) =>
+            `<option value="${h.id}">${houseName(h)}${h === detected ? " · Your AH" : h.id === access.report_house ? " · Guild" : ""}</option>`,
+        )
+        .join("");
       workspace.hidden = actions.hidden = false;
       gate.hidden = true;
       changeHouse(previous);
@@ -584,6 +616,13 @@ export function setupTerminal(signal: AbortSignal) {
   });
   houseSelect.addEventListener("change", () => {
     houseId = Number(houseSelect.value);
+    if (!detected) {
+      try {
+        localStorage.setItem(`sq-terminal-house-${access.member_id}`, houseSelect.value);
+      } catch {
+        // Keep the choice for this visit even without storage.
+      }
+    }
     changeHouse();
   });
   metric.addEventListener("change", renderChart);

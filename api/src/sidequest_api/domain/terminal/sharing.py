@@ -26,7 +26,7 @@ if TYPE_CHECKING:
     from sidequest_common.schemas.terminal import TerminalShare
     from sidequest_common.settings import WebSettings
 
-_ITEM = ("Market price", "Lowest ask", "Supply", "Listings", "Est. sold")
+_ITEM = ("Recent price", "Lowest ask", "Supply", "Listings", "Est. sold")
 _MARKET = ("Market index", "Est. turnover", "Est. sold", "Listings", "Listed value")
 _MAX_INDEX = 32 * 1024 * 1024
 _LIMIT = 2
@@ -107,7 +107,7 @@ def _facts(data: TerminalShare, house: dict[str, Any]) -> dict[str, str]:
             return {"Current listings": "Not listed"}
         ask, market, supply, listings, sold, sale, _ = quote
         return {
-            "Market" if ask else "Last market": money(market) if market else "—",
+            "Recent price" if ask else "Last price": money(market) if market else "—",
             "Lowest ask": money(ask) if ask else "Not listed",
             "Est. sale": money(sale) if sale else "—",
             "Supply": f"{supply:,}",
@@ -133,7 +133,7 @@ def _report(
     if not values:
         raise HTTPException(status_code=422, detail="No observations for that chart. Try another range or metric.")
     labels = _ITEM if data.item else _MARKET
-    label = labels[data.metric - 1]
+    label = "Daily price" if data.item and data.daily and data.metric == 1 else labels[data.metric - 1]
     unit = (
         "price"
         if data.item and data.metric in (1, 2)

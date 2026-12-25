@@ -249,7 +249,10 @@ token or publisher key reads them, and the generic `/api/private-apps/{slug}/sha
 serve those two reserved names to anyone, so they're only ever read through `/api/terminal/{name}`. `Me.terminal_name`
 carries the app's display name (or `null`) so the nav can show or hide the terminal link without a separate request.
 Discord links use `/terminal/?house=110&item=123` for a chart, `&view=pulse` instead of the item for the 24-hour
-overview, or `&view=flips` for resale candidates. An item link without a house opens the lowest tracked ask.
+overview, or `&view=flips` for resale candidates. Without a house in the link, the terminal uses the faction
+house detected in the signed-in member's own shared scan. Without a match, it uses the member's selection on
+this browser, then the guild market report's house. With none of these, an item opens the lowest tracked ask.
+Market is the addon's 14-day weighted price. Recent price and lowest ask refer to the selected house's snapshot.
 
 **Post to Discord** shares the selected item or market overview in the guild's `/marketreport channel`.
 The bot needs `DISCORD_TOKEN` on the API and permission to send messages, embed links and attach files in

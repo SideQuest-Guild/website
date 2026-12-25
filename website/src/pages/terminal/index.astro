@@ -23,6 +23,7 @@ import "../../styles/terminal.css";
       <h1 id="tm-name">Auction terminal</h1>
       <div id="tm-actions" hidden>
         <button id="tm-home">Market overview</button>
+        <button id="tm-my-house" hidden></button>
         <select id="tm-house" aria-label="Auction house"></select>
         <span id="tm-time" role="status"></span>
         <button id="tm-refresh" aria-label="Refresh market" title="Refresh market">
@@ -116,6 +117,11 @@ import "../../styles/terminal.css";
             <div id="tm-stats"></div>
             <details class="tm-guide">
               <summary>Reading the chart</summary>
+              <p>
+                Market uses the addon's 14-day average, halving the weight every two days. Without daily data it uses
+                the last price. Recent price and the 24-hour change use snapshots. Lowest ask is the cheapest listing at
+                the selected auction house when the snapshot was taken. A newer in-game scan can differ.
+              </p>
               <p>
                 The line tracks the selected metric. Bars show the second figure beside the time. Move across the chart
                 or use the arrow keys to inspect a snapshot. MA7 averages seven consecutive observations.

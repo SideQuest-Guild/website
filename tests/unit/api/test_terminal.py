@@ -5,6 +5,7 @@ names, and that the generic private-apps shared ``GET`` can never serve a reserv
 import gzip
 import hashlib
 import json
+from datetime import UTC, datetime
 from email import policy
 from email.parser import BytesParser
 from io import BytesIO
@@ -18,7 +19,7 @@ from PIL import Image
 from sidequest_api.domain.market.gathering import GATHER_PROFESSIONS, GATHERED
 from sidequest_api.domain.terminal import sharing
 from sidequest_api.lib.discord import DISCORD_TRANSPORT_STATE_KEY
-from sidequest_common.models import GuildConfig, Member
+from sidequest_common.models import GuildConfig, MarketFeedState, Member
 from sidequest_common.settings import APISettings, DatabaseSettings, PrivateAppConfig, WebSettings
 from tests.conftest import GUILD_ID, TEST_API_KEY
 from tests.unit.api.conftest import MEMBER_SESSION_SECRET, _discord_transport, login_as
@@ -142,6 +143,28 @@ async def test_unknown_and_no_access_404s_are_identical(terminal_client: AsyncTe
 # ——— Entitled session: identity + gathering ———
 
 
+async def test_terminal_house_is_private_and_optional(terminal_client, discord_state, db_sessionmaker):
+    async with db_sessionmaker() as session:
+        now = datetime.now(UTC)
+        session.add(MarketFeedState(house_id=11, house_name="Alliance", snapshot_at=now, received_at=now))
+        await session.commit()
+
+    await _login(terminal_client, discord_state, discord_id=80, roles=[TERMINAL_ROLE_ID])
+    path = f"/api/private-apps/{TERMINAL_SLUG}/contributions/scan.json"
+    scan = {"version": 1, "detectedHome": 22, "machine": "private-machine", "fingerprints": []}
+    assert (await terminal_client.put(path, content=json.dumps(scan).encode())).status_code == 200
+    response = await terminal_client.get("/api/terminal")
+    assert response.json()["detected_house"] == 22
+    assert response.json()["report_house"] == 11
+    assert "private-machine" not in response.text
+
+    await _login(terminal_client, discord_state, discord_id=81, roles=[TERMINAL_ROLE_ID])
+    assert (await terminal_client.get("/api/terminal")).json()["detected_house"] is None
+    for invalid in (b"not JSON", b'{"version":1,"detectedHome":true}', b'{"version":2,"detectedHome":22}'):
+        assert (await terminal_client.put(path, content=invalid)).status_code == 200
+        assert (await terminal_client.get("/api/terminal")).json()["detected_house"] is None
+
+
 async def test_entitled_session_returns_identity_and_gathering(
     terminal_client: AsyncTestClient, discord_state: dict
 ) -> None:
@@ -238,6 +261,7 @@ async def test_chart_post_and_rolling_limit(poster, monkeypatch):
     assert embed["title"] == "Dark Iron Ore · Alliance #110"
     assert embed["image"]["url"] == "attachment://chart.png"
     assert "Low 41s 45c" in embed["description"]
+    assert {"name": "Recent price", "value": "51s 45c", "inline": True} in embed["fields"]
     assert {"name": "Lowest ask", "value": "50s 9c", "inline": True} in embed["fields"]
     assert "ma7=1" in embed["url"]
     assert "item=11370" in embed["url"]

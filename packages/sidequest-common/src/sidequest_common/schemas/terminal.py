@@ -54,6 +54,8 @@ class TerminalIdentity(BaseModel):
 
     name: str = Field(description="The terminal app's display name.")
     member_id: int = Field(description="The signed-in member's id.")
+    detected_house: int | None = Field(default=None, description="The faction house detected in your own shared scan.")
+    report_house: int | None = Field(default=None, description="The house covered by the latest guild market report.")
     gathering: list[TerminalGatherPick] = Field(
         description="Every gatherable material this report knows, one entry per item."
     )

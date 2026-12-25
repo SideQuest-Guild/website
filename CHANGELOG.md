@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The terminal opens on your detected auction house and shows the addon's 14-day market price separately
+  from the recent price and lowest ask. Shared charts still open on the sender's house.
+
 - Battle.net now links your SideQuest roster characters even before the addon sees them. In **Account → Characters**,
   choose **Refresh from Battle.net** to find other alts and link them without typing their names.
 

@@ -1,6 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DAY, inRange, proceeds, scan, search, summarize, type Catalog, type House } from "./terminal-data.ts";
+import {
+  DAY,
+  inRange,
+  proceeds,
+  scan,
+  search,
+  summarize,
+  weightedMarket,
+  type Catalog,
+  type House,
+  type Point,
+} from "./terminal-data.ts";
+
+test("market weights UTC days, ignoring sale-only points and prices outside the snapshot window", () => {
+  const today = 100 * DAY;
+  const point = (age: number, price: number): Point => [today - age * DAY, price, 0, 0, 0, 1];
+  const at = today + DAY - 1;
+  assert.equal(
+    weightedMarket([point(14, 1), point(2, 400000), point(1, 0), point(0, 310000), point(-1, 1)], at),
+    340000,
+  );
+  assert.equal(weightedMarket([point(13, 115)], at), 115);
+  assert.equal(weightedMarket([point(14, 115), point(0, 0)], at), null);
+});
 
 const house: House = {
   id: 1,

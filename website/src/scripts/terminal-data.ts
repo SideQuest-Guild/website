@@ -34,7 +34,13 @@ export type Catalog = {
 export type Series = { hourly: Point[]; daily: Point[] };
 export type HistoryShard = { series: Record<number, Record<number, Series>> };
 export type Material = { item_id: number; profession: string; skill: number; zones: string[] };
-export type Access = { name: string; member_id: number; gathering: Material[] };
+export type Access = {
+  name: string;
+  member_id: number;
+  detected_house: number | null;
+  report_house: number | null;
+  gathering: Material[];
+};
 export type Stock = {
   id: number;
   name: string;
@@ -162,6 +168,27 @@ export function summarize(values: number[]) {
 }
 
 export const DAY = 86400;
+
+// The addon's Market price uses daily values, not the most recent auction snapshot.
+// Anchor to the published UTC day so opening an old chart tomorrow doesn't change its price.
+export function weightedMarket(daily: Point[], at: number): number | null {
+  const today = Math.floor(at / DAY);
+  let total = 0,
+    weights = 0;
+  for (const [stamp, price] of daily) {
+    const age = today - Math.floor(stamp / DAY);
+    if (!price || age < 0 || age >= 14) continue;
+    const weight = 0.5 ** (age / 2);
+    total += price * weight;
+    weights += weight;
+  }
+  if (!weights) return null;
+  const value = total / weights;
+  // The publisher rounds half-copper ties to even.
+  const floor = Math.floor(value);
+  return value - floor === 0.5 ? floor + (floor % 2) : Math.round(value);
+}
+
 export function inRange<T extends [number, ...unknown[]]>(rows: T[], at: number, days: number, daily = false): T[] {
   const start = daily ? (Math.floor(at / DAY) - days + 1) * DAY : at - days * DAY;
   return rows.filter((row) => row[0] >= start && row[0] <= at);
