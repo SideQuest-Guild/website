@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 BATTLENET_OAUTH_BASE = "https://oauth.battle.net"
 BATTLENET_SCOPES = "openid wow.profile"
 BATTLENET_TRANSPORT_STATE_KEY = "battlenet_transport"
+ACCOUNT_CHARACTERS_SESSION_KEY = "account_characters"
 SOFTRES_BATTLENET_SESSION_KEY = "softres_battlenet"
 """Session key for the PUG soft-reserves Battle.net flow's ``{account_id, battletag, characters}``, never linked
 to a ``Member`` (see ``domain.battlenet.controllers``, purpose ``"softres"``)."""
@@ -92,28 +93,10 @@ async def provide_battlenet_client(state: State) -> AsyncIterator[httpx.AsyncCli
         yield client
 
 
-async def fetch_account_character_ids(game_data: AsyncClient, access_token: str) -> list[int]:
-    """The Battle.net ids of every WoW Forever character on the account that owns ``access_token``.
-
-    Uses the app's game-data client with the user's token swapped in (``wow.profile`` scope), so it needs no
-    separate HTTP client or region handling. Best-effort: returns an empty list rather than raising if Battle.net
-    fails or the undocumented profile shape doesn't parse, so a flaky profile read never blocks linking.
-    """
+async def fetch_account_characters(game_data: AsyncClient, access_token: str) -> list[AccountCharacter] | None:
+    """Read all Forever licenses with the user's token. Distinguish an outage from an empty account."""
     try:
         profile = await game_data.with_options(access_token=access_token).account.profile()
     except WowError:
-        return []
-    return [character.id for account in profile.wow_accounts for character in account.characters]
-
-
-async def fetch_account_characters(game_data: AsyncClient, access_token: str) -> list[AccountCharacter]:
-    """Best-effort: every WoW Forever character on the account that owns ``access_token``, ``[]`` on failure.
-
-    Used for the PUG soft-reserves flow, which has no member to attach characters to: the raw Battle.net rows are
-    kept in the session instead (see ``SOFTRES_BATTLENET_SESSION_KEY``), unlike :func:`fetch_account_character_ids`.
-    """
-    try:
-        profile = await game_data.with_options(access_token=access_token).account.profile()
-    except WowError:
-        return []
+        return None
     return [character for account in profile.wow_accounts for character in account.characters]

@@ -237,8 +237,12 @@ async def test_sync_confirms_a_member_whose_battlenet_character_is_in_roster(
     report = (await characters_client.post(SYNC, headers=BOT)).json()
 
     assert report["members_confirmed"] == 1
+    assert report["members_linked"] == 1
     async with db_sessionmaker() as session:
         confirmed = (await session.execute(select(Member).where(Member.id == member_id))).scalar_one()
+        character = (await session.scalars(select(WowCharacter).where(WowCharacter.member_id == member_id))).one()
+        assert (character.key, character.surname, character.wow_class) == ("thandor-emberfall", "Emberfall", "rogue")
+        assert (character.blizzard_id, character.source) == (blizzard_id, "battlenet")
     assert confirmed.roster_confirmed_at is not None
     assert confirmed.roster_confirmed_via == "battlenet"
     assert confirmed.roster_removed_at is None

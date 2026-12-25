@@ -1,6 +1,6 @@
 """Members-only PvP reads: the match history page, one match's full scoreboard, and the PvP boards.
 
-Rows are guild-linked when ``BattlegroundScore.character_id`` is set (see ``EpgpService._import_battlegrounds``).
+Historical scores can also be linked by full character name when the original import missed them.
 Boards total every guild-linked row across every recorded battleground, ten characters to a board.
 """
 
@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 from litestar.exceptions import NotFoundException
 from sqlalchemy import case, func, select
 
+from sidequest_api.domain.pvp.identity import score_character_id
 from sidequest_common.models import BattlegroundMatch, BattlegroundScore, WowCharacter
 from sidequest_common.schemas import (
     PVP_BOARD_SIZE,
@@ -58,7 +59,7 @@ class PvpService:
             return players
         statement = (
             select(BattlegroundScore.match_id, WowCharacter.name)
-            .join(WowCharacter, BattlegroundScore.character_id == WowCharacter.id)
+            .join(WowCharacter, score_character_id() == WowCharacter.id)
             .where(BattlegroundScore.match_id.in_(match_ids))
         )
         for match_id, name in (await self._session.execute(statement)).all():
@@ -107,8 +108,8 @@ class PvpService:
             msg = f"No battleground {match_id}"
             raise NotFoundException(msg)
         statement = (
-            select(BattlegroundScore, WowCharacter.slug)
-            .outerjoin(WowCharacter, BattlegroundScore.character_id == WowCharacter.id)
+            select(BattlegroundScore, WowCharacter.slug, WowCharacter.name)
+            .outerjoin(WowCharacter, score_character_id() == WowCharacter.id)
             .where(BattlegroundScore.match_id == match.id)
             .order_by(BattlegroundScore.honorable_kills.desc())
         )
@@ -125,18 +126,28 @@ class PvpService:
                 honor_gained=score.honor_gained,
                 damage_done=score.damage_done,
                 healing_done=score.healing_done,
-                guild_member=score.character_id is not None,
+                guild_member=name is not None,
                 character_slug=slug,
             )
-            for score, slug in rows
+            for score, slug, name in rows
         ]
-        guild_players = await self._guild_players([match.id])
-        summary = self._summary(match, guild_players[match.id])
+        guild_players = sorted({name for _, _, name in rows if name}, key=str.casefold)
+        summary = self._summary(match, guild_players)
         return PvpMatchDetail(**summary.model_dump(), players=players)
 
     async def get_boards(self) -> PvpBoards:
         """Totals over every recorded battleground for SideQuest characters, ten to a board."""
-        total = (await self._session.execute(select(func.count()).select_from(BattlegroundMatch))).scalar_one()
+        winner = BattlegroundMatch.winner
+        side = BattlegroundMatch.guild_faction
+        total, guild_wins, guild_losses = (
+            await self._session.execute(
+                select(
+                    func.count(),
+                    func.count().filter(winner == side),
+                    func.count().filter(winner.in_(("alliance", "horde")), winner != side),
+                ).select_from(BattlegroundMatch)
+            )
+        ).one()
         statement = (
             select(
                 WowCharacter.name,
@@ -151,8 +162,9 @@ class PvpService:
             )
             .select_from(BattlegroundScore)
             .join(BattlegroundMatch, BattlegroundScore.match_id == BattlegroundMatch.id)
-            .join(WowCharacter, BattlegroundScore.character_id == WowCharacter.id)
+            .join(WowCharacter, score_character_id() == WowCharacter.id)
             .group_by(WowCharacter.id, WowCharacter.name, WowCharacter.wow_class, WowCharacter.slug)
+            .order_by(WowCharacter.name, WowCharacter.key)
         )
         rows = (await self._session.execute(statement)).all()
 
@@ -170,6 +182,8 @@ class PvpService:
 
         return PvpBoards(
             matches=total,
+            guild_wins=guild_wins,
+            guild_losses=guild_losses,
             wins=board("wins"),
             honorable_kills=board("honorable_kills"),
             killing_blows=board("killing_blows"),

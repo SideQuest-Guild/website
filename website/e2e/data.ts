@@ -2616,6 +2616,8 @@ export function pvpMatchPage(matches: PvpMatchDetail[], page: number): PvpMatchP
 
 export const PVP_BOARDS: PvpBoards = {
   matches: PVP_MATCHES.length,
+  guild_wins: 1,
+  guild_losses: 1,
   wins: [{ name: CHARACTERS[0]!.name, class: CHARACTERS[0]!.class, character_slug: CHARACTERS[0]!.slug, value: 1 }],
   honorable_kills: [
     { name: CHARACTERS[0]!.name, class: CHARACTERS[0]!.class, character_slug: CHARACTERS[0]!.slug, value: 18 },

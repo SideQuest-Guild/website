@@ -1577,17 +1577,50 @@ class EpgpService:
         await self._session.flush()
         return counts
 
+    async def _link_battleground_scores(self, match_ids: set[UUID]) -> None:
+        """Resolve a whole export in two queries, including any previously unlinked rows on re-import."""
+        scores = (
+            await self._session.scalars(
+                select(BattlegroundScore).where(
+                    BattlegroundScore.match_id.in_(match_ids), BattlegroundScore.character_id.is_(None)
+                )
+            )
+        ).all()
+        if not scores:
+            return
+        keys = {score.name: character_key(score.name) for score in scores}
+        full = {key for key in keys.values() if "-" in key}
+        bare = set(keys.values()) - full
+        # Only legacy, single-name recordings may use an unambiguous first name.
+        conditions = [WowCharacter.key.in_(full), WowCharacter.slug.in_(full)]
+        if bare:
+            conditions.append(func.lower(WowCharacter.name).in_(bare))
+        characters = await self._session.execute(
+            select(WowCharacter.id, WowCharacter.key, WowCharacter.slug, WowCharacter.name).where(or_(*conditions))
+        )
+        exact: dict[str, UUID] = {}
+        aliases: dict[str, UUID | None] = {}
+        for character_id, key, slug, name in characters:
+            if key in full:
+                exact[key] = character_id
+            for alias in (slug, name.lower() if bare else None):
+                if alias:
+                    aliases[alias] = None if alias in aliases else character_id
+        for score in scores:
+            key = keys[score.name]
+            if resolved := exact.get(key) or aliases.get(key):
+                score.character_id = resolved
+
     async def _import_battlegrounds(self, matches: list[ExportBattleground], recorder: str) -> BattlegroundImportCounts:
         """Insert-only battleground scoreboards, deduplicated by ``external_id``.
 
         A match within ``SAME_MATCH_SECONDS`` of a stored one with the same ``instance_id`` is the same game
         recorded by another member: it counts as ``merged`` and stores nothing new. A scoreboard row links to a
-        guild character when its name (before any ``-``) matches exactly one stored ``WowCharacter`` by casefolded
-        name; ``wow_class`` lowercases into ``WowClass``, else stored as ``None``.
+        guild character via its canonical name; ``wow_class`` lowercases into ``WowClass``, else stored as ``None``.
         """
         counts = BattlegroundImportCounts()
         window = timedelta(seconds=SAME_MATCH_SECONDS)
-        character_matches: dict[str, UUID | None] = {}
+        match_ids: set[UUID] = set()
         for entry in matches:
             existing = (
                 await self._session.execute(
@@ -1595,6 +1628,7 @@ class EpgpService:
                 )
             ).scalar_one_or_none()
             if existing is not None:
+                match_ids.add(existing)
                 continue
             ended_at = datetime.fromtimestamp(entry.ended_at, tz=UTC)
             nearby = (
@@ -1608,6 +1642,7 @@ class EpgpService:
             ).scalar_one_or_none()
             if nearby is not None:
                 counts.merged += 1
+                match_ids.add(nearby)
                 continue
             match = BattlegroundMatch(
                 external_id=entry.id,
@@ -1621,27 +1656,14 @@ class EpgpService:
             )
             self._session.add(match)
             await self._session.flush()
+            match_ids.add(match.id)
             for player in entry.players:
-                name = player.name.rpartition("-")[0] or player.name
-                key = name.strip().lower()
-                if key not in character_matches:
-                    row_ids = (
-                        (
-                            await self._session.execute(
-                                select(WowCharacter.id).where(func.lower(WowCharacter.name) == key)
-                            )
-                        )
-                        .scalars()
-                        .all()
-                    )
-                    character_matches[key] = row_ids[0] if len(row_ids) == 1 else None
                 wow_class = player.wow_class.lower() if player.wow_class else None
                 if wow_class not in {member.value for member in WowClass}:
                     wow_class = None
                 self._session.add(
                     BattlegroundScore(
                         match_id=match.id,
-                        character_id=character_matches[key],
                         name=player.name,
                         faction=player.faction.value,
                         race=player.race,
@@ -1655,7 +1677,10 @@ class EpgpService:
                     )
                 )
             counts.new += 1
-        await self._session.flush()
+        if match_ids:
+            await self._session.flush()
+            await self._link_battleground_scores(match_ids)
+            await self._session.flush()
         return counts
 
     async def _import_guild_log(self, entries: list[ExportGuildLogEntry], recorder: str) -> GuildLogImportCounts:

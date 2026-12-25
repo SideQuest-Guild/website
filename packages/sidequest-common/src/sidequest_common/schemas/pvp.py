@@ -151,6 +151,10 @@ class PvpBoards(BaseModel):
 
     matches: int
     """Battlegrounds recorded in total."""
+    guild_wins: int
+    """Battlegrounds the guild's recording side won."""
+    guild_losses: int
+    """Battlegrounds the guild's recording side lost; excludes draws and unknown outcomes."""
     wins: list[PvpBoardEntry]
     honorable_kills: list[PvpBoardEntry]
     killing_blows: list[PvpBoardEntry]

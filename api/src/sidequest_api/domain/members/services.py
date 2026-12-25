@@ -9,6 +9,7 @@ from litestar.exceptions import NotFoundException
 from sqlalchemy import delete, or_, select, update
 
 from sidequest_api.domain.characters.services import link_battlenet_characters
+from sidequest_api.domain.pvp.identity import score_character_id
 from sidequest_api.lib.battlenet import BattleNetOAuthError
 from sidequest_api.lib.roster import confirm_roster, unconfirm_roster
 from sidequest_common.models import (
@@ -95,9 +96,11 @@ class MembersService(SQLAlchemyAsyncRepositoryService[Member]):
             msg = "That Battle.net account is linked to another member"
             taken = "battlenet_taken"
             raise BattleNetOAuthError(taken, msg)
+        # A failed profile request is not proof the account has no characters.
+        if character_ids is not None or member.battlenet_id != account_id:
+            member.battlenet_character_ids = character_ids or None
         member.battlenet_id = account_id
         member.battletag = battletag
-        member.battlenet_character_ids = character_ids or None
         member.battlenet_linked_at = datetime.now(UTC)
         if character_ids and member.roster_confirmed_at is None and member.roster_removed_at is None:
             in_roster_statement = select(BattlenetCharacter.blizzard_id).where(
@@ -107,7 +110,7 @@ class MembersService(SQLAlchemyAsyncRepositoryService[Member]):
                 confirm_roster(member, via="battlenet")
         updated = await self.update(member, auto_commit=False)
         if character_ids:
-            await link_battlenet_characters(self.repository.session, member.id, character_ids)
+            await link_battlenet_characters(self.repository.session, dict.fromkeys(character_ids, member.id))
         await self.repository.session.commit()
         return updated
 
@@ -158,7 +161,7 @@ class MembersService(SQLAlchemyAsyncRepositoryService[Member]):
         session = self.repository.session
         await session.execute(
             delete(BattlegroundScore).where(
-                BattlegroundScore.character_id.in_(select(WowCharacter.id).where(WowCharacter.member_id == member.id))
+                score_character_id().in_(select(WowCharacter.id).where(WowCharacter.member_id == member.id))
             )
         )
         await session.execute(delete(EventSignup).where(EventSignup.member_id == member.id))

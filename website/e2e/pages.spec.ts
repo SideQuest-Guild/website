@@ -476,6 +476,47 @@ test.describe("account", () => {
     await expect(page.locator("#away-list")).toContainText("No away dates marked.");
   });
 
+  test("Battle.net refresh returns to Characters and a private alt can be linked without typing", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(MEMBER);
+    const alt = { name: "Nox", surname: "Shadow", class: "rogue" };
+    let linked = false;
+    await page.route("**/api/me/characters", async (route) => {
+      if (route.request().method() === "POST") {
+        expect(route.request().postDataJSON()).toEqual(alt);
+        linked = true;
+        return route.fulfill({ status: 201, json: alt });
+      }
+      return route.fulfill({
+        json: {
+          characters: linked ? [{ ...EPGP_CHARACTERS[0], ...alt }] : [],
+          available: linked ? [] : [alt],
+        },
+      });
+    });
+    await page.goto("/account/#characters");
+    await expect(page.getByRole("link", { name: "Refresh from Battle.net" })).toHaveAttribute(
+      "href",
+      "/auth/battlenet/link?next=%2Faccount%2F%23characters",
+    );
+    await page.getByRole("button", { name: "Link Nox Shadow" }).click();
+    await expect(page.locator("#char-list")).toContainText("Nox Shadow");
+    await expect(page.locator("#char-suggestions")).toBeHidden();
+  });
+
+  test("a failed profile fetch offers a retry and keeps manual characters", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    await page.route("**/api/me/characters", (route) =>
+      route.fulfill({ json: { characters: [EPGP_CHARACTERS[0]], profile_unavailable: true } }),
+    );
+    await page.goto("/account/#characters");
+    await expect(page.locator("#char-sync-status")).toContainText("couldn’t load your characters");
+    await expect(page.locator("#char-list")).toContainText(EPGP_CHARACTERS[0]!.name);
+    await expect(page.getByRole("link", { name: "Refresh from Battle.net" })).toBeVisible();
+  });
+
   test("adding and removing a character calls the API and updates the list", async ({ page, site }) => {
     site.signIn(MEMBER);
     await page.goto("/account/#characters");
@@ -1479,25 +1520,118 @@ test.describe("pvp", () => {
     await page.goto("/pvp/");
     await expect(page.locator("#pvp-body")).toBeVisible();
 
-    const killsBoard = page.locator("#pvp-boards-grid .pvp-board", { hasText: "Honorable kills" });
-    await expect(killsBoard.locator(".pvp-board-row").first()).toContainText(
-      String(PVP_BOARDS.honorable_kills[0]!.value),
-    );
-    const healingBoard = page.locator("#pvp-boards-grid .pvp-board", { hasText: "Healing done" });
-    await expect(healingBoard.locator(".pvp-board-empty")).toBeVisible();
+    await expect(page.locator("#pvp-record")).toContainText("1W / 1L · 50% win rate");
+    const narrow = page.viewportSize()!.width <= 760;
+    if (narrow) await page.getByRole("tab", { name: "Rankings" }).click();
+    const metric = page.getByLabel("Rank by");
+    const first = page.locator("#pvp-leaders li").first();
+    await expect(first.getByRole("link")).toHaveAttribute("href", `/characters/detail/?slug=${CHARACTERS[0]!.slug}`);
+    await metric.selectOption("honorable_kills");
+    await expect(first).toContainText(String(PVP_BOARDS.honorable_kills[0]!.value));
+    await metric.selectOption("healing_done");
+    await expect(page.locator("#pvp-board-status")).toContainText("No healing done");
+    await expect(first).toHaveCount(0);
+    await metric.selectOption("damage_done");
+    await expect(first).toContainText("62,000");
+    if (narrow) await page.getByRole("tab", { name: "History" }).click();
 
     const rows = page.locator("#pvp-matches > li");
     await expect(rows).toHaveCount(PVP_MATCHES.length);
     await expect(rows.first()).toContainText(PVP_MATCHES[0]!.map);
     await expect(rows.first()).toContainText("Won");
     await expect(rows.last()).toContainText("Lost");
+    await expect(rows.last()).toContainText(`Recorded by ${PVP_MATCHES[1]!.recorded_by}`);
 
     await rows.first().locator("a").click();
     await expect(page).toHaveURL(`/pvp/match/?id=${PVP_MATCHES[0]!.id}`);
     await expect(page.locator("#pvp-match-map")).toHaveText(PVP_MATCHES[0]!.map);
+    await expect(page.locator("#pvp-alliance")).toContainText("Winner");
+    await expect(page.locator("#pvp-totals tr").filter({ hasText: "Damage" }).locator("td")).toHaveText([
+      "62,000",
+      "38,000",
+    ]);
+    await expect(page.locator("#pvp-match-standouts li").filter({ hasText: "Damage" })).toContainText(
+      CHARACTERS[0]!.name,
+    );
+    await expect(page.locator("#pvp-match-guild a")).toHaveAttribute(
+      "href",
+      `/characters/detail/?slug=${CHARACTERS[0]!.slug}`,
+    );
+    if (narrow) await page.getByRole("tab", { name: "Scoreboard" }).click();
     const scoreRows = page.locator("#pvp-scoreboard-body tr");
     await expect(scoreRows).toHaveCount(PVP_MATCHES[0]!.players.length);
     await expect(scoreRows.filter({ hasText: CHARACTERS[0]!.name })).toHaveClass(/is-guild/);
+    if (narrow) await page.locator("#pvp-sort").selectOption("deaths:desc");
+    else await page.getByRole("button", { name: "Deaths" }).press("Enter");
+    await expect(scoreRows.first()).toContainText("Grimtusk");
+    await page.locator("#pvp-scoreboard-filter").selectOption("guild");
+    await expect(scoreRows).toHaveCount(1);
+    await expect(scoreRows.first()).toContainText(CHARACTERS[0]!.name);
+    await page.locator("#pvp-scoreboard-search").fill("grim");
+    await expect(page.locator("#pvp-scoreboard-empty")).toBeVisible();
+    await page.locator("#pvp-scoreboard-filter").selectOption("horde");
+    await expect(scoreRows).toHaveCount(1);
+    await expect(scoreRows.first()).toContainText("Grimtusk");
+  });
+
+  test("missing scoreboard rows never suggest a winning player or zero team totals", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    await page.goto(`/pvp/match/?id=${PVP_MATCHES[1]!.id}`);
+    await expect(page.locator("#pvp-scoreboard-empty")).toContainText("No scoreboard");
+    await expect(page.locator("#pvp-match-overview")).toBeHidden();
+    await expect(page.locator("#pvp-match-meta")).toContainText(PVP_MATCHES[1]!.recorded_by);
+  });
+
+  test("recorded matches without guild scores do not look like empty history", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    await page.route("**/api/pvp/boards", (route) =>
+      route.fulfill({
+        json: {
+          matches: 4,
+          guild_wins: 2,
+          guild_losses: 1,
+          wins: [],
+          honorable_kills: [],
+          killing_blows: [],
+          honor_gained: [],
+          damage_done: [],
+          healing_done: [],
+        },
+      }),
+    );
+    await page.goto("/pvp/");
+    await expect(page.locator("#pvp-record")).toContainText("4 matches · 2W / 1L · 67% win rate (decided matches)");
+    if (page.viewportSize()!.width <= 760) await page.getByRole("tab", { name: "Rankings" }).click();
+    await expect(page.locator("#pvp-board-status")).toContainText("No guild scores could be matched");
+    await expect(page.getByText("No battlegrounds recorded yet.")).toHaveCount(0);
+  });
+
+  test("history remembers the current page and keeps draws distinct from missing results", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    await page.route("**/api/pvp/matches?*", (route) => {
+      const current = Number(new URL(route.request().url()).searchParams.get("page"));
+      return route.fulfill({
+        json: {
+          page: current,
+          page_count: 2,
+          matches:
+            current === 1
+              ? [PVP_MATCHES[0]]
+              : [
+                  { ...PVP_MATCHES[0], won: null, winner: "draw" },
+                  { ...PVP_MATCHES[1], won: null, winner: null },
+                ],
+        },
+      });
+    });
+    await page.goto("/pvp/");
+    await page.locator("#pvp-next").click();
+    await expect(page.locator("#pvp-matches .pvp-result")).toHaveText(["Draw", "Unknown"]);
+    await page.reload();
+    await expect(page.locator("#pvp-matches .pvp-result")).toHaveText(["Draw", "Unknown"]);
+    await expect(page.locator("#pvp-next")).toBeDisabled();
+    await page.locator("#pvp-prev").click();
+    await expect(page.locator("#pvp-matches .pvp-result")).toHaveText(["Won"]);
   });
 
   test("an unknown battleground says so", async ({ page, site }) => {

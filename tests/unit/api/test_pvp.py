@@ -266,16 +266,71 @@ async def test_import_battleground_lowercases_valid_class_and_nulls_invalid(
         assert scores["Missing"].wow_class is None
 
 
-async def test_import_battleground_links_to_guild_character_by_casefolded_name(
+async def test_single_name_import_links_only_an_unambiguous_character(
     member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
+    await _login_officer(member_client, discord_state)
+    async with db_sessionmaker() as session:
+        unique = WowCharacter(name="Zach", realm="Whitemane", key="zach-whitemane")
+        session.add_all(
+            [
+                unique,
+                WowCharacter(name="Dup", realm="Whitemane", key="dup-whitemane"),
+                WowCharacter(name="Dup", realm="Other", key="dup-other"),
+            ]
+        )
+        await session.commit()
+    payload = _base_payload(battlegrounds=[_match(players=[_player(name="zach"), _player(name="Dup")])])
+    response = await member_client.post("/api/epgp/imports", json={"payload": _export_string(payload)})
+    assert response.status_code == 200, response.text
+    async with db_sessionmaker() as session:
+        rows = await session.execute(select(BattlegroundScore.name, BattlegroundScore.character_id))
+        assert dict(rows.all()) == {"zach": unique.id, "Dup": None}
+
+
+async def test_historical_score_resolves_full_name_without_a_new_upload(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    async with db_sessionmaker() as session:
+        match = await _seed_match(
+            session, external_id="Legs-123", ended_at=datetime.now(UTC), recorder="Legs-Behindhead"
+        )
+        session.add_all(
+            [
+                _score(match, name="Legs Behindhead", honorable_kills=22),
+                _score(match, name="Legs Elsewhere", honorable_kills=33),
+                _score(match, name="Other Nick", honorable_kills=11),
+                _score(match, name="Same Slug", honorable_kills=44),
+                WowCharacter(name="Legs", realm="", key="legs-behindhead", slug="legs-behindhead"),
+                WowCharacter(name="Other", realm="Forever", key="other-forever", slug="other-nick"),
+                WowCharacter(name="Same", realm="One", key="same-one", slug="same-slug"),
+                WowCharacter(name="Same", realm="Two", key="same-two", slug="same-slug"),
+            ]
+        )
+        await session.commit()
+    await login_as(member_client, discord_state, discord_id=8121)
+    history = (await member_client.get("/api/pvp/matches")).json()
+    assert history["matches"][0]["guild_players"] == ["Legs", "Other"]
+    detail = (await member_client.get(f"/api/pvp/matches/{match.id}")).json()
+    assert detail["guild_players"] == ["Legs", "Other"]
+    assert [p["character_slug"] for p in detail["players"] if p["guild_member"]] == ["legs-behindhead", "other-nick"]
+    boards = (await member_client.get("/api/pvp/boards")).json()
+    assert [(e["name"], e["value"]) for e in boards["honorable_kills"]] == [("Legs", 22), ("Other", 11)]
+    runs = (await member_client.get("/api/characters/legs-behindhead/history")).json()
+    assert [r["match_id"] for r in runs] == [str(match.id)]
+
+
+async def test_import_battleground_links_to_guild_character_by_space_joined_name(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """Forever's live scoreboard sends ``First Surname`` (a space, not a dash); the key resolver must match it."""
     await _login_officer(member_client, discord_state, discord_id=8006)
     async with db_sessionmaker() as session:
-        character = WowCharacter(name="Zach", realm="Whitemane", key="zach-whitemane", source="import")
+        character = WowCharacter(name="Legs", surname="Behindhead", realm="", key="legs-behindhead", source="import")
         session.add(character)
         await session.commit()
         character_id = character.id
-    payload = _base_payload(battlegrounds=[_match(players=[_player(name="zach")])])
+    payload = _base_payload(battlegrounds=[_match(players=[_player(name="Legs Behindhead")])])
     response = await member_client.post("/api/epgp/imports", json={"payload": _export_string(payload)})
     assert response.status_code == 200, response.text
     async with db_sessionmaker() as session:
@@ -283,24 +338,126 @@ async def test_import_battleground_links_to_guild_character_by_casefolded_name(
         assert score.character_id == character_id
 
 
-async def test_import_battleground_does_not_link_an_ambiguous_name(
+async def test_import_battleground_links_to_guild_character_by_dash_joined_casefolded_name(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await _login_officer(member_client, discord_state, discord_id=8008)
+    async with db_sessionmaker() as session:
+        character = WowCharacter(name="Zach", surname="Vex", realm="", key="zach-vex", source="import")
+        session.add(character)
+        await session.commit()
+        character_id = character.id
+    payload = _base_payload(battlegrounds=[_match(players=[_player(name="zach-VEX")])])
+    response = await member_client.post("/api/epgp/imports", json={"payload": _export_string(payload)})
+    assert response.status_code == 200, response.text
+    async with db_sessionmaker() as session:
+        score = (await session.execute(select(BattlegroundScore))).scalar_one()
+        assert score.character_id == character_id
+
+
+async def test_import_battleground_does_not_link_a_non_guild_name(
     member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
     await _login_officer(member_client, discord_state, discord_id=8007)
     async with db_sessionmaker() as session:
-        session.add_all(
-            [
-                WowCharacter(name="Dup", realm="Whitemane", key="dup-whitemane", source="import"),
-                WowCharacter(name="Dup", realm="Other", key="dup-other", source="import"),
-            ]
-        )
+        session.add(WowCharacter(name="Dup", surname="One", realm="", key="dup-one", source="import"))
         await session.commit()
-    payload = _base_payload(battlegrounds=[_match(players=[_player(name="Dup")])])
+    payload = _base_payload(battlegrounds=[_match(players=[_player(name="Dup Two")])])
     response = await member_client.post("/api/epgp/imports", json={"payload": _export_string(payload)})
     assert response.status_code == 200, response.text
     async with db_sessionmaker() as session:
         score = (await session.execute(select(BattlegroundScore))).scalar_one()
         assert score.character_id is None
+
+
+async def test_import_battleground_does_not_credit_recorder_absent_from_scoreboard(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """The recorder may be exporting an alt's match; no synthetic row is ever added for the recorder's name."""
+    await _login_officer(member_client, discord_state, discord_id=8009)
+    async with db_sessionmaker() as session:
+        session.add(WowCharacter(name="Legs", surname="Behindhead", realm="", key="legs-behindhead", source="import"))
+        await session.commit()
+    payload = _base_payload(recorder="Legs-Behindhead", battlegrounds=[_match(players=[_player(name="Someone Else")])])
+    response = await member_client.post("/api/epgp/imports", json={"payload": _export_string(payload)})
+    assert response.status_code == 200, response.text
+    async with db_sessionmaker() as session:
+        scores = (await session.execute(select(BattlegroundScore))).scalars().all()
+        assert [s.name for s in scores] == ["Someone Else"]
+
+
+async def test_import_battleground_relinks_past_unmatched_rows_on_reimport(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """A row a previous (buggy) import left unlinked gets linked the next time the same match is re-exported."""
+    await _login_officer(member_client, discord_state, discord_id=8010)
+    async with db_sessionmaker() as session:
+        match = await _seed_match(session, external_id="Legs-1793912345", ended_at=datetime(2026, 1, 1, tzinfo=UTC))
+        session.add(_score(match, name="Legs Behindhead", character_id=None))
+        character = WowCharacter(name="Legs", surname="Behindhead", realm="", key="legs-behindhead", source="import")
+        session.add(character)
+        await session.commit()
+        character_id = character.id
+    payload = _base_payload(
+        battlegrounds=[_match(match_id="Legs-1793912345", players=[_player(name="Legs Behindhead")])]
+    )
+    response = await member_client.post("/api/epgp/imports", json={"payload": _export_string(payload)})
+    assert response.status_code == 200, response.text
+    assert response.json()["battlegrounds"] == {"new": 0, "merged": 0}
+    async with db_sessionmaker() as session:
+        score = (await session.execute(select(BattlegroundScore))).scalar_one()
+        assert score.character_id == character_id
+
+
+async def test_import_battleground_relinks_past_unmatched_rows_on_merge(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """The merge path (another member's recording of the same match) also relinks the stored row."""
+    await _login_officer(member_client, discord_state, discord_id=8011)
+    async with db_sessionmaker() as session:
+        match = await _seed_match(
+            session, external_id="Legs-1793912345", ended_at=datetime.fromtimestamp(1793912345, tz=UTC)
+        )
+        session.add(_score(match, name="Legs Behindhead", character_id=None))
+        character = WowCharacter(name="Legs", surname="Behindhead", realm="", key="legs-behindhead", source="import")
+        session.add(character)
+        await session.commit()
+        character_id = character.id
+    payload = _base_payload(
+        battlegrounds=[
+            _match(match_id="Other-1793912400", ended_at=1793912345 + 60, players=[_player(name="Legs Behindhead")])
+        ]
+    )
+    response = await member_client.post("/api/epgp/imports", json={"payload": _export_string(payload)})
+    assert response.status_code == 200, response.text
+    assert response.json()["battlegrounds"] == {"new": 0, "merged": 1}
+    async with db_sessionmaker() as session:
+        score = (await session.execute(select(BattlegroundScore))).scalar_one()
+        assert score.character_id == character_id
+
+
+async def test_import_battleground_does_not_relink_an_already_linked_row(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """A row already linked (e.g. by an officer) keeps its ``character_id``; relinking never overwrites it."""
+    await _login_officer(member_client, discord_state, discord_id=8012)
+    async with db_sessionmaker() as session:
+        other = WowCharacter(name="Other", surname="One", realm="", key="other-one", source="import")
+        session.add(other)
+        await session.flush()
+        match = await _seed_match(session, external_id="Legs-1793912345", ended_at=datetime(2026, 1, 1, tzinfo=UTC))
+        session.add(_score(match, name="Legs Behindhead", character_id=other.id))
+        session.add(WowCharacter(name="Legs", surname="Behindhead", realm="", key="legs-behindhead", source="import"))
+        await session.commit()
+        other_id = other.id
+    payload = _base_payload(
+        battlegrounds=[_match(match_id="Legs-1793912345", players=[_player(name="Legs Behindhead")])]
+    )
+    response = await member_client.post("/api/epgp/imports", json={"payload": _export_string(payload)})
+    assert response.status_code == 200, response.text
+    async with db_sessionmaker() as session:
+        score = (await session.execute(select(BattlegroundScore))).scalar_one()
+        assert score.character_id == other_id
 
 
 # --- routes: auth ---------------------------------------------------------------------------------------------
@@ -476,6 +633,8 @@ async def test_pvp_boards_totals_guild_linked_rows_across_matches(
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["matches"] == 2
+    assert body["guild_wins"] == 2
+    assert body["guild_losses"] == 0
     assert [entry["name"] for entry in body["honorable_kills"]] == ["CharA", "CharB"]
     assert body["honorable_kills"][0]["value"] == 55
     assert body["honorable_kills"][1]["value"] == 30
@@ -484,3 +643,49 @@ async def test_pvp_boards_totals_guild_linked_rows_across_matches(
     assert [entry["name"] for entry in body["damage_done"]] == ["CharA", "CharB"]
     assert body["damage_done"][0]["value"] == 1100
     assert body["damage_done"][1]["value"] == 700
+
+
+async def test_pvp_boards_guild_wins_and_losses_exclude_draws_and_unknown_outcomes(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    async with db_sessionmaker() as session:
+        await _seed_match(
+            session,
+            external_id="w-1",
+            ended_at=datetime(2026, 1, 1, tzinfo=UTC),
+            winner="alliance",
+            guild_faction="alliance",
+            instance_id=1,
+        )
+        await _seed_match(
+            session,
+            external_id="l-1",
+            ended_at=datetime(2026, 1, 2, tzinfo=UTC),
+            winner="horde",
+            guild_faction="alliance",
+            instance_id=2,
+        )
+        await _seed_match(
+            session,
+            external_id="d-1",
+            ended_at=datetime(2026, 1, 3, tzinfo=UTC),
+            winner="draw",
+            guild_faction="alliance",
+            instance_id=3,
+        )
+        await _seed_match(
+            session,
+            external_id="u-1",
+            ended_at=datetime(2026, 1, 4, tzinfo=UTC),
+            winner=None,
+            guild_faction="alliance",
+            instance_id=4,
+        )
+        await session.commit()
+    await login_as(member_client, discord_state, discord_id=8106)
+    response = await member_client.get("/api/pvp/boards")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["matches"] == 4
+    assert body["guild_wins"] == 1
+    assert body["guild_losses"] == 1

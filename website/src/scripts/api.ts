@@ -2063,6 +2063,9 @@ export type PvpBoardEntry = { name: string; class: CharClass | null; character_s
  * board. Any list may be empty. */
 export type PvpBoards = {
   matches: number;
+  /** Recorder-side results. Draws and unknown results count only in matches. */
+  guild_wins: number;
+  guild_losses: number;
   wins: PvpBoardEntry[];
   honorable_kills: PvpBoardEntry[];
   killing_blows: PvpBoardEntry[];

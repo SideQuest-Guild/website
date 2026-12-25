@@ -7,6 +7,7 @@ from sqlalchemy import select
 
 from sidequest_api.domain.characters.attendance import raid_appearances, wow_character_ids
 from sidequest_api.domain.pulls.history import pull_appearances
+from sidequest_api.domain.pvp.identity import score_character_id
 from sidequest_common.models import BattlegroundMatch, BattlegroundScore, BattlenetCharacter
 from sidequest_common.schemas.characters import CharacterAttempt, CharacterRun
 from sidequest_common.schemas.pulls import NIGHT_GAP
@@ -40,7 +41,7 @@ async def character_history(session: AsyncSession, slug: str, *, guild_id: int, 
         matches = (
             select(BattlegroundMatch.id, BattlegroundMatch.map, BattlegroundMatch.ended_at, BattlegroundMatch.duration)
             .join(BattlegroundScore, BattlegroundScore.match_id == BattlegroundMatch.id)
-            .where(BattlegroundScore.character_id.in_(character_ids))
+            .where(score_character_id().in_(character_ids))
             .distinct()
         )
         for match_id, title, ended_at, duration in (await session.execute(matches)).tuples():

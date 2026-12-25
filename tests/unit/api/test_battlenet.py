@@ -166,6 +166,79 @@ async def battlenet_profile_client(
         yield client
 
 
+async def test_refresh_adds_missing_roster_alts_preserves_claims_and_offers_private_alts(
+    battlenet_profile_client: AsyncTestClient,
+    discord_state: dict,
+    battlenet_state: dict,
+    owned_characters: list[dict],
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    client = battlenet_profile_client
+    await login_as(client, discord_state, discord_id=5110)
+    claim = await client.post("/api/me/characters", json={"name": "Legs", "surname": "Behindhead", "class": "paladin"})
+    async with db_sessionmaker() as session:
+        for cid, surname in [(71, "Behindhead"), (72, "Shadow"), (73, "Outside")]:
+            owned_characters.append({"id": cid, "name": "Legs", "surname": surname})
+            session.add(
+                BattlenetCharacter(
+                    name="Legs",
+                    surname=surname,
+                    slug=f"legs-{surname.lower()}",
+                    blizzard_id=cid,
+                    wow_class="rogue",
+                    level=60,
+                    in_roster=cid != 73,
+                )
+            )
+        await session.commit()
+
+    battlenet_state["user"] = {"id": 71, "battletag": "Tester#1234"}
+    for _ in range(2):
+        start = await client.get(
+            "/auth/battlenet/link", params={"next": "/account/#characters"}, follow_redirects=False
+        )
+        state = parse_qs(urlparse(start.headers["location"]).query)["state"][0]
+        response = await client.get(
+            "/auth/battlenet/callback", params={"state": state, "code": "abc"}, follow_redirects=False
+        )
+        assert response.headers["location"] == "/account/#characters"
+        mine = (await client.get("/api/me/characters")).json()
+        main, alt = mine["characters"]
+        assert (main["id"], main["source"], main["class"]) == (claim.json()["id"], "claim", "paladin")
+        assert (alt["surname"], alt["source"], alt["class"]) == ("Shadow", "battlenet", "rogue")
+        assert mine["available"] == [{"name": "Legs", "surname": "Outside", "class": "rogue"}]
+    async with db_sessionmaker() as session:
+        assert set(await session.scalars(select(WowCharacter.blizzard_id))) == {71, 72}
+    await client.post("/auth/battlenet/unlink")
+    assert (await client.get("/api/me/characters")).json()["available"] is None
+    await link_battlenet(client, battlenet_state, account_id=71, battletag="Tester#1234")
+    assert (await client.post("/api/me/characters", json=mine["available"][0])).status_code == 201
+    updated = (await client.get("/api/me/characters")).json()
+    assert updated["available"] == []
+    assert {c["surname"] for c in updated["characters"]} == {"Behindhead", "Shadow", "Outside"}
+
+
+async def test_profile_outage_only_preserves_proof_for_the_same_account(
+    member_client: AsyncTestClient,
+    discord_state: dict,
+    battlenet_state: dict,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    await login_as(member_client, discord_state, discord_id=5111)
+    async with db_sessionmaker() as session:
+        member = (await session.scalars(select(Member).where(Member.discord_id == 5111))).one()
+        member.battlenet_id = 88
+        member.battlenet_character_ids = [42]
+        await session.commit()
+    for account_id, expected in [(88, [42]), (89, None)]:
+        await link_battlenet(member_client, battlenet_state, account_id=account_id, battletag="Tester#1234")
+        assert (await member_client.get("/api/me/characters")).json()["profile_unavailable"]
+        async with db_sessionmaker() as session:
+            assert (
+                await session.scalar(select(Member.battlenet_character_ids).where(Member.id == member.id)) == expected
+            )
+
+
 async def test_linking_auto_links_a_battlenet_owned_roster_character(
     battlenet_profile_client: AsyncTestClient,
     discord_state: dict,

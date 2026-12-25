@@ -22,11 +22,11 @@ from sidequest_api.domain.characters.services import CLASS_BY_ID
 from sidequest_api.domain.members.dependencies import provide_members_service
 from sidequest_api.domain.members.services import MembersService
 from sidequest_api.lib.battlenet import (
+    ACCOUNT_CHARACTERS_SESSION_KEY,
     SOFTRES_BATTLENET_SESSION_KEY,
     BattleNetOAuthError,
     build_authorize_url,
     exchange_code,
-    fetch_account_character_ids,
     fetch_account_characters,
     fetch_userinfo,
     provide_battlenet_client,
@@ -170,11 +170,12 @@ class BattleNetController(Controller):
                 state_ok=state_ok,
             )
         return await self._link_callback(
+            request,
             web_settings,
             optional_member,
             battlenet_client,
             members_service,
-            optional_game_data,
+            optional_game_data=optional_game_data,
             next_path=next_path,
             code=code,
             oauth_error=oauth_error,
@@ -183,12 +184,13 @@ class BattleNetController(Controller):
 
     @staticmethod
     async def _link_callback(
+        request: Request,
         web_settings: WebSettings,
         optional_member: Member | None,
         battlenet_client: httpx.AsyncClient,
         members_service: MembersService,
-        optional_game_data: AsyncClient | None,
         *,
+        optional_game_data: AsyncClient | None,
         next_path: str,
         code: str | None,
         oauth_error: str | None,
@@ -213,14 +215,22 @@ class BattleNetController(Controller):
                 code=code,
             )
             account_id, battletag = await fetch_userinfo(battlenet_client, token)
-            character_ids = (
-                await fetch_account_character_ids(optional_game_data, token) if optional_game_data is not None else []
-            )
+            characters = await fetch_account_characters(optional_game_data, token) if optional_game_data else None
             await members_service.link_battlenet(
-                optional_member, account_id=account_id, battletag=battletag, character_ids=character_ids
+                optional_member,
+                account_id=account_id,
+                battletag=battletag,
+                character_ids=[c.id for c in characters] if characters is not None else None,
             )
         except BattleNetOAuthError as exc:
             return _back(exc.code)
+        # Keep private alts in the encrypted browser session, not the guild's character directory.
+        request.session[ACCOUNT_CHARACTERS_SESSION_KEY] = {
+            "account_id": account_id,
+            "characters": [[c.name, c.surname, c.playable_class.id] for c in characters]
+            if characters is not None
+            else None,
+        }
         return Redirect(next_path)
 
     @staticmethod
@@ -263,7 +273,7 @@ class BattleNetController(Controller):
             # The session lives in the cookie: keep the highest-level characters only, raiders first.
             "characters": [
                 _softres_character(character)
-                for character in sorted(characters, key=lambda c: c.level, reverse=True)[:SOFTRES_MAX_CHARACTERS]
+                for character in sorted(characters or [], key=lambda c: c.level, reverse=True)[:SOFTRES_MAX_CHARACTERS]
             ],
         }
         return Redirect(next_path)
@@ -280,7 +290,9 @@ class BattleNetController(Controller):
     )
     async def unlink(
         self,
+        request: Request,
         authenticated_member: NamedDependency[Member],
         members_service: NamedDependency[MembersService],
     ) -> None:
         await members_service.unlink_battlenet(authenticated_member)
+        request.session.pop(ACCOUNT_CHARACTERS_SESSION_KEY, None)

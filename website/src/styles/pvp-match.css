@@ -1,0 +1,257 @@
+.pvp-match-sheet .ref-link,
+#pvp-match-guild strong,
+#pvp-match-standouts strong,
+#pvp-teams small {
+  color: var(--gold);
+}
+.pvp-match-sheet a:hover,
+.pvp-match-sheet a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pvp-match-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 0;
+  color: var(--mist);
+  font-size: 15px;
+}
+#pvp-match-result {
+  margin-left: 8px;
+}
+#pvp-teams,
+.pvp-scoreboard {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 16px;
+  line-height: 1.25;
+}
+#pvp-teams {
+  table-layout: fixed;
+}
+#pvp-teams th {
+  font-weight: 500;
+  padding-block: 4px;
+}
+#pvp-teams tr > :nth-child(2) {
+  color: var(--mist);
+  font-size: 15px;
+}
+#pvp-alliance,
+.pvp-alliance {
+  color: var(--role-tank);
+}
+#pvp-horde,
+.pvp-horde {
+  color: var(--error);
+}
+#pvp-teams thead th {
+  font-size: 18px;
+}
+#pvp-teams td {
+  padding: 4px 0;
+  white-space: nowrap;
+}
+#pvp-teams td span {
+  display: block;
+  height: 3px;
+}
+#pvp-teams td:first-child span {
+  margin-left: auto;
+  background: var(--royal-2);
+}
+#pvp-teams td:last-child span {
+  background: color-mix(in srgb, var(--error) 65%, var(--night));
+}
+#pvp-teams tr > :first-child {
+  text-align: right;
+}
+#pvp-teams tr > :last-child {
+  text-align: left;
+}
+#pvp-match-standouts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#pvp-match-standouts li {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--stone-2);
+}
+#pvp-match-standouts li > :first-child {
+  color: var(--mist);
+  font-size: 15px;
+}
+#pvp-match-guild {
+  margin: 16px 0 0;
+}
+#pvp-match-guild strong {
+  margin-right: 8px;
+}
+.pvp-match-board-head,
+.pvp-match-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pvp-match-board-head {
+  margin-bottom: 8px;
+}
+.pvp-match-board-head h3 {
+  flex: 1;
+  margin: 0;
+}
+.pvp-match-controls .pvp-sort-mobile {
+  display: none;
+}
+.pvp-scoreboard-wrap {
+  max-height: 48svh;
+  overflow: auto;
+}
+.pvp-scoreboard th,
+.pvp-scoreboard td {
+  text-align: right;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--stone-2);
+}
+.pvp-scoreboard td:first-child,
+.pvp-scoreboard th:first-child {
+  text-align: left;
+}
+.pvp-scoreboard td small {
+  display: block;
+  font-size: 13px;
+  color: var(--mist);
+}
+.pvp-scoreboard th {
+  position: sticky;
+  top: 0;
+  background: var(--night-3);
+  color: var(--mist);
+  font-weight: 400;
+}
+.pvp-scoreboard th[data-sort] {
+  padding: 0;
+}
+.pvp-scoreboard button {
+  background: none;
+  color: inherit;
+  border: none;
+  padding: 0 10px;
+  min-height: 44px;
+  font: inherit;
+  width: 100%;
+  cursor: pointer;
+  text-align: right;
+  outline-offset: -2px;
+}
+.pvp-scoreboard button:hover,
+.pvp-scoreboard th[aria-sort] {
+  color: var(--gold);
+}
+.pvp-scoreboard th[aria-sort] button::before {
+  content: "";
+  display: inline-block;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  margin: 0 8px 4px 0;
+}
+.pvp-scoreboard th[aria-sort="ascending"] button::before {
+  transform: rotate(225deg);
+  margin-bottom: 0;
+}
+.pvp-scoreboard .is-guild {
+  background: rgba(216, 171, 92, 0.1);
+}
+@media (max-width: 960px) {
+  #pvp-match-standouts li {
+    grid-template-columns: 1fr auto;
+  }
+  #pvp-match-standouts li > :first-child {
+    grid-column: 1 / -1;
+  }
+  .pvp-scoreboard th,
+  .pvp-scoreboard td,
+  .pvp-scoreboard button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 760px) {
+  .pvp-match-headline {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+  .pvp-match-meta {
+    gap: 0 12px;
+  }
+  .pvp-match-sheet #pvp-board {
+    margin: 0;
+  }
+  .pvp-match-board-head {
+    display: block;
+  }
+  .pvp-match-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin-top: 8px;
+  }
+  .pvp-match-controls .field :is(select, input) {
+    min-width: 0;
+    font-size: 16px;
+    padding: 6px;
+  }
+  .pvp-match-controls .pvp-sort-mobile {
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-column: 1/-1;
+  }
+  .pvp-scoreboard thead {
+    display: none;
+  }
+  .pvp-scoreboard,
+  .pvp-scoreboard tbody {
+    display: block;
+  }
+  .pvp-scoreboard tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 4px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--stone);
+  }
+  .pvp-scoreboard td {
+    text-align: left;
+    padding: 0;
+    border: none;
+  }
+  .pvp-scoreboard td:first-child {
+    grid-column: 1/3;
+  }
+  .pvp-scoreboard td:nth-child(2) {
+    text-align: right;
+  }
+  .pvp-scoreboard td[data-label]::before {
+    display: block;
+    content: attr(data-label);
+    color: var(--mist);
+    font-size: 13px;
+  }
+  #pvp-teams tr > :nth-child(2) {
+    font-size: 14px;
+  }
+  #pvp-teams thead th {
+    font-size: 16px;
+  }
+  #pvp-match-standouts li {
+    padding-block: 4px;
+  }
+}

@@ -242,7 +242,27 @@
   flex: none;
 }
 
-/* ——— Your characters: same tidy-list-plus-row-form shape as Away ——— */
+/* ——— Your characters ——— */
+.char-sync {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.char-sync p {
+  flex: 1 1 38ch;
+  margin: 0;
+}
+.char-sync .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+#char-suggestions .aside {
+  margin-bottom: 12px;
+}
 .char-list {
   margin: 0 0 clamp(20px, 2vw, 28px);
   padding: 0;
@@ -265,7 +285,7 @@
   font-size: var(--body);
   color: var(--mist-2);
 }
-.char-item .char-delete-btn {
+.char-item button {
   margin-left: auto;
 }
 .char-form {
@@ -450,12 +470,13 @@
     flex: none;
   }
   .char-item {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    overflow-wrap: anywhere;
   }
-  .char-item .char-delete-btn {
-    margin-left: 0;
+  .char-item button {
+    grid-area: 1 / 2 / 3 / 3;
   }
   .char-form {
     flex-direction: column;

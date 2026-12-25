@@ -298,6 +298,7 @@ async def test_delete_account_removes_own_battleground_scores_but_keeps_the_matc
         session.add_all(
             [
                 BattlegroundScore(match_id=match.id, character_id=mine.id, name="Mine", faction="alliance"),
+                BattlegroundScore(match_id=match.id, name="Mine Whitemane", faction="alliance"),
                 BattlegroundScore(match_id=match.id, character_id=other.id, name="Other", faction="horde"),
             ]
         )

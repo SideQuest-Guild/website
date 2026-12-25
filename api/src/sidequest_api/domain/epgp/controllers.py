@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from litestar import Controller, delete, get, post, put
+from litestar import Controller, Request, delete, get, post, put
 from litestar.di import NamedDependency, Provide
 from litestar.exceptions import NotFoundException
 from litestar.params import JSONBody, Parameter, QueryParameter
@@ -16,6 +16,7 @@ from litestar.status_codes import HTTP_204_NO_CONTENT
 
 from sidequest_api.domain.calendar.dependencies import provide_calendar_service
 from sidequest_api.domain.calendar.services import CalendarService
+from sidequest_api.domain.characters.services import CLASS_BY_ID
 from sidequest_api.domain.epgp.dependencies import (
     provide_epgp_service,
     provide_import_actor,
@@ -23,6 +24,7 @@ from sidequest_api.domain.epgp.dependencies import (
     provide_sync_token_row,
 )
 from sidequest_api.domain.epgp.services import EpgpService
+from sidequest_api.lib.battlenet import ACCOUNT_CHARACTERS_SESSION_KEY
 from sidequest_api.lib.member_auth import is_officer, provide_optional_member
 from sidequest_api.lib.openapi import (
     BAD_SYNC_OR_SESSION,
@@ -64,6 +66,8 @@ from sidequest_common.schemas import (
     EpgpSyncTokenList,
     EpgpSyncTokenMe,
     MyCharacterCreate,
+    MyCharacterList,
+    character_key,
 )
 from sidequest_common.settings import WebSettings
 
@@ -532,14 +536,28 @@ class MyCharactersController(Controller):
         "/",
         operation_id="ListMyCharacters",
         summary="List my characters",
-        description="Returns the signed-in member's own claimed characters.",
-        response_description="The member's claimed characters.",
+        description="Returns the member's linked characters and private suggestions from their Battle.net session.",
+        response_description="Linked characters and any additional characters available to link.",
         responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER},
     )
     async def list_my_characters(
-        self, current_member: NamedDependency[Member], epgp_service: NamedDependency[EpgpService]
-    ) -> EpgpCharacterList:
-        return await epgp_service.list_my_characters(current_member)
+        self, request: Request, current_member: NamedDependency[Member], epgp_service: NamedDependency[EpgpService]
+    ) -> MyCharacterList:
+        linked = await epgp_service.list_my_characters(current_member)
+        result = MyCharacterList(characters=linked.characters)
+        profile = request.session.get(ACCOUNT_CHARACTERS_SESSION_KEY)
+        if not profile or profile["account_id"] != current_member.battlenet_id:
+            return result
+        if profile["characters"] is None:
+            result.profile_unavailable = True
+            return result
+        known = {character_key(f"{c.name} {c.surname}") for c in linked.characters if c.surname}
+        result.available = [
+            MyCharacterCreate(name=name, surname=surname, wow_class=CLASS_BY_ID.get(class_id))
+            for name, surname, class_id in profile["characters"]
+            if character_key(f"{name} {surname}") not in known
+        ]
+        return result
 
     @post(
         "/",

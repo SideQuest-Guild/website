@@ -678,11 +678,18 @@ class EpgpCharacterUpdate(BaseModel):
 class MyCharacterCreate(BaseModel):
     """Claim a Forever character by its full in-game name."""
 
-    model_config = ConfigDict(populate_by_name=True, str_strip_whitespace=True, extra="forbid")
+    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True, str_strip_whitespace=True, extra="forbid")
 
     name: str = Field(min_length=2, max_length=24, pattern=r"^[^\s/?#-]+$")
     surname: str = Field(min_length=1, max_length=24, pattern=r"^[^\s/?#-]+$")
     wow_class: WowClass | None = Field(default=None, alias="class")
+
+
+class MyCharacterList(EpgpCharacterList):
+    """Linked characters and private Battle.net suggestions for this session only."""
+
+    available: list[MyCharacterCreate] | None = None
+    profile_unavailable: bool = False
 
 
 class EpgpRosterRow(BaseModel):

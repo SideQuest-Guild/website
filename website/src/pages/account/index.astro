@@ -139,12 +139,12 @@ import "../../styles/room-account.css";
               <span id="bnet-linked" hidden>
                 <span id="bnet-tag"></span> · officers use it to check the guild roster.
               </span>
-              <span id="bnet-unlinked">Not linked. Link it so officers can match you to your characters in game.</span>
+              <span id="bnet-unlinked">Link Battle.net to find your WoW Forever characters.</span>
             </dd>
           </div>
         </dl>
         <div class="form-actions">
-          <a class="btn" id="bnet-link" href="/auth/battlenet/link">
+          <a class="btn" id="bnet-link" href="/auth/battlenet/link?next=%2Faccount%2F%23characters" data-astro-reload>
             Link Battle.net
           </a>
           <button type="button" class="btn-quiet" id="bnet-unlink-btn" hidden>
@@ -171,8 +171,29 @@ import "../../styles/room-account.css";
         <h2 class="chamber-title" id="characters-title">
           Your Characters
         </h2>
-        <p>Use your character’s full name from WoW Forever to link raid attendance and loot to your account.</p>
-        <ul class="char-list" id="char-list"></ul>
+        <div class="char-sync">
+          <p id="char-sync-status" role="status">
+            Loading characters…
+          </p>
+          <a
+            class="btn"
+            id="char-sync"
+            href="/auth/battlenet/link?next=%2Faccount%2F%23characters"
+            data-astro-reload
+            hidden
+          >
+            Refresh from Battle.net
+          </a>
+        </div>
+        <ul class="char-list" id="char-list" aria-label="Linked characters"></ul>
+        <div id="char-suggestions" hidden>
+          <h3>Also on Battle.net</h3>
+          <p class="aside">
+            Only you see these suggestions. Link a character to use it for signups, attendance and loot.
+          </p>
+          <ul class="char-list" id="char-available"></ul>
+        </div>
+        <h3>Add manually</h3>
         <form id="char-form" class="char-form">
           <label>
             First name
@@ -537,6 +558,10 @@ import "../../styles/room-account.css";
     const awayEndInput = requireElement<HTMLInputElement>("away-end");
     const awayNoteInput = requireElement<HTMLInputElement>("away-note");
     const charList = requireElement("char-list");
+    const charSync = requireElement<HTMLAnchorElement>("char-sync");
+    const charSyncStatus = requireElement("char-sync-status");
+    const charSuggestions = requireElement("char-suggestions");
+    const charAvailable = requireElement("char-available");
     const charForm = requireElement<HTMLFormElement>("char-form");
     const charNameInput = requireElement<HTMLInputElement>("char-name");
     const charSurnameInput = requireElement<HTMLInputElement>("char-surname");
@@ -779,6 +804,7 @@ import "../../styles/room-account.css";
               </span>
               <span class="char-meta">
                 ${escapeHtml(classLabel(character.class))}${character.is_main ? " \u00b7 Main" : ""}
+                ${character.source === "battlenet" ? " · Battle.net" : ""}
               </span>
               <button type="button" class="btn-quiet char-delete-btn" data-id="${character.id}" aria-label="Remove">
                 Remove
@@ -788,13 +814,74 @@ import "../../styles/room-account.css";
         .join("");
     }
 
+    type Suggestion = { name: string; surname: string; class: string | null };
+
     async function renderCharacters(): Promise<void> {
+      const linked = !!currentMe?.battletag;
+      charSync.hidden = false;
+      charSync.textContent = linked ? "Refresh from Battle.net" : "Link Battle.net";
+      charSuggestions.hidden = true;
+      charAvailable.replaceChildren();
       try {
-        const data = await apiFetch<EpgpCharacters>("/api/me/characters");
+        const data = await apiFetch<EpgpCharacters & { available: Suggestion[] | null; profile_unavailable: boolean }>(
+          "/api/me/characters",
+        );
         renderCharacterList(data.characters);
+        if (!linked) {
+          charSyncStatus.textContent =
+            "Link Battle.net to add your SideQuest characters automatically and find your alts.";
+          return;
+        }
+        if (data.profile_unavailable) {
+          charSyncStatus.textContent =
+            "Battle.net confirmed your account but couldn’t load your characters. Try refreshing in a moment.";
+          return;
+        }
+        if (!data.available) {
+          charSyncStatus.textContent =
+            "Your Battle.net account is linked. Refresh to check for new characters and alts.";
+          return;
+        }
+        charSyncStatus.textContent =
+          data.available.length || data.characters.length
+            ? "SideQuest roster characters link automatically. Refresh after creating a new character."
+            : "Battle.net returned no WoW Forever characters. Check the Battle.net account on your Profile tab.";
+        for (const character of data.available) {
+          const row = document.createElement("li");
+          row.className = "char-item";
+          const cls = normalizeClass(character.class);
+          const name = `${character.name} ${character.surname}`;
+          row.innerHTML = `<span class="char-name ${cls ? `cls-${cls}` : ""}">${escapeHtml(name)}</span>
+            <span class="char-meta">${escapeHtml(classLabel(character.class))}</span>`;
+          const button = document.createElement("button");
+          button.className = "btn-quiet";
+          button.textContent = "Link";
+          button.setAttribute("aria-label", `Link ${name}`);
+          button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+              await addCharacter(character);
+            } catch (err) {
+              charSyncStatus.textContent = statusMessage(err);
+              button.disabled = false;
+            }
+          });
+          row.append(button);
+          charAvailable.append(row);
+        }
+        charSuggestions.hidden = !data.available.length;
       } catch {
-        charList.innerHTML = '<li class="away-empty">Couldn\u2019t load your characters.</li>';
+        charSyncStatus.textContent = "Couldn’t load your characters. Reload this page to try again.";
       }
+    }
+
+    async function addCharacter(character: Suggestion): Promise<void> {
+      await apiFetch("/api/me/characters", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(character),
+      });
+      await renderCharacters();
     }
 
     async function loadWishPrices(itemIds: number[]): Promise<void> {
@@ -1029,19 +1116,14 @@ import "../../styles/room-account.css";
         submitBtn.disabled = true;
       }
       try {
-        await apiFetch("/api/me/characters", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: charNameInput.value.trim(),
-            surname: charSurnameInput.value.trim(),
-            class: charClassSelect.value || undefined,
-          }),
+        await addCharacter({
+          name: charNameInput.value.trim(),
+          surname: charSurnameInput.value.trim(),
+          class: charClassSelect.value || null,
         });
         charForm.reset();
         statusEl.dataset.tone = "";
         statusEl.textContent = "Character added.";
-        await renderCharacters();
       } catch (err) {
         statusEl.dataset.tone = "error";
         statusEl.textContent = statusMessage(err);

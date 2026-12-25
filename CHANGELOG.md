@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Battle.net now links your SideQuest roster characters even before the addon sees them. In **Account → Characters**,
+  choose **Refresh from Battle.net** to find other alts and link them without typing their names.
+
+- PvP recognizes full character names in earlier battlegrounds. Check the guild record and rankings beside match
+  history, then open a match to compare teams and find a player's results.
+
 - Browse items, quests, achievements and recipes in compact Library sheets. Pick a zone, category or profession
   beside the results instead of scrolling past the entire list.
 - Sign up for events with a linked character or enter another name. For social events like Movie Night,

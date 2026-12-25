@@ -228,6 +228,7 @@ from sidequest_common.schemas.epgp import (
     LootImportCounts,
     LootResponse,
     MyCharacterCreate,
+    MyCharacterList,
     RaidStatus,
 )
 from sidequest_common.schemas.events import (
@@ -1340,6 +1341,7 @@ __all__ = (
     "ModCaseSchema",
     "ModCaseUpdate",
     "MyCharacterCreate",
+    "MyCharacterList",
     "NewsKind",
     "PaidVia",
     "PendingAnnouncement",

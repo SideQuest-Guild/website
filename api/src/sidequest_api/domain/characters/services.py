@@ -59,7 +59,7 @@ from sidequest_common.schemas import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Collection, Iterable
+    from collections.abc import Awaitable, Iterable
     from uuid import UUID
 
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -114,24 +114,81 @@ def character_display_name(character: WowCharacter) -> str:
     return full_name(character.name, character.surname) if character.surname else character.name
 
 
-async def link_battlenet_characters(session: AsyncSession, member_id: int, character_ids: Collection[int]) -> int:
-    """Link every still-unlinked :class:`WowCharacter` whose Battle.net id is in ``character_ids`` to ``member_id``.
+def _index_owned_characters(
+    rows: Iterable[WowCharacter],
+) -> tuple[dict[int, WowCharacter], dict[str, WowCharacter], set[str]]:
+    """An old realm-based key and a newer full-name key can point at the same slug."""
+    by_id: dict[int, WowCharacter] = {}
+    by_key: dict[str, WowCharacter] = {}
+    ambiguous: set[str] = set()
+    for row in rows:
+        if row.blizzard_id is not None:
+            by_id[row.blizzard_id] = row
+        for identity in (row.key, row.slug):
+            if identity and by_key.setdefault(identity, row) is not row:
+                ambiguous.add(identity)
+    return by_id, by_key, ambiguous
 
-    ``character_ids`` comes from the member's own Battle.net account profile (``wow.profile`` scope), so a match
-    proves ownership; never overrides an existing claim/officer/signup/battlenet link. Call this both when a
-    member (re)links Battle.net, with their freshly-fetched ids, and during roster sync, with every linked
-    member's stored ids, so characters the addon only just reported still get linked. Returns how many it linked.
+
+async def link_battlenet_characters(session: AsyncSession, owners: dict[int, int]) -> int:
+    """Link verified Blizzard IDs to members, even before the addon has seen a roster character.
+
+    Only the guild roster supplies new records. An account's other characters stay private unless
+    already known by ID or explicitly claimed. Never transfer a claim or reuse a name with a different ID.
     """
-    if not character_ids:
+    if not owners:
         return 0
-    statement = select(WowCharacter).where(
-        WowCharacter.member_id.is_(None), WowCharacter.blizzard_id.in_(character_ids)
+    roster = await session.execute(
+        select(
+            BattlenetCharacter.blizzard_id,
+            BattlenetCharacter.name,
+            BattlenetCharacter.surname,
+            BattlenetCharacter.slug,
+            BattlenetCharacter.wow_class,
+        )
+        .where(BattlenetCharacter.in_roster.is_(True), BattlenetCharacter.blizzard_id.in_(owners.keys()))
+        .order_by(BattlenetCharacter.id)
+        .with_for_update()
     )
+    profiles = {row.blizzard_id: row for row in roster}
+    keys = {cid: character_key(full_name(row.name, row.surname)) for cid, row in profiles.items()}
+    existing = await session.scalars(
+        select(WowCharacter)
+        .where(
+            or_(
+                WowCharacter.blizzard_id.in_(owners.keys()),
+                WowCharacter.key.in_(keys.values()),
+                WowCharacter.slug.in_(keys.values()),
+            )
+        )
+        .with_for_update()
+    )
+    by_id, by_key, ambiguous = _index_owned_characters(existing)
+
     linked = 0
-    for character in (await session.execute(statement)).scalars():
-        character.member_id = member_id
-        character.source = "battlenet"
-        linked += 1
+    for cid, member_id in owners.items():
+        character = by_id.get(cid)
+        profile = profiles.get(cid)
+        if profile is not None:
+            key = keys[cid]
+            if character is None:
+                if key in ambiguous:
+                    continue
+                character = by_key.get(key)
+            if character is None:
+                character = WowCharacter(name=profile.name, realm="", key=key)
+                session.add(character)
+                by_key[key] = character
+            if character.blizzard_id not in (None, cid) or character.member_id not in (None, member_id):
+                continue
+            character.blizzard_id = cid
+            character.surname = profile.surname
+            character.slug = profile.slug
+            character.wow_class = character.wow_class or _wow_class(profile.wow_class)
+        if character is not None and character.member_id is None:
+            character.member_id = member_id
+            character.source = "battlenet"
+            linked += 1
     return linked
 
 
@@ -758,15 +815,12 @@ class CharactersService(SQLAlchemyAsyncRepositoryService[BattlenetCharacter]):
     async def _link_battlenet_owned_characters(self) -> int:
         """Link roster characters to a member when that member's linked Battle.net account owns them.
 
-        Every linked member's stored ``battlenet_character_ids`` is checked against every still-unlinked
-        character's ``blizzard_id`` (filled above by :meth:`_link_addon_characters`), so this also catches
-        characters the addon only just reported for a member who linked Battle.net earlier.
+        Process all stored ownership proofs together so older links recover on the next roster sync.
         """
         statement = select(Member.id, Member.battlenet_character_ids).where(Member.battlenet_character_ids.is_not(None))
-        linked = 0
-        for member_id, character_ids in (await self.repository.session.execute(statement)).all():
-            linked += await link_battlenet_characters(self.repository.session, member_id, character_ids)
-        return linked
+        rows = await self.repository.session.execute(statement)
+        owners = {cid: member_id for member_id, ids in rows for cid in ids or ()}
+        return await link_battlenet_characters(self.repository.session, owners)
 
     async def _confirm_battlenet_owned_members(self) -> int:
         """Auto-confirm an unconfirmed member whose linked Battle.net account owns an in-game roster character.
