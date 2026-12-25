@@ -1,0 +1,107 @@
+{
+  "title": "Dungeon guides: how a guide page is laid out",
+  "question": "Same SideQuest look as every room; this round picks the layout. Each is a rendered mock of Dire Maul West (real map, sample tips, route drawn roughly). Full pages also open in Preview.",
+  "options": [
+    {
+      "id": "timetable",
+      "label": "The Pull Timetable",
+      "kicker": "THE ROLL",
+      "lineage": "railway timetables, read across one row per stop",
+      "thesis": "The run as a timetable: one row per pull or boss, one column per role, read across.",
+      "palette": [
+        "#0a0f1a",
+        "#22386a",
+        "#d8ab5c",
+        "#ffd36a"
+      ],
+      "materials": [
+        "parchment dungeon map with teal route",
+        "ruled timetable chamber"
+      ],
+      "viewport": "Painting and wing tabs, then the floor map with the teal route and numbered gold stops, and under it a ruled table: Stop \u00b7 Tank \u00b7 Healer \u00b7 DPS \u00b7 Kicks & CC.",
+      "risk": "Dense on a phone: each row stacks into a card per stop, and long tactics make tall cells.",
+      "comp": ".impeccable/mocks/decision/timetable.webp"
+    },
+    {
+      "id": "bestiary",
+      "label": "The Bestiary",
+      "lineage": "a monster manual: one spread per creature",
+      "thesis": "Each boss gets a spread: where it stands on the map, a stat block of what it does, then what each role does about it.",
+      "palette": [
+        "#0a0f1a",
+        "#18253d",
+        "#d8ab5c",
+        "#c4cddd"
+      ],
+      "materials": [
+        "map plate cropped to the boss room",
+        "stat-block chamber with interrupt and CC marks"
+      ],
+      "viewport": "Painting, then a rail of the wing's bosses in kill order; the first boss spread shows its map crop beside a stat block, then tank, healer, DPS tips.",
+      "risk": "Trash pulls and the route between bosses get less room than the bosses do.",
+      "comp": ".impeccable/mocks/decision/bestiary.webp"
+    },
+    {
+      "id": "chapters",
+      "label": "The Wing Chapters",
+      "lineage": "a guidebook with numbered chapters, like the site's charter pages",
+      "thesis": "A guide you read top to bottom: numbered chapters (the way in, the route, each boss, loot) with role notes set as callouts.",
+      "palette": [
+        "#0a0f1a",
+        "#22386a",
+        "#d8ab5c",
+        "#f2efe9"
+      ],
+      "materials": [
+        "contents rail with roman numerals",
+        "inline map figures",
+        "role callouts"
+      ],
+      "viewport": "Painting, a contents rail at left (I The way in, II The route, III Bosses...), and a calm reading column with the first map as a figure.",
+      "risk": "Slowest to scan mid-run: the tank's note for the third boss sits far down the page.",
+      "comp": ".impeccable/mocks/decision/chapters.webp"
+    },
+    {
+      "id": "challenger-select-rail",
+      "label": "Cutting-bench rail",
+      "verdict": "declined",
+      "lineage": "film editor's select rail",
+      "thesis": "The route as a rail of frames with a flag where your group stopped.",
+      "palette": [
+        "#000000",
+        "#f26a1b",
+        "#ffffff"
+      ],
+      "materials": [
+        "film grain",
+        "tape flag"
+      ],
+      "viewport": "A perforated rail of stops across the page, the stop you left flagged.",
+      "risk": "Its look is a different site; only the idea transfers.",
+      "case": "Members don't recognise an editing bench, and its orange world would break the citadel.",
+      "kept": "The 'where we stopped' marker: a stop you tick stays ticked when you come back."
+    },
+    {
+      "id": "challenger-descent",
+      "label": "Deep-dive descent",
+      "verdict": "declined",
+      "lineage": "a diver's depth profile",
+      "thesis": "The run as one vertical descent with every note pinned to its depth.",
+      "palette": [
+        "#06142b",
+        "#3fd0e0",
+        "#f2f2f2"
+      ],
+      "materials": [
+        "depth axis",
+        "marine snow"
+      ],
+      "viewport": "A single vertical route axis down the page.",
+      "risk": "Dire Maul's wings branch and loop, so one straight axis misreads them.",
+      "case": "A one-way descent doesn't match a branching dungeon.",
+      "kept": "Notes pinned to their place on the route, not floating in prose."
+    }
+  ],
+  "reroll": true,
+  "steer": true
+}

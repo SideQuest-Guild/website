@@ -158,6 +158,7 @@ async def _contributions(session: AsyncSession, week: date) -> list[Contribution
             HeraldEntry.featured.is_(False),
             HeraldEntry.kind.in_(["photo", "spotlight", "quip"]),
             Member.is_guild_member.is_(True),
+            Member.roster_removed_at.is_(None),
         )
         .order_by(HeraldEntry.id)
     )
@@ -183,6 +184,7 @@ async def _results(session: AsyncSession, week: date) -> list[Line]:
                 HeraldEntry.kind == contest,
                 HeraldEntry.correct.is_(True),
                 Member.is_guild_member.is_(True),
+                Member.roster_removed_at.is_(None),
             )
         )
     ).all()
@@ -383,6 +385,7 @@ async def _rewards(session: AsyncSession) -> list[Reward]:
         .join_from(HeraldEntry, Member)
         .where(
             Member.is_guild_member.is_(True),
+            Member.roster_removed_at.is_(None),
             (HeraldEntry.kind == "read") | ((HeraldEntry.kind == "quiz") & HeraldEntry.correct) | HeraldEntry.featured,
         )
         .group_by(Member.discord_id, HeraldEntry.kind)

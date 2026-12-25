@@ -19,6 +19,22 @@
   battleground scoreboards.
   Pickup runs appear only for the member who uploaded them.
 
+- Shared soft-reserve sheets guide players through character selection, planned bosses and loot picks.
+  Leaders can set the rule for extra bosses under **Plan run**. **Advanced mode** keeps the full sheet available.
+
+- 3D replay markers now stay at players’ feet. Choose **Spread markers** to inspect a stack.
+  Longer runs between sparse log entries no longer squeeze into the final second.
+
+- The Herald now checks the current guild roster before naming characters in Milestones and Standout Loot.
+
+- Pull reviews now show each player's rotation, gear and talent choices alongside their DPS or healing.
+  New combat logs support comparing damage builds in WoWSims.
+
+- Account → Apps now offers the addon ZIP alongside desktop downloads when a private app includes both.
+
+- Search loot history on the Ledger, see awards and GP by raider, filter to your own wins, and export matching awards as CSV.
+- Officer imports now identify the winning character and include the reason for council awards.
+
 ## v0.2.0 (2026-10-30)
 
 ### New

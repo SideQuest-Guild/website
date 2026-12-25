@@ -226,6 +226,23 @@ class CharacterModel(BaseModel):
     )
 
 
+class RankReminder(BaseModel):
+    """One character to recognize or review for a manual in-game promotion, for officer chat only."""
+
+    slug: str
+    name: str
+    rank: str
+    hit_60: bool
+    promotion: Literal["Adventurer", "Seasoned Adventurer"] | None
+
+
+class RecognitionPosted(BaseModel):
+    """The officer reminders delivered in a single Discord message."""
+
+    discord_message_id: int = Field(gt=0)
+    items: list[RankReminder] = Field(min_length=1, max_length=10)
+
+
 class RosterSyncReport(BaseModel):
     """What one roster sync changed. ``joined`` and ``left`` hold full names (``Name Surname``)."""
 
@@ -239,6 +256,7 @@ class RosterSyncReport(BaseModel):
     """Roster characters (``WowCharacter``) newly auto-linked to a member by proven Battle.net ownership."""
     members_confirmed: int = 0
     """Members newly confirmed on the guild roster because one of their Battle.net characters is in it."""
+    recognition: list[RankReminder] = Field(default_factory=list)
 
 
 class RaidReadinessSettings(BaseModel):

@@ -23,6 +23,7 @@ from wow import AsyncClient, NotFoundError, WowError
 from sidequest_api.domain.characters.dependencies import provide_characters_service
 from sidequest_api.domain.characters.history import character_history
 from sidequest_api.domain.characters.model_viewer import build_character_model
+from sidequest_api.domain.characters.recognition import mark_recognition_posted
 from sidequest_api.domain.characters.services import CharactersService, to_page, to_summary
 from sidequest_api.domain.guilds.dependencies import provide_guild_config_service
 from sidequest_api.domain.guilds.services import GuildConfigService
@@ -46,6 +47,7 @@ from sidequest_common.schemas import (
     RaidReadinessSettings,
     RosterSyncReport,
 )
+from sidequest_common.schemas.characters import RecognitionPosted
 from sidequest_common.settings import WebSettings
 
 # A character changes as it is played: ten minutes at the edge, then stale for an hour while one fetch refreshes it.
@@ -323,6 +325,28 @@ class RosterSyncController(Controller):
     ) -> RosterSyncReport:
         _require_site_guild(guild_id, web_settings)
         return await characters_service.sync_roster(game_data)
+
+    @post(
+        "/recognition/posted",
+        operation_id="MarkOfficerRecognitionPosted",
+        status_code=204,
+        summary="Acknowledge an officer chat digest",
+        description=(
+            "Records which reminders reached the SideQuest officers in Discord. Does not change ranks or "
+            "acknowledge public announcements. Returns 404 for any guild other than the SideQuest server."
+        ),
+        response_description="The officer reminders are marked as posted.",
+        responses={404: _NOT_SITE_GUILD},
+    )
+    async def recognition_posted(
+        self,
+        guild_id: GuildIdPath,
+        data: JSONBody[RecognitionPosted],
+        characters_service: NamedDependency[CharactersService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> None:
+        _require_site_guild(guild_id, web_settings)
+        await mark_recognition_posted(characters_service.repository.session, data)
 
     @get(
         "/milestones/pending",

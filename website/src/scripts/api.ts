@@ -984,7 +984,7 @@ export type EpgpLootItem = {
   item_name: string;
   /** 0-4, the game's item-quality scale (matches `--q-*` CSS vars from 1 up; 0 is poor and unused here). */
   quality: number;
-  character: string;
+  character: string | null;
   member_id: number | null;
   member_name: string | null;
   response: EpgpLootResponseKind;
@@ -996,7 +996,24 @@ export type EpgpLootItem = {
   council_kind: EpgpCouncilKind | null;
 };
 
-export type EpgpLootPage = { items: EpgpLootItem[] };
+/** Response for `GET /api/epgp/loot`: one page of a filtered set. `page`/`page_count`/`total` cover the whole
+ * filtered set (not just `items`), so a client can page through or export everything matching without silently
+ * truncating it. */
+export type EpgpLootPage = { items: EpgpLootItem[]; page: number; page_count: number; total: number };
+
+/** Query params `GET /api/epgp/loot` accepts, all optional on top of `limit`/`page`. */
+export type EpgpLootFilters = {
+  item_id?: number;
+  member_id?: number;
+  character_name?: string;
+  response?: EpgpLootResponseKind;
+  instance_name?: string;
+  encounter_name?: string;
+  q?: string;
+  since?: string;
+  before?: string;
+  voided?: boolean;
+};
 
 /** One encounter's attempt history on `GET /api/epgp/progression`. */
 export type EpgpProgressionEncounter = {

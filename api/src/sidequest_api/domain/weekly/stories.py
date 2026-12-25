@@ -18,6 +18,7 @@ from sidequest_api.domain.market.report import MOVER_MIN_CHANGE, MOVER_MIN_PRICE
 from sidequest_api.domain.weekly.raids import MIN_RAIDERS, raid_results
 from sidequest_api.domain.weekly.schemas import Line, Section
 from sidequest_common.models import (
+    BattlenetCharacter,
     CharacterMilestone,
     EventSignup,
     GuildEvent,
@@ -51,7 +52,9 @@ async def _milestones(session: AsyncSession, start: datetime, end: datetime) -> 
         (
             await session.execute(
                 select(CharacterMilestone)
+                .join(BattlenetCharacter, BattlenetCharacter.slug == CharacterMilestone.slug)
                 .where(
+                    BattlenetCharacter.in_roster.is_(True),
                     CharacterMilestone.level.in_((40, 60)),
                     CharacterMilestone.reached_at >= start,
                     CharacterMilestone.reached_at < end,
@@ -78,7 +81,7 @@ async def _roster(session: AsyncSession, start: datetime, end: datetime) -> Sect
         total = await session.scalar(
             select(func.count())
             .select_from(Member)
-            .where(Member.is_guild_member.is_(True), field >= start, field < end)
+            .where(Member.is_guild_member.is_(True), Member.roster_removed_at.is_(None), field >= start, field < end)
         )
         if total:
             lines.append(Line(text=f"{label}: {total}"))
@@ -161,7 +164,15 @@ async def _standout_loot(session: AsyncSession, start: datetime, end: datetime) 
         await session.execute(
             select(LootAward, WowCharacter.name, WowCharacter.surname)
             .outerjoin(WowCharacter, WowCharacter.id == LootAward.character_id)
-            .where(LootAward.at >= start, LootAward.at < end, LootAward.voided_at.is_(None))
+            .outerjoin(
+                BattlenetCharacter, BattlenetCharacter.slug == func.coalesce(WowCharacter.slug, WowCharacter.key)
+            )
+            .where(
+                LootAward.at >= start,
+                LootAward.at < end,
+                LootAward.voided_at.is_(None),
+                LootAward.character_id.is_(None) | BattlenetCharacter.in_roster.is_(True),
+            )
             .where(LootAward.session_id.is_(None) | LootAward.session_id.in_(guild_sessions))
             .order_by(LootAward.quality.desc(), LootAward.at)
             .limit(3)

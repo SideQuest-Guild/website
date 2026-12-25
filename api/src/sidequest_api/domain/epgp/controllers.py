@@ -65,6 +65,7 @@ from sidequest_common.schemas import (
     EpgpSyncTokenCreated,
     EpgpSyncTokenList,
     EpgpSyncTokenMe,
+    LootResponse,
     MyCharacterCreate,
     MyCharacterList,
     character_key,
@@ -163,20 +164,64 @@ class EpgpController(Controller):
         operation_id="GetEpgpLoot",
         tags=["Loot ledger"],
         summary="Get loot awards",
-        description="Returns loot awards, newest first. With `item_id`, returns only the awards of that item.",
-        response_description="A page of loot awards.",
+        description=(
+            "Returns loot awards, newest first, filtered and paged. `page`/`page_count`/`total` on the response "
+            "cover the whole filtered set, not just this page, so a client can page through or export everything "
+            "matching without silently truncating it."
+        ),
+        response_description="A page of loot awards, plus how many pages/awards match the filters.",
     )
-    async def get_loot(
+    async def get_loot(  # noqa: PLR0917 - every filter is a distinct, independently-optional query param
         self,
         epgp_service: NamedDependency[EpgpService],
-        limit: Annotated[int, QueryParameter(ge=1, le=MAX_LOOT_LIMIT, description="Max awards to return.")] = (
+        limit: Annotated[int, QueryParameter(ge=1, le=MAX_LOOT_LIMIT, description="Awards per page.")] = (
             DEFAULT_LOOT_LIMIT
         ),
+        page: Annotated[int, QueryParameter(ge=1, description="Which page to return, starting at 1.")] = 1,
         item_id: Annotated[
             int | None, QueryParameter(gt=0, description="Only return awards of this item, by its game ID.")
         ] = None,
+        member_id: Annotated[
+            int | None, Parameter(description="Only return awards won by this member, via any linked character.")
+        ] = None,
+        character_name: Annotated[
+            str | None, Parameter(description="Only return awards won by this exact character name.")
+        ] = None,
+        response: Annotated[LootResponse | None, Parameter(description="Only return awards with this response.")] = (
+            None
+        ),
+        instance_name: Annotated[
+            str | None, Parameter(description="Only return awards from this exact instance name.")
+        ] = None,
+        encounter_name: Annotated[
+            str | None, Parameter(description="Only return awards from this exact boss name.")
+        ] = None,
+        q: Annotated[
+            str | None, Parameter(description="Only return awards whose item name contains this, case-insensitive.")
+        ] = None,
+        since: Annotated[datetime | None, Parameter(description="Only return awards at or after this time.")] = None,
+        before: Annotated[datetime | None, Parameter(description="Only return awards at or before this time.")] = (
+            None
+        ),
+        voided: Annotated[
+            bool | None,
+            QueryParameter(description="Only voided awards if true, only live ones if false; both if omitted."),
+        ] = None,
     ) -> EpgpLootPage:
-        return await epgp_service.get_loot(limit=limit, item_id=item_id)
+        return await epgp_service.get_loot(
+            limit=limit,
+            page=page,
+            item_id=item_id,
+            member_id=member_id,
+            character_name=character_name,
+            response=response,
+            instance_name=instance_name,
+            encounter_name=encounter_name,
+            q=q,
+            since=since,
+            before=before,
+            voided=voided,
+        )
 
     @get(
         "/progression",

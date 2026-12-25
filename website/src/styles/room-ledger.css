@@ -111,75 +111,100 @@
   margin-top: clamp(24px, 2.4vw, 36px);
 }
 
-/* ——— Recent loot: a compact list of rows, item-quality colored ——— */
-.loot-list {
-  display: grid;
-  gap: 10px;
-  margin-top: clamp(18px, 1.8vw, 24px);
+/* ——— Loot history: filter form, a searchable/paged table, a per-raider aggregate list, CSV export ——— */
+.loot-filters .form-row {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
-.loot-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.6fr) auto;
+.loot-filter-voided-field {
+  display: flex;
+  align-items: flex-end;
+}
+.loot-filter-voided-field label {
+  display: flex;
   align-items: center;
-  gap: 8px 18px;
-  padding: 10px 14px;
-  border: 1px solid var(--stone-2);
-  background: rgba(10, 16, 29, 0.4);
+  gap: 6px;
 }
-.loot-row.is-voided {
-  opacity: 0.45;
-  text-decoration: line-through;
+#loot-view-tabs {
+  margin-top: clamp(14px, 1.6vw, 20px);
 }
-.loot-item {
+.loot-count {
+  margin: clamp(14px, 1.6vw, 20px) 0 8px;
+  color: var(--mist-2);
+  font-size: 13px;
+}
+.loot-full-table {
+  min-width: 760px;
+}
+.loot-item-cell {
   font-family: var(--serif);
+  max-width: 260px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.loot-winner {
-  color: var(--ink);
-}
-.loot-meta {
-  color: var(--mist-2);
-  font-size: 13px;
-}
-.loot-when {
-  color: var(--mist-2);
-  font-size: 12px;
-  text-align: right;
-  white-space: nowrap;
+.loot-full-table tr.is-voided {
+  opacity: 0.45;
+  text-decoration: line-through;
 }
 .loot-reason {
-  grid-column: 1 / -1;
+  display: block;
+  margin-top: 2px;
   color: var(--mist-2);
   font-size: 12px;
   font-style: italic;
+  text-decoration: none;
 }
-@media (max-width: 680px) {
-  .loot-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "item when"
-      "winner winner"
-      "meta meta"
-      "reason reason";
-    row-gap: 4px;
-  }
-  .loot-item {
-    grid-area: item;
-  }
-  .loot-when {
-    grid-area: when;
-  }
-  .loot-winner {
-    grid-area: winner;
-  }
-  .loot-meta {
-    grid-area: meta;
-  }
-  .loot-reason {
-    grid-area: reason;
-  }
+.loot-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(14px, 1.6vw, 20px);
+}
+#loot-page-indicator {
+  color: var(--mist-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.loot-raiders-list {
+  display: grid;
+  gap: 2px;
+  margin-top: clamp(14px, 1.6vw, 20px);
+}
+.loot-raider-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--stone-2);
+}
+.loot-raider-drill {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--gold-2);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.loot-raider-drill:hover,
+.loot-raider-drill:focus-visible {
+  color: var(--gold);
+}
+.loot-raider-name {
+  font-family: var(--serif);
+  color: var(--ink);
+}
+.loot-raider-meta {
+  color: var(--mist-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* ——— Progression: one sub-chamber per instance, a flat list of encounter rows ——— */

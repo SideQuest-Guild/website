@@ -802,7 +802,8 @@ test.describe("ledger", () => {
     await page.goto("/ledger/");
     await expect(page.locator("#standings-rows tr:not(.detail-row)")).toHaveCount(5);
     await expect(page.locator("#rules-body")).toContainText("Boss kill");
-    await expect(page.locator("#loot-list")).toContainText("Glory of the Defender");
+    await expect(page.locator("#loot-table-rows")).toContainText("Glory of the Defender");
+    await expect(page.locator("#loot-count")).toContainText("3 matching");
     await expect(page.locator("#progression-body")).toContainText("Hyjal Summit");
     await expect(page.locator(".ledger-table tr.is-you")).toHaveCount(0);
   });
@@ -862,6 +863,77 @@ test.describe("ledger", () => {
     await page.locator("#calc-a-ep").fill("200");
     await page.locator("#calc-a-gp").fill("100");
     await expect(page.locator("#calc-result")).toContainText("170.0"); // 200 * 0.85, no raid ticked
+  });
+
+  test("loot history can be searched, filtered by winner and response, and reset", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto("/ledger/");
+    await expect(page.locator("#loot-table-rows tr")).toHaveCount(3);
+
+    await page.locator("#loot-filter-q").fill("signet");
+    await expect(page.locator("#loot-count")).toContainText("No matching awards");
+    await expect(page.locator("#loot-table-rows")).toContainText("No loot matches these filters");
+
+    await page.locator("#loot-filter-voided").check();
+    await expect(page.locator("#loot-table-rows")).toContainText("Signet of Unshakable Faith");
+    await expect(page.locator("#loot-count")).toContainText("1 matching");
+
+    await page.locator("#loot-filter-voided").uncheck();
+    await page.locator("#loot-filter-q").fill("thunderfury");
+    await expect(page.locator("#loot-table-rows")).toContainText("Thunderfury");
+    await expect(page.locator("#loot-table-rows")).toContainText("Only one in the raid with the quest chain started.");
+    await expect(page.locator("#loot-count")).toContainText("1 matching");
+
+    await page.locator("#loot-filter-q").fill("");
+    await page.locator("#loot-filter-response").selectOption("os");
+    await expect(page.locator("#loot-table-rows tr")).toHaveCount(1);
+    await expect(page.locator("#loot-table-rows")).toContainText("Cloak of Autumn's Child");
+
+    await page.locator("#loot-filter-reset").click();
+    await expect(page.locator("#loot-table-rows tr")).toHaveCount(3);
+  });
+
+  test("loot history's raider view aggregates a winner's items and drills back into the table", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(null);
+    await page.goto("/ledger/");
+    await page.locator("#loot-view-raiders-tab").click();
+    await expect(page.locator("#loot-raiders-list")).toContainText("Quest Guide");
+    const questGuideRow = page.locator("#loot-raiders-list .loot-raider-row", { hasText: "Quest Guide" });
+    await expect(questGuideRow).toContainText("2 items");
+    await expect(questGuideRow).toContainText("400 GP");
+
+    await questGuideRow.getByRole("button", { name: "Quest Guide" }).click();
+    await expect(page.locator("#loot-table-view")).toBeVisible();
+    await expect(page.locator("#loot-table-rows tr")).toHaveCount(2);
+    await expect(page.locator("#loot-table-rows")).toContainText("Glory of the Defender");
+    await expect(page.locator("#loot-table-rows")).toContainText("Thunderfury");
+  });
+
+  test("my awards selects the signed-in raider across views and reset restores all winners", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    await page.goto("/ledger/");
+    await page.getByRole("button", { name: "My awards" }).click();
+    await expect(page.locator("#loot-table-rows tr")).toHaveCount(1);
+    await expect(page.locator("#loot-table-rows")).toContainText("Cloak of Autumn's Child");
+    await page.locator("#loot-view-raiders-tab").click();
+    await expect(page.locator("#loot-raiders-list .loot-raider-row")).toHaveCount(1);
+    await page.locator("#loot-filter-reset").click();
+    await expect(page.locator("#loot-raiders-list .loot-raider-row")).toHaveCount(2);
+  });
+
+  test("loot history's CSV export downloads the currently filtered awards", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto("/ledger/");
+    await page.locator("#loot-filter-response").selectOption("os");
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#loot-export-csv").click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/^sidequest-loot-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(await download.failure()).toBeNull();
+    await expect(page.locator("#loot-status")).toContainText("Exported 1 award");
   });
 });
 

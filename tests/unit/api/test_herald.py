@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 
 from sidequest_api.domain.weekly import schemas, services
 from sidequest_api.domain.weekly.handbook import LESSONS
+from sidequest_common.models import HeraldEntry, Member
 from tests.conftest import GUILD_ID, TEST_API_KEY
 from tests.unit.api.conftest import OFFICER_ROLE_ID, login_as
 
@@ -191,6 +192,30 @@ async def test_reader_and_officer_boundaries(member_client, discord_state, monke
     assert "Rook won 5 gold" in str(queue["issue"])
     assert queue["rewards"] == [{"discord_id": "12", "title": "Cartographer"}]
     assert "A letter for officer review" not in str(queue)
+
+
+async def test_removal_after_preview_excludes_a_discord_member_at_press_time(db_sessionmaker, monkeypatch):
+    monkeypatch.setattr(services, "now", lambda: MONDAY)
+    async with db_sessionmaker() as session:
+        first = (await services.dispatch(session, GUILD_ID)).issue
+        member = Member(discord_id=42, username="Former", is_guild_member=True)
+        session.add(member)
+        await session.flush()
+        quip = HeraldEntry(week=first.week, member_id=member.id, kind="quip", value="At the tavern")
+        session.add_all([quip, HeraldEntry(week=first.week, member_id=member.id, kind="quiz", value="1", correct=True)])
+        await session.flush()
+        draft = (await services.desk(session, GUILD_ID)).draft
+        draft.quip_ids = [quip.id]
+        preview = await services.desk(session, GUILD_ID, draft)
+        assert "At the tavern" in preview.preview.model_dump_json()
+        member.roster_removed_at = MONDAY + timedelta(days=1)
+        await session.flush()
+        monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=7))
+        result = await services.dispatch(session, GUILD_ID)
+        assert result.issue.number == 2
+        assert "At the tavern" not in result.issue.model_dump_json()
+        assert "Former won" not in result.issue.model_dump_json()
+        assert not result.rewards
 
 
 async def test_corrected_issue_targets_original_message_until_acknowledged(db_sessionmaker, monkeypatch):

@@ -21,6 +21,7 @@ from sqlalchemy import delete, func, or_, select
 from wow import NotFoundError, WowError
 
 from sidequest_api.domain.characters.battlenet_recipes import translate_recipe
+from sidequest_api.domain.characters.recognition import pending_recognition
 from sidequest_api.domain.recruitment.services import RecruitmentService
 from sidequest_api.lib.game_data import battlenet_error
 from sidequest_api.lib.roster import confirm_roster
@@ -726,6 +727,7 @@ class CharactersService(SQLAlchemyAsyncRepositoryService[BattlenetCharacter]):
             if not was_in_roster and not first_sync:
                 joined.append(full_name(row.name, row.surname))
                 row.joined_roster_at = now
+                row.officer_recognition = None
             row.in_roster = True
             row.left_roster_at = None
             row.guild_rank = member.rank
@@ -756,6 +758,7 @@ class CharactersService(SQLAlchemyAsyncRepositoryService[BattlenetCharacter]):
             characters_linked=linked,
             members_linked=members_linked,
             members_confirmed=members_confirmed,
+            recognition=await pending_recognition(session, now),
         )
 
     @staticmethod

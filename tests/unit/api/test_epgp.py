@@ -13,6 +13,7 @@ from sqlalchemy import func, select
 from sidequest_api.domain.epgp.services import decayed_amount, resets_since
 from sidequest_common.models import (
     BattlenetCharacter,
+    Encounter,
     EpgpDeviceAuthorization,
     EpgpImportAudit,
     EpgpLedgerEntry,
@@ -1133,6 +1134,77 @@ async def test_game_import_string_decodes_back_to_contract_shape(
         assert key in decoded
 
 
+async def test_game_import_sheet_loot_carries_id_character_and_council_fields(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """A member's on-demand sheet loot row round-trips the addon's own loot id (for dedupe against a row the
+    addon still holds pending/locally-undone), the winner's normalized character key, and -- on a council
+    award -- its reason/kind."""
+    await _login_officer(member_client, discord_state, discord_id=6650)
+    async with db_sessionmaker() as session:
+        member = Member(discord_id=6651, username="sheetwinner", is_guild_member=True, raid_status="raider")
+        session.add(member)
+        await session.flush()
+        character = WowCharacter(
+            name="Sheetwinner",
+            realm="Whitemane",
+            key=character_key("Sheetwinner-Whitemane"),
+            member_id=member.id,
+            is_main=True,
+            source="import",
+        )
+        session.add(character)
+        await session.flush()
+        session.add(
+            LootAward(
+                external_id="loot-sheet-council-1",
+                item_id=19019,
+                item_name="Demo Legendary",
+                quality=5,
+                inv_type="INVTYPE_WEAPONMAINHAND",
+                response="council",
+                gp=0,
+                at=PAST,
+                officer=RECORDER,
+                character_id=character.id,
+                council_reason="Only upgrade available",
+                council_kind="legendary",
+            )
+        )
+        session.add(
+            LootAward(
+                external_id="loot-sheet-ms-1",
+                item_id=20000,
+                item_name="Demo Chest Token",
+                quality=3,
+                inv_type="INVTYPE_CHEST",
+                response="ms",
+                gp=50,
+                at=PAST,
+                officer=RECORDER,
+                character_id=character.id,
+            )
+        )
+        await session.commit()
+        member_id = member.id
+
+    response = await member_client.get("/api/epgp/game-import")
+    assert response.status_code == 200
+    decoded = json.loads(base64.b64decode(response.json()["payload"][len("SQI1:") :]))
+    loot_rows = decoded["sheets"][str(member_id)]["loot"]
+    by_external_id = {row["id"]: row for row in loot_rows}
+
+    council_row = by_external_id["loot-sheet-council-1"]
+    assert council_row["character"] == character_key("Sheetwinner-Whitemane")
+    assert council_row["council_reason"] == "Only upgrade available"
+    assert council_row["council_kind"] == "legendary"
+
+    ms_row = by_external_id["loot-sheet-ms-1"]
+    assert ms_row["character"] == character_key("Sheetwinner-Whitemane")
+    assert ms_row["council_reason"] is None
+    assert ms_row["council_kind"] is None
+
+
 async def test_game_import_includes_non_role_kind_event(
     member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
@@ -1424,6 +1496,165 @@ async def test_loot_can_be_filtered_to_one_item(member_client: AsyncTestClient, 
     filtered = (await member_client.get("/api/epgp/loot", params={"item_id": wanted})).json()["items"]
 
     assert [item["item_id"] for item in filtered] == [wanted]
+
+
+async def _seed_loot_history(db_sessionmaker: async_sessionmaker[AsyncSession]) -> dict[str, Any]:
+    """Two members, two characters, one raid session/encounter, three awards (one voided) across two days."""
+    async with db_sessionmaker() as session:
+        member_a = Member(discord_id=6710, username="raiderA", is_guild_member=True, raid_status="raider")
+        member_b = Member(discord_id=6711, username="raiderB", is_guild_member=True, raid_status="raider")
+        session.add_all([member_a, member_b])
+        await session.flush()
+        char_a = WowCharacter(name="Raidera", realm="Whitemane", key="raidera-whitemane", member_id=member_a.id)
+        char_b = WowCharacter(name="Raiderb", realm="Whitemane", key="raiderb-whitemane", member_id=member_b.id)
+        session.add_all([char_a, char_b])
+        await session.flush()
+        raid = RaidSession(
+            external_id="hist-session-1",
+            instance_name="Blackwing Lair",
+            instance_id=469,
+            difficulty_id=0,
+            size=40,
+            recorder=RECORDER,
+            started_at=PAST - timedelta(days=2),
+            ended_at=PAST - timedelta(days=2, hours=-3),
+        )
+        session.add(raid)
+        await session.flush()
+        encounter = Encounter(
+            external_id="hist-encounter-1",
+            session_id=raid.id,
+            encounter_id=1,
+            name="Nefarian",
+            size=40,
+            difficulty_id=0,
+            success=True,
+            started_at=PAST - timedelta(days=2),
+            ended_at=PAST - timedelta(days=2, hours=-1),
+        )
+        session.add(encounter)
+        await session.flush()
+        awards = [
+            LootAward(
+                external_id="hist-loot-1",
+                session_id=raid.id,
+                encounter_id=encounter.id,
+                character_id=char_a.id,
+                item_id=101,
+                item_name="Crest of the Black Dragon Flight",
+                quality=4,
+                inv_type="INVTYPE_HEAD",
+                response="ms",
+                gp=100,
+                at=PAST - timedelta(days=2),
+                officer=RECORDER,
+            ),
+            LootAward(
+                external_id="hist-loot-2",
+                session_id=raid.id,
+                encounter_id=encounter.id,
+                character_id=char_b.id,
+                item_id=102,
+                item_name="Dragonslayer's Signet",
+                quality=3,
+                inv_type="INVTYPE_FINGER",
+                response="os",
+                gp=10,
+                at=PAST - timedelta(days=1),
+                officer=RECORDER,
+            ),
+            LootAward(
+                external_id="hist-loot-3",
+                session_id=raid.id,
+                encounter_id=encounter.id,
+                character_id=char_a.id,
+                item_id=103,
+                item_name="Bindings of the Windseeker",
+                quality=4,
+                inv_type="INVTYPE_HAND",
+                response="council",
+                gp=300,
+                at=PAST,
+                officer=RECORDER,
+                voided_at=PAST,
+                council_reason="Chase item, only one on the bindings quest.",
+                council_kind="chase",
+            ),
+        ]
+        session.add_all(awards)
+        await session.commit()
+        return {"member_a": member_a.id, "member_b": member_b.id}
+
+
+async def test_loot_reports_honest_total_and_page_count(
+    client: AsyncTestClient, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await _seed_loot_history(db_sessionmaker)
+
+    page = (await client.get("/api/epgp/loot", params={"limit": 1, "page": 1})).json()
+    assert page["total"] == 3
+    assert page["page_count"] == 3
+    assert page["page"] == 1
+    assert len(page["items"]) == 1
+    assert page["items"][0]["item_name"] == "Bindings of the Windseeker"  # newest first
+
+    second_page = (await client.get("/api/epgp/loot", params={"limit": 1, "page": 2})).json()
+    assert second_page["total"] == 3
+    assert second_page["items"][0]["item_name"] == "Dragonslayer's Signet"
+
+
+async def test_loot_can_be_filtered_by_response_member_instance_and_boss(
+    client: AsyncTestClient, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    ids = await _seed_loot_history(db_sessionmaker)
+
+    by_response = (await client.get("/api/epgp/loot", params={"response": "os"})).json()
+    assert [item["item_name"] for item in by_response["items"]] == ["Dragonslayer's Signet"]
+
+    by_member = (await client.get("/api/epgp/loot", params={"member_id": ids["member_a"]})).json()
+    assert by_member["total"] == 2
+    assert {item["item_name"] for item in by_member["items"]} == {
+        "Crest of the Black Dragon Flight",
+        "Bindings of the Windseeker",
+    }
+
+    by_instance = (await client.get("/api/epgp/loot", params={"instance_name": "Blackwing Lair"})).json()
+    assert by_instance["total"] == 3
+    no_instance = (await client.get("/api/epgp/loot", params={"instance_name": "Naxxramas"})).json()
+    assert no_instance == {"items": [], "page": 1, "page_count": 1, "total": 0}
+
+    by_boss = (await client.get("/api/epgp/loot", params={"encounter_name": "Nefarian"})).json()
+    assert by_boss["total"] == 3
+
+
+async def test_loot_can_be_searched_by_item_name_and_filtered_by_date_range_and_voided(
+    client: AsyncTestClient, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await _seed_loot_history(db_sessionmaker)
+
+    searched = (await client.get("/api/epgp/loot", params={"q": "dragon"})).json()
+    assert {item["item_name"] for item in searched["items"]} == {
+        "Crest of the Black Dragon Flight",
+        "Dragonslayer's Signet",
+    }
+
+    ranged = (
+        await client.get(
+            "/api/epgp/loot",
+            params={"since": (PAST - timedelta(days=1, hours=1)).isoformat(), "before": PAST.isoformat()},
+        )
+    ).json()
+    assert {item["item_name"] for item in ranged["items"]} == {
+        "Dragonslayer's Signet",
+        "Bindings of the Windseeker",
+    }
+
+    live_only = (await client.get("/api/epgp/loot", params={"voided": "false"})).json()
+    assert all(not item["voided"] for item in live_only["items"])
+    assert live_only["total"] == 2
+
+    voided_only = (await client.get("/api/epgp/loot", params={"voided": "true"})).json()
+    assert [item["item_name"] for item in voided_only["items"]] == ["Bindings of the Windseeker"]
 
 
 # --- device authorizations: browser sign-in for SideQuest Companion ------------------------------------------

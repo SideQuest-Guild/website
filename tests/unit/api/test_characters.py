@@ -9,7 +9,16 @@ from litestar.testing import AsyncTestClient
 from sqlalchemy import select, update
 
 from sidequest_api.app import create_app
-from sidequest_common.models import BattlenetCharacter, GuildEvent, GuildRecruit, Member, WowCharacter
+from sidequest_common.models import (
+    BattlenetCharacter,
+    GuildEvent,
+    GuildLogEntry,
+    GuildRank,
+    GuildRecruit,
+    Member,
+    MemberBadge,
+    WowCharacter,
+)
 from sidequest_common.settings import APISettings, DatabaseSettings, WebSettings
 from tests.conftest import GUILD_ID, TEST_API_KEY
 from tests.unit.api.conftest import OFFICER_ROLE_ID, _discord_transport, login_as
@@ -63,6 +72,7 @@ async def test_the_roster_sync_stores_every_member_and_the_published_profiles(
         "characters_linked": 0,
         "members_linked": 0,
         "members_confirmed": 0,
+        "recognition": [],
     }
     roster = (await characters_client.get("/api/characters/")).json()
     assert [(row["name"], row["guild_rank"]) for row in roster][:3] == [("Zach", 0), ("Legs", 1), ("Terrorskull", 2)]
@@ -528,6 +538,80 @@ async def test_reaching_level_40_or_60_queues_one_milestone_for_the_bot(
     assert {row["slug"] for row in public} == {"climber-up", "rocket-fast"}
     wrong_guild = "/api/guilds/1/characters/milestones/pending"
     assert (await characters_client.get(wrong_guild, headers=BOT)).status_code == 404
+
+
+async def test_officer_recognition_is_private_and_independent_of_public_milestones(
+    characters_client: AsyncTestClient, battlenet: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    battlenet["roster"] += [
+        roster_member("River", "Song", rank=7, level=59),
+        roster_member("Already", "There", rank=7, level=60),
+        roster_member("Another", "Alt", rank=9, level=59),
+    ]
+    async with db_sessionmaker() as session:
+        session.add(GuildRank(rank_index=7, name="Adventurer"))
+        session.add(GuildRank(rank_index=9, name="Alternate Path"))
+        await session.commit()
+
+    async def reminders() -> list[dict]:
+        return (await characters_client.post(SYNC, headers=BOT)).json()["recognition"]
+
+    assert await reminders() == []
+    _level(battlenet, "river-song", 60)
+    _level(battlenet, "another-alt", 60)
+    items = await reminders()
+    assert [(r["name"], r["hit_60"], r["promotion"]) for r in items] == [("River Song", True, None)]
+    url = f"/api/guilds/{GUILD_ID}/characters/recognition/posted"
+    body = {"items": items, "discord_message_id": 999}
+    assert (await characters_client.post(url, json=body)).status_code == 401
+    assert (
+        await characters_client.post("/api/guilds/1/characters/recognition/posted", headers=BOT, json=body)
+    ).status_code == 404
+    assert await reminders() == items
+    assert (await characters_client.post(url, headers=BOT, json=body)).status_code == 204
+    assert await reminders() == []
+    public = await characters_client.get(f"/api/guilds/{GUILD_ID}/characters/milestones/pending", headers=BOT)
+    assert "river-song" in {r["slug"] for r in public.json()}
+
+
+async def test_rank_review_checks_the_latest_join_badges_level_and_live_rank(
+    characters_client: AsyncTestClient, battlenet: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    main = roster_member("River", "Song", rank=8, level=59)
+    battlenet["roster"].extend([main, roster_member("Other", "Song", rank=8, level=60)])
+    now = datetime.now(UTC)
+    async with db_sessionmaker() as session:
+        member = Member(discord_id=9104, username="river", is_guild_member=True)
+        session.add(member)
+        await session.flush()
+        session.add_all(
+            [
+                GuildRank(rank_index=8, name="New Arrival"),
+                GuildRank(rank_index=4, name="Seasoned Advent"),
+                WowCharacter(name="River", realm="", key="river-song", member_id=member.id, is_main=True),
+                WowCharacter(name="Other", realm="", key="other-song", member_id=member.id),
+                MemberBadge(member_id=member.id, badge_id="first_steps", earned_at=now),
+                MemberBadge(member_id=member.id, badge_id="raid_regular", earned_at=now),
+                GuildLogEntry(kind="join", actor="River Song", at=now - timedelta(days=30), recorder="Officer"),
+                GuildLogEntry(kind="join", actor="River-Song", at=now - timedelta(days=13), recorder="Officer"),
+            ]
+        )
+        await session.commit()
+
+    async def reminders() -> list[dict]:
+        return (await characters_client.post(SYNC, headers=BOT)).json()["recognition"]
+
+    assert await reminders() == []
+    async with db_sessionmaker() as session:
+        await session.execute(
+            update(GuildLogEntry).where(GuildLogEntry.actor == "River-Song").values(at=now - timedelta(days=14))
+        )
+        await session.commit()
+    assert [(r["name"], r["promotion"]) for r in await reminders()] == [("River Song", "Adventurer")]
+    _level(battlenet, "river-song", 60)
+    assert [(r["hit_60"], r["promotion"]) for r in await reminders()] == [(True, "Seasoned Adventurer")]
+    main["rank"] = 4
+    assert await reminders() == []
 
 
 async def test_officers_vet_a_recruit_by_setting_their_battlenet_character(

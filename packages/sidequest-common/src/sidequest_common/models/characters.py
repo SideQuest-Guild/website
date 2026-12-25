@@ -40,6 +40,8 @@ class BattlenetCharacter(UUIDAuditBase):
     guild_rank: Mapped[int | None] = mapped_column(Integer, default=None)
     joined_roster_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
     left_roster_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
+    officer_recognition: Mapped[dict[str, int] | None] = mapped_column(JsonB, default=None)
+    """Private Discord message IDs by milestone or recommended rank, for this guild membership only."""
     profile_found: Mapped[bool] = mapped_column(Boolean, default=False)
     item_level: Mapped[int | None] = mapped_column(Integer, default=None)
     achievement_points: Mapped[int | None] = mapped_column(Integer, default=None)

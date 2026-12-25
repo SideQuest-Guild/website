@@ -381,14 +381,26 @@ class GameImportLedgerEntry(BaseModel):
 
 
 class GameImportLootEntry(BaseModel):
-    """One loot row in a member's on-demand sheet."""
+    """One loot row in a member's on-demand sheet.
 
+    ``id`` is the addon's own loot row id (``LootAward.external_id``), carried through so the addon can dedupe
+    this synced row against one it still holds pending/locally-undone; ``None`` only for a sheet cached from
+    before this field existed. ``character`` is the normalized character key (``WowCharacter.key``, the same
+    lowercase form every other game-import character field already uses), or ``None`` when the award's
+    character link is unknown/unresolved -- the addon must not invent a winner for those. ``council_reason``/
+    ``council_kind`` are present only on ``response = "council"`` rows.
+    """
+
+    id: str | None = None
     at: int
     item_id: int
     item_name: str
     quality: int
     gp: int = Field(description="Gear points (GP) this item cost.")
     response: str
+    character: str | None = None
+    council_reason: str | None = None
+    council_kind: str | None = None
 
 
 class GameImportSheet(BaseModel):

@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 from sidequest_api.domain.weekly.stories import stories
 from sidequest_common import models
 from sidequest_common.models import (
+    BattlenetCharacter,
     CharacterMilestone,
     EventSignup,
     GuildEvent,
@@ -28,6 +29,17 @@ START = datetime(2026, 12, 14, 0, tzinfo=UTC)
 END = START + timedelta(days=7)
 INSIDE = START + timedelta(days=2)
 BEFORE = START - timedelta(days=1)
+
+
+def _character(name: str, surname: str, blizzard_id: int, *, current: bool = True) -> BattlenetCharacter:
+    return BattlenetCharacter(
+        slug=f"{name}-{surname}".lower(),
+        name=name,
+        surname=surname,
+        blizzard_id=blizzard_id,
+        level=60,
+        in_roster=current,
+    )
 
 
 def _titles(sections: list) -> list[str]:
@@ -51,17 +63,21 @@ async def test_milestones_section_lists_level_ups_in_window(
     async with db_sessionmaker() as session:
         session.add_all(
             [
+                _character("Legs", "Behindhead", 1),
+                _character("Old", "Timer", 2),
+                _character("Former", "Raider", 3, current=False),
                 CharacterMilestone(
                     slug="legs-behindhead", name="Legs", surname="Behindhead", level=60, reached_at=INSIDE
                 ),
+                CharacterMilestone(slug="former-raider", name="Former", surname="Raider", level=40, reached_at=INSIDE),
+                CharacterMilestone(slug="not-found", name="Not", surname="Found", level=60, reached_at=INSIDE),
                 CharacterMilestone(slug="old-timer", name="Old", surname="Timer", level=60, reached_at=BEFORE),
             ]
         )
         await session.commit()
         sections = await stories(session, START, END, 1)
     milestones = _section(sections, "Milestones")
-    assert milestones.lines == [milestones.lines[0]]
-    assert milestones.lines[0].text == "Legs-Behindhead reached level 60"
+    assert [line.text for line in milestones.lines] == ["Legs-Behindhead reached level 60"]
 
 
 async def test_roster_section_combines_joins_and_trials(db_sessionmaker: async_sessionmaker[AsyncSession]) -> None:
@@ -84,6 +100,15 @@ async def test_roster_section_combines_joins_and_trials(db_sessionmaker: async_s
                 raid_status="trial",
                 trial_started_at=INSIDE,
                 roster_confirmed_at=INSIDE,
+            )
+        )
+        session.add(
+            Member(
+                discord_id=9003,
+                username="Former",
+                is_guild_member=True,
+                trial_started_at=INSIDE,
+                roster_removed_at=INSIDE + timedelta(days=1),
             )
         )
         # Outside the window: must not appear.
@@ -200,8 +225,25 @@ async def test_solo_pugs_do_not_earn_or_preempt_guild_credit(db_sessionmaker: as
 async def test_standout_loot_ranks_by_quality(db_sessionmaker: async_sessionmaker[AsyncSession]) -> None:
     async with db_sessionmaker() as session:
         character = WowCharacter(name="Legs", surname="Behindhead", realm="Whitemane", key="legs-behindhead")
-        session.add(character)
+        former = WowCharacter(name="Former", surname="Raider", realm="Whitemane", key="former-raider")
+        session.add_all(
+            [character, former, _character("Legs", "Behindhead", 1), _character("Former", "Raider", 2, current=False)]
+        )
         await session.flush()
+        session.add(
+            LootAward(
+                external_id="loot-legendary",
+                character_id=former.id,
+                item_id=3,
+                item_name="Sulfuras",
+                quality=5,
+                inv_type="INVTYPE_WEAPONMAINHAND",
+                response="main spec",
+                gp=50,
+                at=INSIDE,
+                officer="Officer",
+            )
+        )
         session.add(
             LootAward(
                 external_id="loot-epic-1",
@@ -233,7 +275,10 @@ async def test_standout_loot_ranks_by_quality(db_sessionmaker: async_sessionmake
         await session.commit()
         sections = await stories(session, START, END, 1)
     loot = _section(sections, "Standout Loot")
-    assert loot.lines[0].text == "Legs-Behindhead won Thunderfury (Epic)"
+    assert [line.text for line in loot.lines] == [
+        "Legs-Behindhead won Thunderfury (Epic)",
+        "Legs-Behindhead won Worn Boots (Common)",
+    ]
 
 
 async def test_market_movement_uses_two_weeks_of_daily_lows(db_sessionmaker: async_sessionmaker[AsyncSession]) -> None:

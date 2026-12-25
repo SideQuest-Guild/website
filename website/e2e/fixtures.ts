@@ -676,9 +676,50 @@ export const test = base.extend<{ site: Site }>({
       }
       if (path === "/api/epgp/loot" && method === "GET") {
         const itemId = url.searchParams.get("item_id");
-        const limit = Number(url.searchParams.get("limit") ?? 0) || undefined;
-        const items = itemId ? EPGP_LOOT.filter((item) => item.item_id === Number(itemId)) : EPGP_LOOT;
-        return json(route, { items: limit ? items.slice(0, limit) : items });
+        const memberId = url.searchParams.get("member_id");
+        const responseFilter = url.searchParams.get("response");
+        const instanceName = url.searchParams.get("instance_name");
+        const encounterName = url.searchParams.get("encounter_name");
+        const q = url.searchParams.get("q")?.toLowerCase();
+        const since = url.searchParams.get("since");
+        const before = url.searchParams.get("before");
+        const voided = url.searchParams.get("voided");
+        const limit = Number(url.searchParams.get("limit") ?? 50) || 50;
+        const page = Number(url.searchParams.get("page") ?? 1) || 1;
+        let items = EPGP_LOOT;
+        if (itemId) {
+          items = items.filter((item) => item.item_id === Number(itemId));
+        }
+        if (memberId) {
+          items = items.filter((item) => item.member_id === Number(memberId));
+        }
+        if (responseFilter) {
+          items = items.filter((item) => item.response === responseFilter);
+        }
+        if (instanceName) {
+          items = items.filter((item) => item.instance_name === instanceName);
+        }
+        if (encounterName) {
+          items = items.filter((item) => item.encounter_name === encounterName);
+        }
+        if (q) {
+          items = items.filter((item) => item.item_name.toLowerCase().includes(q));
+        }
+        if (since) {
+          items = items.filter((item) => item.at >= since);
+        }
+        if (before) {
+          items = items.filter((item) => item.at <= before);
+        }
+        if (voided === "true") {
+          items = items.filter((item) => item.voided);
+        } else if (voided === "false") {
+          items = items.filter((item) => !item.voided);
+        }
+        const total = items.length;
+        const pageCount = Math.max(1, Math.ceil(total / limit));
+        const paged = items.slice((page - 1) * limit, page * limit);
+        return json(route, { items: paged, page, page_count: pageCount, total });
       }
       if (path === "/api/epgp/ledger" && method === "GET") {
         const memberId = url.searchParams.get("member_id");

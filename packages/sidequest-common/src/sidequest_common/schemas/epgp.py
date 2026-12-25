@@ -599,9 +599,16 @@ class EpgpLootRow(BaseModel):
 
 
 class EpgpLootPage(BaseModel):
-    """Response for ``GET /api/epgp/loot`` (public), newest first."""
+    """Response for ``GET /api/epgp/loot`` (public), newest first, one page of the filtered set.
+
+    ``page``/``page_count``/``total`` cover the whole filtered set, not just ``items``, so a client can page
+    through or report everything matching without silently truncating it.
+    """
 
     items: list[EpgpLootRow]
+    page: int = Field(default=1, description="This page's number, starting at 1.")
+    page_count: int = Field(default=1, description="How many pages match the filters, at this page size.")
+    total: int = Field(default=0, description="Total awards matching the filters, across every page.")
 
 
 class EpgpProgressionEncounter(BaseModel):

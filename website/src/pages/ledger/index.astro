@@ -23,8 +23,8 @@ import "../../styles/room-ledger.css";
       15% at each weekly reset — the numbers below already account for that.
     </p>
     <p class="aside">
-      Click a name below for their EP/GP history, or use the <a href="#h-calculator">calculator</a> to plan your next
-      raid.
+      Click a name for EP/GP history, check <a href="#h-loot">loot history</a> or use the
+      <a href="#h-calculator">calculator</a> to plan your next raid.
     </p>
     <div class="ledger-table-wrap">
       <table class="ledger-table" id="standings-table">
@@ -181,9 +181,126 @@ import "../../styles/room-ledger.css";
 
   <section class="chamber" aria-labelledby="h-loot">
     <h2 class="chamber-title" id="h-loot">
-      Recent loot
+      Loot history
     </h2>
-    <ul class="loot-list" id="loot-list" aria-label="Recent loot"></ul>
+    <p class="aside">Find a drop or compare awards by raider. Council awards include the reason for the decision.</p>
+
+    <form class="form loot-filters" id="loot-filter-form">
+      <div class="form-row">
+        <div class="field">
+          <label for="loot-filter-q">Item name</label>
+          <input id="loot-filter-q" type="search" placeholder="Search item…" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="loot-filter-winner">Winner</label>
+          <select id="loot-filter-winner">
+            <option value="">Everyone</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="loot-filter-response">Response</label>
+          <select id="loot-filter-response">
+            <option value="">Any response</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="loot-filter-instance">Instance</label>
+          <select id="loot-filter-instance">
+            <option value="">Any instance</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="loot-filter-boss">Boss</label>
+          <select id="loot-filter-boss">
+            <option value="">Any boss</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="loot-filter-since">From</label>
+          <input id="loot-filter-since" type="date" />
+        </div>
+        <div class="field">
+          <label for="loot-filter-before">To</label>
+          <input id="loot-filter-before" type="date" />
+        </div>
+        <div class="field loot-filter-voided-field">
+          <label for="loot-filter-voided">
+            <input id="loot-filter-voided" type="checkbox" />
+            Include voided
+          </label>
+        </div>
+      </div>
+      <p class="form-actions">
+        <button type="button" class="btn-quiet btn-small" id="loot-mine" hidden>
+          My awards
+        </button>
+        <button type="button" class="btn-quiet btn-small" id="loot-filter-reset">
+          Reset filters
+        </button>
+      </p>
+    </form>
+
+    <div class="tabs" role="tablist" aria-label="Loot view" id="loot-view-tabs">
+      <button type="button" role="tab" id="loot-view-table-tab" aria-selected="true" aria-controls="loot-table-view">
+        All loot
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="loot-view-raiders-tab"
+        aria-selected="false"
+        aria-controls="loot-raiders-view"
+      >
+        By raider
+      </button>
+    </div>
+
+    <p class="status" id="loot-status" role="status" aria-live="polite"></p>
+
+    <div id="loot-table-view" role="tabpanel" aria-labelledby="loot-view-table-tab">
+      <p class="loot-count" id="loot-count" aria-live="polite"></p>
+      <div class="ledger-table-wrap">
+        <table class="ledger-table loot-full-table" id="loot-table">
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">Item</th>
+              <th scope="col">Winner</th>
+              <th scope="col">Response</th>
+              <th scope="col" class="num">
+                GP
+              </th>
+              <th scope="col">Instance</th>
+              <th scope="col">Boss</th>
+            </tr>
+          </thead>
+          <tbody id="loot-table-rows"></tbody>
+        </table>
+      </div>
+      <p class="form-actions loot-pager">
+        <button type="button" class="btn-quiet btn-small" id="loot-prev-page" disabled>
+          Previous
+        </button>
+        <span id="loot-page-indicator" aria-live="polite"></span>
+        <button type="button" class="btn-quiet btn-small" id="loot-next-page" disabled>
+          Next
+        </button>
+      </p>
+    </div>
+
+    <div id="loot-raiders-view" role="tabpanel" aria-labelledby="loot-view-raiders-tab" hidden>
+      <p class="aside">
+        Items won and GP spent per raider, for whatever filters are set above — pick a date range for one raid night, or
+        leave it open for all of it. Click a name to see just their items in the table.
+      </p>
+      <ol class="loot-raiders-list" id="loot-raiders-list" aria-label="Loot by raider"></ol>
+    </div>
+
+    <p class="form-actions">
+      <button type="button" class="btn-quiet" id="loot-export-csv">
+        Export filtered loot (CSV)
+      </button>
+    </p>
   </section>
 
   <section class="chamber" aria-labelledby="h-progression">
@@ -211,7 +328,9 @@ import "../../styles/room-ledger.css";
     normalizeClass,
     type EpgpLedgerEntry,
     type EpgpLedgerPage,
+    type EpgpLootFilters,
     type EpgpLootItem,
+    type EpgpLootResponseKind,
     type EpgpProgressionInstance,
     type EpgpRules,
     type EpgpStandingRow,
@@ -385,32 +504,167 @@ import "../../styles/room-ledger.css";
       </dl>`;
   }
 
-  function lootRow(item: EpgpLootItem): string {
-    const quality = QUALITY_NAMES[item.quality] ?? "common";
-    const where = [item.instance_name, item.encounter_name].filter(Boolean).join(" \u2013 ");
-    const winner = escapeHtml(item.member_name ?? item.character);
-    const reason =
-      item.response === "council" && item.council_reason
-        ? `<span class="loot-reason">Reason: ${escapeHtml(item.council_reason)}</span>`
-        : "";
-    return `
-      <li class="loot-row${item.voided ? " is-voided" : ""}">
-        <span class="loot-item">${itemLink(item.item_id, item.item_name, quality)}</span>
-        <span class="loot-winner">${winner}</span>
-        <span class="loot-meta">${escapeHtml(RESPONSE_LABELS[item.response] ?? item.response)} \u00b7 ${item.gp} GP${where ? ` \u00b7 ${escapeHtml(where)}` : ""}</span>
-        ${reason}
-        <span class="loot-when">${new Date(item.at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</span>
-      </li>`;
+  // The table is paged. Raid totals and CSV share a bounded result and disclose any truncation.
+
+  const LOOT_PAGE_SIZE = 25;
+  const LOOT_FETCH_PAGE_SIZE = 200;
+  const LOOT_FETCH_CAP = 2000;
+  const CSV_RISKY_PREFIX = /^\s*[=+\-@]|^[\t\r\n]/;
+
+  function currentLootFilters(): EpgpLootFilters {
+    const winner = requireElement<HTMLSelectElement>("loot-filter-winner").value;
+    const response = requireElement<HTMLSelectElement>("loot-filter-response").value;
+    const instance = requireElement<HTMLSelectElement>("loot-filter-instance").value;
+    const boss = requireElement<HTMLSelectElement>("loot-filter-boss").value;
+    const q = requireElement<HTMLInputElement>("loot-filter-q").value.trim();
+    const since = requireElement<HTMLInputElement>("loot-filter-since").value;
+    const before = requireElement<HTMLInputElement>("loot-filter-before").value;
+    const includeVoided = requireElement<HTMLInputElement>("loot-filter-voided").checked;
+    const filters: EpgpLootFilters = {};
+    if (winner) {
+      filters.member_id = Number(winner);
+    }
+    if (response) {
+      filters.response = response as EpgpLootResponseKind;
+    }
+    if (instance) {
+      filters.instance_name = instance;
+    }
+    if (boss) {
+      filters.encounter_name = boss;
+    }
+    if (q) {
+      filters.q = q;
+    }
+    if (since) {
+      filters.since = `${since}T00:00:00.000Z`;
+    }
+    if (before) {
+      filters.before = `${before}T23:59:59.999Z`;
+    }
+    if (!includeVoided) {
+      filters.voided = false;
+    }
+    return filters;
   }
 
-  function renderLoot(items: EpgpLootItem[]): void {
-    const list = requireElement("loot-list");
-    const live = items.filter((item) => !item.voided);
-    list.innerHTML =
-      live.length > 0
-        ? live.map(lootRow).join("")
-        : `<li class="ledger-empty">No raids recorded yet. Loot shows up here once an officer syncs a raid night.</li>`;
-    refreshWowheadLinks();
+  function lootFiltersKey(filters: EpgpLootFilters): string {
+    return JSON.stringify(filters, Object.keys(filters).toSorted());
+  }
+
+  function buildLootParams(filters: EpgpLootFilters, extra: Record<string, string | number>): string {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value !== undefined && value !== "") {
+        params.set(key, String(value));
+      }
+    }
+    for (const [key, value] of Object.entries(extra)) {
+      params.set(key, String(value));
+    }
+    return params.toString();
+  }
+
+  function populateWinnerSelect(rows: EpgpStandingRow[]): void {
+    const select = requireElement<HTMLSelectElement>("loot-filter-winner");
+    const previous = select.value;
+    const options = rows
+      .filter((row) => row.member_id !== null)
+      .map((row) => `<option value="${row.member_id}">${escapeHtml(row.main_name ?? row.name)}</option>`)
+      .join("");
+    select.innerHTML = `<option value="">Everyone</option>${options}`;
+    if ([...select.options].some((opt) => opt.value === previous)) {
+      select.value = previous;
+    }
+  }
+
+  function populateResponseSelect(): void {
+    const select = requireElement<HTMLSelectElement>("loot-filter-response");
+    select.innerHTML =
+      `<option value="">Any response</option>` +
+      Object.entries(RESPONSE_LABELS)
+        .map(([value, label]) => `<option value="${value}">${escapeHtml(label)}</option>`)
+        .join("");
+  }
+
+  function responseCell(item: EpgpLootItem): string {
+    const label = escapeHtml(RESPONSE_LABELS[item.response] ?? item.response);
+    return item.response === "council" && item.council_reason
+      ? `${label}<br /><span class="loot-reason">${escapeHtml(item.council_reason)}</span>`
+      : label;
+  }
+
+  function lootTableRow(item: EpgpLootItem): string {
+    const quality = QUALITY_NAMES[item.quality] ?? "common";
+    const when = new Date(item.at).toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    const winner = escapeHtml(item.member_name ?? item.character ?? "Unknown");
+    return `
+      <tr class="${item.voided ? "is-voided" : ""}">
+        <td>${when}</td>
+        <td class="loot-item-cell">${itemLink(item.item_id, item.item_name, quality)}</td>
+        <td>${winner}</td>
+        <td>${responseCell(item)}</td>
+        <td class="num">${item.gp}</td>
+        <td>${escapeHtml(item.instance_name ?? "")}</td>
+        <td>${escapeHtml(item.encounter_name ?? "")}</td>
+      </tr>`;
+  }
+
+  type RaiderAggregate = { label: string; memberId: number | null; count: number; gp: number };
+
+  function aggregateByRaider(items: EpgpLootItem[]): RaiderAggregate[] {
+    const map = new Map<string, RaiderAggregate>();
+    for (const item of items) {
+      if (item.voided) {
+        continue; // a voided award never shipped, so it shouldn't count against a raider's totals
+      }
+      const key = item.member_id !== null ? `m:${item.member_id}` : `c:${item.character ?? "unknown"}`;
+      let agg = map.get(key);
+      if (!agg) {
+        agg = { label: item.member_name ?? item.character ?? "Unknown", memberId: item.member_id, count: 0, gp: 0 };
+        map.set(key, agg);
+      }
+      agg.count += 1;
+      agg.gp += item.gp;
+    }
+    return [...map.values()].toSorted((a, b) => b.gp - a.gp || b.count - a.count || a.label.localeCompare(b.label));
+  }
+
+  function raiderRow(agg: RaiderAggregate): string {
+    const meta = `<span class="loot-raider-meta">${agg.count} item${agg.count === 1 ? "" : "s"} \u00b7 ${agg.gp} GP</span>`;
+    const name =
+      agg.memberId !== null
+        ? `<button type="button" class="loot-raider-drill" data-member-id="${agg.memberId}">${escapeHtml(agg.label)}</button>`
+        : `<span class="loot-raider-name">${escapeHtml(agg.label)}</span>`;
+    return `<li class="loot-raider-row">${name}${meta}</li>`;
+  }
+
+  function csvCell(value: string): string {
+    const guarded = CSV_RISKY_PREFIX.test(value) ? `'${value}` : value;
+    return /[",\r\n]/.test(guarded) ? `"${guarded.replace(/"/g, '""')}"` : guarded;
+  }
+
+  function lootCsvRow(item: EpgpLootItem): string {
+    const when = new Date(item.at).toISOString().slice(0, 10);
+    const reason = item.response === "council" ? (item.council_reason ?? "") : "";
+    return [
+      when,
+      item.item_name,
+      item.member_name ?? item.character ?? "",
+      RESPONSE_LABELS[item.response] ?? item.response,
+      String(item.gp),
+      item.instance_name ?? "",
+      item.encounter_name ?? "",
+      reason,
+      item.voided ? "voided" : "",
+    ]
+      .map(csvCell)
+      .join(",");
   }
 
   function progressionCard(instance: EpgpProgressionInstance): string {
@@ -607,9 +861,18 @@ import "../../styles/room-ledger.css";
 
   onPage("#ledger-status", (signal) => {
     const statusEl = requireElement("ledger-status");
+    const lootStatusEl = requireElement("loot-status");
     let meId: number | null = null;
     let currentRows: EpgpStandingRow[] = [];
     let currentRules: EpgpRules | null = null;
+    let currentProgression: EpgpProgressionInstance[] = [];
+    let lootView: "table" | "raiders" = "table";
+    let lootPage = 1;
+    let lootPageCount = 1;
+    let lootTotal = 0;
+    let lootRows: EpgpLootItem[] = [];
+    let lootRequest = 0;
+    let lootFullCache: { key: string; items: EpgpLootItem[]; total: number; truncated: boolean } | null = null;
 
     async function loadStandings(): Promise<void> {
       try {
@@ -622,28 +885,304 @@ import "../../styles/room-ledger.css";
         populateWhoSelect("b", currentRows);
         populateLootSlotSelect(currentRules);
         recompute(currentRows, currentRules);
+        populateWinnerSelect(currentRows);
+        requireElement("loot-mine").hidden = meId === null;
       } catch (err) {
         statusEl.textContent = statusMessage(err);
       }
     }
 
-    async function loadLoot(): Promise<void> {
-      try {
-        const data = await apiFetch<EpgpLootPage>("/api/epgp/loot", { signal });
-        renderLoot(data.items);
-      } catch (err) {
-        statusEl.textContent = statusMessage(err);
+    function populateBossSelect(instanceName: string): void {
+      const select = requireElement<HTMLSelectElement>("loot-filter-boss");
+      const previous = select.value;
+      const instance = currentProgression.find((inst) => inst.name === instanceName);
+      const encounters = instance ? instance.encounters : currentProgression.flatMap((inst) => inst.encounters);
+      const names = [...new Set(encounters.map((enc) => enc.name))];
+      select.innerHTML =
+        `<option value="">Any boss</option>` +
+        names.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
+      if (names.includes(previous)) {
+        select.value = previous;
       }
+    }
+
+    function populateInstanceSelect(instances: EpgpProgressionInstance[]): void {
+      const select = requireElement<HTMLSelectElement>("loot-filter-instance");
+      const previous = select.value;
+      select.innerHTML =
+        `<option value="">Any instance</option>` +
+        instances.map((inst) => `<option value="${escapeHtml(inst.name)}">${escapeHtml(inst.name)}</option>`).join("");
+      if ([...select.options].some((opt) => opt.value === previous)) {
+        select.value = previous;
+      }
+      populateBossSelect(select.value);
     }
 
     async function loadProgression(): Promise<void> {
       try {
         const data = await apiFetch<EpgpProgression>("/api/epgp/progression", { signal });
+        currentProgression = data.instances;
         renderProgression(data.instances);
+        populateInstanceSelect(currentProgression);
       } catch (err) {
         statusEl.textContent = statusMessage(err);
       }
     }
+
+    function renderLootTable(): void {
+      const tbody = requireElement("loot-table-rows");
+      tbody.innerHTML =
+        lootRows.length > 0
+          ? lootRows.map(lootTableRow).join("")
+          : `<tr><td colspan="7" class="ledger-empty">No loot matches these filters.</td></tr>`;
+      refreshWowheadLinks();
+      requireElement("loot-count").textContent =
+        lootTotal === 0 ? "No matching awards." : `${lootTotal} matching award${lootTotal === 1 ? "" : "s"}`;
+      requireElement("loot-page-indicator").textContent = `Page ${lootPage} of ${lootPageCount}`;
+      requireElement<HTMLButtonElement>("loot-prev-page").disabled = lootPage <= 1;
+      requireElement<HTMLButtonElement>("loot-next-page").disabled = lootPage >= lootPageCount;
+    }
+
+    async function loadLootPage(): Promise<void> {
+      const request = ++lootRequest;
+      lootStatusEl.textContent = "Loading awards…";
+      try {
+        const params = buildLootParams(currentLootFilters(), { limit: LOOT_PAGE_SIZE, page: lootPage });
+        const data = await apiFetch<EpgpLootPage>(`/api/epgp/loot?${params}`, { signal });
+        if (request !== lootRequest || signal.aborted) return;
+        lootTotal = data.total;
+        lootPageCount = data.page_count;
+        if (lootPage > lootPageCount) {
+          lootPage = lootPageCount;
+          return loadLootPage();
+        }
+        lootRows = data.items;
+        renderLootTable();
+        lootStatusEl.textContent = "";
+      } catch (err) {
+        if (request !== lootRequest || signal.aborted) return;
+        lootPage = lootPageCount = 1;
+        lootTotal = 0;
+        lootRows = [];
+        renderLootTable();
+        lootStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    async function fetchAllFilteredLoot(
+      filters: EpgpLootFilters,
+    ): Promise<{ items: EpgpLootItem[]; total: number; truncated: boolean }> {
+      const key = lootFiltersKey(filters);
+      if (lootFullCache && lootFullCache.key === key) {
+        return lootFullCache;
+      }
+      const items: EpgpLootItem[] = [];
+      let total = 0;
+      let page = 1;
+      for (;;) {
+        const params = buildLootParams(filters, { limit: LOOT_FETCH_PAGE_SIZE, page });
+        // Sequential on purpose: the next page's offset depends on how many items this one returned, and we stop
+        // as soon as the honest total is reached instead of guessing how many pages to fire in parallel.
+        // oxlint-disable-next-line no-await-in-loop
+        const data = await apiFetch<EpgpLootPage>(`/api/epgp/loot?${params}`, { signal });
+        total = data.total;
+        items.push(...data.items);
+        if (data.items.length === 0 || items.length >= total || items.length >= LOOT_FETCH_CAP) {
+          break;
+        }
+        page += 1;
+      }
+      const result = { key, items, total, truncated: items.length < total };
+      lootFullCache = result;
+      return result;
+    }
+
+    async function renderRaidersView(): Promise<void> {
+      const request = ++lootRequest;
+      const list = requireElement("loot-raiders-list");
+      lootStatusEl.textContent = "Loading\u2026";
+      try {
+        const { items, total, truncated } = await fetchAllFilteredLoot(currentLootFilters());
+        if (request !== lootRequest || signal.aborted) return;
+        const aggregates = aggregateByRaider(items);
+        list.innerHTML =
+          aggregates.length > 0
+            ? aggregates.map(raiderRow).join("")
+            : `<li class="ledger-empty">No loot matches these filters.</li>`;
+        lootStatusEl.textContent = truncated
+          ? `Showing the first ${items.length} of ${total} matching awards \u2014 narrow the filters to see everyone.`
+          : "";
+      } catch (err) {
+        if (request !== lootRequest || signal.aborted) return;
+        list.innerHTML = `<li class="ledger-empty">${escapeHtml(statusMessage(err))}</li>`;
+        lootStatusEl.textContent = statusMessage(err);
+      }
+    }
+
+    function setLootView(view: "table" | "raiders"): void {
+      lootView = view;
+      requireElement("loot-view-table-tab").setAttribute("aria-selected", String(view === "table"));
+      requireElement("loot-view-raiders-tab").setAttribute("aria-selected", String(view === "raiders"));
+      requireElement("loot-table-view").hidden = view !== "table";
+      requireElement("loot-raiders-view").hidden = view !== "raiders";
+    }
+
+    async function refreshLootView(): Promise<void> {
+      if (lootView === "table") {
+        await loadLootPage();
+      } else {
+        await renderRaidersView();
+      }
+    }
+
+    function onLootFiltersChanged(): void {
+      lootFullCache = null;
+      lootPage = 1;
+      void refreshLootView();
+    }
+
+    async function exportLootCsv(): Promise<void> {
+      const button = requireElement<HTMLButtonElement>("loot-export-csv");
+      button.disabled = true;
+      lootStatusEl.textContent = "Preparing export\u2026";
+      try {
+        const { items, total, truncated } = await fetchAllFilteredLoot(currentLootFilters());
+        if (!items.length) {
+          lootStatusEl.textContent = "No matching awards to export.";
+          return;
+        }
+        const header = [
+          "Date",
+          "Item",
+          "Winner",
+          "Response",
+          "GP",
+          "Instance",
+          "Boss",
+          "Council reason",
+          "Voided",
+        ].join(",");
+        const csv = `\uFEFF${[header, ...items.map(lootCsvRow)].join("\r\n")}`;
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `sidequest-loot-${new Date().toISOString().slice(0, 10)}${truncated ? "-partial" : ""}.csv`;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        lootStatusEl.textContent = truncated
+          ? `Exported the first ${items.length} of ${total} matching awards \u2014 narrow the filters to export everything.`
+          : `Exported ${items.length} award${items.length === 1 ? "" : "s"}.`;
+      } catch (err) {
+        lootStatusEl.textContent = statusMessage(err);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    requireElement("loot-filter-form").addEventListener("submit", (event) => event.preventDefault(), { signal });
+    requireElement<HTMLSelectElement>("loot-filter-instance").addEventListener(
+      "change",
+      () => {
+        populateBossSelect(requireElement<HTMLSelectElement>("loot-filter-instance").value);
+        onLootFiltersChanged();
+      },
+      { signal },
+    );
+    for (const id of [
+      "loot-filter-winner",
+      "loot-filter-response",
+      "loot-filter-boss",
+      "loot-filter-since",
+      "loot-filter-before",
+      "loot-filter-voided",
+    ]) {
+      requireElement(id).addEventListener("change", onLootFiltersChanged, { signal });
+    }
+    let lootQueryDebounce: ReturnType<typeof setTimeout> | undefined;
+    requireElement<HTMLInputElement>("loot-filter-q").addEventListener(
+      "input",
+      () => {
+        clearTimeout(lootQueryDebounce);
+        lootQueryDebounce = setTimeout(onLootFiltersChanged, 300);
+      },
+      { signal },
+    );
+    function chooseWinner(id: string, label: string): void {
+      const select = requireElement<HTMLSelectElement>("loot-filter-winner");
+      // A past winner may no longer appear in the current standings.
+      if (![...select.options].some((option) => option.value === id)) select.add(new Option(label, id));
+      select.value = id;
+      onLootFiltersChanged();
+    }
+    requireElement("loot-mine").addEventListener(
+      "click",
+      () => {
+        if (meId !== null) chooseWinner(String(meId), "My awards");
+      },
+      { signal },
+    );
+    requireElement("loot-filter-reset").addEventListener(
+      "click",
+      () => {
+        requireElement<HTMLFormElement>("loot-filter-form").reset();
+        populateBossSelect("");
+        onLootFiltersChanged();
+      },
+      { signal },
+    );
+    requireElement("loot-view-table-tab").addEventListener(
+      "click",
+      () => {
+        setLootView("table");
+        void refreshLootView();
+      },
+      { signal },
+    );
+    requireElement("loot-view-raiders-tab").addEventListener(
+      "click",
+      () => {
+        setLootView("raiders");
+        void refreshLootView();
+      },
+      { signal },
+    );
+    requireElement("loot-raiders-list").addEventListener(
+      "click",
+      (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>(".loot-raider-drill");
+        if (!button) {
+          return;
+        }
+        if (!button.dataset.memberId) return;
+        setLootView("table");
+        chooseWinner(button.dataset.memberId, button.textContent);
+      },
+      { signal },
+    );
+    requireElement("loot-prev-page").addEventListener(
+      "click",
+      () => {
+        if (lootPage > 1) {
+          lootPage -= 1;
+          void loadLootPage();
+        }
+      },
+      { signal },
+    );
+    requireElement("loot-next-page").addEventListener(
+      "click",
+      () => {
+        if (lootPage < lootPageCount) {
+          lootPage += 1;
+          void loadLootPage();
+        }
+      },
+      { signal },
+    );
+    requireElement("loot-export-csv").addEventListener("click", () => void exportLootCsv(), { signal });
 
     requireElement("standings-rows").addEventListener(
       "click",
@@ -717,9 +1256,13 @@ import "../../styles/room-ledger.css";
     }
 
     onFreshData("/api/epgp/standings", () => void loadStandings());
-    onFreshData("/api/epgp/loot", () => void loadLoot());
+    onFreshData("/api/epgp/loot", () => {
+      lootFullCache = null;
+      void refreshLootView();
+    });
     onFreshData("/api/epgp/progression", () => void loadProgression());
     void loadWowheadTooltips();
+    populateResponseSelect();
 
     async function init(): Promise<void> {
       let me: Me | null = null;
@@ -729,7 +1272,7 @@ import "../../styles/room-ledger.css";
         me = null;
       }
       meId = me?.id ?? null;
-      await Promise.all([loadStandings(), loadLoot(), loadProgression()]);
+      await Promise.all([loadStandings(), loadLootPage(), loadProgression()]);
     }
 
     void init();

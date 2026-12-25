@@ -1948,22 +1948,72 @@ class EpgpService:
         rows = (await self._session.execute(statement)).scalars().all()
         return EpgpLedgerPage(entries=[await self._to_ledger_row(row, now=now) for row in rows])
 
-    async def get_loot(self, *, limit: int, item_id: int | None = None) -> EpgpLootPage:
-        """Loot awards newest first; only awards of ``item_id`` when it is given."""
-        statement = select(LootAward).order_by(LootAward.at.desc()).limit(limit)
+    async def get_loot(
+        self,
+        *,
+        limit: int,
+        page: int = 1,
+        item_id: int | None = None,
+        member_id: int | None = None,
+        character_name: str | None = None,
+        response: LootResponse | None = None,
+        instance_name: str | None = None,
+        encounter_name: str | None = None,
+        q: str | None = None,
+        since: datetime | None = None,
+        before: datetime | None = None,
+        voided: bool | None = None,
+    ) -> EpgpLootPage:
+        """Loot awards newest first, filtered and paged.
+
+        ``page``/``page_count``/``total`` on the response cover the whole filtered set, not just this page, so a
+        client can page through or export everything matching without silently truncating it.
+        """
+        conditions = []
         if item_id is not None:
-            statement = statement.where(LootAward.item_id == item_id)
-        rows = (await self._session.execute(statement)).scalars().all()
-        items: list[EpgpLootRow] = []
-        for row in rows:
-            character = await self._session.get(WowCharacter, row.character_id) if row.character_id else None
-            member = (
-                await self._session.get(Member, character.member_id)
-                if character and character.member_id is not None
-                else None
+            conditions.append(LootAward.item_id == item_id)
+        if character_name is not None:
+            conditions.append(WowCharacter.key == character_name.lower())
+        if member_id is not None:
+            conditions.append(WowCharacter.member_id == member_id)
+        if response is not None:
+            conditions.append(LootAward.response == response.value)
+        if instance_name is not None:
+            conditions.append(RaidSession.instance_name == instance_name)
+        if encounter_name is not None:
+            conditions.append(Encounter.name == encounter_name)
+        if q:
+            conditions.append(LootAward.item_name.icontains(q, autoescape=True))
+        if since is not None:
+            conditions.append(LootAward.at >= since)
+        if before is not None:
+            conditions.append(LootAward.at <= before)
+        if voided is not None:
+            conditions.append(LootAward.voided_at.is_not(None) if voided else LootAward.voided_at.is_(None))
+
+        # All joins are many-to-one. Keep unlinked awards, and fetch the display fields
+        # with the page rather than issuing up to four more queries per award.
+        filtered = (
+            select(
+                LootAward,
+                WowCharacter.key,
+                WowCharacter.member_id,
+                Member,
+                RaidSession.instance_name,
+                Encounter.name,
             )
-            raid_session = await self._session.get(RaidSession, row.session_id) if row.session_id else None
-            encounter = await self._session.get(Encounter, row.encounter_id) if row.encounter_id else None
+            .select_from(LootAward)
+            .outerjoin(WowCharacter, WowCharacter.id == LootAward.character_id)
+            .outerjoin(Member, Member.id == WowCharacter.member_id)
+            .outerjoin(RaidSession, RaidSession.id == LootAward.session_id)
+            .outerjoin(Encounter, Encounter.id == LootAward.encounter_id)
+            .where(*conditions)
+        )
+        total = (await self._session.execute(filtered.with_only_columns(func.count(LootAward.id)))).scalar_one()
+        page_count = max(1, -(-total // limit))
+        statement = filtered.order_by(LootAward.at.desc(), LootAward.id.desc()).limit(limit).offset((page - 1) * limit)
+        items: list[EpgpLootRow] = []
+        for row, character, winner_id, winner, instance, boss in await self._session.execute(statement):
             items.append(
                 EpgpLootRow(
                     id=row.id,
@@ -1971,19 +2021,19 @@ class EpgpService:
                     item_id=row.item_id,
                     item_name=row.item_name,
                     quality=row.quality,
-                    character=character.key if character else None,
-                    member_id=character.member_id if character else None,
-                    member_name=member.display_name if member else None,
+                    character=character,
+                    member_id=winner_id,
+                    member_name=winner.display_name if winner else None,
                     response=LootResponse(row.response),
                     gp=row.gp,
-                    instance_name=raid_session.instance_name if raid_session else None,
-                    encounter_name=encounter.name if encounter else None,
+                    instance_name=instance,
+                    encounter_name=boss,
                     voided=row.voided_at is not None,
                     council_reason=row.council_reason,
                     council_kind=CouncilKind(row.council_kind) if row.council_kind else None,
                 )
             )
-        return EpgpLootPage(items=items)
+        return EpgpLootPage(items=items, page=page, page_count=page_count, total=total)
 
     # --- bot: council loot log ------------------------------------------------------------------------------
 
@@ -2651,6 +2701,7 @@ class EpgpService:
         )
         characters = (await self._session.execute(select(WowCharacter))).scalars().all()
         chars_by_member: dict[int, list[WowCharacter]] = {}
+        characters_by_id = {character.id: character for character in characters}
         for character in characters:
             if character.member_id is not None:
                 chars_by_member.setdefault(character.member_id, []).append(character)
@@ -2759,12 +2810,18 @@ class EpgpService:
                 ],
                 loot=[
                     GameImportLootEntry(
+                        id=row.external_id,
                         at=int(row.at.timestamp()),
                         item_id=row.item_id,
                         item_name=row.item_name,
                         quality=row.quality,
                         gp=row.gp,
                         response=row.response,
+                        character=(
+                            characters_by_id[row.character_id].key if row.character_id in characters_by_id else None
+                        ),
+                        council_reason=row.council_reason,
+                        council_kind=row.council_kind,
                     )
                     for row in loot_rows
                 ],

@@ -261,7 +261,7 @@ import "../../../styles/room-items.css";
   }
 
   function lootRow(item: EpgpLootItem): string {
-    const who = escapeHtml(item.member_name ?? item.character);
+    const who = escapeHtml(item.member_name ?? item.character ?? "Unknown");
     const where = [item.instance_name, item.encounter_name].filter(Boolean).join(" \u2013 ");
     return `
       <li class="item-loot-row${item.voided ? " is-voided" : ""}">
