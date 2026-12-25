@@ -1471,6 +1471,50 @@ test.describe("characters", () => {
     await expect(page.locator(".char-detail-name")).toContainText(`${target.name} ${target.surname}`);
   });
 
+  test("one sheet keeps paired slots and enchants together while tabs switch in place", async ({ page, site }) => {
+    site.signIn(null);
+    const character = structuredClone(CHARACTER_PAGES[0]!);
+    const gear = character.sheet!.gear;
+    const ring = { ...gear[0]!, name: "Don Mauricio's Band of Domination", item_id: 22433, item_level: null };
+    gear.push(
+      { ...ring, slot: "FINGER_2", slot_name: "Ring 2" },
+      { ...ring, slot: "FINGER_1", slot_name: "Ring 1", name: "Songstone of Ironforge", item_id: 12543 },
+      { ...ring, slot: "MAIN_HAND", slot_name: "Main Hand", name: "Blade of the New Moon", item_id: 18372 },
+    );
+    await page.route(`**/api/characters/${character.slug}`, (route) => route.fulfill({ json: character }));
+    await page.goto(`/characters/detail/?slug=${character.slug}`);
+    await expect(page.locator("#char-armor a", { hasText: "Breastplate" })).toContainText("+8 Stamina");
+    await expect(page.locator("#char-accessories a").first()).toHaveAttribute("href", "/items/detail/?id=12543");
+    await expect(page.locator("#char-accessories a").last()).toContainText("Don Mauricio");
+    await expect(page.locator("#char-weapons a")).toHaveAttribute("href", "/items/detail/?id=18372");
+    const stats = page.locator("#char-stats-list");
+    if (page.viewportSize()!.width <= 900) {
+      await expect(stats).toBeHidden();
+      await page.getByText("Character stats", { exact: true }).click();
+    }
+    await expect(stats).toContainText("4820");
+    await page.getByRole("tab", { name: "Gear" }).press("ArrowRight");
+    await expect(page.getByRole("tabpanel")).toContainText("Blacksmithing");
+    await expect(page.getByRole("tabpanel")).toContainText("Protection");
+    await expect(page.locator("#char-gear-section")).toBeHidden();
+    await page.getByRole("tab", { name: "Reputation" }).click();
+    await expect(page.getByRole("progressbar", { name: "Argent Dawn" })).toHaveAttribute("value", "18000");
+    await page.getByRole("tab", { name: "Records" }).click();
+    await page.reload();
+    await expect(page.getByRole("tabpanel")).toContainText("Onyxia's Downfall");
+    await expect(page.getByRole("tabpanel")).toContainText("Quests completed");
+    await page.getByRole("tab", { name: "Records" }).press("Home");
+    await expect(page.getByRole("tabpanel")).toContainText("Lionheart Helm");
+  });
+
+  test("hunter pets are visible alongside skills even with no professions", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto(`/characters/detail/?slug=${CHARACTER_PAGES[2]!.slug}#skills`);
+    await expect(page.getByRole("tabpanel")).toContainText("No professions shared");
+    await expect(page.locator("#char-hunter-pets-list li").first()).toContainText("Great Goretusk");
+    await expect(page.locator("#char-hunter-pets-list li").first()).toContainText("Active");
+  });
+
   test("a roster character without a Battle.net profile shows the not-published line", async ({ page, site }) => {
     site.signIn(null);
     const noProfile = CHARACTER_PAGES.find((c) => c.sheet === null)!;
@@ -1509,6 +1553,10 @@ test.describe("characters", () => {
       },
       items: CHARACTER_MODEL.items.map((item) => [item.slot, item.display_id]),
     });
+    await expect(page.locator("#char-armor")).toBeVisible();
+    await page.getByRole("button", { name: "Back to gear stats" }).click();
+    await expect(page.locator("#char-model")).toBeHidden();
+    await expect(page.locator("#char-model-button")).toBeFocused();
   });
 
   test("View in 3D says so plainly when Wowhead's viewer can't load, and can be tried again", async ({

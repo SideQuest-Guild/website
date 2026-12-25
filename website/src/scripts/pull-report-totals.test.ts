@@ -59,11 +59,36 @@ test("combineFights: adds by character and ability, and never edits the fights i
     ],
   );
   assert.deepEqual(totals.deaths, [
-    { name: "Nox", character_class: "shaman", count: 2, spells: ["Rot"] },
-    { name: "Ash", character_class: "mage", count: 1, spells: [] },
+    { name: "Nox", character_class: "shaman", character_slug: undefined, count: 2, spells: ["Rot"] },
+    { name: "Ash", character_class: "mage", character_slug: undefined, count: 1, spells: [] },
   ]);
   assert.deepEqual(first, before);
   assert.equal(combineFights([]).ms, 0);
+});
+
+test("two players with the same short name keep their own totals and deaths", () => {
+  const fights = ["ophidia-lock", "ophidia-moon"].map((character_slug) => {
+    const player = { name: "Ophidia", character_slug, character_class: "warlock" as const };
+    return fight({
+      players: [{ ...player, damage: 100, healing: 0 }],
+      deaths: [{ ...player, t: 1, spell: "Rot" }],
+    });
+  });
+  const totals = combineFights(fights);
+  assert.deepEqual(
+    totals.players.map((row) => [row.character_slug, row.damage]),
+    [
+      ["ophidia-lock", 100],
+      ["ophidia-moon", 100],
+    ],
+  );
+  assert.deepEqual(
+    totals.deaths.map((row) => [row.character_slug, row.count]),
+    [
+      ["ophidia-lock", 1],
+      ["ophidia-moon", 1],
+    ],
+  );
 });
 
 test("consumables: counts potions by the effect they log, and tells no casts from none drunk", () => {

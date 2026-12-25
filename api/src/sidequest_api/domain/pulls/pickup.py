@@ -25,6 +25,17 @@ def group(summary: PullSummary) -> dict[str, str]:
     return {unit.guid: unit.name for unit in summary.units if unit.kind == "player" and unit.guid.startswith("Player-")}
 
 
+def player_id(guid: str) -> int | None:
+    """The Battle.net id in a combat-log player GUID, when present."""
+    if not guid.startswith("Player-"):
+        return None
+    try:
+        number = int(guid.rsplit("-", 1)[-1], 16)
+    except ValueError:
+        return None
+    return number if 0 < number < 2**63 else None
+
+
 def same_group(now: dict[str, str], before: dict[str, str]) -> bool:
     """Whether ``before``'s players mostly carried on into ``now``."""
     return bool(now) and len(now.keys() & before.keys()) >= SAME_GROUP_SHARE * len(now)
@@ -36,12 +47,7 @@ async def is_pickup(session: AsyncSession, players: dict[str, str], when: dateti
     A character's GUID ends in its Battle.net id, in hex; the name is a second way to know it. Nobody matching at all
     says the roster or the log can't be read, not that it was a pickup: that stays with the guild.
     """
-    ids = {}
-    for guid in players:
-        try:
-            ids[int(guid.rsplit("-", 1)[-1], 16)] = guid
-        except ValueError:
-            continue
+    ids = {number: guid for guid in players if (number := player_id(guid)) is not None}
     names = {character_key(name): guid for guid, name in players.items()}
     model = BattlenetCharacter
     statement = select(model.blizzard_id, model.slug).where(

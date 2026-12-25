@@ -1,5 +1,8 @@
 # Changelog
 
+- Open a player's character sheet from their name in raid damage, healing, deaths, and gear tables.
+- Character sheets now show equipped items around stats or the 3D model. Switch tabs for skills, reputation, and records.
+
 ## v0.2.0 (2026-10-30)
 
 ### New

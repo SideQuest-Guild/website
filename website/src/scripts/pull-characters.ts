@@ -13,8 +13,8 @@ import {
 } from "./api";
 import { loadGameArt } from "./art";
 import { loadWowheadTooltips, refreshWowheadLinks } from "./items";
-import { fillPortraits, portrait } from "./pull-report";
-import { consumables, rolesOf, type Role } from "./pull-report-totals";
+import { characterLink, fillPortraits, portrait } from "./pull-report";
+import { characterSlug, consumables, rolesOf, type Role } from "./pull-report-totals";
 import { playerOwner, playerTotals, specClass } from "./pull-review-helpers";
 import { recordedBuild } from "./pull-rotation";
 
@@ -99,7 +99,7 @@ export function setupCharacters(
       return `<div><dt>${title} <span>${rows.length}</span></dt><dd>${rows
         .map(({ unit, index }) => {
           const klass = specClass(unit.spec_id);
-          return `<span class="report-member cls-${klass ?? "unrecorded"}">${portrait([], klass, 22, specOf(index))}${escapeHtml(unitName(index))}</span>`;
+          return `<span class="report-member cls-${klass ?? "unrecorded"}">${portrait([], klass, 22, specOf(index))}${characterLink(unitName(index), characterSlug(detail, index))}</span>`;
         })
         .join("")}</dd></div>`;
     }).join("");
@@ -118,7 +118,7 @@ export function setupCharacters(
           const kind = klass ? `${classLabel(klass)}${spec ? ` · ${escapeHtml(spec)}` : ""}` : "Class not recorded";
           const drunk = used?.get(index);
           return `<tr><th scope="row"><span class="report-who cls-${klass ?? "unrecorded"}">${portrait([], klass, 36, spec)}
-            <span>${escapeHtml(unitName(index))}<small>${kind}</small>${unit.ilvl ? `<small class="report-ilvl">Item level ${Math.round(unit.ilvl)}</small>` : ""}</span></span></th>${
+            <span>${characterLink(unitName(index), characterSlug(detail, index))}<small>${kind}</small>${unit.ilvl ? `<small class="report-ilvl">Item level ${Math.round(unit.ilvl)}</small>` : ""}</span></span></th>${
               hasGear
                 ? `<td data-label="Gear"><span class="report-gears">${unit.gear?.length ? gearHtml(unit.gear) : `<span class="aside">Not logged</span>`}</span></td>`
                 : ""

@@ -1,7 +1,4 @@
-/* Characters: the roster search/lookup page and one character's own sheet. Reuses citadel.css's chamber/
-   form-row/field/status/aside primitives and the global .q-* / .cls-* color classes; row and sheet shapes here
-   mirror room-items.css's item-row/item-detail-* without sharing a stylesheet (items and characters never share
-   a page). */
+/* Character lookup and individual character sheets. */
 
 /* ——— Search ——— */
 .char-search-note {
@@ -61,127 +58,464 @@
   font-size: 0.85rem;
 }
 
-/* ——— Detail header: name, class, level, guild and the Battle.net facts, armory look like items' tooltip card ——— */
+/* One frame for the whole sheet. The character's own name replaces the generic room banner. */
+.room:has(.char-sheet) .room-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  clip-path: inset(50%);
+}
+.room-body:has(.char-sheet) {
+  width: min(100% - 32px, 1220px);
+  padding-block: 16px 32px;
+  gap: 0;
+}
+.char-sheet.chamber {
+  padding: 18px clamp(16px, 2vw, 32px) 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.char-heading,
 .char-detail-head {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 16px;
+}
+.char-detail-head {
+  flex: 1;
+}
+.char-detail-head .class-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  border: 1px solid var(--gold-2);
+  border-radius: 0;
 }
 .char-detail-name {
   margin: 0;
-  font-family: var(--display);
-  font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+  font: 400 clamp(26px, 2.3vw, 34px) / 1.08 var(--display);
 }
-.char-detail-meta {
-  margin: 0;
-  color: var(--mist-2);
-}
-.char-detail-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin: 10px 0 0;
+.char-heading p {
+  margin: 3px 0 0;
+  line-height: 1.2;
   color: var(--mist);
 }
-.char-armory-link {
-  margin-top: 18px;
-}
-.char-model-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin: 12px 0 0;
-}
-/* Wowhead's viewer draws a canvas the size of this box when it starts; a portrait box fits a standing character. */
-.char-model {
-  position: relative;
-  width: min(100%, 420px);
-  aspect-ratio: 3 / 4;
-  margin-top: 8px;
-  border: 1px solid var(--stone-2);
-  border-radius: 6px;
-  overflow: hidden;
-  touch-action: none;
-}
-
-/* ——— Gear: item-linked rows, same quality coloring as the item lookup ——— */
-.char-gear-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.char-gear-list > li + li {
-  border-top: 1px solid var(--stone-2);
-}
-.char-gear-row {
-  display: grid;
-  grid-template-columns: 110px 1fr auto;
-  gap: 4px 12px;
-  align-items: baseline;
-  padding: 8px 0;
-}
-.char-gear-slot {
-  color: var(--mist-2);
-  font-size: 0.85rem;
-}
-.char-gear-ilvl {
-  color: var(--mist-2);
-  font-size: 0.85rem;
+.char-affiliation {
+  margin-left: auto;
   text-align: right;
 }
-.char-gear-enchants {
-  grid-column: 2 / -1;
-  margin: 0;
-  color: var(--mist-2);
-  font-size: 0.82rem;
+.char-affiliation strong,
+.char-lines strong {
+  color: var(--ink);
+  font-weight: 600;
 }
-
-/* ——— Stats: a compact label/value grid ——— */
-.char-stats-list {
+#char-armory-link,
+.char-center button,
+.char-center summary {
+  color: var(--gold);
+  cursor: pointer;
+  text-underline-offset: 4px;
+}
+#char-armory-link {
+  padding: 12px 0 12px 16px;
+  border-left: 1px solid var(--stone);
+}
+#char-armory-link:hover,
+.char-center button:hover,
+.char-center summary:hover {
+  color: var(--flavor);
+  text-decoration: underline;
+}
+.char-tabs.tabs {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 6px 18px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin: 14px 0;
+}
+.char-tabs.tabs button {
+  justify-content: center;
+  font-size: 14px;
+  min-height: 40px;
+  padding-inline: 4px;
+  letter-spacing: 0.09em;
+}
+.char-sheet [role="tabpanel"] {
+  min-width: 0;
+}
+.char-equipment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 26%) minmax(0, 1fr);
+  grid-template-areas: "armor center accessories" "weapons weapons weapons";
+  gap: 12px clamp(16px, 2vw, 28px);
+}
+.char-gear-list,
+.char-lines {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.char-gear-list {
+  display: grid;
+  align-content: space-evenly;
+}
+#char-armor {
+  grid-area: armor;
+}
+#char-accessories {
+  grid-area: accessories;
+}
+#char-weapons {
+  grid-area: weapons;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0 16px;
+  border-top: 1px solid var(--stone);
+  padding-top: 8px;
+}
+.char-gear-list li {
+  display: flex;
+  align-items: center;
+}
+.char-gear-list:not(#char-weapons) li + li {
+  border-top: 1px solid var(--stone-2);
+}
+.char-piece {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px;
+  font-size: 17px;
+  line-height: 1.12;
+  font-weight: 600;
+}
+.char-piece .iconmedium {
+  flex: none;
   margin: 0;
 }
-.char-stats-list dt {
-  color: var(--mist-2);
-  font-size: 0.82rem;
+.char-piece-text {
+  display: grid;
+  gap: 2px;
+}
+.char-piece small {
+  color: var(--mist);
+  font-size: 14px;
+  font-weight: 400;
+}
+.char-piece .char-enchant {
+  color: var(--role-healer);
+}
+.char-piece:hover,
+.char-piece:focus-visible {
+  background: var(--stone-2);
+}
+.char-piece:hover .char-piece-text > span,
+.char-piece:focus-visible .char-piece-text > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#char-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+.char-center {
+  grid-area: center;
+  background: rgb(6 12 24 / 52%);
+  padding: 8px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+.char-center summary {
+  font: 400 19px / 1.25 var(--display);
+}
+.char-stats-list {
+  margin: 8px 0 0;
+  display: grid;
+  gap: 2px;
+}
+.char-stats-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--mist);
+  line-height: 1.2;
+}
+.char-stats-list div:is(:nth-child(3), :nth-child(9), :nth-child(14)) {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--stone);
 }
 .char-stats-list dd {
   margin: 0;
+  font-weight: 600;
   color: var(--ink);
 }
-
-/* ——— Talents, professions, reputations, achievements, hunter pets, collections: plain rows ——— */
-.char-talents-list,
-.char-professions-list,
-.char-reputations-list,
-.char-achievements-list,
-.char-hunter-pets-list,
-.char-collections-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.char-stats-list div:first-child dd {
+  color: var(--role-healer);
 }
-.char-talents-list li,
-.char-professions-list li,
-.char-reputations-list li,
-.char-achievements-list li,
-.char-hunter-pets-list li,
-.char-collections-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
+.char-stats-list div:nth-child(2) dd {
+  color: var(--role-tank);
 }
-.char-hunter-pet-active {
+.char-center button {
+  border: 1px solid var(--gold-2);
+  font: inherit;
+  background: var(--night-2);
+  padding: 6px 16px;
+}
+.char-model-controls small,
+.char-lines small,
+.char-hunter-pet-active,
+#char-updated,
+#char-model-status {
   color: var(--mist-2);
-  font-size: 0.82rem;
+  font-size: 14px;
+}
+.char-model-controls small {
+  display: block;
+  margin-top: 4px;
+}
+#char-model-status {
+  margin: 0;
+}
+#char-model-status:empty,
+#char-updated:empty {
+  display: none;
+}
+.char-model,
+.char-model > div {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  touch-action: none;
+}
+.char-model {
+  overflow: hidden;
+}
+#char-updated {
+  text-align: center;
+  margin-top: 12px;
+}
+.char-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 40px;
+}
+.char-columns .sub-title {
+  margin: 8px 0;
+}
+.char-columns ul + .sub-title {
+  margin-top: 28px;
+}
+.char-lines li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  padding: 9px 0;
+  break-inside: avoid;
+}
+.char-lines li + li {
+  border-top: 1px solid var(--stone-2);
+}
+.char-lines li > :nth-child(2) {
+  text-align: right;
+  color: var(--mist);
+}
+.char-lines small {
+  margin-left: 6px;
+}
+.char-lines progress {
+  appearance: none;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  background: var(--stone);
+  color: var(--role-tank);
+}
+.char-lines progress::-webkit-progress-bar {
+  background: var(--stone);
+}
+.char-lines progress::-webkit-progress-value {
+  background: var(--role-tank);
+}
+.char-lines progress::-moz-progress-bar {
+  background: var(--role-tank);
+}
+#char-reputations-list {
+  columns: 2;
+  column-gap: 40px;
 }
 
+@media (min-width: 901px) {
+  #char-armor .char-piece {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+}
+/* Keep the weapon row in view on shorter laptop screens without reducing the text size. */
+@media (min-width: 901px) and (max-height: 850px) {
+  .room-body:has(.char-sheet) {
+    padding-top: 6px;
+  }
+  .char-sheet.chamber {
+    padding-block: 12px;
+  }
+  .char-tabs.tabs {
+    margin-block: 8px;
+  }
+  .char-equipment {
+    row-gap: 6px;
+  }
+  .char-piece {
+    padding-block: 1px;
+  }
+  #char-weapons {
+    padding-top: 4px;
+  }
+  .char-center {
+    gap: 6px;
+  }
+  .char-stats-list {
+    gap: 0;
+    margin-top: 6px;
+  }
+  .char-stats-list div {
+    line-height: 1.15;
+  }
+  #char-updated {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 900px) {
+  .char-equipment {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "center center" "armor accessories" "weapons weapons";
+    gap: 8px 16px;
+  }
+  .char-gear-list {
+    align-content: start;
+  }
+  .char-center {
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .char-center summary {
+    font-size: 16px;
+    padding-block: 12px;
+  }
+  .char-center button {
+    min-height: 44px;
+    width: 100%;
+  }
+  .char-center:has(details[open]) {
+    grid-template-columns: 1fr;
+  }
+  .char-stats-list {
+    padding: 0 16px;
+  }
+  .char-model,
+  #char-model-status,
+  #char-model-close {
+    grid-column: 1 / -1;
+  }
+  .char-model {
+    width: min(100%, 280px);
+    justify-self: center;
+  }
+  .char-columns {
+    grid-template-columns: 1fr;
+  }
+  #char-reputations-list {
+    columns: 1;
+  }
+}
+@media (max-width: 600px) {
+  .room-body:has(.char-sheet) {
+    width: calc(100% - 12px);
+    padding-block: 6px;
+  }
+  .char-sheet.chamber {
+    padding: 16px 12px;
+  }
+  .char-heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 8px;
+  }
+  .char-detail-head {
+    display: contents;
+  }
+  .char-identity {
+    grid-column: 1 / -1;
+  }
+  .char-detail-head:has(.class-icon) .char-identity {
+    padding-left: 46px;
+  }
+  .char-detail-head .class-icon {
+    position: absolute;
+    top: 4px;
+    width: 36px;
+    height: 36px;
+  }
+  .char-affiliation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    margin: 0;
+    font-size: 14px;
+    text-align: left;
+  }
+  #char-armory-link {
+    display: inline-block;
+    border: 0;
+    padding: 6px 0;
+    font-size: 15px;
+  }
+  .char-tabs.tabs {
+    margin: 6px 0 10px;
+    grid-template-columns: 0.8fr 0.9fr 1.45fr 1.05fr;
+  }
+  .char-tabs.tabs button {
+    font-size: 14px;
+    text-transform: none;
+    letter-spacing: normal;
+    min-height: 44px;
+  }
+  .char-equipment {
+    column-gap: 8px;
+  }
+  .char-piece {
+    padding-inline: 0;
+    font-size: 15px;
+    gap: 4px;
+  }
+  .char-piece .iconmedium {
+    display: none;
+  }
+  .char-piece small {
+    font-size: 13px;
+  }
+  #char-weapons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+  #char-weapons li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  #char-weapons li:last-child:nth-child(odd) .char-piece-text {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
 @media (max-width: 560px) {
   .char-row {
     grid-template-columns: 1fr;
@@ -189,11 +523,5 @@
   .char-row-rank {
     grid-column: 1;
     text-align: left;
-  }
-  .char-gear-row {
-    grid-template-columns: 1fr auto;
-  }
-  .char-gear-slot {
-    grid-column: 1 / -1;
   }
 }

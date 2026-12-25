@@ -446,6 +446,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
                     SoftresSheetRow.id == pull.softres_sheet_id, SoftresSheetRow.deleted_at.is_(None)
                 )
             )
+        summary = self._decode_payload(pull)
         return PullDetail(
             id=pull.public_id,
             pug=pull.pug,
@@ -462,7 +463,8 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             prev_id=segment[index - 1].public_id if index > 0 else None,
             next_id=segment[index + 1].public_id if index + 1 < len(segment) else None,
             softres_sheet_id=softres_sheet_code,
-            summary=self._decode_payload(pull),
+            character_slugs=await report.character_slugs(self.repository.session, pickup.group(summary)),
+            summary=summary,
             review=Review.model_validate(pull.review) if pull.review else None,
             review_status=ReviewStatus(pull.review_status),
         )

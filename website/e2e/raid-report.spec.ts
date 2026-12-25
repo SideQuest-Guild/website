@@ -1,5 +1,5 @@
 // The raid report on the pull page: a night's fights added together, class-colored bars, and what everyone wore.
-import { MEMBER, PULL_DETAIL, PULLS_LIST, TALENTS_DRUID } from "./data";
+import { MEMBER, PULL_DETAIL, PULL_NIGHT, PULLS_LIST, TALENTS_DRUID } from "./data";
 import { expect, test } from "./fixtures";
 
 const RAID: [name: string, spec: number][] = [
@@ -110,6 +110,42 @@ test("ticking fights adds the night together, and the address keeps it", async (
   await expect(page.locator("#report-count"), "nothing ticked goes back to the open pull").toHaveText("1 of 3");
   await expect(page).not.toHaveURL(/fights=/);
   await expect(fights.first().getByRole("link")).toHaveAttribute("href", "/pulls/pull/?id=pull-deepscar-0");
+});
+
+test("short player names open the same character from the pull and the whole night", async ({ page, site }, info) => {
+  site.signIn(null);
+  const pull = structuredClone(PULL_DETAIL);
+  const player = pull.summary.units[0]!;
+  player.name = "Ophidia";
+  pull.character_slugs = { [player.guid]: "ophidia-lock" };
+  pull.summary.totals[0]!.healing_done = 1200;
+  const night = structuredClone(PULL_NIGHT);
+  const guest = { name: "Beast", character_slug: "beast-mode", character_class: "druid" as const };
+  night[0]!.players.push({ ...guest, damage: 15000, healing: 0 });
+  night[0]!.deaths.push({ ...guest, t: 5000, spell: "Rime Slam" });
+  await page.route("**/api/pulls/*/night", (route) => route.fulfill({ json: night }));
+  await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+  await page.goto(`/pulls/pull/?id=${pull.id}`);
+  const href = "/characters/detail/?slug=ophidia-lock";
+  const link = (id: string) => page.locator(`#${id}`).getByRole("link", { name: "Ophidia", exact: true });
+  for (const id of ["report-damage", "report-healing", "pull-deaths", "report-group", "report-characters"]) {
+    await expect(link(id)).toHaveAttribute("href", href);
+  }
+  await expect(page.locator("#report-taken a[href*='characters/detail']")).toHaveCount(0);
+  await page.locator(".pull-death-blow").click();
+  await expect(page.locator(".pull-death-recap")).toBeVisible();
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(link("report-deaths")).toHaveAttribute("href", href);
+  for (const id of ["report-damage", "report-deaths"]) {
+    await expect(page.locator(`#${id}`).getByRole("link", { name: "Beast" })).toHaveAttribute(
+      "href",
+      "/characters/detail/?slug=beast-mode",
+    );
+  }
+  await link("report-damage").focus();
+  await page.locator(".report-panels").screenshot({ path: info.outputPath("linked-report.png") });
+  await link("report-damage").click();
+  await expect(page).toHaveURL((url) => url.pathname + url.search === href);
 });
 
 test("the graph runs the chosen fights end to end and says when an older log can only estimate", async ({

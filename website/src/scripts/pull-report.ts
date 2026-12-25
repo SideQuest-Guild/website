@@ -13,7 +13,7 @@ import {
 import { classIconHtml, loadGameArt, specIconHtml } from "./art";
 import { loadWowheadTooltips, refreshWowheadLinks } from "./items";
 import { setupGraph } from "./pull-report-chart";
-import { combineFights, fightOf } from "./pull-report-totals";
+import { characterSlug, combineFights, fightOf } from "./pull-report-totals";
 import { formatDuration, formatPercent } from "./pull-review-helpers";
 
 const TOP = 10;
@@ -22,6 +22,13 @@ const numbers = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
 const clock = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 
 type Row = { label: string; css: string; amount: number; detail: string };
+
+export function characterLink(name: string, slug: string | null | undefined): string {
+  const label = escapeHtml(name);
+  return slug
+    ? `<a class="pull-character-link" href="/characters/detail/?slug=${encodeURIComponent(slug)}">${label}</a>`
+    : `<span>${label}</span>`;
+}
 
 /** A spec or class icon in a square that already has its size, so rows don't move when the art arrives. */
 export function portrait(classes: GameClass[], klass: string | null | undefined, size: number, spec?: string): string {
@@ -140,7 +147,7 @@ export function setupReport(
           .slice(0, shown)
           .map(
             (row) => `<li class="report-loss cls-${row.character_class ?? "unrecorded"}">
-              <span class="report-name">${portrait(classes, row.character_class, 22, specs.get(row.name))}<span>${escapeHtml(row.name)}</span></span>
+              <span class="report-name">${portrait(classes, row.character_class, 22, specs.get(row.name))}${characterLink(row.name, row.character_slug)}</span>
               <span class="aside">${row.spells.map(escapeHtml).join(", ")}</span><strong>${row.count}</strong></li>`,
           )
           .join("") || none;
@@ -150,17 +157,17 @@ export function setupReport(
       deaths
         .slice(0, shown)
         .map((death, i) => {
-          const { character_class: klass, name } = current.deaths[i]!;
+          const { character_class: klass, name, character_slug } = current.deaths[i]!;
           const time = formatDuration(death.t);
           const recap = death.recap
             .map(
               (row) => `<li><time>${formatDuration(row.t)}</time>
-              <span>${escapeHtml(row.spell)}<small>${escapeHtml(unitName(row.source))}</small></span>
+              <span>${escapeHtml(row.spell)}<small>${characterLink(unitName(row.source), characterSlug(detail, row.source))}</small></span>
               <span class="${row.kind === "heal" ? "pull-healing" : "role-dps"}">${row.kind === "heal" ? "+" : "−"}${numbers.format(row.amount)}</span>
               <span>${formatPercent(row.hp_pct)} HP</span></li>`,
             )
             .join("");
-          const info = `<span class="report-name cls-${klass ?? "unrecorded"}">${portrait(classes, klass, 22, specs.get(name))}<span>${escapeHtml(name)}</span></span>
+          const info = `<span class="report-name cls-${klass ?? "unrecorded"}">${portrait(classes, klass, 22, specs.get(name))}${characterLink(name, character_slug)}</span>
             <span class="pull-death-blow">${escapeHtml(death.killing_blow?.spell ?? "Unknown")}</span>`;
           return `<li class="pull-death"><button type="button" class="pull-death-jump" data-jump="${death.t}" aria-label="Replay ${escapeHtml(name)} at ${time}">${time}</button>
           ${recap ? `<details><summary title="Last 10 seconds">${info}</summary><div class="pull-death-recap">Last 10 seconds<ul>${recap}</ul></div></details>` : `<div class="pull-fatal">${info}</div>`}</li>`;
@@ -187,7 +194,7 @@ export function setupReport(
         .filter((player) => player[stat] > 0)
         .toSorted((a, b) => b[stat] - a[stat])
         .map((player) => ({
-          label: `${portrait(classes, player.character_class, 22, specs.get(player.name))}<span>${escapeHtml(player.name ?? "Unowned summons")}</span>`,
+          label: `${portrait(classes, player.character_class, 22, specs.get(player.name))}${characterLink(player.name ?? "Unowned summons", player.character_slug)}`,
           css: `cls-${player.character_class ?? "unrecorded"}`,
           amount: player[stat],
           detail: `${player.name ?? "Summons with no recorded owner"}${player.character_class ? ` · ${classLabel(player.character_class)}` : ""}`,
@@ -282,8 +289,7 @@ export function setupReport(
   return (parses) => {
     for (const player of parses.players) if (player.spec) specs.set(unitName(player.unit), player.spec);
     for (const slot of document.querySelectorAll<HTMLElement>("#pull-report .pull-portrait")) {
-      slot.dataset.spec =
-        specs.get(slot.closest(".report-name")?.querySelector("span:not(.pull-portrait)")?.textContent ?? "") ?? "";
+      slot.dataset.spec = specs.get(slot.nextElementSibling?.textContent ?? "") ?? "";
     }
     fillPortraits(requireElement("pull-report"), classes);
   };

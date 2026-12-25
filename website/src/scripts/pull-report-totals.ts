@@ -3,13 +3,11 @@
 import type { CharClass, PullDetail, PullReportFight, PullSummary } from "./api";
 import { playerTotals, specClass } from "./pull-review-helpers.ts";
 
-export type ReportPlayerTotal = {
-  name: string | null;
-  character_class: CharClass | null;
-  damage: number;
-  healing: number;
+export type ReportPlayerTotal = PullReportFight["players"][number];
+export type ReportDeathTotal = Omit<PullReportFight["deaths"][number], "t" | "spell"> & {
+  count: number;
+  spells: string[];
 };
-export type ReportDeathTotal = { name: string; character_class: CharClass | null; count: number; spells: string[] };
 export type ReportTotals = {
   ms: number;
   players: ReportPlayerTotal[];
@@ -17,7 +15,7 @@ export type ReportTotals = {
   deaths: ReportDeathTotal[];
 };
 
-/** Adds fights up by name: a character keeps its name all night, but not its index in each fight's units. */
+/** Unit indices change between pulls, and two characters can share a first name. */
 export function combineFights(
   fights: Pick<PullReportFight, "fight_ms" | "players" | "taken" | "deaths">[],
 ): ReportTotals {
@@ -28,12 +26,13 @@ export function combineFights(
   for (const fight of fights) {
     ms += fight.fight_ms;
     for (const row of fight.players) {
-      const player = players.get(row.name);
+      const key = row.character_slug ?? row.name;
+      const player = players.get(key);
       if (player) {
         player.damage += row.damage;
         player.healing += row.healing;
         player.character_class ??= row.character_class;
-      } else players.set(row.name, { ...row });
+      } else players.set(key, { ...row });
     }
     for (const row of fight.taken) {
       const ability = taken.get(row.spell);
@@ -43,10 +42,17 @@ export function combineFights(
       } else taken.set(row.spell, { ...row });
     }
     for (const row of fight.deaths) {
-      let death = deaths.get(row.name);
+      const key = row.character_slug ?? row.name;
+      let death = deaths.get(key);
       if (!death) {
-        death = { name: row.name, character_class: row.character_class, count: 0, spells: [] };
-        deaths.set(row.name, death);
+        death = {
+          name: row.name,
+          character_class: row.character_class,
+          character_slug: row.character_slug,
+          count: 0,
+          spells: [],
+        };
+        deaths.set(key, death);
       }
       death.count++;
       if (row.spell && !death.spells.includes(row.spell)) death.spells.push(row.spell);
@@ -58,6 +64,11 @@ export function combineFights(
     taken: [...taken.values()].toSorted((a, b) => b.amount - a.amount),
     deaths: [...deaths.values()].toSorted((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
   };
+}
+
+export function characterSlug(detail: PullDetail, index: number): string | undefined {
+  const unit = detail.summary.units[index];
+  return unit?.kind === "player" ? detail.character_slugs?.[unit.guid] : undefined;
 }
 
 /** The open pull as a fight of the report, from the detail the page already has. */
@@ -74,6 +85,7 @@ export function fightOf(detail: PullDetail, unitName: (index: number) => string)
     attempt: detail.attempt,
     players: playerTotals(summary).map((row) => ({
       name: row.unit == null ? null : unitName(row.unit),
+      character_slug: row.unit == null ? null : characterSlug(detail, row.unit),
       character_class: row.unit == null ? null : klass(row.unit),
       damage: row.damage_done,
       healing: row.healing_done,
@@ -82,6 +94,7 @@ export function fightOf(detail: PullDetail, unitName: (index: number) => string)
     timeline: null,
     deaths: summary.deaths.map((death) => ({
       name: unitName(death.unit),
+      character_slug: characterSlug(detail, death.unit),
       character_class: klass(death.unit),
       t: death.t,
       spell: death.killing_blow?.spell ?? null,

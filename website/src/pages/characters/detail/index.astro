@@ -1,8 +1,14 @@
 ---
 import Room from "../../../layouts/Room.astro";
 import greatHall from "../../../../assets/rooms/great-hall.webp";
-import "../../../styles/addon-tooltip.css";
 import "../../../styles/room-characters.css";
+
+const tabs = [
+  ["gear", "Gear"],
+  ["skills", "Skills"],
+  ["reputations", "Reputation"],
+  ["records", "Records"],
+] as const;
 ---
 
 <Room
@@ -16,84 +22,99 @@ import "../../../styles/room-characters.css";
 >
   <p class="status" id="character-status" role="status" aria-live="polite"></p>
 
-  <div id="character-content" hidden>
-    <section class="chamber" aria-labelledby="h-character">
-      <h2 class="chamber-title" id="h-character">
-        Character
-      </h2>
+  <article class="chamber char-sheet" id="character-content" aria-labelledby="char-name" hidden>
+    <header class="char-heading">
       <div class="char-detail-head" id="char-detail-head"></div>
-      <p class="aside" id="char-no-profile" hidden></p>
-      <p class="char-armory-link">
-        <a id="char-armory-link" href="#" target="_blank" rel="noreferrer">
-          View on the Armory
-        </a>
-      </p>
-      <p class="char-model-controls" id="char-model-controls" hidden>
-        <button type="button" class="btn-quiet btn-small" id="char-model-button">
-          View in 3D
-        </button>
-        <span class="aside">Wowhead's 3D viewer, about 30 MB the first time.</span>
-      </p>
-      <p class="status" id="char-model-status" role="status" aria-live="polite"></p>
-      <div class="char-model" id="char-model" hidden></div>
-    </section>
+      <a id="char-armory-link" href="#" target="_blank" rel="noreferrer">
+        View on the Armory
+      </a>
+    </header>
+    <p class="aside" id="char-no-profile" hidden></p>
+    <div id="char-pages" hidden>
+      <div class="tabs char-tabs" role="tablist" aria-label="Character sheet" id="char-tabs">
+        {tabs.map(([key, title]) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${key}`}
+            aria-controls={`panel-${key}`}
+            aria-selected={key === "gear" ? "true" : "false"}
+            tabindex={key === "gear" ? 0 : -1}
+          >
+            {title}
+          </button>
+        ))}
+      </div>
 
-    <section class="chamber" id="char-gear-section" aria-labelledby="h-gear" hidden>
-      <h2 class="chamber-title" id="h-gear">
-        Gear
-      </h2>
-      <ul class="char-gear-list" id="char-gear-list"></ul>
-    </section>
+      <section id="panel-gear" role="tabpanel" aria-labelledby="tab-gear" tabindex="0">
+        <div class="char-equipment" id="char-gear-section">
+          <ul class="char-gear-list" id="char-armor" aria-label="Armor"></ul>
+          <div class="char-center">
+            <details id="char-stats-section" open>
+              <summary>Character stats</summary>
+              <dl class="char-stats-list" id="char-stats-list"></dl>
+            </details>
+            <div class="char-model-controls" id="char-model-controls">
+              <button
+                type="button"
+                id="char-model-button"
+                aria-controls="char-model"
+                aria-describedby="char-model-size"
+              >
+                View in 3D
+              </button>
+              <small id="char-model-size">Wowhead · 30 MB on first load</small>
+            </div>
+            <div class="char-model" id="char-model" hidden></div>
+            <p id="char-model-status" role="status"></p>
+            <button type="button" id="char-model-close" hidden>
+              Back to gear stats
+            </button>
+          </div>
+          <ul class="char-gear-list" id="char-accessories" aria-label="Hands, lower body and accessories"></ul>
+          <ul class="char-gear-list" id="char-weapons" aria-label="Weapons and relics"></ul>
+          <p id="char-empty" class="aside" hidden>
+            No gear equipped.
+          </p>
+        </div>
+      </section>
 
-    <section class="chamber" id="char-stats-section" aria-labelledby="h-stats" hidden>
-      <h2 class="chamber-title" id="h-stats">
-        Stats
-      </h2>
-      <dl class="char-stats-list" id="char-stats-list"></dl>
-    </section>
+      <div class="char-columns" id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" tabindex="0" hidden>
+        <section>
+          <h2 class="sub-title">Talents</h2>
+          <ul class="char-lines" id="char-talents-list"></ul>
+        </section>
+        <section>
+          <h2 class="sub-title">Professions</h2>
+          <ul class="char-lines" id="char-professions-list"></ul>
+        </section>
+        <section id="char-hunter-pets-section" hidden>
+          <h2 class="sub-title">Hunter pets</h2>
+          <ul class="char-lines" id="char-hunter-pets-list"></ul>
+        </section>
+      </div>
 
-    <section class="chamber" id="char-talents-section" aria-labelledby="h-talents" hidden>
-      <h2 class="chamber-title" id="h-talents">
-        Talents
-      </h2>
-      <ul class="char-talents-list" id="char-talents-list"></ul>
-    </section>
+      <section id="panel-reputations" role="tabpanel" aria-labelledby="tab-reputations" tabindex="0" hidden>
+        <ul class="char-lines" id="char-reputations-list"></ul>
+      </section>
 
-    <section class="chamber" id="char-professions-section" aria-labelledby="h-professions" hidden>
-      <h2 class="chamber-title" id="h-professions">
-        Professions
-      </h2>
-      <ul class="char-professions-list" id="char-professions-list"></ul>
-    </section>
-
-    <section class="chamber" id="char-reputations-section" aria-labelledby="h-reputations" hidden>
-      <h2 class="chamber-title" id="h-reputations">
-        Reputations
-      </h2>
-      <ul class="char-reputations-list" id="char-reputations-list"></ul>
-    </section>
-
-    <section class="chamber" id="char-achievements-section" aria-labelledby="h-achievements" hidden>
-      <h2 class="chamber-title" id="h-achievements">
-        Recent achievements
-      </h2>
-      <ul class="char-achievements-list" id="char-achievements-list"></ul>
-    </section>
-
-    <section class="chamber" id="char-hunter-pets-section" aria-labelledby="h-hunter-pets" hidden>
-      <h2 class="chamber-title" id="h-hunter-pets">
-        Hunter pets
-      </h2>
-      <ul class="char-hunter-pets-list" id="char-hunter-pets-list"></ul>
-    </section>
-
-    <section class="chamber" id="char-collections-section" aria-labelledby="h-collections" hidden>
-      <h2 class="chamber-title" id="h-collections">
-        Collections
-      </h2>
-      <ul class="char-collections-list" id="char-collections-list"></ul>
-    </section>
-  </div>
+      <div class="char-columns" id="panel-records" role="tabpanel" aria-labelledby="tab-records" tabindex="0" hidden>
+        <section>
+          <h2 class="sub-title">Recent achievements</h2>
+          <ul class="char-lines" id="char-achievements-list"></ul>
+        </section>
+        <section>
+          <h2 class="sub-title">Collections</h2>
+          <ul class="char-lines" id="char-collections-list"></ul>
+          <h2 class="sub-title" id="char-standing">
+            Standing
+          </h2>
+          <ul class="char-lines" id="char-standing-list"></ul>
+        </section>
+      </div>
+    </div>
+    <footer id="char-updated"></footer>
+  </article>
 
   <noscript>
     <p class="aside">Enable JavaScript to view this character.</p>
@@ -120,7 +141,8 @@ import "../../../styles/room-characters.css";
     type CharacterStat,
     type CharacterTalent,
   } from "../../../scripts/api";
-  import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../../scripts/items";
+  import { loadWowheadTooltips, refreshWowheadLinks } from "../../../scripts/items";
+  import { setupTablist } from "../../../scripts/tablist";
   import { showCharacterModel } from "../../../scripts/model-viewer";
   import { onPage } from "../../../scripts/page";
   import { achievementLink } from "../../../scripts/reference";
@@ -137,7 +159,7 @@ import "../../../styles/room-characters.css";
   }
 
   function headerMarkup(c: CharacterPage): string {
-    const icon = classIconHtml(gameClasses, c.class, 24);
+    const icon = classIconHtml(gameClasses, c.class, 48);
     const specIcon = specIconHtml(gameClasses, c.class, c.spec, 16);
     const clsLabel = c.class ? capitalize(c.class) : "Unknown class";
     const clsClass = c.class ? ` cls-${c.class}` : "";
@@ -151,49 +173,77 @@ import "../../../styles/room-characters.css";
     const guildLine = c.guild_name
       ? `${escapeHtml(c.guild_name)}${c.in_roster ? ` \u2013 ${escapeHtml(rankLabel(c.guild_rank, c.rank_name))}` : ""}`
       : "No guild";
-    const factParts = [
-      `Guild: ${guildLine}`,
-      c.item_level !== null ? `Item level ${c.item_level}` : null,
-      c.last_login_at ? `Last login ${relativeTime(c.last_login_at)}` : null,
-      c.achievement_points !== null ? `${c.achievement_points} achievement points` : null,
-      c.honorable_kills !== null ? `${c.honorable_kills} honorable kills` : null,
-      c.pvp_rank !== null ? `PvP rank ${c.pvp_rank}` : null,
-      c.fetched_at ? `Battle.net data from ${relativeTime(c.fetched_at)}` : null,
-    ].filter((part): part is string => Boolean(part));
     return `
-      <p class="char-detail-name${clsClass}">${icon}${escapeHtml(c.name)} ${escapeHtml(c.surname)}</p>
-      <p class="char-detail-meta">${metaParts.join(" \u00b7 ")}</p>
-      <p class="char-detail-facts">${factParts.map((part) => `<span>${part}</span>`).join("")}</p>`;
+      ${icon}
+      <div class="char-identity">
+        <h2 id="char-name" class="char-detail-name${clsClass}">${escapeHtml(c.name)} ${escapeHtml(c.surname)}</h2>
+        <p>${metaParts.join(" · ")}</p>
+      </div>
+      <div class="char-affiliation">
+        <p>${guildLine}</p>
+        ${c.item_level !== null ? `<p>Item level <strong>${c.item_level}</strong></p>` : ""}
+      </div>`;
   }
 
+  const armor = ["HEAD", "NECK", "SHOULDER", "BACK", "CHEST", "SHIRT", "TABARD", "WRIST"];
+  const accessories = ["HANDS", "WAIST", "LEGS", "FEET", "FINGER_1", "FINGER_2", "TRINKET_1", "TRINKET_2"];
+  const weapons = ["MAIN_HAND", "OFF_HAND", "RANGED", "RELIC"];
+
   function gearRow(g: CharacterGearSlot): string {
-    const enchants =
-      g.enchantments.length > 0
-        ? `<p class="char-gear-enchants">${g.enchantments.map((e) => escapeHtml(e)).join(", ")}</p>`
-        : "";
-    return `
-      <li class="char-gear-row">
-        <span class="char-gear-slot">${escapeHtml(g.slot_name)}</span>
-        <span class="char-gear-name">${itemLink(g.item_id, g.name, qualityClass(g.quality))}</span>
-        <span class="char-gear-ilvl">${g.item_level !== null ? `Item level ${g.item_level}` : ""}</span>
-        ${enchants}
-      </li>`;
+    const enchants = g.enchantments.map((e) => escapeHtml(e.replace(/^Enchanted:\s*/i, ""))).join(" · ");
+    return `<li>
+      <a class="char-piece q-${qualityClass(g.quality)}" href="/items/detail/?id=${g.item_id}"
+         data-wowhead="item=${g.item_id}&domain=forever" data-wh-icon-size="medium">
+        <span class="char-piece-text">
+          <small>${escapeHtml(g.slot_name)}${g.item_level !== null ? ` · ilvl ${g.item_level}` : ""}</small>
+          <span>${escapeHtml(g.name)}</span>
+          ${enchants ? `<small class="char-enchant">${enchants}</small>` : ""}
+        </span>
+      </a>
+    </li>`;
+  }
+
+  function renderGear(gear: CharacterGearSlot[]): void {
+    const bySlot = new Map(gear.map((item) => [item.slot, item]));
+    for (const [id, slots] of [
+      ["char-armor", armor],
+      ["char-accessories", accessories],
+      ["char-weapons", weapons],
+    ] as const) {
+      const list = requireElement(id);
+      const rows: string[] = [];
+      for (const slot of slots) {
+        const item = bySlot.get(slot);
+        if (item) {
+          rows.push(gearRow(item));
+          bySlot.delete(slot);
+        }
+      }
+      // Keep equipment in newly introduced Battle.net slots visible, too.
+      if (slots === weapons) for (const item of bySlot.values()) rows.push(gearRow(item));
+      list.innerHTML = rows.join("");
+      list.hidden = !rows.length;
+    }
+    requireElement("char-empty").hidden = gear.length > 0;
   }
 
   function statRow(s: CharacterStat): string {
-    return `<dt>${escapeHtml(s.label)}</dt><dd>${escapeHtml(s.value)}</dd>`;
+    return `<div><dt>${escapeHtml(s.label)}</dt><dd>${escapeHtml(s.value)}</dd></div>`;
   }
 
-  function talentRow(t: CharacterTalent): string {
-    return `<li><span>${escapeHtml(t.name)}</span><span>${t.points}</span></li>`;
+  function talentRow(t: CharacterTalent, c: CharacterPage): string {
+    return `<li><span>${specIconHtml(gameClasses, c.class, t.name, 24)}${escapeHtml(t.name)}</span><strong>${t.points}</strong></li>`;
   }
 
   function professionRow(p: CharacterProfession): string {
-    return `<li><span>${escapeHtml(p.name)}</span><span>${p.skill}/${p.max_skill} \u00b7 ${p.recipes} recipes</span></li>`;
+    return `<li><span>${escapeHtml(p.name)} <small>${p.recipes} ${p.recipes === 1 ? "recipe" : "recipes"}</small></span>
+      <strong>${p.skill}/${p.max_skill}</strong>
+      ${p.max_skill > 0 ? `<progress aria-label="${escapeHtml(p.name)}" max="${p.max_skill}" value="${p.skill}"></progress>` : ""}</li>`;
   }
 
   function reputationRow(r: CharacterReputation): string {
-    return `<li><span>${escapeHtml(r.faction)}</span><span>${escapeHtml(r.standing)} \u00b7 ${r.value}/${r.max}</span></li>`;
+    return `<li><span>${escapeHtml(r.faction)}</span><span>${escapeHtml(r.standing)} <small>${r.value}/${r.max}</small></span>
+      ${r.max > 0 ? `<progress aria-label="${escapeHtml(r.faction)}" max="${r.max}" value="${r.value}"></progress>` : ""}</li>`;
   }
 
   function achievementRow(a: CharacterAchievement): string {
@@ -216,133 +266,138 @@ import "../../../styles/room-characters.css";
     const modelButton = requireElement<HTMLButtonElement>("char-model-button");
     const modelStatusEl = requireElement("char-model-status");
     const modelEl = requireElement("char-model");
+    const closeButton = requireElement<HTMLButtonElement>("char-model-close");
+    const stats = requireElement<HTMLDetailsElement>("char-stats-section");
+    const narrow = matchMedia("(max-width: 900px)");
     const slug = (new URLSearchParams(location.search).get("slug") ?? "").toLowerCase();
     let viewer: { destroy: () => void } | null = null;
-    signal.addEventListener("abort", () => viewer?.destroy(), { once: true });
+    let loading: AbortController | null = null;
+
+    function closeModel(): void {
+      loading?.abort();
+      loading = null;
+      viewer?.destroy();
+      viewer = null;
+      modelEl.replaceChildren();
+      modelEl.hidden = closeButton.hidden = true;
+      stats.hidden = modelControlsEl.hidden = false;
+      modelStatusEl.textContent = "";
+    }
+
+    signal.addEventListener("abort", closeModel, { once: true });
+    narrow.addEventListener(
+      "change",
+      () => {
+        stats.open = !narrow.matches;
+        closeModel();
+      },
+      { signal },
+    );
 
     async function showModel(): Promise<void> {
-      modelButton.disabled = true;
-      // The viewer sizes its canvas from the box, so the box shows before the model loads.
-      modelEl.hidden = false;
-      modelStatusEl.textContent = "Loading the 3D model\u2026";
+      loading = new AbortController();
+      const request = loading.signal;
+      // Size the viewer before constructing it. A cancelled load must not mount in a later visit to this tab.
+      const stage = document.createElement("div");
+      modelEl.replaceChildren(stage);
+      modelControlsEl.hidden = stats.hidden = true;
+      modelEl.hidden = closeButton.hidden = false;
+      closeButton.focus({ preventScroll: true });
+      modelStatusEl.textContent = "Loading the 3D model…";
       try {
-        const model = await apiFetch<CharacterModel>(`/api/characters/${slug}/model`, { signal });
-        viewer = await showCharacterModel(modelEl, model);
-      } catch (err) {
-        if (signal.aborted) {
+        const model = await apiFetch<CharacterModel>(`/api/characters/${slug}/model`, { signal: request });
+        if (request.aborted) return;
+        const result = await showCharacterModel(stage, model);
+        if (request.aborted) {
+          result?.destroy();
           return;
         }
-        modelEl.hidden = true;
-        modelButton.disabled = false;
+        if (result) {
+          viewer = result;
+          modelStatusEl.textContent = "Drag to turn the character.";
+          return;
+        }
+        closeModel();
+        modelStatusEl.textContent = "Wowhead's 3D viewer didn't load. Try again later.";
+      } catch (err) {
+        if (request.aborted) return;
+        closeModel();
         modelStatusEl.textContent =
           err instanceof ApiError && err.status === 404
             ? "Battle.net hasn't published how this character looks."
             : "The 3D model didn't load. Try again in a minute.";
-        return;
       }
-      if (signal.aborted) {
-        viewer?.destroy();
-        return;
-      }
-      if (!viewer) {
-        modelEl.hidden = true;
-        modelButton.disabled = false;
-        modelStatusEl.textContent = "Wowhead's 3D viewer didn't load. Try again later.";
-        return;
-      }
-      modelControlsEl.hidden = true;
-      modelStatusEl.textContent = "Drag to turn the character.";
+      modelButton.focus({ preventScroll: true });
     }
 
     modelButton.addEventListener("click", () => void showModel());
-
-    const sections: Record<string, { section: HTMLElement; list: HTMLElement }> = {
-      gear: { section: requireElement("char-gear-section"), list: requireElement("char-gear-list") },
-      stats: { section: requireElement("char-stats-section"), list: requireElement("char-stats-list") },
-      talents: { section: requireElement("char-talents-section"), list: requireElement("char-talents-list") },
-      professions: {
-        section: requireElement("char-professions-section"),
-        list: requireElement("char-professions-list"),
-      },
-      reputations: {
-        section: requireElement("char-reputations-section"),
-        list: requireElement("char-reputations-list"),
-      },
-      achievements: {
-        section: requireElement("char-achievements-section"),
-        list: requireElement("char-achievements-list"),
-      },
-      hunterPets: {
-        section: requireElement("char-hunter-pets-section"),
-        list: requireElement("char-hunter-pets-list"),
-      },
-      collections: {
-        section: requireElement("char-collections-section"),
-        list: requireElement("char-collections-list"),
-      },
-    };
-
-    function hideSheetSections(): void {
-      for (const { section } of Object.values(sections)) {
-        section.hidden = true;
-      }
-    }
+    closeButton.addEventListener("click", () => {
+      closeModel();
+      modelButton.focus({ preventScroll: true });
+    });
 
     function renderSheet(c: CharacterPage): void {
+      headEl.innerHTML = headerMarkup(c);
+      document.title = `${c.name} ${c.surname} · SideQuest`;
+      requireElement("char-updated").textContent = [
+        c.last_login_at && `Last login ${relativeTime(c.last_login_at)}`,
+        c.fetched_at && `Battle.net data from ${relativeTime(c.fetched_at)}`,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+
       const sheet = c.sheet;
       if (!sheet) {
         noProfileEl.hidden = false;
         noProfileEl.textContent =
           "Battle.net hasn't published this character's profile yet. It does so some time after the character logs out.";
-        hideSheetSections();
         return;
       }
-      noProfileEl.hidden = true;
-      modelControlsEl.hidden = false;
 
-      sections.gear.section.hidden = false;
-      sections.gear.list.innerHTML =
-        sheet.gear.length > 0 ? sheet.gear.map(gearRow).join("") : `<li class="aside">No gear equipped.</li>`;
-
-      sections.stats.section.hidden = false;
-      sections.stats.list.innerHTML =
-        sheet.stats.length > 0 ? sheet.stats.map(statRow).join("") : `<dt class="aside">No stats recorded.</dt>`;
-
-      sections.talents.section.hidden = false;
-      sections.talents.list.innerHTML =
-        sheet.talents.length > 0
-          ? sheet.talents.map(talentRow).join("")
-          : `<li class="aside">No talent points spent.</li>`;
-
-      sections.professions.section.hidden = false;
-      sections.professions.list.innerHTML =
-        sheet.professions.length > 0
-          ? sheet.professions.map(professionRow).join("")
-          : `<li class="aside">No professions shared.</li>`;
-
-      sections.reputations.section.hidden = false;
-      sections.reputations.list.innerHTML =
-        sheet.reputations.length > 0
-          ? sheet.reputations.map(reputationRow).join("")
-          : `<li class="aside">No tracked reputations.</li>`;
-
-      sections.achievements.section.hidden = false;
-      sections.achievements.list.innerHTML =
-        sheet.recent_achievements.length > 0
-          ? sheet.recent_achievements.map(achievementRow).join("")
-          : `<li class="aside">No recent achievements.</li>`;
-
-      sections.hunterPets.section.hidden = sheet.hunter_pets.length === 0;
-      sections.hunterPets.list.innerHTML = sheet.hunter_pets.map(hunterPetRow).join("");
-
-      sections.collections.section.hidden = false;
-      sections.collections.list.innerHTML = `
+      requireElement("char-pages").hidden = false;
+      renderGear(sheet.gear);
+      stats.open = !narrow.matches;
+      requireElement("char-stats-list").innerHTML = sheet.stats.map(statRow).join("") || `<dt>No stats recorded.</dt>`;
+      requireElement("char-talents-list").innerHTML =
+        sheet.talents.map((t) => talentRow(t, c)).join("") || `<li class="aside">No talent points spent.</li>`;
+      requireElement("char-professions-list").innerHTML =
+        sheet.professions.map(professionRow).join("") || `<li class="aside">No professions shared.</li>`;
+      requireElement("char-reputations-list").innerHTML =
+        sheet.reputations.map(reputationRow).join("") || `<li class="aside">No tracked reputations.</li>`;
+      requireElement("char-achievements-list").innerHTML =
+        sheet.recent_achievements.map(achievementRow).join("") || `<li class="aside">No recent achievements.</li>`;
+      requireElement("char-hunter-pets-section").hidden = !sheet.hunter_pets.length;
+      requireElement("char-hunter-pets-list").innerHTML = sheet.hunter_pets.map(hunterPetRow).join("");
+      requireElement("char-collections-list").innerHTML = `
         <li><span>Mounts</span><span>${sheet.mounts}</span></li>
         <li><span>Pets</span><span>${sheet.pets}</span></li>
         <li><span>Toys</span><span>${sheet.toys}</span></li>
-        <li><span>Quests completed</span><span>${sheet.quests_completed ?? "\u2013"}</span></li>`;
+        <li><span>Quests completed</span><span>${sheet.quests_completed ?? "–"}</span></li>`;
+      const standing = requireElement("char-standing-list");
+      for (const [label, value] of [
+        ["Achievement points", c.achievement_points],
+        ["Honorable kills", c.honorable_kills],
+        ["PvP rank", c.pvp_rank],
+      ] as const) {
+        if (value !== null)
+          standing.insertAdjacentHTML("beforeend", `<li><span>${label}</span><span>${value}</span></li>`);
+      }
+      requireElement("char-standing").hidden = !standing.childElementCount;
 
-      void loadWowheadTooltips().then(() => refreshWowheadLinks());
+      const tabs = requireElement("char-tabs");
+      const panels = contentEl.querySelectorAll<HTMLElement>('[role="tabpanel"]');
+      const tablist = setupTablist(tabs, (tab) => {
+        const id = tab.getAttribute("aria-controls");
+        if (id !== "panel-gear" && loading) closeModel();
+        for (const panel of panels) panel.hidden = panel.id !== id;
+        const hash = `#${tab.id.slice(4)}`;
+        if (location.hash !== hash) history.replaceState(history.state, "", hash);
+      });
+      const selected = [...tabs.querySelectorAll<HTMLButtonElement>("button")].find(
+        (tab) => tab.id === `tab-${location.hash.slice(1)}`,
+      );
+      if (selected) tablist.select(selected);
+      void loadWowheadTooltips().then(refreshWowheadLinks);
     }
 
     async function init(): Promise<void> {
@@ -359,7 +414,6 @@ import "../../../styles/room-characters.css";
             gameClasses = classes;
           }),
         ]);
-        headEl.innerHTML = headerMarkup(c);
         renderSheet(c);
         contentEl.hidden = false;
         statusEl.textContent = "";

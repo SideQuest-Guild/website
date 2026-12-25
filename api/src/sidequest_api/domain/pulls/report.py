@@ -4,18 +4,21 @@ from __future__ import annotations
 
 import asyncio
 import gzip
+import re
 from collections import OrderedDict
 from datetime import datetime
-from itertools import pairwise
+from itertools import chain, pairwise
 from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
 from sidequest_api.domain.pulls.parses import unit_owner
+from sidequest_api.domain.pulls.pickup import player_id
 from sidequest_api.domain.pulls.rotation_sim import SPEC_ID_TO_CLASS
-from sidequest_common.models import Pull
+from sidequest_common.models import BattlenetCharacter, Pull
 from sidequest_common.schemas import PullDamageHits, PullDamageTaken, PullDeath, PullTimeline, PullUnit, PullUnitTotals
+from sidequest_common.schemas.characters import CHARACTER_SLUG_PATTERN, character_key
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -27,11 +30,33 @@ _CACHE_SIZE = 256
 STEP_MS = 3000
 
 
-class ReportPlayer(BaseModel):
+async def character_slugs(session: AsyncSession, players: dict[str, str]) -> dict[str, str]:
+    """Resolve short combat-log names by id, including guests. Full names also work before a profile is cached."""
+    ids = {guid: number for guid in players if (number := player_id(guid)) is not None}
+    if not ids:
+        return {}
+    model = BattlenetCharacter
+    statement = select(model.blizzard_id, model.slug).where(model.blizzard_id.in_(set(ids.values())))
+    by_id = dict((await session.execute(statement)).tuples().all())
+    slugs = {}
+    for guid, number in ids.items():
+        if number in by_id:
+            slugs[guid] = by_id[number]
+        elif players[guid] != guid and re.fullmatch(CHARACTER_SLUG_PATTERN, key := character_key(players[guid])):
+            slugs[guid] = key
+    return slugs
+
+
+class _Actor(BaseModel):
+    guid: str | None = Field(exclude=True)
+    character_slug: str | None = None
+    character_class: str | None
+
+
+class ReportPlayer(_Actor):
     """One player and everything they summoned, in one fight."""
 
     name: str | None = Field(description="Null for summons nobody is recorded as owning.")
-    character_class: str | None
     damage: int
     healing: int
 
@@ -45,11 +70,10 @@ class ReportAbility(BaseModel):
     amount: int
 
 
-class ReportDeath(BaseModel):
+class ReportDeath(_Actor):
     """One death."""
 
     name: str
-    character_class: str | None
     t: int = Field(description="Milliseconds into the fight.")
     spell: str | None
 
@@ -172,6 +196,7 @@ def _summarize(payload: bytes) -> _Fight:
         player = players.setdefault(
             owner,
             ReportPlayer(
+                guid=None if owner is None else data.units[owner].guid,
                 name=None if owner is None else data.units[owner].name,
                 character_class=klass(owner),
                 damage=0,
@@ -189,6 +214,7 @@ def _summarize(payload: bytes) -> _Fight:
         ability.amount += hit.amount
     deaths = [
         ReportDeath(
+            guid=data.units[death.unit].guid if data.units[death.unit].kind == "player" else None,
             name=data.units[death.unit].name,
             character_class=klass(death.unit),
             t=death.t,
@@ -217,6 +243,22 @@ async def night(session: AsyncSession, segment: Sequence[Pull]) -> list[ReportFi
             fights[uid] = _cache[missing[uid]] = await asyncio.to_thread(_summarize, payload)
             if len(_cache) > _CACHE_SIZE:
                 _cache.popitem(last=False)
+    # Cache combat data, not profile matches: a guest can be looked up after the log is uploaded.
+    slugs = await character_slugs(
+        session,
+        {
+            row.guid: row.name
+            for fight in fights.values()
+            for row in chain(fight.players, fight.deaths)
+            if row.guid and row.name
+        },
+    )
+
+    def linked[T: _Actor](row: T) -> T:
+        if row.guid and row.guid in slugs:
+            return row.model_copy(update={"character_slug": slugs[row.guid]})
+        return row
+
     attempts: dict[int, int] = {}
     report = []
     for pull in segment:
@@ -231,9 +273,9 @@ async def night(session: AsyncSession, segment: Sequence[Pull]) -> list[ReportFi
                 fight_ms=pull.fight_ms,
                 started_at=pull.started_at,
                 attempt=attempts[pull.encounter_id],
-                players=fight.players,
+                players=[linked(row) for row in fight.players],
                 taken=fight.taken,
-                deaths=fight.deaths,
+                deaths=[linked(row) for row in fight.deaths],
                 timeline=fight.timeline,
             )
         )

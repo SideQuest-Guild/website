@@ -193,14 +193,42 @@ async def test_a_night_report_has_every_fight_with_summons_and_abilities_added_u
     assert fights == (await client.get(f"{PULLS_PATH}/{second}/night")).json()
     assert [(f["id"], f["success"], f["attempt"]) for f in fights] == [(first, False, 1), (second, True, 2)]
     assert fights[1]["players"] == [
-        {"name": "Coffee", "character_class": "rogue", "damage": 1500, "healing": 20},
-        {"name": None, "character_class": None, "damage": 70, "healing": 0},
+        {"name": "Coffee", "character_class": "rogue", "character_slug": None, "damage": 1500, "healing": 20},
+        {"name": None, "character_class": None, "character_slug": None, "damage": 70, "healing": 0},
     ]
     assert fights[1]["taken"] == [{"spell_id": 12345, "spell": "Rot Cloud", "hits": 3, "amount": 350}]
-    assert fights[1]["deaths"] == [{"name": "Coffee", "character_class": "rogue", "t": 84500, "spell": "Rot Cloud"}]
+    assert fights[1]["deaths"] == [
+        {"name": "Coffee", "character_class": "rogue", "character_slug": None, "t": 84500, "spell": "Rot Cloud"}
+    ]
     alone = (await client.get(f"{PULLS_PATH}/{pickup}/night")).json()
     assert [f["id"] for f in alone] == [pickup]
     assert (await client.get(f"{PULLS_PATH}/nope/night")).status_code == 404
+
+
+async def test_report_links_guests_by_guid_even_after_the_night_was_cached(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7151)
+    pull = _kill(0)
+    pull["units"][0].update(guid="Player-1-0000002A", name="Ophidia", spec_id=1490)
+    pull["units"].append({"kind": "player", "guid": "Player-1-000000FF", "name": "Legs Behindhead"})
+    ref = await _send(member_client, pull)
+    path = f"{PULLS_PATH}/{ref}"
+    assert (await member_client.get(f"{path}/night")).json()[0]["players"][0]["character_slug"] is None
+    async with db_sessionmaker() as session:
+        for number, surname in [(41, "Moon"), (42, "Lock")]:
+            session.add(
+                BattlenetCharacter(
+                    blizzard_id=number, name="Ophidia", surname=surname, slug=f"ophidia-{surname.lower()}", level=60
+                )
+            )
+        await session.commit()
+    assert (await member_client.get(path)).json()["character_slugs"] == {
+        "Player-1-0000002A": "ophidia-lock",
+        "Player-1-000000FF": "legs-behindhead",
+    }
+    fight = (await member_client.get(f"{path}/night")).json()[0]
+    assert fight["players"][0]["character_slug"] == fight["deaths"][0]["character_slug"] == "ophidia-lock"
 
 
 async def _roster(sessions: async_sessionmaker[AsyncSession], *numbers: int) -> None:

@@ -584,6 +584,7 @@ class PullDetail(BaseModel):
     next_id: str | None = Field(default=None, description="The next pull in the night, any encounter.")
     softres_sheet_id: str | None = Field(default=None, description="The linked soft-reserves sheet's code, if any.")
     pug: bool = False
+    character_slugs: dict[str, str] = Field(default_factory=dict, description="Character page slugs by player GUID.")
     summary: PullSummary
     review: Review | None
     review_status: ReviewStatus

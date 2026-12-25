@@ -2299,6 +2299,7 @@ export type PullDetail = {
   softres_sheet_id: string | null;
   /** Mirrors `summary.pug`, flattened like the rest of these fields. */
   pug: boolean;
+  character_slugs?: Record<string, string>;
   summary: PullSummary;
   review: Review | null;
   review_status: ReviewStatus;
@@ -2310,9 +2311,21 @@ export type PullReportFight = Pick<
   "id" | "encounter_name" | "success" | "boss_hp_pct_end" | "fight_ms" | "started_at" | "attempt"
 > & {
   /** Summons are counted under their owner; `name` is null for those with none recorded. */
-  players: { name: string | null; character_class: CharClass | null; damage: number; healing: number }[];
+  players: {
+    name: string | null;
+    character_slug?: string | null;
+    character_class: CharClass | null;
+    damage: number;
+    healing: number;
+  }[];
   taken: { spell_id: number; spell: string; hits: number; amount: number }[];
-  deaths: { name: string; character_class: CharClass | null; t: number; spell: string | null }[];
+  deaths: {
+    name: string;
+    character_slug?: string | null;
+    character_class: CharClass | null;
+    t: number;
+    spell: string | null;
+  }[];
   /** Amounts in each `step_ms` of the fight. `estimated`: an older log, where damage is the boss's lost health. */
   timeline: {
     step_ms: number;
