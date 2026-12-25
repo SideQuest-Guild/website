@@ -4,6 +4,7 @@ import { test } from "node:test";
 
 import type { PullListItem, PullTrack, RaidGuideDataRaid } from "./api";
 import {
+  bossHealth,
   convexHull,
   formatDuration,
   formatPercent,
@@ -308,4 +309,16 @@ test("sampleTrackAt: the cursor can walk backward for scrubbing", () => {
 
 test("sampleTrackAt: an empty track is always null", () => {
   assert.deepEqual(sampleTrackAt([], 0, 100), { cursor: 0, sample: null });
+});
+
+test("bossHealth: an onlooker with more health isn't the boss", () => {
+  const units = [
+    { guid: "Player-1", name: "Legs", kind: "player" as const, max_hp: 9000 },
+    { guid: "Creature-1", name: "Lady Starsong", kind: "boss" as const, npc_id: 250083, max_hp: 2_125_489 },
+    { guid: "Creature-2", name: "Bandalar", kind: "boss" as const, npc_id: 249790, max_hp: 1_505_108 },
+  ];
+  const hit = { unit: 0, spell_id: 1, spell: "Melee", source_npc_id: 249790, hits: 1, amount: 900 };
+  assert.equal(bossHealth({ units, damage_taken: [hit] }), 1_505_108);
+  assert.equal(bossHealth({ units, damage_taken: [] }), 2_125_489); // nobody was hit: nothing tells them apart
+  assert.equal(bossHealth({ units: [], damage_taken: [] }), 0);
 });

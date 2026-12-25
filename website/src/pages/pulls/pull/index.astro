@@ -519,6 +519,7 @@ const outlineEntries = [
     type RaidGuideDataRaid,
   } from "../../../scripts/api";
   import {
+    bossHealth,
     playerOwner,
     playerTotals,
     specClass,
@@ -1193,7 +1194,17 @@ const outlineEntries = [
       }
 
       if (analysis.targets) {
-        const { source, seconds, raid_dps } = analysis.targets;
+        const { source, raid_dps } = analysis.targets;
+        // Older reviews could time the kill by an onlooker's health, so an estimate is worked out again here.
+        const health = bossHealth(detail.summary);
+        const seconds =
+          source === "derived" && health
+            ? {
+                reasonable: health / raid_dps.reasonable,
+                stretch: health / raid_dps.stretch,
+                optimal: health / raid_dps.optimal,
+              }
+            : analysis.targets.seconds;
         const originLabel = source === "guide" ? "from the raid guide" : "estimated from the boss's health";
         analysisTargetsEl.textContent =
           `Kill targets (${originLabel}): reasonable ${formatDuration(seconds.reasonable * 1000)} ` +

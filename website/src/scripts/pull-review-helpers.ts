@@ -188,6 +188,14 @@ export function formatDuration(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
+/** The most health of any boss that hurt the group, or of any boss when none did. Companion 0.16.0 and older also flag
+ * the largest enemy in sight: four druids with more health than Bandalar watch his whole fight. */
+export function bossHealth({ units, damage_taken }: Pick<PullSummary, "units" | "damage_taken">): number {
+  const bosses = units.filter((unit) => unit.kind === "boss");
+  const fought = bosses.filter((boss) => damage_taken.some((row) => row.source_npc_id === boss.npc_id));
+  return Math.max(0, ...(fought.length ? fought : bosses).map((boss) => boss.max_hp ?? 0));
+}
+
 /** `42.1` -> `"42%"` (the UI rounds the contract's 0.1-precision percentages to whole points). `null` -> `"?"`. */
 export function formatPercent(pct: number | null): string {
   return pct == null ? "?" : `${Math.round(pct)}%`;
