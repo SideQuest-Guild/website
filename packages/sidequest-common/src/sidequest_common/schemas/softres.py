@@ -35,7 +35,7 @@ MAX_ADDON_HARD_RESERVES = 200
 MAX_ADDON_BOSS_NAMES = 60
 MAX_ADDON_LOOT = 200
 MAX_ADDON_PAYLOAD_CHARS = 400_000
-"""Bounds the raw `SQR1:` string before it's even base64-decoded."""
+"""Bounds the raw ``SQR1:`` string before it's even base64-decoded."""
 MAX_ADDON_PAYLOAD_BYTES = 300_000
 """Bounds the decoded JSON bytes, defense in depth under `MAX_ADDON_PAYLOAD_CHARS`."""
 

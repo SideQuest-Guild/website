@@ -182,7 +182,14 @@ class CharactersController(Controller):
         characters_service: NamedDependency[CharactersService],
         current_member: NamedDependency[Member],
         web_settings: NamedDependency[WebSettings],
-        slug: Annotated[str, Parameter(max_length=CHARACTER_SLUG_MAX_LENGTH, pattern=CHARACTER_SLUG_PATTERN)],
+        slug: Annotated[
+            str,
+            Parameter(
+                description="The character's name and surname joined by a hyphen, such as `nox-zul`.",
+                max_length=CHARACTER_SLUG_MAX_LENGTH,
+                pattern=CHARACTER_SLUG_PATTERN,
+            ),
+        ],
     ) -> list[CharacterRun]:
         return await character_history(
             characters_service.repository.session,
