@@ -48,6 +48,7 @@
       "n": 1,
       "kind": "boss",
       "name": "Bandalar",
+      "aliases": ["Bandalar, Summit Guardian"],
       "npc_id": 249790,
       "model_id": 136071,
       "floor": 0,
@@ -700,6 +701,7 @@
       "n": 4,
       "kind": "boss",
       "name": "Sylvestris Dusksong",
+      "aliases": ["Sylvestris and Stormwraith"],
       "npc_id": 257638,
       "model_id": 140306,
       "floor": 0,
@@ -1497,6 +1499,7 @@
       "n": 9,
       "kind": "boss",
       "name": "Anara Chillwind",
+      "aliases": ["Priestess of the Eclipse"],
       "npc_id": 249787,
       "model_id": 136065,
       "floor": 0,
@@ -1727,6 +1730,7 @@
       "n": 10,
       "kind": "boss",
       "name": "Elder Minderel",
+      "aliases": ["The Restoration of Ala'ro"],
       "npc_id": 253861,
       "model_id": 138023,
       "floor": 0,
@@ -1750,8 +1754,9 @@
         {
           "name": "Glaive",
           "spell_id": null,
-          "what": "Bounces between players; spread to limit it.",
-          "answer": "everyone"
+          "what": "Thrown at whoever is tanking the Huntress, then bounces to players nearby; spread to limit it.",
+          "answer": "everyone",
+          "front": true
         },
         {
           "name": "Cyclone",

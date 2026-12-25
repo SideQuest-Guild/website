@@ -90,36 +90,62 @@ export function fightOf(detail: PullDetail, unitName: (index: number) => string)
 }
 
 export type Role = "tank" | "healer" | "dps";
-const TANK_SHARE = 0.15;
-const MAX_TANKS = 3;
+/** Abilities only a tank keeps using: taunts, shield blocks and bear attacks. */
+const TANK_ABILITIES = new Set([
+  "Taunt",
+  "Growl",
+  "Mocking Blow",
+  "Challenging Shout",
+  "Challenging Roar",
+  "Hand of Reckoning",
+  "Righteous Defense",
+  "Shield Slam",
+  "Shield Block",
+  "Shield Wall",
+  "Revenge",
+  "Holy Shield",
+  "Avenger's Shield",
+  "Maul",
+]);
+const TANK_CLASSES = new Set<CharClass | null>([null, "warrior", "paladin", "druid", "shaman"]);
 
-/** Who tanked, healed and dealt damage: the coach's answer, or the same rule for a pull without one (a PUG). A tank
- * took at least 15% of the boss's melee hits; a healer healed for more than they hit. */
-export function rolesOf(detail: Pick<PullDetail, "summary" | "review">): Map<number, Role> {
-  const { summary } = detail;
-  const analysis = detail.review?.analysis;
+/** Who tanked, healed and dealt damage. The log decides who tanked, since older reviews missed some; the coach's
+ * healers and damage dealers stand, and without a review a healer healed for more than they hit.
+ * A tank used tank abilities at least three times and took 4% of all melee hits, or took 15% on a class that can
+ * tank without healing (the bot's `_detect_tanks` is the same). Hits count whoever threw them: an upload keeps one
+ * melee row per player, named after the first enemy to land one, so a boss's own hits can't be told apart. */
+export function rolesOf({ summary, review }: Pick<PullDetail, "summary" | "review">): Map<number, Role> {
   const roles = new Map<number, Role>();
-  if (analysis) {
-    for (const index of analysis.dps) roles.set(index, "dps");
-    for (const index of analysis.healers) roles.set(index, "healer");
-    for (const index of analysis.tanks) roles.set(index, "tank");
-    return roles;
-  }
-  const boss = summary.units.find((unit) => unit.kind === "boss" && unit.npc_id);
-  const hits = new Map<number, number>();
-  let all = 0;
-  for (const row of summary.damage_taken) {
-    if (!boss || row.source_npc_id !== boss.npc_id || (row.spell_id !== 1 && row.spell !== "Melee")) continue;
-    if (summary.units[row.unit]?.kind !== "player") continue;
-    hits.set(row.unit, (hits.get(row.unit) ?? 0) + row.hits);
-    all += row.hits;
-  }
   for (const row of playerTotals(summary)) {
     if (row.unit != null) roles.set(row.unit, row.healing_done > row.damage_done ? "healer" : "dps");
   }
-  const tanks = [...hits].filter(([, count]) => count >= TANK_SHARE * all).toSorted((a, b) => b[1] - a[1]);
-  for (const [unit] of tanks.slice(0, MAX_TANKS)) roles.set(unit, "tank");
+  for (const unit of review?.analysis?.dps ?? []) roles.set(unit, "dps");
+  for (const unit of review?.analysis?.healers ?? []) roles.set(unit, "healer");
+  const hits = meleeHits(summary);
+  const all = [...hits.values()].reduce((sum, count) => sum + count, 0);
+  const uses = new Map<number, number>();
+  for (const cast of summary.player_casts ?? []) {
+    if (TANK_ABILITIES.has(cast.spell)) uses.set(cast.unit, (uses.get(cast.unit) ?? 0) + 1);
+  }
+  for (const [unit, count] of hits) {
+    const played = (uses.get(unit) ?? 0) >= 3 && count >= 0.04 * all;
+    const held =
+      count >= Math.max(3, 0.15 * all) &&
+      roles.get(unit) !== "healer" &&
+      TANK_CLASSES.has(specClass(summary.units[unit]?.spec_id));
+    if (played || held) roles.set(unit, "tank");
+  }
   return roles;
+}
+
+/** Melee hits each player took, from every enemy. */
+export function meleeHits(summary: PullSummary): Map<number, number> {
+  const hits = new Map<number, number>();
+  for (const row of summary.damage_taken) {
+    if (row.spell_id !== 1 && row.spell !== "Melee") continue;
+    if (summary.units[row.unit]?.kind === "player") hits.set(row.unit, (hits.get(row.unit) ?? 0) + row.hits);
+  }
+  return hits;
 }
 
 export type GraphPoint = { t: number; damage: number; healing: number | null; taken: number | null };

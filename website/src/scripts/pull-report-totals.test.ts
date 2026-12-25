@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { PullReportFight, PullSummary } from "./api";
-import { combineFights, consumables, graphOf } from "./pull-report-totals.ts";
+import { combineFights, consumables, graphOf, rolesOf } from "./pull-report-totals.ts";
 
 const fight = (over: Partial<PullReportFight>): PullReportFight => ({
   id: "a",
@@ -107,4 +107,58 @@ test("graphOf: per-second rates, a short last step, and long nights thinned with
   assert.ok(points.length <= 400);
   assert.ok(points.every((p) => p.damage === 1000));
   assert.equal(graphOf([fight({})]), null);
+});
+
+type Hit = [unit: number, hits: number];
+const pull = (specs: (number | undefined)[], hits: Hit[], uses: Record<number, number> = {}, healers: number[] = []) =>
+  ({
+    units: specs.map((spec_id, i) => ({ guid: `Player-${i}`, name: `P${i}`, kind: "player", spec_id })),
+    totals: specs.map((_, unit) => ({
+      unit,
+      damage_done: healers.includes(unit) ? 1 : 100,
+      healing_done: healers.includes(unit) ? 100 : 1,
+    })),
+    damage_taken: hits.map(([unit, count]) => ({ unit, spell_id: 1, spell: "Melee", source_npc_id: 7, hits: count })),
+    player_casts: Object.entries(uses).flatMap(([unit, count]) =>
+      Array.from({ length: count }, (_, t) => ({ t, unit: Number(unit), spell_id: 2, spell: "Shield Block" })),
+    ),
+  }) as unknown as PullSummary;
+const tanks = (summary: PullSummary) =>
+  [...rolesOf({ summary, review: null })]
+    .flatMap(([unit, role]) => (role === "tank" ? [unit] : []))
+    .toSorted((a, b) => a - b);
+const DRUID = 1484;
+const PALADIN = 1486;
+const SHAMAN = 1489;
+const WARRIOR = 1491;
+
+test("rolesOf: finds an add tank, an off-tank and the boss tank when adds throw most of the swings", () => {
+  // Our 12:24 Elder Minderel kill: the boss tank took only 12% of the hits, but kept blocking.
+  const hits: Hit[] = [
+    [0, 497],
+    [1, 232],
+    [2, 130],
+    [3, 51],
+    [4, 164],
+  ];
+  assert.deepEqual(
+    tanks(pull([DRUID, PALADIN, WARRIOR, SHAMAN, undefined], hits, { 0: 300, 1: 22, 2: 220 })),
+    [0, 1, 2, 4],
+  );
+  assert.deepEqual(tanks(pull([DRUID, PALADIN, WARRIOR, SHAMAN, 1490], hits, { 0: 300, 1: 22, 2: 220 })), [0, 1, 2]);
+});
+
+test("rolesOf: a chased healer, a caster and one stray taunt aren't tanks", () => {
+  const hits: Hit[] = [
+    [0, 50],
+    [1, 25],
+    [2, 20],
+    [3, 5],
+  ];
+  assert.deepEqual(tanks(pull([WARRIOR, PALADIN, 1482, WARRIOR], hits, { 0: 9, 3: 1 }, [1])), [0]);
+});
+
+test("rolesOf: a couple of hits in a pull that ended at once names nobody", () => {
+  assert.deepEqual(tanks(pull([WARRIOR, DRUID], [[1, 2]])), []);
+  assert.deepEqual(tanks(pull([WARRIOR, DRUID], [])), []);
 });

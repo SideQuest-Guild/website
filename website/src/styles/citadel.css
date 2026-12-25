@@ -267,7 +267,7 @@ textarea {
 }
 /* Chambers stacked inside a wrapper (a console tab, a hero profile) keep the room's rhythm. Not in the room body
    (its grid gap already spaces its children) and not inside a pair, whose chambers sit side by side. */
-:not(.room-body, .chamber-pair) > :is(.chamber, .chamber-pair) + :is(.chamber, .chamber-pair) {
+:not(.room-body, .chamber-pair, .pull-panels) > :is(.chamber, .chamber-pair) + :is(.chamber, .chamber-pair) {
   margin-top: clamp(56px, 5.4vw, 92px);
 }
 

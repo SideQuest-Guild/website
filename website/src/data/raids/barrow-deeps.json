@@ -1117,6 +1117,7 @@
       "n": 7,
       "kind": "boss",
       "name": "Ravus and Darlissa",
+      "aliases": ["Torment of the Sayaad"],
       "npc_id": 259905,
       "model_id": 105317,
       "arena": "06.ravusdarlissa-ort-v80",

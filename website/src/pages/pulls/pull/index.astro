@@ -277,9 +277,6 @@ const outlineEntries = [
             Tank performance
           </h2>
           <p class="aside">Recorded hits, defenses and taunts. The combat log doesn’t report threat.</p>
-          <p class="status" id="pull-tanks-empty" hidden>
-            No tanks identified for this pull.
-          </p>
           <ul class="pull-tank-cards" id="pull-tank-cards"></ul>
         </section>
 
@@ -543,6 +540,7 @@ const outlineEntries = [
   import { rotationButton, setupRotationHelper } from "../../../scripts/pull-rotation";
   import { setupTimeline } from "../../../scripts/pull-review-timeline";
   import { combatEvents, timestamp } from "../../../scripts/pull-events";
+  import { meleeHits, rolesOf, type Role } from "../../../scripts/pull-report-totals";
   import { onPage } from "../../../scripts/page";
 
   const PLAYBACK_SPEEDS = [1, 2, 4] as const;
@@ -685,7 +683,6 @@ const outlineEntries = [
 
     const leaderboardLinkEl = requireElement<HTMLAnchorElement>("pull-leaderboard-link");
     const tanksChamberEl = requireElement("pull-tanks-chamber");
-    const tanksEmptyEl = requireElement("pull-tanks-empty");
     const tankCardsEl = requireElement("pull-tank-cards");
 
     if (!pullId) {
@@ -701,7 +698,7 @@ const outlineEntries = [
     let match: GuideMatch | null = null;
     let replay: PullReplay | null = null;
     let pendingSeek: number | null = null;
-    const roles = new Map<number, keyof typeof ROLE_PATHS>();
+    let roles = new Map<number, Role>();
     let speed: Speed = 1;
     let coachPollTimer: ReturnType<typeof setInterval> | null = null;
     let rafTimer: number | null = null;
@@ -737,11 +734,6 @@ const outlineEntries = [
       if (!detail) return;
       const { units } = detail.summary;
       const classes = new Set<string>();
-      const analysis = detail.review?.analysis;
-      roles.clear();
-      for (const index of analysis?.tanks ?? []) roles.set(index, "tank");
-      for (const index of analysis?.healers ?? []) roles.set(index, "healer");
-      for (const index of analysis?.dps ?? []) roles.set(index, "dps");
       const selected = focus.value;
       focus.replaceChildren(new Option("Everyone", ""));
       units.forEach((unit, i) => {
@@ -998,7 +990,7 @@ const outlineEntries = [
       if (!detail) {
         return;
       }
-      const tanks = detail.review?.analysis?.tanks ?? null;
+      const tanks = [...roles].flatMap(([unit, role]) => (role === "tank" ? [unit] : []));
       const rows: { label: string; unit: string; amount: number; hits: number }[] = [];
       if (match) {
         for (const row of detail.summary.damage_taken) {
@@ -1014,7 +1006,7 @@ const outlineEntries = [
       } else {
         const topRows = detail.summary.damage_taken.toSorted((a, b) => b.amount - a.amount).slice(0, 8);
         rows.push(...topRows.map((r) => ({ label: r.spell, unit: unitName(r.unit), amount: r.amount, hits: r.hits })));
-        avoidableNoteEl.textContent = "Not matched to a raid guide yet — showing the top damage taken instead.";
+        avoidableNoteEl.textContent = "There's no raid guide for this fight yet, so this is the most damage taken.";
       }
       renderBarList(
         avoidableEl,
@@ -1029,13 +1021,13 @@ const outlineEntries = [
       interruptsEl.innerHTML = detail.summary.interrupts
         .map(
           (row) =>
-            `<li>${formatDuration(row.t)} — ${escapeHtml(unitName(row.source))} interrupted ${escapeHtml(unitName(row.target))}'s ${escapeHtml(row.extra_spell)} with ${escapeHtml(row.spell)}</li>`,
+            `<li><span class="pull-utility-time">${formatDuration(row.t)}</span>${escapeHtml(unitName(row.source))} interrupted ${escapeHtml(unitName(row.target))}'s ${escapeHtml(row.extra_spell)} with ${escapeHtml(row.spell)}</li>`,
         )
         .join("");
       dispelsEl.innerHTML = detail.summary.dispels
         .map(
           (row) =>
-            `<li>${formatDuration(row.t)} — ${escapeHtml(unitName(row.source))} dispelled ${escapeHtml(row.extra_spell)} from ${escapeHtml(unitName(row.target))} with ${escapeHtml(row.spell)}</li>`,
+            `<li><span class="pull-utility-time">${formatDuration(row.t)}</span>${escapeHtml(unitName(row.source))} dispelled ${escapeHtml(row.extra_spell)} from ${escapeHtml(unitName(row.target))} with ${escapeHtml(row.spell)}</li>`,
         )
         .join("");
       utilityEmptyEl.hidden = detail.summary.interrupts.length > 0 || detail.summary.dispels.length > 0;
@@ -1212,10 +1204,12 @@ const outlineEntries = [
         analysisTargetsEl.textContent = "No kill-time target is available for this boss yet.";
       }
 
-      // Highest output first, so the short rows gather at the bottom.
-      const dpsPlayers = analysis.players.filter((p) => p.role === "dps").toSorted((a, b) => b.dps - a.dps);
-      const healers = analysis.players.filter((p) => p.role === "healer").toSorted((a, b) => b.hps - a.hps);
-      const tanks = analysis.players.filter((p) => p.role === "tank");
+      // Highest output first, so the short rows gather at the bottom. Older reviews missed some tanks, so the log
+      // decides who tanked; a tank isn't held to a DPS target.
+      const inRole = (role: Role) => analysis.players.filter((p) => (roles.get(p.unit) ?? p.role) === role);
+      const dpsPlayers = inRole("dps").toSorted((a, b) => b.dps - a.dps);
+      const healers = inRole("healer").toSorted((a, b) => b.hps - a.hps);
+      const tanks = inRole("tank").map(({ unit, name, dps, hps }) => ({ unit, name, dps, hps }));
 
       if (dpsPlayers.length > 0) {
         analysisDpsGroupEl.hidden = false;
@@ -1234,21 +1228,11 @@ const outlineEntries = [
     function renderTankPerformance(): void {
       if (!detail) return;
       const { summary, fight_ms } = detail;
-      const analysis = detail.review_status === "pending" ? null : (detail.review?.analysis ?? null);
-      const tankUnits =
-        analysis?.tanks ??
-        summary.totals
-          .filter((t) => t.mitigation?.melee_hits && summary.units[t.unit]?.kind === "player")
-          .toSorted((a, b) => b.mitigation!.melee_hits - a.mitigation!.melee_hits)
-          .map((t) => t.unit);
-      requireElement("h-pull-tanks").textContent = analysis ? "Tank performance" : "Players taking melee hits";
-      tanksChamberEl.hidden = !analysis && !tankUnits.length;
-      if (tankUnits.length === 0) {
-        tanksEmptyEl.hidden = false;
-        tankCardsEl.innerHTML = "";
-        return;
-      }
-      tanksEmptyEl.hidden = true;
+      const tankUnits = [...meleeHits(summary)]
+        .filter(([unit]) => roles.get(unit) === "tank")
+        .toSorted((a, b) => b[1] - a[1])
+        .map(([unit]) => unit);
+      tanksChamberEl.hidden = !tankUnits.length;
       const fightMinutes = fight_ms / 60000;
       const totalsByUnit = new Map(summary.totals.map((t) => [t.unit, t]));
       const deathByUnit = new Map(summary.deaths.map((d) => [d.unit, d]));
@@ -1320,6 +1304,7 @@ const outlineEntries = [
           if (detail) {
             detail.review = fresh.review;
             detail.review_status = fresh.review_status;
+            roles = rolesOf(detail);
           }
           renderPlayers();
           updateCharacters?.(null);
@@ -1436,6 +1421,7 @@ const outlineEntries = [
       try {
         detail = await apiFetch<PullDetail>(`/api/pulls/${pullId}`, { signal });
         if (signal.aborted) return;
+        roles = rolesOf(detail);
         statusEl.textContent = "";
         contentEl.hidden = false;
         renderHead();

@@ -1351,7 +1351,8 @@
 .pull-panels {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(24px, 2.4vw, 40px);
+  /* The row gap leaves room for the ribbon when the cards stack on a phone. */
+  gap: clamp(56px, 4vw, 72px) clamp(24px, 2.4vw, 40px);
   margin-top: clamp(24px, 2.4vw, 36px);
 }
 .pull-panel-wide {
@@ -1362,8 +1363,10 @@
   display: grid;
   gap: 10px;
   margin: 0;
-  padding: 0;
   list-style: none;
+}
+.pull-deaths {
+  padding: 0;
 }
 .pull-losses {
   container-type: inline-size;
@@ -1501,14 +1504,49 @@
 }
 .pull-bar-list,
 .pull-utility-list {
-  max-height: 330px;
+  max-height: 420px;
+  /* The scrollbar gets its own strip instead of running over the numbers. */
+  padding: 0 14px 0 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pull-utility-list li {
+  padding-left: 52px;
+  text-indent: -52px;
+}
+.pull-utility-time {
+  display: inline-block;
+  width: 52px;
+  text-indent: 0;
+  color: var(--mist-2);
+  font-variant-numeric: tabular-nums;
+}
+#pull-avoidable-note {
+  margin: 0 0 18px;
+}
+#pull-interrupts:not(:empty) + #pull-dispels:not(:empty) {
+  margin-top: 18px;
+}
+/* Fade the last row while there is more to scroll to, so a cut-off line reads as "keep going". */
+@supports (animation-timeline: scroll()) {
+  .pull-bar-list,
+  .pull-utility-list {
+    animation: pull-list-fade linear both;
+    animation-timeline: scroll(self);
+  }
+  @keyframes pull-list-fade {
+    from {
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+    }
+    to {
+      mask-image: linear-gradient(to bottom, #000 100%, transparent);
+    }
+  }
 }
 .pull-bar-list {
   display: grid;
   gap: 12px;
   margin: 0;
-  padding: 0;
   list-style: none;
 }
 .pull-bar-row {

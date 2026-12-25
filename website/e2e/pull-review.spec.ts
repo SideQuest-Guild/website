@@ -344,6 +344,14 @@ test.describe("pull review replay", () => {
     const pull = structuredClone(PULL_DETAIL);
     pull.encounter_name = pull.summary.encounter.name = "Onyxia";
     pull.summary.units[0]!.spec_id = 1491;
+    pull.summary.damage_taken.push({
+      unit: 0,
+      spell_id: 1,
+      spell: "Melee",
+      source_npc_id: 10184,
+      hits: 9,
+      amount: 900,
+    });
     Object.assign(pull.summary.units[2]!, { name: "Onyxia", npc_id: 10184 });
     for (const track of Object.values(pull.summary.tracks.units)) {
       for (const row of track) {
@@ -364,7 +372,7 @@ test.describe("pull review replay", () => {
           ...pull,
           review: {
             ...pull.review,
-            analysis: { tanks: [0], healers: [1], dps: [], players: [], callouts: [], targets: null },
+            analysis: { tanks: [], healers: [1], dps: [], players: [], callouts: [], targets: null },
           },
         },
       }),
@@ -986,7 +994,7 @@ test.describe("AI coach notes", () => {
     await expect(page.locator("#pull-coach-pending")).toHaveText("New pull found. Analyzing…");
     await expect(page.locator("#pull-coach-done")).toBeHidden();
     await page.locator("#pull-focus").selectOption("1");
-    await expect(page.locator("#pull-replay-label")).toHaveText("Nox Zul · Shaman");
+    await expect(page.locator("#pull-replay-label")).toContainText("Nox Zul · Shaman");
     const meter = page.locator("#pull-analysis-chamber");
     await meter.getByRole("button", { name: "Rotation helper for Nox Zul" }).click();
     await expect(meter).not.toContainText("450 HPS below");
@@ -1147,7 +1155,16 @@ test.describe("parses and percentiles", () => {
   }) => {
     site.signIn(MEMBER);
     const pull = structuredClone(PULL_DETAIL);
-    pull.review!.analysis!.tanks = [0];
+    // The stored review missed the tank; the page works it out from the log.
+    pull.review!.analysis!.tanks = [];
+    pull.summary.damage_taken.push({
+      unit: 0,
+      spell_id: 1,
+      spell: "Melee",
+      source_npc_id: 259867,
+      hits: 18,
+      amount: 1800,
+    });
     pull.summary.player_casts = [
       { t: 2000, unit: 0, spell_id: 871, spell: "Shield Wall" },
       { t: 9000, unit: 0, spell_id: 355, spell: "Taunt" },
@@ -1161,6 +1178,7 @@ test.describe("parses and percentiles", () => {
     const chamber = page.locator("#pull-tanks-chamber");
     await expect(chamber).toBeVisible();
     await expect(chamber).toContainText("Coffee");
+    await expect(page.locator("#pull-class-key .role-tank")).toHaveText("Tank");
     await expect(chamber).toContainText("Died at 0:08");
     await expect(chamber).toContainText("Taunt ×2");
     await expect(chamber).toContainText("Shield Wall ×1");
@@ -1169,19 +1187,28 @@ test.describe("parses and percentiles", () => {
     await expect(chamber.locator(".pull-tank-facts")).toContainText("300"); // absorbed
   });
 
-  test("a PUG link shows parses and melee pressure without the guild coach", async ({ page, site }) => {
+  test("a PUG link shows parses and tanks without the guild coach", async ({ page, site }) => {
     site.signIn(null);
     const pull = structuredClone(PULL_DETAIL_PUG);
+    pull.summary.units[0]!.spec_id = 1491;
     pull.summary.totals[0]!.mitigation = { blocked: 420, resisted: 0, absorbed: 90, melee_hits: 12 };
+    pull.summary.damage_taken.push({
+      unit: 0,
+      spell_id: 1,
+      spell: "Melee",
+      source_npc_id: 259867,
+      hits: 12,
+      amount: 1200,
+    });
     await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
     await page.goto(`/pulls/pull/?id=${pull.id}`);
     await expect(page.locator("#pull-analysis-dps .pull-percentile")).toHaveText("82");
     await expect(page.locator("#pull-analysis-healers")).toContainText("1,250 HPS");
-    await expect(page.locator("#h-pull-tanks")).toHaveText("Players taking melee hits");
+    await expect(page.locator("#h-pull-tanks")).toHaveText("Tank performance");
     await expect(page.locator("#pull-tank-cards")).toContainText("420");
   });
 
-  test("an older pull with no review analysis hides the tank chamber instead of guessing", async ({ page, site }) => {
+  test("a pull where nobody took melee hits hides the tank chamber", async ({ page, site }) => {
     site.signIn(MEMBER);
     const pull = structuredClone(PULL_DETAIL);
     pull.review = null;

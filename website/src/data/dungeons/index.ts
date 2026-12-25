@@ -19,8 +19,8 @@ export interface Ability {
   spell_id: number | null;
   what: string;
   answer: Answer;
-  /** A frontal cone/cleave the tank is meant to stand in; hits on the tank are expected, hits on anyone else
-   * aren't. Set only where the guide text clearly says the ability hits what's in front of the boss. */
+  /** Aimed at the tank (a frontal cone or cleave, or a throw that bounces off them): hits on the tank are expected,
+   * hits on anyone else aren't. Set only where the guide text clearly says so. */
   front?: boolean;
 }
 

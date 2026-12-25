@@ -69,6 +69,9 @@ function raid() {
   const [death] = summary.deaths;
   summary.deaths = [3, 8, 13].map((unit, i) => Object.assign(structuredClone(death!), { unit, t: 8000 + i * 900 }));
   pull.fight_ms = summary.encounter.fight_ms = 191_000;
+  for (const unit of [15, 16]) {
+    summary.damage_taken.push({ unit, spell_id: 1, spell: "Melee", source_npc_id: 1, hits: 200, amount: 90_000 });
+  }
   pull.review!.analysis!.tanks = [15, 16];
   pull.review!.analysis!.healers = [...HEALERS];
   pull.review!.analysis!.dps = RAID.flatMap((_, i) => (HEALERS.has(i) || i === 15 || i === 16 ? [] : [i]));
@@ -143,18 +146,10 @@ test("a PUG without coach's notes still knows who tanked and healed", async ({ p
   const pull = raid();
   pull.review = null;
   pull.review_status = "skipped";
-  pull.summary.damage_taken.push({
-    unit: 16,
-    spell_id: 1,
-    spell: "Melee",
-    source_npc_id: 259867,
-    hits: 40,
-    amount: 9000,
-  });
   await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
   await page.goto(`/pulls/pull/?id=${pull.id}`);
   const group = page.locator("#report-group > div");
-  await expect(group.locator("dt")).toHaveText(["Tanks 1", "Healers 4", "DPS 13"]);
+  await expect(group.locator("dt")).toHaveText(["Tanks 2", "Healers 4", "DPS 12"]);
   await expect(group.first()).toContainText("Tekks");
   await expect(page.locator("#report-ilvl")).toHaveText("Average item level 61.4");
 });
