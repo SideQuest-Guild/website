@@ -10,7 +10,18 @@ from uuid import UUID  # SQLAlchemy resolves Mapped[] annotations at runtime
 
 from advanced_alchemy.base import UUIDAuditBase
 from advanced_alchemy.types import DateTimeUTC, JsonB
-from sqlalchemy import BigInteger, Boolean, Float, ForeignKey, Integer, LargeBinary, String, Text, false
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    Float,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 
@@ -66,6 +77,27 @@ class Pull(UUIDAuditBase):
     """``"pending"`` (bot hasn't posted a review yet), ``"done"``, ``"failed"``, or ``"skipped"`` (no AI configured)."""
     discord_channel_id: Mapped[int | None] = mapped_column(BigInteger, default=None)
     discord_message_id: Mapped[int | None] = mapped_column(BigInteger, default=None)
+
+
+class PullParticipant(UUIDAuditBase):
+    """One player's identity in one pull, kept out of ``payload_gz`` so a character's history never decompresses it.
+
+    Replaced with the payload on richer uploads. Full names are a fallback for missing Battle.net IDs.
+    """
+
+    __tablename__ = "pull_participant"
+    __table_args__ = (
+        UniqueConstraint("pull_id", "guid", name="uq_pull_participant_pull_guid"),
+        {"comment": "One player's identity in one pull, for a character's appearance history."},
+    )
+
+    pull_id: Mapped[UUID] = mapped_column(ForeignKey("pull.id", ondelete="CASCADE"), index=True)
+    guid: Mapped[str] = mapped_column(Text)
+    """The combat-log GUID (``Player-...``); unique with ``pull_id``, never a pet or NPC."""
+    blizzard_id: Mapped[int | None] = mapped_column(BigInteger, index=True, default=None)
+    """The Battle.net id in ``guid``, when it parses as one (see ``pickup.player_id``)."""
+    character_slug: Mapped[str | None] = mapped_column(Text, index=True, default=None)
+    """The canonical full name from the log, absent for short names."""
 
 
 class PullUploadAttempt(UUIDAuditBase):

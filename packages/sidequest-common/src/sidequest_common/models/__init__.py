@@ -66,7 +66,7 @@ from sidequest_common.models.mcp import McpToken
 from sidequest_common.models.members import Member
 from sidequest_common.models.moderation import ModCase, ModCaseAttachment, ModCaseMessage, ModIncident
 from sidequest_common.models.private_apps import PrivateAppFile
-from sidequest_common.models.pulls import Pull, PullUploadAttempt
+from sidequest_common.models.pulls import Pull, PullParticipant, PullUploadAttempt
 from sidequest_common.models.pvp import BattlegroundMatch, BattlegroundScore
 from sidequest_common.models.recruiting import RecruitingNeeds
 from sidequest_common.models.recruitment import GuildLogEntry, RecruitmentRecruit
@@ -148,6 +148,7 @@ __all__ = (
     "PrivateAppFile",
     "ProfessionRecipe",
     "Pull",
+    "PullParticipant",
     "PullUploadAttempt",
     "RaidSession",
     "RecruitVote",

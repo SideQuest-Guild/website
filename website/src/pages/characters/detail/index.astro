@@ -8,6 +8,7 @@ const tabs = [
   ["skills", "Skills"],
   ["reputations", "Reputation"],
   ["records", "Records"],
+  ["history", "History"],
 ] as const;
 ---
 
@@ -29,7 +30,6 @@ const tabs = [
         View on the Armory
       </a>
     </header>
-    <p class="aside" id="char-no-profile" hidden></p>
     <div id="char-pages" hidden>
       <div class="tabs char-tabs" role="tablist" aria-label="Character sheet" id="char-tabs">
         {tabs.map(([key, title]) => (
@@ -47,6 +47,7 @@ const tabs = [
       </div>
 
       <section id="panel-gear" role="tabpanel" aria-labelledby="tab-gear" tabindex="0">
+        <p class="aside" id="char-no-profile" hidden></p>
         <div class="char-equipment" id="char-gear-section">
           <ul class="char-gear-list" id="char-armor" aria-label="Armor"></ul>
           <div class="char-center">
@@ -68,7 +69,7 @@ const tabs = [
             <div class="char-model" id="char-model" hidden></div>
             <p id="char-model-status" role="status"></p>
             <button type="button" id="char-model-close" hidden>
-              Back to gear stats
+              Show stats
             </button>
           </div>
           <ul class="char-gear-list" id="char-accessories" aria-label="Hands, lower body and accessories"></ul>
@@ -112,6 +113,22 @@ const tabs = [
           <ul class="char-lines" id="char-standing-list"></ul>
         </section>
       </div>
+      <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden>
+        <p class="aside" role="status" id="char-history-status"></p>
+        <button type="button" class="btn-quiet" id="char-history-retry" hidden>
+          Try again
+        </button>
+        <ol id="char-history-list"></ol>
+        <nav aria-label="Run history" id="char-history-pager" hidden>
+          <button type="button" class="btn-quiet" id="char-newer">
+            Newer
+          </button>
+          <span aria-live="polite" id="char-history-page"></span>
+          <button type="button" class="btn-quiet" id="char-older">
+            Older
+          </button>
+        </nav>
+      </section>
     </div>
     <footer id="char-updated"></footer>
   </article>
@@ -143,6 +160,7 @@ const tabs = [
   } from "../../../scripts/api";
   import { loadWowheadTooltips, refreshWowheadLinks } from "../../../scripts/items";
   import { setupTablist } from "../../../scripts/tablist";
+  import { setupCharacterHistory } from "../../../scripts/character-history";
   import { showCharacterModel } from "../../../scripts/model-viewer";
   import { onPage } from "../../../scripts/page";
   import { achievementLink } from "../../../scripts/reference";
@@ -268,10 +286,12 @@ const tabs = [
     const modelEl = requireElement("char-model");
     const closeButton = requireElement<HTMLButtonElement>("char-model-close");
     const stats = requireElement<HTMLDetailsElement>("char-stats-section");
+    const gearPanel = requireElement("panel-gear");
     const narrow = matchMedia("(max-width: 900px)");
     const slug = (new URLSearchParams(location.search).get("slug") ?? "").toLowerCase();
     let viewer: { destroy: () => void } | null = null;
     let loading: AbortController | null = null;
+    let preferModel = true;
 
     function closeModel(): void {
       loading?.abort();
@@ -288,8 +308,10 @@ const tabs = [
     narrow.addEventListener(
       "change",
       () => {
-        stats.open = !narrow.matches;
-        closeModel();
+        if (loading) {
+          closeModel();
+          void showModel();
+        }
       },
       { signal },
     );
@@ -302,7 +324,6 @@ const tabs = [
       modelEl.replaceChildren(stage);
       modelControlsEl.hidden = stats.hidden = true;
       modelEl.hidden = closeButton.hidden = false;
-      closeButton.focus({ preventScroll: true });
       modelStatusEl.textContent = "Loading the 3D model…";
       try {
         const model = await apiFetch<CharacterModel>(`/api/characters/${slug}/model`, { signal: request });
@@ -317,22 +338,34 @@ const tabs = [
           modelStatusEl.textContent = "Drag to turn the character.";
           return;
         }
-        closeModel();
-        modelStatusEl.textContent = "Wowhead's 3D viewer didn't load. Try again later.";
+        showFallback("Wowhead's 3D viewer didn't load. Try again later.");
       } catch (err) {
         if (request.aborted) return;
-        closeModel();
-        modelStatusEl.textContent =
+        showFallback(
           err instanceof ApiError && err.status === 404
             ? "Battle.net hasn't published how this character looks."
-            : "The 3D model didn't load. Try again in a minute.";
+            : "The 3D model didn't load. Try again in a minute.",
+        );
       }
-      modelButton.focus({ preventScroll: true });
     }
 
-    modelButton.addEventListener("click", () => void showModel());
-    closeButton.addEventListener("click", () => {
+    function showFallback(message: string): void {
+      const restoreFocus = document.activeElement === closeButton;
+      preferModel = false;
       closeModel();
+      modelStatusEl.textContent = message;
+      if (restoreFocus) modelButton.focus({ preventScroll: true });
+    }
+
+    modelButton.addEventListener("click", () => {
+      preferModel = true;
+      void showModel();
+      closeButton.focus({ preventScroll: true });
+    });
+    closeButton.addEventListener("click", () => {
+      preferModel = false;
+      closeModel();
+      stats.open = true;
       modelButton.focus({ preventScroll: true });
     });
 
@@ -347,14 +380,16 @@ const tabs = [
         .join(" · ");
 
       const sheet = c.sheet;
+      requireElement("char-pages").hidden = false;
       if (!sheet) {
+        requireElement("char-gear-section").hidden = true;
+        for (const id of ["tab-skills", "tab-reputations", "tab-records"]) requireElement(id).hidden = true;
         noProfileEl.hidden = false;
         noProfileEl.textContent =
           "Battle.net hasn't published this character's profile yet. It does so some time after the character logs out.";
         return;
       }
 
-      requireElement("char-pages").hidden = false;
       renderGear(sheet.gear);
       stats.open = !narrow.matches;
       requireElement("char-stats-list").innerHTML = sheet.stats.map(statRow).join("") || `<dt>No stats recorded.</dt>`;
@@ -383,21 +418,27 @@ const tabs = [
           standing.insertAdjacentHTML("beforeend", `<li><span>${label}</span><span>${value}</span></li>`);
       }
       requireElement("char-standing").hidden = !standing.childElementCount;
+      void loadWowheadTooltips().then(refreshWowheadLinks);
+    }
 
+    function setupTabs(hasSheet: boolean): void {
+      const loadHistory = setupCharacterHistory(slug, signal);
       const tabs = requireElement("char-tabs");
       const panels = contentEl.querySelectorAll<HTMLElement>('[role="tabpanel"]');
       const tablist = setupTablist(tabs, (tab) => {
         const id = tab.getAttribute("aria-controls");
-        if (id !== "panel-gear" && loading) closeModel();
         for (const panel of panels) panel.hidden = panel.id !== id;
+        if (gearPanel.hidden && loading) closeModel();
+        if (!gearPanel.hidden && hasSheet && preferModel && !loading) void showModel();
+        if (id === "panel-history") loadHistory();
         const hash = `#${tab.id.slice(4)}`;
         if (location.hash !== hash) history.replaceState(history.state, "", hash);
       });
       const selected = [...tabs.querySelectorAll<HTMLButtonElement>("button")].find(
-        (tab) => tab.id === `tab-${location.hash.slice(1)}`,
+        (tab) => !tab.hidden && tab.id === `tab-${location.hash.slice(1)}`,
       );
       if (selected) tablist.select(selected);
-      void loadWowheadTooltips().then(refreshWowheadLinks);
+      else if (hasSheet) void showModel();
     }
 
     async function init(): Promise<void> {
@@ -414,8 +455,11 @@ const tabs = [
             gameClasses = classes;
           }),
         ]);
-        renderSheet(c);
+        if (signal.aborted) return;
+        // The viewer measures its container when it starts.
         contentEl.hidden = false;
+        renderSheet(c);
+        setupTabs(!!c.sheet);
         statusEl.textContent = "";
       } catch (err) {
         const [name, surname] = slugToDisplayName(slug).split(" ");

@@ -1,6 +1,7 @@
 """Characters from Battle.net: the guild roster, looked-up characters, their character sheets and the hero boards."""
 
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -42,6 +43,38 @@ def canonical_character_name(character: str) -> str:
 def character_key(character: str) -> str:
     """The lookup key for :class:`WowCharacter.key`: :func:`canonical_character_name`, lowercased."""
     return canonical_character_name(character).lower()
+
+
+class CharacterPullAppearance(BaseModel):
+    """One matching combat log, before grouping by run."""
+
+    started_at: datetime
+    title: str
+    kind: Literal["guild", "pug"]
+    zone: str
+    pull_id: str
+    success: bool
+
+
+class CharacterAttempt(BaseModel):
+    """A review link for one attempt the character took part in."""
+
+    id: str
+    started_at: datetime
+    encounter: str
+    success: bool
+
+
+class CharacterRun(BaseModel):
+    """A night of logged attempts, recorded attendance, or a battleground scoreboard."""
+
+    kind: Literal["guild", "pug", "raid", "event", "pvp"]
+    started_at: datetime
+    title: str
+    event_id: UUID | None = None
+    match_id: UUID | None = None
+    standby: bool = False
+    pulls: list[CharacterAttempt] = Field(default_factory=list)
 
 
 class CharacterSummary(BaseModel):

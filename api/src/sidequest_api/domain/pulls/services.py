@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import secrets
 import string
 from datetime import UTC, datetime, timedelta
@@ -20,17 +21,18 @@ from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
 from litestar.exceptions import HTTPException, NotFoundException, PermissionDeniedException, ValidationException
 from litestar.status_codes import HTTP_429_TOO_MANY_REQUESTS
 from pydantic import ValidationError as PydanticValidationError
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import defer
 
 from sidequest_api.domain.pulls import parses, pickup, report
 from sidequest_api.domain.softres.services import character_key as softres_character_key
 from sidequest_api.domain.softres.services import list_raids
-from sidequest_common.models import GuildConfig, Member, PullUploadAttempt
+from sidequest_common.models import GuildConfig, Member, PullParticipant, PullUploadAttempt
 from sidequest_common.models import Pull as PullRow
 from sidequest_common.models import SoftresEntry as SoftresEntryRow
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
 from sidequest_common.schemas import (
+    CHARACTER_SLUG_PATTERN,
     DEDUPE_WINDOW_SECONDS,
     MAX_DECODED_BYTES,
     MAX_GZIP_BYTES,
@@ -53,6 +55,7 @@ from sidequest_common.schemas import (
     Review,
     ReviewStatus,
 )
+from sidequest_common.schemas.characters import character_key
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -218,6 +221,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
                 richer = any(retained) and retained > _retained_detail(self._decode_payload(existing))
             if richer:
                 self._apply_payload(existing, payload, gz_bytes, death_count=death_count, sample_count=sample_count)
+                await self._record_participants(existing, payload, replace=True)
                 await session.commit()
             elif existing.zone != (zone := _pull_zone(payload.encounter)):
                 # A re-upload repairs a pull stored under a misleading logged zone.
@@ -240,11 +244,30 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
                     pull_started_at=payload.started_at,
                 )
             session.add(pull)
+            await self._record_participants(pull, payload, replace=False)
             await session.commit()
             status_code = 201
         return PullUploadResult(
             id=pull.public_id, url=f"{base_url}/pulls/pull/?id={pull.public_id}", duplicate=duplicate
         ), status_code
+
+    async def _record_participants(self, pull: PullRow, payload: PullSummary, *, replace: bool) -> None:
+        """Index the same group as the report, in the transaction that writes its payload."""
+        session = self.repository.session
+        if replace:
+            await session.execute(delete(PullParticipant).where(PullParticipant.pull_id == pull.id))
+        else:
+            await session.flush()  # assign the new pull's id
+        for guid, name in pickup.group(payload).items():
+            slug = character_key(name)
+            session.add(
+                PullParticipant(
+                    pull_id=pull.id,
+                    guid=guid,
+                    blizzard_id=pickup.player_id(guid),
+                    character_slug=slug if name != guid and re.fullmatch(CHARACTER_SLUG_PATTERN, slug) else None,
+                )
+            )
 
     def _apply_payload(
         self, pull: PullRow, payload: PullSummary, gz_bytes: bytes, *, death_count: int, sample_count: int

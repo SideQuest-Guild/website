@@ -130,7 +130,8 @@
 }
 .char-tabs.tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  justify-content: stretch;
+  grid-template-columns: repeat(5, 1fr);
   gap: 0;
   margin: 14px 0;
 }
@@ -140,6 +141,94 @@
   min-height: 40px;
   padding-inline: 4px;
   letter-spacing: 0.09em;
+}
+.char-tabs.tabs:has(#tab-skills[hidden]) {
+  grid-template-columns: 1fr 1fr;
+}
+#char-history-status {
+  margin: 0 0 10px;
+  color: var(--mist);
+}
+#char-history-list,
+.char-attempts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.char-run {
+  position: relative;
+  border-top: 1px solid var(--stone);
+}
+.char-run > a {
+  position: absolute;
+  top: 0;
+  right: 0;
+  line-height: 64px;
+}
+.char-run-head {
+  display: grid;
+  grid-template-columns: 9rem 1fr auto;
+  padding: 10px 8rem 10px 0;
+  align-items: center;
+  min-height: 64px;
+  column-gap: 12px;
+  overflow-wrap: anywhere;
+}
+summary.char-run-head {
+  cursor: pointer;
+}
+.char-run-head time,
+.char-run-head small,
+.char-attempts time,
+#char-history-page {
+  color: var(--mist);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.char-run-head small {
+  display: block;
+}
+.char-run-result {
+  color: var(--gold);
+}
+.char-run-result::after {
+  content: "";
+  display: inline-block;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 4px 12px;
+  transform: rotate(45deg);
+}
+[open] > .char-run-head .char-run-result::after {
+  transform: rotate(225deg);
+  margin-bottom: 0;
+}
+.char-attempts a {
+  background: rgb(6 12 24 / 52%);
+  display: grid;
+  grid-template-columns: 8rem 1fr auto;
+  gap: 12px;
+  padding: 10px 16px;
+  min-height: 44px;
+  align-items: center;
+  border-top: 1px solid var(--stone-2);
+  overflow-wrap: anywhere;
+}
+.char-attempts a:hover,
+summary.char-run-head:hover {
+  background: var(--stone-2);
+}
+.char-kill {
+  color: var(--q-uncommon);
+}
+#char-history-pager {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  align-items: center;
+  margin-top: 12px;
 }
 .char-sheet [role="tabpanel"] {
   min-width: 0;
@@ -426,7 +515,7 @@
     grid-column: 1 / -1;
   }
   .char-model {
-    width: min(100%, 280px);
+    width: min(100%, 280px, 32svh);
     justify-self: center;
   }
   .char-columns {
@@ -480,9 +569,35 @@
   }
   .char-tabs.tabs {
     margin: 6px 0 10px;
-    grid-template-columns: 0.8fr 0.9fr 1.45fr 1.05fr;
+    grid-template-columns: auto auto auto auto auto;
+  }
+  .char-run-head {
+    grid-template-columns: 1fr auto;
+    padding: 10px 0;
+  }
+  .char-run-head time {
+    grid-column: 1 / -1;
+    padding-right: 100px;
+    margin-bottom: 6px;
+  }
+  .char-run-head time small {
+    display: inline;
+    margin-left: 6px;
+  }
+  .char-run > a {
+    line-height: 42px;
+  }
+  .char-run-result,
+  .char-run > a {
+    font-size: 0.9rem;
+  }
+  .char-attempts a {
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    padding-inline: 6px;
   }
   .char-tabs.tabs button {
+    padding-inline: 1px;
     font-size: 14px;
     text-transform: none;
     letter-spacing: normal;

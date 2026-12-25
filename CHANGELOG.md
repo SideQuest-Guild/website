@@ -1,7 +1,10 @@
 # Changelog
 
 - Open a player's character sheet from their name in raid damage, healing, deaths, and gear tables.
-- Character sheets now show equipped items around stats or the 3D model. Switch tabs for skills, reputation, and records.
+- Character sheets open with gear around the 3D model. Choose **Show stats** to see attributes instead.
+- Guild members can open **History** on a character sheet for raid reports, pull reviews, recorded attendance, and
+  battleground scoreboards.
+  Pickup runs appear only for the member who uploaded them.
 
 ## v0.2.0 (2026-10-30)
 

@@ -1507,6 +1507,84 @@ test.describe("characters", () => {
     await expect(page.getByRole("tabpanel")).toContainText("Lionheart Helm");
   });
 
+  test("History groups pull links under runs and pages through older attendance and matches", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(MEMBER);
+    const slug = CHARACTER_PAGES[0]!.slug;
+    const started_at = "2026-12-23T20:00:00Z";
+    const pull = { id: "wipe", started_at, encounter: "Ancient of Decay", success: false };
+    const attendance = { kind: "raid", title: "Onyxia's Lair", started_at, standby: true, pulls: [] };
+    await page.route(`**/api/characters/${slug}/history`, (route) =>
+      route.fulfill({
+        json: [
+          { kind: "guild", title: "Hyjal Summit", started_at, pulls: [pull, { ...pull, id: "kill", success: true }] },
+          { kind: "pug", title: "Hyjal Summit", started_at, pulls: [{ ...pull, id: "pickup" }] },
+          { kind: "event", title: "Stratholme", started_at, event_id: "strat", pulls: [] },
+          { kind: "pvp", title: "Warsong Gulch", started_at, match_id: "wsg", pulls: [] },
+          attendance,
+          { ...attendance, title: "The Barrow Deeps" },
+          { ...attendance, title: "Molten Core" },
+        ],
+      }),
+    );
+    await page.goto(`/characters/detail/?slug=${slug}#history`);
+    const panel = page.getByRole("tabpanel", { name: "History" });
+    await expect(panel.getByText("My PUG")).toBeVisible();
+    await expect(panel.getByText("Raid attendance · Standby").first()).toBeVisible();
+    await expect(panel.getByRole("link", { name: "Event details" })).toHaveAttribute(
+      "href",
+      "/events/detail/?id=strat",
+    );
+    await expect(panel.getByRole("link", { name: "Scoreboard" })).toHaveAttribute("href", "/pvp/match/?id=wsg");
+    await expect(panel.getByRole("link", { name: "Raid report" }).first()).toHaveAttribute(
+      "href",
+      "/pulls/pull/?id=wipe&fights=all",
+    );
+    await panel.getByText("2 pulls · 1 kill").click();
+    await expect(panel.getByRole("link", { name: /Ancient of Decay.*Kill/ })).toHaveAttribute(
+      "href",
+      "/pulls/pull/?id=kill",
+    );
+    await panel.getByText("1 pull · 0 kills").click();
+    await expect(panel.getByRole("link", { name: /Ancient of Decay.*Wipe/ })).toHaveAttribute(
+      "href",
+      "/pulls/pull/?id=pickup",
+    );
+    await panel.getByRole("button", { name: "Older" }).click();
+    await expect(panel).toContainText("Molten Core");
+    await expect(panel.getByRole("button", { name: "Older" })).toBeDisabled();
+    await panel.getByRole("button", { name: "Newer" }).click();
+    await expect(panel).toContainText("Hyjal Summit");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
+  test("History is gated even for a roster entry with no published gear", async ({ page, site }) => {
+    site.signIn(null);
+    const { slug } = CHARACTER_PAGES.find((c) => !c.sheet)!;
+    await page.route(`**/api/characters/${slug}/history`, (route) => route.fulfill({ status: 401 }));
+    await page.goto(`/characters/detail/?slug=${slug}`);
+    await page.getByRole("tab", { name: "History" }).click();
+    await expect(page.getByRole("tabpanel").getByRole("link", { name: "Sign in with Discord" })).toHaveAttribute(
+      "href",
+      `/auth/discord/login?next=${encodeURIComponent(`/characters/detail/?slug=${slug}#history`)}`,
+    );
+    await expect(page.getByRole("tab", { name: "Skills" })).toBeHidden();
+  });
+
+  test("History distinguishes a failed lookup from a character with no recorded runs", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    const { slug } = CHARACTER_PAGES[0]!;
+    const path = `**/api/characters/${slug}/history`;
+    await page.route(path, (route) => route.fulfill({ json: [] }));
+    await page.route(path, (route) => route.fulfill({ status: 503 }), { times: 1 });
+    await page.goto(`/characters/detail/?slug=${slug}#history`);
+    await page.getByRole("tabpanel").getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByRole("tabpanel")).toContainText("No recorded runs");
+    if (site.errors.length) expect(site.errors.shift()).toMatch(/Failed to load resource: .*status of 503\b/);
+  });
+
   test("hunter pets are visible alongside skills even with no professions", async ({ page, site }) => {
     site.signIn(null);
     await page.goto(`/characters/detail/?slug=${CHARACTER_PAGES[2]!.slug}#skills`);
@@ -1524,10 +1602,7 @@ test.describe("characters", () => {
     await expect(page.locator("#char-model-controls")).toBeHidden();
   });
 
-  test("View in 3D hands the character's model to Wowhead's viewer, reading files through the site", async ({
-    page,
-    site,
-  }) => {
+  test("Gear opens in 3D without moving focus and remembers a switch to stats", async ({ page, site }) => {
     site.signIn(null);
     // Stands in for Wowhead's viewer script, keeping what the page asked it to draw.
     await page.route("https://wow.zamimg.com/modelviewer/live/viewer/viewer.min.js", (route) =>
@@ -1537,8 +1612,8 @@ test.describe("characters", () => {
       }),
     );
     await page.goto(`/characters/detail/?slug=${CHARACTER_PAGES[0]!.slug}`);
-    await page.locator("#char-model-button").click();
     await expect(page.locator("#char-model-status")).toHaveText("Drag to turn the character.");
+    await expect(page.locator("#char-model-close")).not.toBeFocused();
     await expect(page.locator("#char-model")).toBeVisible();
     await expect(page.locator("#char-model-controls")).toBeHidden();
     const options: unknown = await page.evaluate(() => Reflect.get(window, "__viewerOptions"));
@@ -1554,9 +1629,32 @@ test.describe("characters", () => {
       items: CHARACTER_MODEL.items.map((item) => [item.slot, item.display_id]),
     });
     await expect(page.locator("#char-armor")).toBeVisible();
-    await page.getByRole("button", { name: "Back to gear stats" }).click();
+    await page.getByRole("button", { name: "Show stats" }).click();
     await expect(page.locator("#char-model")).toBeHidden();
     await expect(page.locator("#char-model-button")).toBeFocused();
+    await expect(page.locator("#char-stats-list")).toBeVisible();
+    await page.getByRole("tab", { name: "Skills" }).click();
+    await page.getByRole("tab", { name: "Gear" }).click();
+    await expect(page.locator("#char-stats-list")).toBeVisible();
+    await page.getByRole("button", { name: "View in 3D" }).click();
+    await expect(page.locator("#char-model-status")).toHaveText("Drag to turn the character.");
+  });
+
+  test("a shared Skills tab waits for Gear before loading the model", async ({ page, site }) => {
+    site.signIn(null);
+    const modelPath = `/api/characters/${CHARACTER_PAGES[0]!.slug}/model`;
+    let requested = false;
+    await page.route(`**${modelPath}`, (route) => {
+      requested = true;
+      return route.fulfill({ status: 404, json: { detail: "No appearance" } });
+    });
+    await page.goto(`/characters/detail/?slug=${CHARACTER_PAGES[0]!.slug}#skills`);
+    await expect(page.getByRole("tabpanel")).toContainText("Blacksmithing");
+    expect(requested).toBe(false);
+    await page.getByRole("tab", { name: "Gear" }).click();
+    await expect(page.locator("#char-model-status")).toContainText("hasn't published");
+    await expect(page.locator("#char-stats-section")).toBeVisible();
+    await expect(page.locator("#char-model-button")).toBeEnabled();
   });
 
   test("View in 3D says so plainly when Wowhead's viewer can't load, and can be tried again", async ({
@@ -1565,7 +1663,6 @@ test.describe("characters", () => {
   }) => {
     site.signIn(null);
     await page.goto(`/characters/detail/?slug=${CHARACTER_PAGES[0]!.slug}`);
-    await page.locator("#char-model-button").click();
     // The fixtures answer every outside request empty, so Wowhead's viewer script never defines the viewer.
     await expect(page.locator("#char-model-status")).toHaveText("Wowhead's 3D viewer didn't load. Try again later.");
     await expect(page.locator("#char-model")).toBeHidden();

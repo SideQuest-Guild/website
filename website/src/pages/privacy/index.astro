@@ -105,8 +105,8 @@ const articles = [
       still show up as crafters. The officer's addon import also carries a character's spec, professions and tracked
       reputations from this stored data, so the Guild tab can show them for a guild member who doesn't run the addon;
       live data an addon reports always takes priority over it. Nothing private is stored; it's the same data the Armory
-      already shows. <strong>View in 3D</strong> draws the character from Battle.net's public appearance data (race,
-      barber choices and worn items), read when you ask for it and not stored.
+      already shows. The Gear tab automatically loads a 3D model using Battle.net's public appearance data (race, barber
+      choices and worn items). We don't store that appearance data.
     </p>
     <p>
       The <a href="/heroes/">Hall of Heroes</a> page's hero boards are public, no sign-in needed: top-10 lists of roster
@@ -374,8 +374,8 @@ const articles = [
       <li>
         <strong>Battleground scoreboards:</strong> members' addons record each finished battleground's scoreboard —
         every player's name, faction, class, kills, deaths, honor and damage/healing — shown as the{" "}
-        <a href="/pvp/">PvP</a> page's match history and boards. Other players' names and stats are included, not just
-        yours.
+        <a href="/pvp/">PvP</a> page's match history and boards. Linked characters' History tabs also point members to
+        those scoreboards. Other players' names and stats are included, not just yours.
       </li>
     </ul>
     <p>
@@ -513,8 +513,8 @@ const articles = [
       </li>
       <li>
         <strong>Wowhead</strong> (wow.zamimg.com) sees your browser's request — your IP address and the page you're on —
-        whenever a page shows an item, so it can show that item's tooltip when you hover it, and when you choose View in
-        3D on a character page or a raid boss's model, which loads Wowhead's 3D viewer. The viewer's model files come
+        whenever a page shows an item, so it can show that item's tooltip when you hover it. Wowhead's 3D viewer loads
+        automatically on a character's Gear tab and when you open a raid boss's model. The viewer's model files come
         through our server, so Wowhead doesn't see those requests from you; our server asks Wowhead about the
         character's worn items or the boss's model, which carries nothing about you.
       </li>
@@ -584,7 +584,11 @@ const articles = [
       ranks and equipped items. The review also includes AI coaching notes. Guild members can compare builds in a
       simulator using the recorded gear and talents.
     </p>
-    <p>Anyone with the link can read the review. Only signed-in guild members can browse the guild's pull list.</p>
+    <p>
+      Anyone with the link can read the review. Only signed-in guild members can browse guild pulls and a character's
+      recorded runs and attendance on the History tab. We index player IDs and names from combat logs to match those
+      runs to characters. Only the uploader can browse their pickup runs, including on character sheets.
+    </p>
   </Article>
 
   <Article id="changes" n={18} title="Changes">

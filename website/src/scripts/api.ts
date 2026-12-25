@@ -1485,6 +1485,17 @@ export type CharacterSheet = {
  * Battle.net hasn't published this character's profile yet. */
 export type CharacterPage = CharacterSummary & { sheet: CharacterSheet | null };
 
+/** Member-specific, unlike the public CharacterPage. */
+export type CharacterRun = {
+  kind: "guild" | "pug" | "raid" | "event" | "pvp";
+  started_at: string;
+  title: string;
+  event_id: string | null;
+  match_id: string | null;
+  standby: boolean;
+  pulls: { id: string; started_at: string; encounter: string; success: boolean }[];
+};
+
 /** `GET /api/characters/{slug}/model` (public): what Wowhead's model viewer needs to draw the character. `model_id`
  * is the race and body; `items` pairs the viewer's slot with each worn item's display id. */
 export type CharacterModel = {

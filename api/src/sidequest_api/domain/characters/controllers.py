@@ -21,13 +21,14 @@ from litestar.status_codes import HTTP_502_BAD_GATEWAY
 from wow import AsyncClient, NotFoundError, WowError
 
 from sidequest_api.domain.characters.dependencies import provide_characters_service
+from sidequest_api.domain.characters.history import character_history
 from sidequest_api.domain.characters.model_viewer import build_character_model
 from sidequest_api.domain.characters.services import CharactersService, to_page, to_summary
 from sidequest_api.domain.guilds.dependencies import provide_guild_config_service
 from sidequest_api.domain.guilds.services import GuildConfigService
 from sidequest_api.lib.game_data import battlenet_error, provide_game_data
 from sidequest_api.lib.officer_audit import record_officer_audit
-from sidequest_api.lib.openapi import NOT_AN_OFFICER, NOT_SIGNED_IN, SECURITY_SESSION, GuildIdPath
+from sidequest_api.lib.openapi import NOT_A_MEMBER, NOT_AN_OFFICER, NOT_SIGNED_IN, SECURITY_SESSION, GuildIdPath
 from sidequest_api.lib.website import EDGE_CACHE_HEADER, SKIP_SESSION
 from sidequest_api.lib.wowhead import MODEL_FILE_PATH, open_model_file, provide_wowhead
 from sidequest_common.models import Member
@@ -38,6 +39,7 @@ from sidequest_common.schemas import (
     CharacterMilestoneSchema,
     CharacterModel,
     CharacterPage,
+    CharacterRun,
     CharacterSummary,
     HeroBoards,
     MilestonePosted,
@@ -163,6 +165,33 @@ class CharactersController(Controller):
         return to_page(character, await characters_service.rank_names())
 
     @get(
+        "/{slug:str}/history",
+        operation_id="GetCharacterHistory",
+        summary="List a character's runs",
+        description="Guild raid logs, recorded attendance and only the requesting member's own pickup logs.",
+        response_description="Runs newest first, with links to the character's individual attempts.",
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER},
+        security=SECURITY_SESSION,
+        response_headers=[
+            ResponseHeader(name="Cache-Control", value="private, no-store"),
+            ResponseHeader(name=EDGE_CACHE_HEADER, value="no-store"),
+        ],
+    )
+    async def get_history(
+        self,
+        characters_service: NamedDependency[CharactersService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+        slug: Annotated[str, Parameter(max_length=CHARACTER_SLUG_MAX_LENGTH, pattern=CHARACTER_SLUG_PATTERN)],
+    ) -> list[CharacterRun]:
+        return await character_history(
+            characters_service.repository.session,
+            slug.casefold(),
+            guild_id=web_settings.GUILD_ID,
+            viewer_id=current_member.id,
+        )
+
+    @get(
         "/{slug:str}/model",
         operation_id="GetCharacterModel",
         dependencies={"wowhead": Provide(provide_wowhead)},
@@ -171,8 +200,8 @@ class CharactersController(Controller):
         summary="Get a character's 3D model",
         description=(
             "Returns what Wowhead's model viewer needs to draw the character as Battle.net last published it: its race "
-            "and body model, barber choices, and worn items by display id. The character page's View in 3D button "
-            "draws it, with the model files from Get a 3D model file. Items Wowhead has no look for are left out. "
+            "and body model, barber choices, and worn items by display id. The Gear tab draws it automatically "
+            "with the model files from Get a 3D model file. Items Wowhead has no look for are left out. "
             "Answers 404 if Battle.net has no such character, or none of a race the viewer covers, and 503 if "
             "Battle.net is not configured or did not answer, and 502 if it answered with something the site can't "
             "read."

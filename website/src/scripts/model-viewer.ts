@@ -1,6 +1,5 @@
 // Draws a character in 3D with Wowhead's model viewer (see privacy#who-else: the viewer script is a third party).
-// The viewer script loads only when a visitor asks for the 3D view, since its files run to tens of megabytes. It
-// expects jQuery and a few of Wowhead's own globals; its model files come through /api/modelviewer/, because Wowhead
+// The viewer expects jQuery and a few of Wowhead's own globals; its model files come through /api/modelviewer/, because Wowhead
 // answers them only to its own pages.
 import jQuery from "jquery";
 
@@ -84,7 +83,7 @@ export async function showCharacterModel(
   model: CharacterModel,
 ): Promise<ZamModelViewer | null> {
   const ViewerClass = (await loadViewerLibrary()) ? window.ZamModelViewer : undefined;
-  if (!ViewerClass) {
+  if (!ViewerClass || !container.isConnected) {
     return null;
   }
   return new ViewerClass({
