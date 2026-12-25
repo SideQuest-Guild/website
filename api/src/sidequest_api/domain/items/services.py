@@ -5,7 +5,6 @@ this process has seen is kept in ``_data_version``; a stored item from an older 
 read. If Battle.net fails, a stored item is served as it is.
 """
 
-import asyncio
 import time
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
@@ -27,8 +26,6 @@ if TYPE_CHECKING:
 
 SEARCH_CACHE_SECONDS = 600
 SEARCH_CACHE_MAX = 500
-LOOKUP_CONCURRENCY = 8
-LOOKUP_SECONDS = 5
 
 _data_version: str | None = None
 _search_cache: dict[tuple[str, int, tuple[str, ...], str | None], tuple[float, ItemSearchPage]] = {}
@@ -160,35 +157,6 @@ class ItemsService(SQLAlchemyAsyncRepositoryService[BattlenetItem]):
         for field, value in values.items():
             setattr(stored, field, value)
         return await self.update(stored, auto_commit=True)
-
-    async def get_known(self, item_ids: set[int], game_data: AsyncClient | None) -> list[BattlenetItem]:
-        """Whatever can be had of ``item_ids``: stored items as they are, the rest from Battle.net and then stored.
-
-        For decoration (a raid's worth of gear icons), so an item that can't be read is left out, not an error.
-        """
-        stored = list(await self.get_many(BattlenetItem.item_id.in_(item_ids), auto_expunge=True))
-        missing = item_ids - {item.item_id for item in stored}
-        if not missing or game_data is None:
-            return stored
-        slots = asyncio.Semaphore(LOOKUP_CONCURRENCY)
-
-        async def fetch(item_id: int) -> BattlenetItem | None:
-            async with slots:
-                try:
-                    async with asyncio.timeout(LOOKUP_SECONDS):
-                        item = await game_data.items.get(item_id)
-                        return BattlenetItem(**self._values(item, await self._icon_url(item, game_data)))
-                except WowError, TimeoutError:
-                    return None
-
-        found = [item for item in await asyncio.gather(*map(fetch, sorted(missing))) if item is not None]
-        for item in found:
-            try:
-                stored.append(await self.create(item, auto_commit=True, auto_expunge=True))
-            except IntegrityError:
-                # Another request stored it first. A reload finds it.
-                await self.repository.session.rollback()
-        return stored
 
     @staticmethod
     async def _icon_url(item: Item, game_data: AsyncClient) -> str | None:

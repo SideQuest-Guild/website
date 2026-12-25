@@ -18,8 +18,6 @@ import { characterSlug, consumables, rolesOf, type Role } from "./pull-report-to
 import { playerOwner, playerTotals, specClass } from "./pull-review-helpers";
 import { recordedBuild } from "./pull-rotation";
 
-type GearIcon = { name: string; quality: string; icon: string | null };
-
 const GROUPS: [Role | null, string][] = [
   ["tank", "Tanks"],
   ["healer", "Healers"],
@@ -27,26 +25,6 @@ const GROUPS: [Role | null, string][] = [
   [null, "Players"],
 ];
 const COSMETIC = new Set([4, 19]); // shirt, tabard
-const WOWHEAD_QUALITY = ["POOR", "COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY"];
-
-/** Wowhead knows the Forever items Battle.net leaves out. */
-async function wowheadIcon(id: number, signal: AbortSignal): Promise<GearIcon | null> {
-  try {
-    const response = await fetch(`https://nether.wowhead.com/forever/tooltip/item/${id}`, { signal });
-    if (!response.ok) return null;
-    const { name, quality, icon } = (await response.json()) as { name?: string; quality?: number; icon?: string };
-    if (!name) return null;
-    return {
-      name,
-      quality: WOWHEAD_QUALITY[quality ?? 1] ?? "COMMON",
-      icon: icon
-        ? `https://wow.zamimg.com/images/wow/icons/medium/${encodeURIComponent(icon.toLowerCase())}.jpg`
-        : null,
-    };
-  } catch {
-    return null;
-  }
-}
 
 export function setupCharacters(
   detail: PullDetail,
@@ -62,7 +40,7 @@ export function setupCharacters(
   );
   const hasGear = players.some(({ unit }) => unit.gear?.length);
   const hasTalents = players.some(({ unit }) => unit.talents?.length);
-  const items = new Map<number, GearIcon>();
+  const items = new Map<number, PullGearItem>();
   const catalogs = new Map<string, ClassTalents>();
   let parses: PullParses | null = null;
   const specOf = (index: number) => parses?.players.find((player) => player.unit === index)?.spec ?? undefined;
@@ -78,7 +56,7 @@ export function setupCharacters(
       .map(([, id]) => {
         const item = items.get(id);
         const name = escapeHtml(item?.name ?? `Item ${id}`);
-        return `<a class="report-gear${item ? ` q-${qualityClass(item.quality)}` : ""}" href="/items/detail/?id=${id}" data-wowhead="item=${id}&domain=forever" data-wh-icon-added="true" aria-label="${name}" title="${name}">${item?.icon ? `<img src="${escapeHtml(item.icon)}" alt="" width="28" height="28" loading="lazy" />` : ""}</a>`;
+        return `<a class="report-gear${item ? ` q-${qualityClass(item.quality)}` : ""}" href="/items/detail/?id=${id}" data-wowhead="item=${id}&domain=forever" data-wh-icon-added="true" aria-label="${name}" title="${name}">${item?.icon_url ? `<img src="${escapeHtml(item.icon_url)}" alt="" width="28" height="28" loading="lazy" />` : ""}</a>`;
       })
       .join("");
   }
@@ -158,29 +136,14 @@ export function setupCharacters(
       if (classes.size && !signal.aborted) render();
     });
     if (hasGear) {
-      const worn = new Set(
-        players.flatMap(({ unit }) => (unit.gear ?? []).filter(([slot]) => !COSMETIC.has(slot)).map(([, id]) => id)),
-      );
       try {
-        for (const item of await apiFetch<PullGearItem[]>(`/api/pulls/${detail.id}/gear`, { signal })) {
-          items.set(item.item_id, { name: item.name, quality: item.quality, icon: item.icon_url });
-        }
+        for (const item of await apiFetch<PullGearItem[]>(`/api/pulls/${detail.id}/gear`, { signal }))
+          items.set(item.item_id, item);
       } catch {
-        // Wowhead may still know them.
+        // The slots stay empty, and still link to their items.
       }
       if (signal.aborted) return;
       render();
-      const missing = [...worn].filter((id) => !items.get(id)?.icon);
-      // A few at a time: this is somebody else's server.
-      const next = async (): Promise<void> => {
-        const id = missing.pop();
-        if (id === undefined || signal.aborted) return;
-        const item = await wowheadIcon(id, signal);
-        if (item) items.set(id, item);
-        return next();
-      };
-      await Promise.all([next(), next(), next(), next()]);
-      if (!signal.aborted) render();
     }
     await trees;
     void loadWowheadTooltips().then(refreshWowheadLinks);

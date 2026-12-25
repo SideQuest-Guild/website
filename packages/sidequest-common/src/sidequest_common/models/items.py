@@ -39,6 +39,21 @@ class BattlenetItem(UUIDAuditBase):
     fetched_at: Mapped[datetime] = mapped_column(DateTimeUTC(timezone=True))
 
 
+class WowheadItem(UUIDAuditBase):
+    """An item's name, quality and icon from Wowhead, which has the Forever items Battle.net leaves out."""
+
+    __tablename__ = "wowhead_item"
+    __table_args__ = {
+        "comment": "Wowhead's name, quality and icon for an item, asked once. A null name: Wowhead has no such item."
+    }
+
+    item_id: Mapped[int] = mapped_column(Integer, unique=True, index=True)
+    name: Mapped[str | None] = mapped_column(Text, default=None)
+    quality: Mapped[str] = mapped_column(String(20), default="COMMON")
+    icon: Mapped[str | None] = mapped_column(Text, default=None)
+    asked_at: Mapped[datetime] = mapped_column(DateTimeUTC(timezone=True))
+
+
 class ItemWish(UUIDAuditBase):
     """One item on a member's wishlist. Officers see who wants a drop; the loot rules don't change."""
 

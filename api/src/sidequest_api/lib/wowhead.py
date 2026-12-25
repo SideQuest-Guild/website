@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, NamedTuple
 
 import httpx
 from litestar.datastructures import State  # noqa: TC002 - provide_wowhead is a Litestar DI target
+from pydantic import BaseModel
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable
@@ -27,6 +28,8 @@ if TYPE_CHECKING:
 WOWHEAD_STATE_KEY = "wowhead"
 ITEM_XML_URL = "https://www.wowhead.com/forever/item={item_id}&xml"
 MODEL_FILES_URL = "https://wow.zamimg.com/modelviewer/classicplus/"
+ITEM_TOOLTIP_URL = "https://nether.wowhead.com/forever/tooltip/item/{item_id}"
+ICON_URL = "https://wow.zamimg.com/images/wow/icons/large/{icon}.jpg"
 USER_AGENT = "SideQuest guild site (+https://sidequest-guild.com)"
 
 MODEL_FILE_PATH = re.compile(r"^[a-z0-9]+(?:/[a-z0-9_]+)*/[a-z0-9_]+\.(?:json|m2|skin|webp|png|bone|anim|skel|phys)$")
@@ -44,6 +47,22 @@ class ItemLook(NamedTuple):
     display_id: int
     inventory_type: int
 
+
+class ItemTooltip(NamedTuple):
+    """An item as Wowhead's tooltip names it. ``quality`` is Battle.net's constant, such as ``EPIC``."""
+
+    name: str
+    quality: str
+    icon: str | None
+
+
+class _Tooltip(BaseModel):
+    name: str
+    quality: int = 1
+    icon: str = ""
+
+
+_QUALITIES = ("POOR", "COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY")
 
 _item_looks: dict[int, ItemLook | None] = {}
 _lookup_semaphore = asyncio.Semaphore(_LOOKUP_CONCURRENCY)
@@ -90,6 +109,20 @@ async def item_look(client: httpx.AsyncClient, item_id: int) -> ItemLook | None:
     look = ItemLook(int(display[1]), int(inventory[1])) if display and inventory and display[1] != "0" else None
     _item_looks[item_id] = look
     return look
+
+
+async def item_tooltip(client: httpx.AsyncClient, item_id: int) -> ItemTooltip | None:
+    """The item's name, quality and icon, or ``None`` if Wowhead has no such item.
+
+    Raises ``httpx.HTTPError`` if Wowhead didn't answer, and ``ValueError`` if the answer made no sense.
+    """
+    response = await client.get(ITEM_TOOLTIP_URL.format(item_id=item_id))
+    if response.status_code == httpx.codes.NOT_FOUND:
+        return None
+    response.raise_for_status()
+    found = _Tooltip.model_validate_json(response.content)
+    quality = _QUALITIES[found.quality] if 0 <= found.quality < len(_QUALITIES) else "COMMON"
+    return ItemTooltip(found.name, quality, found.icon.lower() or None)
 
 
 async def open_model_file(client: httpx.AsyncClient, path: str) -> httpx.Response:

@@ -8,7 +8,9 @@ import hashlib
 from datetime import datetime
 from pathlib import Path
 from typing import Annotated
+from urllib.parse import quote
 
+import httpx
 from litestar import Controller, Request, get, post, put
 from litestar.di import NamedDependency, Provide
 from litestar.exceptions import HTTPException, NotFoundException
@@ -16,10 +18,10 @@ from litestar.openapi.datastructures import ResponseSpec
 from litestar.params import JSONBody, Parameter, PathParameter, QueryParameter
 from litestar.response import Response
 from litestar.status_codes import HTTP_204_NO_CONTENT
+from sqlalchemy.ext.asyncio import AsyncSession
 from wow import AsyncClient
 
-from sidequest_api.domain.items.dependencies import provide_items_service
-from sidequest_api.domain.items.services import ItemsService
+from sidequest_api.domain.items.worn import worn_items
 from sidequest_api.domain.pulls.dependencies import provide_pulls_service
 from sidequest_api.domain.pulls.parses import ParseBoard
 from sidequest_api.domain.pulls.report import GearItem, ReportFight
@@ -38,6 +40,7 @@ from sidequest_api.lib.openapi import (
     SECURITY_SESSION_OR_SYNC_TOKEN,
     GuildIdPath,
 )
+from sidequest_api.lib.wowhead import ICON_URL, provide_wowhead
 from sidequest_common.models import Member
 from sidequest_common.schemas import (
     DEFAULT_PULL_LIST_LIMIT,
@@ -277,25 +280,32 @@ class PullsController(Controller):
         operation_id="GetPullGear",
         summary="Name the gear worn on a pull",
         description=(
-            "Name, quality and icon of every item in this pull's logged gear. Items Battle.net can't describe are "
-            "left out."
+            "Name, quality and icon of every item in this pull's logged gear, from Wowhead. The site asks about each "
+            "item once and keeps the answer. Items Wowhead doesn't have are left out."
         ),
         response_description="The items, in no particular order.",
         responses={404: _PULL_NOT_FOUND},
-        dependencies={
-            "game_data": Provide(provide_optional_game_data),
-            "items_service": Provide(provide_items_service),
-        },
+        dependencies={"wowhead": Provide(provide_wowhead)},
     )
     async def get_gear(
         self,
         public_id: _PublicIdPath,
         pulls_service: NamedDependency[PullsService],
-        items_service: NamedDependency[ItemsService],
-        game_data: NamedDependency[AsyncClient | None],
-    ) -> list[GearItem]:
-        items = await items_service.get_known(await pulls_service.gear_ids(public_id), game_data)
-        return [GearItem.model_validate(item) for item in items]
+        db_session: NamedDependency[AsyncSession],
+        wowhead: NamedDependency[httpx.AsyncClient],
+    ) -> Response[list[GearItem]]:
+        items, complete = await worn_items(db_session, wowhead, await pulls_service.gear_ids(public_id))
+        gear = [
+            GearItem(
+                item_id=item_id,
+                name=item.name,
+                quality=item.quality,
+                icon_url=ICON_URL.format(icon=quote(item.icon)) if item.icon else None,
+            )
+            for item_id, item in items.items()
+        ]
+        # A list with gaps must not stick in the browser: the next visit fills them in.
+        return Response(gear, headers={"Cache-Control": "private, max-age=3600" if complete else "no-store"})
 
     @post(
         "/{public_id:str}/rotation/{unit:int}",

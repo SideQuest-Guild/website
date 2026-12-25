@@ -10,7 +10,7 @@ from datetime import datetime
 from itertools import chain, pairwise
 from typing import TYPE_CHECKING
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from sidequest_api.domain.pulls.parses import unit_owner
@@ -110,12 +110,9 @@ class ReportFight(_Fight):
 class GearItem(BaseModel):
     """One item somebody wore."""
 
-    model_config = ConfigDict(from_attributes=True)
-
     item_id: int
     name: str
     quality: str = Field(description="Battle.net's quality constant, such as `EPIC`.")
-    item_level: int
     icon_url: str | None
 
 

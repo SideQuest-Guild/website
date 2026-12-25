@@ -1,20 +1,15 @@
 """``/api/items``: item lookup through Postgres and Battle.net, and item search, against a fake Battle.net."""
 
-import gzip
-import json
 from typing import TYPE_CHECKING
 
 import pytest
 from litestar.testing import AsyncTestClient
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from sidequest_api.app import create_app
-from sidequest_common.models import Pull
 from sidequest_common.schemas import ItemLootPrice, sql_price
 from sidequest_common.settings import APISettings, DatabaseSettings, WebSettings
-from tests.conftest import GUILD_ID, TEST_API_KEY
+from tests.conftest import TEST_API_KEY
 from tests.unit.api.fake_battlenet import PATCH, THUNDERFURY, battlenet, forget_battlenet_state, transport
-from tests.unit.api.test_pulls import BASE_START, _pull_payload
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -168,39 +163,3 @@ async def test_an_item_carries_its_sql_price(items_client: AsyncTestClient) -> N
 )
 def test_sql_price_follows_the_loot_rules(inventory_type: str, quality: str, price: ItemLootPrice | None) -> None:
     assert sql_price(inventory_type, quality) == price
-
-
-async def test_a_pulls_gear_is_named_once_and_skips_what_battlenet_lacks(
-    items_client: AsyncTestClient, battlenet: dict, database_url: str
-) -> None:
-    payload = _pull_payload()
-    payload["units"][0]["gear"] = [[16, 19019, 0], [17, 424242, 0]]
-    payload["units"].append(payload["units"][0] | {"guid": "Player-2", "name": "Nox", "gear": [[16, 19019, 0]]})
-    engine = create_async_engine(database_url)
-    async with AsyncSession(engine) as session:
-        session.add(
-            Pull(
-                public_id="gear-pull",
-                guild_id=GUILD_ID,
-                encounter_id=1,
-                encounter_name="Ancient of Decay",
-                zone="Hyjal Summit",
-                difficulty_id=14,
-                group_size=20,
-                success=True,
-                fight_ms=1000,
-                started_at=BASE_START,
-                ended_at=BASE_START,
-                payload_gz=gzip.compress(json.dumps(payload).encode()),
-            )
-        )
-        await session.commit()
-    await engine.dispose()
-
-    first = await items_client.get("/api/pulls/gear-pull/gear")
-    assert first.status_code == 200, first.text
-    assert [(i["item_id"], i["name"], i["quality"]) for i in first.json()] == [(19019, THUNDERFURY, "EPIC")]
-    assert first.json()[0]["icon_url"].endswith("19019.jpg")
-    battlenet["down"] = True
-    assert (await items_client.get("/api/pulls/gear-pull/gear")).json() == first.json()
-    assert _item_requests(battlenet).count("/data/wow/item/19019") == 1

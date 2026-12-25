@@ -2355,7 +2355,6 @@ export type PullGearItem = {
   item_id: number;
   name: string;
   quality: ItemQuality;
-  item_level: number;
   icon_url: string | null;
 };
 

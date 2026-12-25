@@ -59,7 +59,7 @@ from sidequest_common.models.guild_hub import (
 )
 from sidequest_common.models.guild_roles import GuildRole
 from sidequest_common.models.herald import HeraldChange, HeraldEdition, HeraldEntry
-from sidequest_common.models.items import BattlenetItem, ItemWish
+from sidequest_common.models.items import BattlenetItem, ItemWish, WowheadItem
 from sidequest_common.models.levels import LevelRole, MemberLevel, XPGrant
 from sidequest_common.models.market import MarketFeedState, MarketItem, MarketRecipe
 from sidequest_common.models.mcp import McpToken
@@ -165,5 +165,6 @@ __all__ = (
     "TalentBuild",
     "VaultFile",
     "WowCharacter",
+    "WowheadItem",
     "XPGrant",
 )

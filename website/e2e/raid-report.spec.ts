@@ -232,23 +232,17 @@ test("a full raid fits: ranked bars, then everyone's gear, talents and potions",
   const icon =
     "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%3E%3Crect%20width='28'%20height='28'%20fill='%23789'/%3E%3C/svg%3E";
   const qualities = ["RARE", "EPIC", "UNCOMMON"];
-  // Battle.net knows all but one of these; Wowhead fills that one in.
+  // All but one: an item nobody can name still gets its slot.
   await page.route("**/api/pulls/*/gear", (route) =>
     route.fulfill({
       json: Array.from({ length: 39 }, (_, i) => ({
         item_id: 1000 + i,
         name: `Helm ${i}`,
         quality: qualities[i % 3],
-        item_level: 60,
         icon_url: icon,
       })),
     }),
   );
-  let asked = 0;
-  await page.route("https://nether.wowhead.com/**", (route) => {
-    asked++;
-    return route.fulfill({ json: { name: "Forever Blade", quality: 4, icon: "inv_sword_39" } });
-  });
   await page.route("https://wow.zamimg.com/**", (route) => route.fulfill({ status: 404 }));
   await page.goto(`/pulls/pull/?id=${pull.id}`);
   await expect(page.locator("#report-damage li")).toHaveCount(10);
@@ -260,8 +254,8 @@ test("a full raid fits: ranked bars, then everyone's gear, talents and potions",
   await expect(druid.locator(".report-gear")).toHaveCount(16); // the shirt stays out of it
   await expect(druid.locator(".report-talents")).toHaveText(/^1( \/ 0)+$/);
   await expect(druid.locator(".report-used")).toHaveText(["1", "1"]);
-  await expect(table.getByRole("link", { name: "Forever Blade" }).first()).toHaveClass(/q-epic/);
-  expect(asked).toBe(1);
+  await expect(table.getByRole("link", { name: "Helm 1", exact: true }).first()).toHaveClass(/q-epic/);
+  await expect(table.locator('.report-gear[aria-label="Item 1039"]').first()).toBeVisible();
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(wide).toBeLessThanOrEqual(0);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
