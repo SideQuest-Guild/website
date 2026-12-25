@@ -1,6 +1,7 @@
 ---
 import Room from "../../layouts/Room.astro";
 import musterYard from "../../../assets/rooms/muster-yard.webp";
+import "../../styles/library.css";
 import "../../styles/room-beasts.css";
 ---
 
@@ -8,16 +9,20 @@ import "../../styles/room-beasts.css";
   title="Tameable beasts · SideQuest"
   description="Browse every tameable beast in World of Warcraft: Forever for hunters: its family, a look at its portrait, and a link to Wowhead."
   heading="TAMEABLE BEASTS"
-  lede="Every beast a hunter can tame, straight from Battle.net: its family and a look at its portrait."
   art={musterYard}
   artPosition="50% 42%"
   current="beasts"
 >
-  <section class="chamber" aria-labelledby="h-beasts">
-    <h2 class="chamber-title" id="h-beasts">
-      Beasts
-    </h2>
-    <div class="form-row">
+  <section class="chamber library-sheet" aria-labelledby="h-beasts">
+    <header class="library-heading">
+      <h2 class="library-title" id="h-beasts">
+        Tameable beasts
+      </h2>
+      <p class="status" id="beast-status" role="status">
+        Loading&hellip;
+      </p>
+    </header>
+    <div class="form-row beast-filters">
       <div class="field">
         <label for="beast-query">Beast name</label>
         <input id="beast-query" type="search" placeholder="e.g. Ashamane" autocomplete="off" />
@@ -29,10 +34,7 @@ import "../../styles/room-beasts.css";
         </select>
       </div>
     </div>
-    <p class="status" id="beast-status" role="status" aria-live="polite">
-      Loading&hellip;
-    </p>
-    <ul class="beast-grid" id="beast-grid" aria-label="Tameable beasts"></ul>
+    <ul class="beast-grid library-scroll" id="beast-grid" aria-label="Tameable beasts"></ul>
   </section>
 
   <noscript>

@@ -296,16 +296,16 @@
   }
 }
 
-/* ——— Profile header: a wide band atop the character sheet, raider.io-style ——— */
+/* ——— Profile header: portrait beside the current season's stat tiles ——— */
 .hero-sheet {
   display: flex;
   align-items: center;
-  gap: 22px;
-  margin: calc(-1 * clamp(12px, 1.4vw, 20px)) 0 clamp(20px, 2vw, 28px);
-  padding: clamp(16px, 1.8vw, 24px) 0 clamp(20px, 2.2vw, 28px);
-  border-bottom: 1px solid var(--stone-2);
-  background: linear-gradient(180deg, rgba(46, 74, 133, 0.12), transparent);
+  gap: 20px;
   flex-wrap: wrap;
+}
+.hero-sheet-season {
+  flex: 1;
+  min-width: 220px;
 }
 .hero-sheet-portrait {
   position: relative;
@@ -330,21 +330,6 @@
   height: 100%;
   object-fit: cover;
 }
-.hero-sheet-info {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-.hero-sheet-name {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: clamp(26px, 2.4vw, 36px);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #f6f3ee;
-}
 .hero-sheet-meta {
   margin: 0;
   font-size: var(--body);
@@ -356,10 +341,6 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
-  margin: 22px 0;
-  padding: 16px 0;
-  border-top: 1px solid var(--stone-2);
-  border-bottom: 1px solid var(--stone-2);
 }
 .hero-stat-tile-label {
   display: block;
@@ -420,10 +401,25 @@
   color: var(--mist-2);
 }
 
+.hero-log {
+  border-block: 1px solid var(--stone);
+}
+.hero-log summary {
+  padding: 12px 0;
+  cursor: pointer;
+  color: var(--gold);
+}
+.hero-log summary:hover {
+  color: var(--flavor);
+}
+.hero-log [data-adventurers-log] {
+  padding-bottom: 16px;
+}
+
 /* ——— Characters: one plaque per linked character, main first ——— */
 .hero-chars {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   gap: 14px;
   list-style: none;
   margin: 0;
@@ -496,5 +492,8 @@ a.hero-char:focus-visible {
   }
   .hero-stat-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .badge-case {
+    grid-template-columns: 1fr;
   }
 }

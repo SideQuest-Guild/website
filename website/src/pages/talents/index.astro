@@ -1,6 +1,7 @@
 ---
 import Room from "../../layouts/Room.astro";
 import warRoom from "../../../assets/rooms/war-room.webp";
+import "../../styles/library.css";
 import "../../styles/room-talents.css";
 ---
 
@@ -8,63 +9,60 @@ import "../../styles/room-talents.css";
   title="Talents · SideQuest"
   description="Plan a World of Warcraft: Forever talent build for any class: spend your points, share the link, and save or pin it for raids."
   heading="TALENTS"
-  lede="Spend 51 points across three trees, share the link, and save or pin a build for raid night."
   art={warRoom}
   artPosition="50% 38%"
   current="talents"
 >
-  <section class="chamber" aria-labelledby="h-class">
-    <h2 class="chamber-title" id="h-class">
-      Class
-    </h2>
-    <div class="class-picker" role="group" aria-label="Choose a class" id="class-picker"></div>
-  </section>
-
-  <section class="chamber" id="talents-section" aria-labelledby="h-talents" hidden>
-    <h2 class="chamber-title" id="h-talents">
-      <span id="talents-class-name">Talents</span>
-    </h2>
-    <p class="status" id="talents-status" role="status" aria-live="polite"></p>
-    <div class="talent-summary" id="talent-summary"></div>
-    <div class="talent-actions">
-      <button type="button" class="btn-small" id="talent-reset-btn">
-        Reset
-      </button>
-      <button type="button" class="btn-small" id="talent-copy-btn">
-        Copy link
-      </button>
-    </div>
-    <div class="talent-trees" id="talent-trees"></div>
-  </section>
-
-  <section class="chamber" id="builds-section" aria-labelledby="h-builds" hidden>
-    <h2 class="chamber-title" id="h-builds">
-      Saved builds
-    </h2>
-
-    <h3 class="sub-title">Pinned builds</h3>
-    <p class="status" id="pinned-status" role="status" aria-live="polite"></p>
-    <ul class="talent-build-list" id="pinned-builds-list" aria-label="Pinned builds"></ul>
-
-    <h3 class="sub-title">Your builds</h3>
-    <p class="aside" id="builds-signed-out" hidden></p>
-    <div id="builds-member" hidden>
-      <form id="save-build-form" class="form-row">
-        <div class="field">
-          <label for="build-name">Name</label>
-          <input id="build-name" type="text" required maxlength="60" />
-        </div>
-        <div class="field">
-          <label for="build-note">Note (optional)</label>
-          <input id="build-note" type="text" maxlength="200" />
-        </div>
-        <button type="submit" class="btn" id="save-build-btn">
-          Save build
+  <section class="chamber library-sheet" aria-labelledby="h-class">
+    <header class="library-heading">
+      <h2 class="library-title" id="h-class">
+        Talent calculator
+      </h2>
+      <div class="class-picker" role="group" aria-label="Choose a class" id="class-picker"></div>
+    </header>
+    <section id="talents-section" aria-labelledby="talents-class-name" hidden>
+      <p class="status" id="talents-status" role="status" aria-live="polite"></p>
+      <div class="talent-actions">
+        <h3 id="talents-class-name">Talents</h3>
+        <div class="talent-summary" id="talent-summary"></div>
+        <button type="button" class="btn-small" id="talent-reset-btn">
+          Reset
         </button>
-      </form>
-      <p class="status" id="save-build-status" role="status" aria-live="polite"></p>
-      <ul class="talent-build-list" id="my-builds-list" aria-label="Your builds"></ul>
-    </div>
+        <button type="button" class="btn-small" id="talent-copy-btn">
+          Copy link
+        </button>
+      </div>
+      <div class="talent-trees" id="talent-trees"></div>
+    </section>
+
+    <section class="library-split library-block" id="builds-section" aria-label="Saved builds" hidden>
+      <div>
+        <h3 class="sub-title">Pinned builds</h3>
+        <p class="status" id="pinned-status" role="status" aria-live="polite"></p>
+        <ul class="talent-build-list library-scroll" id="pinned-builds-list" aria-label="Pinned builds"></ul>
+      </div>
+      <div>
+        <h3 class="sub-title">Your builds</h3>
+        <p class="aside" id="builds-signed-out" hidden></p>
+        <div id="builds-member" hidden>
+          <form id="save-build-form" class="form-row">
+            <div class="field">
+              <label for="build-name">Name</label>
+              <input id="build-name" type="text" required maxlength="60" />
+            </div>
+            <div class="field">
+              <label for="build-note">Note (optional)</label>
+              <input id="build-note" type="text" maxlength="200" />
+            </div>
+            <button type="submit" class="btn" id="save-build-btn">
+              Save build
+            </button>
+          </form>
+          <p class="status" id="save-build-status" role="status" aria-live="polite"></p>
+          <ul class="talent-build-list library-scroll" id="my-builds-list" aria-label="Your builds"></ul>
+        </div>
+      </div>
+    </section>
   </section>
 
   <noscript>

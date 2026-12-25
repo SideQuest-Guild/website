@@ -2,6 +2,7 @@
 import Room from "../../../layouts/Room.astro";
 import armory from "../../../../assets/rooms/armory.webp";
 import "../../../styles/addon-tooltip.css";
+import "../../../styles/library.css";
 import "../../../styles/room-recipes.css";
 ---
 
@@ -24,43 +25,37 @@ import "../../../styles/room-recipes.css";
 
   <p class="status" id="recipe-detail-status" role="status" aria-live="polite"></p>
 
-  <div id="recipe-detail-content" hidden>
-    <section class="chamber" aria-labelledby="h-recipe">
-      <h2 class="chamber-title" id="h-recipe">
-        Recipe
-      </h2>
+  <section class="library-sheet chamber" id="recipe-detail-content" aria-labelledby="recipe-name" hidden>
+    <header class="library-heading">
       <div class="recipe-detail-head">
         <span class="tt-icon" id="recipe-icon"></span>
         <div>
-          <p class="recipe-detail-name" id="recipe-name"></p>
+          <h2 class="library-title" id="recipe-name"></h2>
           <p class="recipe-detail-meta" id="recipe-meta"></p>
         </div>
       </div>
-      <p class="recipe-description" id="recipe-description" hidden></p>
-      <p class="recipe-crafted-quantity" id="recipe-crafted-quantity" hidden></p>
-    </section>
+      <a class="ref-link" href="/recipes/">
+        All recipes
+      </a>
+    </header>
+    <p class="recipe-description" id="recipe-description" hidden></p>
+    <p class="recipe-crafted-quantity" id="recipe-crafted-quantity" hidden></p>
 
-    <section class="chamber" aria-labelledby="h-reagents">
-      <h2 class="chamber-title" id="h-reagents">
-        Reagents
-      </h2>
-      <ul class="recipe-reagent-list" id="recipe-reagent-list" aria-label="Reagents"></ul>
-    </section>
-
-    <section class="chamber" aria-labelledby="h-crafting-cost" id="crafting-cost-section" hidden>
-      <h2 class="chamber-title" id="h-crafting-cost">
-        Crafting cost
-      </h2>
-      <div id="crafting-cost-body"></div>
-    </section>
-
-    <section class="chamber" aria-labelledby="h-crafters">
-      <h2 class="chamber-title" id="h-crafters">
-        Guild crafters
-      </h2>
-      <ul class="recipe-crafter-list" id="recipe-crafter-list" aria-label="Guild crafters"></ul>
-    </section>
-  </div>
+    <div class="library-split library-block">
+      <div>
+        <h3>Reagents</h3>
+        <ul class="recipe-reagent-list library-scroll" id="recipe-reagent-list" aria-label="Reagents"></ul>
+      </div>
+      <div>
+        <div id="crafting-cost-section" hidden>
+          <h3>Crafting cost</h3>
+          <div id="crafting-cost-body"></div>
+        </div>
+        <h3 class="library-block">Guild crafters</h3>
+        <ul class="recipe-crafter-list library-scroll" id="recipe-crafter-list" aria-label="Guild crafters"></ul>
+      </div>
+    </div>
+  </section>
 
   <noscript>
     <p class="aside">Enable JavaScript to view this recipe.</p>
@@ -151,7 +146,7 @@ import "../../../styles/room-recipes.css";
   function renderRecipe(recipe: RecipeDetailInfo): void {
     const icon = recipe.icon_url
       ? `<img src="${escapeHtml(recipe.icon_url)}" alt="" width="56" height="56" />`
-      : `<span class="item-icon-placeholder">No icon</span>`;
+      : `<svg class="library-mark" aria-hidden="true"><use href="#i-nav-recipes"></use></svg>`;
     requireElement("recipe-icon").innerHTML = icon;
     requireElement("recipe-name").textContent = recipe.name;
     const metaParts = [

@@ -1,6 +1,7 @@
 ---
 import Room from "../../layouts/Room.astro";
 import armory from "../../../assets/rooms/armory.webp";
+import "../../styles/library.css";
 import "../../styles/room-recipes.css";
 ---
 
@@ -13,28 +14,33 @@ import "../../styles/room-recipes.css";
   artPosition="50% 42%"
   current="recipes"
 >
-  <section class="chamber" aria-labelledby="h-professions">
-    <h2 class="chamber-title" id="h-professions">
-      Professions
-    </h2>
+  <section class="library-sheet chamber" aria-labelledby="h-recipes">
+    <div class="library-heading">
+      <h2 class="library-title" id="h-recipes">
+        Recipes
+      </h2>
+    </div>
     <p class="status" id="profession-status" role="status" aria-live="polite">
       Loading…
     </p>
-    <ul class="profession-list" id="profession-list" aria-label="Professions"></ul>
-  </section>
-
-  <section class="chamber" id="recipes-section" aria-labelledby="h-recipes" hidden>
-    <h2 class="chamber-title" id="h-recipes">
-      <span id="recipes-profession-name">Recipes</span>
-    </h2>
-    <div class="form-row">
-      <div class="field">
-        <label for="recipe-filter">Filter by name</label>
-        <input id="recipe-filter" type="search" placeholder="e.g. Flask" />
+    <div class="library-browser">
+      <div>
+        <ul class="profession-list library-scroll" id="profession-list" aria-label="Professions"></ul>
+      </div>
+      <div>
+        <div class="form-row">
+          <div class="field">
+            <label for="recipe-filter">Filter by name</label>
+            <input id="recipe-filter" type="search" placeholder="e.g. Flask" />
+          </div>
+        </div>
+        <h3 id="recipes-profession-name">Pick a profession</h3>
+        <p class="status" id="recipes-status" role="status" aria-live="polite">
+          Pick a profession to browse its recipes.
+        </p>
+        <div id="recipe-categories" class="library-scroll"></div>
       </div>
     </div>
-    <p class="status" id="recipes-status" role="status" aria-live="polite"></p>
-    <div id="recipe-categories"></div>
   </section>
 
   <noscript>
@@ -80,11 +86,11 @@ import "../../styles/room-recipes.css";
   onPage("#profession-list", (signal) => {
     const professionStatusEl = requireElement("profession-status");
     const professionListEl = requireElement("profession-list");
-    const recipesSectionEl = requireElement("recipes-section");
     const recipesProfessionNameEl = requireElement("recipes-profession-name");
     const recipesStatusEl = requireElement("recipes-status");
     const categoriesEl = requireElement("recipe-categories");
     const filterEl = requireElement<HTMLInputElement>("recipe-filter");
+    let latestRequest = 0;
 
     function applyFilter(): void {
       const needle = filterEl.value.trim().toLowerCase();
@@ -101,25 +107,36 @@ import "../../styles/room-recipes.css";
       recipesStatusEl.textContent = anyVisible ? "" : "No recipes matched that filter.";
     }
 
-    async function loadProfession(id: number, name: string): Promise<void> {
-      recipesProfessionNameEl.textContent = name;
-      recipesSectionEl.hidden = false;
+    async function loadProfession(button: HTMLButtonElement): Promise<void> {
+      const request = ++latestRequest;
+      const id = button.dataset.professionId!;
+      for (const other of professionListEl.querySelectorAll("button")) {
+        other.setAttribute("aria-current", String(other === button));
+      }
+      const url = new URL(location.href);
+      url.searchParams.set("profession", id);
+      history.replaceState(history.state, "", url);
+      recipesProfessionNameEl.textContent = button.querySelector(".profession-row-name")?.textContent ?? "";
+      recipesStatusEl.dataset.tone = "";
       recipesStatusEl.textContent = "Loading…";
       categoriesEl.innerHTML = "";
       filterEl.value = "";
       try {
         const tier = await apiFetch<ProfessionSkillTier>(`/api/professions/${id}`, { signal });
-        recipesStatusEl.textContent = "";
+        if (request !== latestRequest) return;
+        recipesStatusEl.textContent = tier.categories.length ? "" : "No recipes recorded for this profession yet.";
         categoriesEl.innerHTML = tier.categories
           .map(
             (category) => `
               <div class="recipe-category">
-                <h3 class="sub-title">${escapeHtml(category.name)}</h3>
+                <h3>${escapeHtml(category.name)}</h3>
                 <ul class="recipe-list">${category.recipes.map(recipeRow).join("")}</ul>
               </div>`,
           )
           .join("");
+        if (filterEl.value) applyFilter();
       } catch (err) {
+        if (request !== latestRequest) return;
         recipesStatusEl.dataset.tone = "error";
         recipesStatusEl.textContent = statusMessage(err);
       }
@@ -129,16 +146,7 @@ import "../../styles/room-recipes.css";
       "click",
       (event) => {
         const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-profession-id]");
-        if (!button) {
-          return;
-        }
-        for (const other of professionListEl.querySelectorAll<HTMLButtonElement>("[data-profession-id]")) {
-          other.setAttribute("aria-current", String(other === button));
-        }
-        void loadProfession(
-          Number(button.dataset.professionId),
-          button.querySelector(".profession-row-name")?.textContent ?? "",
-        );
+        if (button) void loadProfession(button);
       },
       { signal },
     );
@@ -150,6 +158,15 @@ import "../../styles/room-recipes.css";
         const professions = await apiFetch<Profession[]>("/api/professions/", { signal });
         professionStatusEl.textContent = "";
         professionListEl.innerHTML = professions.map(professionRow).join("");
+        const id = new URLSearchParams(location.search).get("profession");
+        const buttons = professionListEl.querySelectorAll("button");
+        const selected = Array.from(buttons).find((button) => button.dataset.professionId === id) ?? buttons[0];
+        if (selected) {
+          void loadProfession(selected);
+          selected.scrollIntoView({ block: "nearest" });
+        } else {
+          recipesStatusEl.textContent = "No professions found.";
+        }
       } catch (err) {
         professionStatusEl.dataset.tone = "error";
         professionStatusEl.textContent = statusMessage(err);

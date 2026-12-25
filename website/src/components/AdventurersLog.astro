@@ -9,15 +9,19 @@ import "../styles/activity.css";
 interface Props {
   /** The member's own view (Account), so headings speak to "you" instead of "they". */
   own?: boolean;
+  /** A member sheet already supplies the frame and disclosure title. */
+  embedded?: boolean;
 }
 
-const { own = false } = Astro.props;
+const { own = false, embedded = false } = Astro.props;
 ---
 
-<section class="chamber" data-adventurers-log aria-labelledby="h-adventurers-log" hidden>
-  <h2 class="chamber-title" id="h-adventurers-log">
-    Adventurer's Log
-  </h2>
+<section class:list={{ chamber: !embedded }} data-adventurers-log aria-labelledby="h-adventurers-log" hidden>
+  {!embedded && (
+    <h2 class="chamber-title" id="h-adventurers-log">
+      Adventurer's Log
+    </h2>
+  )}
   <p class="status" data-log-status role="status" aria-live="polite"></p>
 
   <div data-log-body hidden>

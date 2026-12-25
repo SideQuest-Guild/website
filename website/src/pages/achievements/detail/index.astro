@@ -1,6 +1,7 @@
 ---
 import Room from "../../../layouts/Room.astro";
 import hallOfHeroes from "../../../../assets/rooms/hall-of-heroes.webp";
+import "../../../styles/library.css";
 import "../../../styles/room-achievements.css";
 ---
 
@@ -29,12 +30,16 @@ import "../../../styles/room-achievements.css";
   <p class="status" id="achievement-detail-status" role="status" aria-live="polite"></p>
 
   <div id="achievement-detail-content" hidden>
-    <section class="chamber" aria-labelledby="h-achievement">
-      <h2 class="chamber-title" id="h-achievement">
-        Achievement
-      </h2>
+    <section class="chamber library-sheet" aria-labelledby="h-achievement">
+      <div class="library-heading">
+        <h2 class="library-title achievement-detail-name" id="h-achievement">
+          Achievement
+        </h2>
+        <p class="achievement-detail-points" id="achievement-detail-points"></p>
+      </div>
       <div id="achievement-detail-card"></div>
-      <p class="achievement-wowhead-link">
+      <p class="achievement-wowhead-link library-block">
+        <a href="/achievements/">All achievements</a>
         <!-- Wowhead's script puts its icon on every wowhead.com link; saying it's already there keeps it off the button. -->
         <a
           id="achievement-wowhead-link"
@@ -83,19 +88,18 @@ import "../../../styles/room-achievements.css";
   function renderAchievement(achievement: Achievement): void {
     const icon = achievement.icon_url
       ? `<img class="achievement-detail-icon" src="${escapeHtml(achievement.icon_url)}" alt="" width="56" height="56" />`
-      : `<span class="achievement-detail-icon-placeholder">No icon</span>`;
+      : `<svg class="achievement-detail-icon library-mark" aria-hidden="true"><use href="#i-nav-achievements"></use></svg>`;
     const criteria = criteriaList([achievement.criteria]);
+    requireElement("h-achievement").textContent = achievement.name;
+    requireElement("achievement-detail-points").textContent =
+      `${achievement.points} points${achievement.category ? ` \u00b7 ${achievement.category}` : ""}`;
     requireElement("achievement-detail-card").innerHTML = `
       <div class="achievement-detail-head">
         ${icon}
-        <div>
-          <p class="achievement-detail-name">${escapeHtml(achievement.name)}</p>
-          <p class="achievement-detail-points">${achievement.points} points${achievement.category ? ` \u00b7 ${escapeHtml(achievement.category)}` : ""}</p>
-        </div>
+        <p class="achievement-detail-description">${escapeHtml(achievement.description)}</p>
       </div>
-      <p class="achievement-detail-description">${escapeHtml(achievement.description)}</p>
-      ${achievement.reward_description ? `<p class="achievement-reward-description">Reward: ${escapeHtml(achievement.reward_description)}</p>` : ""}
-      ${criteria ? `<h3>How to earn it</h3>${criteria}` : ""}`;
+      ${achievement.reward_description ? `<p class="achievement-reward-description library-block">Reward: ${escapeHtml(achievement.reward_description)}</p>` : ""}
+      ${criteria ? `<h3 class="library-block">How to earn it</h3>${criteria}` : ""}`;
     requireElement<HTMLAnchorElement>("achievement-wowhead-link").href =
       `https://www.wowhead.com/forever/achievement=${achievement.id}`;
     refreshWowheadLinks();

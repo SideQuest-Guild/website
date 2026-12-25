@@ -2,6 +2,7 @@
 import Room from "../../layouts/Room.astro";
 import armory from "../../../assets/rooms/armory.webp";
 import { ITEM_QUALITIES, ITEM_SLOTS, capitalize, qualityClass } from "../../scripts/api";
+import "../../styles/library.css";
 import "../../styles/room-items.css";
 ---
 
@@ -9,20 +10,30 @@ import "../../styles/room-items.css";
   title="Items · SideQuest"
   description="Search any World of Warcraft: Forever item for its stats and tooltip, and see who in SideQuest has looted it."
   heading="ITEMS"
-  lede="Search the vault for any item: its stats, its tooltip, and who in the guild has already looted it."
   art={armory}
   artPosition="50% 42%"
   current="items"
 >
-  <section class="chamber" aria-labelledby="h-search">
-    <h2 class="chamber-title" id="h-search">
-      Search
-    </h2>
+  <section class="chamber library-sheet" aria-labelledby="h-search">
+    <header class="library-heading">
+      <h2 class="library-title" id="h-search">
+        Items
+      </h2>
+      <span class="item-search-help" id="item-help">
+        Search by whole word. “Bless” also finds “Blessed”.
+      </span>
+    </header>
     <form id="item-search-form">
       <div class="form-row">
         <div class="field">
           <label for="item-query">Item name</label>
-          <input id="item-query" type="search" placeholder="e.g. Thunderfury" maxlength="100" />
+          <input
+            id="item-query"
+            type="search"
+            placeholder="e.g. Thunderfury"
+            maxlength="100"
+            aria-describedby="item-help"
+          />
         </div>
         <div class="field">
           <label for="item-slot">Slot</label>
@@ -33,6 +44,9 @@ import "../../styles/room-items.css";
             ))}
           </select>
         </div>
+        <button type="submit" class="btn">
+          Search
+        </button>
       </div>
       <fieldset class="item-quality-filter">
         <legend>Quality</legend>
@@ -45,24 +59,11 @@ import "../../styles/room-items.css";
           ))}
         </div>
       </fieldset>
-      <p class="aside">
-        Search matches whole words, not partial ones — "bless" finds "Blessed" but typing just part of a word won't — so
-        search when you're ready to, not as you type.
-      </p>
-      <button type="submit" class="btn">
-        Search
-      </button>
     </form>
-  </section>
-
-  <section class="chamber" aria-labelledby="h-results">
-    <h2 class="chamber-title" id="h-results">
-      Results
-    </h2>
     <p class="status" id="item-status" role="status" aria-live="polite">
       Type an item's name to search.
     </p>
-    <ul class="item-results" id="item-results" aria-label="Items found"></ul>
+    <ul class="item-results library-scroll" id="item-results" aria-label="Items found"></ul>
     <div class="item-pager" id="item-pager" hidden>
       <button type="button" class="btn-quiet btn-small" id="item-prev">
         Previous

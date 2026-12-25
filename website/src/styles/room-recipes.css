@@ -1,13 +1,18 @@
-/* Recipes: the profession picker + recipe browser, and one recipe's own page. Reuses citadel.css's chamber/
-   form-row/field/status/aside primitives and addon-tooltip.css's tooltip-card/tt-icon frame (the game's own item
-   tooltip look, same as room-items.css); row and sheet shapes here mirror room-items.css/room-characters.css
-   without sharing a stylesheet. */
+/* Recipes: the profession picker + recipe browser, and one recipe's own page, as compact library sheets
+   (library.css). Reuses citadel.css's form-row/field/status/aside primitives and addon-tooltip.css's
+   tooltip-card/tt-icon frame (the game's own item tooltip look, same as room-items.css). */
 
-/* ——— Profession picker ——— */
+/* ——— Shared with other rooms' pages, which don't share a stylesheet with this one ——— */
+.ledger-empty {
+  text-align: center;
+  color: var(--mist-2);
+}
+
+/* ——— Profession picker (library-browser sidebar) ——— */
 .profession-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -17,7 +22,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border: 1px solid var(--stone-2);
   border-radius: 8px;
   background: none;
@@ -71,9 +76,14 @@
   align-items: flex-start;
   gap: 14px;
 }
-.recipe-detail-name {
-  margin: 0 0 4px;
-  font-weight: 600;
+.recipe-detail-head .tt-icon {
+  flex: none;
+}
+#recipe-detail-content .ref-link {
+  color: var(--gold);
+}
+#recipes-profession-name {
+  margin-block: 16px;
 }
 .recipe-detail-meta {
   margin: 0;
@@ -125,21 +135,4 @@
 }
 .recipe-cost-loss {
   color: var(--error);
-}
-
-/* ——— Small decorative class/spec icons (src/scripts/art.ts), drawn next to names ——— */
-.class-icon,
-.spec-icon {
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  border-radius: 3px;
-  vertical-align: -4px;
-  margin-right: 6px;
-}
-
-@media (max-width: 560px) {
-  .profession-list {
-    grid-template-columns: 1fr;
-  }
 }

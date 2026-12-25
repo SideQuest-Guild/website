@@ -1,6 +1,7 @@
 ---
 import Room from "../../../layouts/Room.astro";
 import musterYard from "../../../../assets/rooms/muster-yard.webp";
+import "../../../styles/library.css";
 import "../../../styles/room-event.css";
 ---
 
@@ -22,167 +23,176 @@ import "../../../styles/room-event.css";
       document.head.append(link);
     }
   </script>
-  <p class="event-meta shade" id="event-summary" slot="title"></p>
-
-  <p class="status" id="event-status" role="status" aria-live="polite"></p>
-
-  <div id="event-content" hidden>
-    <section class="chamber" aria-labelledby="h-roster" id="roster-chamber">
-      <h2 class="chamber-title" id="h-roster">
-        Roster
+  <div class="library-sheet chamber">
+    <div class="library-heading">
+      <h2 class="library-title" id="event-title">
+        Event
       </h2>
-      <p class="event-notes" id="event-notes" hidden></p>
-
-      <div class="roster-block" id="roster-section">
-        <div class="roster-grid" id="roster-grid"></div>
-      </div>
-
-      <div class="roster-block" id="status-section">
-        <h3 class="sr-only" id="h-status-lists">
-          Tentative &amp; absent
-        </h3>
-        <div class="roster-grid cols-2" id="roster-extra"></div>
-      </div>
-
-      <div class="roster-block" id="interest-section" hidden>
-        <h3 id="h-interest">Interested on Discord</h3>
-        <div id="interest-grid"></div>
-      </div>
-
-      <div class="roster-block" id="away-section" hidden>
-        <h3 id="h-away">Away this event</h3>
-        <ul class="chip-list" id="away-chips"></ul>
-      </div>
-    </section>
-
-    <section class="chamber" aria-labelledby="h-signed-out" id="signed-out-section" hidden>
-      <h2 class="chamber-title" id="h-signed-out">
-        Roster
-      </h2>
-      <p class="signup-invite" id="signed-out-message"></p>
-    </section>
-
-    <section class="chamber" aria-labelledby="h-drive" id="drive-section" hidden>
-      <h2 class="chamber-title" id="h-drive">
-        Recruitment drive
-      </h2>
-      <p class="status" id="drive-status" role="status" aria-live="polite"></p>
-      <p class="signup-invite" id="drive-gate-message" hidden></p>
-      <div id="drive-content" hidden>
-        <p class="aside" id="drive-rules"></p>
-        <dl class="drive-dates" id="drive-dates"></dl>
-        <div class="drive-stats" id="drive-stats"></div>
-        <h3 class="sub-title">Leaderboard</h3>
-        <p class="aside">
-          Most qualified recruits wins 10g; ties each win 10g. Potential recruits joined and still have days left to
-          stay.
-        </p>
-        <div class="drive-table-wrap">
-          <table class="drive-table" id="drive-leaders-table" aria-label="Recruitment drive leaderboard">
-            <thead>
-              <tr>
-                <th scope="col">Inviter</th>
-                <th scope="col">Invited</th>
-                <th scope="col">Joined</th>
-                <th scope="col">Potential</th>
-                <th scope="col">Qualified</th>
-              </tr>
-            </thead>
-            <tbody id="drive-leaders-body"></tbody>
-          </table>
-        </div>
-        <h3 class="sub-title">Recruits</h3>
-        <div class="drive-table-wrap">
-          <table class="drive-table" id="drive-recruits-table" aria-label="Recruits">
-            <thead>
-              <tr>
-                <th scope="col">Recruit</th>
-                <th scope="col">Inviter</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody id="drive-recruits-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="chamber" aria-labelledby="h-chart" id="chart-section">
-      <h2 class="chamber-title" id="h-chart">
-        Raid chart
-      </h2>
-      <div class="chart-toolbar" id="chart-toolbar" hidden>
-        <button type="button" class="btn-quiet" id="suggest-btn">
-          Suggest groups
-        </button>
-        <div class="chart-preview-actions" id="suggest-preview-actions" hidden>
-          <span class="aside">Previewing a suggestion — nothing is saved yet.</span>
-          <button type="button" class="btn" id="suggest-apply-btn">
-            Apply
-          </button>
-          <button type="button" class="btn-quiet" id="suggest-discard-btn">
-            Discard
-          </button>
-        </div>
-        <form class="chart-minlevel" id="chart-minlevel-form">
-          <label for="chart-min-ilvl">Minimum item level</label>
-          <input id="chart-min-ilvl" type="number" min="1" max="1000" inputmode="numeric" placeholder="None" />
-          <button type="submit" class="btn-quiet" id="chart-min-ilvl-save">
-            Save
-          </button>
-        </form>
-        <p class="status" id="chart-minlevel-status" role="status" aria-live="polite"></p>
-      </div>
-      <p class="status" id="chart-status" role="status" aria-live="polite"></p>
-      <div class="raid-frames" id="chart-grid"></div>
-    </section>
-
-    <section class="chamber" aria-labelledby="h-signup" id="signup-section">
-      <h2 class="chamber-title" id="h-signup">
+      <a class="ref-link" id="signup-shortcut" href="#signup-section" hidden>
         Your signup
-      </h2>
-      <p class="signup-invite" id="signup-invite" hidden></p>
-      <form id="signup-form" class="form">
-        <fieldset>
-          <legend>Sign up for this event</legend>
-          <div class="form-row">
-            <div class="field">
-              <label for="su-character">Character</label>
-              <input id="su-character" name="character" type="text" maxlength="24" autocomplete="off" />
+      </a>
+    </div>
+    <p class="event-meta shade" id="event-summary"></p>
+
+    <p class="status" id="event-status" role="status" aria-live="polite"></p>
+
+    <div id="event-content" hidden>
+      <section class="library-block" aria-labelledby="h-signed-out" id="signed-out-section" hidden>
+        <h3 id="h-signed-out">Roster</h3>
+        <p class="signup-invite" id="signed-out-message"></p>
+      </section>
+
+      <div class="library-split library-block" id="roster-signup-split">
+        <section aria-labelledby="h-roster" id="roster-chamber">
+          <h3 id="h-roster">Roster</h3>
+          <p class="event-notes" id="event-notes" hidden></p>
+
+          <div class="library-scroll">
+            <div class="roster-block" id="roster-section">
+              <div class="roster-grid" id="roster-grid"></div>
             </div>
-            <div class="field" id="su-class-field">
-              <label for="su-class">Class</label>
-              <select id="su-class" name="class"></select>
+
+            <div class="roster-block" id="status-section">
+              <h3 class="sr-only" id="h-status-lists">
+                Tentative &amp; absent
+              </h3>
+              <div class="roster-grid cols-2" id="roster-extra"></div>
             </div>
-            <div class="field" id="su-role-field">
-              <label for="su-role">Role</label>
-              <select id="su-role" name="role">
-                <option value="tank">Tank</option>
-                <option value="healer">Healer</option>
-                <option value="dps">DPS</option>
-              </select>
+
+            <div class="roster-block" id="interest-section" hidden>
+              <h3 id="h-interest">Interested on Discord</h3>
+              <div id="interest-grid"></div>
             </div>
-            <div class="field">
-              <label for="su-status">Status</label>
-              <select id="su-status" name="status" required></select>
+
+            <div class="roster-block" id="away-section" hidden>
+              <h3 id="h-away">Away this event</h3>
+              <ul class="chip-list" id="away-chips"></ul>
             </div>
           </div>
-          <div class="field">
-            <label for="su-comment">Comment</label>
-            <textarea id="su-comment" name="comment" maxlength="200" rows="2"></textarea>
+        </section>
+
+        <section aria-labelledby="h-signup" id="signup-section" tabindex="-1">
+          <h3 id="h-signup">Your signup</h3>
+          <p class="signup-invite" id="signup-invite" hidden></p>
+          <p class="status" id="identity-status" role="status"></p>
+          <form id="signup-form" class="form" hidden>
+            <fieldset>
+              <legend class="sr-only">Sign up for this event</legend>
+              <div class="form-row">
+                <div class="field" id="su-identity-field">
+                  <label for="su-identity">Sign up as</label>
+                  <select id="su-identity"></select>
+                </div>
+                <div class="field" id="su-character-field">
+                  <label for="su-character">Character</label>
+                  <input id="su-character" name="character" type="text" maxlength="24" autocomplete="off" />
+                </div>
+                <div class="field" id="su-class-field">
+                  <label for="su-class">Class</label>
+                  <select id="su-class" name="class"></select>
+                </div>
+                <div class="field" id="su-role-field">
+                  <label for="su-role">Role</label>
+                  <select id="su-role" name="role">
+                    <option value="tank">Tank</option>
+                    <option value="healer">Healer</option>
+                    <option value="dps">DPS</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="su-status">Status</label>
+                  <select id="su-status" name="status" required></select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="su-comment">Comment</label>
+                <textarea id="su-comment" name="comment" maxlength="200" rows="2"></textarea>
+              </div>
+            </fieldset>
+            <div class="form-actions">
+              <button type="submit" class="btn">
+                Save signup
+              </button>
+              <button type="button" class="btn-quiet" id="withdraw-btn" hidden>
+                Withdraw
+              </button>
+            </div>
+            <p class="status" id="signup-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+
+      <section class="library-block" aria-labelledby="h-chart" id="chart-section">
+        <h3 id="h-chart">Raid chart</h3>
+        <div class="chart-toolbar" id="chart-toolbar" hidden>
+          <button type="button" class="btn-quiet" id="suggest-btn">
+            Suggest groups
+          </button>
+          <div class="chart-preview-actions" id="suggest-preview-actions" hidden>
+            <span class="aside">Previewing a suggestion — nothing is saved yet.</span>
+            <button type="button" class="btn" id="suggest-apply-btn">
+              Apply
+            </button>
+            <button type="button" class="btn-quiet" id="suggest-discard-btn">
+              Discard
+            </button>
           </div>
-        </fieldset>
-        <div class="form-actions">
-          <button type="submit" class="btn">
-            Save signup
-          </button>
-          <button type="button" class="btn-quiet" id="withdraw-btn" hidden>
-            Withdraw
-          </button>
+          <form class="chart-minlevel" id="chart-minlevel-form">
+            <label for="chart-min-ilvl">Minimum item level</label>
+            <input id="chart-min-ilvl" type="number" min="1" max="1000" inputmode="numeric" placeholder="None" />
+            <button type="submit" class="btn-quiet" id="chart-min-ilvl-save">
+              Save
+            </button>
+          </form>
+          <p class="status" id="chart-minlevel-status" role="status" aria-live="polite"></p>
         </div>
-        <p class="status" id="signup-status" role="status" aria-live="polite"></p>
-      </form>
-    </section>
+        <p class="status" id="chart-status" role="status" aria-live="polite"></p>
+        <div class="raid-frames" id="chart-grid"></div>
+      </section>
+
+      <section class="library-block" aria-labelledby="h-drive" id="drive-section" hidden>
+        <h3 id="h-drive">Recruitment drive</h3>
+        <p class="status" id="drive-status" role="status" aria-live="polite"></p>
+        <p class="signup-invite" id="drive-gate-message" hidden></p>
+        <div id="drive-content" hidden>
+          <p class="aside" id="drive-rules"></p>
+          <dl class="drive-dates" id="drive-dates"></dl>
+          <div class="drive-stats" id="drive-stats"></div>
+          <h3 class="sub-title">Leaderboard</h3>
+          <p class="aside">
+            Most qualified recruits wins 10g; ties each win 10g. Potential recruits joined and still have days left to
+            stay.
+          </p>
+          <div class="drive-table-wrap">
+            <table class="drive-table" id="drive-leaders-table" aria-label="Recruitment drive leaderboard">
+              <thead>
+                <tr>
+                  <th scope="col">Inviter</th>
+                  <th scope="col">Invited</th>
+                  <th scope="col">Joined</th>
+                  <th scope="col">Potential</th>
+                  <th scope="col">Qualified</th>
+                </tr>
+              </thead>
+              <tbody id="drive-leaders-body"></tbody>
+            </table>
+          </div>
+          <h3 class="sub-title">Recruits</h3>
+          <div class="drive-table-wrap">
+            <table class="drive-table" id="drive-recruits-table" aria-label="Recruits">
+              <thead>
+                <tr>
+                  <th scope="col">Recruit</th>
+                  <th scope="col">Inviter</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="drive-recruits-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 
   <noscript>
@@ -196,6 +206,8 @@ import "../../../styles/room-event.css";
     fetchMe,
     onFreshData,
     capitalize,
+    classLabel,
+    normalizeClass,
     escapeHtml,
     requireElement,
     statusMessage,
@@ -205,6 +217,7 @@ import "../../../styles/room-event.css";
     ROLE_KINDS,
     EVENT_KIND_LABELS,
     RECRUITMENT_RULES_LINE,
+    type EpgpCharacters,
     type EventDetail,
     type Me,
     type RaidReadiness,
@@ -336,6 +349,8 @@ import "../../../styles/room-event.css";
 
     const statusEl = requireElement("event-status");
     const contentEl = requireElement("event-content");
+    const eventTitleEl = requireElement("event-title");
+    const rosterSignupSplit = requireElement("roster-signup-split");
     const rosterChamber = requireElement("roster-chamber");
     const summaryEl = requireElement("event-summary");
     const notesEl = requireElement("event-notes");
@@ -378,6 +393,9 @@ import "../../../styles/room-event.css";
     const classField = requireElement("su-class-field");
     const classSelect = requireElement<HTMLSelectElement>("su-class");
     const roleField = requireElement("su-role-field");
+    const identity = requireElement<HTMLSelectElement>("su-identity");
+    const identityStatus = requireElement("identity-status");
+    const characterField = requireElement("su-character-field");
     const characterInput = requireElement<HTMLInputElement>("su-character");
     const statusSelect = requireElement<HTMLSelectElement>("su-status");
 
@@ -751,11 +769,20 @@ import "../../../styles/room-event.css";
       }
     }
 
-    function renderSignupForm(detail: EventDetail): void {
-      const eligible = me?.is_guild_member ?? false;
-      signupInvite.hidden = eligible;
-      signupForm.hidden = !eligible;
-      if (!eligible) {
+    function selectIdentity(): void {
+      const manual = identity.value === "manual";
+      characterField.hidden = !manual;
+      characterInput.required = manual;
+      const cls = identity.selectedOptions[0]?.dataset.class;
+      if (cls) classSelect.value = cls;
+    }
+    identity.addEventListener("change", selectIdentity);
+
+    let linked: EpgpCharacters | undefined;
+    async function renderSignupForm(detail: EventDetail): Promise<void> {
+      signupInvite.hidden = !!me?.is_guild_member;
+      if (!me?.is_guild_member) {
+        signupForm.hidden = true;
         signupInvite.innerHTML = me
           ? "Only confirmed guild members can sign up for events. Contact an officer if this looks wrong."
           : 'Sign in with Discord on the <a href="/account/">account page</a> to add your name to the muster.';
@@ -764,7 +791,6 @@ import "../../../styles/room-event.css";
       const roleKind = ROLE_KINDS.includes(detail.kind);
       classField.hidden = !roleKind;
       roleField.hidden = !roleKind;
-      characterInput.required = roleKind;
       classSelect.required = roleKind;
       requireElement<HTMLSelectElement>("su-role").required = roleKind;
       statusSelect.innerHTML = roleKind
@@ -774,21 +800,49 @@ import "../../../styles/room-event.css";
       const mine = detail.my_signup;
       const locked = detail.status !== "scheduled";
 
-      characterInput.value = mine?.character ?? "";
+      if (!linked && !locked) {
+        identityStatus.textContent = "Loading your characters…";
+        try {
+          linked = await apiFetch<EpgpCharacters>("/api/me/characters", { signal });
+          identityStatus.textContent = "";
+        } catch {
+          identityStatus.textContent = "Couldn’t load your characters. You can still enter a name.";
+        }
+        if (signal.aborted || detail !== event) return;
+      }
+      identity.replaceChildren();
+      if (!roleKind) identity.add(new Option(`${me.display_name} (Discord)`, "discord"));
+      let selected = "";
+      for (const character of linked?.characters ?? []) {
+        const fullName = [character.name, character.surname].filter(Boolean).join(" ");
+        const label = `${fullName} · ${classLabel(character.class)}${character.is_main ? " · Main" : ""}`;
+        const option = new Option(label, character.id);
+        // Raid readiness accepts Name-Surname. Legacy signup names are limited to 24 characters.
+        const name = fullName.replace(" ", "-");
+        option.dataset.character = name.length <= characterInput.maxLength ? name : character.name;
+        const cls = normalizeClass(character.class);
+        if (cls) option.dataset.class = cls;
+        identity.add(option);
+        if (mine?.character === option.dataset.character || (!mine && roleKind && character.is_main)) {
+          selected = option.value;
+        }
+      }
+      identity.add(new Option("Enter another character", "manual"));
+      requireElement("su-identity-field").hidden = identity.options.length === 1;
+      identity.value = selected || (mine?.character ? "manual" : identity.options[0]!.value);
+      characterInput.value = mine?.character && !selected ? mine.character : "";
       classSelect.value = mine?.class ?? CLASSES[0];
+      selectIdentity();
+      signupForm.hidden = false;
       requireElement<HTMLSelectElement>("su-role").value = mine?.role ?? "dps";
       statusSelect.value = mine?.status ?? "signed";
       requireElement<HTMLTextAreaElement>("su-comment").value = mine?.comment ?? "";
       withdrawBtn.hidden = !mine;
 
-      for (const field of signupForm.elements) {
-        if (
-          field instanceof HTMLInputElement ||
-          field instanceof HTMLSelectElement ||
-          field instanceof HTMLTextAreaElement
-        ) {
-          field.disabled = locked;
-        }
+      for (const control of signupForm.querySelectorAll<
+        HTMLInputElement | HTMLButtonElement | HTMLSelectElement | HTMLTextAreaElement
+      >("input, select, textarea, button")) {
+        control.disabled = locked;
       }
       // Keep "Saved." / "Withdrawn." from the action that triggered this re-render; only the lock notice is owned here.
       if (locked) {
@@ -930,6 +984,9 @@ import "../../../styles/room-event.css";
       const headingEl = requireElement<HTMLHeadingElement>("page-heading");
       headingEl.textContent = event.title;
       headingEl.classList.add("heading-title");
+      eventTitleEl.textContent = event.title;
+      requireElement("signup-shortcut").hidden =
+        !me?.is_guild_member || event.kind === "recruitment" || event.counts === null || event.status !== "scheduled";
       document.title = `${event.title} · SideQuest`;
       const start = new Date(event.starts_at);
       let when = dateFormat.format(start);
@@ -948,6 +1005,7 @@ import "../../../styles/room-event.css";
         .filter(Boolean)
         .join(" · ");
       if (event.kind === "recruitment") {
+        rosterSignupSplit.hidden = true;
         rosterChamber.hidden = true;
         signupSection.hidden = true;
         signedOutSection.hidden = true;
@@ -959,6 +1017,7 @@ import "../../../styles/room-event.css";
       }
       driveSection.hidden = true;
       const signedOut = event.counts === null;
+      rosterSignupSplit.hidden = signedOut;
       rosterChamber.hidden = signedOut;
       signupSection.hidden = signedOut;
       signedOutSection.hidden = !signedOut;
@@ -975,7 +1034,7 @@ import "../../../styles/room-event.css";
       renderInterest(event);
       renderAway(event);
       renderChart(event);
-      renderSignupForm(event);
+      await renderSignupForm(event);
     }
 
     signupForm.addEventListener("submit", async (ev) => {
@@ -985,7 +1044,13 @@ import "../../../styles/room-event.css";
       }
       const roleKind = ROLE_KINDS.includes(event.kind);
       const data = new FormData(signupForm);
-      const character = String(data.get("character") ?? "").trim();
+      const character =
+        identity.value === "manual" ? characterInput.value.trim() : identity.selectedOptions[0]?.dataset.character;
+      if (identity.value === "manual" && !character) {
+        signupStatus.textContent = "Enter a character name.";
+        characterInput.focus();
+        return;
+      }
       const comment = String(data.get("comment") ?? "").trim();
       const body: Record<string, unknown> = {
         status: String(data.get("status")),
@@ -995,7 +1060,7 @@ import "../../../styles/room-event.css";
         body.character = character;
         body.class = String(data.get("class"));
         body.role = String(data.get("role"));
-      } else if (character.length > 0) {
+      } else if (character) {
         body.character = character;
       }
       signupStatus.textContent = "Saving…";

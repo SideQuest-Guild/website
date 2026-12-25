@@ -10,11 +10,13 @@
 /* ——— Class picker ——— */
 .class-picker {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  flex: 1 1 820px;
+  gap: 4px;
 }
 .class-pick {
-  padding: 10px 12px;
+  padding: 8px 4px;
+  min-height: 44px;
   border: 1px solid var(--stone);
   background: rgba(10, 16, 29, 0.55);
   font-size: var(--body);
@@ -32,7 +34,18 @@
 
 /* ——— Points summary and actions ——— */
 .talent-summary {
-  margin-top: 12px;
+  margin-right: auto;
+}
+.talent-actions #talents-class-name {
+  margin: 0;
+}
+#builds-section {
+  padding-top: 16px;
+  border-top: 1px solid var(--stone);
+}
+#save-build-form {
+  align-items: end;
+  row-gap: 12px;
 }
 .talent-points-summary {
   margin: 0;
@@ -41,8 +54,8 @@
 .talent-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 14px;
+  align-items: center;
+  gap: 8px 12px;
 }
 
 /* ——— Three trees, side by side; each tree keeps its own 4-column, up-to-7-row grid ——— */
@@ -51,7 +64,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: clamp(20px, 3vw, 32px);
-  margin-top: 24px;
+  margin-top: 16px;
 }
 .talent-tree {
   flex: 1 1 260px;

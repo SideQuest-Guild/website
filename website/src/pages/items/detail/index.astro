@@ -2,6 +2,7 @@
 import Room from "../../../layouts/Room.astro";
 import armory from "../../../../assets/rooms/armory.webp";
 import "../../../styles/addon-tooltip.css";
+import "../../../styles/library.css";
 import "../../../styles/room-items.css";
 ---
 
@@ -30,115 +31,133 @@ import "../../../styles/room-items.css";
     }
   </script>
 
-  <p class="status" id="item-detail-status" role="status" aria-live="polite"></p>
-  <div class="auction-links" id="auction-links" hidden>
-    <a id="item-chart" class="btn-quiet terminal-only">
-      Price chart in <span data-terminal-nav hidden></span>
-    </a>
-    <a href="/market/" class="ref-link">
-      Market report
-    </a>
-  </div>
-
-  <section class="chamber" id="item-summary" aria-labelledby="h-item" hidden>
-    <h2 class="chamber-title" id="h-item">
-      Item
-    </h2>
-    <div class="tooltip-card" id="item-tooltip-card"></div>
-    <p class="item-wowhead-link">
-      <!-- Wowhead's script puts its icon on every wowhead.com link; saying it's already there keeps it off the button. -->
-      <a id="item-wowhead-link" href="#" target="_blank" rel="noreferrer" data-astro-reload data-wh-icon-added="true">
-        View on Wowhead
-      </a>
-    </p>
-  </section>
-
-  <div id="item-detail-content" hidden>
-    <section class="chamber" aria-labelledby="h-auctions">
-      <h2 class="chamber-title" id="h-auctions">
-        Auction house
-      </h2>
-      <p class="status" id="auction-status" role="status" aria-live="polite"></p>
-      <div id="auction-content" hidden>
-        <p class="aside" id="auction-empty" hidden>
-          Not listed right now.
-        </p>
-        <div id="auction-listed" hidden>
-          <p class="auction-summary" id="auction-summary"></p>
-          <div class="auction-trend" id="auction-trend"></div>
-          <div class="auction-table-wrap">
-            <table class="auction-table" id="auction-house-table" aria-label="Prices by house">
-              <thead>
-                <tr>
-                  <th scope="col">House</th>
-                  <th scope="col">Price</th>
-                  <th scope="col">Qty</th>
-                  <th scope="col">Updated</th>
-                </tr>
-              </thead>
-              <tbody id="auction-house-rows"></tbody>
-            </table>
+  <article class="chamber library-sheet item-sheet">
+    <header class="library-heading">
+      <div id="item-summary" hidden></div>
+      <nav class="item-links" aria-label="Item links">
+        <a class="ref-link" href="/items/">
+          All items
+        </a>
+        <a
+          class="ref-link"
+          id="item-wowhead-link"
+          target="_blank"
+          rel="noreferrer"
+          data-astro-reload
+          data-wh-icon-added="true"
+          hidden
+        >
+          View on Wowhead
+        </a>
+        <!-- Auction history can exist before Battle.net has published the item. -->
+        <div class="auction-links" id="auction-links" hidden>
+          <a id="item-chart" class="ref-link terminal-only">
+            Price chart in <span data-terminal-nav hidden></span>
+          </a>
+          <a href="/market/" class="ref-link">
+            Market report
+          </a>
+        </div>
+      </nav>
+    </header>
+    <p class="status" id="item-detail-status" role="status" aria-live="polite"></p>
+    <div id="item-detail-content" hidden>
+      <div class="tabs" id="item-tabs" role="tablist" aria-label="Item details" hidden>
+        <button type="button" role="tab" id="tab-item" aria-controls="item-info">
+          Item
+        </button>
+        <button type="button" role="tab" id="tab-market" aria-controls="item-market">
+          Market
+        </button>
+        <button type="button" role="tab" id="tab-guild" aria-controls="item-records">
+          Guild
+        </button>
+      </div>
+      <div class="library-split item-columns">
+        <div id="item-info">
+          <div id="item-tooltip-card"></div>
+          <section class="library-block" aria-labelledby="h-wishlist">
+            <h3 id="h-wishlist">Wishlist</h3>
+            <p class="aside" id="wishlist-signed-out" hidden></p>
+            <div id="wishlist-member" hidden>
+              <p class="aside">Officers see your note alongside EP/GP. Loot rules and the SQL addon stay the same.</p>
+              <p class="status" id="wishlist-status" role="status" aria-live="polite"></p>
+              <form id="wishlist-form" class="wishlist-form">
+                <label>
+                  Note (optional)
+                  <input type="text" id="wishlist-note" maxlength="200" placeholder="e.g. for my tank off-spec" />
+                </label>
+                <button type="submit" class="btn-quiet" id="wishlist-save-btn">
+                  Add to wishlist
+                </button>
+                <button type="button" class="btn-quiet btn-danger" id="wishlist-remove-btn" hidden>
+                  Remove
+                </button>
+              </form>
+            </div>
+          </section>
+        </div>
+        <section id="item-market" aria-labelledby="h-auctions">
+          <h3 id="h-auctions">Auction house</h3>
+          <p class="status" id="auction-status" role="status" aria-live="polite"></p>
+          <div id="auction-content" hidden>
+            <p class="aside" id="auction-empty" hidden>
+              Not listed right now.
+            </p>
+            <div id="auction-listed" hidden>
+              <div class="auction-overview">
+                <p class="auction-summary" id="auction-summary"></p>
+                <div class="auction-trend" id="auction-trend"></div>
+              </div>
+              <div class="auction-table-wrap">
+                <table class="auction-table" id="auction-house-table" aria-label="Prices by house">
+                  <thead>
+                    <tr>
+                      <th scope="col">House</th>
+                      <th scope="col">Price</th>
+                      <th scope="col">Qty</th>
+                      <th scope="col">Updated</th>
+                    </tr>
+                  </thead>
+                  <tbody id="auction-house-rows"></tbody>
+                </table>
+              </div>
+            </div>
+            <p class="aside" id="auction-watch-signed-out" hidden></p>
+            <div id="auction-watch-member" hidden>
+              <p class="status" id="auction-watch-status" role="status" aria-live="polite"></p>
+              <form id="auction-watch-form" class="wishlist-form">
+                <label>
+                  Tell me when it drops below
+                  <input type="text" id="auction-watch-price" placeholder="e.g. 1g 20s" required />
+                </label>
+                <button type="submit" class="btn-quiet" id="auction-watch-save-btn">
+                  Set alert
+                </button>
+                <button type="button" class="btn-quiet btn-danger" id="auction-watch-remove-btn" hidden>
+                  Remove alert
+                </button>
+              </form>
+            </div>
           </div>
-        </div>
-        <p class="aside" id="auction-watch-signed-out" hidden></p>
-        <div id="auction-watch-member" hidden>
-          <p class="status" id="auction-watch-status" role="status" aria-live="polite"></p>
-          <form id="auction-watch-form" class="wishlist-form">
-            <label>
-              Tell me when it drops below
-              <input type="text" id="auction-watch-price" placeholder="e.g. 1g 20s" required />
-            </label>
-            <button type="submit" class="btn-quiet" id="auction-watch-save-btn">
-              Set alert
-            </button>
-            <button type="button" class="btn-quiet btn-danger" id="auction-watch-remove-btn" hidden>
-              Remove alert
-            </button>
-          </form>
-        </div>
+        </section>
       </div>
-    </section>
-
-    <section class="chamber" aria-labelledby="h-wishlist">
-      <h2 class="chamber-title" id="h-wishlist">
-        Want this?
-      </h2>
-      <p class="aside">
-        Wishing for an item doesn't change the loot rules or the SQL addon. It just lets officers see who wants it next
-        to their EP/GP when it drops.
-      </p>
-      <p class="aside" id="wishlist-signed-out" hidden></p>
-      <div id="wishlist-member" hidden>
-        <p class="status" id="wishlist-status" role="status" aria-live="polite"></p>
-        <form id="wishlist-form" class="wishlist-form">
-          <label>
-            Note (optional)
-            <input type="text" id="wishlist-note" maxlength="200" placeholder="e.g. for my tank off-spec" />
-          </label>
-          <button type="submit" class="btn-quiet" id="wishlist-save-btn">
-            Add to wishlist
-          </button>
-          <button type="button" class="btn-quiet btn-danger" id="wishlist-remove-btn" hidden>
-            Remove
-          </button>
-        </form>
+      <div id="item-records" class="item-records">
+        <details id="wishers-section" hidden>
+          <summary>
+            Who wants it <span id="wisher-count"></span>
+          </summary>
+          <ul class="item-wishers-list library-scroll" id="item-wishers-list" aria-label="Who wants this item"></ul>
+        </details>
+        <details id="loot-section">
+          <summary>
+            Who got it <span id="loot-count"></span>
+          </summary>
+          <ul class="item-loot-list library-scroll" id="item-loot-list" aria-label="Who has looted this item"></ul>
+        </details>
       </div>
-    </section>
-
-    <section class="chamber" aria-labelledby="h-wishers" id="wishers-section" hidden>
-      <h2 class="chamber-title" id="h-wishers">
-        Who wants it
-      </h2>
-      <ul class="item-wishers-list" id="item-wishers-list" aria-label="Who wants this item"></ul>
-    </section>
-
-    <section class="chamber" aria-labelledby="h-who-got-it">
-      <h2 class="chamber-title" id="h-who-got-it">
-        Who got it
-      </h2>
-      <ul class="item-loot-list" id="item-loot-list" aria-label="Who has looted this item"></ul>
-    </section>
-  </div>
+    </div>
+  </article>
 
   <noscript>
     <p class="aside">Enable JavaScript to view this item.</p>
@@ -169,6 +188,7 @@ import "../../../styles/room-items.css";
   import { chartUrl, loadWowheadTooltips, priceTrendSvg, refreshWowheadLinks } from "../../../scripts/items";
   import { onPage } from "../../../scripts/page";
   import type { SoftresRaid } from "../../../scripts/softres";
+  import { setupTablist } from "../../../scripts/tablist";
 
   const RESPONSE_LABELS: Record<string, string> = {
     ms: "Main spec",
@@ -183,17 +203,18 @@ import "../../../styles/room-items.css";
     const cls = qualityClass(item.quality);
     const icon = item.icon_url
       ? `<img src="${escapeHtml(item.icon_url)}" alt="" width="56" height="56" />`
-      : `<span class="item-icon-placeholder">No icon</span>`;
+      : `<svg class="library-mark" aria-hidden="true"><use href="#i-nav-items"></use></svg>`;
     const requires = item.required_level > 0 ? ` \u00b7 Requires level ${item.required_level}` : "";
     const tooltipLines = item.tooltip.map((line) => `<p class="item-tooltip-line">${escapeHtml(line)}</p>`).join("");
-    requireElement("item-tooltip-card").innerHTML = `
+    requireElement("item-summary").innerHTML = `
       <div class="item-detail-head">
         <span class="tt-icon">${icon}</span>
         <div>
-          <p class="item-detail-name q-${cls}">${escapeHtml(item.name)}</p>
+          <h2 class="library-title item-detail-name q-${cls}">${escapeHtml(item.name)}</h2>
           <p class="item-detail-meta">${escapeHtml(item.item_class)} \u2013 ${escapeHtml(item.item_subclass)} \u00b7 ${escapeHtml(item.inventory_type_name)} \u00b7 Item level ${item.item_level}${requires}</p>
         </div>
-      </div>
+      </div>`;
+    requireElement("item-tooltip-card").innerHTML = `
       ${tooltipLines ? `<div class="item-tooltip-lines">${tooltipLines}</div>` : ""}
       <p class="item-sell-price">Sells for ${copperToGold(item.sell_price)}</p>
       ${lootPrice(item)}`;
@@ -208,8 +229,8 @@ import "../../../styles/room-items.css";
         const item = boss.loot.find((drop) => drop.id === id);
         if (!item) continue;
         const source = boss.name === "Unassigned" ? "Boss not yet confirmed" : boss.name;
-        requireElement("item-tooltip-card").innerHTML = `
-          <p class="item-detail-name q-${escapeHtml(qualityClass(item.quality))}">${escapeHtml(item.name)}</p>
+        requireElement("item-summary").innerHTML = `
+          <h2 class="library-title item-detail-name q-${escapeHtml(qualityClass(item.quality))}">${escapeHtml(item.name)}</h2>
           <p class="item-detail-meta">${escapeHtml(item.slot)} · <a href="/raid-guides/${encodeURIComponent(raid.slug)}/">${escapeHtml(raid.name)}</a> · ${escapeHtml(source)}</p>
           <p class="item-tooltip-line">Battle.net hasn't published this item's stats yet.</p>`;
         showSummary(item.id);
@@ -221,7 +242,9 @@ import "../../../styles/room-items.css";
 
   function showSummary(id: number): void {
     requireElement("item-summary").hidden = false;
-    requireElement<HTMLAnchorElement>("item-wowhead-link").href = `https://www.wowhead.com/forever/item=${id}`;
+    const wowhead = requireElement<HTMLAnchorElement>("item-wowhead-link");
+    wowhead.href = `https://www.wowhead.com/forever/item=${id}`;
+    wowhead.hidden = false;
     refreshWowheadLinks();
   }
 
@@ -251,6 +274,8 @@ import "../../../styles/room-items.css";
   function renderLoot(items: EpgpLootItem[]): void {
     const list = requireElement("item-loot-list");
     const live = items.filter((item) => !item.voided);
+    requireElement("loot-count").textContent = `(${live.length})`;
+    if (live.length) requireElement<HTMLDetailsElement>("loot-section").open = true;
     list.innerHTML =
       live.length > 0
         ? live.map(lootRow).join("")
@@ -271,6 +296,8 @@ import "../../../styles/room-items.css";
 
   function renderWishers(wishers: ItemWisher[]): void {
     const list = requireElement("item-wishers-list");
+    requireElement("wisher-count").textContent = `(${wishers.length})`;
+    if (wishers.length) requireElement<HTMLDetailsElement>("wishers-section").open = true;
     list.innerHTML =
       wishers.length > 0
         ? wishers.map(wisherRow).join("")
@@ -311,6 +338,33 @@ import "../../../styles/room-items.css";
   onPage("#item-detail-status", (signal) => {
     const statusEl = requireElement("item-detail-status");
     const contentEl = requireElement("item-detail-content");
+    const tabs = requireElement("item-tabs");
+    const narrow = matchMedia("(max-width: 760px)");
+    const panels = Array.from(tabs.querySelectorAll("button"), (tab) => ({
+      tab,
+      panel: requireElement(tab.getAttribute("aria-controls")!),
+    }));
+    const tablist = setupTablist(tabs, (active) => {
+      for (const { tab, panel } of panels) panel.hidden = narrow.matches && tab !== active;
+    });
+    function updateLayout(): void {
+      tabs.hidden = !narrow.matches;
+      for (const { tab, panel } of panels) {
+        if (narrow.matches) {
+          panel.setAttribute("role", "tabpanel");
+          panel.setAttribute("aria-labelledby", tab.id);
+        } else {
+          panel.removeAttribute("role");
+          panel.removeAttribute("aria-labelledby");
+        }
+      }
+      tablist.select(
+        tabs.querySelector<HTMLButtonElement>('[aria-selected="true"]') ??
+          requireElement<HTMLButtonElement>("tab-item"),
+      );
+    }
+    narrow.addEventListener("change", updateLayout, { signal });
+    updateLayout();
     const wishlistSignedOut = requireElement("wishlist-signed-out");
     const wishlistMember = requireElement("wishlist-member");
     const wishlistStatusEl = requireElement("wishlist-status");
@@ -439,6 +493,7 @@ import "../../../styles/room-items.css";
         const wishers = await apiFetch<ItemWisher[]>(`/api/items/${itemId}/wishers`, { signal });
         renderWishers(wishers);
       } catch (err) {
+        requireElement<HTMLDetailsElement>("wishers-section").open = true;
         requireElement("item-wishers-list").innerHTML =
           `<li class="ledger-empty">${escapeHtml(statusMessage(err))}</li>`;
       }
@@ -530,6 +585,7 @@ import "../../../styles/room-items.css";
         const loot = await apiFetch<EpgpLootPage>(`/api/epgp/loot?item_id=${id}&limit=50`, { signal });
         renderLoot(loot.items);
       } catch (err) {
+        requireElement<HTMLDetailsElement>("loot-section").open = true;
         requireElement("item-loot-list").innerHTML = `<li class="ledger-empty">${escapeHtml(statusMessage(err))}</li>`;
       }
       try {

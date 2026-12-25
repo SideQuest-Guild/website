@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Browse items, quests, achievements and recipes in compact Library sheets. Pick a zone, category or profession
+  beside the results instead of scrolling past the entire list.
+- Sign up for events with a linked character or enter another name. For social events like Movie Night,
+  you can use your Discord display name instead.
+
 - Open a player's character sheet from their name in raid damage, healing, deaths, and gear tables.
 - Character sheets open with gear around the 3D model. Choose **Show stats** to see attributes instead.
 - Guild members can open **History** on a character sheet for raid reports, pull reviews, recorded attendance, and

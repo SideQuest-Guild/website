@@ -1,33 +1,50 @@
-/* The Hall of Heroes' sibling for raw Battle.net achievement data: categories, one category's achievements, and
-   one achievement's own page. Reuses citadel.css's chamber/status/aside primitives; row shapes mirror
-   room-quests.css's quest-area-list without sharing a stylesheet. */
+/* The Hall of Heroes' sibling for raw Battle.net achievement data: a category browser (library.css's
+   .library-browser: a scrollable category tree beside the selected category's achievements) and one
+   achievement's own sheet (library.css's .library-sheet). Row shapes mirror room-quests.css's
+   quest-area-list without sharing a stylesheet. */
+
+/* ——— Shared with other rooms' pages, which don't share a stylesheet with this one ——— */
+.ledger-empty {
+  text-align: center;
+  color: var(--mist-2);
+}
 
 /* ——— Categories: root categories, each with its clickable children ——— */
 .achievement-category-list {
-  margin: 16px 0 0;
+  margin: 12px 0 0;
   list-style: none;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 .achievement-category-root {
+  display: block;
+  width: 100%;
+  text-align: left;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ink);
 }
 .achievement-category-children {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   list-style: none;
   padding: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 14px;
+  flex-direction: column;
+  gap: 6px;
+}
+.achievement-category-children li {
+  padding-inline-start: 14px;
 }
 .achievement-category-row {
+  display: block;
+  width: 100%;
   background: none;
   border: none;
-  padding: 2px 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  text-align: left;
   color: var(--mist);
   text-decoration: none;
   font: inherit;
@@ -38,12 +55,19 @@
   color: var(--flavor);
 }
 .achievement-category-row[aria-current="true"] {
-  color: var(--gold);
+  color: var(--flavor);
+  background: var(--royal);
+}
+
+/* `.library-sheet .field` resets .field's own margin-top; this field still needs room below the category's
+   status line, so it's set back by id (beats that selector's specificity regardless of source order). */
+#achievement-filter-field {
+  margin-top: 20px;
 }
 
 /* ——— A category's achievements ——— */
 .achievement-list {
-  margin: 16px 0 0;
+  margin: 12px 0 0;
   list-style: none;
   padding: 0;
 }
@@ -70,18 +94,24 @@
 }
 
 /* ——— Achievement detail ——— */
+.achievement-detail-points {
+  margin: 0;
+  color: var(--gold);
+}
+.achievement-wowhead-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 0;
+}
+#achievement-detail-card > .achievement-criteria-list {
+  max-height: 46svh;
+  overflow-y: auto;
+}
 .achievement-detail-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
-}
-.achievement-detail-name {
-  margin: 0 0 2px;
-  font-family: var(--display);
-  font-size: clamp(21px, 2vw, 27px);
-  line-height: 1.15;
-  letter-spacing: 0.01em;
-  text-wrap: balance;
 }
 .achievement-detail-icon {
   flex: none;
@@ -90,26 +120,14 @@
   border: 1px solid var(--stone-2);
   border-radius: 6px;
 }
-.achievement-detail-icon-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border: 1px solid var(--stone-2);
-  border-radius: 6px;
-  color: var(--mist-2);
-  font-size: var(--caps);
-}
-.achievement-detail-points {
-  margin: 4px 0 0;
+.achievement-row small {
   color: var(--mist-2);
 }
 .achievement-detail-description {
-  margin: 18px 0 0;
+  margin: 0;
 }
 .achievement-reward-description {
-  margin: 10px 0 0;
+  margin: 0;
   color: var(--mist);
 }
 .achievement-criteria-list {
@@ -122,9 +140,6 @@
 }
 .achievement-criteria-list .achievement-criteria-list {
   margin: 6px 0 0 20px;
-}
-.achievement-wowhead-link {
-  margin-top: 18px;
 }
 
 @media (max-width: 560px) {

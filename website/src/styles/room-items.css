@@ -1,7 +1,4 @@
-/* The Armory: item search and one item's own page. Search reuses citadel.css's chamber/form-row/field primitives;
-   the detail page's card borrows addon-tooltip.css's tooltip-card/tt-icon frame (the game's own item-card look) but
-   keeps its own name/line classes, since tt-name hard-codes epic purple and an item's name needs its real quality
-   color from the global .q-* classes (citadel.css). */
+/* The Armory: item search and the item sheet. */
 
 /* ——— Shared with other rooms' pages, which don't share a stylesheet with this one ——— */
 .ledger-empty {
@@ -10,8 +7,25 @@
 }
 
 /* ——— Search form ——— */
+.item-search-help {
+  color: var(--mist);
+}
+#item-search-form .form-row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  #item-search-form .form-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #item-search-form .field:first-child {
+    grid-column: 1 / -1;
+  }
+}
 .item-quality-filter {
-  margin: 18px 0 0;
+  min-width: 0;
+  margin: 14px 0 0;
   padding: 0;
   border: 0;
 }
@@ -26,10 +40,12 @@
 .item-quality-options {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 0 18px;
 }
 .item-quality-check {
   display: inline-flex;
+  cursor: pointer;
+  min-height: 36px;
   align-items: center;
   gap: 6px;
   font-size: var(--body);
@@ -74,19 +90,57 @@
   font-size: 13px;
 }
 
-/* ——— Item detail card ——— */
+/* ——— Item sheet ——— */
+.item-links,
 .auction-links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
-  gap: 12px 20px;
-  margin-bottom: 20px;
+  gap: 0 16px;
 }
-.auction-links .ref-link {
+.item-links .ref-link {
+  padding-block: 8px;
   color: var(--gold);
+  text-underline-offset: 4px;
+}
+.item-links .ref-link:hover {
+  color: var(--flavor);
   text-decoration: underline;
-  text-underline-offset: 3px;
+}
+.item-sheet .aside {
+  text-align: left;
+  margin: 8px 0;
+  color: var(--mist);
+}
+@media (min-width: 761px) {
+  .item-columns.library-split {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  }
+}
+#item-tabs {
+  flex-wrap: nowrap;
+  gap: 0;
+  margin: 0 0 16px;
+}
+#item-tabs button {
+  flex: 1;
+  justify-content: center;
+  padding-inline: 4px;
+  letter-spacing: 0.06em;
+}
+@media (max-width: 760px) {
+  .item-columns.library-split {
+    display: contents;
+  }
+  #item-market,
+  #item-records {
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+  #item-records .library-scroll {
+    max-height: 40svh;
+  }
 }
 .item-detail-head {
   display: grid;
@@ -94,44 +148,27 @@
   gap: 14px;
   align-items: center;
 }
-.item-icon-placeholder {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  color: var(--mist-2);
-  font-size: 11px;
-  text-align: center;
-}
-.item-detail-name {
-  margin: 0 0 2px;
-  font-family: var(--display);
-  font-size: clamp(21px, 2vw, 27px);
-  line-height: 1.15;
-  letter-spacing: 0.01em;
-  text-wrap: balance;
-}
 .item-detail-meta {
-  margin: 0;
-  color: var(--mist-2);
-  font-size: 13px;
+  margin: 4px 0 0;
+  color: var(--mist);
+  font-size: 15px;
 }
 .item-tooltip-lines {
   display: grid;
-  gap: 2px;
-  margin: 10px 0 0;
-  padding: 10px 0 0;
-  border-top: 1px solid var(--stone-2);
-  color: var(--ink);
+  gap: 3px;
+  line-height: 1.35;
 }
 .item-tooltip-line {
   margin: 0;
 }
 .item-sell-price {
-  margin: 10px 0 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--stone-2);
+  margin: 0;
   color: var(--gold);
+}
+.item-tooltip-lines + .item-sell-price {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--stone-2);
 }
 .item-loot-price {
   margin: 6px 0 0;
@@ -141,8 +178,24 @@
   color: var(--gold);
   font-weight: inherit;
 }
-.item-wowhead-link {
-  margin-top: 18px;
+.item-records {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  gap: 0 24px;
+  margin-top: 20px;
+  border-top: 1px solid var(--stone);
+}
+.item-records summary {
+  color: var(--gold);
+  padding: 12px 0;
+  cursor: pointer;
+}
+.item-records summary:hover {
+  color: var(--flavor);
+}
+.item-records .library-scroll {
+  margin: 0;
+  max-height: 25svh;
 }
 
 /* ——— Who got it ——— */
@@ -200,15 +253,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 10px 16px;
-  margin-top: 14px;
+  gap: 8px;
+  margin-top: 12px;
 }
 .wishlist-form label {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  flex: 1 1 220px;
-  min-width: 180px;
+  flex: 1 1 170px;
+  min-width: 0;
   font-weight: 500;
   font-size: var(--caps);
   letter-spacing: 0.14em;
@@ -216,6 +269,7 @@
   color: var(--mist);
 }
 .wishlist-form input {
+  min-width: 0;
   min-height: 46px;
   padding: 10px 12px;
   background: rgba(4, 8, 16, 0.62);
@@ -286,12 +340,16 @@
 }
 
 /* ——— Auction house: summary line, a sparkline, and a per-house price table, same table shape as the ledger ——— */
-.auction-summary {
-  margin: 14px 0 0;
+.auction-overview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-.auction-trend {
-  margin-top: 10px;
-  max-width: 320px;
+.auction-summary {
+  margin: 0;
+}
+.auction-trend:not(:empty) {
+  flex: 0 0 32%;
 }
 .price-trend-svg {
   display: block;
@@ -306,13 +364,12 @@
 }
 .auction-table {
   width: 100%;
-  min-width: 420px;
   border-collapse: collapse;
   font-size: 14px;
 }
 .auction-table th,
 .auction-table td {
-  padding: 10px 12px;
+  padding: 10px 4px;
   text-align: left;
   border-bottom: 1px solid var(--stone-2);
   vertical-align: middle;
@@ -327,4 +384,28 @@
 .auction-table td {
   color: var(--ink);
   font-variant-numeric: tabular-nums lining-nums;
+}
+.auction-table td:nth-child(2) {
+  color: var(--gold);
+  white-space: nowrap;
+}
+.auction-table th {
+  white-space: nowrap;
+}
+.auction-table :last-child:is(td, th) {
+  text-align: right;
+}
+@media (max-width: 480px), (761px <= width <= 920px) {
+  .auction-table th,
+  .auction-table td {
+    font-size: 13px;
+    padding-inline: 2px;
+    letter-spacing: normal;
+  }
+  .auction-table th {
+    text-transform: none;
+  }
+  .auction-table td:nth-child(2) {
+    white-space: normal;
+  }
 }

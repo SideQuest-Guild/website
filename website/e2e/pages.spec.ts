@@ -12,6 +12,7 @@ import {
   CHARACTER_PAGES,
   CHARACTERS,
   DEVICE_AUTH_USER_CODE,
+  EPGP_CHARACTERS,
   EPGP_RECRUITS,
   EVENTS,
   GM,
@@ -32,6 +33,7 @@ import {
   QUEST_AREAS,
   QUESTS,
   RECIPES,
+  eventDetail,
   marketReport,
 } from "./data";
 import { expect, test } from "./fixtures";
@@ -206,6 +208,46 @@ test.describe("event page", () => {
     await page.locator("#su-role").selectOption("healer");
     await page.getByRole("button", { name: "Save signup" }).click();
     await expect(page.locator("#signup-status")).toHaveText("Saved.");
+  });
+
+  test("Movie Night can switch from a character to Discord without sending a stale character", async ({
+    page,
+    site,
+  }) => {
+    site.signIn(MEMBER);
+    const movie = { ...eventDetail(EVENTS[2]!), kind: "other", status: "scheduled" };
+    await page.route(`**/api/events/${movie.id}`, (route) => route.fulfill({ json: movie }));
+    await page.route("**/api/me/characters", (route) => route.fulfill({ json: { characters: [EPGP_CHARACTERS[0]] } }));
+    await page.goto(`/events/detail/?id=${movie.id}`);
+    const identity = page.getByLabel("Sign up as");
+    await expect(identity.locator("option:checked")).toHaveText(`${MEMBER.display_name} (Discord)`);
+    await identity.selectOption(EPGP_CHARACTERS[0]!.id);
+    const submit = async () => {
+      const sent = page.waitForRequest((req) => req.url().endsWith("/signup") && req.method() === "PUT");
+      await page.getByRole("button", { name: "Save signup" }).click();
+      return (await sent).postDataJSON();
+    };
+    expect(await submit()).toEqual({ status: "signed", character: "Wanderer-Goldleaf" });
+    await expect(page.locator("#signup-status")).toHaveText("Saved.");
+    await expect(identity).toHaveValue("discord");
+    await identity.selectOption("manual");
+    await page.locator("#su-character").fill("Alt");
+    await identity.selectOption("discord");
+    expect(await submit()).toEqual({ status: "signed" });
+  });
+
+  test("a raid uses the linked main's class and switches class with an alt", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    await page.route("**/api/me/characters", (route) => route.fulfill({ json: { characters: EPGP_CHARACTERS } }));
+    await page.goto(`/events/detail/?id=${raid?.id}`);
+    const identity = page.getByLabel("Sign up as");
+    await expect(identity.locator("option:checked")).toContainText("Wanderer Goldleaf");
+    await expect(identity.locator("option", { hasText: "Discord" })).toHaveCount(0);
+    await expect(page.locator("#su-class")).toHaveValue("hunter");
+    await identity.selectOption(EPGP_CHARACTERS[1]!.id);
+    await expect(page.locator("#su-class")).toHaveValue("mage");
+    await identity.selectOption("manual");
+    await expect(page.locator("#su-character")).toBeVisible();
   });
 
   test("an unknown event says so", async ({ page, site }) => {
@@ -855,6 +897,10 @@ test.describe("items", () => {
     await page.goto(`/items/detail/?id=${ITEMS[0]!.item_id}`);
     const rows = page.locator("#item-wishers-list .item-wisher-row");
     await expect(rows).toHaveCount(2);
+    if (await page.getByRole("tab", { name: "Guild" }).isVisible()) {
+      await page.getByRole("tab", { name: "Guild" }).click();
+    }
+    await expect(rows.first()).toBeVisible();
     await expect(rows.first()).toContainText("Wanderer");
     await expect(rows.first()).toContainText("120.0 EP");
     await expect(rows.first()).toContainText("0.800 PR");
@@ -892,6 +938,11 @@ test.describe("items", () => {
     await expect(rows.first()).toContainText("1g 50s");
 
     // AUCTION_WATCHES already has a watch on this item, so the form starts pre-filled with it.
+    if (await page.getByRole("tab", { name: "Market" }).isVisible()) {
+      await page.getByRole("tab", { name: "Market" }).click();
+      await expect(page.locator("#auction-house-table")).toBeVisible();
+      await expect(page.locator("#item-tooltip-card")).toBeHidden();
+    }
     await expect(page.locator("#auction-watch-price")).toHaveValue("2g 0s 0c");
     await expect(page.locator("#auction-watch-remove-btn")).toBeVisible();
 
@@ -929,6 +980,24 @@ test.describe("quests", () => {
     await expect(page.locator(".quest-detail-name")).toHaveText(QUESTS[0]!.title);
   });
 
+  test("search replaces the zone list and returning from a quest restores the same results", async ({ page, site }) => {
+    site.signIn(null);
+    await page.goto("/quests/");
+    await expect(page.locator("#quest-list")).toContainText("The Missing Diplomat");
+    await page.getByLabel("Quest name").fill("Brackenwall");
+    await page.getByLabel("Quest name").press("Enter");
+    const rows = page.locator("#quest-list li");
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText("Dustwallow Marsh");
+    await rows.getByRole("link").click();
+    await expect(page.locator(".quest-requirements-list")).toContainText("The Missing Diplomat");
+    await page.goBack();
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText("Brackenwall Village");
+    await page.getByRole("button", { name: "Dun Morogh" }).click();
+    await expect(rows).toContainText("Rage Scar Hold");
+  });
+
   test("a quest page shows its rewards", async ({ page, site }) => {
     site.signIn(null);
     await page.goto(`/quests/detail/?id=${QUESTS[0]!.id}`);
@@ -952,6 +1021,10 @@ test.describe("achievements", () => {
   }) => {
     site.signIn(null);
     await page.goto("/achievements/");
+    await expect(page.locator("#achievement-list")).toContainText(ACHIEVEMENT_CATEGORY_DETAIL.achievements[0]!.name);
+    await page.getByLabel("Find an achievement").fill("missing");
+    await expect(page.locator("#achievement-list")).toContainText("No achievements match");
+    await page.getByLabel("Find a category").fill(ACHIEVEMENT_CATEGORIES[0]!.name);
     const childRow = page.locator("#achievement-category-list .achievement-category-row", {
       hasText: ACHIEVEMENT_CATEGORIES[0]!.children[0]!.name,
     });
@@ -1374,6 +1447,8 @@ test.describe("hall of heroes", () => {
   test("a hero's profile shows level, messages and voice hours from the Adventurer's Log", async ({ page, site }) => {
     site.signIn(MEMBER);
     await page.goto(`/heroes/member/?id=${GM.id}`);
+    await page.locator("#hero-log summary").click();
+    await expect(page.locator("[data-log-level]")).toBeVisible();
     await expect(page.locator("[data-log-level]")).toContainText("Lv.");
     await expect(page.locator("[data-log-tiles]")).toContainText("Messages");
     await expect(page.locator("[data-log-tiles]")).toContainText("Voice hours");

@@ -1,10 +1,16 @@
 /* The Muster Yard's tameable beasts: a name/family filter above a portrait grid of cards, each linking out to
    Wowhead. Reuses citadel.css's chamber/form-row/field/status primitives. */
 
+#beast-status {
+  margin: 0;
+}
+.beast-filters {
+  row-gap: 12px;
+}
 .beast-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 14px;
+  gap: 10px;
   margin: 16px 0 0;
   padding: 0;
   list-style: none;

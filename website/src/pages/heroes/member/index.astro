@@ -2,6 +2,7 @@
 import Room from "../../../layouts/Room.astro";
 import AdventurersLog from "../../../components/AdventurersLog.astro";
 import hallOfHeroes from "../../../../assets/rooms/hall-of-heroes.webp";
+import "../../../styles/library.css";
 import "../../../styles/room-heroes.css";
 ---
 
@@ -35,52 +36,52 @@ import "../../../styles/room-heroes.css";
     </section>
   </div>
 
-  <div id="hero-content" hidden>
-    <section class="chamber" aria-labelledby="h-hero-sheet">
-      <h2 class="chamber-title" id="h-hero-sheet">
-        Character Sheet
-      </h2>
-      <div class="hero-sheet">
-        <span class="hero-sheet-portrait" id="hero-portrait">
-          <img id="hero-avatar" alt="" width="96" height="96" hidden />
-          <span class="hero-avatar-empty" id="hero-avatar-fallback" aria-hidden="true" hidden></span>
-        </span>
-        <div class="hero-sheet-info">
-          <p class="hero-sheet-name" id="hero-name"></p>
-          <p class="hero-sheet-meta" id="hero-meta"></p>
-        </div>
+  <div id="hero-content" class="library-sheet chamber" hidden>
+    <div class="library-heading">
+      <h2 class="library-title" id="hero-name"></h2>
+      <p class="hero-sheet-meta" id="hero-meta"></p>
+    </div>
+
+    <div class="hero-sheet">
+      <span class="hero-sheet-portrait" id="hero-portrait">
+        <img id="hero-avatar" alt="" width="96" height="96" hidden />
+        <span class="hero-avatar-empty" id="hero-avatar-fallback" aria-hidden="true" hidden></span>
+      </span>
+      <div class="hero-sheet-season">
+        <h3 class="sub-title" id="hero-season-label">
+          Season
+        </h3>
+        <div class="hero-stat-tiles" id="hero-season-tiles"></div>
       </div>
+    </div>
 
-      <h3 class="sub-title" id="hero-season-label">
-        Season
+    <section class="library-block" aria-labelledby="hero-all-time-label">
+      <h3 class="sub-title" id="hero-all-time-label">
+        All time
       </h3>
-      <div class="hero-stat-tiles" id="hero-season-tiles"></div>
-
-      <h3 class="sub-title">All time</h3>
       <div class="hero-stat-tiles" id="hero-all-time-tiles"></div>
     </section>
 
-    <section class="chamber" aria-labelledby="h-hero-characters">
-      <h2 class="chamber-title" id="h-hero-characters">
-        Characters
-      </h2>
-      <ul class="hero-chars" id="hero-characters"></ul>
-    </section>
+    <div class="library-split library-block">
+      <section aria-labelledby="h-hero-characters">
+        <h3 id="h-hero-characters">Characters</h3>
+        <ul class="hero-chars library-scroll" id="hero-characters"></ul>
+      </section>
 
-    <AdventurersLog />
+      <section aria-labelledby="h-hero-badges">
+        <h3 id="h-hero-badges">Badge Case</h3>
+        <ul class="badge-case library-scroll" id="hero-badge-case"></ul>
+      </section>
+    </div>
 
-    <section class="chamber" aria-labelledby="h-hero-badges">
-      <h2 class="chamber-title" id="h-hero-badges">
-        Badge Case
-      </h2>
-      <ul class="badge-case" id="hero-badge-case"></ul>
-    </section>
+    <details class="hero-log library-block" id="hero-log">
+      <summary id="h-adventurers-log">Adventurer's Log</summary>
+      <AdventurersLog embedded />
+    </details>
 
-    <section class="chamber" aria-labelledby="h-hero-recent">
-      <h2 class="chamber-title" id="h-hero-recent">
-        Recent Events
-      </h2>
-      <ul class="quest-log" id="hero-recent-events"></ul>
+    <section class="library-block" aria-labelledby="h-hero-recent">
+      <h3 id="h-hero-recent">Recent Events</h3>
+      <ul class="quest-log library-scroll" id="hero-recent-events"></ul>
     </section>
   </div>
 
@@ -210,13 +211,6 @@ import "../../../styles/room-heroes.css";
       }
       gateEl.hidden = true;
 
-      // Fetched alongside the profile; the `.then`/`.catch` attach synchronously so a failure here is never an
-      // unhandled rejection, and never blocks the rest of the page.
-      const activityPromise: Promise<{ ok: true; data: HeroActivity } | { ok: false; error: unknown }> =
-        apiFetch<HeroActivity>(`/api/heroes/${memberId}/activity`, { signal })
-          .then((data) => ({ ok: true as const, data }))
-          .catch((error: unknown) => ({ ok: false as const, error }));
-
       let profile: HeroProfile;
       try {
         profile = await apiFetch<HeroProfile>(`/api/heroes/${memberId}`, { signal });
@@ -227,6 +221,27 @@ import "../../../styles/room-heroes.css";
       }
       statusEl.textContent = "";
       contentEl.hidden = false;
+      const log = requireElement<HTMLDetailsElement>("hero-log");
+      let activity: HeroActivity | undefined;
+      let loading = false;
+      log.addEventListener("toggle", async () => {
+        if (!log.open || loading || !logBodyEl.hidden) return;
+        logRoot.hidden = false;
+        logStatusEl.textContent = "Loading…";
+        loading = true;
+        try {
+          activity ??= await apiFetch<HeroActivity>(`/api/heroes/${memberId}/activity`, { signal });
+          if (!log.open || signal.aborted) return;
+          // The charts measure the visible container.
+          logBodyEl.hidden = false;
+          renderAdventurersLog(logRoot, profile, activity);
+          logStatusEl.textContent = "";
+        } catch (err) {
+          logStatusEl.textContent = statusMessage(err);
+        } finally {
+          loading = false;
+        }
+      });
 
       const headingEl = requireElement<HTMLHeadingElement>("page-heading");
       headingEl.textContent = profile.display_name;
@@ -244,11 +259,7 @@ import "../../../styles/room-heroes.css";
         avatarFallback.textContent = profile.display_name.trim().charAt(0).toUpperCase() || "?";
       }
       nameEl.textContent = profile.display_name;
-      if (profile.wow_class) {
-        nameEl.className = `hero-sheet-name cls-${profile.wow_class}`;
-      } else {
-        nameEl.className = "hero-sheet-name";
-      }
+      nameEl.className = profile.wow_class ? `library-title cls-${profile.wow_class}` : "library-title";
 
       const classLabel = profile.wow_class ? capitalize(profile.wow_class) : "No class yet";
       const rankLabel = profile.rank !== null ? `Rank #${profile.rank} this season` : "Unranked this season";
@@ -292,20 +303,6 @@ import "../../../styles/room-heroes.css";
               )
               .join("")
           : `<li class="quest-empty">No events attended yet.</li>`;
-
-      logRoot.hidden = false;
-      logStatusEl.textContent = "Loading…";
-      logBodyEl.hidden = true;
-      const activityResult = await activityPromise;
-      if (activityResult.ok) {
-        // Reveal before rendering so the SVG charts measure their real, laid-out width.
-        logBodyEl.hidden = false;
-        renderAdventurersLog(logRoot, profile, activityResult.data);
-        logStatusEl.textContent = "";
-      } else {
-        logStatusEl.textContent = statusMessage(activityResult.error);
-        logBodyEl.hidden = true;
-      }
     }
 
     refresh();

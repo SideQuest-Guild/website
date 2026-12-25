@@ -1,0 +1,98 @@
+/* Like the character sheet, put the useful heading inside the frame, below the navigation. */
+.room:has(.library-sheet) .room-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  clip-path: inset(50%);
+}
+.room-body:has(.library-sheet) {
+  width: min(100% - 32px, 1220px);
+  padding-block: 16px 32px;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.library-sheet.chamber {
+  padding: clamp(16px, 2vw, 28px);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.library-sheet .library-mark {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0;
+  color: var(--gold);
+}
+.library-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--stone);
+}
+.library-heading [role="search"] {
+  display: flex;
+  flex: 0 1 460px;
+  gap: 8px;
+  min-width: 0;
+}
+.library-heading [role="search"] .field {
+  flex: 1;
+}
+.library-title {
+  margin: 0;
+  font: 400 clamp(25px, 2.3vw, 34px) / 1.15 var(--display);
+  text-wrap: balance;
+}
+.library-sheet .library-block {
+  margin-top: 20px;
+}
+.library-browser,
+.library-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.library-browser {
+  grid-template-columns: 28% minmax(0, 1fr);
+}
+:is(.library-browser, .library-split) > * {
+  min-width: 0;
+}
+:is(.library-browser, .library-split) > :nth-child(2) {
+  padding-inline-start: 24px;
+  border-inline-start: 1px solid var(--stone);
+}
+.library-scroll {
+  max-height: 55svh;
+  overflow-y: auto;
+  scroll-padding-block: 8px;
+  scrollbar-width: thin;
+}
+.library-sheet .field {
+  margin: 0;
+}
+.library-sheet :is(.btn, .btn-quiet) {
+  padding-inline: 16px;
+  letter-spacing: 0.1em;
+}
+@media (max-width: 760px) {
+  .library-browser,
+  .library-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  :is(.library-browser, .library-split) > :nth-child(2) {
+    padding: 16px 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--stone);
+  }
+  .library-browser > :first-child .library-scroll {
+    max-height: 22svh;
+  }
+}

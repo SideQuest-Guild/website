@@ -1,6 +1,7 @@
 ---
 import Room from "../../layouts/Room.astro";
 import musterYard from "../../../assets/rooms/muster-yard.webp";
+import "../../styles/library.css";
 import "../../styles/room-quests.css";
 ---
 
@@ -8,58 +9,47 @@ import "../../styles/room-quests.css";
   title="Quests · SideQuest"
   description="Browse World of Warcraft: Forever's quest zones and see any quest's description and rewards."
   heading="QUESTS"
-  lede="Every zone's quests, straight from Battle.net: descriptions, requirements and rewards."
   art={musterYard}
   artPosition="50% 42%"
   current="quests"
 >
-  <section class="chamber" aria-labelledby="h-search">
-    <h2 class="chamber-title" id="h-search">
-      Search
-    </h2>
-    <form id="quest-search-form">
-      <div class="form-row">
+  <section class="chamber library-sheet" aria-labelledby="h-quests">
+    <header class="library-heading">
+      <h2 class="library-title" id="h-quests">
+        Quests
+      </h2>
+      <form id="quest-search-form" role="search">
         <div class="field">
-          <label for="quest-search-query">Quest name</label>
-          <input
-            id="quest-search-query"
-            type="search"
-            placeholder="e.g. Call of Water"
-            maxlength="80"
-            autocomplete="off"
-          />
+          <label class="sr-only" for="quest-search-query">
+            Quest name
+          </label>
+          <input id="quest-search-query" type="search" placeholder="Quest name" maxlength="80" autocomplete="off" />
         </div>
-      </div>
-      <button type="submit" class="btn">
-        Search
-      </button>
-    </form>
-    <p class="status" id="quest-search-status" role="status" aria-live="polite"></p>
-    <ul class="quest-list" id="quest-search-results" aria-label="Search results"></ul>
-  </section>
-
-  <section class="chamber" aria-labelledby="h-areas">
-    <h2 class="chamber-title" id="h-areas">
-      Zones
-    </h2>
-    <div class="form-row">
-      <div class="field">
-        <label for="quest-area-filter">Filter zones</label>
-        <input type="search" id="quest-area-filter" placeholder="Zone name" autocomplete="off" />
-      </div>
+        <button type="submit" class="btn">
+          Search
+        </button>
+      </form>
+    </header>
+    <div class="library-browser">
+      <section aria-labelledby="h-areas">
+        <h3 id="h-areas">Zones</h3>
+        <div class="field">
+          <label class="sr-only" for="quest-area-filter">
+            Filter zones
+          </label>
+          <input type="search" id="quest-area-filter" placeholder="Filter zones" autocomplete="off" />
+        </div>
+        <p class="status" id="quest-areas-status" role="status">
+          Loading&hellip;
+        </p>
+        <ul class="quest-area-list library-scroll" id="quest-area-list" aria-label="Quest zones"></ul>
+      </section>
+      <section id="quest-list-section" aria-labelledby="quest-list-heading">
+        <h3 id="quest-list-heading">Quests by zone</h3>
+        <p class="status" id="quest-list-status" role="status"></p>
+        <ul class="quest-list library-scroll" id="quest-list" aria-labelledby="quest-list-heading"></ul>
+      </section>
     </div>
-    <p class="status" id="quest-areas-status" role="status" aria-live="polite">
-      Loading&hellip;
-    </p>
-    <ul class="quest-area-list" id="quest-area-list" aria-label="Quest zones"></ul>
-  </section>
-
-  <section class="chamber" aria-labelledby="h-quests" id="quest-list-section" hidden>
-    <h2 class="chamber-title" id="h-quests">
-      Quests
-    </h2>
-    <p class="status" id="quest-list-status" role="status" aria-live="polite"></p>
-    <ul class="quest-list" id="quest-list" aria-label="Quests in this zone"></ul>
   </section>
 
   <noscript>
@@ -82,28 +72,23 @@ import "../../styles/room-quests.css";
   import { onPage } from "../../scripts/page";
   import { questLink } from "../../scripts/reference";
 
-  function questRow(quest: { id: number; title: string }): string {
-    return `<li>${questLink(quest.id, quest.title)}</li>`;
-  }
-
-  function searchResultRow(result: QuestSearchResult): string {
-    const area = result.area ? ` <span class="quest-row-meta">${escapeHtml(result.area)}</span>` : "";
-    return `<li>${questLink(result.id, result.title)}${area}</li>`;
+  function questRow(quest: QuestArea["quests"][number] | QuestSearchResult): string {
+    const area = "area" in quest && quest.area ? `<span class="quest-row-meta">${escapeHtml(quest.area)}</span>` : "";
+    return `<li><svg class="ico ico-quest" aria-hidden="true"><use href="#i-quest"></use></svg>${questLink(quest.id, quest.title)}${area}</li>`;
   }
 
   onPage("#quest-areas-status", (signal) => {
     const statusEl = requireElement("quest-areas-status");
     const listEl = requireElement("quest-area-list");
     const filterInput = requireElement<HTMLInputElement>("quest-area-filter");
-    const listSectionEl = requireElement("quest-list-section");
+    const heading = requireElement("quest-list-heading");
     const listStatusEl = requireElement("quest-list-status");
     const questListEl = requireElement("quest-list");
-    let areas: QuestAreaSummary[] = [];
-    let activeAreaId: number | null = null;
     const searchForm = requireElement<HTMLFormElement>("quest-search-form");
     const searchQueryEl = requireElement<HTMLInputElement>("quest-search-query");
-    const searchStatusEl = requireElement("quest-search-status");
-    const searchResultsEl = requireElement("quest-search-results");
+    let areas: QuestAreaSummary[] = [];
+    let activeAreaId: number | null = null;
+    let latestRequest = 0;
 
     function areaRow(area: QuestAreaSummary): string {
       return `<li><button type="button" class="quest-area-row" data-area-id="${area.id}" aria-current="${area.id === activeAreaId}">${escapeHtml(area.name)}</button></li>`;
@@ -118,80 +103,82 @@ import "../../styles/room-quests.css";
           : `<li class="ledger-empty">No zones match that filter.</li>`;
     }
 
-    async function showArea(areaId: number): Promise<void> {
-      activeAreaId = areaId;
-      renderAreas();
-      listSectionEl.hidden = false;
+    // A name search and a zone selection share one pane. Only the latest selection can fill it.
+    async function loadResults(area: QuestAreaSummary | undefined): Promise<void> {
+      const request = ++latestRequest;
+      activeAreaId = area?.id ?? null;
+      for (const button of listEl.querySelectorAll<HTMLButtonElement>("button")) {
+        button.setAttribute("aria-current", String(Number(button.dataset.areaId) === activeAreaId));
+      }
+      if (area) searchQueryEl.value = "";
+      const query = searchQueryEl.value.trim();
+      const title = area?.name ?? `Results for “${query}”`;
+      heading.textContent = title;
+      questListEl.replaceChildren();
+      if (!area && query.length < 2) {
+        listStatusEl.textContent = "Enter at least two letters or select a zone.";
+        heading.textContent = "Quest search";
+        return;
+      }
+      const url = new URL(location.href);
+      url.searchParams.delete(area ? "q" : "zone");
+      if (area) url.searchParams.set("zone", String(area.id));
+      else url.searchParams.set("q", query);
+      history.replaceState(history.state, "", url);
       listStatusEl.textContent = "Loading\u2026";
-      questListEl.innerHTML = "";
       try {
-        const area = await apiFetch<QuestArea>(`/api/quests/areas/${areaId}`, { signal });
-        listStatusEl.textContent = "";
-        questListEl.innerHTML =
-          area.quests.length > 0
-            ? area.quests.map(questRow).join("")
-            : `<li class="ledger-empty">No quests recorded for this zone yet.</li>`;
+        const quests = area
+          ? (await apiFetch<QuestArea>(`/api/quests/areas/${area.id}`, { signal })).quests
+          : await apiFetch<QuestSearchResult[]>(`/api/quests/search?q=${encodeURIComponent(query)}`, { signal });
+        if (request !== latestRequest) return;
+        listStatusEl.textContent = quests.length
+          ? ""
+          : area
+            ? "No quests recorded for this zone yet."
+            : "No quest matches that.";
+        heading.textContent = `${title} (${quests.length})`;
+        questListEl.innerHTML = quests.map(questRow).join("");
         refreshWowheadLinks();
       } catch (err) {
-        listStatusEl.textContent = statusMessage(err);
+        if (request === latestRequest) listStatusEl.textContent = statusMessage(err);
       }
     }
 
     listEl.addEventListener("click", (event) => {
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-area-id]");
-      if (!button) {
-        return;
-      }
-      void showArea(Number(button.dataset.areaId));
+      if (button) void loadResults(areas.find((area) => area.id === Number(button.dataset.areaId)));
     });
-
     filterInput.addEventListener("input", renderAreas);
-
-    async function search(): Promise<void> {
-      const q = searchQueryEl.value.trim();
-      if (q.length === 0) {
-        searchStatusEl.textContent = "";
-        searchResultsEl.innerHTML = "";
-        return;
-      }
-      if (q.length < 2) {
-        searchStatusEl.textContent = "Keep typing \u2014 search needs at least 2 letters.";
-        return;
-      }
-      searchStatusEl.textContent = "Searching\u2026";
-      try {
-        const results = await apiFetch<QuestSearchResult[]>(`/api/quests/search?q=${encodeURIComponent(q)}`, {
-          signal,
-        });
-        searchStatusEl.textContent = results.length > 0 ? "" : "No quest matches that.";
-        searchResultsEl.innerHTML = results.map(searchResultRow).join("");
-        refreshWowheadLinks();
-      } catch (err) {
-        searchStatusEl.textContent = statusMessage(err);
-      }
-    }
-
-    searchForm.addEventListener(
-      "submit",
-      (event) => {
-        event.preventDefault();
-        void search();
-      },
-      { signal },
-    );
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void loadResults(undefined);
+    });
 
     async function init(): Promise<void> {
       void loadWowheadTooltips();
+      const params = new URLSearchParams(location.search);
+      const query = params.get("q");
+      if (query) {
+        searchQueryEl.value = query;
+        void loadResults(undefined);
+      }
       try {
         areas = await apiFetch<QuestAreaSummary[]>("/api/quests/areas", { signal });
-        statusEl.textContent = areas.length > 0 ? "" : "No quest zones found.";
+        statusEl.textContent = areas.length ? "" : "No quest zones found.";
+        if (!areas.length) return;
         renderAreas();
-      } catch (err) {
-        if (err instanceof ApiError && err.status === 503) {
-          statusEl.textContent = "Battle.net isn't answering right now, so zones can't be shown. Try again soon.";
-        } else {
-          statusEl.textContent = statusMessage(err);
+        if (!latestRequest && !searchQueryEl.value) {
+          // Start in Elwynn Forest for Alliance players, not the first internal zone alphabetically.
+          const zone = Number(params.get("zone") ?? 12);
+          const selected = areas.find((area) => area.id === zone) ?? areas[0];
+          void loadResults(selected);
+          listEl.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
         }
+      } catch (err) {
+        statusEl.textContent =
+          err instanceof ApiError && err.status === 503
+            ? "Battle.net isn't answering right now, so zones can't be shown. Try again soon."
+            : statusMessage(err);
       }
     }
 

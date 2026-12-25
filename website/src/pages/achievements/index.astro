@@ -1,6 +1,7 @@
 ---
 import Room from "../../layouts/Room.astro";
 import hallOfHeroes from "../../../assets/rooms/hall-of-heroes.webp";
+import "../../styles/library.css";
 import "../../styles/room-achievements.css";
 ---
 
@@ -8,27 +9,50 @@ import "../../styles/room-achievements.css";
   title="Achievements · SideQuest"
   description="Browse World of Warcraft: Forever's achievement categories and see any achievement's points and criteria."
   heading="ACHIEVEMENTS"
-  lede="Every category's achievements, straight from Battle.net: points, icons and how to earn them."
   art={hallOfHeroes}
   artPosition="50% 38%"
   current="achievements"
 >
-  <section class="chamber" aria-labelledby="h-categories">
-    <h2 class="chamber-title" id="h-categories">
-      Categories
-    </h2>
+  <section class="chamber library-sheet" aria-labelledby="h-achievements">
+    <div class="library-heading">
+      <h2 class="library-title" id="h-achievements">
+        Achievements
+      </h2>
+    </div>
     <p class="status" id="achievement-categories-status" role="status" aria-live="polite">
       Loading&hellip;
     </p>
-    <ul class="achievement-category-list" id="achievement-category-list" aria-label="Achievement categories"></ul>
-  </section>
-
-  <section class="chamber" aria-labelledby="h-achievements" id="achievement-list-section" hidden>
-    <h2 class="chamber-title" id="h-achievements">
-      Achievements
-    </h2>
-    <p class="status" id="achievement-list-status" role="status" aria-live="polite"></p>
-    <ul class="achievement-list" id="achievement-list" aria-label="Achievements in this category"></ul>
+    <div class="library-browser" id="achievement-browser" hidden>
+      <div>
+        <div class="field">
+          <label for="achievement-category-filter">Find a category</label>
+          <input
+            type="search"
+            id="achievement-category-filter"
+            placeholder="e.g. Dungeons &amp; Raids"
+            autocomplete="off"
+          />
+        </div>
+        <ul
+          class="achievement-category-list library-scroll"
+          id="achievement-category-list"
+          aria-label="Achievement categories"
+        ></ul>
+      </div>
+      <div>
+        <h3 id="achievement-list-heading"></h3>
+        <p class="status" id="achievement-list-status" role="status" aria-live="polite"></p>
+        <div class="field" id="achievement-filter-field" hidden>
+          <label for="achievement-filter">Find an achievement</label>
+          <input type="search" id="achievement-filter" placeholder="e.g. Alchemist" autocomplete="off" />
+        </div>
+        <ul
+          class="achievement-list library-scroll"
+          id="achievement-list"
+          aria-label="Achievements in this category"
+        ></ul>
+      </div>
+    </div>
   </section>
 
   <noscript>
@@ -51,33 +75,48 @@ import "../../styles/room-achievements.css";
   import { onPage } from "../../scripts/page";
   import { achievementLink } from "../../scripts/reference";
 
-  function achievementRow(achievement: AchievementSummary): string {
+  function achievementRow(achievement: AchievementSummary, duplicate: boolean): string {
     const icon = achievement.icon_url
       ? `<img class="achievement-row-icon" src="${escapeHtml(achievement.icon_url)}" alt="" width="32" height="32" />`
-      : `<span class="achievement-row-icon"></span>`;
+      : `<svg class="achievement-row-icon library-mark" aria-hidden="true"><use href="#i-nav-achievements"></use></svg>`;
     return `
       <li class="achievement-row">
         ${icon}
-        <span>${achievementLink(achievement.id, achievement.name)}</span>
+        <span>${achievementLink(achievement.id, achievement.name)}${duplicate ? ` <small>#${achievement.id}</small>` : ""}</span>
         <span class="achievement-row-points">${achievement.points} pts</span>
       </li>`;
   }
 
   onPage("#achievement-categories-status", (signal) => {
     const statusEl = requireElement("achievement-categories-status");
+    const browserEl = requireElement("achievement-browser");
     const listEl = requireElement("achievement-category-list");
-    const listSectionEl = requireElement("achievement-list-section");
+    const categoryFilterEl = requireElement<HTMLInputElement>("achievement-category-filter");
+    const headingEl = requireElement("achievement-list-heading");
     const listStatusEl = requireElement("achievement-list-status");
     const achievementListEl = requireElement("achievement-list");
-    let activeCategoryId: number | null = null;
+    const achievementFilterFieldEl = requireElement("achievement-filter-field");
+    const achievementFilterEl = requireElement<HTMLInputElement>("achievement-filter");
 
-    function categoryRow(root: AchievementCategoryTree): string {
+    let roots: AchievementCategoryTree[] = [];
+    let activeCategoryId: number | null = null;
+    let activeAchievements: AchievementSummary[] = [];
+    const duplicateNames = new Set<string>();
+
+    // A category row's children are filtered by the category search box; a root stays visible if its own name
+    // matches or any child's does, so narrowing to a child never hides the root that groups it.
+    function categoryRow(root: AchievementCategoryTree, query: string): string {
+      const rootMatches = root.name.toLowerCase().includes(query);
       const children = root.children
+        .filter((child) => rootMatches || child.name.toLowerCase().includes(query))
         .map(
           (child) =>
             `<li><button type="button" class="achievement-category-row" data-category-id="${child.id}" aria-current="${child.id === activeCategoryId}">${escapeHtml(child.name)}</button></li>`,
         )
         .join("");
+      if (!rootMatches && !children) {
+        return "";
+      }
       return `
         <li>
           <button type="button" class="achievement-category-row achievement-category-root" data-category-id="${root.id}" aria-current="${root.id === activeCategoryId}">${escapeHtml(root.name)}</button>
@@ -85,26 +124,57 @@ import "../../styles/room-achievements.css";
         </li>`;
     }
 
-    async function showCategory(categoryId: number): Promise<void> {
+    function renderCategories(): void {
+      const query = categoryFilterEl.value.trim().toLowerCase();
+      const rows = roots.map((root) => categoryRow(root, query)).join("");
+      listEl.innerHTML = rows || `<li class="ledger-empty">No categories match.</li>`;
+    }
+
+    function renderAchievements(): void {
+      const query = achievementFilterEl.value.trim().toLowerCase();
+      const matches = activeAchievements.filter(
+        (achievement) => !query || achievement.name.toLowerCase().includes(query),
+      );
+      achievementListEl.innerHTML =
+        matches.length > 0
+          ? matches.map((achievement) => achievementRow(achievement, duplicateNames.has(achievement.name))).join("")
+          : `<li class="ledger-empty">${activeAchievements.length > 0 ? "No achievements match." : "No achievements recorded for this category yet."}</li>`;
+      refreshWowheadLinks();
+    }
+
+    async function showCategory(categoryId: number, categoryName: string): Promise<void> {
       activeCategoryId = categoryId;
-      for (const button of listEl.querySelectorAll<HTMLButtonElement>("[data-category-id]")) {
+      for (const button of listEl.querySelectorAll("button")) {
         button.setAttribute("aria-current", String(Number(button.dataset.categoryId) === categoryId));
       }
-      listSectionEl.hidden = false;
+      const url = new URL(location.href);
+      url.searchParams.set("category", String(categoryId));
+      history.replaceState(history.state, "", url);
+      headingEl.textContent = categoryName;
       listStatusEl.textContent = "Loading\u2026";
+      achievementFilterFieldEl.hidden = true;
+      achievementFilterEl.value = "";
+      activeAchievements = [];
       achievementListEl.innerHTML = "";
       try {
         const category = await apiFetch<AchievementCategory>(`/api/achievements/categories/${categoryId}`, {
           signal,
         });
+        if (activeCategoryId !== categoryId) return;
         listStatusEl.textContent = "";
-        achievementListEl.innerHTML =
-          category.achievements.length > 0
-            ? category.achievements.map(achievementRow).join("")
-            : `<li class="ledger-empty">No achievements recorded for this category yet.</li>`;
-        refreshWowheadLinks();
+        headingEl.textContent = category.name;
+        activeAchievements = category.achievements;
+        // Battle.net can list several different IDs with the same name in a single category.
+        duplicateNames.clear();
+        const seen = new Set<string>();
+        for (const { name } of activeAchievements) {
+          if (seen.has(name)) duplicateNames.add(name);
+          seen.add(name);
+        }
+        achievementFilterFieldEl.hidden = activeAchievements.length === 0;
+        renderAchievements();
       } catch (err) {
-        listStatusEl.textContent = statusMessage(err);
+        if (activeCategoryId === categoryId) listStatusEl.textContent = statusMessage(err);
       }
     }
 
@@ -113,15 +183,33 @@ import "../../styles/room-achievements.css";
       if (!button) {
         return;
       }
-      void showCategory(Number(button.dataset.categoryId));
+      void showCategory(Number(button.dataset.categoryId), button.textContent?.trim() ?? "");
     });
+
+    categoryFilterEl.addEventListener("input", renderCategories);
+    achievementFilterEl.addEventListener("input", renderAchievements);
 
     async function init(): Promise<void> {
       void loadWowheadTooltips();
       try {
-        const roots = await apiFetch<AchievementCategoryTree[]>("/api/achievements/categories", { signal });
-        statusEl.textContent = roots.length > 0 ? "" : "No achievement categories found.";
-        listEl.innerHTML = roots.map(categoryRow).join("");
+        roots = await apiFetch<AchievementCategoryTree[]>("/api/achievements/categories", { signal });
+        if (roots.length === 0) {
+          statusEl.textContent = "No achievement categories found.";
+          return;
+        }
+        statusEl.textContent = "";
+        browserEl.hidden = false;
+        renderCategories();
+        // Parent categories can be directories with no achievements of their own.
+        const id = Number(new URLSearchParams(location.search).get("category"));
+        const selected = listEl.querySelector<HTMLButtonElement>(`[data-category-id="${id}"]`);
+        const first = roots[0]!.children[0] ?? roots[0]!;
+        if (selected) {
+          void showCategory(id, selected.textContent ?? "");
+          selected.scrollIntoView({ block: "nearest" });
+        } else {
+          void showCategory(first.id, first.name);
+        }
       } catch (err) {
         if (err instanceof ApiError && err.status === 503) {
           statusEl.textContent = "Battle.net isn't answering right now, so categories can't be shown. Try again soon.";

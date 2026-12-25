@@ -1,113 +1,108 @@
-/* The Muster Yard: quest zones, one zone's quests, and one quest's own page. Reuses citadel.css's chamber/
-   form-row/field/status/aside primitives; row shapes mirror room-items.css's item-row without sharing a
-   stylesheet (quests and items never share a page). */
-
-/* ——— Zones: a filterable list of linked rows ——— */
-.quest-area-list {
-  margin: 16px 0 0;
-  list-style: none;
+/* Keep the zone picker and its results in the same sight line. */
+.quest-area-list,
+.quest-list,
+.quest-rewards-list,
+.quest-requirements-list {
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
-.quest-area-list > li + li {
+.quest-area-list {
+  margin-top: 8px;
+}
+.quest-area-list li + li,
+.quest-list li + li,
+.quest-rewards-list li + li {
   border-top: 1px solid var(--stone-2);
 }
 .quest-area-row {
   display: block;
-  padding: 12px 0;
-  color: inherit;
-  text-decoration: none;
-  background: none;
-  border: none;
   width: 100%;
+  padding: 9px 12px;
+  min-height: 44px;
   text-align: left;
   font: inherit;
+  color: var(--mist);
+  background: none;
+  border: 0;
   cursor: pointer;
 }
+.quest-area-row[aria-current="true"] {
+  color: var(--flavor);
+  background: var(--royal);
+}
 .quest-area-row:hover,
-.quest-area-row:focus-visible {
+.quest-area-row:focus-visible,
+.quest-list li:hover,
+.quest-list li:focus-within {
+  background: var(--night-3);
   color: var(--flavor);
 }
-.quest-area-row[aria-current="true"] {
-  color: var(--gold);
-}
-
-/* ——— A zone's quests ——— */
-.quest-list {
-  margin: 16px 0 0;
-  list-style: none;
-  padding: 0;
-}
-.quest-list > li + li {
-  border-top: 1px solid var(--stone-2);
+.quest-area-row:focus-visible,
+.quest-list .ref-link:focus-visible {
+  outline-offset: -2px;
 }
 .quest-list li {
-  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  padding-inline: 4px 12px;
+}
+.quest-list .ico-quest {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--flavor);
+}
+.quest-list .ref-link {
+  flex: 1;
+  padding-block: 10px;
 }
 .quest-row-meta {
-  color: var(--mist-2);
-  font-size: var(--caps);
+  max-width: 38%;
+  color: var(--mist);
+  text-align: right;
+  font-size: 0.9em;
 }
-
-/* ——— Quest detail ——— */
 .quest-detail-name {
-  margin: 0 0 2px;
-  font-family: var(--display);
-  font-size: clamp(21px, 2vw, 27px);
-  line-height: 1.15;
-  letter-spacing: 0.01em;
-  text-wrap: balance;
+  color: var(--flavor);
 }
 .quest-detail-meta {
-  margin: 6px 0 0;
-  color: var(--mist-2);
-}
-.quest-detail-description {
-  margin: 18px 0 0;
-  white-space: pre-line;
-}
-.quest-flags {
-  margin: 10px 0 0;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.quest-flag {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 10px;
-  border: 1px solid var(--stone-2);
-  border-radius: 999px;
-  font-size: var(--caps);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  margin: 4px 0 0;
   color: var(--mist);
 }
-.quest-rewards-list {
-  margin: 10px 0 0;
-  list-style: none;
-  padding: 0;
+.quest-links {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 16px;
 }
-.quest-wowhead-link {
-  margin-top: 18px;
+#quest-detail-content .ref-link {
+  color: var(--gold);
+  text-underline-offset: 4px;
 }
-.quest-chain {
-  margin: 10px 0 0;
-  line-height: 1.6;
+.quest-links a {
+  padding-block: 8px;
 }
-.quest-requirements-list {
-  margin: 10px 0 0;
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.quest-detail-description {
+  margin: 0;
+  white-space: pre-line;
+  max-width: 68ch;
+  line-height: 1.55;
 }
-
-@media (max-width: 560px) {
-  .quest-area-row {
-    padding: 14px 0;
-  }
+#quest-detail-card :is(p, ul) + h3 {
+  margin-top: 20px;
+}
+.quest-rewards-list li,
+.quest-requirements-list li {
+  padding-block: 6px;
+}
+.quest-chain:not(:first-child) {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--stone);
+}
+.quest-chain p {
+  margin: 0;
+  line-height: 1.7;
 }

@@ -1,6 +1,7 @@
 ---
 import Room from "../../layouts/Room.astro";
 import greatHall from "../../../assets/rooms/great-hall.webp";
+import "../../styles/library.css";
 import "../../styles/room-characters.css";
 ---
 
@@ -13,52 +14,50 @@ import "../../styles/room-characters.css";
   artPosition="50% 40%"
   current="characters"
 >
-  <section class="chamber" aria-labelledby="h-search">
-    <h2 class="chamber-title" id="h-search">
-      Search
-    </h2>
-    <form id="characters-search-form">
-      <div class="form-row">
+  <div class="library-sheet chamber">
+    <header class="library-heading">
+      <h2 class="library-title">Character Roster</h2>
+      <form id="characters-search-form" role="search">
         <div class="field">
-          <label for="char-query">Name</label>
+          <label class="sr-only" for="char-query">
+            Name
+          </label>
           <input id="char-query" type="search" placeholder="e.g. Nox Zul" maxlength="60" />
         </div>
-      </div>
-      <button type="submit" class="btn">
-        Search
-      </button>
-    </form>
-    <p class="aside char-search-note">
-      Battle.net has no name search, so anyone outside the roster is found by their exact name and surname.
-    </p>
-    <p class="status" id="char-search-status" role="status" aria-live="polite"></p>
-    <p class="char-exact-lookup" id="char-exact-lookup" hidden>
-      <a class="btn-quiet" id="char-exact-link" href="#">
-        Look up on Battle.net
-      </a>
-    </p>
-    <ul class="char-row-list" id="char-search-results" aria-label="Search results"></ul>
-  </section>
+        <button type="submit" class="btn">
+          Search
+        </button>
+      </form>
+    </header>
+    <section aria-label="Character search">
+      <p class="aside char-search-note">For characters outside the guild, enter the exact first and last name.</p>
+      <p class="status" id="char-search-status" role="status" aria-live="polite"></p>
+      <p class="char-exact-lookup" id="char-exact-lookup" hidden>
+        <a class="btn-quiet" id="char-exact-link" href="#">
+          Look up on Battle.net
+        </a>
+      </p>
+      <ul class="char-row-list library-scroll" id="char-search-results" aria-label="Search results"></ul>
+    </section>
 
-  <section class="chamber" aria-labelledby="h-roster">
-    <h2 class="chamber-title" id="h-roster">
-      Roster
-    </h2>
-    <p class="status" id="char-roster-status" role="status" aria-live="polite">
-      Loading…
-    </p>
-    <ul class="char-row-list" id="char-roster-list" aria-label="Guild roster"></ul>
-  </section>
+    <div class="library-split library-block">
+      <section aria-labelledby="h-roster">
+        <h3 id="h-roster">Roster</h3>
+        <p class="status" id="char-roster-status" role="status" aria-live="polite">
+          Loading…
+        </p>
+        <ul class="char-row-list library-scroll" id="char-roster-list" aria-label="Guild roster"></ul>
+      </section>
 
-  <section class="chamber" aria-labelledby="h-milestones">
-    <h2 class="chamber-title" id="h-milestones">
-      Milestones
-    </h2>
-    <p class="status" id="char-milestones-status" role="status" aria-live="polite">
-      Loading…
-    </p>
-    <ul class="char-row-list" id="char-milestones-list" aria-label="Level milestones"></ul>
-  </section>
+      <section aria-labelledby="h-milestones">
+        <h3 id="h-milestones">Milestones</h3>
+        <p class="status" id="char-milestones-status" role="status" aria-live="polite">
+          Loading…
+        </p>
+        <ul class="char-row-list library-scroll" id="char-milestones-list" aria-label="Level milestones"></ul>
+      </section>
+    </div>
+  </div>
 
   <noscript>
     <p class="aside">Enable JavaScript to view characters.</p>

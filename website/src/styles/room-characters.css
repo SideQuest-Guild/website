@@ -22,7 +22,7 @@
   grid-template-columns: 1fr auto;
   gap: 2px 16px;
   align-items: baseline;
-  padding: 10px 0;
+  padding: 8px 0;
   color: inherit;
   text-decoration: none;
 }
