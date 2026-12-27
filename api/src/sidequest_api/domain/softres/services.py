@@ -37,6 +37,7 @@ from sidequest_common.models import SoftresEntry as SoftresEntryRow
 from sidequest_common.models import SoftresHelper as SoftresHelperRow
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
 from sidequest_common.schemas import (
+    MAX_ADDON_ITEMS_PER_ENTRY,
     MAX_ADDON_LOOT,
     MAX_ADDON_PAYLOAD_BYTES,
     MAX_EXTRA_ITEMS,
@@ -1135,13 +1136,19 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         return _raid_item_ids(sheet.raid) | {item["id"] for item in sheet.extra_items}
 
     def _validate_entry_items(
-        self, sheet: SoftresSheetRow, items: list[int], *, hard_reserves: set[int] | None = None
+        self,
+        sheet: SoftresSheetRow,
+        items: list[int],
+        *,
+        hard_reserves: set[int] | None = None,
+        limit: int | None = None,
     ) -> None:
         if not items:
             msg = "items must not be empty"
             raise ValidationException(msg)
-        if len(items) > sheet.reserves_per_player:
-            msg = f"At most {sheet.reserves_per_player} items on this sheet"
+        limit = limit or sheet.reserves_per_player
+        if len(items) > limit:
+            msg = f"At most {limit} items on this sheet"
             raise ValidationException(msg)
         if not sheet.allow_double and len(items) != len(set(items)):
             msg = "Repeats are not allowed on this sheet"
@@ -2042,7 +2049,8 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 raise ValidationException(msg)
             names.add(key)
             try:
-                self._validate_entry_items(sheet, incoming.items, hard_reserves=hard)
+                # The leader can give a player extra reserves in game, so only the payload's own bound applies.
+                self._validate_entry_items(sheet, incoming.items, hard_reserves=hard, limit=MAX_ADDON_ITEMS_PER_ENTRY)
             except ValidationException as exc:
                 msg = f"{incoming.name}: {exc.detail}"
                 raise ValidationException(msg) from exc

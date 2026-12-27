@@ -69,6 +69,23 @@ async def test_loot_alone_reaches_the_recap_and_touches_nothing_else(
     assert [drop["name"] for boss in recap["bosses"] for drop in boss["loot"]] == ["Dreampiercer"]
 
 
+async def test_a_player_the_leader_gave_extra_reserves_syncs_over_the_sheets_limit(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(
+        softres_client, discord_state, discord_id=9820, reserves_per_player=2, allow_double=True
+    )
+    path = f"/api/softres/{sheet['code']}"
+    picks = [DREAMPIERCER, DREAMPIERCER, SEED_OF_ETERNITY]
+    saved = await _apply(softres_client, sheet["code"], entries=[{"name": "Thal-Windrunner", "items": picks}])
+    assert saved.json()["status"] == "applied"
+    after = (await softres_client.get(path)).json()
+    assert [entry["items"] for entry in after["entries"]] == [picks]
+    # The website still holds everyone else to the limit.
+    entry = {"character": "Zed Zeta", "wow_class": "mage", "items": picks}
+    assert (await softres_client.post(f"{path}/entries", json=entry)).status_code == 400
+
+
 async def test_loot_alone_is_ignored_from_anyone_but_the_sheets_creator(
     softres_client: AsyncTestClient, new_softres_app, discord_state: dict
 ) -> None:
