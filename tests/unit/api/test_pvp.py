@@ -285,7 +285,7 @@ async def test_single_name_import_links_only_an_unambiguous_character(
     assert response.status_code == 200, response.text
     async with db_sessionmaker() as session:
         rows = await session.execute(select(BattlegroundScore.name, BattlegroundScore.character_id))
-        assert dict(rows.all()) == {"zach": unique.id, "Dup": None}
+        assert {row.name: row.character_id for row in rows} == {"zach": unique.id, "Dup": None}
 
 
 async def test_historical_score_resolves_full_name_without_a_new_upload(

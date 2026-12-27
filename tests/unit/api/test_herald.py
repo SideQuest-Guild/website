@@ -198,6 +198,7 @@ async def test_removal_after_preview_excludes_a_discord_member_at_press_time(db_
     monkeypatch.setattr(services, "now", lambda: MONDAY)
     async with db_sessionmaker() as session:
         first = (await services.dispatch(session, GUILD_ID)).issue
+        assert first is not None
         member = Member(discord_id=42, username="Former", is_guild_member=True)
         session.add(member)
         await session.flush()
@@ -212,6 +213,7 @@ async def test_removal_after_preview_excludes_a_discord_member_at_press_time(db_
         await session.flush()
         monkeypatch.setattr(services, "now", lambda: MONDAY + timedelta(days=7))
         result = await services.dispatch(session, GUILD_ID)
+        assert result.issue is not None
         assert result.issue.number == 2
         assert "At the tavern" not in result.issue.model_dump_json()
         assert "Former won" not in result.issue.model_dump_json()

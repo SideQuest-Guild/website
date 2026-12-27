@@ -7,7 +7,7 @@ from advanced_alchemy.types import JsonB
 from alembic import op
 
 revision = "3f817b39da60"
-down_revision = "64b37a2c6c8e"
+down_revision = "7c1e52d9ab40"
 branch_labels = None
 depends_on = None
 
