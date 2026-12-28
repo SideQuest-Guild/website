@@ -72,7 +72,8 @@ _PUBLIC_ID_ATTEMPTS = 20
 DISCORD_POST_WINDOW_MINUTES = 30
 """How long after upload a pull's stats embed is still worth posting to Discord."""
 COACH_LATE_REVIEW = timedelta(hours=12)
-"""A raid moved to the guild's list this soon still gets the coach's notes, and its post in Discord."""
+"""How long a pull is news: a raid moved to the guild's list this soon still gets its post in Discord, and anything
+older waits for the coach until the new pulls have their notes, and is never posted."""
 PENDING_SCAN_LIMIT = 50
 PENDING_RESULT_LIMIT = 10
 
@@ -139,9 +140,13 @@ def _pull_zone(encounter: PullEncounter) -> str:
     return _raid_names()[slug] if slug else encounter.zone
 
 
+def _raid_zone_filter() -> ColumnElement[bool]:
+    return func.lower(func.trim(PullRow.zone)).in_(tuple(_raid_zones()))
+
+
 def raid_filter() -> ColumnElement[bool]:
-    """Only guild raids count toward Discord posts, weekly stories and the guild feed."""
-    return PullRow.pug.is_(False) & func.lower(func.trim(PullRow.zone)).in_(tuple(_raid_zones()))
+    """Only guild raids count toward weekly stories and the guild feed."""
+    return PullRow.pug.is_(False) & _raid_zone_filter()
 
 
 def _scope(guild_id: int, pug_owner: int | None) -> ColumnElement[bool]:
@@ -236,7 +241,6 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             self._apply_payload(pull, payload, gz_bytes, death_count=death_count, sample_count=sample_count)
             if payload.pug or await self._is_pickup(payload, pull.zone, uploader):
                 pull.pug = True
-                pull.review_status = ReviewStatus.SKIPPED.value
             else:
                 pull.softres_sheet_id = await self._find_softres_sheet(
                     uploader=uploader,
@@ -333,13 +337,8 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             if await self._find_duplicate(target, row.encounter_id, row.started_at) is not None:
                 continue  # Someone's copy of this pull is already on that list.
             row.pug = pug
-            if pug and row.review_status == ReviewStatus.PENDING.value:
-                row.review_status = ReviewStatus.SKIPPED.value
-            elif (
-                not pug
-                and row.review_status == ReviewStatus.SKIPPED.value
-                and row.started_at > datetime.now(UTC) - COACH_LATE_REVIEW
-            ):
+            # The bot posts a pull with its notes, so one that joins the guild's list has them written again.
+            if not pug and row.discord_message_id is None and row.started_at > datetime.now(UTC) - COACH_LATE_REVIEW:
                 row.review_status = ReviewStatus.PENDING.value
             moved.append(row)
         owners = await session.scalars(select(Member).where(Member.id.in_([row.uploaded_by for row in moved])))
@@ -583,17 +582,23 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         A pull is pending while its review is, or while it still has no Discord post, has somewhere to post, and is
         recent enough that a post is still news (a channel set up later never floods it with old pulls). Without
         that, pulls with no channel would sit in the queue forever and crowd out new ones.
+
+        Every pull gets a review. Raids post to Discord, pickup groups the site sorted out included; dungeons and runs
+        their logger marked as a PUG in Companion don't. An old pull still waiting for its review is only listed when
+        nothing new is, one at a time: each poll sends the whole payload.
         """
+        backlog_cutoff = datetime.now(UTC) - COACH_LATE_REVIEW
+        is_new = PullRow.created_at >= backlog_cutoff
         post_cutoff = datetime.now(UTC) - timedelta(minutes=DISCORD_POST_WINDOW_MINUTES)
-        raid = raid_filter()
+        raid = _raid_zone_filter()
         stmt = (
             select(PullRow, raid)
             .where(
-                _scope(guild_id, None),
+                PullRow.guild_id == guild_id,
                 (PullRow.review_status == ReviewStatus.PENDING.value)
                 | (raid & PullRow.discord_message_id.is_(None) & (PullRow.created_at >= post_cutoff)),
             )
-            .order_by(PullRow.started_at)
+            .order_by(is_new.desc(), PullRow.started_at)
             .limit(PENDING_SCAN_LIMIT)
         )
         pulls = await self.repository.session.execute(stmt)
@@ -603,11 +608,13 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         records_by_night: dict[UUID, dict[UUID, list[PersonalRecord]]] = {}
         previous_entries: dict[UUID, PullNightEntry] = {}
         for pull, is_raid in pulls:
-            if len(results) >= PENDING_RESULT_LIMIT:
+            is_backlog = pull.created_at < backlog_cutoff
+            if len(results) >= PENDING_RESULT_LIMIT or (is_backlog and results):
                 break
-            # Optional dungeon logging still gets a review by link, never a guild announcement.
-            channel_id = default_channel_id if is_raid else None
-            if is_raid and pull.softres_sheet_id is not None:
+            # Dungeons, runs marked as a PUG and old pulls get a review by link, never a guild announcement.
+            announced = is_raid and not is_backlog and await self._may_post(pull)
+            channel_id = default_channel_id if announced else None
+            if announced and pull.softres_sheet_id is not None:
                 sheet_channel = await self.repository.session.scalar(
                     select(SoftresSheetRow.discord_channel_id).where(
                         SoftresSheetRow.id == pull.softres_sheet_id, SoftresSheetRow.deleted_at.is_(None)
@@ -616,7 +623,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
                 if sheet_channel is not None:
                     channel_id = sheet_channel
             # A pending announcement belongs to its original channel, even if the guild changes the destination.
-            if is_raid and pull.discord_message_id is not None and pull.discord_channel_id is not None:
+            if announced and pull.discord_message_id is not None and pull.discord_channel_id is not None:
                 channel_id = pull.discord_channel_id
             if pull.review_status != ReviewStatus.PENDING.value and channel_id is None:
                 continue
@@ -629,6 +636,10 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
                 )
             records = records_by_night.get(night_id, {})
             night = await self._earlier_entries(segment[:index], previous_entries)
+            summary = self._decode_payload(pull)
+            if not pull.pug:
+                # The bot goes by the summary, and this run has been moved to the guild's list since.
+                summary = summary.model_copy(update={"pug": False})
             results.append(
                 PullPending(
                     id=pull.public_id,
@@ -637,13 +648,38 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
                     channel_id=str(channel_id) if channel_id is not None else None,
                     discord_message_id=str(pull.discord_message_id) if pull.discord_message_id is not None else None,
                     review_status=ReviewStatus(pull.review_status),
-                    summary=self._decode_payload(pull),
+                    summary=summary,
                     night=night,
                     records=records.get(pull.id, []),
                     night_records=sum(len(records.get(previous.id, ())) for previous in segment[:index]),
                 )
             )
         return results
+
+    def _kept_private(self, pull: PullRow) -> bool:
+        """Whether its logger turned on PUG mode, which promises to keep the run off Discord."""
+        return pull.pug and self._decode_payload(pull).pug
+
+    async def _may_post(self, pull: PullRow) -> bool:
+        """Pickup runs are kept once per uploader, so guildies in the same one share the first upload's post."""
+        if not pull.pug or pull.discord_message_id is not None:
+            return True
+        if self._kept_private(pull):
+            return False
+        window = timedelta(seconds=DEDUPE_WINDOW_SECONDS)
+        copies = await self.repository.session.scalars(
+            select(PullRow).where(
+                PullRow.guild_id == pull.guild_id,
+                PullRow.id != pull.id,
+                PullRow.encounter_id == pull.encounter_id,
+                PullRow.started_at.between(pull.started_at - window, pull.started_at + window),
+            )
+        )
+        return not any(
+            copy.discord_message_id is not None
+            or ((copy.created_at, copy.id) < (pull.created_at, pull.id) and not self._kept_private(copy))
+            for copy in copies
+        )
 
     async def _earlier_entries(
         self, earlier: Sequence[PullRow], entries: dict[UUID, PullNightEntry]
@@ -695,7 +731,7 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
     async def update_discord(self, guild_id: int, public_id: str, data: PullDiscordUpdate) -> None:
         """``PUT /api/guilds/{guild_id}/pulls/{id}/discord`` (bot)."""
         pull = await self._get_guild_pull(guild_id, public_id)
-        if pull.pug:
+        if self._kept_private(pull):
             raise NotFoundException(detail=f"No pull {public_id}")
         pull.discord_message_id = int(data.message_id)
         pull.discord_channel_id = int(data.channel_id)

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Every pull review gets AI coaching notes, and PUG raids post in Discord like guild raids. Turn on PUG mode in Companion
+  before the pull to keep a run out of Discord.
+- Player rankings on a pull review show the top 5, with a button for everyone.
 - The Ledger is one screen instead of a long scroll. Pick a past raid to see its bosses in kill order with what they
   dropped, then a boss or a player to see only their loot. Each raid links its raid report and pull reviews. **Loot** lists everything won, by player. Guild members only.
 - Whoever ran a raid, or an officer, can hide it from the Ledger and bring it back. Raids where nothing died and nobody

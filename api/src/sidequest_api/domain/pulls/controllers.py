@@ -373,7 +373,9 @@ class PullsBotController(Controller):
         summary="List pulls still needing a Discord post or review",
         description=(
             "Pulls whose review is still pending, or that haven't been posted to Discord yet, oldest first, "
-            "max 10. Includes earlier pulls of the same raid night for context."
+            "max 10. Dungeons, runs marked as a PUG and old pulls have no channel: they get a review but no post. An "
+            "old pull is only listed, one at a time, when nothing new is waiting. Includes earlier pulls of the same "
+            "raid night for context."
         ),
         response_description="The pending pulls.",
         dependencies={"game_data": Provide(provide_optional_game_data)},

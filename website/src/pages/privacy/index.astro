@@ -30,7 +30,7 @@ const articles = [
   description="What SideQuest's site and Discord bot keep about you, and how to delete it."
   heading="PRIVACY"
   lede="What this site and the guild's Discord bot keep about you, who else touches it, and how to make it go away."
-  effective="December 24, 2026"
+  effective="December 28, 2026"
   artPosition="12% 50%"
   articles={articles}
 >
@@ -511,7 +511,9 @@ const articles = [
       </li>
       <li>
         <strong>OpenRouter</strong>, and the AI company whose model it routes to, read what goes into a guild master's
-        request to the bot (see <a href="#bot">The guild bot</a>) in order to answer it.
+        request to the bot (see <a href="#bot">The guild bot</a>) in order to answer it. They also read a summary of
+        each boss pull, with the players' names, to write its coaching notes (see{" "}
+        <a href="#pull-reviews">Pull reviews</a>).
       </li>
       <li>
         <strong>Wowhead</strong> (wow.zamimg.com) sees your browser's request — your IP address and the page you're on —
@@ -585,13 +587,15 @@ const articles = [
     <p>
       A <a href="/pulls/">pull review</a> keeps what the SideQuest Companion app read from a raid's combat log for one
       boss attempt. That includes player names, positions, deaths, damage, healing and, when logged, spell casts, talent
-      ranks and equipped items. The review also includes AI coaching notes. Guild members can compare builds in a
-      simulator using the recorded gear and talents.
+      ranks and equipped items. Every review, pickup runs included, also gets AI coaching notes. Guild members can
+      compare builds in a simulator using the recorded gear and talents.
     </p>
     <p>
       Anyone with the link can read the review. Only signed-in guild members can browse guild pulls and a character's
       recorded runs and attendance on the History tab. We index player IDs and names from combat logs to match those
-      runs to characters. Only the uploader can browse their pickup runs, including on character sheets.
+      runs to characters. Only the uploader can browse their pickup runs, including on character sheets. The bot posts
+      each raid pull in the guild's Discord with its coaching notes, pickup groups included, unless the uploader turned
+      on PUG mode in Companion.
     </p>
   </Article>
 

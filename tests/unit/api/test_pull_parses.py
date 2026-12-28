@@ -1,11 +1,11 @@
 """Test comparison groups, owner attribution, corrections and picking up a non-guild raid."""
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from importlib import import_module
 
 import pytest
 from litestar.testing import AsyncTestClient
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from sidequest_api.domain.talents import services as talents
@@ -65,8 +65,8 @@ async def test_pickups_are_separate_by_logger_even_at_the_same_time(
         assert detail["night_id"] == ref
         assert detail["summary"]["pug"] == (ref != guild)
     pending = (await client.get(f"{BOT_PULLS_PATH}/pending", headers=bot)).json()
-    assert [item["id"] for item in pending] == [guild]
-    assert pending[0]["night"] == []
+    assert {item["id"] for item in pending} == {pickup, other, guild}  # everyone gets the coach's notes
+    assert all(item["night"] == [] for item in pending)
     resp = await client.put(
         f"{BOT_PULLS_PATH}/{pickup}/discord", headers=bot, json={"message_id": "12", "channel_id": "12345"}
     )
@@ -317,7 +317,7 @@ async def test_a_raid_sorts_itself_by_who_was_in_it(
     listed = {row["id"] for row in (await client.get(PULLS_PATH)).json()}
     assert listed == {unknown, half, stranger}
     assert {row["id"] for row in (await client.get(f"{PULLS_PATH}?pug=true")).json()} == {pug, by_name}
-    assert (await client.get(f"{PULLS_PATH}/{pug}")).json()["review_status"] == "skipped"
+    assert (await client.get(f"{PULLS_PATH}/{pug}")).json()["review_status"] == "pending"
     # Uploading it again finds it where it went.
     again = await _upload(client, _raid(300, range(27, 47)))
     assert (again.status_code, again.json()["id"]) == (200, pug)
@@ -352,6 +352,93 @@ async def test_moving_a_night_holds_for_the_group_that_carries_on(
     assert (await client.put(f"{PULLS_PATH}/{guild}/run", json={"pug": True})).json()["moved"] == 0  # it already is
     assert (await client.put(f"{PULLS_PATH}/{first}/run", json={"pug": True})).json()["moved"] == 4
     assert (await client.get(PULLS_PATH)).json() == []
+
+
+async def test_every_pull_gets_notes_and_new_raids_get_a_channel(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    client, bot = member_client, {"X-API-Key": TEST_API_KEY}
+    await _roster(db_sessionmaker, *range(10, 30))
+    await login_as(client, discord_state, discord_id=7175)
+    await client.put(f"{BOT_PULLS_PATH}/channel", json={"channel_id": "555"}, headers=bot)
+    now = datetime.now(UTC).replace(microsecond=0)
+
+    async def send(minutes_ago: int, players: range, encounter: int, *, private: bool = False) -> str:
+        raid = _raid(0, players, encounter=encounter) | {"pug": private}
+        raid["started_at"] = (now - timedelta(minutes=minutes_ago)).isoformat()
+        raid["ended_at"] = (now - timedelta(minutes=minutes_ago - 5)).isoformat()
+        return await _send(client, raid)
+
+    async def queue() -> list[tuple[str, str | None]]:
+        rows = (await client.get(f"{BOT_PULLS_PATH}/pending", headers=bot)).json()
+        return [(row["id"], row["channel_id"]) for row in rows]
+
+    async def finish(ref: str) -> None:
+        review = {"status": "done", "headline": "Move", "notes": {}, "players": [], "next_pull": []}
+        done = await client.put(f"{BOT_PULLS_PATH}/{ref}/review", json=review, headers=bot)
+        assert done.status_code == 204, done.text
+
+    async def post(ref: str) -> int:
+        body = {"message_id": "12", "channel_id": "555"}
+        return (await client.put(f"{BOT_PULLS_PATH}/{ref}/discord", json=body, headers=bot)).status_code
+
+    old_raid = await send(60 * 30, range(10, 30), 3021)
+    old_pug = await send(60 * 29, range(27, 47), 3022)
+    async with db_sessionmaker() as session:
+        await session.execute(
+            update(Pull)
+            .where(Pull.public_id.in_([old_raid, old_pug]))
+            .values(created_at=now - timedelta(hours=29), review_status="skipped")
+        )
+        await session.commit()
+    assert await queue() == []
+    migration = import_module("sidequest_api.lib.migrations.versions.c7d2f18a53ee_review_every_pull")
+    async with db_sessionmaker() as session:
+        assert await (await session.connection()).run_sync(migration.queue_reviews) == 2
+        await session.commit()
+
+    pug = await send(20, range(27, 47), 3023)
+    assert await queue() == [(pug, "555")], "new pulls first, and a pickup posts like any raid"
+    assert await post(pug) == 204
+    await finish(pug)
+    assert (await client.get(f"{PULLS_PATH}/{pug}")).json()["review"]["headline"] == "Move"
+    assert await queue() == [(old_raid, None)], "old ones take turns, and an old raid isn't news"
+    await finish(old_raid)
+    assert await queue() == [(old_pug, None)]
+    await finish(old_pug)
+    assert await queue() == []
+
+    # A run marked as a PUG in Companion stays off Discord, until it's moved to the guild's list.
+    private = await send(10, range(27, 47), 3024, private=True)
+    assert await queue() == [(private, None)]
+    assert await post(private) == 404
+    await finish(private)
+    assert await queue() == []
+    assert (await client.put(f"{PULLS_PATH}/{private}/run", json={"pug": False})).json()["moved"] == 2
+    rows = (await client.get(f"{BOT_PULLS_PATH}/pending", headers=bot)).json()
+    assert [(row["id"], row["channel_id"], row["summary"]["pug"]) for row in rows] == [(private, "555", False)]
+
+
+async def test_guildies_in_the_same_pickup_share_one_post(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    client, bot = member_client, {"X-API-Key": TEST_API_KEY}
+    await _roster(db_sessionmaker, *range(10, 30))
+    await client.put(f"{BOT_PULLS_PATH}/channel", json={"channel_id": "555"}, headers=bot)
+    raid = _raid(0, range(27, 47))
+    raid["started_at"] = (datetime.now(UTC) - timedelta(minutes=9)).isoformat()
+    raid["ended_at"] = (datetime.now(UTC) - timedelta(minutes=4)).isoformat()
+    uploads = []
+    for discord_id, private in ((7176, True), (7177, False), (7178, False)):
+        await login_as(client, discord_state, discord_id=discord_id)
+        uploads.append(await _send(client, raid | {"pug": private}))
+    hidden, first, second = uploads
+    rows = (await client.get(f"{BOT_PULLS_PATH}/pending", headers=bot)).json()
+    assert {row["id"]: row["channel_id"] for row in rows} == {hidden: None, first: "555", second: None}
+    body = {"message_id": "12", "channel_id": "555"}
+    assert (await client.put(f"{BOT_PULLS_PATH}/{first}/discord", json=body, headers=bot)).status_code == 204
+    rows = (await client.get(f"{BOT_PULLS_PATH}/pending", headers=bot)).json()
+    assert {row["id"]: row["channel_id"] for row in rows} == {hidden: None, first: "555", second: None}
 
 
 async def test_pulls_already_here_are_sorted_once_by_the_migration(

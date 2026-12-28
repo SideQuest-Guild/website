@@ -258,17 +258,41 @@ const outlineEntries = [
           <div class="pull-analysis-group" id="pull-analysis-dps-group" hidden>
             <h3 class="sub-title">DPS</h3>
             <ul class="pull-analysis-rows" id="pull-analysis-dps"></ul>
+            <button
+              type="button"
+              class="pull-more"
+              id="pull-analysis-dps-more"
+              data-ranking="dps"
+              aria-controls="pull-analysis-dps"
+              hidden
+            ></button>
           </div>
           <div class="pull-analysis-group" id="pull-analysis-healers-group" hidden>
             <h3 class="sub-title" id="pull-healing-label">
               Healers
             </h3>
             <ul class="pull-analysis-rows" id="pull-analysis-healers"></ul>
+            <button
+              type="button"
+              class="pull-more"
+              id="pull-analysis-healers-more"
+              data-ranking="healers"
+              aria-controls="pull-analysis-healers"
+              hidden
+            ></button>
           </div>
           <div class="pull-analysis-group" id="pull-analysis-tanks-group" hidden>
             <h3 class="sub-title">Tanks</h3>
             <p class="aside">No DPS/HPS target. Expected frontal hits aren’t called out.</p>
             <ul class="pull-analysis-rows" id="pull-analysis-tanks"></ul>
+            <button
+              type="button"
+              class="pull-more"
+              id="pull-analysis-tanks-more"
+              data-ranking="tanks"
+              aria-controls="pull-analysis-tanks"
+              hidden
+            ></button>
           </div>
         </section>
 
@@ -569,13 +593,21 @@ const outlineEntries = [
       .join("");
   }
 
+  const TOP_RANKED = 5;
+
   function renderAnalysisRows(
     el: HTMLElement,
     players: (PlayerThroughput | Pick<ParsePlayer, "unit" | "name" | "dps" | "hps">)[],
     unit: "DPS" | "HPS",
     parses: PullParses | null,
+    all: boolean,
   ): void {
+    const more = requireElement(`${el.id}-more`);
+    more.hidden = players.length <= TOP_RANKED;
+    more.setAttribute("aria-expanded", String(all));
+    more.textContent = all ? "Show top 5" : `Show all ${players.length}`;
     el.innerHTML = players
+      .slice(0, all ? players.length : TOP_RANKED)
       .map((p) => {
         const value = unit === "DPS" ? p.dps : p.hps;
         // No verdict: nothing to measure against (a lone healer, or no kill target).
@@ -1143,6 +1175,19 @@ const outlineEntries = [
       coachNextEl.innerHTML = review.next_pull.map((n) => `<li>${escapeHtml(n)}</li>`).join("");
     }
 
+    const expandedRankings = new Set<string>();
+    analysisChamberEl.addEventListener(
+      "click",
+      (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>("button[data-ranking]");
+        if (!button) return;
+        const group = button.dataset.ranking!;
+        if (!expandedRankings.delete(group)) expandedRankings.add(group);
+        renderAnalysis();
+      },
+      { signal },
+    );
+
     /** Redraws the rankings, then reopens the rotation helpers that were open: scores and coaching arrive late. */
     function renderAnalysis(): void {
       const opened = [...analysisChamberEl.querySelectorAll<HTMLElement>('[data-rotation][aria-expanded="true"]')].map(
@@ -1171,7 +1216,7 @@ const outlineEntries = [
       const analysis = detail.review?.analysis ?? null;
       requireElement("pull-healing-label").textContent = analysis ? "Healers" : "Healing";
       if (!analysis) {
-        // Pickup reports have no coach. Show measured rates, not invented roles or targets.
+        // The coach hasn't looked at this one. Show measured rates, not invented roles or targets.
         const seconds = detail.fight_ms / 1000;
         const players =
           parses?.players ??
@@ -1193,8 +1238,8 @@ const outlineEntries = [
         analysisHealersGroupEl.hidden = !healing.length;
         analysisEmptyEl.hidden = !!(damage.length || healing.length);
         if (detail.pug) analysisTargetsEl.textContent = "PUG run · Anyone with the link can view this night.";
-        renderAnalysisRows(analysisDpsEl, damage, "DPS", parses);
-        renderAnalysisRows(analysisHealersEl, healing, "HPS", parses);
+        renderAnalysisRows(analysisDpsEl, damage, "DPS", parses, expandedRankings.has("dps"));
+        renderAnalysisRows(analysisHealersEl, healing, "HPS", parses, expandedRankings.has("healers"));
         return;
       }
 
@@ -1229,15 +1274,15 @@ const outlineEntries = [
 
       if (dpsPlayers.length > 0) {
         analysisDpsGroupEl.hidden = false;
-        renderAnalysisRows(analysisDpsEl, dpsPlayers, "DPS", parses);
+        renderAnalysisRows(analysisDpsEl, dpsPlayers, "DPS", parses, expandedRankings.has("dps"));
       }
       if (healers.length > 0) {
         analysisHealersGroupEl.hidden = false;
-        renderAnalysisRows(analysisHealersEl, healers, "HPS", parses);
+        renderAnalysisRows(analysisHealersEl, healers, "HPS", parses, expandedRankings.has("healers"));
       }
       if (tanks.length > 0) {
         analysisTanksGroupEl.hidden = false;
-        renderAnalysisRows(analysisTanksEl, tanks, "DPS", parses);
+        renderAnalysisRows(analysisTanksEl, tanks, "DPS", parses, expandedRankings.has("tanks"));
       }
     }
 

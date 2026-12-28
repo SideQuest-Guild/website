@@ -76,6 +76,33 @@ test.describe("rotation helper", () => {
     expect(await heal.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   });
 
+  test("player rankings show the top 5 of each role until expanded", async ({ page, site }) => {
+    site.signIn(null);
+    const pull = structuredClone(PULL_DETAIL);
+    pull.review!.analysis!.players = Array.from({ length: 8 }, (_, i) => ({
+      ...PULL_DETAIL.review!.analysis!.players[0]!,
+      unit: 100 + i, // nobody in the log, so no recorded tanking changes their role
+      name: `Raider ${i + 1}`,
+      role: "dps" as const,
+      dps: 900 - i * 100,
+    }));
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.route(`**/api/pulls/${pull.id}/parses`, (route) => route.fulfill({ status: 404, json: {} }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
+    const rows = page.locator("#pull-analysis-dps .pull-analysis-row");
+    await expect(rows).toHaveCount(5);
+    await expect(rows.first()).toContainText("Raider 1");
+    const more = page.locator("#pull-analysis-dps-more");
+    await expect(more).toHaveText("Show all 8");
+    await expect(page.locator("#pull-analysis-healers-more")).toBeHidden();
+    await more.press("Enter");
+    await expect(rows).toHaveCount(8);
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await expect(more).toBeFocused();
+    await more.click();
+    await expect(rows).toHaveCount(5);
+  });
+
   test("no column in a DPS, healing or ranking row covers another at any window size", async ({ page, site }) => {
     site.signIn(null);
     await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);

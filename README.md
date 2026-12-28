@@ -128,7 +128,7 @@ Use **Pull reviews** to compare damage and healing. SideQuest compares successfu
 
 These are SideQuest numbers, not global ranks. For public rankings use the [Forever Logs Uploader](https://foreverlogs.gg/live-log-uploader) or [Warcraft Logs client](https://www.warcraftlogs.com/client/download). Configure sharing in the official client separately.
 
-Choose PUG mode in Companion **before** the pull. Only the uploader can browse **My PUGs** and its leaderboard. Anyone with a shared review link can still see that report, its participants' progression and adjacent attempts that night. Pickup logs never feed guild standings, Discord, AI reviews or weekly stories. Other uploaders choose their own sharing settings.
+The site sorts a raid with fewer than half the group in the guild as a PUG. Its pulls post to Discord like any raid. To keep a run out of Discord, choose PUG mode in Companion **before** the pull. Only the uploader can browse **My PUGs** and its leaderboard. Anyone with a shared review link can still see that report, its participants' progression and adjacent attempts that night. Pickup logs get the same AI notes as guild raids. They never feed guild standings or weekly stories. Other uploaders choose their own sharing settings.
 
 **Events.** Each event on the site gets a Discord event and a thread in the events forum. The thread has Going, Maybe
 and Can't buttons, so members can sign up from either place. Edits on the site reach Discord in about 15 seconds,
