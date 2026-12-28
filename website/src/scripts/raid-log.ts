@@ -116,7 +116,8 @@ export function raidLog(signal: AbortSignal): void {
   let page = 1;
   let hidden = false;
   let selected: SoftresRun | null = null;
-  let wanted = params.get("raid");
+  // The raid someone asked for, by link or by click. Only that goes in the address: opening the page picks the latest.
+  let chosen = params.get("raid") ?? "";
   let player = params.get("player") ?? "";
   let drops: SoftresRunLoot[] | null = null;
   let listRequest = 0;
@@ -128,7 +129,7 @@ export function raidLog(signal: AbortSignal): void {
     if (view === "loot") {
       url.searchParams.set("view", "loot");
       if (player) url.searchParams.set("player", player);
-    } else if (selected) url.searchParams.set("raid", selected.code);
+    } else if (chosen) url.searchParams.set("raid", chosen);
     history.replaceState(history.state, "", url);
   }
 
@@ -173,7 +174,6 @@ export function raidLog(signal: AbortSignal): void {
       row.setAttribute("aria-current", String(row.dataset.code === run?.code));
     }
     detail.hidden = !run;
-    remember();
     if (!run) return;
     let html: string;
     try {
@@ -228,11 +228,14 @@ export function raidLog(signal: AbortSignal): void {
           : hidden
             ? "Nothing is hidden."
             : "No raids yet. One appears here once its leader's addon sends the loot or marks a boss down.";
-      const keep = runs.find((run) => run.code === (selected?.code ?? wanted));
+      const keep = runs.find((run) => run.code === (selected?.code ?? chosen));
       renderRuns();
       if (page > 1 && selected) return;
-      wanted = null;
       const next = keep ?? runs[0] ?? null;
+      if (chosen && next?.code !== chosen) {
+        chosen = "";
+        remember();
+      }
       if (next?.code !== selected?.code || !next) await select(next);
       else select(next).catch(() => {});
     } catch (err) {
@@ -246,7 +249,10 @@ export function raidLog(signal: AbortSignal): void {
     (event) => {
       const code = (event.target as Element).closest<HTMLElement>(".log-row")?.dataset.code;
       const run = runs.find((candidate) => candidate.code === code);
-      if (run && run !== selected) void select(run);
+      if (!run || run === selected) return;
+      chosen = run.code;
+      remember();
+      void select(run);
     },
     on,
   );
@@ -380,7 +386,7 @@ export function raidLog(signal: AbortSignal): void {
     (event) => {
       const code = (event.target as Element).closest<HTMLElement>(".drop-raid")?.dataset.code;
       if (!code) return;
-      wanted = code;
+      chosen = code;
       selected = null;
       hidden = false;
       page = 1;

@@ -1,5 +1,5 @@
 // The Ledger: past raids on the left, the chosen one on the right, and everything won by player.
-import { MEMBER, OFFICER, SOFTRES_SHEET } from "./data";
+import { MEMBER, OFFICER } from "./data";
 import { expect, test } from "./fixtures";
 
 test("a guild member walks through past raids and sees who got what", async ({ page, site }) => {
@@ -13,7 +13,7 @@ test("a guild member walks through past raids and sees who got what", async ({ p
   await expect(run.locator(".strip-boss")).toHaveCount(4);
   await expect(run.locator(".recap-loot").first()).toContainText(/Wyr'raendor.*Legs Behindhead.*SR roll 87/s);
   await expect(run.getByRole("button", { name: "Hide" })).toBeHidden();
-  await expect(page).toHaveURL(`/ledger/?raid=${SOFTRES_SHEET.code}`);
+  await expect(page).toHaveURL("/ledger/");
   await page.screenshot({ path: test.info().outputPath("raid.png") });
 
   // One player, then one boss, then neither.
@@ -64,6 +64,7 @@ test("loot by player, and from a drop back to its raid", async ({ page, site }) 
   await expect(drops).toContainText(/Seed of Unreason.*Disenchanted/s);
   await drops.getByRole("button", { name: /Open Hyjal Summit/ }).click();
   await expect(page.locator("#run-title")).toHaveText("Hyjal Summit");
+  await expect(page).toHaveURL(/\/ledger\/\?raid=\w+$/);
   await expect(page.getByRole("tab", { name: "Raids" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#run-list .log-row")).toHaveCount(20);
 });

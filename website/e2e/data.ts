@@ -4282,10 +4282,11 @@ export const SOFTRES_RECAP_SHORT: SoftresRecap = {
   ...SOFTRES_RECAP,
   bosses: SOFTRES_RECAP.bosses
     .filter((boss) => boss.name === "Bandalar")
-    .map((boss) => ({
-      ...boss,
-      loot: boss.loot.map((drop) => ({ ...drop, character: "Zed Zeta", wow_class: "mage" })),
-    })),
+    .map((boss) =>
+      Object.assign({}, boss, {
+        loot: boss.loot.map((drop) => Object.assign({}, drop, { character: "Zed Zeta", wow_class: "mage" as const })),
+      }),
+    ),
 };
 
 export const SOFTRES_SHEETS: SoftresSheetSummary[] = [
