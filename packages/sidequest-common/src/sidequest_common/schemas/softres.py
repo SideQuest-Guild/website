@@ -640,7 +640,9 @@ class SoftresRecapBoss(BaseModel):
     fight_ms: int | None = None
     pulls: int = Field(description="Recorded attempts, the kill included.")
     best_pct: float | None = Field(default=None, description="Lowest boss health reached, when it wasn't killed.")
-    pull_id: str | None = Field(default=None, description="The kill's pull review; guild members only.")
+    pull_id: str | None = Field(
+        default=None, description="The kill's pull review, or else the closest attempt's; guild members only."
+    )
     loot: list[SoftresLoot]
 
 
@@ -650,6 +652,10 @@ class SoftresRecap(BaseModel):
     started_at: datetime | None
     ended_at: datetime | None
     bosses: list[SoftresRecapBoss]
+    report_id: str | None = Field(
+        default=None,
+        description="A pull to open the night's raid report from; guild members only, `null` with no pulls.",
+    )
 
 
 class SoftresRun(BaseModel):

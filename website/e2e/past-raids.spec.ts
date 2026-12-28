@@ -13,6 +13,15 @@ test("a guild member walks through past raids and sees who got what", async ({ p
   await expect(run.locator(".strip-boss")).toHaveCount(4);
   await expect(run.locator(".recap-loot").first()).toContainText(/Wyr'raendor.*Legs Behindhead.*SR roll 87/s);
   await expect(run.getByRole("button", { name: "Hide" })).toBeHidden();
+  await expect(run.getByRole("link", { name: "Raid report" })).toHaveAttribute(
+    "href",
+    "/pulls/pull/?id=recap-kill-pull&fights=kills",
+  );
+  await expect(run.locator('[data-boss="Bandalar"]').getByRole("link", { name: "Pull review" })).toHaveCount(1);
+  await expect(run.locator('[data-boss="Elder Minderel"]').getByRole("link", { name: "Best pull" })).toHaveAttribute(
+    "href",
+    /recap-best-pull/,
+  );
   await expect(page).toHaveURL("/ledger/");
   await page.screenshot({ path: test.info().outputPath("raid.png") });
 
@@ -31,6 +40,7 @@ test("a guild member walks through past raids and sees who got what", async ({ p
   await list.getByRole("button", { name: /Onyxia's Lair/ }).click();
   await expect(run.locator("h3").first()).toHaveText("Onyxia's Lair");
   await expect(run.locator(".strip-boss")).toHaveCount(1);
+  await expect(run.getByRole("link", { name: "Raid report" })).toBeHidden(); // no pulls were uploaded for it
   await expect(page).toHaveURL("/ledger/?raid=run00002");
   await page.reload();
   await expect(run.locator("#run-title")).toHaveText("Onyxia's Lair");

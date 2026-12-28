@@ -4131,6 +4131,7 @@ const recapTime = (hour: number, minute: number) => `2026-12-24T${String(hour).p
 export const SOFTRES_RECAP: SoftresRecap = {
   started_at: recapTime(5, 45),
   ended_at: null,
+  report_id: "recap-kill-pull",
   bosses: [
     {
       name: "Ancient of Decay",
@@ -4206,7 +4207,7 @@ export const SOFTRES_RECAP: SoftresRecap = {
       fight_ms: null,
       pulls: 5,
       best_pct: 14.5,
-      pull_id: null,
+      pull_id: "recap-best-pull",
       loot: [],
     },
     {
@@ -4280,6 +4281,7 @@ export const SOFTRES_RUN_LOOT: SoftresRunLoot[] = SOFTRES_RECAP.bosses
 /** The second raid: one boss both nights killed, and one winner. */
 export const SOFTRES_RECAP_SHORT: SoftresRecap = {
   ...SOFTRES_RECAP,
+  report_id: null,
   bosses: SOFTRES_RECAP.bosses
     .filter((boss) => boss.name === "Bandalar")
     .map((boss) =>

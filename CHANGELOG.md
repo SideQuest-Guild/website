@@ -3,7 +3,7 @@
 ## Unreleased
 
 - The Ledger is one screen instead of a long scroll. Pick a past raid to see its bosses in kill order with what they
-  dropped, then a boss or a player to see only their loot. **Loot** lists everything won, by player. Guild members only.
+  dropped, then a boss or a player to see only their loot. Each raid links its raid report and pull reviews. **Loot** lists everything won, by player. Guild members only.
 - Whoever ran a raid, or an officer, can hide it from the Ledger and bring it back. Raids where nothing died and nobody
   won anything are left out.
 - SQL standings, rules and the calculator are off the Ledger until the guild decides on SQL.

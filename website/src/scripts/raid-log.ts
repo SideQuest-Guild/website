@@ -176,8 +176,14 @@ export function raidLog(signal: AbortSignal): void {
     detail.hidden = !run;
     if (!run) return;
     let html: string;
+    let report = "";
     try {
-      html = recapHtml(await fetchRecap(run.code));
+      const recap = await fetchRecap(run.code);
+      html = recapHtml(recap);
+      if (recap.report_id) {
+        const fights = recap.bosses.some((boss) => boss.killed_at) ? "kills" : "all";
+        report = `/pulls/pull/?id=${encodeURIComponent(recap.report_id)}&fights=${fights}`;
+      }
     } catch (err) {
       if (signal.aborted) return;
       html = `<p class="status" data-tone="error">${escapeHtml(statusMessage(err))}</p>`;
@@ -193,6 +199,9 @@ export function raidLog(signal: AbortSignal): void {
         count(run.awarded, "drop"),
       ].join(" · ");
       el<HTMLAnchorElement>("run-sheet").href = `/softres/sheet/?id=${encodeURIComponent(run.code)}`;
+      const reportLink = el<HTMLAnchorElement>("run-report");
+      reportLink.hidden = !report;
+      reportLink.href = report;
       hideBtn.hidden = !run.can_manage;
       hideBtn.textContent = hidden ? "Show again" : "Hide";
       body.removeAttribute("data-focus");

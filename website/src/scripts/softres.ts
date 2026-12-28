@@ -290,12 +290,19 @@ export type SoftresRecapBoss = {
   fight_ms: number | null;
   pulls: number;
   best_pct: number | null;
+  /** The kill, or else the closest attempt. */
   pull_id: string | null;
   loot: SoftresLoot[];
 };
 
 /** `GET /api/softres/{code}/recap`: bosses in the order they died, each with who got what. */
-export type SoftresRecap = { started_at: string | null; ended_at: string | null; bosses: SoftresRecapBoss[] };
+export type SoftresRecap = {
+  started_at: string | null;
+  ended_at: string | null;
+  bosses: SoftresRecapBoss[];
+  /** A pull to open the night's raid report from. */
+  report_id: string | null;
+};
 
 export type SoftresSheetSummary = Pick<
   SoftresSheet,

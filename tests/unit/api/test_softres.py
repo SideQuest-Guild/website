@@ -2234,13 +2234,17 @@ async def test_recap_lists_bosses_in_kill_order_with_who_got_what(
     assert other["loot"][0]["icon"] is None
     assert (minderel["down"], minderel["pulls"], minderel["best_pct"]) == (False, 2, 14.5)
     assert (other["encounter"], other["loot"][0]["name"]) == (False, "Mystery Ring")
-    assert decay["pull_id"]
+    async with db_sessionmaker() as session:
+        ids = {pull.started_at: pull.public_id for pull in (await session.scalars(select(PullRow))).all()}
+    assert (decay["pull_id"], minderel["pull_id"]) == (ids[_at(10)], ids[_at(70)])  # the kill, and the closest attempt
+    assert recap["report_id"] == ids[_at(30)]  # the raid's last kill
     assert datetime.fromisoformat(recap["started_at"]) == _at(0)
 
     async with AsyncTestClient(app=new_softres_app()) as visitor:
         public = (await visitor.get(f"/api/softres/{code}/recap")).json()
     assert [boss["name"] for boss in public["bosses"]] == names
     assert all(boss["pull_id"] is None for boss in public["bosses"])
+    assert public["report_id"] is None
 
 
 async def test_ending_a_raid_locks_the_sheet_marks_kills_and_can_be_undone(

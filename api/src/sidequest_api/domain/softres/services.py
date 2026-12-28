@@ -2228,6 +2228,9 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 )
             return groups[name]
 
+        in_guild = member is not None and member.is_guild_member
+        # The newest kill, else the newest pull: the raid report covers the whole night from any of them.
+        report = next((pull for pull in reversed(pulls) if pull.success), pulls[-1] if pulls else None)
         first_seen: dict[str, datetime] = {}
         for pull in pulls:
             boss = group(_pull_boss(pull))
@@ -2238,9 +2241,10 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             if pull.success:
                 boss.down, boss.best_pct, boss.fight_ms = True, None, pull.fight_ms
                 boss.killed_at = pull.started_at + timedelta(milliseconds=pull.fight_ms)
-                boss.pull_id = pull.public_id if member is not None and member.is_guild_member else None
-            elif pull.boss_hp_pct_end is not None:
-                boss.best_pct = min(pull.boss_hp_pct_end, boss.best_pct if boss.best_pct is not None else 100.0)
+                boss.pull_id = pull.public_id if in_guild else None
+            elif pull.boss_hp_pct_end is not None and (boss.best_pct is None or pull.boss_hp_pct_end < boss.best_pct):
+                boss.best_pct = pull.boss_hp_pct_end
+                boss.pull_id = pull.public_id if in_guild else None
 
         for row in sorted(rows, key=lambda row: row["at"]):
             boss = group(_drop_boss(sources, row["id"]))
@@ -2257,7 +2261,12 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             return (0 if boss.encounter else 1, when.timestamp() if when else float("inf"))
 
         started = min(first_seen.values(), default=None)
-        return SoftresRecap(started_at=started, ended_at=ended_at, bosses=sorted(groups.values(), key=position))
+        return SoftresRecap(
+            started_at=started,
+            ended_at=ended_at,
+            bosses=sorted(groups.values(), key=position),
+            report_id=report.public_id if report is not None and in_guild else None,
+        )
 
     # --- Identity ----------------------------------------------------------------------------------------------
 

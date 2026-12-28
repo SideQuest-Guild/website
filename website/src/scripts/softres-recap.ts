@@ -51,7 +51,9 @@ export function recapBossHtml(boss: SoftresRecapBoss, time: Intl.DateTimeFormat)
     facts.push(`${boss.pulls} ${boss.pulls === 1 ? "pull" : "pulls"}${best}`);
   }
   if (boss.pull_id) {
-    facts.push(`<a href="/pulls/pull/?id=${encodeURIComponent(boss.pull_id)}">Pull review</a>`);
+    facts.push(
+      `<a href="/pulls/pull/?id=${encodeURIComponent(boss.pull_id)}">${boss.killed_at ? "Pull review" : "Best pull"}</a>`,
+    );
   }
   const when = boss.killed_at
     ? `<time datetime="${boss.killed_at}">${time.format(new Date(boss.killed_at))}</time>`
