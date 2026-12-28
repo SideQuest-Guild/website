@@ -338,6 +338,16 @@ async def test_a_character_page_is_fetched_once_then_served_from_the_database(
     assert sheet["hunter_pets"] == []
 
 
+async def test_a_pet_the_client_cannot_read_does_not_hide_the_rest_of_the_page(
+    characters_client: AsyncTestClient, battlenet: dict
+) -> None:
+    battlenet["profile_overrides"][TERRORSKULL] = {"collections/pets": {"pets": [{"id": 1}, {"id": 2}, {"id": 3}]}}
+    page = (await characters_client.get(f"/api/characters/{TERRORSKULL}")).json()
+    assert page["profile_found"]
+    assert len(page["sheet"]["gear"]) == 11
+    assert page["sheet"]["pets"] == 3
+
+
 async def test_a_hunters_sheet_lists_tamed_pets_active_first(
     characters_client: AsyncTestClient, battlenet: dict
 ) -> None:

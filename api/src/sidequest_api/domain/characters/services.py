@@ -18,7 +18,7 @@ from advanced_alchemy.repository import SQLAlchemyAsyncRepository
 from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
 from litestar.exceptions import NotFoundException
 from sqlalchemy import delete, func, or_, select
-from wow import NotFoundError, WowError
+from wow import APIResponseValidationError, NotFoundError, WowError
 
 from sidequest_api.domain.characters.battlenet_recipes import translate_recipe
 from sidequest_api.domain.characters.recognition import pending_recognition
@@ -340,6 +340,21 @@ async def _optional[T](request: Awaitable[T]) -> T | None:
         return None
 
 
+async def _count(request: Awaitable[object], field: str) -> int:
+    """How many entries a collection document has, or 0 if Battle.net has none (404).
+
+    Only the count is shown, so one entry the client can't read (a Worg Pup has no ``creature_display``) must not cost
+    the character's whole page.
+    """
+    try:
+        return len(getattr(await request, field))
+    except NotFoundError:
+        return 0
+    except APIResponseValidationError as exc:
+        logger.warning("Counting %s without reading them: %s", field, exc)
+        return len(exc.response.json().get(field, ()))
+
+
 async def fetch_character(game_data: AsyncClient, slug: str) -> tuple[dict[str, object], CharacterProfessions | None]:
     """A character's column values and character sheet, built from all its profile documents.
 
@@ -359,16 +374,16 @@ async def fetch_character(game_data: AsyncClient, slug: str) -> tuple[dict[str, 
             reputations = group.create_task(_optional(characters.reputations(slug)))
             pvp = group.create_task(_optional(characters.pvp_summary(slug)))
             achievements = group.create_task(_optional(characters.achievements(slug)))
-            mounts = group.create_task(_optional(characters.mounts(slug)))
-            pets = group.create_task(_optional(characters.pets(slug)))
-            toys = group.create_task(_optional(characters.toys(slug)))
+            mounts = group.create_task(_count(characters.mounts(slug), "mounts"))
+            pets = group.create_task(_count(characters.pets(slug), "pets"))
+            toys = group.create_task(_count(characters.toys(slug), "toys"))
             completed = group.create_task(_optional(characters.completed_quests(slug)))
             pet_stable = group.create_task(_optional(characters.hunter_pets(slug)))
     except* WowError as failures:
         # Callers catch the WowError itself, not the ExceptionGroup a TaskGroup wraps it in.
         raise failures.exceptions[0] from None
     trees = talent_trees(specializations.result())
-    mounts_doc, pets_doc, toys_doc, completed_doc = mounts.result(), pets.result(), toys.result(), completed.result()
+    completed_doc = completed.result()
     sheet = CharacterSheet(
         gear=_gear(equipment.result()),
         stats=_stats(statistics.result()),
@@ -377,9 +392,9 @@ async def fetch_character(game_data: AsyncClient, slug: str) -> tuple[dict[str, 
         reputations=_reputations(reputations.result()),
         recent_achievements=_recent_achievements(achievements.result()),
         hunter_pets=_hunter_pets(pet_stable.result()),
-        mounts=len(mounts_doc.mounts) if mounts_doc is not None else 0,
-        pets=len(pets_doc.pets) if pets_doc is not None else 0,
-        toys=len(toys_doc.toys) if toys_doc is not None else 0,
+        mounts=mounts.result(),
+        pets=pets.result(),
+        toys=toys.result(),
         quests_completed=len(completed_doc.quests) if completed_doc is not None else None,
     )
     pvp_doc = pvp.result()
@@ -520,6 +535,7 @@ class CharactersService(SQLAlchemyAsyncRepositoryService[BattlenetCharacter]):
             raise NotFoundException(self._missing_message(slug)) from exc
         except WowError as exc:
             if stored is not None:
+                logger.warning("Showing the stored copy of %s: %s", slug, exc)
                 return stored
             raise battlenet_error(exc) from exc
 

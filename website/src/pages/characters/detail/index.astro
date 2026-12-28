@@ -385,8 +385,10 @@ const tabs = [
         requireElement("char-gear-section").hidden = true;
         for (const id of ["tab-skills", "tab-reputations", "tab-records"]) requireElement(id).hidden = true;
         noProfileEl.hidden = false;
-        noProfileEl.textContent =
-          "Battle.net hasn't published this character's profile yet. It does so some time after the character logs out.";
+        // Never fetched: Battle.net failed, or answered with something the site couldn't read.
+        noProfileEl.textContent = c.fetched_at
+          ? "Battle.net hasn't published this character's profile yet. It does so some time after the character logs out."
+          : "We couldn't load this character from Battle.net. Try again in a few minutes.";
         return;
       }
 
