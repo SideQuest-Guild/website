@@ -105,6 +105,7 @@ import type {
   SoftresIdentity,
   SoftresRaid,
   SoftresRecap,
+  SoftresRun,
   SoftresSheet,
   SoftresSheetSummary,
 } from "../src/scripts/softres";
@@ -4104,6 +4105,7 @@ export const SOFTRES_SHEET: SoftresSheet = {
   reserves_per_player: 2,
   allow_double: true,
   hide_reserves: false,
+  require_sign_in: false,
   locked: false,
   locked_at: null,
   note: "Bring flasks and be on time.",
@@ -4234,6 +4236,36 @@ export const SOFTRES_RECAP: SoftresRecap = {
     },
   ],
 };
+
+const softresRun = (n: number, run: Partial<SoftresRun> = {}): SoftresRun => ({
+  code: `run${String(n).padStart(5, "0")}`,
+  title: `Raid ${n}`,
+  raid: "hyjal-summit",
+  raid_name: "Hyjal Summit",
+  leader_name: "Wanderer",
+  at: recapTime(5, 45),
+  ended: true,
+  reserves_per_player: 2,
+  entry_count: 20,
+  bosses_down: 2,
+  boss_count: 12,
+  awarded: 3,
+  disenchanted: 1,
+  ...run,
+});
+/** The guild's past raids, newest first: two pages of them. */
+export const SOFTRES_RUNS: SoftresRun[] = [
+  softresRun(1, { code: SOFTRES_SHEET.code, title: "Friday 2 SR" }),
+  softresRun(2, {
+    raid: "onyxias-lair",
+    raid_name: "Onyxia's Lair",
+    bosses_down: 1,
+    boss_count: 1,
+    awarded: 1,
+    disenchanted: 0,
+  }),
+  ...Array.from({ length: 20 }, (_, i) => softresRun(i + 3)),
+];
 
 export const SOFTRES_SHEETS: SoftresSheetSummary[] = [
   {

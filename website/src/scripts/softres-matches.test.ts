@@ -29,6 +29,7 @@ function sheet(entries: SoftresSheet["entries"] = []): SoftresSheet {
     downed_bosses: [],
     boss_plan: null,
     extra_items: [],
+    require_sign_in: false,
     leader_name: "Leader",
     can_manage: false,
     entry_count: entries.length,

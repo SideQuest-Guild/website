@@ -57,6 +57,7 @@ from sidequest_common.schemas import (
     SoftresNameMatch,
     SoftresRaid,
     SoftresRecap,
+    SoftresRunPage,
     SoftresSheet,
     SoftresSheetCreate,
     SoftresSheetFromDiscord,
@@ -73,6 +74,9 @@ NOT_AN_OWNER = ResponseSpec(None, description="You are not this sheet's creator 
 SHEET_NOT_FOUND = ResponseSpec(None, description="Unknown sheet code.")
 LOCKED = ResponseSpec(None, description="The sheet is locked.")
 TAKEN = ResponseSpec(None, description="Another entry already has this character's name on this sheet.")
+SIGN_IN_REQUIRED = ResponseSpec(
+    None, description="This sheet needs a Discord or Battle.net identity to save a soft reserve."
+)
 DISCORD_BUSY = ResponseSpec(None, description="A Discord group is already requested or running for this sheet.")
 _NOT_SITE_GUILD = ResponseSpec(None, description="This guild_id is not the SideQuest server.")
 _NOT_SITE_GUILD_OR_SHEET = ResponseSpec(
@@ -302,6 +306,33 @@ class SoftresController(Controller):
         web_settings: NamedDependency[WebSettings],
     ) -> list[SoftresSheetSummary]:
         return await softres_service.list_sheets(current_member, officer_role_ids=web_settings.OFFICER_ROLE_IDS)
+
+    @get(
+        "/runs",
+        operation_id="ListSoftresRuns",
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER},
+        summary="List past soft-reserve raids",
+        description=(
+            "Returns raids guild members ran on soft reserves, newest first: every sheet with recorded loot or a raid "
+            "that was ended. Guild members only, since sheets are otherwise reached by their link."
+        ),
+        response_description="One page of raids.",
+    )
+    async def list_runs(
+        self,
+        *,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],  # noqa: ARG002 - the member guard: signed in and in the guild
+        raid: Annotated[
+            str | None, Parameter(description="Only this raid's slug, such as `hyjal-summit`.", max_length=40)
+        ] = None,
+        q: Annotated[
+            str | None, Parameter(description="Only raids where this item dropped or this player won.", max_length=60)
+        ] = None,
+        page: Annotated[int, Parameter(description="Starts at 1.", ge=1, le=1000)] = 1,
+    ) -> SoftresRunPage:
+        return await softres_service.list_runs(raid=raid, query=q, page=page)
 
     @get(
         "/deleted",
@@ -593,15 +624,18 @@ class SoftresController(Controller):
     @put(
         "/{code:str}/entry",
         operation_id="PutSoftresEntry",
-        responses={404: SHEET_NOT_FOUND, 409: LOCKED},
+        responses={403: SIGN_IN_REQUIRED, 404: SHEET_NOT_FOUND, 409: LOCKED},
         summary="Reserve or change my soft reserve",
         description=(
             "Creates or replaces the viewer's own entry, identified by signed-in member, soft-reserves Battle.net "
             "session, or `X-Softres-Token`. 409 `locked` once the sheet is locked. 400 if `items` is empty, over "
-            "`reserves_per_player`, names an unknown or hard-reserved item, or repeats an item without "
-            "`allow_double`. 409 `taken` if another entry already has this name, unless the save is Battle.net-"
-            "verified and the existing entry with that name is not. Only a brand-new typed (unverified) entry's "
-            "response carries a new `token`, which the page keeps for `X-Softres-Token` on later requests."
+            "`reserves_per_player` (plus any bonus reserves), names an unknown or hard-reserved item, repeats an "
+            "item without `allow_double` or over its `limits.copies`, is over an item's player cap, is restricted "
+            "to other classes, or the viewer's class can't use it under `limits.usable`. 403 if the sheet requires "
+            "a Discord or Battle.net identity and the viewer has neither. 409 `taken` if another entry already "
+            "has this name, unless the save is Battle.net-verified and the existing entry with that name is not. "
+            "Only a brand-new typed (unverified) entry's response carries a new `token`, which the page keeps for "
+            "`X-Softres-Token` on later requests."
         ),
         response_description="The saved entry, and a new token if it was just created without Discord/Battle.net.",
     )
@@ -614,11 +648,12 @@ class SoftresController(Controller):
         optional_member: NamedDependency[Member | None],
         softres_battlenet: NamedDependency[SoftresBattlenetSession | None],
         web_settings: NamedDependency[WebSettings],
+        wowsims_dir: NamedDependency[Path],
         token: _SOFTRES_TOKEN_HEADER = None,
     ) -> SoftresEntryResult:
         sheet = await softres_service.get_sheet(code)
         entry, new_token = await softres_service.put_entry(
-            sheet, data, member=optional_member, battlenet=softres_battlenet, token=token
+            sheet, data, member=optional_member, battlenet=softres_battlenet, token=token, wowsims_dir=wowsims_dir
         )
         manager = await softres_service.can_manage(sheet, optional_member, web_settings.OFFICER_ROLE_IDS)
         return SoftresEntryResult(entry=await softres_service.entry_schema(entry, reveal=manager), token=new_token)

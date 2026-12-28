@@ -10,6 +10,7 @@ import { formatVideoTime, stopId } from "../../../data/dungeons";
 import { RAID_GUIDES } from "../../../data/raids";
 import "../../../styles/addon-tooltip.css";
 import "../../../styles/room-softres.css";
+import "../../../styles/recap.css";
 
 // A boss's anchor and video timestamp on its raid guide, keyed by raid slug then lowercased boss name (or alias),
 // for the loot table's Guide and Video links. Built at build time from RAID_GUIDES so the sheet's client
@@ -255,18 +256,30 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           </select>
         </div>
         <fieldset class="hr-kinds" id="hr-kinds">
-          <legend>Hard reserve every</legend>
-          <div class="softres-checks">
-            {Object.entries(HARD_KINDS).map(([kind, label]) => (
-              <label class="field-check">
-                <input type="checkbox" value={kind} />
-                {label}
-              </label>
+          <legend>Every drop of a type</legend>
+          <div class="hr-kind-fields">
+            {[...Object.entries(HARD_KINDS), ["cheap", "Greens & blues"]].map(([kind, label]) => (
+              <div class="field">
+                <label for={`kind-${kind}`}>{label}</label>
+                <select id={`kind-${kind}`} data-kind={kind}>
+                  <option value="">Players can reserve</option>
+                  <option value="hr">Hard reserved</option>
+                  <option value="de">For disenchant</option>
+                </select>
+              </div>
             ))}
+            <div class="field">
+              <label for="why-hr">Why hard reserved</label>
+              <input id="why-hr" type="text" maxlength="40" placeholder="Repair bot and flasks" />
+            </div>
+            <div class="field">
+              <label for="why-de">Why disenchant</label>
+              <input id="why-de" type="text" maxlength="40" placeholder="Shards for the repair bot" />
+            </div>
           </div>
           <p class="aside">
             Works by item type in the SideQuest addon, including drops not listed here. Anything a player already
-            reserved still goes to a roll.
+            reserved still goes to a roll. The reason is posted with the items in game.
           </p>
         </fieldset>
       </div>
@@ -314,6 +327,48 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           </nav>
         </aside>
       </div>
+      <dialog class="item-rules" id="item-rules" aria-labelledby="item-rules-name">
+        <form class="form" id="item-rules-form">
+          <h3 id="item-rules-name"></h3>
+          <div class="field">
+            <label for="item-fate">Who can have it</label>
+            <select id="item-fate">
+              <option value="">Players can reserve it</option>
+              <option value="hr">Hard reserved</option>
+              <option value="de">For disenchant</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="item-note">Note</label>
+            <input id="item-note" type="text" maxlength="40" placeholder="Who or what it's for" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="item-cap">Players who may reserve it</label>
+            <input id="item-cap" type="number" min="1" max="40" />
+          </div>
+          <fieldset id="item-classes">
+            <legend>Only these classes</legend>
+            <div>
+              {CLASSES.map((c) => (
+                <label class={`field-check cls-${c}`}>
+                  <input type="checkbox" value={c.toUpperCase()} />
+                  {c.charAt(0).toUpperCase() + c.slice(1)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p class="aside">With no class ticked, every class can reserve it.</p>
+          <div class="form-actions">
+            <button type="submit" class="btn">
+              Save
+            </button>
+            <button type="button" class="btn-quiet" id="item-rules-cancel">
+              Cancel
+            </button>
+          </div>
+          <p class="status" id="item-rules-status" role="status" aria-live="polite"></p>
+        </form>
+      </dialog>
       <script type="application/json" id="raid-guide-lookup" set:html={JSON.stringify(RAID_GUIDE_LOOKUP)}></script>
     </section>
 
@@ -429,6 +484,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         <button type="button" aria-controls="settings-form" aria-expanded="false">
           Settings
         </button>
+        <button type="button" aria-controls="bonus-panel" aria-expanded="false">
+          Extra reserves
+        </button>
         <button type="button" aria-controls="helpers-panel" aria-expanded="false">
           Helpers
         </button>
@@ -465,6 +523,41 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         <p class="status" id="helpers-status" role="status" aria-live="polite"></p>
         <ul id="helper-list"></ul>
       </div>
+      <div id="bonus-panel" hidden>
+        <p class="aside">
+          Give a player, class or role more reserves than the rest. They add up. A role comes from the spec picked with
+          the reserve.
+        </p>
+        <form class="form" id="bonus-form">
+          <div class="form-row token-form">
+            <div class="field">
+              <label for="bonus-who">Who</label>
+              <select id="bonus-who">
+                <option value="player">One player</option>
+                <option value="role:tank">Tanks</option>
+                <option value="role:healer">Healers</option>
+                <option value="role:dps">Damage</option>
+                {CLASSES.map((c) => (
+                  <option value={`class:${c.toUpperCase()}`}>{c.charAt(0).toUpperCase() + c.slice(1)}s</option>
+                ))}
+              </select>
+            </div>
+            <div class="field" id="bonus-player-field">
+              <label for="bonus-player">Character</label>
+              <input id="bonus-player" type="text" maxlength="24" placeholder="First Surname" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="bonus-count">Extra reserves</label>
+              <input id="bonus-count" type="number" min="1" max="8" value="1" required />
+            </div>
+            <button type="submit" class="btn-quiet">
+              Add
+            </button>
+          </div>
+        </form>
+        <p class="status" id="bonus-status" role="status" aria-live="polite"></p>
+        <ul class="bonus-list" id="bonus-list"></ul>
+      </div>
       <form id="settings-form" class="form softres-form" hidden>
         <div class="softres-fields">
           <div class="field">
@@ -488,6 +581,16 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
             <input id="set-locks" type="datetime-local" />
           </div>
         </div>
+        <div class="softres-limits">
+          <div class="field">
+            <label for="set-cap">Players per item</label>
+            <input id="set-cap" type="number" min="1" max="40" placeholder="Any number" />
+          </div>
+          <div class="field">
+            <label for="set-copies">Same item, per player</label>
+            <input id="set-copies" type="number" min="1" max="12" placeholder="Up to their SRs" />
+          </div>
+        </div>
         <div class="softres-checks">
           <label class="field-check" for="set-allow-double">
             <input id="set-allow-double" type="checkbox" />
@@ -496,6 +599,14 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           <label class="field-check" for="set-hide">
             <input id="set-hide" type="checkbox" />
             Hide reserves until locked
+          </label>
+          <label class="field-check" for="set-usable">
+            <input id="set-usable" type="checkbox" />
+            Only items their class can use
+          </label>
+          <label class="field-check" for="set-sign-in">
+            <input id="set-sign-in" type="checkbox" />
+            Sign in to reserve, one character each
           </label>
         </div>
         <div class="field">
@@ -579,15 +690,16 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
   } from "../../../scripts/api";
   import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../../scripts/items";
   import { onPage } from "../../../scripts/page";
+  import { characterHtml, recapBossHtml } from "../../../scripts/softres-recap";
   import { reserveGuide } from "../../../scripts/softres-guide";
   import { fillSpecs } from "../../../scripts/softres-spec";
   import { sheetHelpers } from "../../../scripts/softres-helpers";
+  import { sheetLimits } from "../../../scripts/softres-limits";
   import { bossOrder, SKULL } from "../../../scripts/softres-plan";
   import {
     applySoftresAddonPayload,
     clearSoftresToken,
     downloadSoftresCsv,
-    parseCharacterSlug,
     parseItemIdInput,
     raidItemMap,
     saveMySoftresEntry,
@@ -595,7 +707,13 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     fetchSoftresSheet,
     lateLimit,
     pickLimit,
-    ruleLines,
+    bonusReserves,
+    fateText,
+    itemFate,
+    itemRules,
+    limitLines,
+    pickBlocked,
+    typeLines,
     startSoftresDiscord,
     type SoftresBoss,
     type SoftresBossPlan,
@@ -604,12 +722,11 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     type SoftresEntry,
     type SoftresEntryBody,
     type SoftresHardKind,
+    type SoftresLimits,
     type SoftresIdentity,
     type SoftresItem,
-    type SoftresLoot,
     type SoftresRaid,
     type SoftresRecap,
-    type SoftresRecapBoss,
     type SoftresSettingsBody,
     type SoftresSheet,
   } from "../../../scripts/softres";
@@ -671,15 +788,6 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       ? `<img src="https://wow.zamimg.com/images/wow/icons/medium/${encodeURIComponent(item.icon)}.jpg" alt="" width="24" height="24" loading="lazy" />`
       : "";
     return `<span class="softres-item-tile q-${quality}">${icon}${itemLink(id, item.name, quality)}</span>`;
-  }
-
-  /** A character's name in its class color, linked to its page when the name has a surname to look it up by. */
-  function characterHtml(name: string, wowClass: CharClass | null | undefined): string {
-    const cls = `softres-character${wowClass ? ` cls-${wowClass}` : ""}`;
-    const slug = parseCharacterSlug(name);
-    return slug
-      ? `<a class="${cls}" href="/characters/detail/?slug=${encodeURIComponent(slug)}">${escapeHtml(name)}</a>`
-      : `<span class="${cls}">${escapeHtml(name)}</span>`;
   }
 
   const SHEET_ACTIONS: Partial<Record<SoftresChange["action"], string>> = {
@@ -827,65 +935,6 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       .join("");
   }
 
-  function recapLootHtml(loot: SoftresLoot, time: Intl.DateTimeFormat): string {
-    const quality = qualityClass(loot.quality);
-    const icon = loot.icon
-      ? `<img src="https://wow.zamimg.com/images/wow/icons/large/${encodeURIComponent(loot.icon)}.jpg" alt="" width="40" height="40" loading="lazy" />`
-      : "";
-    const winner = loot.character
-      ? characterHtml(loot.character, loot.wow_class)
-      : `<strong>${loot.kind === "dropped" ? "Unclaimed" : "Disenchant"}</strong>`;
-    const how =
-      loot.kind === "traded"
-        ? `Traded by ${loot.from_character ?? "the raid"}`
-        : loot.kind === "looted"
-          ? "Looted, no roll recorded"
-          : loot.kind === "de"
-            ? (loot.detail ?? "Set aside")
-            : loot.kind === "dropped"
-              ? "Not handed out"
-              : (loot.detail ?? "Awarded");
-    return `
-      <li class="recap-loot">
-        <span class="recap-icon q-${quality}">${icon}</span>
-        <span class="recap-item softres-item-tile">${itemLink(loot.item_id, loot.name, quality)}<small>${escapeHtml(loot.slot)}</small></span>
-        <span class="recap-winner">${winner}<small>${escapeHtml(how)}</small></span>
-        <time datetime="${loot.at}">${time.format(new Date(loot.at))}</time>
-      </li>`;
-  }
-
-  function recapBossHtml(boss: SoftresRecapBoss, time: Intl.DateTimeFormat): string {
-    const facts: string[] = [];
-    if (boss.killed_at) {
-      facts.push(
-        boss.pulls === 1 ? "First pull" : `Pull ${boss.pulls}`,
-        `${Math.floor((boss.fight_ms ?? 0) / 60000)}:${String(Math.floor((boss.fight_ms ?? 0) / 1000) % 60).padStart(2, "0")} fight`,
-      );
-    } else if (boss.pulls > 0) {
-      const best = boss.best_pct === null ? "" : ` · best ${Math.round(boss.best_pct)}%`;
-      facts.push(`${boss.pulls} ${boss.pulls === 1 ? "pull" : "pulls"}${best}`);
-    }
-    if (boss.pull_id) {
-      facts.push(`<a href="/pulls/pull/?id=${encodeURIComponent(boss.pull_id)}">Pull review</a>`);
-    }
-    const when = boss.killed_at
-      ? `<time datetime="${boss.killed_at}">${time.format(new Date(boss.killed_at))}</time>`
-      : boss.encounter && !boss.down
-        ? "<span>Not killed</span>"
-        : "";
-    const loot =
-      boss.loot.length > 0
-        ? `<ul>${boss.loot.map((row) => recapLootHtml(row, time)).join("")}</ul>`
-        : boss.down
-          ? '<p class="aside">No loot recorded.</p>'
-          : "";
-    return `
-      <li class="recap-boss" data-down="${boss.down || !boss.encounter}">
-        <header><h3>${escapeHtml(boss.name)}</h3>${when}<p>${facts.join(" · ")}</p></header>
-        ${loot}
-      </li>`;
-  }
-
   /** Content for the share panel's Discord-group area: a start/retry/restart button, a "working on it" message
    * while the bot opens the group, or the ready invite + "open in Discord" link. The DOM id `discord-action-btn`
    * is reused by every state that needs a button (none/failed/ended); the handler is rebound after each render. */
@@ -967,7 +1016,11 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const planRows = requireElement("run-rows");
     const extraRule = requireElement<HTMLSelectElement>("extra-rule");
     const lateRule = requireElement<HTMLSelectElement>("late-rule");
-    const kindBoxes = Array.from(requireElement("hr-kinds").querySelectorAll("input"));
+    const kindSelects = Array.from(requireElement("hr-kinds").querySelectorAll("select"));
+    const whyInputs = {
+      hr: requireElement<HTMLInputElement>("why-hr"),
+      de: requireElement<HTMLInputElement>("why-de"),
+    };
     const planStatus = requireElement("plan-status");
     const raidGuideLookupEl = document.getElementById("raid-guide-lookup");
     const raidGuideLookup: Record<
@@ -1011,6 +1064,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     const setLocksInput = requireElement<HTMLInputElement>("set-locks");
     const setAllowDoubleInput = requireElement<HTMLInputElement>("set-allow-double");
     const setHideInput = requireElement<HTMLInputElement>("set-hide");
+    const setCapInput = requireElement<HTMLInputElement>("set-cap");
+    const setCopiesInput = requireElement<HTMLInputElement>("set-copies");
+    const setUsableInput = requireElement<HTMLInputElement>("set-usable");
+    const setSignInInput = requireElement<HTMLInputElement>("set-sign-in");
     const setNoteInput = requireElement<HTMLTextAreaElement>("set-note");
     const settingsStatusEl = requireElement("settings-status");
     const lockToggleBtn = requireElement<HTMLButtonElement>("lock-toggle-btn");
@@ -1108,6 +1165,52 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         renderAll();
       },
     });
+
+    /** Saves `edit` over the sheet's limits, leaving the rest of them alone. One at a time, each on top of the last. */
+    let savingLimits: Promise<unknown> = Promise.resolve();
+    function saveLimits(edit: (limits: SoftresLimits) => Partial<SoftresLimits>, rest: SoftresSettingsBody = {}) {
+      const save = savingLimits.then(async () => {
+        const current: SoftresLimits = sheet?.limits ?? { v: 1 };
+        const fresh = await apiFetch<SoftresSheet>(`/api/softres/${code}`, {
+          method: "PATCH",
+          body: JSON.stringify({ ...rest, limits: { ...current, ...edit(current) } }),
+          signal,
+        });
+        sheet = savingPlan && sheet ? { ...fresh, boss_plan: sheet.boss_plan } : fresh;
+        renderAll();
+      });
+      savingLimits = save.catch(() => {});
+      return save;
+    }
+    const limits = sheetLimits({ signal, sheet: () => sheet, save: saveLimits });
+
+    /** How many picks the character on screen may have. */
+    function myLimit(): number {
+      if (!sheet) return 0;
+      return pickLimit(sheet, characterInput.value, normalizeClass(classSelect.value), specSelect.value);
+    }
+
+    // What each class can use, asked for only when the leader limits reserves to that.
+    const usableItems = new Map<string, Set<number>>();
+    function usable(): Set<number> | null {
+      const wowClass = normalizeClass(classSelect.value);
+      if (!sheet?.limits?.usable || !wowClass) return null;
+      const known = usableItems.get(wowClass);
+      if (known) return known.size ? known : null;
+      usableItems.set(wowClass, new Set());
+      // Without an answer nothing is greyed out here, and the server still refuses the save.
+      void apiFetch<{ usable: number[] }>(
+        `/api/softres/raids/${encodeURIComponent(sheet.raid)}/suggestions?wow_class=${wowClass}`,
+        { signal },
+      ).then(
+        (found) => {
+          usableItems.set(wowClass, new Set(found.usable));
+          renderLoot();
+        },
+        () => {},
+      );
+      return null;
+    }
 
     function placeLeaderTools(): void {
       emptySheetImport.before(leaderChamberEl);
@@ -1358,14 +1461,22 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       if (!sheet) {
         return "";
       }
-      const isHard = sheet.hard_reserves.includes(item.id);
+      const fate = itemFate(sheet, item);
+      const isHard = fate !== null;
       const picked = myPicks.filter((id) => id === item.id).length;
       const reservers = itemReservers(item.id);
       const canManage = sheet.can_manage;
       const locked = sheet.locked;
-      const disabled = locked || isHard;
-      const metaBits: string[] = [`<span class="softres-item-slot">${escapeHtml(item.slot)}</span>`];
       const others = reservers.filter((entry) => entry.id !== sheet?.mine?.id);
+      const blocked =
+        isHard || locked || picked
+          ? ""
+          : pickBlocked(sheet, item.id, others.length, {
+              wowClass: normalizeClass(classSelect.value),
+              usable: usable(),
+            });
+      const disabled = locked || isHard || blocked !== "";
+      const metaBits: string[] = [`<span class="softres-item-slot">${escapeHtml(item.slot)}</span>`];
       const rivals = picked > 0 && others.length > 0;
       if (rivals) metaBits.push(`<span class="softres-rivals">${rivalText(others.length)}</span>`);
       else if (!sheet.hidden && !isHard && reservers.length !== 1) {
@@ -1373,6 +1484,8 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           `<span class="softres-item-count" data-contested="${reservers.length > 1}">${reservers.length ? `${reservers.length} players` : "Nobody yet"}</span>`,
         );
       }
+      const rules = isHard ? [] : [...itemRules(sheet, item.id, reservers.length), ...(blocked ? [blocked] : [])];
+      if (rules.length > 0) metaBits.push(`<span class="softres-item-rules">${escapeHtml(rules.join(" · "))}</span>`);
       if (reservers.length > 0) {
         const names = reservers.map((entry) => {
           const times = entry.items.filter((i) => i === item.id).length;
@@ -1388,15 +1501,17 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           : picked === 1
             ? '<span class="softres-my-pick-tag">Picked</span>'
             : "";
+      const byHand = sheet.hard_reserves.includes(item.id);
+      const name = escapeHtml(item.name);
       const hardToggle = canManage
-        ? `<button type="button" class="hard-reserve-toggle${isHard ? " is-active" : ""}" data-item-id="${item.id}" aria-pressed="${isHard}" title="${isHard ? "Hard reserved — click to clear" : "Mark as hard reserve"}">HR</button>`
+        ? `<div class="softres-item-tools"><button type="button" class="hard-reserve-toggle${byHand ? " is-active" : ""}" data-item-id="${item.id}" aria-pressed="${byHand}" title="${byHand ? "Hard reserved. Click to clear" : "Mark as hard reserve"}">HR</button><button type="button" class="item-rules-btn" data-rules="${item.id}" aria-label="Rules for ${name}" title="Note, classes, player limit or disenchant">•••</button></div>`
         : "";
       return `
       <li class="softres-item-row" data-item-id="${item.id}" data-picked="${picked > 0}" data-wanted="${reservers.length > 0}" data-rivals="${rivals}" data-hard-reserve="${isHard}">
         ${hardToggle}
         <button type="button" class="softres-item-btn" data-item-id="${item.id}" ${disabled ? "disabled" : ""} aria-pressed="${picked > 0}">
           <span class="softres-item-name">${itemLink(item.id, item.name, qualityClass(item.quality))}${myTag}</span>
-          ${isHard ? '<span class="softres-hard-reserve-tag">Hard reserved</span>' : ""}
+          ${fate ? `<span class="softres-hard-reserve-tag" data-fate="${fate}">${escapeHtml(fateText(sheet, item.id, fate))}</span>` : ""}
           ${metaBits.join("")}
         </button>
       </li>`;
@@ -1490,7 +1605,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
 
     function renderRules() {
       const line = requireElement("sheet-rules-line");
-      line.textContent = sheet ? ruleLines(sheet).join(" ") : "";
+      line.textContent = sheet ? [...typeLines(sheet), ...limitLines(sheet)].join(" ") : "";
       line.hidden = !line.textContent;
     }
 
@@ -1498,7 +1613,15 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       const plan = sheet?.boss_plan;
       extraRule.value = plan?.extra_rule ?? "ms_os";
       lateRule.value = plan?.late_rule ?? "full";
-      for (const box of kindBoxes) box.checked = Boolean(plan?.hr_kinds?.includes(box.value as SoftresHardKind));
+      const { cheap, de_kinds: disenchant, why } = sheet?.limits ?? {};
+      for (const select of kindSelects) {
+        const kind = select.dataset.kind as SoftresHardKind | "cheap";
+        if (kind === "cheap") select.value = cheap ?? "";
+        else select.value = !plan?.hr_kinds?.includes(kind) ? "" : disenchant?.includes(kind) ? "de" : "hr";
+      }
+      for (const fate of ["hr", "de"] as const) {
+        if (document.activeElement !== whyInputs[fate]) whyInputs[fate].value = why?.[fate] ?? "";
+      }
     }
 
     /** Every boss, in the leader's order. */
@@ -1577,13 +1700,50 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       () => changePlan({ late_rule: lateRule.value as SoftresBossPlan["late_rule"] }),
       { signal },
     );
-    for (const box of kindBoxes) {
-      box.addEventListener(
+    async function savePlanLimits(edit: Parameters<typeof saveLimits>[0]): Promise<void> {
+      planStatus.dataset.tone = "loading";
+      planStatus.textContent = "Saving…";
+      try {
+        await saveLimits(edit);
+        planStatus.dataset.tone = "";
+        planStatus.textContent = "Saved.";
+      } catch (err) {
+        if (signal.aborted) return;
+        showRules();
+        planStatus.dataset.tone = "error";
+        planStatus.textContent = statusMessage(err);
+      }
+    }
+    for (const select of kindSelects) {
+      select.addEventListener(
+        "change",
+        () => {
+          const { value } = select;
+          const kind = select.dataset.kind as SoftresHardKind | "cheap";
+          if (kind === "cheap")
+            return void savePlanLimits(() => ({ cheap: (value || null) as SoftresLimits["cheap"] }));
+          const kinds = sheet?.boss_plan?.hr_kinds ?? [];
+          const disenchant = sheet?.limits?.de_kinds ?? [];
+          if (kinds.includes(kind) !== (value !== "")) {
+            changePlan({ hr_kinds: value ? [...kinds, kind] : kinds.filter((other) => other !== kind) });
+          }
+          if (disenchant.includes(kind) !== (value === "de")) {
+            void savePlanLimits(({ de_kinds: before }) => {
+              const others = (before ?? []).filter((other) => other !== kind);
+              return { de_kinds: value === "de" ? [...others, kind] : others };
+            });
+          }
+        },
+        { signal },
+      );
+    }
+    for (const input of Object.values(whyInputs)) {
+      input.addEventListener(
         "change",
         () =>
-          changePlan({
-            hr_kinds: kindBoxes.filter((kind) => kind.checked).map((kind) => kind.value as SoftresHardKind),
-          }),
+          void savePlanLimits(() => ({
+            why: { hr: whyInputs.hr.value.trim() || null, de: whyInputs.de.value.trim() || null },
+          })),
         { signal },
       );
     }
@@ -1730,9 +1890,12 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       (event) => {
         const button = (event.target as Element).closest<HTMLButtonElement>("button");
         if (!button) return;
-        const { itemId, kill } = button.dataset;
+        const { itemId, kill, rules } = button.dataset;
         if (button.matches(".boss-toggle")) void markBoss(button);
-        else if (button.matches(".hard-reserve-toggle")) {
+        else if (rules) {
+          const item = itemsById.get(Number(rules));
+          if (item) limits.open(item);
+        } else if (button.matches(".hard-reserve-toggle")) {
           void toggleHardReserve(Number(itemId), button.getAttribute("aria-pressed") !== "true");
         } else if (button.matches(".softres-item-btn")) {
           togglePick(Number(itemId));
@@ -1752,7 +1915,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     function renderCart(): void {
       if (!sheet) return;
       const closed = sheet.locked || Boolean(sheet.ended_at);
-      const limit = pickLimit(sheet);
+      const limit = myLimit();
       picksBarEl.hidden = closed && myPicks.length === 0;
       picksLabelEl.textContent = closed
         ? "Your reserves"
@@ -1791,7 +1954,9 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       },
       { signal },
     );
-    for (const field of [characterInput, classSelect]) field.addEventListener("input", renderCart, { signal });
+    for (const field of [characterInput, classSelect, specSelect]) {
+      field.addEventListener("input", () => (sheet?.limits ? renderLoot() : renderCart()), { signal });
+    }
     requireElement("cart-copy").addEventListener(
       "click",
       () => {
@@ -1810,13 +1975,13 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       const existingIndex = myPicks.indexOf(itemId);
       if (existingIndex >= 0) {
         myPicks.splice(existingIndex, 1);
-      } else if (myPicks.length < pickLimit(sheet)) {
+      } else if (myPicks.length < myLimit()) {
         if (sheet.allow_double || !myPicks.includes(itemId)) {
           myPicks.push(itemId);
         }
       } else {
         picksStatusEl.dataset.tone = "error";
-        const limit = pickLimit(sheet);
+        const limit = myLimit();
         picksStatusEl.textContent = limit
           ? `You can only reserve ${limit}.`
           : "The raid has started. Late players roll MS > OS on items nobody reserved.";
@@ -1882,6 +2047,11 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         if (!character) {
           picksStatusEl.dataset.tone = "error";
           picksStatusEl.textContent = "Type or pick a character first.";
+          return;
+        }
+        if (sheet.require_sign_in && !identity?.discord && !identity?.battlenet) {
+          picksStatusEl.dataset.tone = "error";
+          picksStatusEl.textContent = "This raid needs you to sign in first, under Who are you?";
           return;
         }
         if (myPicks.length === 0) {
@@ -2041,7 +2211,11 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         editClass.value = entry.class ?? "";
         fillSpecs(editClass, editSpec, entry.note);
         editError.textContent = "";
-        renderPickFields(editReserves, entry.items);
+        renderPickFields(
+          editReserves,
+          entry.items,
+          Math.max(entryLimit(entry.character, entry.class, entry.note), entry.items.length),
+        );
         button.closest("li")?.append(editor);
         editor.hidden = false;
         editCharacter.focus({ preventScroll: true });
@@ -2246,10 +2420,17 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     }
 
     /** A player added after the first kill gets the late allowance. Editing them afterwards isn't limited. */
+    /** Picks a leader may give this character: the usual number and any extra ones. */
+    function entryLimit(character: string, wowClass: CharClass | null, spec: string): number {
+      if (!sheet) return 0;
+      const base = sheet.downed_bosses.length ? lateLimit(sheet) : sheet.reserves_per_player;
+      return Math.min(12, base + bonusReserves(sheet.limits, character, wowClass, spec));
+    }
+
     function renderAddFields(picks?: number[]): void {
       if (!sheet) return;
-      const limit = sheet.downed_bosses.length ? lateLimit(sheet) : sheet.reserves_per_player;
-      aeLate.hidden = limit === sheet.reserves_per_player;
+      const limit = entryLimit(aeCharacterInput.value, normalizeClass(aeClassSelect.value), aeSpecSelect.value);
+      aeLate.hidden = !sheet.downed_bosses.length || lateLimit(sheet) === sheet.reserves_per_player;
       aeLate.textContent = limit
         ? `The raid has started, so new players get ${limit} soft reserve${limit === 1 ? "" : "s"}. Change this under Plan run & rules.`
         : "The raid has started, so new players get no reserves. They roll MS > OS on items nobody reserved.";
@@ -2274,6 +2455,11 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       setLocksInput.value = localTime(sheet.locks_at);
       setAllowDoubleInput.checked = sheet.allow_double;
       setHideInput.checked = sheet.hide_reserves;
+      setCapInput.value = String(sheet.limits?.cap ?? "");
+      setCopiesInput.value = String(sheet.limits?.copies ?? "");
+      setUsableInput.checked = Boolean(sheet.limits?.usable);
+      setSignInInput.checked = sheet.require_sign_in;
+      limits.render();
       setNoteInput.value = sheet.note;
       lockToggleBtn.textContent = sheet.locked ? "Unlock" : "Lock now";
       deleteSheetBtn.hidden = sheet.is_owner === false;
@@ -2352,6 +2538,14 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
           allow_double: setAllowDoubleInput.checked,
           hide_reserves: setHideInput.checked,
           note: setNoteInput.value.trim(),
+          require_sign_in: setSignInInput.checked,
+          limits: {
+            v: 1,
+            ...sheet?.limits,
+            cap: Number(setCapInput.value) || null,
+            copies: Number(setCopiesInput.value) || null,
+            usable: setUsableInput.checked,
+          },
         };
         settingsStatusEl.dataset.tone = "loading";
         settingsStatusEl.textContent = "Saving…";
@@ -2423,6 +2617,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       { signal },
     );
 
+    // A player, class or role can have extra reserves.
+    for (const field of [aeCharacterInput, aeClassSelect, aeSpecSelect]) {
+      field.addEventListener("change", () => sheet?.limits?.bonus && renderAddFields(), { signal });
+    }
     addEntryForm.addEventListener(
       "submit",
       (event) => {

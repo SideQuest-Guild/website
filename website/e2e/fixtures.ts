@@ -105,6 +105,7 @@ import {
   SOFTRES_IDENTITY_SIGNED_OUT,
   SOFTRES_RAIDS,
   SOFTRES_RECAP,
+  SOFTRES_RUNS,
   SOFTRES_SHEET,
   RECRUITING,
   RECRUITMENT_DRIVE,
@@ -131,6 +132,8 @@ import {
 type Site = {
   /** Who `/api/me` says is signed in; `null` (the default) is a signed-out visitor. */
   signIn(me: Me | null): void;
+  /** Sets the soft-reserve sheet's limits. */
+  limits(limits: SoftresSheet["limits"]): void;
   /** What `/api/addons` lists; `ADDONS` by default. */
   addons(list: Addon[]): void;
   /** What `/api/recruiting` reports; `RECRUITING` (nothing wanted) by default. */
@@ -1569,6 +1572,20 @@ export const test = base.extend<{ site: Site }>({
         }
         return json(route, softresDeleted ? [] : [softresSummary()]);
       }
+      if (path === "/api/softres/runs" && method === "GET") {
+        if (!me?.is_guild_member) {
+          return json(route, { detail: "Not signed in" }, 401);
+        }
+        const [raid, q] = [url.searchParams.get("raid"), url.searchParams.get("q")?.toLowerCase()];
+        const page = Number(url.searchParams.get("page") ?? 1);
+        const found = SOFTRES_RUNS.filter((run) => (!raid || run.raid === raid) && (!q || run.title.includes(q)));
+        return json(route, {
+          items: found.slice((page - 1) * 20, page * 20),
+          page,
+          page_count: Math.max(1, Math.ceil(found.length / 20)),
+          total: found.length,
+        });
+      }
       if (path === "/api/softres/deleted" && method === "GET") {
         if (!me?.is_guild_member) {
           return json(route, { detail: "Not signed in" }, 401);
@@ -1609,6 +1626,7 @@ export const test = base.extend<{ site: Site }>({
           reserves_per_player: body.reserves_per_player ?? 2,
           allow_double: body.allow_double ?? false,
           hide_reserves: body.hide_reserves ?? false,
+          require_sign_in: body.require_sign_in ?? false,
           locked: false,
           locked_at: null,
           ended_at: null,
@@ -1702,6 +1720,12 @@ export const test = base.extend<{ site: Site }>({
         if (body.ended !== undefined) {
           softresSheet.ended_at = body.ended ? new Date().toISOString() : null;
           softresSheet.locked ||= body.ended;
+        }
+        if (body.limits !== undefined) {
+          softresSheet.limits = body.limits;
+        }
+        if (body.require_sign_in !== undefined) {
+          softresSheet.require_sign_in = body.require_sign_in;
         }
         if (body.title !== undefined) {
           softresSheet.title = body.title;
@@ -1996,6 +2020,7 @@ export const test = base.extend<{ site: Site }>({
     context.on("page", (page) => watchErrors(page, origin, errors));
     await use({
       signIn: (who) => (me = who),
+      limits: (limits) => (softresSheet.limits = limits),
       addons: (list) => (addons = list),
       recruiting: (data) => (recruiting = data),
       marketReport: (data) => (marketReportOverride = data),

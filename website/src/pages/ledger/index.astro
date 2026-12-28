@@ -2,6 +2,7 @@
 import Room from "../../layouts/Room.astro";
 import greatHall from "../../../assets/rooms/great-hall.webp";
 import "../../styles/room-ledger.css";
+import "../../styles/recap.css";
 ---
 
 <Room
@@ -13,6 +14,38 @@ import "../../styles/room-ledger.css";
   current="ledger"
 >
   <p class="status" id="ledger-status" role="status" aria-live="polite"></p>
+
+  <!-- Guild members only: a sheet is otherwise reached by its link. -->
+  <section class="chamber" aria-labelledby="h-runs" id="runs-chamber" hidden>
+    <h2 class="chamber-title" id="h-runs">
+      Past raids
+    </h2>
+    <p class="aside">Every raid run on soft reserves: the bosses that died, and who got what.</p>
+    <form class="form" id="runs-form" role="search">
+      <div class="form-row">
+        <div class="field">
+          <label for="runs-raid">Raid</label>
+          <select id="runs-raid">
+            <option value="">Any raid</option>
+            <option value="hyjal-summit">Hyjal Summit</option>
+            <option value="barrow-deeps">Barrow Deeps</option>
+            <option value="onyxias-lair">Onyxia's Lair</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="runs-search">Item or winner</label>
+          <input id="runs-search" type="search" maxlength="60" autocomplete="off" />
+        </div>
+      </div>
+    </form>
+    <p class="status" id="runs-status" role="status" aria-live="polite"></p>
+    <ol class="runs" id="runs-list"></ol>
+    <p class="form-actions">
+      <button type="button" class="btn-quiet btn-small" id="runs-more" hidden>
+        Older raids
+      </button>
+    </p>
+  </section>
 
   <section class="chamber" aria-labelledby="h-standings">
     <h2 class="chamber-title" id="h-standings">
@@ -350,6 +383,8 @@ import "../../styles/room-ledger.css";
   } from "../../scripts/epgp-calculator";
   import { itemLink, loadWowheadTooltips, refreshWowheadLinks } from "../../scripts/items";
   import { onPage } from "../../scripts/page";
+  import type { SoftresRecap, SoftresRun, SoftresRunPage } from "../../scripts/softres";
+  import { recapBossHtml } from "../../scripts/softres-recap";
 
   const RESPONSE_LABELS: Record<string, string> = {
     ms: "Main spec",
@@ -859,6 +894,122 @@ import "../../styles/room-ledger.css";
       <div class="calc-compare">${cardA}${cardB}</div>`;
   }
 
+  function runHtml(run: SoftresRun): string {
+    const at = new Date(run.at);
+    const day = at.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      ...(at.getFullYear() === new Date().getFullYear() ? { weekday: "short" } : { year: "numeric" }),
+    });
+    const facts = [
+      `${run.bosses_down} of ${run.boss_count} bosses`,
+      `${run.awarded} ${run.awarded === 1 ? "drop" : "drops"}`,
+      ...(run.disenchanted > 0 ? [`${run.disenchanted} disenchanted`] : []),
+    ];
+    return `
+      <li>
+        <details class="run" data-code="${escapeHtml(run.code)}">
+          <summary>
+            <time datetime="${run.at}">${escapeHtml(day)}</time>
+            <span class="run-name"><b>${escapeHtml(run.raid_name)}</b><small>${escapeHtml(run.title)} · led by ${escapeHtml(run.leader_name)}</small></span>
+            <span class="run-facts">${facts.join(" · ")}</span>
+          </summary>
+          <div class="run-body" aria-live="polite"></div>
+        </details>
+      </li>`;
+  }
+
+  /** The past raids: hidden from anyone who can't see them, and each raid's loot fetched when it's opened. */
+  function pastRaids(signal: AbortSignal): void {
+    const chamber = requireElement("runs-chamber");
+    const status = requireElement("runs-status");
+    const list = requireElement("runs-list");
+    const more = requireElement<HTMLButtonElement>("runs-more");
+    const raid = requireElement<HTMLSelectElement>("runs-raid");
+    const search = requireElement<HTMLInputElement>("runs-search");
+    let page = 1;
+    let request = 0;
+
+    async function load(): Promise<void> {
+      const current = ++request;
+      const params = new URLSearchParams({ page: String(page) });
+      if (raid.value) params.set("raid", raid.value);
+      if (search.value.trim()) params.set("q", search.value.trim());
+      try {
+        const found = await apiFetch<SoftresRunPage>(`/api/softres/runs?${params}`, { signal });
+        if (current !== request) return;
+        const html = found.items.map(runHtml).join("");
+        if (page === 1) list.innerHTML = html;
+        else list.insertAdjacentHTML("beforeend", html);
+        more.hidden = found.page >= found.page_count;
+        const filtered = raid.value !== "" || search.value.trim() !== "";
+        status.textContent =
+          found.total > 0
+            ? ""
+            : filtered
+              ? "No raid matches."
+              : "No raids yet. One shows up here after its leader's addon sends the loot, or they end the raid.";
+      } catch (err) {
+        if (signal.aborted || current !== request) return;
+        more.hidden = true;
+        status.textContent = statusMessage(err);
+      }
+    }
+
+    async function open(run: HTMLDetailsElement): Promise<void> {
+      const body = run.querySelector<HTMLElement>(".run-body")!;
+      if (!run.open || body.dataset.loaded) return;
+      body.dataset.loaded = "true";
+      body.innerHTML = `<p class="status" data-tone="loading">Loading the raid…</p>`;
+      const code = encodeURIComponent(run.dataset.code!);
+      try {
+        const recap = await apiFetch<SoftresRecap>(`/api/softres/${code}/recap`, { signal });
+        const time = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+        body.innerHTML = `
+          <ol class="recap">${recap.bosses.map((boss) => recapBossHtml(boss, time)).join("")}</ol>
+          <p class="form-actions"><a href="/softres/sheet/?id=${code}">Open the sheet</a></p>`;
+        refreshWowheadLinks();
+      } catch (err) {
+        if (signal.aborted) return;
+        delete body.dataset.loaded; // closing and opening it tries again
+        body.innerHTML = `<p class="status">${escapeHtml(statusMessage(err))}</p>`;
+      }
+    }
+
+    function reload(): void {
+      page = 1;
+      void load();
+    }
+    let typing = 0;
+    search.addEventListener(
+      "input",
+      () => {
+        clearTimeout(typing);
+        typing = window.setTimeout(reload, 250);
+      },
+      { signal },
+    );
+    raid.addEventListener("change", reload, { signal });
+    requireElement<HTMLFormElement>("runs-form").addEventListener("submit", (event) => event.preventDefault(), {
+      signal,
+    });
+    more.addEventListener(
+      "click",
+      () => {
+        page += 1;
+        void load();
+      },
+      { signal },
+    );
+    // `toggle` doesn't bubble.
+    list.addEventListener("toggle", (event) => void open(event.target as HTMLDetailsElement), {
+      signal,
+      capture: true,
+    });
+    chamber.hidden = false;
+    void load();
+  }
+
   onPage("#ledger-status", (signal) => {
     const statusEl = requireElement("ledger-status");
     const lootStatusEl = requireElement("loot-status");
@@ -1272,6 +1423,7 @@ import "../../styles/room-ledger.css";
         me = null;
       }
       meId = me?.id ?? null;
+      if (me?.is_guild_member && !signal.aborted) pastRaids(signal);
       await Promise.all([loadStandings(), loadLootPage(), loadProgression()]);
     }
 

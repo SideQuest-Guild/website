@@ -325,3 +325,71 @@
 #calc-result {
   margin-top: clamp(14px, 1.6vw, 20px);
 }
+
+/* ——— Past raids: one line per raid, its recap underneath ——— */
+.runs {
+  margin: clamp(14px, 1.6vw, 20px) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--stone-2);
+}
+.runs > li {
+  border-bottom: 1px solid var(--stone-2);
+}
+.run summary {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr) auto 1em;
+  align-items: baseline;
+  gap: 2px 18px;
+  padding: 12px 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.run summary::-webkit-details-marker {
+  display: none;
+}
+.run summary::after {
+  content: "+" / "";
+  color: var(--gold);
+  text-align: center;
+}
+.run[open] summary::after {
+  content: "−" / "";
+}
+.run summary:is(:hover, :focus-visible) .run-name b,
+.run[open] .run-name b {
+  color: var(--gold-hi);
+}
+.run summary time,
+.run-facts {
+  color: var(--mist);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.run-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.run-name b {
+  font: 500 18px var(--display);
+  color: var(--gold);
+}
+.run-name small {
+  display: block;
+  font-size: 14px;
+  color: var(--mist-2);
+}
+.run-body {
+  padding: 14px 8px 22px;
+}
+@media (max-width: 640px) {
+  .run summary {
+    grid-template-columns: minmax(0, 1fr) 1em;
+  }
+  .run summary > * {
+    grid-column: 1;
+  }
+  .run summary::after {
+    grid-area: 1 / 2;
+  }
+}

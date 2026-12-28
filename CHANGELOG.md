@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- The Ledger lists the guild's past raids run on soft reserves: the bosses that died and who got what. Filter by raid,
+  or search for an item or a winner. Guild members only.
+- Soft-reserve sheets can limit how many players reserve an item and how often one player may reserve it, for the whole
+  sheet or one item.
+- Leaders can keep an item for certain classes, mark it for disenchant, and add a note such as who it's for.
+- Give a player, class or role extra reserves under **Leader tools → Extra reserves**.
+- Sheets can require everyone to sign in, one character each, and reserve only what their class can use.
+- Hard reserve or disenchant whole types under **Plan run & rules**, now including greens and blues, with a reason.
+- These limits sync with the SideQuest addon, both ways.
+
 - Download SideQuest Express 1.3.0 from the Addons page. It adds **Dungeon Only: 13–60**, a route for leveling in
   dungeons with a group.
 

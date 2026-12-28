@@ -213,6 +213,27 @@ def _can_use(item: dict, wow_class: WowClass) -> bool:
     return kind == _BACK or item.get("armorType", 0) <= rules.armor
 
 
+def is_item_usable(item_id: int, name: str, wow_class: WowClass, wowsims_dir: Path) -> bool:
+    """Whether ``wow_class`` can equip or turn in item ``item_id``/``name``.
+
+    The same rule as ``SoftresSuggestions.usable``, for one item instead of a whole raid. An item unknown to the
+    wowsims database (no checkout here, or just not in it) is allowed.
+    """
+    db = item_db(wowsims_dir)
+    try:
+        items = db.db()
+    except FileNotFoundError:
+        return True
+    token = _token(name)
+    if token is not None:
+        _, classes = token
+        return wow_class in classes
+    piece = items.get(item_id)
+    if piece is None or "type" not in piece:
+        return True
+    return _can_use(piece, wow_class)
+
+
 def _suits(item: dict, wow_class: WowClass, spec: _Spec) -> bool:
     """Whether to suggest ``item``: the class's own armor type, and a weapon the spec fights with."""
     if not _can_use(item, wow_class):

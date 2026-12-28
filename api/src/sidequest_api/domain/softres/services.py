@@ -12,6 +12,7 @@ import json
 import secrets
 import string
 import zlib
+from collections import Counter
 from csv import writer as csv_writer
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
@@ -25,10 +26,11 @@ from litestar.exceptions import HTTPException, NotFoundException, PermissionDeni
 from litestar.status_codes import HTTP_409_CONFLICT
 from pydantic import BaseModel
 from pydantic import ValidationError as PydanticValidationError
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import load_only
 
+from sidequest_api.domain.softres.suggestions import is_item_usable
 from sidequest_api.lib.member_auth import is_officer
 from sidequest_common.models import BattlenetCharacter, GroupSession, Member, WowCharacter
 from sidequest_common.models import Pull as PullRow
@@ -45,6 +47,7 @@ from sidequest_common.schemas import (
     QUALITY_LABELS,
     SOFTRES_ADDON_PREFIX,
     SOFTRES_ADDON_RETURN_PREFIX,
+    SOFTRES_BONUS_PLAYER_MAX,
     SOFTRES_DELETED_RETENTION_DAYS,
     SOFTRES_DISCORD_STALE_MINUTES,
     SOFTRES_DISCORD_TIMEOUT_MESSAGE,
@@ -66,10 +69,13 @@ from sidequest_common.schemas import (
     SoftresHelper,
     SoftresIdentity,
     SoftresItem,
+    SoftresLimits,
     SoftresLoot,
     SoftresRaid,
     SoftresRecap,
     SoftresRecapBoss,
+    SoftresRun,
+    SoftresRunPage,
     SoftresSheet,
     SoftresSheetCreate,
     SoftresSheetDiscord,
@@ -236,7 +242,174 @@ def _sheet_state(sheet: SoftresSheetRow) -> dict[str, Any]:
         "extra_rule": plan.get("extra_rule", "ms_os"),
         "late_rule": plan.get("late_rule", "full"),
         "kinds": set(plan.get("hr_kinds") or []),
+        "limits": sheet.limits,
+        "require_sign_in": sheet.require_sign_in,
     }
+
+
+def _sheet_limits(sheet: SoftresSheetRow) -> SoftresLimits | None:
+    """``sheet.limits`` as a validated schema, or ``None`` while nothing is set."""
+    return SoftresLimits.model_validate(sheet.limits) if sheet.limits else None
+
+
+_CLASS_SPECS: dict[str, tuple[str, ...]] = {
+    "warrior": ("arms", "fury", "protection"),
+    "paladin": ("holy", "protection", "retribution"),
+    "hunter": ("beast mastery", "marksmanship", "survival"),
+    "rogue": ("assassination", "combat", "subtlety"),
+    "priest": ("discipline", "holy", "shadow"),
+    "shaman": ("elemental", "enhancement", "restoration"),
+    "mage": ("arcane", "fire", "frost"),
+    "warlock": ("affliction", "demonology", "destruction"),
+    "druid": ("balance", "feral (cat)", "feral (bear)", "restoration"),
+}
+"""Every class's talent trees, lowercased, as the Spec dropdown saves them (``softres-spec.ts``)."""
+_TANK_SPECS = {"protection", "feral (bear)"}
+_HEALER_SPECS = {"discipline", "restoration"}
+_HOLY_HEALER_CLASSES = {"paladin", "priest"}
+
+
+def _spec_role(wow_class: str | None, note: str) -> str | None:
+    """The role a soft reserve's chosen spec (its ``note``) plays, for ``SoftresLimits.bonus`` role totals.
+
+    ``None`` without a class, or when ``note`` isn't one of that class's known specs (free text, or no spec yet).
+    """
+    if not wow_class:
+        return None
+    spec = " ".join(note.split()).lower()
+    if spec not in _CLASS_SPECS.get(wow_class.lower(), ()):
+        return None
+    if spec in _TANK_SPECS:
+        return "tank"
+    if spec in _HEALER_SPECS or (spec == "holy" and wow_class.lower() in _HOLY_HEALER_CLASSES):
+        return "healer"
+    return "dps"
+
+
+def _bonus_total(limits: SoftresLimits | None, *, key: str, wow_class: str | None, role: str | None) -> int:
+    """Added-up bonus reserves (player + class + role) for one soft reserve, from ``SoftresLimits.bonus``."""
+    if limits is None or not limits.bonus:
+        return 0
+    total = 0
+    for entry in limits.bonus:
+        if (
+            (entry.who == "player" and character_key(entry.name) == key)
+            or (entry.who == "class" and wow_class is not None and entry.name == wow_class.upper())
+            or (entry.who == "role" and role is not None and entry.name == role)
+        ):
+            total += entry.n
+    return total
+
+
+def _reserve_limit(
+    sheet: SoftresSheetRow, limits: SoftresLimits | None, *, key: str, wow_class: str | None, note: str, late: bool
+) -> int:
+    """How many a save may pick: the sheet's (or late) limit plus bonus, capped at ``SOFTRES_BONUS_PLAYER_MAX``."""
+    base = _late_limit(sheet) if late else sheet.reserves_per_player
+    bonus = _bonus_total(limits, key=key, wow_class=wow_class, role=_spec_role(wow_class, note))
+    return min(base + bonus, SOFTRES_BONUS_PLAYER_MAX)
+
+
+def _class_words(classes: list[str]) -> str:
+    """``["PALADIN", "WARRIOR"]`` as ``"paladins and warriors"``."""
+    words = [f"{cls.lower()}s" for cls in classes]
+    if len(words) == 1:
+        return words[0]
+    return ", ".join(words[:-1]) + f" and {words[-1]}"
+
+
+def _item_name(sheet: SoftresSheetRow, item_id: int) -> str:
+    raid = _raid_catalog().get(sheet.raid, {})
+    for boss in raid.get("bosses", ()):
+        for item in boss["loot"]:
+            if item["id"] == item_id:
+                return item["name"]
+    for extra in sheet.extra_items:
+        if extra["id"] == item_id:
+            return extra["name"]
+    return f"#{item_id}"
+
+
+def _item_limit_row(limits: SoftresLimits | None, item_id: int) -> Any:
+    if limits is None or not limits.items:
+        return None
+    return next((row for row in limits.items if row.id == item_id), None)
+
+
+def _item_cap(limits: SoftresLimits | None, item_id: int) -> int | None:
+    """The cap on how many players may reserve ``item_id``: its own, else the sheet's, else none."""
+    if limits is None:
+        return None
+    row = _item_limit_row(limits, item_id)
+    if row is not None and row.cap is not None:
+        return row.cap
+    return limits.cap
+
+
+def _item_classes(limits: SoftresLimits | None, item_id: int) -> list[str] | None:
+    row = _item_limit_row(limits, item_id)
+    return row.classes if row is not None else None
+
+
+_CHEAP_QUALITIES = {2, 3}
+"""OneForAll's quality ints for uncommon (green) and rare (blue)."""
+_CHEAP_LABELS = {"UNCOMMON", "RARE"}
+
+
+def _cheap_item_ids(sheet: SoftresSheetRow) -> set[int]:
+    """Every green/blue in ``sheet``'s raid loot table or extra items, for ``SoftresLimits.cheap``."""
+    raid = _raid_catalog().get(sheet.raid, {})
+    ids = {
+        item["id"] for boss in raid.get("bosses", ()) for item in boss["loot"] if item["quality"] in _CHEAP_QUALITIES
+    }
+    ids |= {extra["id"] for extra in sheet.extra_items if extra.get("quality") in _CHEAP_LABELS}
+    return ids
+
+
+def _effective_hard_reserves(sheet: SoftresSheetRow, limits: SoftresLimits | None) -> set[int]:
+    """``sheet.hard_reserves``, plus every green/blue when ``SoftresLimits.cheap`` hard-reserves them."""
+    hard = set(sheet.hard_reserves)
+    if limits is not None and limits.cheap is not None:
+        hard |= _cheap_item_ids(sheet)
+    return hard
+
+
+def _hard_reserve_note(limits: SoftresLimits | None, item_id: int) -> str:
+    """The Gargul export note for a hard-reserved item: its own note, else the matching ``why`` text."""
+    if limits is None:
+        return ""
+    row = _item_limit_row(limits, item_id)
+    if row is not None and row.note:
+        return row.note
+    if limits.why is None:
+        return ""
+    is_de = row.de if row is not None else False
+    return (limits.why.de if is_de else limits.why.hr) or ""
+
+
+def _describe_limits_change(before: dict | None, after: dict | None) -> str:
+    """What changed between two sheets' ``limits`` columns, in words, for the change log."""
+    old = SoftresLimits.model_validate(before) if before else SoftresLimits()
+    new = SoftresLimits.model_validate(after) if after else SoftresLimits()
+    lines: list[str] = []
+    if old.cap != new.cap:
+        lines.append(f"Players per item: {new.cap if new.cap is not None else 'no limit'}")
+    if old.copies != new.copies:
+        lines.append(f"Copies per item: {new.copies if new.copies is not None else 'up to their limit'}")
+    if old.usable != new.usable:
+        lines.append("Usable items only" if new.usable else "Any item")
+    if old.cheap != new.cheap:
+        cheap_labels = {"hr": "Greens/blues hard reserved", "de": "Greens/blues for disenchant"}
+        lines.append(cheap_labels.get(new.cheap, "Greens/blues allowed") if new.cheap else "Greens/blues allowed")
+    if (old.items or []) != (new.items or []):
+        lines.append("Item rules changed")
+    if (old.bonus or []) != (new.bonus or []):
+        lines.append("Bonus reserves changed")
+    if old.why != new.why:
+        lines.append("Why text changed")
+    if (old.de_kinds or []) != (new.de_kinds or []):
+        lines.append("Disenchant types changed")
+    return ". ".join(lines) or "Reserve limits changed"
 
 
 _LATE_LABELS = {"full": "full SRs", "half": "half the SRs", "one": "1 SR", "none": "no SR"}
@@ -324,6 +497,10 @@ def _describe_sheet_change(sheet: SoftresSheetRow, before: dict[str, Any]) -> st
     if after["late_rule"] != before["late_rule"]:
         lines.append(f"Late players: {_LATE_LABELS[after['late_rule']]}")
     compare("kinds", "HR added: all {}", "HR removed: all {}", _KIND_LABELS.__getitem__)
+    if after["limits"] != before["limits"]:
+        lines.append(_describe_limits_change(before["limits"], after["limits"]))
+    if after["require_sign_in"] != before["require_sign_in"]:
+        lines.append("Sign-in required" if after["require_sign_in"] else "Sign-in not required")
     lines.extend(f"Item added: {name}" for item, name in after["extra"].items() if item not in before["extra"])
     lines.extend(f"Item removed: {name}" for item, name in before["extra"].items() if item not in after["extra"])
     if after["order"] != before["order"]:
@@ -359,6 +536,42 @@ _RECAP_PULL_COLUMNS = (
     PullRow.fight_ms,
     PullRow.started_at,
 )
+
+
+_RUNS_PAGE_SIZE = 20
+_RUN_COLUMNS = (
+    SoftresSheetRow.code,
+    SoftresSheetRow.title,
+    SoftresSheetRow.raid,
+    SoftresSheetRow.starts_at,
+    SoftresSheetRow.created_at,
+    SoftresSheetRow.ended_at,
+    SoftresSheetRow.reserves_per_player,
+    SoftresSheetRow.downed_bosses,
+    SoftresSheetRow.loot,
+)
+
+
+def _run_started(sheet: SoftresSheetRow) -> datetime:
+    """When ``sheet``'s raid started: its first drop, or else the time on the sheet."""
+    if sheet.loot:
+        return datetime.fromtimestamp(min(row["at"] for row in sheet.loot), tz=UTC)
+    return sheet.starts_at or sheet.created_at
+
+
+@lru_cache
+def _catalog_names(slug: str) -> dict[int, str]:
+    return {item["id"]: item["name"] for boss in _raid_catalog()[slug]["bosses"] for item in boss["loot"]}
+
+
+def _run_mentions(sheet: SoftresSheetRow, needle: str) -> bool:
+    """Whether ``needle`` (casefolded) is in the name of an item that dropped or of someone who got one."""
+    names = _catalog_names(sheet.raid)
+    return any(
+        needle in (names.get(row["id"]) or row.get("name") or "").casefold()
+        or needle in (row.get("to") or "").replace("-", " ").casefold()
+        for row in sheet.loot
+    )
 
 
 def _pull_boss(pull: PullRow) -> str:
@@ -449,6 +662,8 @@ def _sheet_fingerprint(sheet: SoftresSheetRow, entries: list[SoftresEntryRow]) -
         "reserves_per_player": sheet.reserves_per_player,
         "allow_double": sheet.allow_double,
     }
+    if sheet.limits:  # Only affects the fingerprint once set, so it stays valid for sheets from before this existed.
+        state["limits"] = sheet.limits
     return hashlib.sha256(json.dumps(state, sort_keys=True, default=str).encode()).hexdigest()
 
 
@@ -527,6 +742,8 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             note=data.note,
             hard_reserves=list(dict.fromkeys(data.hard_reserves)),
             extra_items=extra_items,
+            limits=None if data.limits is None or data.limits.is_empty() else data.limits.model_dump(exclude_none=True),
+            require_sign_in=data.require_sign_in,
             created_by=creator.id,
         )
         sheet = await self.create(sheet, auto_commit=True)
@@ -865,6 +1082,12 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             sheet.extra_items = await self._resolve_extra_items(
                 data.extra_items, items_service=items_service, game_data=game_data
             )
+        if "limits" in data.model_fields_set:
+            sheet.limits = (
+                None if data.limits is None or data.limits.is_empty() else data.limits.model_dump(exclude_none=True)
+            )
+        if data.require_sign_in is not None:
+            sheet.require_sign_in = data.require_sign_in
         action = self._apply_lock(sheet, data, now)
         if data.ended is not None and data.ended != (sheet.ended_at is not None):
             action = "ended" if data.ended else "reopened"
@@ -1305,13 +1528,114 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         await session.commit()
 
     @staticmethod
-    def _check_late_picks(sheet: SoftresSheetRow, items: list[int], existing: SoftresEntryRow | None) -> None:
-        """After the first kill a player keeps the picks they have, but adds only what the late rule allows."""
-        late = _late_limit(sheet)
-        if sheet.downed_bosses and len(items) > max(late, len(existing.items) if existing else 0):
-            allowance = f"{late} soft reserve{'' if late == 1 else 's'}" if late else "no soft reserves"
+    def _check_late_picks(
+        sheet: SoftresSheetRow, items: list[int], existing: SoftresEntryRow | None, *, limit: int
+    ) -> None:
+        """What the late rule, plus bonus, allows.
+
+        After the first kill a player keeps what they have and adds no more than ``limit``.
+        """
+        if sheet.downed_bosses and len(items) > max(limit, len(existing.items) if existing else 0):
+            allowance = f"{limit} soft reserve{'' if limit == 1 else 's'}" if limit else "no soft reserves"
             msg = f"The raid has started. Late players get {allowance} on this sheet."
             raise ValidationException(msg)
+
+    def _enforce_item_limits(
+        self,
+        sheet: SoftresSheetRow,
+        items: list[int],
+        *,
+        limits: SoftresLimits | None,
+        wow_class: str | None,
+        viewer_key: str,
+        existing_id: UUID | None,
+        entries: list[SoftresEntryRow],
+        wowsims_dir: Path,
+    ) -> None:
+        """Checks ``items`` against `SoftresLimits` copies/cap/classes/usable.
+
+        The viewer's own save only: a manager or the addon bypasses all of this.
+        """
+        if limits is None:
+            return
+        if sheet.allow_double and limits.copies is not None:
+            for item_id, n in Counter(items).items():
+                if n > limits.copies:
+                    msg = f"At most {limits.copies} copies of {_item_name(sheet, item_id)} each"
+                    raise ValidationException(msg)
+        safe_class = _safe_wow_class(wow_class)
+        for item_id in dict.fromkeys(items):
+            cap = _item_cap(limits, item_id)
+            if cap is not None:
+                holders = {
+                    entry.character_key for entry in entries if item_id in entry.items and entry.id != existing_id
+                }
+                if viewer_key not in holders and len(holders) >= cap:
+                    plural = "" if cap == 1 else "s"
+                    msg = f"{_item_name(sheet, item_id)} already has its {cap} player{plural}"
+                    raise ValidationException(msg)
+            classes = _item_classes(limits, item_id)
+            if classes is not None and (wow_class is None or wow_class.upper() not in classes):
+                msg = f"Only {_class_words(classes)} can reserve {_item_name(sheet, item_id)}"
+                raise ValidationException(msg)
+            if limits.usable and safe_class is not None:
+                name = _item_name(sheet, item_id)
+                if not is_item_usable(item_id, name, safe_class, wowsims_dir):
+                    msg = f"{safe_class.value.title()}s can't use {name}"
+                    raise ValidationException(msg)
+
+    async def _prepare_put_entry(
+        self,
+        sheet: SoftresSheetRow,
+        data: SoftresEntryIn,
+        *,
+        member: Member | None,
+        battlenet: SoftresBattlenetSession | None,
+        token: str | None,
+        wowsims_dir: Path,
+    ) -> tuple[int | None, int | None, str | None, bool, SoftresEntryRow | None, SoftresEntryRow | None, str]:
+        """Resolves identity, enforces sign-in/limit/cap/classes/usable, and returns what ``put_entry`` saves with.
+
+        Locks the sheet (and its entries) first, so a cap can't be beaten by a concurrent save, like the addon path.
+        """
+        key = character_key(data.character)
+        battlenet = battlenet or await self._guild_battlenet(member)
+        member_id, battlenet_account_id, wow_class, is_battlenet = self._resolve_put_identity(
+            data, member=member, battlenet=battlenet
+        )
+        if sheet.require_sign_in and member_id is None and not is_battlenet:
+            msg = (
+                "Sign in with Discord, or pick a character from your linked Battle.net account, "
+                "to save a soft reserve on this sheet."
+            )
+            raise PermissionDeniedException(msg)
+        await self.repository.session.refresh(sheet, with_for_update=True)
+        entries = await self._entries(sheet.id, lock=True)
+        limits = _sheet_limits(sheet)
+        existing_by_identity = await self._find_by_identity(
+            sheet.id, member_id=member_id, battlenet_account_id=battlenet_account_id, token=token
+        )
+        existing_by_name = await self._find_by_name(sheet.id, key)
+        actor_label = _actor_label(member=member, battlenet=battlenet, is_battlenet=is_battlenet)
+        existing = existing_by_identity or existing_by_name
+        late_limit = _reserve_limit(sheet, limits, key=key, wow_class=wow_class, note=data.note, late=True)
+        self._check_late_picks(sheet, data.items, existing, limit=late_limit)
+        full_limit = _reserve_limit(sheet, limits, key=key, wow_class=wow_class, note=data.note, late=False)
+        self._validate_entry_items(
+            sheet, data.items, hard_reserves=_effective_hard_reserves(sheet, limits), limit=full_limit
+        )
+        self._enforce_item_limits(
+            sheet,
+            data.items,
+            limits=limits,
+            wow_class=wow_class,
+            viewer_key=key,
+            existing_id=existing.id if existing else None,
+            entries=entries,
+            wowsims_dir=wowsims_dir,
+        )
+        identity = (member_id, battlenet_account_id, wow_class, is_battlenet)
+        return (*identity, existing_by_identity, existing_by_name, actor_label)
 
     async def put_entry(
         self,
@@ -1321,23 +1645,22 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         member: Member | None,
         battlenet: SoftresBattlenetSession | None,
         token: str | None,
+        wowsims_dir: Path,
     ) -> tuple[SoftresEntryRow, str | None]:
-        """Creates or replaces the viewer's own entry. 409 ``locked``/``taken``/``full``; 400 on bad items."""
+        """Creates or replaces the viewer's own entry.
+
+        409 ``locked``/``taken``/``full``; 400 on bad items, over the limit (sheet, item cap/copies incl. bonus),
+        restricted classes, unusable items, or a required sign-in.
+        """
         if self.is_locked(sheet):
             msg = "locked"
             raise HTTPException(status_code=HTTP_409_CONFLICT, detail=msg)
-        self._validate_entry_items(sheet, data.items)
         key = character_key(data.character)
-        battlenet = battlenet or await self._guild_battlenet(member)
-        member_id, battlenet_account_id, wow_class, is_battlenet = self._resolve_put_identity(
-            data, member=member, battlenet=battlenet
+        prepared = await self._prepare_put_entry(
+            sheet, data, member=member, battlenet=battlenet, token=token, wowsims_dir=wowsims_dir
         )
-        existing_by_identity = await self._find_by_identity(
-            sheet.id, member_id=member_id, battlenet_account_id=battlenet_account_id, token=token
-        )
-        existing_by_name = await self._find_by_name(sheet.id, key)
-        actor_label = _actor_label(member=member, battlenet=battlenet, is_battlenet=is_battlenet)
-        self._check_late_picks(sheet, data.items, existing_by_identity or existing_by_name)
+        member_id, battlenet_account_id, wow_class, is_battlenet = prepared[:4]
+        existing_by_identity, existing_by_name, actor_label = prepared[4:]
 
         if existing_by_name is not None and (
             existing_by_identity is None or existing_by_name.id != existing_by_identity.id
@@ -1453,8 +1776,19 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
     async def add_entry_as_manager(
         self, sheet: SoftresSheetRow, data: SoftresEntryIn, *, actor: Member
     ) -> SoftresEntryRow:
-        """Adds an entry for someone else (e.g. a whispered SR). Ignores locks. 409 ``taken``."""
-        self._validate_entry_items(sheet, data.items)
+        """Adds an entry for someone else (e.g. a whispered SR).
+
+        Ignores locks, caps, classes, usability and sign-in, but keeps the count limit, including bonus reserves.
+        409 ``taken``.
+        """
+        limits = _sheet_limits(sheet)
+        wow_class = data.wow_class.value if data.wow_class else None
+        limit = _reserve_limit(
+            sheet, limits, key=character_key(data.character), wow_class=wow_class, note=data.note, late=False
+        )
+        self._validate_entry_items(
+            sheet, data.items, hard_reserves=_effective_hard_reserves(sheet, limits), limit=limit
+        )
         entry = self._manager_entry(sheet, data)
         if await self._find_by_name(sheet.id, entry.character_key) is not None:
             msg = "taken"
@@ -1488,9 +1822,20 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
     async def update_entry_as_manager(
         self, sheet: SoftresSheetRow, entry_id: UUID, data: SoftresEntryIn, *, actor: Member
     ) -> SoftresEntryRow:
-        """Fixes a typo'd name/class/items on an existing entry. Ignores locks. 404 unknown, 409 ``taken``."""
+        """Fixes a typo'd name/class/items on an existing entry.
+
+        Ignores locks, caps, classes, usability and sign-in, but keeps the count limit, including bonus reserves.
+        404 unknown, 409 ``taken``.
+        """
         entry = await self._get_entry(sheet.id, entry_id)
-        self._validate_entry_items(sheet, data.items)
+        limits = _sheet_limits(sheet)
+        wow_class_for_limit = data.wow_class.value if data.wow_class else None
+        limit = _reserve_limit(
+            sheet, limits, key=character_key(data.character), wow_class=wow_class_for_limit, note=data.note, late=False
+        )
+        self._validate_entry_items(
+            sheet, data.items, hard_reserves=_effective_hard_reserves(sheet, limits), limit=limit
+        )
         key = character_key(data.character)
         other = await self._find_by_name(sheet.id, key)
         if other is not None and other.id != entry.id:
@@ -1640,6 +1985,8 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 SoftresItem(id=item["id"], name=item["name"], slot=item["slot"], quality=item["quality"], boss=None)
                 for item in sheet.extra_items
             ],
+            limits=_sheet_limits(sheet),
+            require_sign_in=sheet.require_sign_in,
             leader_name=leader.display_name if leader is not None else "Unknown",
             can_manage=manager,
             is_owner=owner,
@@ -1695,6 +2042,58 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         looted = {boss["name"] for boss in _loot_bosses(sheet.raid, {row["id"] for row in sheet.loot}).values()}
         down = set(sheet.downed_bosses) | killed | looted
         sheet.downed_bosses = [name for name in _encounter_names(sheet.raid) if name in down]
+
+    async def list_runs(self, *, raid: str | None, query: str | None, page: int) -> SoftresRunPage:
+        """Raids a guild member ran on soft reserves, by their first drop, newest first."""
+        statement = (
+            select(SoftresSheetRow, Member)
+            .join(Member, Member.id == SoftresSheetRow.created_by)
+            .where(SoftresSheetRow.deleted_at.is_(None), Member.is_guild_member.is_(True))
+            .options(load_only(*_RUN_COLUMNS))
+        )
+        if raid is not None:
+            statement = statement.where(SoftresSheetRow.raid == raid)
+        needle = " ".join((query or "").casefold().split())
+        runs = [
+            (_run_started(sheet), sheet, leader)
+            for sheet, leader in (await self.repository.session.execute(statement)).tuples()
+            if (sheet.loot or sheet.ended_at is not None) and (not needle or _run_mentions(sheet, needle))
+        ]
+        runs.sort(key=lambda run: run[0], reverse=True)
+        shown = runs[(page - 1) * _RUNS_PAGE_SIZE : page * _RUNS_PAGE_SIZE]
+        counts: dict[UUID, int] = {}
+        if shown:
+            entries = (
+                select(SoftresEntryRow.sheet_id, func.count())
+                .where(SoftresEntryRow.sheet_id.in_([sheet.id for _, sheet, _ in shown]))
+                .group_by(SoftresEntryRow.sheet_id)
+            )
+            counts = dict((await self.repository.session.execute(entries)).tuples().all())
+        items = []
+        for at, sheet, leader in shown:
+            encounters = _encounter_names(sheet.raid)
+            looted = {boss["name"] for boss in _loot_bosses(sheet.raid, {row["id"] for row in sheet.loot}).values()}
+            kinds = Counter(row["kind"] for row in sheet.loot)
+            items.append(
+                SoftresRun(
+                    code=sheet.code,
+                    title=sheet.title,
+                    raid=sheet.raid,
+                    raid_name=_raid_catalog()[sheet.raid]["name"],
+                    leader_name=leader.display_name,
+                    at=at,
+                    ended=sheet.ended_at is not None,
+                    reserves_per_player=sheet.reserves_per_player,
+                    entry_count=counts.get(sheet.id, 0),
+                    bosses_down=len((looted | set(sheet.downed_bosses)) & set(encounters)),
+                    boss_count=len(encounters),
+                    awarded=kinds["award"] + kinds["looted"] + kinds["traded"],
+                    disenchanted=kinds["de"],
+                )
+            )
+        return SoftresRunPage(
+            items=items, page=page, page_count=max(1, -(-len(runs) // _RUNS_PAGE_SIZE)), total=len(runs)
+        )
 
     async def recap(
         self,
@@ -1897,12 +2296,14 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             "downed_bosses": list(sheet.downed_bosses),
             "items": items,
             "hard_reserves": list(sheet.hard_reserves),
+            "limits": sheet.limits or {"v": 1},
             "entries": [
                 {
                     "name": entry.character.replace(" ", "-", 1) if " " in entry.character else entry.character,
                     **({"class": entry.wow_class.upper()} if entry.wow_class else {}),
                     "items": list(entry.items),
                     "verified": entry.battlenet_account_id is not None,
+                    **({"role": role} if (role := _spec_role(entry.wow_class, entry.note)) else {}),
                 }
                 for entry in entries
             ],
@@ -1943,7 +2344,10 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 }
                 for entry in await self._entries(sheet.id)
             ],
-            "hardreserves": [{"id": item_id, "for": "", "note": ""} for item_id in sheet.hard_reserves],
+            "hardreserves": [
+                {"id": item_id, "for": "", "note": _hard_reserve_note(_sheet_limits(sheet), item_id)}
+                for item_id in sheet.hard_reserves
+            ],
         }
         encoded = base64.b64encode(zlib.compress(json.dumps(payload).encode())).decode()
         return SoftresAddonExport(payload=encoded, generated_at=datetime.now(UTC))
@@ -2158,16 +2562,26 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
     def _merge_addon_sheet_fields(
         self, sheet: SoftresSheetRow, update: SoftresAddonUpdate, validated_plan: dict | None
     ) -> bool:
-        """Applies ``update``'s hard reserves, boss plan and kill merge onto ``sheet``.
+        """Applies ``update``'s hard reserves, limits, boss plan and kill merge onto ``sheet``.
 
         Returns whether anything changed. Kills merge as a union minus ``revived_bosses``, so a stale client can
-        never undo a kill.
+        never undo a kill. ``limits`` absent (an older client) leaves the sheet's alone; present replaces it (an
+        object with only ``v`` set clears it).
         """
         changed = False
         new_hard = list(dict.fromkeys(update.hard_reserves))
         if new_hard != list(sheet.hard_reserves):
             sheet.hard_reserves = new_hard
             changed = True
+        if "limits" in update.model_fields_set:
+            new_limits = (
+                None
+                if update.limits is None or update.limits.is_empty()
+                else update.limits.model_dump(exclude_none=True)
+            )
+            if new_limits != sheet.limits:
+                sheet.limits = new_limits
+                changed = True
         if update.rules is not None:
             base = validated_plan or sheet.boss_plan or {"order": _encounter_names(sheet.raid), "skipped": []}
             rules = {"late_rule": update.rules.late, "hr_kinds": sorted(set(update.rules.hr_kinds))}

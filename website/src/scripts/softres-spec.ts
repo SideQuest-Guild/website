@@ -39,3 +39,22 @@ export function specFromTree(wowClass: CharClass | null, tree: string | null): s
 
 /** The gear suggestions' key for a spec: "Feral (cat)" is `feral-cat`. */
 export const specKey = (spec: string): string => spec.toLowerCase().replace(/[()]/g, "").replaceAll(" ", "-");
+
+const TANK_SPECS = new Set(["Protection", "Feral (bear)"]);
+const HEALER_SPECS = new Set(["Discipline", "Restoration"]);
+const HOLY_HEALER_CLASSES = new Set<CharClass>(["paladin", "priest"]);
+
+/** The role a soft reserve's chosen spec plays, for `SoftresLimits.bonus` role totals: `null` without a class, or
+ * when `spec` isn't one of that class's known specs (free text, or no spec chosen yet). */
+export function specRole(wowClass: CharClass | null, spec: string): "tank" | "healer" | "dps" | null {
+  if (!wowClass || !SPECS[wowClass].includes(spec)) {
+    return null;
+  }
+  if (TANK_SPECS.has(spec)) {
+    return "tank";
+  }
+  if (HEALER_SPECS.has(spec) || (spec === "Holy" && HOLY_HEALER_CLASSES.has(wowClass))) {
+    return "healer";
+  }
+  return "dps";
+}

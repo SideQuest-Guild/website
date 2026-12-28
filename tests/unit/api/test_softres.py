@@ -2102,6 +2102,53 @@ def _loot(item_id: int, to: str | None, minute: float, *, kind: str = "award", h
     return row | ({"to": to} if to else {}) | ({"how": how} if how else {})
 
 
+async def test_past_runs_list_guild_raids_with_loot_newest_first(
+    softres_client: AsyncTestClient,
+    discord_state: dict,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    new_softres_app,
+) -> None:
+    empty = await _create_sheet(softres_client, discord_state, discord_id=9401)
+    older = await _create_sheet(softres_client, discord_state, discord_id=9401)
+    newer = await _create_sheet(softres_client, discord_state, discord_id=9401)
+    pug = await _create_sheet(softres_client, discord_state, discord_id=9401)
+    async with db_sessionmaker() as session:
+        sheets = {row.code: row for row in (await session.scalars(select(SoftresSheetRow))).all()}
+        stranger = Member(id=9499, discord_id=9499, username="pug", is_guild_member=False)
+        session.add(stranger)
+        await session.flush()
+        sheets[older["code"]].loot = [
+            _loot(WYRRAENDOR, None, 20, kind="de"),
+            _loot(DREAMPIERCER, "Red-Fox", 10),
+        ]
+        sheets[newer["code"]].loot = [_loot(SEED_OF_ETERNITY, "Blue-Moon", 60 * 24)]
+        sheets[newer["code"]].ended_at = _at(60 * 25)
+        sheets[pug["code"]].loot = [_loot(DREAMPIERCER, "Red-Fox", 30)]
+        sheets[pug["code"]].created_by = stranger.id
+        await session.commit()
+
+    body = (await softres_client.get("/api/softres/runs")).json()
+    assert [run["code"] for run in body["items"]] == [newer["code"], older["code"]]
+    assert empty["code"] not in str(body)
+    assert body["total"] == 2
+    run = body["items"][1]
+    assert (run["awarded"], run["disenchanted"], run["bosses_down"], run["ended"]) == (1, 1, 2, False)
+    assert datetime.fromisoformat(run["at"]) == _at(10)
+
+    async def found(**params: str) -> list[str]:
+        response = await softres_client.get("/api/softres/runs", params=params)
+        return [run["code"] for run in response.json()["items"]]
+
+    assert await found(q="red fox") == [older["code"]]
+    assert await found(q="  DREAMpiercer ") == [older["code"]]
+    assert await found(q="nobody") == []
+    assert await found(raid="onyxias-lair") == []
+    assert await found(page="2") == []
+
+    async with AsyncTestClient(app=new_softres_app()) as visitor:
+        assert (await visitor.get("/api/softres/runs")).status_code == 401
+
+
 async def test_recap_lists_bosses_in_kill_order_with_who_got_what(
     softres_client: AsyncTestClient,
     discord_state: dict,

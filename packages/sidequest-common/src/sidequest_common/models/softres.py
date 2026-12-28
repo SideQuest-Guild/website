@@ -51,6 +51,11 @@ class SoftresSheet(UUIDAuditBase):
     note: Mapped[str] = mapped_column(Text, default="")
     hard_reserves: Mapped[list[int]] = mapped_column(JsonB, default=list)
     downed_bosses: Mapped[list[str]] = mapped_column(JsonB, default=list, server_default="[]")
+    limits: Mapped[dict | None] = mapped_column(JsonB, default=None)
+    """The sheet's ``SoftresLimits`` contract object (caps, bonus reserves, hard-reserve notes...); ``None`` while
+    nothing is set. Carried verbatim in the addon ``SQS1:`` export and merged from a ``SQR1:`` return."""
+    require_sign_in: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    """Whether a viewer needs a Discord or Battle.net identity to save their own entry."""
     boss_plan: Mapped[dict | None] = mapped_column(JsonB, default=None)
     extra_items: Mapped[list[dict]] = mapped_column(JsonB, default=list)
     created_by: Mapped[int] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)

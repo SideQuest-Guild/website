@@ -10,10 +10,14 @@ import {
 } from "./api";
 import { refreshWowheadLinks } from "./items";
 import {
-  HARD_KINDS,
+  fateText,
+  itemFate,
+  itemLimitRow,
+  limitLines,
   parseCharacterSlug,
+  pickBlocked,
   pickLimit,
-  ruleLines,
+  typeLines,
   type SoftresBoss,
   type SoftresEntry,
   type SoftresIdentity,
@@ -163,12 +167,13 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
     { signal },
   );
 
+  /** Picks for the character typed here, with any extra ones they get. */
+  const myLimit = (sheet: SoftresSheet) => pickLimit(sheet, input.value, normalizeClass(classes.value), mySpec.value);
+
   function intro({ sheet, items, bosses }: Draft) {
-    const limit = pickLimit(sheet);
-    const kinds = sheet.boss_plan?.hr_kinds ?? [];
-    const late = ruleLines(sheet)
-      .slice(kinds.length ? 1 : 0)
-      .join(" ");
+    const limit = myLimit(sheet);
+    const types = typeLines(sheet);
+    const rules = limitLines(sheet).join(" ");
     el("sr-raid").textContent = sheet.raid_name;
     el("sr-event").textContent = [
       sheet.title,
@@ -185,20 +190,20 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
             ? " You can use more than one pick on the same item."
             : " Pick different items."
           : "") +
-        (late && !sheet.downed_bosses.length ? ` ${late}` : "");
+        (rules && !sheet.downed_bosses.length ? ` ${rules}` : "");
     el("sr-leader-note").textContent = sheet.note;
     el("sr-hr").innerHTML = sheet.hard_reserves.length
       ? "The leader set these aside (HR). You can’t pick them." +
-        sheet.hard_reserves.map((id) => `<span>${tile(id, items.get(id))}</span>`).join("")
-      : kinds.length
+        sheet.hard_reserves
+          .map((id) => {
+            const fate = itemLimitRow(sheet.limits, id)?.de ? "de" : "hr";
+            return `<span title="${escapeHtml(fateText(sheet, id, fate))}">${tile(id, items.get(id))}</span>`;
+          })
+          .join("")
+      : types.length
         ? ""
         : "None. The leader hasn’t set any loot aside.";
-    if (kinds.length) {
-      el("sr-hr").insertAdjacentHTML(
-        "beforeend",
-        `<span>By type: ${escapeHtml(kinds.map((kind) => HARD_KINDS[kind]).join(", "))}</span>`,
-      );
-    }
+    if (types.length) el("sr-hr").insertAdjacentHTML("beforeend", `<span>${escapeHtml(types.join(" "))}</span>`);
     el("sr-identity-help").textContent = identity()?.characters.length
       ? "Choose a character or enter another name. We’ll check for gear upgrades where Armory data is available."
       : "Enter your name and class, or sign in with Battle.net to load your characters and compare gear.";
@@ -276,11 +281,11 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
     const wowClass = normalizeClass(classes.value);
     available = Array.from(items.values()).filter((i) => !i.boss || !sheet.boss_plan?.skipped.includes(i.boss));
     const eligible = available.filter(
-      (i) => !sheet.hard_reserves.includes(i.id) && !(i.boss && sheet.downed_bosses.includes(i.boss)),
+      (i) => !itemFate(sheet, i) && !blockedReason(sheet, i.id) && !(i.boss && sheet.downed_bosses.includes(i.boss)),
     );
     suggestions = data ? recommendLoot(eligible, data) : [];
     suggested.hidden = !suggestions.length;
-    el("sr-loot-title").textContent = `Choose up to ${pickLimit(sheet)} for ${input.value.trim()}`;
+    el("sr-loot-title").textContent = `Choose up to ${myLimit(sheet)} for ${input.value.trim()}`;
     const advice = ranking
       ? "Looking up gear suggestions…"
       : !wowClass
@@ -299,6 +304,12 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
     renderDrops();
   }
 
+  const blockedReason = (sheet: SoftresSheet, id: number) =>
+    pickBlocked(sheet, id, counts.get(id) ?? 0, {
+      wowClass: normalizeClass(classes.value),
+      usable: sheet.limits?.usable && data ? new Set(data.usable) : null,
+    });
+
   function renderDrops() {
     const { sheet, picks, items } = draft();
     const query = search.value.trim().toLowerCase();
@@ -311,12 +322,16 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
       .map(({ item, reason }) => {
         const id = item.id;
         const n = picks.filter((p) => p === id).length;
-        const unavailable = sheet.hard_reserves.includes(id)
-          ? "Hard reserved"
+        const fate = itemFate(sheet, item);
+        const unavailable = fate
+          ? fate === "de"
+            ? "For disenchant"
+            : "Hard reserved"
           : item.boss && sheet.downed_bosses.includes(item.boss)
             ? "Defeated"
-            : "";
-        const full = picks.length >= pickLimit(sheet) || (n > 0 && !sheet.allow_double);
+            : blockedReason(sheet, id);
+        const same = sheet.allow_double ? (sheet.limits?.copies ?? Infinity) : 1;
+        const full = picks.length >= myLimit(sheet) || (n > 0 && n >= same);
         const action = unavailable || (n ? (full ? "Picked" : "Add again") : "Reserve");
         return `<li data-selected="${n > 0}" data-rivals="${n > 0 && !sheet.hidden && counts.has(id)}"><div>${tile(id, item)}<small>${escapeHtml([item.boss, item.slot].filter(Boolean).join(" · "))}</small>${reason ? `<small class="sr-reason">${escapeHtml(reason)}</small>` : ""}</div>
         <span>${unavailable ? "" : competition(id, sheet)}</span><button type="button" data-add="${id}" aria-label="${action}: ${escapeHtml(item.name)}" ${full || unavailable ? "disabled" : ""}>${action}</button></li>`;
@@ -325,7 +340,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
       ? `<ul class="sr-list">${html.join("")}</ul>`
       : `<p>${query ? "Nothing matches this search." : "No loot is listed for this run."}</p>`;
     el("sr-picked").innerHTML =
-      `<strong>${picks.length} of ${pickLimit(sheet)} picked</strong>` +
+      `<strong>${picks.length} of ${myLimit(sheet)} picked</strong>` +
       picks
         .map(
           (id, i) =>
@@ -354,7 +369,7 @@ export function reserveGuide({ signal, identity, draft, setGuided, save, tile }:
           `<li><div>${entry ? tile(id, items.get(id)).replace("/medium/", "/large/") : tile(id, items.get(id))}<small>${escapeHtml(items.get(id)?.boss ?? "")}</small></div><span>${competition(id, sheet)}</span></li>`,
       )
       .join("");
-    const left = pickLimit(sheet) - selected.length;
+    const left = myLimit(sheet) - selected.length;
     el("sr-next").textContent = entry
       ? `You can change your picks until ${sheet.locks_at ? startsAt(sheet.locks_at) : "the leader locks the sheet"}.` +
         (!entry.battlenet && !entry.discord ? " Use this browser to edit them." : "")

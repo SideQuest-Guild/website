@@ -22,6 +22,34 @@ SOFTRES_SHEET_NOTE_MAX_LENGTH = 500
 SOFTRES_SHEET_TITLE_MAX_LENGTH = 100
 SOFTRES_CHARACTER_MAX_LENGTH = 24
 
+SOFTRES_LIMITS_CAP_MIN = 1
+SOFTRES_LIMITS_CAP_MAX = 40
+SOFTRES_LIMITS_COPIES_MIN = 1
+SOFTRES_LIMITS_COPIES_MAX = 12
+SOFTRES_LIMITS_SHORT_TEXT_MAX_LENGTH = 40
+"""Max length of a limits `why` line or an item's `note`."""
+MAX_SOFTRES_LIMIT_ITEMS = 200
+MAX_SOFTRES_BONUS_RESERVES = 60
+SOFTRES_BONUS_MAX_N = 8
+SOFTRES_BONUS_PLAYER_MAX = 12
+"""A player's bonus reserves, added up by player/class/role, never push their total above this many."""
+SOFTRES_BONUS_ROLES = ("tank", "healer", "dps")
+_FORBIDDEN_SHORT_TEXT_CHARS = frozenset("|()")
+_LAST_CONTROL_CHAR_CODE = 0x20
+
+
+def _clean_short_text(value: str, *, label: str) -> str:
+    """Trims ``value`` for a limits `why`/`note` line; rejects control characters and ``| ( )``."""
+    cleaned = " ".join(value.split())
+    if len(cleaned) > SOFTRES_LIMITS_SHORT_TEXT_MAX_LENGTH:
+        msg = f"{label} must be at most {SOFTRES_LIMITS_SHORT_TEXT_MAX_LENGTH} characters"
+        raise ValueError(msg)
+    if any(ch in _FORBIDDEN_SHORT_TEXT_CHARS or ord(ch) < _LAST_CONTROL_CHAR_CODE for ch in value):
+        msg = f"{label} can't use |, (, ), or control characters"
+        raise ValueError(msg)
+    return cleaned
+
+
 QUALITY_LABELS: dict[int, str] = {2: "UNCOMMON", 3: "RARE", 4: "EPIC", 5: "LEGENDARY"}
 """OneForAll's quality ints, mapped to the site's upper-case quality constant strings (``qualityClass()``)."""
 
@@ -202,6 +230,134 @@ class SoftresBossPlan(BaseModel):
     hr_kinds: list[SoftresHardKind] = Field(default_factory=list, max_length=4, description="Hard-reserved loot types.")
 
 
+def _upper_class(name: str) -> str:
+    upper = name.strip().upper()
+    if upper not in WowClass.__members__:
+        msg = "Choose a class."
+        raise ValueError(msg)
+    return upper
+
+
+class SoftresLimitItem(BaseModel):
+    """One item's own rules within ``SoftresLimits.items``.
+
+    It replaces the sheet's own cap, and may restrict who may reserve it, say why it's hard-reserved/for
+    disenchant, or note who it's for.
+    """
+
+    id: int = Field(ge=1, le=2_147_483_647)
+    cap: int | None = Field(default=None, ge=SOFTRES_LIMITS_CAP_MIN, le=SOFTRES_LIMITS_CAP_MAX)
+    classes: list[str] | None = Field(default=None, description="Upper-case class names; only these may reserve it.")
+    note: str | None = Field(default=None, max_length=SOFTRES_LIMITS_SHORT_TEXT_MAX_LENGTH)
+    de: bool | None = Field(default=None, description="Whether a hard-reserved item is for disenchant.")
+
+    @model_validator(mode="after")
+    def _normalize(self) -> SoftresLimitItem:
+        if self.classes is not None:
+            classes = sorted({_upper_class(name) for name in self.classes}) or None
+            self.classes = classes
+        if self.note is not None:
+            self.note = _clean_short_text(self.note, label="Note") or None
+        if self.de is False:
+            self.de = None
+        return self
+
+
+class SoftresLimitsWhy(BaseModel):
+    """Why a sheet's hard reserves or disenchants are held (``SoftresLimits.why``), shown to players."""
+
+    hr: str | None = Field(default=None, max_length=SOFTRES_LIMITS_SHORT_TEXT_MAX_LENGTH)
+    de: str | None = Field(default=None, max_length=SOFTRES_LIMITS_SHORT_TEXT_MAX_LENGTH)
+
+    @model_validator(mode="after")
+    def _normalize(self) -> SoftresLimitsWhy:
+        if self.hr is not None:
+            self.hr = _clean_short_text(self.hr, label="Why hard reserved") or None
+        if self.de is not None:
+            self.de = _clean_short_text(self.de, label="Why disenchant") or None
+        return self
+
+
+class SoftresBonusReserve(BaseModel):
+    """Extra soft reserves for a player, class or role (``SoftresLimits.bonus``), added on top of their own limit."""
+
+    who: Literal["player", "class", "role"]
+    name: str = Field(min_length=1, max_length=SOFTRES_CHARACTER_MAX_LENGTH)
+    n: int = Field(ge=1, le=SOFTRES_BONUS_MAX_N)
+
+    @model_validator(mode="after")
+    def _normalize(self) -> SoftresBonusReserve:
+        name = " ".join(self.name.split())
+        if self.who == "player":
+            name = name.replace("-", " ", 1)  # the addon writes "First-Surname"
+        elif self.who == "class":
+            name = _upper_class(name)
+        elif self.who == "role":
+            lower = name.lower()
+            if lower not in SOFTRES_BONUS_ROLES:
+                msg = "Choose tank, healer or dps."
+                raise ValueError(msg)
+            name = lower
+        self.name = name
+        return self
+
+
+_LIMITS_OPTIONAL_FIELDS = ("cap", "copies", "usable", "cheap", "de_kinds", "why", "items", "bonus")
+
+
+class SoftresLimits(BaseModel):
+    """A sheet's reserve limits (the `limits` contract), shared verbatim with the addon's `SQS1:`/`SQR1:` payloads.
+
+    Keys are omitted when unset; `v` is always 1. Normalises on validation: empty/unset keys and empty item rows
+    are dropped, `items`/`bonus` are sorted, and classes are upper-cased.
+    """
+
+    v: Literal[1] = 1
+    cap: int | None = Field(
+        default=None,
+        ge=SOFTRES_LIMITS_CAP_MIN,
+        le=SOFTRES_LIMITS_CAP_MAX,
+        description="How many players may reserve one item.",
+    )
+    copies: int | None = Field(
+        default=None,
+        ge=SOFTRES_LIMITS_COPIES_MIN,
+        le=SOFTRES_LIMITS_COPIES_MAX,
+        description="How often one player may reserve the same item. Only matters with `allow_double`.",
+    )
+    usable: bool | None = Field(default=None, description="Players can't reserve what their class can't use.")
+    cheap: Literal["hr", "de"] | None = Field(
+        default=None, description="Every green and blue is hard reserved (`hr`) or for disenchant (`de`)."
+    )
+    de_kinds: list[SoftresHardKind] | None = Field(
+        default=None, description="Which of `rules.hr_kinds` are for disenchant rather than hard reserved."
+    )
+    why: SoftresLimitsWhy | None = None
+    items: list[SoftresLimitItem] | None = Field(default=None, max_length=MAX_SOFTRES_LIMIT_ITEMS)
+    bonus: list[SoftresBonusReserve] | None = Field(default=None, max_length=MAX_SOFTRES_BONUS_RESERVES)
+
+    def is_empty(self) -> bool:
+        """Whether nothing besides `v` is set: an addon update with only `v` clears the sheet's limits."""
+        return all(getattr(self, field) is None for field in _LIMITS_OPTIONAL_FIELDS)
+
+    @model_validator(mode="after")
+    def _normalize(self) -> SoftresLimits:
+        if self.usable is False:
+            self.usable = None
+        if self.de_kinds is not None:
+            self.de_kinds = sorted(set(self.de_kinds)) or None
+        if self.why is not None and self.why.hr is None and self.why.de is None:
+            self.why = None
+        if self.items is not None:
+            by_id = {item.id: item for item in self.items}
+            kept = [item for item in by_id.values() if item.model_dump(exclude={"id"}, exclude_none=True)]
+            self.items = sorted(kept, key=lambda item: item.id) or None
+        if self.bonus is not None:
+            by_key = {(entry.who, entry.name): entry for entry in self.bonus}
+            self.bonus = sorted(by_key.values(), key=lambda entry: (entry.who, entry.name)) or None
+        return self
+
+
 class SoftresHelper(BaseModel):
     """Someone who may help run a sheet, besides its creator and officers."""
 
@@ -241,6 +397,10 @@ class SoftresSheet(BaseModel):
         description="The leader's run order/skip plan for this raid's encounters; `null` until one is saved."
     )
     extra_items: list[SoftresItem]
+    limits: SoftresLimits | None = Field(default=None, description="The sheet's reserve limits; `null` until set.")
+    require_sign_in: bool = Field(
+        default=False, description="Whether a viewer needs a Discord or Battle.net identity to save their own entry."
+    )
     leader_name: str
     can_manage: bool = Field(description="Whether the viewer may run the sheet: its creator, a helper or an officer.")
     is_owner: bool = Field(
@@ -315,6 +475,8 @@ class SoftresSheetCreate(BaseModel):
     note: str = Field(default="", max_length=SOFTRES_SHEET_NOTE_MAX_LENGTH)
     hard_reserves: list[int] = Field(default_factory=list)
     extra_items: list[int] = Field(default_factory=list, max_length=MAX_EXTRA_ITEMS)
+    limits: SoftresLimits | None = None
+    require_sign_in: bool = False
     discord_group: bool = Field(default=False, description="Start a Discord PUG group for this sheet immediately.")
 
     @model_validator(mode="after")
@@ -347,6 +509,10 @@ class SoftresSheetUpdate(BaseModel):
     boss_status: SoftresBossStatus | None = None
     boss_plan: SoftresBossPlan | None = None
     extra_items: list[int] | None = Field(default=None, max_length=MAX_EXTRA_ITEMS)
+    limits: SoftresLimits | None = Field(
+        default=None, description='Present replaces the whole object; a `{"v": 1}` object clears it.'
+    )
+    require_sign_in: bool | None = None
     locked: bool | None = None
     ended: bool | None = Field(
         default=None, description="`true` ends the raid and locks the sheet; `false` reopens it, leaving it locked."
@@ -485,6 +651,33 @@ class SoftresRecap(BaseModel):
     bosses: list[SoftresRecapBoss]
 
 
+class SoftresRun(BaseModel):
+    """One raid run on soft reserves. `GET /api/softres/{code}/recap` has its bosses and loot."""
+
+    code: str
+    title: str
+    raid: str
+    raid_name: str
+    leader_name: str
+    at: datetime = Field(description="When it started: the first drop, or else the sheet's start time.")
+    ended: bool = Field(description="False while the leader hasn't ended the raid.")
+    reserves_per_player: int
+    entry_count: int = Field(description="How many players reserved.")
+    bosses_down: int
+    boss_count: int
+    awarded: int = Field(description="Drops that went to someone.")
+    disenchanted: int
+
+
+class SoftresRunPage(BaseModel):
+    """`GET /api/softres/runs`: the guild's past soft-reserve raids, newest first."""
+
+    items: list[SoftresRun]
+    page: int
+    page_count: int
+    total: int = Field(description="Raids matching the filters, across every page.")
+
+
 class SoftresAddonCreate(BaseModel):
     """Settings of a sheet the leader started in game, used once if the site doesn't have its code yet."""
 
@@ -537,6 +730,10 @@ class SoftresAddonUpdate(BaseModel):
     loot_only: bool = Field(default=False, description="Save `loot` and nothing else. Sent without website sync on.")
     create: SoftresAddonCreate | None = None
     items: list[SoftresAddonItem] = Field(default_factory=list, max_length=MAX_EXTRA_ITEMS)
+    limits: SoftresLimits | None = Field(
+        default=None,
+        description='Absent leaves the sheet\'s limits alone; present replaces them (`{"v": 1}` clears them).',
+    )
 
 
 class SoftresAddonUpload(BaseModel):

@@ -3,6 +3,7 @@
 // (local://softres-contract.md): the site serves /softres/ (list + create) and /softres/sheet/?id=<code>. Imported
 // by those two page scripts only.
 import { type CharClass, apiFetch } from "./api";
+import { specRole } from "./softres-spec";
 
 export type SoftresItem = {
   id: number;
@@ -28,19 +29,67 @@ export function lateLimit(sheet: Pick<SoftresSheet, "reserves_per_player" | "bos
   return { full, half: Math.ceil(full / 2), one: 1, none: 0 }[rule];
 }
 
-/** How many picks the viewer may have. After the first kill they keep what they had, or get the late allowance. */
-export function pickLimit(sheet: SoftresSheet): number {
-  return sheet.downed_bosses.length
-    ? Math.max(lateLimit(sheet), sheet.mine?.items.length ?? 0)
-    : sheet.reserves_per_player;
+/** How many picks the viewer may have, including any bonus reserves for `character`/`wowClass`/`spec` (default:
+ * the viewer's own saved entry, if any), capped at `SOFTRES_BONUS_PLAYER_MAX`. After the first kill they keep what they
+ * had, or get the late allowance. */
+export function pickLimit(
+  sheet: SoftresSheet,
+  character = sheet.mine?.character ?? "",
+  wowClass: CharClass | null = sheet.mine?.class ?? null,
+  spec = sheet.mine?.note ?? "",
+): number {
+  const bonus = bonusReserves(sheet.limits, character, wowClass, spec);
+  if (!sheet.downed_bosses.length) return Math.min(sheet.reserves_per_player + bonus, SOFTRES_BONUS_PLAYER_MAX);
+  return Math.max(Math.min(lateLimit(sheet) + bonus, SOFTRES_BONUS_PLAYER_MAX), sheet.mine?.items.length ?? 0);
 }
 
-/** The leader's rules beyond the item list, as sentences for players. */
-export function ruleLines(sheet: SoftresSheet): string[] {
-  const { late_rule: late = "full", hr_kinds: kinds = [] } = sheet.boss_plan ?? {};
+/** What happens to an item nobody may reserve: hard reserved, for disenchant, or `null` when players may reserve it.
+ * Types other than greens and blues are only known in game. */
+export function itemFate(sheet: SoftresSheet, item: Pick<SoftresItem, "id" | "quality">): "hr" | "de" | null {
+  if (sheet.hard_reserves.includes(item.id)) return itemLimitRow(sheet.limits, item.id)?.de ? "de" : "hr";
+  return item.quality === "UNCOMMON" || item.quality === "RARE" ? (sheet.limits?.cheap ?? null) : null;
+}
+
+/** "Hard reserved: main tank first", with the item's own note or else the leader's reason for that kind. */
+export function fateText(sheet: SoftresSheet, id: number, fate: "hr" | "de"): string {
+  const why = itemLimitRow(sheet.limits, id)?.note ?? sheet.limits?.why?.[fate];
+  return (fate === "de" ? "For disenchant" : "Hard reserved") + (why ? `: ${why}` : "");
+}
+
+/** Whole types nobody may reserve, as sentences for players. */
+export function typeLines(sheet: SoftresSheet): string[] {
+  const { cheap, de_kinds: disenchant, why } = sheet.limits ?? {};
+  const kinds = sheet.boss_plan?.hr_kinds ?? [];
+  const line = (fate: "hr" | "de", label: string) => {
+    const names = kinds
+      .filter((kind) => Boolean(disenchant?.includes(kind)) === (fate === "de"))
+      .map((kind): string => HARD_KINDS[kind]);
+    if (cheap === fate) names.push("Greens & blues");
+    return names.length ? [`${label} by type: ${names.join(", ")}${why?.[fate] ? ` (${why[fate]})` : ""}.`] : [];
+  };
+  return [...line("hr", "Hard reserved"), ...line("de", "For disenchant")];
+}
+
+const ROLE_NAMES: Record<string, string> = { tank: "Tanks", healer: "Healers", dps: "Damage" };
+
+/** "Healers", "Paladins" or the player's name. */
+export function bonusName({ who, name }: SoftresBonusReserve): string {
+  if (who === "player") return name;
+  return who === "role" ? ROLE_NAMES[name] : `${name[0]}${name.slice(1).toLowerCase()}s`;
+}
+
+/** The leader's other rules, as sentences for players. */
+export function limitLines(sheet: SoftresSheet): string[] {
+  const { late_rule: late = "full" } = sheet.boss_plan ?? {};
+  const { cap, copies, usable, bonus } = sheet.limits ?? {};
   const count = lateLimit(sheet);
+  const extra = (bonus ?? []).filter((row) => row.who !== "player");
   return [
-    ...(kinds.length ? [`Hard reserved by type: ${kinds.map((kind) => HARD_KINDS[kind]).join(", ")}.`] : []),
+    ...(cap ? [`Up to ${cap} player${cap === 1 ? "" : "s"} per item.`] : []),
+    ...(copies && sheet.allow_double ? [`Up to ${copies} of your reserves on the same item.`] : []),
+    ...(usable ? ["Reserve only what your class can use."] : []),
+    ...(extra.length ? [`Extra reserves: ${extra.map((row) => `${bonusName(row)} +${row.n}`).join(", ")}.`] : []),
+    ...(sheet.require_sign_in ? ["Sign in to reserve, one character each."] : []),
     ...(late === "full"
       ? []
       : [
@@ -97,6 +146,85 @@ export type SoftresHardKind = keyof typeof HARD_KINDS;
 /** Someone who entered a sheet's helper code. They run it with the leader, except deleting it or managing helpers. */
 export type SoftresHelper = { id: string; name: string; joined_at: string; is_me: boolean };
 
+/** One item's own rules within `SoftresLimits.items`: replaces the sheet's cap, may restrict who may reserve it,
+ * say why it's hard-reserved/for disenchant, or note who it's for. */
+export type SoftresLimitItem = {
+  id: number;
+  cap?: number | null;
+  classes?: string[] | null;
+  note?: string | null;
+  de?: boolean | null;
+};
+
+/** Extra soft reserves for a player, class or role, added on top of their own limit. */
+export type SoftresBonusReserve = { who: "player" | "class" | "role"; name: string; n: number };
+
+export type SoftresLimitsWhy = { hr?: string | null; de?: string | null };
+
+/** A sheet's reserve limits (the `limits` contract), shared with the addon's `SQS1:`/`SQR1:` payloads. Keys are
+ * omitted when unset; `v` is always 1. */
+export type SoftresLimits = {
+  v: 1;
+  cap?: number | null;
+  copies?: number | null;
+  usable?: boolean | null;
+  cheap?: "hr" | "de" | null;
+  de_kinds?: SoftresHardKind[] | null;
+  why?: SoftresLimitsWhy | null;
+  items?: SoftresLimitItem[] | null;
+  bonus?: SoftresBonusReserve[] | null;
+};
+
+export const SOFTRES_LIMITS_CAP_MAX = 40;
+export const SOFTRES_LIMITS_COPIES_MAX = 12;
+export const SOFTRES_BONUS_MAX_N = 8;
+export const SOFTRES_BONUS_PLAYER_MAX = 12;
+export const SOFTRES_SHORT_TEXT_MAX_LENGTH = 40;
+
+/** The casefolded, whitespace-collapsed key a sheet's entries are keyed by (one entry per name); mirrors the API's
+ * `character_key`. */
+export function characterKey(value: string): string {
+  return value.trim().split(/\s+/).join(" ").toLowerCase();
+}
+
+/** One item's own limit row, if it has one. */
+export function itemLimitRow(limits: SoftresLimits | null | undefined, itemId: number): SoftresLimitItem | undefined {
+  return limits?.items?.find((row) => row.id === itemId);
+}
+
+/** The cap on how many players may reserve `itemId`: its own, else the sheet's, else `null` (no limit). */
+export function itemCap(limits: SoftresLimits | null | undefined, itemId: number): number | null {
+  const row = itemLimitRow(limits, itemId);
+  if (row?.cap != null) return row.cap;
+  return limits?.cap ?? null;
+}
+
+/** Classes allowed to reserve `itemId`, or `null` when any class may. */
+export function itemClasses(limits: SoftresLimits | null | undefined, itemId: number): string[] | null {
+  return itemLimitRow(limits, itemId)?.classes ?? null;
+}
+
+/** Added-up bonus reserves (player + class + role) for one soft reserve, from `SoftresLimits.bonus`. */
+export function bonusReserves(
+  limits: SoftresLimits | null | undefined,
+  character: string,
+  wowClass: CharClass | null,
+  spec: string,
+): number {
+  if (!limits?.bonus?.length) {
+    return 0;
+  }
+  const key = characterKey(character);
+  const role = specRole(wowClass, spec);
+  let total = 0;
+  for (const entry of limits.bonus) {
+    if (entry.who === "player" && characterKey(entry.name) === key) total += entry.n;
+    else if (entry.who === "class" && wowClass && entry.name === wowClass.toUpperCase()) total += entry.n;
+    else if (entry.who === "role" && role && entry.name === role) total += entry.n;
+  }
+  return total;
+}
+
 /** `GET/POST/PATCH /api/softres/{code}` body, with the viewer's own entry (`mine`) and the sheet's full entry list
  * (`entries`, withheld as `[]` with `hidden: true` when `hide_reserves` is on and the sheet isn't locked yet). */
 export type SoftresSheet = {
@@ -117,6 +245,10 @@ export type SoftresSheet = {
   downed_bosses: string[];
   boss_plan: SoftresBossPlan | null;
   extra_items: SoftresItem[];
+  /** The sheet's reserve limits; `undefined`/`null` until set. */
+  limits?: SoftresLimits | null;
+  /** Whether a viewer needs a Discord or Battle.net identity to save their own entry. */
+  require_sign_in: boolean;
   leader_name: string;
   can_manage: boolean;
   /** Creator or officer: may also delete the sheet and manage helpers. */
@@ -178,6 +310,24 @@ export type SoftresSheetSummary = Pick<
   | "created_at"
   | "ended_at"
 >;
+
+/** `GET /api/softres/runs`: one past raid on soft reserves. Its recap has the bosses and loot. */
+export type SoftresRun = {
+  code: string;
+  title: string;
+  raid: string;
+  raid_name: string;
+  leader_name: string;
+  at: string;
+  ended: boolean;
+  reserves_per_player: number;
+  entry_count: number;
+  bosses_down: number;
+  boss_count: number;
+  awarded: number;
+  disenchanted: number;
+};
+export type SoftresRunPage = { items: SoftresRun[]; page: number; page_count: number; total: number };
 
 /** `GET /api/softres/deleted`: a sheet its creator or an officer can bring back until `erased_at`. */
 export type SoftresDeletedSheet = SoftresSheetSummary & { deleted_at: string; deleted_by: string; erased_at: string };
@@ -250,6 +400,9 @@ export type SoftresSettingsBody = {
   boss_status?: { name: string; down: boolean };
   boss_plan?: NonNullable<SoftresSheet["boss_plan"]>;
   extra_items?: number[];
+  /** Present replaces the whole object; `{ v: 1 }` clears it. */
+  limits?: SoftresLimits | null;
+  require_sign_in?: boolean;
   /** PATCH only: `true` sets `locked_at` now, `false` clears `locked_at` AND `locks_at`. */
   locked?: boolean;
   /** PATCH only: `true` ends the raid and locks the sheet, `false` reopens it. */
@@ -401,6 +554,32 @@ export function parseCharacterSlug(value: string): string | null {
     return `${twoWords[1]}-${twoWords[2]}`.toLowerCase();
   }
   return /^[^\s/?#-]+-[^\s/?#-]+$/.test(trimmed) ? trimmed.toLowerCase() : null;
+}
+
+/** "Paladins and warriors only", "2 of 3 players" and the leader's note: what a player should know before picking. */
+export function itemRules(sheet: SoftresSheet, id: number, reservers: number): string[] {
+  const [cap, classes] = [itemCap(sheet.limits, id), itemClasses(sheet.limits, id)];
+  const note = sheet.hard_reserves.includes(id) ? null : itemLimitRow(sheet.limits, id)?.note;
+  const names = (classes ?? []).map((name) => bonusName({ who: "class", name, n: 1 }));
+  return [
+    ...(names.length ? [`${new Intl.ListFormat("en").format(names)} only`] : []),
+    ...(cap ? [`${sheet.hidden ? "Up to" : `${reservers} of`} ${cap} player${cap === 1 ? "" : "s"}`] : []),
+    ...(note ? [note] : []),
+  ];
+}
+
+/** Why the viewer can't pick `id`, or "" when they can. `usable` is what their class can use, once that's known. */
+export function pickBlocked(
+  sheet: SoftresSheet,
+  id: number,
+  others: number,
+  { wowClass, usable }: { wowClass: CharClass | null; usable: Set<number> | null },
+): string {
+  const [cap, classes] = [itemCap(sheet.limits, id), itemClasses(sheet.limits, id)];
+  if (cap && !sheet.hidden && others >= cap && !sheet.mine?.items.includes(id)) return "Full";
+  if (classes && wowClass && !classes.includes(wowClass.toUpperCase())) return "Not for your class";
+  if (sheet.limits?.usable && usable && !usable.has(id)) return "Your class can't use it";
+  return "";
 }
 
 /** Every item named on a raid's loot table (every boss, including a trash pseudo-boss), keyed by id. */
