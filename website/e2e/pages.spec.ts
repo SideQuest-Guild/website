@@ -1883,6 +1883,14 @@ test.describe("characters", () => {
     await expect(page.locator("#char-model-controls")).toBeHidden();
   });
 
+  test("a character we never managed to load doesn't blame Battle.net's publishing", async ({ page, site }) => {
+    site.signIn(null);
+    const neverFetched = { ...CHARACTER_PAGES.find((c) => c.sheet === null)!, fetched_at: null };
+    await page.route(`**/api/characters/${neverFetched.slug}`, (route) => route.fulfill({ json: neverFetched }));
+    await page.goto(`/characters/detail/?slug=${neverFetched.slug}`);
+    await expect(page.locator("#char-no-profile")).toContainText("couldn't load");
+  });
+
   test("Gear opens in 3D without moving focus and remembers a switch to stats", async ({ page, site }) => {
     site.signIn(null);
     // Stands in for Wowhead's viewer script, keeping what the page asked it to draw.

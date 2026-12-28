@@ -2397,7 +2397,7 @@ export const CHARACTERS: CharacterSummary[] = [
     pvp_rank: null,
     last_login_at: null,
     profile_found: false,
-    fetched_at: null,
+    fetched_at: inDays(-1),
   },
   {
     slug: "thal-windrunner",
