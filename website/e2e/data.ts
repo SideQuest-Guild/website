@@ -106,6 +106,7 @@ import type {
   SoftresRaid,
   SoftresRecap,
   SoftresRun,
+  SoftresRunLoot,
   SoftresSheet,
   SoftresSheetSummary,
 } from "../src/scripts/softres";
@@ -4251,6 +4252,7 @@ const softresRun = (n: number, run: Partial<SoftresRun> = {}): SoftresRun => ({
   boss_count: 12,
   awarded: 3,
   disenchanted: 1,
+  can_manage: false,
   ...run,
 });
 /** The guild's past raids, newest first: two pages of them. */
@@ -4266,6 +4268,25 @@ export const SOFTRES_RUNS: SoftresRun[] = [
   }),
   ...Array.from({ length: 20 }, (_, i) => softresRun(i + 3)),
 ];
+
+/** Everything won in those raids, newest first. */
+export const SOFTRES_RUN_LOOT: SoftresRunLoot[] = SOFTRES_RECAP.bosses
+  .flatMap((boss) =>
+    boss.loot.map((drop) =>
+      Object.assign({}, drop, { boss: boss.name, code: SOFTRES_SHEET.code, raid_name: "Hyjal Summit" }),
+    ),
+  )
+  .toSorted((a, b) => b.at.localeCompare(a.at));
+/** The second raid: one boss both nights killed, and one winner. */
+export const SOFTRES_RECAP_SHORT: SoftresRecap = {
+  ...SOFTRES_RECAP,
+  bosses: SOFTRES_RECAP.bosses
+    .filter((boss) => boss.name === "Bandalar")
+    .map((boss) => ({
+      ...boss,
+      loot: boss.loot.map((drop) => ({ ...drop, character: "Zed Zeta", wow_class: "mage" })),
+    })),
+};
 
 export const SOFTRES_SHEETS: SoftresSheetSummary[] = [
   {

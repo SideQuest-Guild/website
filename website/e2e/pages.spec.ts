@@ -796,10 +796,10 @@ test.describe("moderation", () => {
   });
 });
 
-test.describe("ledger", () => {
+test.describe("points", () => {
   test("signed out, standings, rules, loot and progression all show", async ({ page, site }) => {
     site.signIn(null);
-    await page.goto("/ledger/");
+    await page.goto("/ledger/points/");
     await expect(page.locator("#standings-rows tr:not(.detail-row)")).toHaveCount(5);
     await expect(page.locator("#rules-body")).toContainText("Boss kill");
     await expect(page.locator("#loot-table-rows")).toContainText("Glory of the Defender");
@@ -810,13 +810,13 @@ test.describe("ledger", () => {
 
   test("signed in, the member's own standings row is highlighted", async ({ page, site }) => {
     site.signIn(MEMBER);
-    await page.goto("/ledger/");
+    await page.goto("/ledger/points/");
     await expect(page.locator(".ledger-table tr.is-you")).toContainText("Wanderer");
   });
 
   test("a rostered member with no raids yet still shows, at 0 EP and the GP floor", async ({ page, site }) => {
     site.signIn(null);
-    await page.goto("/ledger/");
+    await page.goto("/ledger/points/");
     const row = page.locator("#standings-rows tr", { hasText: "Rookie Brightwater" });
     await expect(row.locator("td").nth(2)).toHaveText("0.0");
     await expect(row.locator("td").nth(3)).toHaveText("100.0");
@@ -824,7 +824,7 @@ test.describe("ledger", () => {
 
   test("clicking a name's Breakdown opens their EP/GP history", async ({ page, site }) => {
     site.signIn(null);
-    await page.goto("/ledger/");
+    await page.goto("/ledger/points/");
     const row = page.locator("#standings-rows tr", { hasText: "Guideline Brightwater" });
     await row.getByRole("button", { name: "Breakdown" }).click();
     const detail = page.locator("#detail-0");
@@ -836,7 +836,7 @@ test.describe("ledger", () => {
 
   test("the calculator projects a next raid's EP/GP/PR and rank", async ({ page, site }) => {
     site.signIn(null);
-    await page.goto("/ledger/");
+    await page.goto("/ledger/points/");
     await page.locator("#calc-a-who").selectOption({ label: "Guideline Brightwater" });
     await page.locator("#calc-on-time").check();
     await page.locator("#calc-full-night").check();
@@ -849,7 +849,7 @@ test.describe("ledger", () => {
 
   test("the calculator's compare mode picks a winner for a contested drop", async ({ page, site }) => {
     site.signIn(null);
-    await page.goto("/ledger/");
+    await page.goto("/ledger/points/");
     await page.locator("#calc-a-who").selectOption({ label: "Guideline Brightwater" });
     await page.getByRole("button", { name: "Compare with someone else" }).click();
     await page.locator("#calc-b-who").selectOption({ label: "Wanderer Brightwater" });
@@ -858,7 +858,7 @@ test.describe("ledger", () => {
 
   test("the calculator accepts custom EP and GP", async ({ page, site }) => {
     site.signIn(null);
-    await page.goto("/ledger/");
+    await page.goto("/ledger/points/");
     await page.locator("#calc-a-who").selectOption("custom");
     await page.locator("#calc-a-ep").fill("200");
     await page.locator("#calc-a-gp").fill("100");
@@ -867,7 +867,7 @@ test.describe("ledger", () => {
 
   test("loot history can be searched, filtered by winner and response, and reset", async ({ page, site }) => {
     site.signIn(null);
-    await page.goto("/ledger/");
+    await page.goto("/ledger/points/");
     await expect(page.locator("#loot-table-rows tr")).toHaveCount(3);
 
     await page.locator("#loot-filter-q").fill("signet");
@@ -898,7 +898,7 @@ test.describe("ledger", () => {
     site,
   }) => {
     site.signIn(null);
-    await page.goto("/ledger/");
+    await page.goto("/ledger/points/");
     await page.locator("#loot-view-raiders-tab").click();
     await expect(page.locator("#loot-raiders-list")).toContainText("Quest Guide");
     const questGuideRow = page.locator("#loot-raiders-list .loot-raider-row", { hasText: "Quest Guide" });
@@ -914,7 +914,7 @@ test.describe("ledger", () => {
 
   test("my awards selects the signed-in raider across views and reset restores all winners", async ({ page, site }) => {
     site.signIn(MEMBER);
-    await page.goto("/ledger/");
+    await page.goto("/ledger/points/");
     await page.getByRole("button", { name: "My awards" }).click();
     await expect(page.locator("#loot-table-rows tr")).toHaveCount(1);
     await expect(page.locator("#loot-table-rows")).toContainText("Cloak of Autumn's Child");
@@ -926,7 +926,7 @@ test.describe("ledger", () => {
 
   test("loot history's CSV export downloads the currently filtered awards", async ({ page, site }) => {
     site.signIn(null);
-    await page.goto("/ledger/");
+    await page.goto("/ledger/points/");
     await page.locator("#loot-filter-response").selectOption("os");
     const downloadPromise = page.waitForEvent("download");
     await page.locator("#loot-export-csv").click();

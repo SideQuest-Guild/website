@@ -57,6 +57,7 @@ from sidequest_common.schemas import (
     SoftresNameMatch,
     SoftresRaid,
     SoftresRecap,
+    SoftresRunLoot,
     SoftresRunPage,
     SoftresSheet,
     SoftresSheetCreate,
@@ -314,8 +315,9 @@ class SoftresController(Controller):
         responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER},
         summary="List past soft-reserve raids",
         description=(
-            "Returns raids guild members ran on soft reserves, newest first: every sheet with recorded loot or a raid "
-            "that was ended. Guild members only, since sheets are otherwise reached by their link."
+            "Returns raids guild members ran on soft reserves, newest first, leaving out raids where nothing died and "
+            "nobody won anything, and those hidden with `unlisted`. "
+            "Guild members only, since sheets are otherwise reached by their link."
         ),
         response_description="One page of raids.",
     )
@@ -323,7 +325,8 @@ class SoftresController(Controller):
         self,
         *,
         softres_service: NamedDependency[SoftresService],
-        current_member: NamedDependency[Member],  # noqa: ARG002 - the member guard: signed in and in the guild
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
         raid: Annotated[
             str | None, Parameter(description="Only this raid's slug, such as `hyjal-summit`.", max_length=40)
         ] = None,
@@ -331,8 +334,34 @@ class SoftresController(Controller):
             str | None, Parameter(description="Only raids where this item dropped or this player won.", max_length=60)
         ] = None,
         page: Annotated[int, Parameter(description="Starts at 1.", ge=1, le=1000)] = 1,
+        hidden: Annotated[
+            bool, Parameter(description="Instead, the raids kept off the list that the viewer could show again.")
+        ] = False,
     ) -> SoftresRunPage:
-        return await softres_service.list_runs(raid=raid, query=q, page=page)
+        return await softres_service.list_runs(
+            current_member,
+            officer_role_ids=web_settings.OFFICER_ROLE_IDS,
+            raid=raid,
+            query=q,
+            page=page,
+            hidden=hidden,
+        )
+
+    @get(
+        "/runs/loot",
+        operation_id="ListSoftresRunLoot",
+        security=SECURITY_SESSION,
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER},
+        summary="List loot from past raids",
+        description="Returns everything won or disenchanted in the raids `GET /api/softres/runs` lists, newest first.",
+        response_description="The drops, 3,000 at most.",
+    )
+    async def list_run_loot(
+        self,
+        softres_service: NamedDependency[SoftresService],
+        current_member: NamedDependency[Member],  # noqa: ARG002 - the member guard: signed in and in the guild
+    ) -> list[SoftresRunLoot]:
+        return await softres_service.list_run_loot()
 
     @get(
         "/deleted",

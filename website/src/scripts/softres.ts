@@ -326,8 +326,18 @@ export type SoftresRun = {
   boss_count: number;
   awarded: number;
   disenchanted: number;
+  can_manage: boolean;
 };
-export type SoftresRunPage = { items: SoftresRun[]; page: number; page_count: number; total: number };
+export type SoftresRunPage = {
+  items: SoftresRun[];
+  /** How many the viewer could show again. */
+  hidden: number;
+  page: number;
+  page_count: number;
+  total: number;
+};
+/** `GET /api/softres/runs/loot`: one drop from any past raid. */
+export type SoftresRunLoot = SoftresLoot & { boss: string; code: string; raid_name: string };
 
 /** `GET /api/softres/deleted`: a sheet its creator or an officer can bring back until `erased_at`. */
 export type SoftresDeletedSheet = SoftresSheetSummary & { deleted_at: string; deleted_by: string; erased_at: string };
@@ -403,6 +413,8 @@ export type SoftresSettingsBody = {
   /** Present replaces the whole object; `{ v: 1 }` clears it. */
   limits?: SoftresLimits | null;
   require_sign_in?: boolean;
+  /** PATCH only: keeps a test or private raid out of the guild's past raids. */
+  unlisted?: boolean;
   /** PATCH only: `true` sets `locked_at` now, `false` clears `locked_at` AND `locks_at`. */
   locked?: boolean;
   /** PATCH only: `true` ends the raid and locks the sheet, `false` reopens it. */

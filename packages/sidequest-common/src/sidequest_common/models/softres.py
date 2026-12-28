@@ -56,6 +56,8 @@ class SoftresSheet(UUIDAuditBase):
     nothing is set. Carried verbatim in the addon ``SQS1:`` export and merged from a ``SQR1:`` return."""
     require_sign_in: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     """Whether a viewer needs a Discord or Battle.net identity to save their own entry."""
+    unlisted: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    """Keeps a test or a private raid out of the guild's past raids. Its link still works."""
     boss_plan: Mapped[dict | None] = mapped_column(JsonB, default=None)
     extra_items: Mapped[list[dict]] = mapped_column(JsonB, default=list)
     created_by: Mapped[int] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)

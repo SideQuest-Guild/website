@@ -2145,8 +2145,44 @@ async def test_past_runs_list_guild_raids_with_loot_newest_first(
     assert await found(raid="onyxias-lair") == []
     assert await found(page="2") == []
 
+    drops = (await softres_client.get("/api/softres/runs/loot")).json()
+    assert [(drop["name"], drop["character"], drop["code"]) for drop in drops] == [
+        ("Seed of Eternity", "Blue Moon", newer["code"]),
+        ("Wyr'raendor, the Rotcleaver", None, older["code"]),
+        ("Dreampiercer", "Red Fox", older["code"]),
+    ]
+
+    # A test raid can be kept off both lists and brought back by whoever runs it.
+    assert run["can_manage"] is True
+    hide = await softres_client.patch(f"/api/softres/{older['code']}", json={"unlisted": True})
+    assert hide.status_code == 200
+    assert await found() == [newer["code"]]
+    assert len((await softres_client.get("/api/softres/runs/loot")).json()) == 1
+    body = (await softres_client.get("/api/softres/runs", params={"hidden": "true"})).json()
+    assert ([run["code"] for run in body["items"]], body["hidden"]) == ([older["code"]], 1)
+    async with db_sessionmaker() as session:
+        other = await session.scalar(select(SoftresSheetRow).where(SoftresSheetRow.code == older["code"]))
+        assert other is not None
+        other.created_by = (await session.scalars(select(Member).where(Member.is_guild_member.is_(False)))).one().id
+        await session.commit()
+    assert await found(hidden="true") == []
+
     async with AsyncTestClient(app=new_softres_app()) as visitor:
         assert (await visitor.get("/api/softres/runs")).status_code == 401
+        assert (await visitor.get("/api/softres/runs/loot")).status_code == 401
+
+
+async def test_past_runs_leave_out_raids_where_nothing_happened(
+    softres_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    ended = await _create_sheet(softres_client, discord_state, discord_id=9402)
+    shard = await _create_sheet(softres_client, discord_state, discord_id=9402)
+    async with db_sessionmaker() as session:
+        sheets = {row.code: row for row in (await session.scalars(select(SoftresSheetRow))).all()}
+        sheets[ended["code"]].ended_at = _at(5)
+        sheets[shard["code"]].loot = [_loot(987654, None, 1, kind="de") | {"name": "Stray blue"}]
+        await session.commit()
+    assert (await softres_client.get("/api/softres/runs")).json()["items"] == []
 
 
 async def test_recap_lists_bosses_in_kill_order_with_who_got_what(

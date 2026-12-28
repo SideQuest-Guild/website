@@ -2,8 +2,11 @@
 
 ## Unreleased
 
-- The Ledger lists the guild's past raids run on soft reserves: the bosses that died and who got what. Filter by raid,
-  or search for an item or a winner. Guild members only.
+- The Ledger is one screen instead of a long scroll. Pick a past raid to see its bosses in kill order with what they
+  dropped, then a boss or a player to see only their loot. **Loot** lists everything won, by player. Guild members only.
+- Whoever ran a raid, or an officer, can hide it from the Ledger and bring it back. Raids where nothing died and nobody
+  won anything are left out.
+- SQL standings, rules and the calculator are off the Ledger until the guild decides on SQL.
 - Soft-reserve sheets can limit how many players reserve an item and how often one player may reserve it, for the whole
   sheet or one item.
 - Leaders can keep an item for certain classes, mark it for disenchant, and add a note such as who it's for.

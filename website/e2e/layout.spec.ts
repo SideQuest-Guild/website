@@ -30,6 +30,7 @@ const PAGES = [
   { name: "companion", path: "/companion/" },
   { name: "raids", path: "/raids/" },
   { name: "ledger", path: "/ledger/" },
+  { name: "points", path: "/ledger/points/" },
   { name: "dungeons", path: "/dungeons/" },
   { name: "dungeon guide", path: "/dungeons/dire-maul-west/" },
   { name: "dungeon guide with stops past its map", path: "/dungeons/blackmaw-hold/" },

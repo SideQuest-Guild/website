@@ -105,6 +105,8 @@ import {
   SOFTRES_IDENTITY_SIGNED_OUT,
   SOFTRES_RAIDS,
   SOFTRES_RECAP,
+  SOFTRES_RECAP_SHORT,
+  SOFTRES_RUN_LOOT,
   SOFTRES_RUNS,
   SOFTRES_SHEET,
   RECRUITING,
@@ -282,6 +284,7 @@ export const test = base.extend<{ site: Site }>({
     const errors: string[] = [];
     // Soft reserves: one mutable sheet (deep-cloned so a settings/entry mutation in one test never leaks into the
     // next) and the viewer's token-identified entry (set by PUT /entry when they're not signed in).
+    const unlistedRuns = new Set<string>();
     let softresSheet: SoftresSheet = JSON.parse(JSON.stringify(SOFTRES_SHEET));
     let creatorDiscordId: string | null = null;
     let softresDeleted = false;
@@ -1578,13 +1581,39 @@ export const test = base.extend<{ site: Site }>({
         }
         const [raid, q] = [url.searchParams.get("raid"), url.searchParams.get("q")?.toLowerCase()];
         const page = Number(url.searchParams.get("page") ?? 1);
-        const found = SOFTRES_RUNS.filter((run) => (!raid || run.raid === raid) && (!q || run.title.includes(q)));
+        const officer = me.is_officer;
+        const hiding = url.searchParams.get("hidden") === "true";
+        const found = SOFTRES_RUNS.filter(
+          (run) =>
+            unlistedRuns.has(run.code) === hiding &&
+            (!raid || run.raid === raid) &&
+            (!q || run.title.toLowerCase().includes(q)),
+        );
         return json(route, {
-          items: found.slice((page - 1) * 20, page * 20),
+          items: found.slice((page - 1) * 20, page * 20).map((run) => Object.assign({}, run, { can_manage: officer })),
+          hidden: officer ? unlistedRuns.size : 0,
           page,
           page_count: Math.max(1, Math.ceil(found.length / 20)),
           total: found.length,
         });
+      }
+      if (path === "/api/softres/runs/loot" && method === "GET") {
+        return me?.is_guild_member
+          ? json(
+              route,
+              SOFTRES_RUN_LOOT.filter((drop) => !unlistedRuns.has(drop.code)),
+            )
+          : json(route, { detail: "Not signed in" }, 401);
+      }
+      const runMatch = /^\/api\/softres\/(run\d{5})(\/recap)?$/.exec(path);
+      if (runMatch && method === "GET") {
+        return json(route, runMatch[1] === "run00002" ? SOFTRES_RECAP_SHORT : SOFTRES_RECAP);
+      }
+      if (runMatch && method === "PATCH") {
+        const { unlisted } = JSON.parse(request.postData() ?? "{}") as SoftresSettingsBody;
+        if (unlisted) unlistedRuns.add(runMatch[1]!);
+        else unlistedRuns.delete(runMatch[1]!);
+        return json(route, softresSheet);
       }
       if (path === "/api/softres/deleted" && method === "GET") {
         if (!me?.is_guild_member) {

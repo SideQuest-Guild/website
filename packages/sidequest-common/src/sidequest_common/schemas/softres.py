@@ -513,6 +513,7 @@ class SoftresSheetUpdate(BaseModel):
         default=None, description='Present replaces the whole object; a `{"v": 1}` object clears it.'
     )
     require_sign_in: bool | None = None
+    unlisted: bool | None = Field(default=None, description="Keep this raid out of the guild's past raids.")
     locked: bool | None = None
     ended: bool | None = Field(
         default=None, description="`true` ends the raid and locks the sheet; `false` reopens it, leaving it locked."
@@ -667,12 +668,22 @@ class SoftresRun(BaseModel):
     boss_count: int
     awarded: int = Field(description="Drops that went to someone.")
     disenchanted: int
+    can_manage: bool = Field(description="Whether the viewer may hide it: its creator, a helper or an officer.")
+
+
+class SoftresRunLoot(SoftresLoot):
+    """One drop from any past raid (`GET /api/softres/runs/loot`)."""
+
+    boss: str = Field(description="The boss it drops from, or `Trash`/`Other drops`.")
+    code: str = Field(description="The raid's sheet.")
+    raid_name: str
 
 
 class SoftresRunPage(BaseModel):
     """`GET /api/softres/runs`: the guild's past soft-reserve raids, newest first."""
 
     items: list[SoftresRun]
+    hidden: int = Field(description="Raids the viewer could show again. `?hidden=true` lists them.")
     page: int
     page_count: int
     total: int = Field(description="Raids matching the filters, across every page.")

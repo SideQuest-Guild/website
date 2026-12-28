@@ -31,7 +31,7 @@ function recapLootHtml(loot: SoftresLoot, time: Intl.DateTimeFormat): string {
             ? "Not handed out"
             : (loot.detail ?? "Awarded");
   return `
-    <li class="recap-loot">
+    <li class="recap-loot" data-player="${escapeHtml(loot.character ?? "")}">
       <span class="recap-icon q-${quality}">${icon}</span>
       <span class="recap-item softres-item-tile">${itemLink(loot.item_id, loot.name, quality)}<small>${escapeHtml(loot.slot)}</small></span>
       <span class="recap-winner">${winner}<small>${escapeHtml(how)}</small></span>
@@ -65,7 +65,7 @@ export function recapBossHtml(boss: SoftresRecapBoss, time: Intl.DateTimeFormat)
         ? '<p class="aside">No loot recorded.</p>'
         : "";
   return `
-    <li class="recap-boss" data-down="${boss.down || !boss.encounter}">
+    <li class="recap-boss" data-boss="${escapeHtml(boss.name)}" data-down="${boss.down || !boss.encounter}">
       <header><h3>${escapeHtml(boss.name)}</h3>${when}<p>${facts.join(" · ")}</p></header>
       ${loot}
     </li>`;

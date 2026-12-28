@@ -75,6 +75,7 @@ from sidequest_common.schemas import (
     SoftresRecap,
     SoftresRecapBoss,
     SoftresRun,
+    SoftresRunLoot,
     SoftresRunPage,
     SoftresSheet,
     SoftresSheetCreate,
@@ -244,6 +245,7 @@ def _sheet_state(sheet: SoftresSheetRow) -> dict[str, Any]:
         "kinds": set(plan.get("hr_kinds") or []),
         "limits": sheet.limits,
         "require_sign_in": sheet.require_sign_in,
+        "unlisted": sheet.unlisted,
     }
 
 
@@ -512,6 +514,7 @@ def _describe_sheet_change(sheet: SoftresSheetRow, before: dict[str, Any]) -> st
     for key, on, off in (
         ("double", "Double reserves on", "Double reserves off"),
         ("hidden", "Reserves hidden", "Reserves visible"),
+        ("unlisted", "Hidden from past raids", "Shown in past raids"),
     ):
         if after[key] != before[key]:
             lines.append(on if after[key] else off)
@@ -538,6 +541,15 @@ _RECAP_PULL_COLUMNS = (
 )
 
 
+_PLAIN_SETTINGS = (
+    "title",
+    "reserves_per_player",
+    "allow_double",
+    "hide_reserves",
+    "note",
+    "require_sign_in",
+    "unlisted",
+)
 _RUNS_PAGE_SIZE = 20
 _RUN_COLUMNS = (
     SoftresSheetRow.code,
@@ -549,7 +561,49 @@ _RUN_COLUMNS = (
     SoftresSheetRow.reserves_per_player,
     SoftresSheetRow.downed_bosses,
     SoftresSheetRow.loot,
+    SoftresSheetRow.created_by,
+    SoftresSheetRow.unlisted,
 )
+_MAX_RUN_LOOT = 3000
+_WON = {"award", "looted", "traded"}
+
+
+def _run_bosses_down(sheet: SoftresSheetRow) -> int:
+    looted = {boss["name"] for boss in _loot_bosses(sheet.raid, {row["id"] for row in sheet.loot}).values()}
+    return len((looted | set(sheet.downed_bosses)) & set(_encounter_names(sheet.raid)))
+
+
+def _run_happened(sheet: SoftresSheetRow) -> bool:
+    """Whether ``sheet`` was a raid worth listing: something died or someone won something."""
+    return bool(sheet.loot or sheet.ended_at) and (
+        any(row["kind"] in _WON for row in sheet.loot) or _run_bosses_down(sheet) > 0
+    )
+
+
+def _drop_boss(sources: dict[int, dict], item_id: int) -> str:
+    source = sources.get(item_id)
+    return source["name"] if source is not None and source["name"] != "Unassigned" else _OTHER_DROPS
+
+
+def _drop(row: dict, catalog: dict[int, dict], entries: dict[str, SoftresEntryRow]) -> SoftresLoot:
+    """One row of a sheet's loot log, for display."""
+    item = catalog.get(row["id"], {})
+    character = " ".join(row["to"].replace("-", " ", 1).split()) if row.get("to") else None
+    entry = entries.get(character_key(character)) if character else None
+    return SoftresLoot(
+        item_id=row["id"],
+        name=item.get("name") or row.get("name") or f"Item {row['id']}",
+        slot=item.get("slot", ""),
+        quality=QUALITY_LABELS.get(item.get("quality", 4), _UNKNOWN_QUALITY),
+        icon=item.get("icon"),
+        kind=row["kind"],
+        character=character,
+        wow_class=_safe_wow_class(entry.wow_class) if entry is not None else None,
+        from_character=row["from"].replace("-", " ", 1) if row.get("from") else None,
+        detail=row.get("how"),
+        reserved=entry is not None and row["id"] in entry.items,
+        at=datetime.fromtimestamp(row["at"], tz=UTC),
+    )
 
 
 def _run_started(sheet: SoftresSheetRow) -> datetime:
@@ -561,7 +615,12 @@ def _run_started(sheet: SoftresSheetRow) -> datetime:
 
 @lru_cache
 def _catalog_names(slug: str) -> dict[int, str]:
-    return {item["id"]: item["name"] for boss in _raid_catalog()[slug]["bosses"] for item in boss["loot"]}
+    return {item_id: item["name"] for item_id, item in _catalog_items(slug).items()}
+
+
+@lru_cache
+def _catalog_items(slug: str) -> dict[int, dict]:
+    return {item["id"]: item for boss in _raid_catalog()[slug]["bosses"] for item in boss["loot"]}
 
 
 def _run_mentions(sheet: SoftresSheetRow, needle: str) -> bool:
@@ -1072,7 +1131,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             sheet.boss_plan = self._validate_boss_plan(sheet, data.boss_plan)
         if "starts_at" in data.model_fields_set:
             sheet.starts_at = data.starts_at
-        for field in ("title", "reserves_per_player", "allow_double", "hide_reserves", "note"):
+        for field in _PLAIN_SETTINGS:
             value = getattr(data, field)
             if value is not None:
                 setattr(sheet, field, value)
@@ -1086,8 +1145,6 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             sheet.limits = (
                 None if data.limits is None or data.limits.is_empty() else data.limits.model_dump(exclude_none=True)
             )
-        if data.require_sign_in is not None:
-            sheet.require_sign_in = data.require_sign_in
         action = self._apply_lock(sheet, data, now)
         if data.ended is not None and data.ended != (sheet.ended_at is not None):
             action = "ended" if data.ended else "reopened"
@@ -2043,23 +2100,50 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         down = set(sheet.downed_bosses) | killed | looted
         sheet.downed_bosses = [name for name in _encounter_names(sheet.raid) if name in down]
 
-    async def list_runs(self, *, raid: str | None, query: str | None, page: int) -> SoftresRunPage:
-        """Raids a guild member ran on soft reserves, by their first drop, newest first."""
+    async def _guild_runs(self) -> list[tuple[datetime, SoftresSheetRow, Member]]:
+        """Every raid a guild member ran on soft reserves with its start, newest first, hidden ones included."""
         statement = (
             select(SoftresSheetRow, Member)
             .join(Member, Member.id == SoftresSheetRow.created_by)
             .where(SoftresSheetRow.deleted_at.is_(None), Member.is_guild_member.is_(True))
             .options(load_only(*_RUN_COLUMNS))
         )
-        if raid is not None:
-            statement = statement.where(SoftresSheetRow.raid == raid)
-        needle = " ".join((query or "").casefold().split())
         runs = [
             (_run_started(sheet), sheet, leader)
             for sheet, leader in (await self.repository.session.execute(statement)).tuples()
-            if (sheet.loot or sheet.ended_at is not None) and (not needle or _run_mentions(sheet, needle))
+            if _run_happened(sheet)
         ]
-        runs.sort(key=lambda run: run[0], reverse=True)
+        return sorted(runs, key=lambda run: run[0], reverse=True)
+
+    async def list_runs(
+        self,
+        viewer: Member,
+        *,
+        officer_role_ids: list[int],
+        raid: str | None = None,
+        query: str | None = None,
+        page: int = 1,
+        hidden: bool = False,
+    ) -> SoftresRunPage:
+        """The guild's past raids. With ``hidden``, only those kept off the list that ``viewer`` could show again."""
+        session = self.repository.session
+        helping = set(
+            (
+                await session.scalars(select(SoftresHelperRow.sheet_id).where(SoftresHelperRow.member_id == viewer.id))
+            ).all()
+        )
+
+        def manages(sheet: SoftresSheetRow) -> bool:
+            return self.owns(sheet, viewer, officer_role_ids) or sheet.id in helping
+
+        everything = await self._guild_runs()
+        put_away = [run for run in everything if run[1].unlisted and manages(run[1])]
+        needle = " ".join((query or "").casefold().split())
+        runs = [
+            run
+            for run in (put_away if hidden else [run for run in everything if not run[1].unlisted])
+            if (raid is None or run[1].raid == raid) and (not needle or _run_mentions(run[1], needle))
+        ]
         shown = runs[(page - 1) * _RUNS_PAGE_SIZE : page * _RUNS_PAGE_SIZE]
         counts: dict[UUID, int] = {}
         if shown:
@@ -2068,11 +2152,9 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 .where(SoftresEntryRow.sheet_id.in_([sheet.id for _, sheet, _ in shown]))
                 .group_by(SoftresEntryRow.sheet_id)
             )
-            counts = dict((await self.repository.session.execute(entries)).tuples().all())
+            counts = dict((await session.execute(entries)).tuples().all())
         items = []
         for at, sheet, leader in shown:
-            encounters = _encounter_names(sheet.raid)
-            looted = {boss["name"] for boss in _loot_bosses(sheet.raid, {row["id"] for row in sheet.loot}).values()}
             kinds = Counter(row["kind"] for row in sheet.loot)
             items.append(
                 SoftresRun(
@@ -2085,15 +2167,43 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                     ended=sheet.ended_at is not None,
                     reserves_per_player=sheet.reserves_per_player,
                     entry_count=counts.get(sheet.id, 0),
-                    bosses_down=len((looted | set(sheet.downed_bosses)) & set(encounters)),
-                    boss_count=len(encounters),
-                    awarded=kinds["award"] + kinds["looted"] + kinds["traded"],
+                    bosses_down=_run_bosses_down(sheet),
+                    boss_count=len(_encounter_names(sheet.raid)),
+                    awarded=sum(kinds[kind] for kind in _WON),
                     disenchanted=kinds["de"],
+                    can_manage=manages(sheet),
                 )
             )
         return SoftresRunPage(
-            items=items, page=page, page_count=max(1, -(-len(runs) // _RUNS_PAGE_SIZE)), total=len(runs)
+            items=items,
+            hidden=len(put_away),
+            page=page,
+            page_count=max(1, -(-len(runs) // _RUNS_PAGE_SIZE)),
+            total=len(runs),
         )
+
+    async def list_run_loot(self) -> list[SoftresRunLoot]:
+        """Everything won or disenchanted in the guild's listed raids, newest first."""
+        runs = [sheet for _, sheet, _ in await self._guild_runs() if not sheet.unlisted]
+        entries: dict[UUID, dict[str, SoftresEntryRow]] = {}
+        statement = select(SoftresEntryRow).where(SoftresEntryRow.sheet_id.in_([sheet.id for sheet in runs]))
+        for entry in (await self.repository.session.scalars(statement)).all() if runs else ():
+            entries.setdefault(entry.sheet_id, {})[entry.character_key] = entry
+        drops = []
+        for sheet in runs:
+            sources = _loot_bosses(sheet.raid, {row["id"] for row in sheet.loot}, encounters_only=False)
+            raid = _raid_catalog()[sheet.raid]["name"]
+            drops.extend(
+                SoftresRunLoot(
+                    **_drop(row, _catalog_items(sheet.raid), entries.get(sheet.id, {})).model_dump(),
+                    boss=_drop_boss(sources, row["id"]),
+                    code=sheet.code,
+                    raid_name=raid,
+                )
+                for row in sheet.loot
+                if row["kind"] != "dropped"
+            )
+        return sorted(drops, key=lambda drop: drop.at, reverse=True)[:_MAX_RUN_LOOT]
 
     async def recap(
         self,
@@ -2105,7 +2215,7 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         pulls = await self._raid_pulls(sheet)
         entries = {entry.character_key: entry for entry in await self._entries(sheet.id)}
         raid, ended_at, downed, rows = sheet.raid, sheet.ended_at, set(sheet.downed_bosses), list(sheet.loot)
-        catalog = {item["id"]: item for boss in _raid_catalog()[raid]["bosses"] for item in boss["loot"]}
+        catalog = _catalog_items(raid)
         sources = _loot_bosses(raid, {row["id"] for row in rows}, encounters_only=False)
 
         groups: dict[str, SoftresRecapBoss] = {}
@@ -2133,31 +2243,11 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 boss.best_pct = min(pull.boss_hp_pct_end, boss.best_pct if boss.best_pct is not None else 100.0)
 
         for row in sorted(rows, key=lambda row: row["at"]):
-            source = sources.get(row["id"])
-            name = source["name"] if source is not None and source["name"] != "Unassigned" else _OTHER_DROPS
-            item = catalog.get(row["id"], {})
-            character = " ".join(row["to"].replace("-", " ", 1).split()) if row.get("to") else None
-            entry = entries.get(character_key(character)) if character else None
-            at = datetime.fromtimestamp(row["at"], tz=UTC)
-            boss = group(name)
+            boss = group(_drop_boss(sources, row["id"]))
             boss.down = boss.down or boss.encounter
-            first_seen.setdefault(name, at)
-            boss.loot.append(
-                SoftresLoot(
-                    item_id=row["id"],
-                    name=item.get("name") or row.get("name") or f"Item {row['id']}",
-                    slot=item.get("slot", ""),
-                    quality=QUALITY_LABELS.get(item.get("quality", 4), _UNKNOWN_QUALITY),
-                    icon=item.get("icon"),
-                    kind=row["kind"],
-                    character=character,
-                    wow_class=_safe_wow_class(entry.wow_class) if entry is not None else None,
-                    from_character=row["from"].replace("-", " ", 1) if row.get("from") else None,
-                    detail=row.get("how"),
-                    reserved=entry is not None and row["id"] in entry.items,
-                    at=at,
-                )
-            )
+            drop = _drop(row, catalog, entries)
+            first_seen.setdefault(boss.name, drop.at)
+            boss.loot.append(drop)
         for name in _encounter_names(raid):
             if name in downed:
                 group(name)

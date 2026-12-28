@@ -1,0 +1,357 @@
+/* The Ledger: past raids as a log. Raids (or players) on the left, what happened on the right. */
+.raid-log .library-heading .tabs {
+  margin: 0 auto 0 0;
+}
+.raid-log .library-heading .tabs button {
+  letter-spacing: 0.1em;
+}
+.raid-log .library-heading :is(select, input) {
+  height: 46px;
+}
+.raid-log .library-heading .field:first-child {
+  flex: 0 0 160px;
+}
+.raid-log .library-browser {
+  height: max(420px, 66svh);
+}
+.raid-log .library-browser[hidden],
+.raid-log .run[hidden] {
+  display: none;
+}
+/* The frame keeps one height. Each side scrolls its own list inside it. */
+.raid-log .library-browser > section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.raid-log .library-scroll {
+  min-height: 0;
+  max-height: none;
+}
+.raid-log > .status:empty {
+  display: none;
+}
+.ledger-gate {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding-block: 8px 24px;
+}
+.ledger-gate[hidden] {
+  display: none;
+}
+
+/* ——— The list on the left ——— */
+.log-list,
+.drop-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.log-list > li + li {
+  border-top: 1px solid var(--stone-2);
+}
+.log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  background: none;
+  color: var(--mist);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.log-row > :first-child {
+  min-width: 0;
+}
+.log-row strong {
+  font-weight: 500;
+}
+.log-row strong:not([class]) {
+  color: var(--ink);
+}
+.log-row small {
+  display: block;
+  font-size: 14px;
+  color: var(--mist-2);
+}
+.log-row[aria-current="true"] {
+  background: var(--royal);
+}
+.log-row[aria-current="true"] :is(strong:not([class]), .log-count) {
+  color: var(--flavor);
+}
+.log-row[aria-current="true"] small {
+  color: var(--mist);
+}
+.log-row:not([aria-current="true"]):is(:hover, :focus-visible) {
+  background: var(--night-3);
+}
+.log-row:focus-visible {
+  outline-offset: -2px;
+}
+.log-count {
+  flex: none;
+  color: var(--mist-2);
+}
+.log-list-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* ——— One raid ——— */
+.run-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 14px;
+}
+.run-head > :first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.run-head h3 {
+  margin: 0;
+}
+.run-head p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--mist);
+}
+.raid-log .run-actions {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+/* Every boss in kill order, with what it dropped. Nine fit a row on a desktop, so a whole raid is two rows. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.strip-boss {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 84px;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--stone-2);
+  background: rgba(10, 16, 29, 0.55);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    opacity 0.25s var(--ease);
+}
+.strip-boss:is(:hover, :focus-visible) {
+  border-color: var(--gold-2);
+}
+.strip-boss[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--royal);
+}
+.strip > [data-down="false"] .strip-boss {
+  color: var(--mist-2);
+  border-style: dashed;
+}
+.strip-drops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 32px;
+}
+.strip-drop {
+  width: 32px;
+  height: 32px;
+  border: 1px solid currentColor;
+  background: var(--night-2);
+  transition:
+    opacity 0.25s var(--ease),
+    filter 0.25s var(--ease),
+    transform 0.25s var(--ease);
+}
+.strip-drop[data-kind="de"] {
+  opacity: 0.45;
+}
+.strip-drop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.winners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+.winner {
+  min-height: 34px;
+  padding: 2px 12px;
+  border: 1px solid var(--stone);
+  background: rgba(10, 16, 29, 0.55);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    opacity 0.25s var(--ease);
+}
+.winner:not([class*="cls-"]) {
+  color: var(--ink);
+}
+.winner small {
+  margin-left: 4px;
+  color: var(--mist);
+}
+.winner:is(:hover, :focus-visible) {
+  border-color: var(--gold-2);
+}
+.winner[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--royal);
+}
+.run-body {
+  flex: 1;
+  /* Room for the rail's diamonds, which hang over its left edge. */
+  margin-left: -8px;
+  padding: 0 10px 0 8px;
+}
+.run-body:focus-visible {
+  outline-offset: 4px;
+}
+.run-body .recap:first-child,
+.strip + .recap {
+  margin-top: 22px;
+}
+/* One boss or one player chosen: theirs stays lit in the strip, the rest steps back, and only their loot is listed. */
+.run-body[data-focus="boss"] .strip-boss:not([data-lit]),
+.run-body[data-focus="player"] .strip-drop:not([data-lit]),
+.run-body[data-focus="player"] .winner:not([aria-pressed="true"]) {
+  opacity: 0.32;
+}
+.run-body[data-focus="player"] .strip-drop:not([data-lit]) {
+  filter: grayscale(1);
+}
+.run-body[data-focus="player"] .strip-drop[data-lit] {
+  transform: scale(1.14);
+}
+.run-body[data-focus] :is(.strip-boss, .winner):is(:hover, :focus-visible) {
+  opacity: 1;
+}
+.run-body[data-focus="boss"] .recap-boss:not([data-lit]),
+.run-body[data-focus="player"] .recap-boss:not(:has([data-lit])),
+.run-body[data-focus="player"] .recap-loot:not([data-lit]) {
+  display: none;
+}
+
+/* ——— Everything won ——— */
+.drop-list .recap-loot {
+  grid-template-columns: 40px minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  padding-right: 10px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
+}
+.drop-raid {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--mist);
+  font: inherit;
+  font-size: 15px;
+  text-align: right;
+  cursor: pointer;
+}
+.drop-raid:is(:hover, :focus-visible) {
+  color: var(--gold-hi);
+}
+
+/* Choosing another raid or player morphs only this panel: bosses both raids have keep their place and their loot
+   changes in it. The rest of the room holds still. The panel is one picture, cut off at its own edge, and the bosses
+   only move over it while the strip is in view (`log-strip`), so nothing slides across the frame. The classes are only
+   on during that change (scripts/raid-log.ts), so walking to another page keeps its own transition. */
+@media (prefers-reduced-motion: no-preference) {
+  .log-strip .strip > li {
+    view-transition-name: var(--morph);
+  }
+  .log-morph .run-head {
+    view-transition-name: run-head;
+  }
+  .log-morph :is(.run-body, .drop-list) {
+    view-transition-name: run-body;
+  }
+  .log-morph::view-transition-group(run-body) {
+    overflow: clip;
+  }
+  .log-morph::view-transition-old(root),
+  .log-morph::view-transition-new(root) {
+    animation: none;
+  }
+  .log-morph::view-transition-old(root) {
+    display: none;
+  }
+  .log-morph::view-transition-group(*) {
+    animation-duration: 0.38s;
+    animation-timing-function: var(--ease);
+  }
+  .log-morph::view-transition-old(*) {
+    animation-duration: 0.14s;
+  }
+  .log-morph::view-transition-new(*) {
+    animation-duration: 0.32s;
+  }
+}
+
+@media (max-width: 760px) {
+  .raid-log .library-heading [role="search"] {
+    flex-basis: 100%;
+  }
+  .raid-log .library-heading .field:first-child {
+    flex-basis: 124px;
+  }
+  .raid-log .library-browser {
+    height: auto;
+  }
+  /* The page scrolls the raid itself; only the list of raids stays a short window above it. */
+  .raid-log :is(.run-body, .drop-list) {
+    padding-right: 0;
+    overflow: visible;
+  }
+  .raid-log .library-browser > :first-child .library-scroll {
+    max-height: 30svh;
+  }
+  .drop-list .recap-loot {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    padding-right: 0;
+  }
+  .drop-list .drop-raid {
+    grid-area: 2 / 3;
+  }
+}
