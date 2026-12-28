@@ -16,7 +16,7 @@ from sqlalchemy import select
 from sidequest_api.domain.pulls.parses import unit_owner
 from sidequest_api.domain.pulls.pickup import player_id
 from sidequest_api.domain.pulls.rotation_sim import SPEC_ID_TO_CLASS
-from sidequest_common.models import BattlenetCharacter, Pull
+from sidequest_common.models import BattlenetCharacter, Pull, PullParticipant
 from sidequest_common.schemas import PullDamageHits, PullDamageTaken, PullDeath, PullTimeline, PullUnit, PullUnitTotals
 from sidequest_common.schemas.characters import CHARACTER_SLUG_PATTERN, character_key
 
@@ -31,24 +31,39 @@ STEP_MS = 3000
 
 
 async def character_slugs(session: AsyncSession, players: dict[str, str]) -> dict[str, str]:
-    """Resolve short combat-log names by id, including guests. Full names also work before a profile is cached."""
+    """Character page slugs by GUID, for everyone in ``players`` (GUID to name) the site can put a full name to.
+
+    A stored character's id comes first, since a name can change. Next is the name itself, when the log gave all of it,
+    then the full name any other pull has for the same id: Companion sent only first names before 0.17.1.
+    """
     ids = {guid: number for guid in players if (number := player_id(guid)) is not None}
     if not ids:
         return {}
     model = BattlenetCharacter
     statement = select(model.blizzard_id, model.slug).where(model.blizzard_id.in_(set(ids.values())))
     by_id = dict((await session.execute(statement)).tuples().all())
-    slugs = {}
+    slugs, unknown = {}, {}
     for guid, number in ids.items():
         if number in by_id:
             slugs[guid] = by_id[number]
         elif players[guid] != guid and re.fullmatch(CHARACTER_SLUG_PATTERN, key := character_key(players[guid])):
             slugs[guid] = key
+        else:
+            unknown[guid] = number
+    if unknown:
+        seen = (
+            select(PullParticipant.blizzard_id, PullParticipant.character_slug)
+            .where(PullParticipant.blizzard_id.in_(set(unknown.values())), PullParticipant.character_slug.is_not(None))
+            .order_by(PullParticipant.created_at)
+        )
+        latest = dict((await session.execute(seen)).tuples().all())
+        slugs |= {guid: latest[number] for guid, number in unknown.items() if number in latest}
     return slugs
 
 
 class _Actor(BaseModel):
     guid: str | None = Field(exclude=True)
+    full_name: str | None = Field(exclude=True)
     character_slug: str | None = None
     character_class: str | None
 
@@ -194,6 +209,7 @@ def _summarize(payload: bytes) -> _Fight:
             owner,
             ReportPlayer(
                 guid=None if owner is None else data.units[owner].guid,
+                full_name=None if owner is None else data.units[owner].full_name,
                 name=None if owner is None else data.units[owner].name,
                 character_class=klass(owner),
                 damage=0,
@@ -212,6 +228,7 @@ def _summarize(payload: bytes) -> _Fight:
     deaths = [
         ReportDeath(
             guid=data.units[death.unit].guid if data.units[death.unit].kind == "player" else None,
+            full_name=data.units[death.unit].full_name,
             name=data.units[death.unit].name,
             character_class=klass(death.unit),
             t=death.t,
@@ -244,10 +261,10 @@ async def night(session: AsyncSession, segment: Sequence[Pull]) -> list[ReportFi
     slugs = await character_slugs(
         session,
         {
-            row.guid: row.name
+            row.guid: row.full_name
             for fight in fights.values()
             for row in chain(fight.players, fight.deaths)
-            if row.guid and row.name
+            if row.guid and row.full_name
         },
     )
 

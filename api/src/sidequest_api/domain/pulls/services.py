@@ -129,6 +129,7 @@ def _retained_detail(summary: PullSummary) -> tuple[int, ...]:
         sum(len(unit.talents or ()) + len(unit.gear or ()) for unit in summary.units),
         sum(row.mitigation is not None for row in summary.totals),
         len(summary.timeline.damage_done) if summary.timeline else 0,
+        sum(unit.surname is not None for unit in summary.units),
     )
 
 

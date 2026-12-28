@@ -231,6 +231,43 @@ async def test_report_links_guests_by_guid_even_after_the_night_was_cached(
     assert fight["players"][0]["character_slug"] == fight["deaths"][0]["character_slug"] == "ophidia-lock"
 
 
+async def test_everyone_with_a_surname_is_linked_and_older_pulls_learn_it(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7152)
+
+    def pull(minute: int, surname: str | None) -> dict:
+        payload = _kill(minute)
+        payload["units"][0].update(guid="Player-1-000000AB", name="Icewear")
+        if surname:
+            payload["units"][0]["surname"] = surname
+        return payload
+
+    old = f"{PULLS_PATH}/{await _send(member_client, pull(0, None))}"
+    assert (await member_client.get(old)).json()["character_slugs"] == {}
+    new = f"{PULLS_PATH}/{await _send(member_client, pull(12, 'Frost'))}"
+    for path in (new, old):
+        detail = (await member_client.get(path)).json()
+        assert detail["character_slugs"] == {"Player-1-000000AB": "icewear-frost"}
+        assert detail["summary"]["units"][0]["name"] == "Icewear"
+        for fight in (await member_client.get(f"{path}/night")).json():
+            assert fight["players"][0]["character_slug"] == fight["deaths"][0]["character_slug"] == "icewear-frost"
+            assert fight["players"][0]["name"] == "Icewear"
+
+
+async def test_uploading_an_old_log_again_adds_the_surnames(
+    member_client: AsyncTestClient, discord_state: dict
+) -> None:
+    await login_as(member_client, discord_state, discord_id=7153)
+    payload = _kill(0)
+    payload["units"][0].update(guid="Player-1-000000AC", name="Kaz")
+    ref = await _send(member_client, payload)
+    payload["units"][0]["surname"] = "Trueshot"
+    await member_client.post(PULLS_PATH, json=payload)
+    detail = (await member_client.get(f"{PULLS_PATH}/{ref}")).json()
+    assert detail["character_slugs"] == {"Player-1-000000AC": "kaz-trueshot"}
+
+
 async def _roster(sessions: async_sessionmaker[AsyncSession], *numbers: int) -> None:
     async with sessions() as session:
         for number in numbers:

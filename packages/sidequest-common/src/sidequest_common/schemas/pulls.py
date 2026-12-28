@@ -103,6 +103,9 @@ class PullUnit(BaseModel):
 
     guid: str
     name: str = Field(min_length=1, max_length=64)
+    surname: str | None = Field(
+        default=None, min_length=1, max_length=64, description="Players only, from Companion 0.17.1."
+    )
     kind: Literal["player", "pet", "boss", "npc"]
     spec_id: int | None = None
     ilvl: float | None = None
@@ -111,6 +114,11 @@ class PullUnit(BaseModel):
     npc_id: int | None = None
     talents: list[_Talent] | None = Field(default=None, max_length=64)
     gear: list[_Equipped] | None = Field(default=None, max_length=19)
+
+    @property
+    def full_name(self) -> str:
+        """``Name-Surname``, or just the name when the log's Companion didn't send the surname."""
+        return f"{self.name}-{self.surname}" if self.surname else self.name
 
     @model_validator(mode="after")
     def _check_snapshot(self) -> PullUnit:

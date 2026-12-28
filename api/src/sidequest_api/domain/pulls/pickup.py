@@ -21,8 +21,10 @@ SAME_GROUP_SHARE = 0.5
 
 
 def group(summary: PullSummary) -> dict[str, str]:
-    """The players in a pull, by GUID."""
-    return {unit.guid: unit.name for unit in summary.units if unit.kind == "player" and unit.guid.startswith("Player-")}
+    """The full names of the players in a pull, by GUID."""
+    return {
+        unit.guid: unit.full_name for unit in summary.units if unit.kind == "player" and unit.guid.startswith("Player-")
+    }
 
 
 def player_id(guid: str) -> int | None:
