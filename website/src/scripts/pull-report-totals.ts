@@ -103,7 +103,7 @@ export function fightOf(detail: PullDetail, unitName: (index: number) => string)
 }
 
 export type Role = "tank" | "healer" | "dps";
-/** Abilities only a tank keeps using: taunts, shield blocks and bear attacks. */
+/** Abilities only a tank keeps using: taunts, shield blocks, Forever's shield seal and bear attacks. */
 const TANK_ABILITIES = new Set([
   "Taunt",
   "Growl",
@@ -118,6 +118,8 @@ const TANK_ABILITIES = new Set([
   "Revenge",
   "Holy Shield",
   "Avenger's Shield",
+  "Seal of Fury",
+  "Templar's Bulwark",
   "Maul",
 ]);
 const TANK_CLASSES = new Set<CharClass | null>([null, "warrior", "paladin", "druid", "shaman"]);

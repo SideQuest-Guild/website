@@ -253,6 +253,7 @@ export const TANK_COOLDOWN_CASTS: Record<string, true> = {
   "Divine Shield": true,
   "Divine Protection": true,
   "Holy Shield": true,
+  "Templar's Bulwark": true,
   "Blessing of Protection": true,
   "Blessing of Sacrifice": true,
   // Druid.

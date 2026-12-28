@@ -173,6 +173,26 @@ test("rolesOf: finds an add tank, an off-tank and the boss tank when adds throw 
   assert.deepEqual(tanks(pull([DRUID, PALADIN, WARRIOR, SHAMAN, 1490], hits, { 0: 300, 1: 22, 2: 220 })), [0, 1, 2]);
 });
 
+test("rolesOf: Forever's shield seal marks a paladin off-tank who was hit little and barely used Holy Shield", () => {
+  // Our 4:04 Wild King wipe: 6 of the melee hits, Seal of Fury 13 times and Holy Shield twice.
+  const summary = pull(
+    [PALADIN, WARRIOR, PALADIN],
+    [
+      [0, 6],
+      [1, 40],
+      [2, 3],
+    ],
+    { 1: 30 },
+  );
+  const cast = (unit: number, spell: string, count: number) =>
+    summary.player_casts!.push(...Array.from({ length: count }, (_, t) => ({ t, unit, spell_id: 3, spell }) as never));
+  cast(0, "Holy Shield", 2);
+  cast(2, "Seal of Wisdom", 13);
+  assert.deepEqual(tanks(summary), [1]);
+  cast(0, "Seal of Fury", 13);
+  assert.deepEqual(tanks(summary), [0, 1]);
+});
+
 test("rolesOf: a chased healer, a caster and one stray taunt aren't tanks", () => {
   const hits: Hit[] = [
     [0, 50],
