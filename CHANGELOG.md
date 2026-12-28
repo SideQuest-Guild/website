@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Download SideQuest Express 1.3.0 from the Addons page. It adds **Dungeon Only: 13–60**, a route for leveling in
+  dungeons with a group.
+
 - The terminal opens on your detected auction house and shows the addon's 14-day market price separately
   from the recent price and lowest ask. Shared charts still open on the sender's house.
 

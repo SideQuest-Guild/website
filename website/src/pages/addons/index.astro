@@ -10,7 +10,7 @@ import "../../styles/room-addons.css";
 
 // The crest is the guild addon's inventory icon; the cards are drawn client-side, so they get its URL.
 const crest = await getImage({ src: guildCrest, width: 112, format: "webp" });
-const expressVersion = "1.1.2";
+const expressVersion = "1.3.0";
 ---
 
 <Room
@@ -38,8 +38,8 @@ const expressVersion = "1.1.2";
               <p class="tt-origin-guild">Made by SideQuest</p>
               <p class="tt-line">Version {expressVersion} · WoW Forever</p>
               <p class="tt-flavor">
-                One Alliance route from 1 to 60 with dungeon stops and outdoor camps. Bring supplies and expect some
-                long stretches of grinding.
+                Two Alliance routes: quest solo from 1 to 60, or run dungeons with a group from 13 to 60. Start at your
+                current level and switch whenever you like.
               </p>
             </div>
             <div class="addon-actions">
@@ -68,12 +68,14 @@ const expressVersion = "1.1.2";
               </li>
               <li>
                 Restart WoW and type <code>/polestar guides</code>. Under <strong>Community guides</strong>, choose{" "}
-                <strong>SideQuest Express</strong> → <strong>Alliance Express: 1–60</strong>.
+                <strong>SideQuest Express</strong>, then <strong>Alliance Express: 1–60</strong> or{" "}
+                <strong>Dungeon Only: 13–60</strong>.
               </li>
             </ol>
             <p class="aside">
-              Starting at level 15 or higher? A fresh guide skips earlier stops. Donations and dungeons are optional.
-              Check <code>/polestar packs</code> if the guide is missing. Use <code>/sqxp</code> to see XP remaining.
+              Already leveling? A fresh guide skips earlier stops. Alliance Express doesn't need any dungeons or cloth
+              donations. Check <code>/polestar packs</code> if a guide is missing. Use <code>/sqxp</code> to see XP
+              remaining.
             </p>
           </div>
         </div>
