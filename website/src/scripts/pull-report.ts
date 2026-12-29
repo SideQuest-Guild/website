@@ -59,6 +59,7 @@ export function setupReport(
   detail: PullDetail,
   unitName: (index: number) => string,
   jump: (ms: number) => void,
+  onNight: (fights: PullReportFight[]) => void,
   signal: AbortSignal,
 ): (parses: PullParses) => void {
   const list = requireElement("report-fights");
@@ -275,6 +276,7 @@ export function setupReport(
       if (signal.aborted) return;
       fights = night.map((fight) => (fight.id === current.id ? { ...current, timeline: fight.timeline } : fight));
       renderFights();
+      onNight(fights);
       if (wanted === "kills" || wanted === "all") pick(preset(wanted));
       else renderAll();
       // Only the list scrolls: the page may already be somewhere else.

@@ -252,7 +252,14 @@ async def test_player_cast_cannot_impersonate_another_actor_kind_or_missing_unit
 
 @pytest.mark.parametrize(
     "snapshot",
-    [{"gear": [[16, 12, 0], [16, 14, 0]]}, {"talents": [[123, 5, 0]]}, {"gear": [[20, 12, 0]]}],
+    [
+        {"gear": [[16, 12, 0], [16, 14, 0]]},
+        {"talents": [[123, 5, 0]]},
+        {"gear": [[20, 12, 0]]},
+        {"buffs": [0]},
+        {"buffs": [17626] * 129},
+        {"kind": "npc", "buffs": [17626]},
+    ],
 )
 async def test_reject_ambiguous_or_invalid_build(
     member_client: AsyncTestClient, discord_state: dict, snapshot: dict

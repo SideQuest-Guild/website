@@ -261,3 +261,62 @@ test("a full raid fits: ranked bars, then everyone's gear, talents and potions",
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: info.outputPath("report.png"), fullPage: true, scale: "css" });
 });
+
+test("a wipe says what killed the raid, how, and who came without a flask", async ({ page, site, context }, info) => {
+  site.signIn(MEMBER);
+  const pull = raid();
+  const { summary } = pull;
+  pull.success = summary.encounter.success = false;
+  pull.boss_hp_pct_end = summary.boss_hp_pct_end = 34;
+  summary.units.push({ guid: "Creature-1", name: "Wild Spirit", kind: "npc", npc_id: 9, max_hp: 900 });
+  const spirit = summary.units.length - 1;
+  const [death] = summary.deaths;
+  summary.deaths = [
+    [3, "Melee"],
+    [11, "Detonate"],
+    [12, "Detonate"],
+  ].map(([unit, spell], i) =>
+    Object.assign(structuredClone(death!), {
+      unit: unit as number,
+      t: 120_000 + i * 50,
+      killing_blow: { source: spirit, spell_id: 7, spell: spell as string, amount: 4000, overkill: 10 },
+    }),
+  );
+  summary.boss_hp = [
+    [0, 100],
+    [119_000, 50],
+  ];
+  summary.debuff_windows = [{ unit: 3, spell_id: 8, spell: "Fixate", t: 110_000, end: 120_000 }];
+  // Everyone has a flask, an elixir and food, except the first.
+  summary.units.forEach((unit, i) => {
+    if (unit.kind === "player") unit.buffs = i ? [17626, 17538, 1248406] : [];
+  });
+  await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+  await page.goto(`/pulls/pull/?id=${pull.id}`);
+  const verdict = page.locator("#pull-verdict");
+  await expect(verdict.getByRole("heading", { name: "What went wrong" })).toBeVisible();
+  await expect(verdict.locator(".pull-verdict-headline")).toHaveText("A Wild Spirit killed Laguna, Warchief and Tah");
+  await expect(verdict).toContainText("on pace for a kill at 4:00");
+  await expect(verdict).toContainText("Laguna: Fixate for 10s");
+  const ready = page.locator("#pull-readiness");
+  await expect(ready).toContainText("No flask: Rookz");
+  await ready.getByText("Everyone's buffs").click();
+  await expect(ready.getByRole("row", { name: /^Outer/ })).toContainText("Titans");
+  await expect(ready.getByRole("row", { name: /^Outer/ })).toContainText("Stamina");
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(wide).toBeLessThanOrEqual(0);
+  await verdict.getByRole("button", { name: "Replay 2:00" }).click();
+  await expect(page.locator("#pull-time")).toContainText("1:57"); // three seconds before, to see it coming
+  if (info.project.name === "desktop") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await verdict.getByRole("button", { name: "Copy for Discord" }).click();
+    await expect(verdict.getByRole("status")).toHaveText("Copied. Paste it in Discord.");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("**No flask:** Rookz");
+  }
+});
+
+test("a pull from an older Companion says its buffs weren't sent", async ({ page, site }) => {
+  site.signIn(MEMBER);
+  await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+  await expect(page.locator("#pull-readiness")).toContainText("uploaded without buffs");
+});

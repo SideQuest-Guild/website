@@ -2111,6 +2111,8 @@ export type PullUnit = {
   /** Pull-time COMBATANT_INFO. A missing snapshot is not an empty build. */
   talents?: [node: number, entry: number, rank: number][] | null;
   gear?: [slot: number, item: number, enchant: number][] | null;
+  /** Spell ids of the buffs up as the fight started, since Companion 0.18. */
+  buffs?: number[] | null;
   max_hp: number;
   /** Set on pets: the index of the owning player/group member. */
   owner?: number;

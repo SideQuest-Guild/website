@@ -6,6 +6,8 @@ import "../../../styles/room-pulls.css";
 
 const outlineEntries = [
   { id: "pull-overview", label: "Overview" },
+  { id: "pull-verdict", label: "What went wrong" },
+  { id: "pull-readiness", label: "Before the pull" },
   { id: "pull-report", label: "Damage and healing" },
   { id: "pull-characters", label: "Characters" },
   { id: "pull-coach-chamber", label: "Coach's notes" },
@@ -116,6 +118,26 @@ const outlineEntries = [
             </a>
           </nav>
           <p class="status" id="pull-copy-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="chamber pull-verdict" id="pull-verdict" aria-labelledby="h-pull-verdict">
+          <h2 class="chamber-title" id="h-pull-verdict">
+            <span id="pull-verdict-title">What went wrong</span>
+          </h2>
+          <div id="pull-verdict-body"></div>
+          <div class="pull-head-actions">
+            <button type="button" class="btn-quiet" id="pull-verdict-copy">
+              Copy for Discord
+            </button>
+          </div>
+          <p class="status" id="pull-verdict-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="chamber pull-readiness" id="pull-readiness" aria-labelledby="h-pull-readiness">
+          <h2 class="chamber-title" id="h-pull-readiness">
+            <span>Before the pull</span>
+          </h2>
+          <div id="pull-readiness-body"></div>
         </section>
 
         <section class="report" id="pull-report" aria-labelledby="h-pull-report">
@@ -562,6 +584,7 @@ const outlineEntries = [
   import { explainerUrl } from "../../../scripts/raid-explainers";
   import { setupCharacters } from "../../../scripts/pull-characters";
   import { setupReport } from "../../../scripts/pull-report";
+  import { setupVerdict } from "../../../scripts/pull-verdict-panel";
   import { rotationButton, setupRotationHelper } from "../../../scripts/pull-rotation";
   import { setupTimeline } from "../../../scripts/pull-review-timeline";
   import { combatEvents, timestamp } from "../../../scripts/pull-events";
@@ -1486,15 +1509,12 @@ const outlineEntries = [
         statusEl.textContent = "";
         contentEl.hidden = false;
         renderHead();
-        updateReport = setupReport(
-          detail,
-          unitName,
-          (time) => {
-            jumpToDeath(time);
-            canvas.scrollIntoView({ block: "center" });
-          },
-          signal,
-        );
+        const watch = (time: number) => {
+          jumpToDeath(time);
+          canvas.scrollIntoView({ block: "center" });
+        };
+        const verdict = setupVerdict(detail, roles, unitName, watch, signal);
+        updateReport = setupReport(detail, unitName, watch, verdict.night, signal);
         updateCharacters = setupCharacters(detail, unitName, signal);
         renderCoach();
         leaderboardLinkEl.hidden = false;
@@ -1532,6 +1552,7 @@ const outlineEntries = [
             if (unit.kind === "npc" && ["Astraea", "Vaelorian", "Basaltus"].includes(unit.name)) unit.kind = "boss";
           }
         }
+        if (match) verdict.guide(match.boss);
         renderGuideLink();
         renderAvoidable();
         renderUtility();

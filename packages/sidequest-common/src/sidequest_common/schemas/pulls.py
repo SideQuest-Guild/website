@@ -19,6 +19,7 @@ MAX_RECAP_ROWS = 15
 MAX_ENEMY_CAST_ROWS = 2000
 MAX_PLAYER_CAST_ROWS = 16_384
 MAX_UNITS = 500
+MAX_BUFFS = 128
 MAX_DEATHS = 500
 MAX_DAMAGE_TAKEN_ROWS = 5000
 MAX_DEBUFF_ROWS = 2000
@@ -114,6 +115,11 @@ class PullUnit(BaseModel):
     npc_id: int | None = None
     talents: list[_Talent] | None = Field(default=None, max_length=64)
     gear: list[_Equipped] | None = Field(default=None, max_length=19)
+    buffs: list[_GameId] | None = Field(
+        default=None,
+        max_length=MAX_BUFFS,
+        description="Players only, from Companion 0.18: spell ids of the buffs up as the fight started.",
+    )
 
     @property
     def full_name(self) -> str:
@@ -122,9 +128,9 @@ class PullUnit(BaseModel):
 
     @model_validator(mode="after")
     def _check_snapshot(self) -> PullUnit:
-        if self.gear is not None or self.talents is not None:
+        if self.gear is not None or self.talents is not None or self.buffs is not None:
             if self.kind != "player":
-                msg = "Only players can have logged gear or talents"
+                msg = "Only players can have logged gear, talents or buffs"
                 raise ValueError(msg)
             for rows in (self.gear, self.talents):
                 if rows and len({row[0] for row in rows}) != len(rows):

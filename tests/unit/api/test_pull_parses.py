@@ -268,6 +268,18 @@ async def test_uploading_an_old_log_again_adds_the_surnames(
     assert detail["character_slugs"] == {"Player-1-000000AC": "kaz-trueshot"}
 
 
+async def test_uploading_an_old_log_again_adds_the_buffs(member_client: AsyncTestClient, discord_state: dict) -> None:
+    await login_as(member_client, discord_state, discord_id=7154)
+    payload = _kill(0)
+    ref = await _send(member_client, payload)
+    payload["units"][0]["buffs"] = [17538, 17626]
+    await member_client.post(PULLS_PATH, json=payload)
+    del payload["units"][0]["buffs"]
+    await member_client.post(PULLS_PATH, json=payload)  # an older Companion doesn't take them away again
+    detail = (await member_client.get(f"{PULLS_PATH}/{ref}")).json()
+    assert detail["summary"]["units"][0]["buffs"] == [17538, 17626]
+
+
 async def _roster(sessions: async_sessionmaker[AsyncSession], *numbers: int) -> None:
     async with sessions() as session:
         for number in numbers:

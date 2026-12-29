@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A pull review opens with what went wrong: the deaths the raid never recovered from, what those players were going
+  through, the raid guide's advice, and how the pull compares with the night's other tries. **Copy for Discord** puts it
+  in a message.
+- **Before the pull** lists who had no flask, elixir or food, and which class buffs they were missing. Needs Companion
+  0.18.
 - Every pull review gets AI coaching notes, and PUG raids post in Discord like guild raids. Turn on PUG mode in Companion
   before the pull to keep a run out of Discord.
 - Protection paladins count as tanks on a pull review even when the other tank took most of the hits.
