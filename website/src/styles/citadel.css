@@ -953,3 +953,28 @@ html:not(.terminal-access) .terminal-chart {
     margin-left: 0.6em;
   }
 }
+
+/* A Warcraft Logs percentile, in Warcraft Logs' colors. */
+.wcl-parse {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #9d9d9d;
+}
+.wcl-parse[data-tier="green"] {
+  color: #1eff00;
+}
+.wcl-parse[data-tier="blue"] {
+  color: #4da3ff;
+}
+.wcl-parse[data-tier="purple"] {
+  color: #c376ff;
+}
+.wcl-parse[data-tier="orange"] {
+  color: #ff8000;
+}
+.wcl-parse[data-tier="pink"] {
+  color: #e268a8;
+}
+.wcl-parse[data-tier="gold"] {
+  color: #e5cc80;
+}

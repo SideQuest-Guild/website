@@ -29,6 +29,7 @@ def create_app(
     battlenet_transport: httpx.BaseTransport | None = None,
     game_data_transport: httpx.AsyncBaseTransport | None = None,
     wowhead_transport: httpx.AsyncBaseTransport | None = None,
+    warcraftlogs_transport: httpx.AsyncBaseTransport | None = None,
     private_apps_github_transport: httpx.AsyncBaseTransport | None = None,
 ) -> Litestar:
     """Build the app. Settings default to the environment; tests pass their own. Schema comes from migrations.
@@ -36,8 +37,9 @@ def create_app(
     Routes: ``/api/guilds/{guild_id}/...`` (bot, requires ``X-API-Key``), ``/health``, ``/schema`` (OpenAPI docs),
     ``/auth`` (Discord sign-in, Battle.net linking), ``/api/me``, ``/api/members``, ``/api/events``, ``/api/addons``
     (member hub), and the website at ``/`` (``website_dist`` defaults to the repo's ``website/dist``).
-    ``discord_transport``/``battlenet_transport``/``game_data_transport``/``wowhead_transport`` let tests mock the
-    Discord API, Battle.net sign-in, Battle.net game data and Wowhead.
+    ``discord_transport``/``battlenet_transport``/``game_data_transport``/``wowhead_transport``/
+    ``warcraftlogs_transport`` let tests mock the Discord API, Battle.net sign-in, Battle.net game data, Wowhead and
+    Warcraft Logs.
     """
     from advanced_alchemy.extensions.litestar import SQLAlchemyPlugin
     from pydantic import ValidationError
@@ -68,6 +70,7 @@ def create_app(
         TAGS,
         OpenAPIExtensionsMiddleware,
     )
+    from sidequest_api.lib.warcraftlogs import warcraftlogs_lifespan
     from sidequest_api.lib.website import (
         DEFAULT_WEBSITE_DIST,
         is_vite_dev_mode,
@@ -119,6 +122,7 @@ def create_app(
             mcp_lifespan,
             game_data_lifespan(web_settings, game_data_transport),
             wowhead_lifespan(wowhead_transport),
+            warcraftlogs_lifespan(web_settings, warcraftlogs_transport),
             sim_runner_lifespan(
                 alchemy_config.create_session_maker(),
                 wowsims_dir=wowsims_dir,

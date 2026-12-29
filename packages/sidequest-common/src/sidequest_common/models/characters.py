@@ -10,7 +10,7 @@ from typing import Any
 
 from advanced_alchemy.base import UUIDAuditBase
 from advanced_alchemy.types import DateTimeUTC, JsonB
-from sqlalchemy import BigInteger, Boolean, Integer, Text, UniqueConstraint
+from sqlalchemy import BigInteger, Boolean, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 
@@ -75,3 +75,20 @@ class CharacterMilestone(UUIDAuditBase):
     reached_at: Mapped[datetime] = mapped_column(DateTimeUTC(timezone=True), index=True)
     posted_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), index=True, default=None)
     discord_message_id: Mapped[int | None] = mapped_column(BigInteger, default=None)
+
+
+class WclRanking(UUIDAuditBase):
+    """What Warcraft Logs says about a character in one raid or on one boss, kept so a page view doesn't ask again."""
+
+    __tablename__ = "wcl_ranking"
+    __table_args__ = (
+        UniqueConstraint("slug", "scope", name="uq_wcl_ranking_slug_scope"),
+        {"comment": "Warcraft Logs' rankings for a character. A null answer: it has no such character."},
+    )
+
+    slug: Mapped[str] = mapped_column(Text)
+    """The character's page slug, such as ``nox-zul``."""
+    scope: Mapped[str] = mapped_column(String(32))
+    """What was asked: ``zone:3002:dps`` or ``encounter:3348:hps``."""
+    answer: Mapped[dict | None] = mapped_column(JsonB, default=None)
+    asked_at: Mapped[datetime] = mapped_column(DateTimeUTC(timezone=True))

@@ -2339,6 +2339,36 @@ export type PullDetail = {
 };
 
 /** One row of `GET /api/pulls/{id}/night` (public): a pull of the same raid night with its totals, oldest first. */
+/** One player of `GET /api/pulls/{id}/warcraftlogs`, against everyone of their spec there. */
+export type PullWclParse = {
+  unit: number;
+  metric: "dps" | "hps";
+  url: string;
+  /** Percentile of this very kill; null on a wipe, or when nobody uploaded it to Warcraft Logs. */
+  this_kill: number | null;
+  best: number | null;
+  kills: number;
+};
+
+/** `GET /api/characters/{slug}/warcraftlogs`. */
+export type CharacterParses = {
+  url: string | null;
+  raids: {
+    name: string;
+    metric: "dps" | "hps";
+    average: number | null;
+    bosses: {
+      encounter_id: number;
+      name: string;
+      best: number;
+      median: number | null;
+      kills: number;
+      amount: number;
+      spec: string | null;
+    }[];
+  }[];
+};
+
 export type PullReportFight = Pick<
   PullDetail,
   "id" | "encounter_name" | "success" | "boss_hp_pct_end" | "fight_ms" | "started_at" | "attempt"

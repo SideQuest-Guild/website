@@ -158,6 +158,9 @@ class WebSettings(BaseSettings):
     BATTLENET_CLIENT_ID: str | None = None
     BATTLENET_CLIENT_SECRET: SecretStr | None = None
     BATTLENET_STATIC_VERSION: str | None = None
+    WCL_CLIENT_ID: str | None = None
+    WCL_CLIENT_SECRET: SecretStr | None = None
+    """A Warcraft Logs v2 API client; unset, pull reviews and character pages go without its percentiles."""
     GUILD_ID: int = 1564671275316543508
     # Defaults are the SideQuest server's Quest Master (GM) and Quest Guide roles, like GUILD_ID above; the env vars
     # override them. NoDecode: parsed by _parse_role_ids, so both `123,456` and `[123,456]` work in .env.

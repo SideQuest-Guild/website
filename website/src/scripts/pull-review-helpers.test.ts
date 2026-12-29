@@ -20,6 +20,7 @@ import {
   projectPosition,
   sampleTrackAt,
   specClass,
+  wclBadge,
 } from "./pull-review-helpers.ts";
 
 test("projectPosition: north-up screen coordinates flip and swap the world axes", () => {
@@ -321,4 +322,22 @@ test("bossHealth: an onlooker with more health isn't the boss", () => {
   assert.equal(bossHealth({ units, damage_taken: [hit] }), 1_505_108);
   assert.equal(bossHealth({ units, damage_taken: [] }), 2_125_489); // nobody was hit: nothing tells them apart
   assert.equal(bossHealth({ units: [], damage_taken: [] }), 0);
+});
+
+test("wclBadge: rounds down, so 99.9 is never a 100, and keeps Warcraft Logs' color bands", () => {
+  const seen = [0, 24.9, 25, 50, 74.99, 75, 95, 99.9, 100].map((value) =>
+    /data-tier="(\w+)">(\d+)</.exec(wclBadge(value))!.slice(1),
+  );
+  assert.deepEqual(seen, [
+    ["gray", "0"],
+    ["gray", "24"],
+    ["green", "25"],
+    ["blue", "50"],
+    ["blue", "74"],
+    ["purple", "75"],
+    ["orange", "95"],
+    ["pink", "99"],
+    ["gold", "100"],
+  ]);
+  assert.match(wclBadge(null), /—/);
 });

@@ -8,6 +8,7 @@ const tabs = [
   ["skills", "Skills"],
   ["reputations", "Reputation"],
   ["records", "Records"],
+  ["parses", "Parses"],
   ["history", "History"],
 ] as const;
 ---
@@ -113,6 +114,11 @@ const tabs = [
           <ul class="char-lines" id="char-standing-list"></ul>
         </section>
       </div>
+      <section id="panel-parses" role="tabpanel" aria-labelledby="tab-parses" tabindex="0" hidden>
+        <p class="aside" role="status" id="char-parses-status"></p>
+        <div id="char-parses-list"></div>
+      </section>
+
       <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden>
         <p class="aside" role="status" id="char-history-status"></p>
         <button type="button" class="btn-quiet" id="char-history-retry" hidden>
@@ -161,6 +167,7 @@ const tabs = [
   import { loadWowheadTooltips, refreshWowheadLinks } from "../../../scripts/items";
   import { setupTablist } from "../../../scripts/tablist";
   import { setupCharacterHistory } from "../../../scripts/character-history";
+  import { setupCharacterParses } from "../../../scripts/character-parses";
   import { showCharacterModel } from "../../../scripts/model-viewer";
   import { onPage } from "../../../scripts/page";
   import { achievementLink } from "../../../scripts/reference";
@@ -425,6 +432,7 @@ const tabs = [
 
     function setupTabs(hasSheet: boolean): void {
       const loadHistory = setupCharacterHistory(slug, signal);
+      const loadParses = setupCharacterParses(slug, signal);
       const tabs = requireElement("char-tabs");
       const panels = contentEl.querySelectorAll<HTMLElement>('[role="tabpanel"]');
       const tablist = setupTablist(tabs, (tab) => {
@@ -433,6 +441,7 @@ const tabs = [
         if (gearPanel.hidden && loading) closeModel();
         if (!gearPanel.hidden && hasSheet && preferModel && !loading) void showModel();
         if (id === "panel-history") loadHistory();
+        if (id === "panel-parses") loadParses();
         const hash = `#${tab.id.slice(4)}`;
         if (location.hash !== hash) history.replaceState(history.state, "", hash);
       });

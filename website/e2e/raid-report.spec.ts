@@ -320,3 +320,28 @@ test("a pull from an older Companion says its buffs weren't sent", async ({ page
   await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
   await expect(page.locator("#pull-readiness")).toContainText("uploaded without buffs");
 });
+
+test("everyone's Warcraft Logs percentile for this kill sits beside their gear", async ({ page, site }) => {
+  site.signIn(MEMBER);
+  const pull = raid();
+  await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+  const about = { metric: "dps", url: "https://forever.warcraftlogs.com/character/id/7", kills: 2 };
+  await page.route("**/api/pulls/*/warcraftlogs", (route) =>
+    route.fulfill({
+      json: [
+        { unit: 0, ...about, this_kill: 86.6, best: 95.2 },
+        { unit: 1, ...about, this_kill: null, best: 12.4 },
+      ],
+    }),
+  );
+  await page.goto(`/pulls/pull/?id=${pull.id}`);
+  const table = page.locator("#report-characters");
+  await table.scrollIntoViewIfNeeded();
+  const cell = (name: RegExp) => table.getByRole("row", { name }).locator(".report-wcl");
+  await expect(cell(/^Rookz/)).toHaveText(/86\s*best 95 of 2 kills/);
+  await expect(cell(/^Rookz/).getByRole("link")).toHaveAttribute("href", about.url);
+  await expect(cell(/^Outer/)).toHaveText(/12\s*2 kills/);
+  await expect(cell(/^Cherul/)).toHaveText("—");
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(wide).toBeLessThanOrEqual(0);
+});

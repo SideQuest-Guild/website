@@ -21,6 +21,7 @@ from litestar.status_codes import HTTP_204_NO_CONTENT
 from sqlalchemy.ext.asyncio import AsyncSession
 from wow import AsyncClient
 
+from sidequest_api.domain.characters.warcraftlogs import pull_parses
 from sidequest_api.domain.items.worn import worn_items
 from sidequest_api.domain.pulls.dependencies import provide_pulls_service
 from sidequest_api.domain.pulls.parses import ParseBoard
@@ -40,6 +41,7 @@ from sidequest_api.lib.openapi import (
     SECURITY_SESSION_OR_SYNC_TOKEN,
     GuildIdPath,
 )
+from sidequest_api.lib.warcraftlogs import WarcraftLogs, provide_warcraftlogs
 from sidequest_api.lib.wowhead import ICON_URL, provide_wowhead
 from sidequest_common.models import Member
 from sidequest_common.schemas import (
@@ -57,6 +59,7 @@ from sidequest_common.schemas import (
     PullUploadResult,
     Review,
 )
+from sidequest_common.schemas.warcraftlogs import PullParse
 from sidequest_common.settings import WebSettings
 
 _AUTH_HEADER = "Authorization"
@@ -306,6 +309,31 @@ class PullsController(Controller):
         ]
         # A list with gaps must not stick in the browser: the next visit fills them in.
         return Response(gear, headers={"Cache-Control": "private, max-age=3600" if complete else "no-store"})
+
+    @get(
+        "/{public_id:str}/warcraftlogs",
+        operation_id="GetPullWarcraftLogs",
+        summary="Compare a pull's players with everyone on Warcraft Logs",
+        description=(
+            "Percentiles against every ranked kill of this boss by the same specialization: healing for those who "
+            "mostly healed, damage for everyone else. Players Warcraft Logs doesn't have are left out, and a site "
+            "without a Warcraft Logs key answers an empty list. Answers are kept for a day, or two hours while a new "
+            "kill isn't there yet."
+        ),
+        response_description="Each player's percentiles, in the pull's order.",
+        responses={404: _PULL_NOT_FOUND},
+        dependencies={"warcraftlogs": Provide(provide_warcraftlogs)},
+    )
+    async def get_warcraftlogs(
+        self,
+        public_id: _PublicIdPath,
+        pulls_service: NamedDependency[PullsService],
+        db_session: NamedDependency[AsyncSession],
+        warcraftlogs: NamedDependency[WarcraftLogs | None],
+    ) -> Response[list[PullParse]]:
+        summary, slugs = await pulls_service.summary_with_slugs(public_id)
+        found, complete = await pull_parses(db_session, warcraftlogs, summary, slugs) if warcraftlogs else ([], False)
+        return Response(found, headers={"Cache-Control": "private, max-age=3600" if complete else "no-store"})
 
     @post(
         "/{public_id:str}/rotation/{unit:int}",

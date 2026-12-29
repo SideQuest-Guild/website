@@ -1841,6 +1841,37 @@ test.describe("characters", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
+  test("Parses lists each raid's bosses, and a failed lookup can be tried again", async ({ page, site }) => {
+    site.signIn(null);
+    const { slug } = CHARACTER_PAGES[0]!;
+    const boss = { encounter_id: 3348, name: "Nythus the Dreambound", best: 99.6, median: 40, kills: 3, amount: 858.7 };
+    let up = false;
+    await page.route(`**/api/characters/${slug}/warcraftlogs`, (route) =>
+      up
+        ? route.fulfill({
+            json: {
+              url: "https://forever.warcraftlogs.com/character/id/7",
+              raids: [{ name: "Hyjal Summit", metric: "hps", average: 70.9, bosses: [{ ...boss, spec: "Holy" }] }],
+            },
+          })
+        : route.fulfill({ status: 503 }),
+    );
+    await page.goto(`/characters/detail/?slug=${slug}`);
+    const panel = page.getByRole("tabpanel", { name: "Parses" });
+    await page.getByRole("tab", { name: "Parses" }).click();
+    await expect(panel).toContainText("Couldn't load Warcraft Logs");
+    up = true;
+    await page.getByRole("tab", { name: "Records" }).click();
+    await page.getByRole("tab", { name: "Parses" }).click();
+    await expect(panel.getByRole("row", { name: /^Nythus/ })).toHaveText(
+      /Nythus the Dreambound\s*Holy\s*99\s*40\s*3\s*859/,
+    );
+    await expect(panel.getByRole("columnheader", { name: "Best HPS" })).toBeVisible();
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(wide).toBeLessThanOrEqual(0);
+    if (site.errors.length) expect(site.errors.shift()).toMatch(/Failed to load resource: .*status of 503\b/);
+  });
+
   test("History is gated even for a roster entry with no published gear", async ({ page, site }) => {
     site.signIn(null);
     const { slug } = CHARACTER_PAGES.find((c) => !c.sheet)!;

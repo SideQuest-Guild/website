@@ -222,6 +222,27 @@ export function formatPercentile(percentile: number | null): string {
 }
 
 /** Only numeric API fields enter this markup. The pool is distinct characters, not attempts. */
+/** A Warcraft Logs percentile the way Warcraft Logs shows it: rounded down, in its own colors. */
+export function wclBadge(percentile: number | null): string {
+  if (percentile == null) return `<span class="aside">—</span>`;
+  const score = Math.floor(percentile);
+  const tier =
+    score >= 100
+      ? "gold"
+      : score >= 99
+        ? "pink"
+        : score >= 95
+          ? "orange"
+          : score >= 75
+            ? "purple"
+            : score >= 50
+              ? "blue"
+              : score >= 25
+                ? "green"
+                : "gray";
+  return `<span class="wcl-parse" data-tier="${tier}">${score}</span>`;
+}
+
 export function percentileBadge(metric: ParsePlayer["damage"]): string {
   if (!metric) return "";
   const score = formatPercentile(metric.percentile);

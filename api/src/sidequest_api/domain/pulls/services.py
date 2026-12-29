@@ -513,6 +513,11 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         segment, _ = await self._night_context(await self._get_by_public_id(public_id))
         return await report.night(self.repository.session, segment)
 
+    async def summary_with_slugs(self, public_id: str) -> tuple[PullSummary, dict[str, str]]:
+        """A pull's payload, and its players' character page slugs by GUID."""
+        summary = self._decode_payload(await self._get_by_public_id(public_id))
+        return summary, await report.character_slugs(self.repository.session, pickup.group(summary))
+
     async def gear_ids(self, public_id: str) -> set[int]:
         """The items anyone on this pull wore."""
         summary = self._decode_payload(await self._get_by_public_id(public_id))

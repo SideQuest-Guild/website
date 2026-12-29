@@ -12,7 +12,7 @@ from sidequest_common.models.auctions import (
 from sidequest_common.models.audit import OfficerAudit
 from sidequest_common.models.away import MemberAwayRange
 from sidequest_common.models.badges import MemberBadge
-from sidequest_common.models.characters import BattlenetCharacter, CharacterMilestone
+from sidequest_common.models.characters import BattlenetCharacter, CharacterMilestone, WclRanking
 from sidequest_common.models.directory import (
     CharacterDirectoryChar,
     CharacterDirectoryCooldowns,
@@ -164,6 +164,7 @@ __all__ = (
     "SoftresSheet",
     "TalentBuild",
     "VaultFile",
+    "WclRanking",
     "WowCharacter",
     "WowheadItem",
     "XPGrant",

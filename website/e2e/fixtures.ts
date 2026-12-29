@@ -1455,6 +1455,12 @@ export const test = base.extend<{ site: Site }>({
       if (/^\/api\/pulls\/[^/]+\/night$/.test(path) && method === "GET") {
         return json(route, PULL_NIGHT);
       }
+      if (/^\/api\/pulls\/[^/]+\/warcraftlogs$/.test(path) && method === "GET") {
+        return json(route, []);
+      }
+      if (/^\/api\/characters\/[^/]+\/warcraftlogs$/.test(path) && method === "GET") {
+        return json(route, { url: null, raids: [] });
+      }
       if (/^\/api\/pulls\/[^/]+\/gear$/.test(path) && method === "GET") {
         return json(route, []);
       }

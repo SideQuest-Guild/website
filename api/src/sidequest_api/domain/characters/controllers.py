@@ -9,7 +9,7 @@ from typing import Annotated
 from uuid import UUID
 
 import httpx
-from litestar import Controller, get, post, put
+from litestar import Controller, Response, get, post, put
 from litestar.background_tasks import BackgroundTask
 from litestar.datastructures import ResponseHeader
 from litestar.di import NamedDependency, Provide
@@ -25,11 +25,13 @@ from sidequest_api.domain.characters.history import character_history
 from sidequest_api.domain.characters.model_viewer import build_character_model
 from sidequest_api.domain.characters.recognition import mark_recognition_posted
 from sidequest_api.domain.characters.services import CharactersService, to_page, to_summary
+from sidequest_api.domain.characters.warcraftlogs import character_parses
 from sidequest_api.domain.guilds.dependencies import provide_guild_config_service
 from sidequest_api.domain.guilds.services import GuildConfigService
 from sidequest_api.lib.game_data import battlenet_error, provide_game_data
 from sidequest_api.lib.officer_audit import record_officer_audit
 from sidequest_api.lib.openapi import NOT_A_MEMBER, NOT_AN_OFFICER, NOT_SIGNED_IN, SECURITY_SESSION, GuildIdPath
+from sidequest_api.lib.warcraftlogs import WarcraftLogs, provide_warcraftlogs
 from sidequest_api.lib.website import EDGE_CACHE_HEADER, SKIP_SESSION
 from sidequest_api.lib.wowhead import MODEL_FILE_PATH, open_model_file, provide_wowhead
 from sidequest_common.models import Member
@@ -48,6 +50,7 @@ from sidequest_common.schemas import (
     RosterSyncReport,
 )
 from sidequest_common.schemas.characters import RecognitionPosted
+from sidequest_common.schemas.warcraftlogs import CharacterParses
 from sidequest_common.settings import WebSettings
 
 # A character changes as it is played: ten minutes at the edge, then stale for an hour while one fetch refreshes it.
@@ -165,6 +168,42 @@ class CharactersController(Controller):
     ) -> CharacterPage:
         character = await characters_service.get_character(slug.casefold(), game_data)
         return to_page(character, await characters_service.rank_names())
+
+    @get(
+        "/{slug:str}/warcraftlogs",
+        operation_id="GetCharacterWarcraftLogs",
+        summary="Get a character's Warcraft Logs percentiles",
+        description=(
+            "Their best and median percentile on every boss they have a ranked kill of, against everyone of the same "
+            "specialization on Warcraft Logs. Only for characters the site already has, 404 otherwise. A site without "
+            "a Warcraft Logs key answers no raids. Answers are kept for a day."
+        ),
+        response_description="The character's raids and bosses, and their page on Warcraft Logs.",
+        dependencies={"warcraftlogs": Provide(provide_warcraftlogs)},
+    )
+    async def get_warcraftlogs(
+        self,
+        characters_service: NamedDependency[CharactersService],
+        warcraftlogs: NamedDependency[WarcraftLogs | None],
+        slug: Annotated[
+            str,
+            Parameter(
+                description="The character's name and surname joined by a hyphen, such as `nox-zul`.",
+                max_length=CHARACTER_SLUG_MAX_LENGTH,
+                pattern=CHARACTER_SLUG_PATTERN,
+            ),
+        ],
+    ) -> Response[CharacterParses]:
+        # Anyone may ask, and every new name costs points, so only for characters somebody looked up already.
+        character = await characters_service.get_one_or_none(slug=slug.casefold())
+        if character is None:
+            msg = f"No character {slug}"
+            raise NotFoundException(msg)
+        found, complete = CharacterParses(url=None, raids=[]), False
+        if warcraftlogs:
+            session = characters_service.repository.session
+            found, complete = await character_parses(session, warcraftlogs, character.slug, character.spec)
+        return Response(found, headers={"Cache-Control": "private, max-age=3600" if complete else "no-store"})
 
     @get(
         "/{slug:str}/history",

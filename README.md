@@ -370,6 +370,7 @@ site. The health check path is `/health/live`. Settings for the live site:
 | `WEB_SESSION_SECRET` | at least 32 characters |
 | `WEB_DISCORD_CLIENT_ID`, `WEB_DISCORD_CLIENT_SECRET` | the Discord app |
 | `WEB_BATTLENET_CLIENT_ID`, `WEB_BATTLENET_CLIENT_SECRET` | the Battle.net client |
+| `WEB_WCL_CLIENT_ID`, `WEB_WCL_CLIENT_SECRET` | a [Warcraft Logs](https://www.warcraftlogs.com/api/clients/) v2 client, for percentiles |
 | `WEB_OFFICER_ROLE_IDS`, `WEB_GM_ROLE_IDS` | only to change who counts as an officer or Game Master |
 
 To run the whole thing in Docker on your computer, use `make docker-up`, and `make docker-down` to stop it.
