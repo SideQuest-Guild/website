@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { PullReportFight, PullSummary } from "./api";
-import { combineFights, consumables, graphOf, rolesOf } from "./pull-report-totals.ts";
+import type { PullReportFight, PullSummary, PullWclParse } from "./api";
+import { averageParse, combineFights, consumables, graphOf, rolesOf } from "./pull-report-totals.ts";
 
 const fight = (over: Partial<PullReportFight>): PullReportFight => ({
   id: "a",
@@ -22,6 +22,23 @@ const fight = (over: Partial<PullReportFight>): PullReportFight => ({
 
 const casts = (spells: string[]) =>
   ({ player_casts: spells.map((spell, t) => ({ t, unit: 3, spell_id: 1, spell })) }) as unknown as PullSummary;
+
+const parse = (slug: string, this_kill: number | null, metric: PullWclParse["metric"] = "dps", unit = 0) =>
+  ({ unit, slug, metric, this_kill, url: "", best: 99, kills: 3 }) satisfies PullWclParse;
+
+test("averageParse: averages the kills that ranked a character, whatever their index in each", () => {
+  const ranked = new Map([
+    ["a", [parse("legs", 90), parse("skelkim", 60, "hps", 1)]],
+    ["b", [parse("skelkim", 80, "hps"), parse("legs", 71, "dps", 1)]],
+    ["c", [parse("legs", null)]],
+  ]);
+  const night = ["a", "b", "c", "not-loaded"].map((id) => ({ id }));
+  assert.equal(averageParse(night, ranked, "legs", "dps"), 80.5);
+  assert.equal(averageParse(night, ranked, "skelkim", "hps"), 70);
+  assert.equal(averageParse(night, ranked, "legs", "hps"), undefined);
+  assert.equal(averageParse([{ id: "c" }], ranked, "legs", "dps"), undefined);
+  assert.equal(averageParse(night, ranked, null, "dps"), undefined);
+});
 
 test("combineFights: adds by character and ability, and never edits the fights it was given", () => {
   const first = fight({

@@ -9,6 +9,7 @@ class PullParse(BaseModel):
     """One player on a pull, against everyone of their spec on Warcraft Logs."""
 
     unit: int = Field(description="Index into the pull's units.")
+    slug: str = Field(description="The character's slug. Indexes change from pull to pull, this doesn't.")
     metric: Literal["dps", "hps"]
     url: str = Field(description="The character's page on Warcraft Logs.")
     this_kill: float | None = Field(description="Percentile of this very kill, when it was uploaded there.")

@@ -109,8 +109,8 @@ test.describe("rotation helper", () => {
     await page.route("**/api/pulls/*/warcraftlogs", (route) =>
       route.fulfill({
         json: [
-          { unit: 0, metric: "dps", ...parse },
-          { unit: 1, metric: "hps", ...parse },
+          { unit: 0, slug: "coffee", metric: "dps", ...parse },
+          { unit: 1, slug: "nox-zul", metric: "hps", ...parse },
         ],
       }),
     );
@@ -121,6 +121,10 @@ test.describe("rotation helper", () => {
       unit.talents = [[1, 101, 5]];
     }
     pull.summary.player_casts = [{ t: 1000, unit: 0, spell_id: 1, spell: "Sinister Strike" }];
+    pull.character_slugs = {
+      [pull.summary.units[0]!.guid]: "coffee",
+      [pull.summary.units[1]!.guid]: "nox-zul",
+    };
     await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
     await page.goto(`/pulls/pull/?id=${pull.id}`);
     await expect(page.locator(".report-rows .report-parse").first()).toBeVisible();

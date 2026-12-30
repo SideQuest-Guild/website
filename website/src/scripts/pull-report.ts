@@ -14,7 +14,7 @@ import {
 import { classIconHtml, loadGameArt, specIconHtml } from "./art";
 import { loadWowheadTooltips, refreshWowheadLinks } from "./items";
 import { setupGraph } from "./pull-report-chart";
-import { characterSlug, combineFights, fightOf } from "./pull-report-totals";
+import { averageParse, characterSlug, combineFights, fightOf } from "./pull-report-totals";
 import { formatDuration, formatPercent, wclBadge } from "./pull-review-helpers";
 
 const TOP = 10;
@@ -56,6 +56,12 @@ function spellLabel(id: number, name: string): string {
 
 const same = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every((id) => b.has(id));
 
+/** A pull's Warcraft Logs percentiles, or none if they can't be had. Never from the browser's cache: a kill gets ranked
+ * minutes after its first visitors came. */
+export function fetchWclParses(id: string, signal: AbortSignal): Promise<PullWclParse[]> {
+  return apiFetch<PullWclParse[]>(`/api/pulls/${id}/warcraftlogs`, { signal, cache: "no-store" }).catch(() => []);
+}
+
 export function setupReport(
   detail: PullDetail,
   unitName: (index: number) => string,
@@ -77,8 +83,9 @@ export function setupReport(
   let classes: GameClass[] = [];
   const open = new Set<string>();
   const specs = new Map<string | null, string>();
-  /** This kill's percentiles, by metric and then by character. */
-  const ranked = { dps: new Map<string | null, number>(), hps: new Map<string | null, number>() };
+  /** Percentiles by fight, looked up once a fight is picked. */
+  const ranked = new Map<string, PullWclParse[]>();
+  const asked = new Set<string>();
   const drawGraph = setupGraph(signal);
 
   const wanted = new URLSearchParams(location.search).get("fights");
@@ -183,6 +190,15 @@ export function setupReport(
         .join("") || none;
   }
 
+  function rank(id: string, rows: Promise<PullWclParse[]>): void {
+    asked.add(id);
+    void rows.then((found) => {
+      if (signal.aborted) return;
+      ranked.set(id, found);
+      if (picked.has(id) && found.some((row) => row.this_kill != null)) render();
+    });
+  }
+
   function render(): void {
     const chosen = fights.filter(({ id }) => picked.has(id));
     const totals = combineFights(chosen);
@@ -192,7 +208,7 @@ export function setupReport(
     scope.textContent =
       chosen.length === 1
         ? `${chosen[0]!.encounter_name} · ${formatDuration(totals.ms)}`
-        : `${chosen.length} fights · ${kills} ${kills === 1 ? "kill" : "kills"} · ${formatDuration(totals.ms)}`;
+        : `${chosen.length} fights · ${kills} ${kills === 1 ? "kill" : "kills"} · ${formatDuration(totals.ms)}${kills > 1 && chosen.some(({ id }) => ranked.get(id)?.length) ? " · parses are the average of the kills" : ""}`;
     presets.hidden = fights.length < 2;
     for (const button of presets.querySelectorAll("button")) {
       button.setAttribute("aria-pressed", String(same(picked, preset(button.dataset.preset!))));
@@ -205,10 +221,7 @@ export function setupReport(
           label: `${portrait(classes, player.character_class, 22, specs.get(player.name))}${characterLink(player.name ?? "Unowned summons", player.character_slug)}`,
           css: `cls-${player.character_class ?? "unrecorded"}`,
           amount: player[stat],
-          // Fights added together have no percentile.
-          parse: alone
-            ? ranked[stat === "damage" ? "dps" : "hps"].get(player.character_slug ?? player.name)
-            : undefined,
+          parse: averageParse(chosen, ranked, player.character_slug, stat === "damage" ? "dps" : "hps"),
           detail: `${player.name ?? "Summons with no recorded owner"}${player.character_class ? ` · ${classLabel(player.character_class)}` : ""}`,
         }));
     board("damage", players("damage"), totals.ms, ["player", "players"], "No damage recorded.");
@@ -230,8 +243,10 @@ export function setupReport(
   }
 
   function renderAll(): void {
+    const chosen = fights.filter(({ id }) => picked.has(id));
+    for (const { id, success } of chosen) if (success && !asked.has(id)) rank(id, fetchWclParses(id, signal));
     render();
-    drawGraph(fights.filter(({ id }) => picked.has(id)));
+    drawGraph(chosen);
   }
 
   function pick(next: Set<string>): void {
@@ -276,13 +291,7 @@ export function setupReport(
 
   renderFights();
   render();
-  void logs.then((rows) => {
-    if (signal.aborted) return;
-    for (const { unit, metric, this_kill } of rows) {
-      if (this_kill != null) ranked[metric].set(characterSlug(detail, unit) ?? unitName(unit), this_kill);
-    }
-    if (ranked.dps.size || ranked.hps.size) render();
-  });
+  rank(current.id, logs);
   void loadWowheadTooltips().then(refreshWowheadLinks);
   void loadGameArt().then((art) => {
     if (signal.aborted || !art.length) return;

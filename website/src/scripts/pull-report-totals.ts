@@ -1,6 +1,6 @@
 // The raid report's arithmetic: any of a night's fights added together. Pure, so it's unit-tested directly
 // (pull-report-totals.test.ts); pull-report.ts draws it.
-import type { CharClass, PullDetail, PullReportFight, PullSummary } from "./api";
+import type { CharClass, PullDetail, PullReportFight, PullSummary, PullWclParse } from "./api";
 import { playerTotals, specClass } from "./pull-review-helpers.ts";
 
 export type ReportPlayerTotal = PullReportFight["players"][number];
@@ -64,6 +64,20 @@ export function combineFights(
     taken: [...taken.values()].toSorted((a, b) => b.amount - a.amount),
     deaths: [...deaths.values()].toSorted((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
   };
+}
+
+/** A character's Warcraft Logs percentile over some fights: the average of the kills that ranked them for `metric`.
+ * `ranked` is by fight. */
+export function averageParse(
+  fights: Pick<PullReportFight, "id">[],
+  ranked: ReadonlyMap<string, readonly PullWclParse[]>,
+  slug: string | null | undefined,
+  metric: PullWclParse["metric"],
+): number | undefined {
+  const found = fights.flatMap(
+    ({ id }) => ranked.get(id)?.find((row) => row.slug === slug && row.metric === metric)?.this_kill ?? [],
+  );
+  return found.length ? found.reduce((sum, value) => sum + value, 0) / found.length : undefined;
 }
 
 export function characterSlug(detail: PullDetail, index: number): string | undefined {

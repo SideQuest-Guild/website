@@ -2359,6 +2359,8 @@ export type PullDetail = {
 /** One player of `GET /api/pulls/{id}/warcraftlogs`, against everyone of their spec there. */
 export type PullWclParse = {
   unit: number;
+  /** Unit indices change between pulls. This doesn't. */
+  slug: string;
   metric: "dps" | "hps";
   url: string;
   /** Percentile of this very kill; null on a wipe, or when nobody uploaded it to Warcraft Logs. */

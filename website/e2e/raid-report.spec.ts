@@ -324,17 +324,39 @@ test("a pull from an older Companion says its buffs weren't sent", async ({ page
 test("everyone's Warcraft Logs percentile for this kill sits beside their gear", async ({ page, site }) => {
   site.signIn(MEMBER);
   const pull = raid();
+  pull.success = true;
+  const slug = (unit: number) => RAID[unit]![0].toLowerCase();
+  pull.character_slugs = Object.fromEntries(RAID.map((_, unit) => [`Player-1-${unit}`, slug(unit)]));
   await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+  // The night's other kill numbers its players differently, and Outer sat it out.
+  const other = structuredClone(PULL_NIGHT[1]!);
+  other.players = [11, 0].map((unit) => ({
+    name: RAID[unit]![0],
+    character_slug: slug(unit),
+    character_class: null,
+    damage: unit ? 100 : 500_000,
+    healing: unit ? 400_000 : 0,
+  }));
+  await page.route("**/api/pulls/*/night", (route) => route.fulfill({ json: [PULL_NIGHT[0], other, PULL_NIGHT[2]] }));
   const about = { metric: "dps", url: "https://forever.warcraftlogs.com/character/id/7", kills: 2 };
-  await page.route("**/api/pulls/*/warcraftlogs", (route) =>
-    route.fulfill({
-      json: [
-        { unit: 0, ...about, this_kill: 86.6, best: 95.2 },
-        { unit: 1, ...about, this_kill: null, best: 12.4 },
-        { unit: 11, ...about, metric: "hps", this_kill: 63.2, best: 63.2 },
-      ],
-    }),
-  );
+  const asked: string[] = [];
+  await page.route("**/api/pulls/*/warcraftlogs", (route) => {
+    const id = route.request().url().split("/").at(-2)!;
+    asked.push(id);
+    return route.fulfill({
+      json:
+        id === other.id
+          ? [
+              { unit: 0, slug: slug(11), ...about, metric: "hps", this_kill: 81.2, best: 81.2 },
+              { unit: 1, slug: slug(0), ...about, this_kill: 50.6, best: 95.2 },
+            ]
+          : [
+              { unit: 0, slug: slug(0), ...about, this_kill: 86.6, best: 95.2 },
+              { unit: 1, slug: slug(1), ...about, this_kill: null, best: 12.4 },
+              { unit: 11, slug: slug(11), ...about, metric: "hps", this_kill: 63.2, best: 63.2 },
+            ],
+    });
+  });
   await page.goto(`/pulls/pull/?id=${pull.id}`);
   const table = page.locator("#report-characters");
   await table.scrollIntoViewIfNeeded();
@@ -354,9 +376,21 @@ test("everyone's Warcraft Logs percentile for this kill sits beside their gear",
   await expect(parse("damage", "Warchief")).toBeEmpty();
   await expect(page.locator("#report-taken .report-parse")).toHaveCount(0);
 
-  // Two fights added together have no percentile.
-  await page.locator("#report-fights input:not(:checked)").first().check();
-  await expect(page.locator("#report-damage .report-parse")).toHaveCount(0);
+  // Fights added together show the average of their kills. A wipe has no percentile and isn't asked about.
+  const scope = page.locator("#report-scope");
+  await expect(scope).not.toContainText("average");
+  await page.locator("#report-fights input").nth(0).check();
+  await page.locator("#report-fights input").nth(1).check();
+  await expect(parse("damage", "Rookz")).toHaveText("68"); // 86.6 and 50.6
+  await expect(parse("healing", "Warchief")).toHaveText("72"); // 63.2 and 81.2
+  await expect(parse("damage", "Outer")).toBeEmpty();
+  await expect(scope).toContainText("parses are the average of the kills");
+  expect(asked).toEqual([pull.id, other.id]);
+  // The other kill on its own shows its own, and ticking it again doesn't ask again.
+  await page.locator("#report-fights input").nth(0).uncheck();
+  await page.locator("#report-fights input").nth(2).uncheck();
+  await expect(parse("damage", "Rookz")).toHaveText("50");
+  expect(asked).toHaveLength(2);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(wide).toBeLessThanOrEqual(0);
 });

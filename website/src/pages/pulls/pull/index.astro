@@ -563,7 +563,6 @@ const outlineEntries = [
     type PlayerThroughput,
     type PullDetail,
     type PullParses,
-    type PullWclParse,
     classLabel,
     type RaidGuideData,
     type RaidGuideDataRaid,
@@ -587,7 +586,7 @@ const outlineEntries = [
   import type { PullScene } from "../../../scripts/pull-scene";
   import { explainerUrl } from "../../../scripts/raid-explainers";
   import { setupCharacters } from "../../../scripts/pull-characters";
-  import { setupReport } from "../../../scripts/pull-report";
+  import { fetchWclParses, setupReport } from "../../../scripts/pull-report";
   import { setupVerdict } from "../../../scripts/pull-verdict-panel";
   import { rotationButton, setupRotationHelper } from "../../../scripts/pull-rotation";
   import { setupTimeline } from "../../../scripts/pull-review-timeline";
@@ -1518,10 +1517,7 @@ const outlineEntries = [
           canvas.scrollIntoView({ block: "center" });
         };
         // No percentiles, no column: the page never waits for Warcraft Logs.
-        // Never from the browser's cache: a kill gets ranked minutes after its first visitors came.
-        const logs = apiFetch<PullWclParse[]>(`/api/pulls/${pullId}/warcraftlogs`, { signal, cache: "no-store" }).catch(
-          () => [],
-        );
+        const logs = fetchWclParses(detail.id, signal);
         const verdict = setupVerdict(detail, roles, unitName, watch, signal);
         updateReport = setupReport(detail, unitName, watch, verdict.night, logs, signal);
         updateCharacters = setupCharacters(detail, unitName, logs, signal);

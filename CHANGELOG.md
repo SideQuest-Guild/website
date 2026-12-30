@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Warcraft Logs percentiles on pull reviews and character pages: each player's parse for that very kill and their best on
-  the boss, beside their DPS or HPS too, plus a **Parses** tab with every boss. Healers are ranked by healing.
+  the boss, beside their DPS or HPS too, plus a **Parses** tab with every boss. Healers are ranked by healing. Several kills added
+  together show the average.
 - **Trends** on a character's page: their DPS or HPS and how long they stayed alive in every logged pull of each boss,
   wipes included, with each night next to the one before. Guild members only.
 - Raiders a boss charmed count as themselves on pull reviews. They were lumped together as "Unowned summons", with no

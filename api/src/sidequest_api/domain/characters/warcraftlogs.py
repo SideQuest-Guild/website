@@ -151,6 +151,7 @@ async def pull_parses(
     return [
         PullParse(
             unit=index,
+            slug=ask.slug,
             metric=ask.metric,
             url=CHARACTER_URL.format(id=answer["id"]),
             this_kill=_this_kill(answer, summary) if summary.encounter.success else None,

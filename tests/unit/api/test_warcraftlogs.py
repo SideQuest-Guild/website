@@ -146,6 +146,7 @@ async def test_a_kill_gets_its_own_percentile_and_is_asked_about_once(
     assert first.json() == [
         {
             "unit": 0,
+            "slug": "ophidia-lock",
             "metric": "dps",
             "url": "https://forever.warcraftlogs.com/character/id/7",
             "this_kill": 86.6,
