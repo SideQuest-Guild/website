@@ -1518,7 +1518,10 @@ const outlineEntries = [
           canvas.scrollIntoView({ block: "center" });
         };
         // No percentiles, no column: the page never waits for Warcraft Logs.
-        const logs = apiFetch<PullWclParse[]>(`/api/pulls/${pullId}/warcraftlogs`, { signal }).catch(() => []);
+        // Never from the browser's cache: a kill gets ranked minutes after its first visitors came.
+        const logs = apiFetch<PullWclParse[]>(`/api/pulls/${pullId}/warcraftlogs`, { signal, cache: "no-store" }).catch(
+          () => [],
+        );
         const verdict = setupVerdict(detail, roles, unitName, watch, signal);
         updateReport = setupReport(detail, unitName, watch, verdict.night, logs, signal);
         updateCharacters = setupCharacters(detail, unitName, logs, signal);
