@@ -50,6 +50,22 @@ def _discord_transport(discord_state: dict) -> httpx.MockTransport:
     return httpx.MockTransport(handler)
 
 
+def _wowhead_transport(items: dict[int, dict]) -> httpx.MockTransport:
+    """Fakes Wowhead's item tooltips."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        item = items.get(int(request.url.path.rsplit("/", 1)[1]))
+        return httpx.Response(200, json=item) if item else httpx.Response(404)
+
+    return httpx.MockTransport(handler)
+
+
+@pytest.fixture
+def wowhead_items() -> dict[int, dict]:
+    """What Wowhead's tooltips answer, by item id. It has no other items."""
+    return {}
+
+
 @pytest.fixture
 def discord_state() -> dict:
     """Mutable holder the test updates before calling ``login_as``; read by the mocked Discord transport."""

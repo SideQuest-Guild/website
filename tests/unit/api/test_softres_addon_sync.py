@@ -18,7 +18,12 @@ from tests.unit.api.test_softres import (
     softres_client,
 )
 
-__all__ = ("battlenet", "forget_battlenet_state", "new_softres_app", "softres_client")  # fixtures, used by name
+__all__ = (
+    "battlenet",
+    "forget_battlenet_state",
+    "new_softres_app",
+    "softres_client",
+)  # fixtures, used by name
 
 AT = 1_798_000_000
 LOOT = [{"id": DREAMPIERCER, "name": "Dreampiercer", "kind": "award", "to": "Thal-Windrunner", "how": "SR 9", "at": AT}]
@@ -67,6 +72,27 @@ async def test_loot_alone_reaches_the_recap_and_touches_nothing_else(
     assert after["ended_at"] is None
     recap = (await softres_client.get(f"{path}/recap")).json()
     assert [drop["name"] for boss in recap["bosses"] for drop in boss["loot"]] == ["Dreampiercer"]
+
+
+async def test_loot_outside_the_raids_table_gets_its_name_quality_and_icon(
+    softres_client: AsyncTestClient, discord_state: dict, wowhead_items: dict[int, dict]
+) -> None:
+    await _login_officer(softres_client, discord_state, discord_id=9821)
+    sheet = (await softres_client.post("/api/softres", json={"raid": "hyjal-summit", "title": "Shards"})).json()
+    shard, unheard_of = 277174, 999_999
+    loot = [LOOT[0], *({"id": i, "kind": "award", "to": "Thal-Windrunner", "at": AT} for i in (shard, unheard_of))]
+    await _apply(softres_client, sheet["code"], loot_only=True, loot=loot)
+    wowhead_items[shard] = {"name": "Corrupted Dreadspinner Shard", "quality": 3, "icon": "inv_misc_gem"}
+
+    recap = (await softres_client.get(f"/api/softres/{sheet['code']}/recap")).json()
+    for drops in (
+        [drop for boss in recap["bosses"] for drop in boss["loot"]],
+        (await softres_client.get("/api/softres/runs/loot")).json(),
+    ):
+        found = {drop["item_id"]: (drop["name"], drop["quality"], drop["icon"]) for drop in drops}
+        assert found[shard] == ("Corrupted Dreadspinner Shard", "RARE", "inv_misc_gem")
+        assert found[unheard_of][0] == "Item 999999"
+        assert found[DREAMPIERCER][:2] == ("Dreampiercer", "EPIC")
 
 
 async def test_a_player_the_leader_gave_extra_reserves_syncs_over_the_sheets_limit(

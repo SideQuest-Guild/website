@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
+import httpx
 from litestar import Controller, Request, delete, get, patch, post, put
 from litestar.datastructures import ResponseHeader
 from litestar.di import NamedDependency, Provide
@@ -34,6 +35,7 @@ from sidequest_api.lib.member_auth import is_officer, provide_optional_member
 from sidequest_api.lib.officer_audit import record_officer_audit
 from sidequest_api.lib.openapi import NOT_A_MEMBER, NOT_SIGNED_IN, SECURITY_SESSION, GuildIdPath
 from sidequest_api.lib.website import EDGE_CACHE_HEADER, SKIP_SESSION
+from sidequest_api.lib.wowhead import provide_wowhead
 from sidequest_common.models import Member
 from sidequest_common.models import SoftresSheet as SoftresSheetRow
 from sidequest_common.schemas import (
@@ -187,6 +189,7 @@ class SoftresController(Controller):
         "game_data": Provide(provide_optional_game_data),
         "optional_member": Provide(provide_optional_member),
         "softres_battlenet": Provide(provide_softres_battlenet),
+        "wowhead": Provide(provide_wowhead),
     }
 
     @get(
@@ -360,8 +363,9 @@ class SoftresController(Controller):
         self,
         softres_service: NamedDependency[SoftresService],
         current_member: NamedDependency[Member],  # noqa: ARG002 - the member guard: signed in and in the guild
+        wowhead: NamedDependency[httpx.AsyncClient],
     ) -> list[SoftresRunLoot]:
-        return await softres_service.list_run_loot()
+        return await softres_service.list_run_loot(wowhead)
 
     @get(
         "/deleted",
@@ -917,9 +921,10 @@ class SoftresController(Controller):
         code: _CODE_PATH,
         softres_service: NamedDependency[SoftresService],
         optional_member: NamedDependency[Member | None],
+        wowhead: NamedDependency[httpx.AsyncClient],
     ) -> SoftresRecap:
         sheet = await softres_service.get_sheet(code)
-        return await softres_service.recap(sheet, member=optional_member)
+        return await softres_service.recap(sheet, member=optional_member, wowhead=wowhead)
 
     @get(
         "/{code:str}/history",

@@ -620,7 +620,7 @@ class SoftresLoot(BaseModel):
     name: str
     slot: str
     quality: str = Field(description="Upper-case quality constant, e.g. `EPIC`.")
-    icon: str | None = Field(description="Wowhead icon name; `null` for an item outside the raid's loot table.")
+    icon: str | None = Field(description="Wowhead icon name; `null` for an item Wowhead couldn't name either.")
     kind: Literal["award", "de", "looted", "traded", "dropped"]
     character: str | None = Field(description="Who has it; `null` for an item disenchanted or not handed out.")
     wow_class: WowClass | None = Field(default=None, description="From the character's reserve, if they made one.")

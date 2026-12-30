@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Ledger names every item handed out, with its icon and quality color. Shards, books, crates and other items outside
+  the raid's drop table showed as a number.
 - Warcraft Logs percentiles on pull reviews and character pages: each player's parse for that very kill and their best on
   the boss, beside their DPS or HPS too, plus a **Parses** tab with every boss. Healers are ranked by healing. Several kills added
   together show the average.

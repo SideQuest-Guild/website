@@ -1,4 +1,4 @@
-"""Names and icons for worn gear, from Wowhead once per item and from Postgres ever after.
+"""Names and icons for worn gear and raid drops, from Wowhead once per item and from Postgres ever after.
 
 Battle.net's item data leaves out most WoW: Forever items, so a raid's worth of gear can't be drawn from it.
 """
@@ -25,12 +25,13 @@ ASK_AGAIN_AFTER = timedelta(days=1)
 
 
 async def worn_items(
-    session: AsyncSession, wowhead: httpx.AsyncClient, item_ids: set[int]
+    session: AsyncSession, wowhead: httpx.AsyncClient, item_ids: set[int], *, seconds: float = LOOKUP_SECONDS
 ) -> tuple[dict[int, ItemTooltip], bool]:
     """What Wowhead calls each of ``item_ids``, and whether every one of them has been answered.
 
     An item Wowhead doesn't have is left out but counts as answered. One it couldn't be asked about in time isn't
-    stored, so the next call asks again.
+    stored, so the next call asks again. Read what you need from ``session``'s other rows first: losing a race to store
+    the same answers expires them.
     """
     now = datetime.now(UTC)
     rows = {
@@ -43,7 +44,7 @@ async def worn_items(
 
     answers: dict[int, ItemTooltip | None] = {}
     slots = asyncio.Semaphore(LOOKUP_CONCURRENCY)
-    deadline = asyncio.get_running_loop().time() + LOOKUP_SECONDS
+    deadline = asyncio.get_running_loop().time() + seconds
 
     async def ask(item_id: int) -> None:
         try:

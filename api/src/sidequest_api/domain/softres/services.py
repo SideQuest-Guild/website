@@ -30,6 +30,7 @@ from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import load_only
 
+from sidequest_api.domain.items.worn import worn_items
 from sidequest_api.domain.softres.suggestions import is_item_usable
 from sidequest_api.lib.member_auth import is_officer
 from sidequest_common.models import BattlenetCharacter, GroupSession, Member, WowCharacter
@@ -87,9 +88,10 @@ from sidequest_common.schemas import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
     from uuid import UUID
 
+    import httpx
     from sqlalchemy.ext.asyncio import AsyncSession
     from wow import AsyncClient
 
@@ -106,6 +108,8 @@ _HELPER_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _TOKEN_BYTES = 24
 _MAX_SHEET_LIST = 50
 _UNKNOWN_QUALITY = "COMMON"
+_NAME_DROPS_SECONDS = 3
+"""How long a raid's loot waits for Wowhead. What it misses is asked again on the next visit."""
 _QUALITY_INT_BY_LABEL: dict[str, int] = {label: value for value, label in QUALITY_LABELS.items()}
 """Inverse of ``QUALITY_LABELS``: a Battle.net-resolved extra item's quality string back to OneForAll's int."""
 
@@ -2182,7 +2186,19 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             total=len(runs),
         )
 
-    async def list_run_loot(self) -> list[SoftresRunLoot]:
+    async def _name_drops(self, drops: Iterable[SoftresLoot], wowhead: httpx.AsyncClient) -> None:
+        """Fills in drops that aren't in their raid's loot table, such as patterns and quest items."""
+        unknown = [drop for drop in drops if drop.icon is None]
+        if not unknown:
+            return
+        items, _ = await worn_items(
+            self.repository.session, wowhead, {drop.item_id for drop in unknown}, seconds=_NAME_DROPS_SECONDS
+        )
+        for drop in unknown:
+            if item := items.get(drop.item_id):
+                drop.name, drop.quality, drop.icon = item
+
+    async def list_run_loot(self, wowhead: httpx.AsyncClient) -> list[SoftresRunLoot]:
         """Everything won or disenchanted in the guild's listed raids, newest first."""
         runs = [sheet for _, sheet, _ in await self._guild_runs() if not sheet.unlisted]
         entries: dict[UUID, dict[str, SoftresEntryRow]] = {}
@@ -2203,13 +2219,16 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                 for row in sheet.loot
                 if row["kind"] != "dropped"
             )
-        return sorted(drops, key=lambda drop: drop.at, reverse=True)[:_MAX_RUN_LOOT]
+        drops = sorted(drops, key=lambda drop: drop.at, reverse=True)[:_MAX_RUN_LOOT]
+        await self._name_drops(drops, wowhead)
+        return drops
 
     async def recap(
         self,
         sheet: SoftresSheetRow,
         *,
         member: Member | None,
+        wowhead: httpx.AsyncClient,
     ) -> SoftresRecap:
         """The raid in the order it happened: each boss with its kill and who got what from it."""
         pulls = await self._raid_pulls(sheet)
@@ -2260,13 +2279,14 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
             when = boss.killed_at or first_seen.get(boss.name)
             return (0 if boss.encounter else 1, when.timestamp() if when else float("inf"))
 
-        started = min(first_seen.values(), default=None)
-        return SoftresRecap(
-            started_at=started,
+        result = SoftresRecap(
+            started_at=min(first_seen.values(), default=None),
             ended_at=ended_at,
             bosses=sorted(groups.values(), key=position),
             report_id=report.public_id if report is not None and in_guild else None,
         )
+        await self._name_drops((drop for boss in result.bosses for drop in boss.loot), wowhead)
+        return result
 
     # --- Identity ----------------------------------------------------------------------------------------------
 

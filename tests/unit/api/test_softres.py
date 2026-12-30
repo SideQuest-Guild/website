@@ -39,7 +39,13 @@ from sidequest_common.schemas import (
 )
 from sidequest_common.settings import APISettings, DatabaseSettings, WebSettings
 from tests.conftest import GUILD_ID, TEST_API_KEY
-from tests.unit.api.conftest import OFFICER_ROLE_ID, _battlenet_transport, _discord_transport, login_as
+from tests.unit.api.conftest import (
+    OFFICER_ROLE_ID,
+    _battlenet_transport,
+    _discord_transport,
+    _wowhead_transport,
+    login_as,
+)
 from tests.unit.api.fake_battlenet import battlenet, forget_battlenet_state, item_document, transport
 
 if TYPE_CHECKING:
@@ -65,7 +71,12 @@ SHEET_BODY = {"raid": "hyjal-summit", "title": "Hyjal Summit PUG"}
 
 @pytest.fixture
 async def softres_client(
-    database_url: str, member_web_settings: WebSettings, discord_state: dict, battlenet_state: dict, battlenet: dict
+    database_url: str,
+    member_web_settings: WebSettings,
+    discord_state: dict,
+    battlenet_state: dict,
+    battlenet: dict,
+    wowhead_items: dict[int, dict],
 ) -> AsyncIterator[AsyncTestClient[Litestar]]:
     """Discord + Battle.net (both the member-link flow and the PUG softres flow) + fake Battle.net game data."""
     app = create_app(
@@ -75,6 +86,7 @@ async def softres_client(
         discord_transport=_discord_transport(discord_state),
         battlenet_transport=_battlenet_transport(battlenet_state),
         game_data_transport=transport(battlenet),
+        wowhead_transport=_wowhead_transport(wowhead_items),
     )
     async with AsyncTestClient(app=app) as client:
         yield client
@@ -82,7 +94,12 @@ async def softres_client(
 
 @pytest.fixture
 def new_softres_app(
-    database_url: str, member_web_settings: WebSettings, discord_state: dict, battlenet_state: dict, battlenet: dict
+    database_url: str,
+    member_web_settings: WebSettings,
+    discord_state: dict,
+    battlenet_state: dict,
+    battlenet: dict,
+    wowhead_items: dict[int, dict],
 ):
     """Factory for an independent app+client pair sharing the same database: a brand-new cookie session (not
     ``softres_client``'s), for scenarios that need a genuinely separate visitor. Reusing ``softres_client.app``
@@ -96,6 +113,7 @@ def new_softres_app(
             discord_transport=_discord_transport(discord_state),
             battlenet_transport=_battlenet_transport(battlenet_state),
             game_data_transport=transport(battlenet),
+            wowhead_transport=_wowhead_transport(wowhead_items),
         )
 
     return factory
