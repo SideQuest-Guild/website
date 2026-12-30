@@ -20,7 +20,7 @@ def upgrade() -> None:
         sa.Column("id", GUID(length=16), nullable=False),
         sa.Column("slug", sa.Text(), nullable=False),
         sa.Column("scope", sa.String(length=32), nullable=False),
-        sa.Column("answer", JsonB(), nullable=True),
+        sa.Column("answer", JsonB, nullable=True),
         sa.Column("asked_at", DateTimeUTC(timezone=True), nullable=False),
         sa.Column("sa_orm_sentinel", sa.Integer(), nullable=True),
         sa.Column("created_at", DateTimeUTC(timezone=True), nullable=False),
