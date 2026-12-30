@@ -173,6 +173,7 @@ const outlineEntries = [
                 <span>Player</span>
                 <span>Damage</span>
                 <span>DPS</span>
+                <span class="report-parse">Parse</span>
               </div>
               <ol class="report-rows" id="report-damage"></ol>
               <button
@@ -191,6 +192,7 @@ const outlineEntries = [
                 <span>Player</span>
                 <span>Healing</span>
                 <span>HPS</span>
+                <span class="report-parse">Parse</span>
               </div>
               <ol class="report-rows" id="report-healing"></ol>
               <button
@@ -561,6 +563,7 @@ const outlineEntries = [
     type PlayerThroughput,
     type PullDetail,
     type PullParses,
+    type PullWclParse,
     classLabel,
     type RaidGuideData,
     type RaidGuideDataRaid,
@@ -1514,9 +1517,11 @@ const outlineEntries = [
           jumpToDeath(time);
           canvas.scrollIntoView({ block: "center" });
         };
+        // No percentiles, no column: the page never waits for Warcraft Logs.
+        const logs = apiFetch<PullWclParse[]>(`/api/pulls/${pullId}/warcraftlogs`, { signal }).catch(() => []);
         const verdict = setupVerdict(detail, roles, unitName, watch, signal);
-        updateReport = setupReport(detail, unitName, watch, verdict.night, signal);
-        updateCharacters = setupCharacters(detail, unitName, signal);
+        updateReport = setupReport(detail, unitName, watch, verdict.night, logs, signal);
+        updateCharacters = setupCharacters(detail, unitName, logs, signal);
         renderCoach();
         leaderboardLinkEl.hidden = false;
         leaderboardLinkEl.href = `/pulls/leaderboard/?id=${pullId}&encounter=${encodeURIComponent(detail.encounter_name)}`;

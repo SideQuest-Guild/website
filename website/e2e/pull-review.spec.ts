@@ -105,7 +105,17 @@ test.describe("rotation helper", () => {
 
   test("no column in a DPS, healing or ranking row covers another at any window size", async ({ page, site }) => {
     site.signIn(null);
+    const parse = { url: "https://forever.warcraftlogs.com/", this_kill: 100, best: 100, kills: 1 };
+    await page.route("**/api/pulls/*/warcraftlogs", (route) =>
+      route.fulfill({
+        json: [
+          { unit: 0, metric: "dps", ...parse },
+          { unit: 1, metric: "hps", ...parse },
+        ],
+      }),
+    );
     await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    await expect(page.locator(".report-rows .report-parse").first()).toBeVisible();
     await expect(page.locator("#pull-analysis-dps .rotation-trigger").first()).toBeVisible();
     await expect(page.locator("#report-damage > li").first()).toBeVisible();
     // The rows change layout by the content column's width, so step through every breakpoint.

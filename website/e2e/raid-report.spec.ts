@@ -331,6 +331,7 @@ test("everyone's Warcraft Logs percentile for this kill sits beside their gear",
       json: [
         { unit: 0, ...about, this_kill: 86.6, best: 95.2 },
         { unit: 1, ...about, this_kill: null, best: 12.4 },
+        { unit: 11, ...about, metric: "hps", this_kill: 63.2, best: 63.2 },
       ],
     }),
   );
@@ -342,6 +343,20 @@ test("everyone's Warcraft Logs percentile for this kill sits beside their gear",
   await expect(cell(/^Rookz/).getByRole("link")).toHaveAttribute("href", about.url);
   await expect(cell(/^Outer/)).toHaveText(/12\s*2 kills/);
   await expect(cell(/^Cherul/)).toHaveText("—");
+
+  // A healer's rank is for healing, so it isn't beside their damage. A better kill last week isn't this kill's rank.
+  const parse = (board: string, name: string) =>
+    page.locator(`#report-${board} li`, { hasText: name }).locator(".report-parse");
+  await expect(parse("damage", "Rookz")).toHaveText("86");
+  await expect(parse("damage", "Outer")).toBeEmpty();
+  await expect(parse("healing", "Warchief")).toHaveText("63");
+  await page.locator("#report-damage-more").click();
+  await expect(parse("damage", "Warchief")).toBeEmpty();
+  await expect(page.locator("#report-taken .report-parse")).toHaveCount(0);
+
+  // Two fights added together have no percentile.
+  await page.locator("#report-fights input:not(:checked)").first().check();
+  await expect(page.locator("#report-damage .report-parse")).toHaveCount(0);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(wide).toBeLessThanOrEqual(0);
 });

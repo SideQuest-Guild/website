@@ -38,6 +38,7 @@ function wclHtml(row: PullWclParse | undefined): string {
 export function setupCharacters(
   detail: PullDetail,
   unitName: (index: number) => string,
+  logs: Promise<PullWclParse[]>,
   signal: AbortSignal,
 ): (parses: PullParses | null) => void {
   const { summary } = detail;
@@ -96,7 +97,7 @@ export function setupCharacters(
       if (!rows.length) return "";
       return `<tbody><tr class="report-group"><th scope="col">${title}</th>${hasGear ? `<th scope="col">Gear</th>` : ""}${
         hasTalents ? `<th scope="col">Talents</th>` : ""
-      }${ranked.size ? `<th scope="col">Warcraft Logs</th>` : ""}${used ? `<th scope="col">Potions</th><th scope="col">Healthstones</th>` : ""}</tr>${rows
+      }${ranked.size ? `<th scope="col">Parses</th>` : ""}${used ? `<th scope="col">Potions</th><th scope="col">Healthstones</th>` : ""}</tr>${rows
         .map(({ unit, index }) => {
           const klass = specClass(unit.spec_id);
           const spec = specOf(index);
@@ -114,7 +115,7 @@ export function setupCharacters(
               hasTalents
                 ? `<td data-label="Talents" class="report-talents">${build ? `<a href="/talents/?class=${klass}&amp;build=${build.code}">${points}</a>` : `<span class="aside">—</span>`}</td>`
                 : ""
-            }${ranked.size ? `<td data-label="Warcraft Logs" class="report-wcl">${wclHtml(ranked.get(index))}</td>` : ""}${
+            }${ranked.size ? `<td data-label="Parses" class="report-wcl">${wclHtml(ranked.get(index))}</td>` : ""}${
               used
                 ? `<td data-label="Potions" class="report-used">${drunk?.potions ?? 0}</td><td data-label="Healthstones" class="report-used">${drunk?.healthstones ?? 0}</td>`
                 : ""
@@ -145,15 +146,6 @@ export function setupCharacters(
     ).then(() => {
       if (classes.size && !signal.aborted) render();
     });
-    const logs = apiFetch<PullWclParse[]>(`/api/pulls/${detail.id}/warcraftlogs`, { signal })
-      .then((rows) => {
-        for (const row of rows) ranked.set(row.unit, row);
-        requireElement("report-wcl-note").hidden = !rows.length;
-        if (rows.length && !signal.aborted) render();
-      })
-      .catch(() => {
-        // No percentiles this time; the column stays away.
-      });
     if (hasGear) {
       try {
         for (const item of await apiFetch<PullGearItem[]>(`/api/pulls/${detail.id}/gear`, { signal }))
@@ -164,15 +156,21 @@ export function setupCharacters(
       if (signal.aborted) return;
       render();
     }
-    await Promise.all([trees, logs]);
+    await trees;
     void loadWowheadTooltips().then(refreshWowheadLinks);
   }
 
   requireElement("report-wcl-note").textContent = detail.success
-    ? "Warcraft Logs: this kill's percentile against everyone of the same spec, or their best kill if this one isn't there."
-    : "Warcraft Logs: their best percentile on this boss against everyone of the same spec. Only kills are ranked.";
+    ? "Parses: this kill's Warcraft Logs percentile against everyone of the same spec, or their best kill if this one isn't there."
+    : "Parses: their best Warcraft Logs percentile on this boss against everyone of the same spec. Only kills are ranked.";
   render();
-  if (players.length) {
+  void logs.then((rows) => {
+    if (!rows.length || signal.aborted) return;
+    for (const row of rows) ranked.set(row.unit, row);
+    requireElement("report-wcl-note").hidden = false;
+    render();
+  });
+  if (hasGear || hasTalents) {
     const near = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;

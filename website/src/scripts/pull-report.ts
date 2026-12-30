@@ -9,19 +9,20 @@ import {
   type PullDetail,
   type PullParses,
   type PullReportFight,
+  type PullWclParse,
 } from "./api";
 import { classIconHtml, loadGameArt, specIconHtml } from "./art";
 import { loadWowheadTooltips, refreshWowheadLinks } from "./items";
 import { setupGraph } from "./pull-report-chart";
 import { characterSlug, combineFights, fightOf } from "./pull-report-totals";
-import { formatDuration, formatPercent } from "./pull-review-helpers";
+import { formatDuration, formatPercent, wclBadge } from "./pull-review-helpers";
 
 const TOP = 10;
 const FIRST_DEATHS = 6;
 const numbers = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
 const clock = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
 
-type Row = { label: string; css: string; amount: number; detail: string };
+type Row = { label: string; css: string; amount: number; detail: string; parse?: number };
 
 export function characterLink(name: string, slug: string | null | undefined): string {
   const label = escapeHtml(name);
@@ -60,6 +61,7 @@ export function setupReport(
   unitName: (index: number) => string,
   jump: (ms: number) => void,
   onNight: (fights: PullReportFight[]) => void,
+  logs: Promise<PullWclParse[]>,
   signal: AbortSignal,
 ): (parses: PullParses) => void {
   const list = requireElement("report-fights");
@@ -75,6 +77,8 @@ export function setupReport(
   let classes: GameClass[] = [];
   const open = new Set<string>();
   const specs = new Map<string | null, string>();
+  /** This kill's percentiles, by metric and then by character. */
+  const ranked = { dps: new Map<string | null, number>(), hps: new Map<string | null, number>() };
   const drawGraph = setupGraph(signal);
 
   const wanted = new URLSearchParams(location.search).get("fights");
@@ -109,6 +113,8 @@ export function setupReport(
     const more = requireElement(`report-${id}-more`);
     const max = rows[0]?.amount ?? 1;
     const all = open.has(id);
+    const ranks = rows.some((row) => row.parse != null);
+    body.closest(".report-panel")!.classList.toggle("report-ranked", ranks);
     requireElement(`report-${id}-count`).textContent = rows.length
       ? `${numbers.format(rows.reduce((sum, row) => sum + row.amount, 0))} total · ${rows.length} ${noun[rows.length === 1 ? 0 : 1]}`
       : "";
@@ -121,6 +127,7 @@ export function setupReport(
             <span class="report-bar"><span style="width:${(100 * row.amount) / max}%"></span></span>
             <span class="report-amount">${numbers.format(row.amount)}</span>
             <strong>${ms > 0 ? numbers.format((row.amount * 1000) / ms) : "—"}</strong>
+            ${ranks ? `<span class="report-parse">${row.parse == null ? "" : wclBadge(row.parse)}</span>` : ""}
           </li>`,
         )
         .join("") || `<li class="aside">${empty}</li>`;
@@ -198,6 +205,10 @@ export function setupReport(
           label: `${portrait(classes, player.character_class, 22, specs.get(player.name))}${characterLink(player.name ?? "Unowned summons", player.character_slug)}`,
           css: `cls-${player.character_class ?? "unrecorded"}`,
           amount: player[stat],
+          // Fights added together have no percentile.
+          parse: alone
+            ? ranked[stat === "damage" ? "dps" : "hps"].get(player.character_slug ?? player.name)
+            : undefined,
           detail: `${player.name ?? "Summons with no recorded owner"}${player.character_class ? ` · ${classLabel(player.character_class)}` : ""}`,
         }));
     board("damage", players("damage"), totals.ms, ["player", "players"], "No damage recorded.");
@@ -265,6 +276,13 @@ export function setupReport(
 
   renderFights();
   render();
+  void logs.then((rows) => {
+    if (signal.aborted) return;
+    for (const { unit, metric, this_kill } of rows) {
+      if (this_kill != null) ranked[metric].set(characterSlug(detail, unit) ?? unitName(unit), this_kill);
+    }
+    if (ranked.dps.size || ranked.hps.size) render();
+  });
   void loadWowheadTooltips().then(refreshWowheadLinks);
   void loadGameArt().then((art) => {
     if (signal.aborted || !art.length) return;
