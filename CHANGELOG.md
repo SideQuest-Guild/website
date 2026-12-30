@@ -6,6 +6,8 @@
   the boss, beside their DPS or HPS too, plus a **Parses** tab with every boss. Healers are ranked by healing.
 - **Trends** on a character's page: their DPS or HPS and how long they stayed alive in every logged pull of each boss,
   wipes included, with each night next to the one before. Guild members only.
+- Raiders a boss charmed count as themselves on pull reviews. They were lumped together as "Unowned summons", with no
+  name, parse or trend.
 - A pull review opens with what went wrong: the deaths the raid never recovered from, what those players were going
   through, the raid guide's advice, and how the pull compares with the night's other tries. **Copy for Discord** puts it
   in a message.

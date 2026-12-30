@@ -14,7 +14,7 @@ from importlib import import_module
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 
 from sidequest_api.domain.pulls.history import pull_appearances
 from sidequest_common.models import BattlenetCharacter, Member
@@ -32,6 +32,7 @@ from tests.conftest import GUILD_ID
 
 _backfill_migration = import_module("sidequest_api.lib.migrations.versions.d8012159da82_add_pull_participants")
 _trends_migration = import_module("sidequest_api.lib.migrations.versions.a93d5f07c1be_character_trends")
+_charmed_migration = import_module("sidequest_api.lib.migrations.versions.b4c81e7f2a56_charmed_players")
 
 
 async def _member_id(sessions: async_sessionmaker[AsyncSession], discord_id: int) -> int:
@@ -272,3 +273,44 @@ async def test_the_trends_migration_fills_in_what_an_upload_would_store(
         ("Player-9-000000A2", 0, 0, 35_000),
         ("Player-9-000000A3", 342, 15, 60_000),
     }
+
+
+async def test_a_charmed_player_is_a_player_in_new_uploads_and_in_stored_ones(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await login_as(member_client, discord_state, discord_id=9012)
+    pull = _group(0, [("Player-9-000000A1", "Ada One"), ("Player-9-000000A2", "Bo-Two-Normal-US")])
+    pull["encounter"]["fight_ms"] = 60_000
+    # What Companion sent for someone a boss charmed: a pet, owned by nobody.
+    pull["units"][1]["kind"] = "pet"
+    pull["units"].append({"guid": "Pet-1", "name": "Imp", "kind": "pet", "owner": 1})
+    pull["totals"] = [
+        {"unit": unit, "damage_done": damage, "healing_done": 5, "overhealing": 0, "damage_taken": 0}
+        for unit, damage in [(0, 100), (1, 300), (3, 40)]
+    ]
+    pull["deaths"] = [{"unit": 1, "t": 45_000, "x": 0, "y": 0}]
+    public_id = await _send(member_client, pull)
+
+    async def report() -> list[dict]:
+        detail = (await member_client.get(f"/api/pulls/{public_id}")).json()
+        assert detail["character_slugs"]["Player-9-000000A2"] == "bo-two"
+        return detail["summary"]["units"]
+
+    bo = (await report())[1]
+    assert (bo["kind"], bo["name"], bo["surname"], bo["owner"]) == ("player", "Bo", "Two", None)
+
+    row = PullParticipantRow
+    stored = select(row.guid, row.blizzard_id, row.character_slug, row.damage, row.healing, row.alive_ms).order_by(
+        row.guid
+    )
+    async with db_sessionmaker() as session:
+        uploaded = (await session.execute(stored)).all()
+        assert tuple(uploaded[1]) == ("Player-9-000000A2", 0xA2, "bo-two", 340, 10, 45_000)
+        # As it was stored before the site knew better.
+        await session.execute(delete(row).where(row.guid == "Player-9-000000A2"))
+        await session.execute(update(PullRow).values(payload_gz=gzip.compress(json.dumps(pull).encode())))
+        await session.run_sync(lambda sync_session: _charmed_migration._repair(sync_session.connection()))
+        await session.run_sync(lambda sync_session: _charmed_migration._repair(sync_session.connection()))
+        assert (await session.execute(stored)).all() == uploaded
+        await session.commit()
+    assert (await report())[1] == bo

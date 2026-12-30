@@ -86,14 +86,34 @@ def _gzip_decode(raw: bytes) -> bytes:
         raise ValidationException(msg) from exc
 
 
-def _decode_summary(decoded: bytes) -> PullSummary:
+def _name_charmed_players(data: object) -> bool:
+    """File charmed players as players again, in place. Whether there were any.
+
+    The game logs them as a hostile's pet while it lasts, and Companion believed it before 0.18.1.
+    """
+    units = data.get("units") if isinstance(data, dict) else None
+    found = False
+    for unit in units if isinstance(units, list) else ():
+        if isinstance(unit, dict) and unit.get("kind") == "pet" and str(unit.get("guid")).startswith("Player-"):
+            name, *rest = str(unit.get("name")).split("-")
+            unit |= {"kind": "player", "name": name, "owner": None}
+            # "Name-Surname-Ruleset-Region"; any other shape has a realm there.
+            if len(rest) == 3 and rest[0]:  # noqa: PLR2004
+                unit["surname"] = rest[0]
+            found = True
+    return found
+
+
+def _decode_summary(decoded: bytes) -> tuple[PullSummary, bytes | None]:
+    """The upload, and its JSON again if it had to be corrected."""
     try:
         data = json.loads(decoded)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         msg = "Pull payload is not valid JSON"
         raise ValidationException(msg) from exc
+    corrected = json.dumps(data).encode() if _name_charmed_players(data) else None
     try:
-        return PullSummary.model_validate(data)
+        return PullSummary.model_validate(data), corrected
     except PydanticValidationError as exc:
         msg = f"Invalid PullSummary: {exc}"
         raise ValidationException(msg) from exc
@@ -208,8 +228,8 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
         if len(decoded) > MAX_DECODED_BYTES:
             msg = f"Decoded upload exceeds {MAX_DECODED_BYTES} bytes"
             raise ValidationException(msg)
-        payload = _decode_summary(decoded)
-        gz_bytes = raw if is_gzip else gzip.compress(decoded)
+        payload, corrected = _decode_summary(decoded)
+        gz_bytes = raw if is_gzip and corrected is None else gzip.compress(corrected or decoded)
         sample_count = payload.tracks.sample_count
         death_count = len(payload.deaths)
 

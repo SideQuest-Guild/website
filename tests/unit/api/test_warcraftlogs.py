@@ -12,7 +12,7 @@ from pydantic import SecretStr
 from sqlalchemy import update
 
 from sidequest_api.app import create_app
-from sidequest_api.domain.characters.warcraftlogs import KEEP, KEEP_WITHOUT_KILL, NEW_KILL
+from sidequest_api.domain.characters.warcraftlogs import KEEP, NEW_KILL
 from sidequest_common.models import BattlenetCharacter, WclRanking
 from sidequest_common.settings import APISettings, DatabaseSettings, WebSettings
 from tests.conftest import TEST_API_KEY
@@ -161,20 +161,44 @@ async def test_a_kill_gets_its_own_percentile_and_is_asked_about_once(
 async def test_a_new_kill_is_looked_for_again_and_an_old_one_is_not(
     client: AsyncTestClient, discord_state: dict, wcl: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
-    async def two_hours_later() -> None:
+    async def last_asked(ago: timedelta) -> None:
         async with db_sessionmaker() as session:
-            await session.execute(update(WclRanking).values(asked_at=datetime.now(UTC) - 1.1 * KEEP_WITHOUT_KILL))
+            await session.execute(update(WclRanking).values(asked_at=datetime.now(UTC) - ago))
             await session.commit()
 
     old = await _pull(client, discord_state, started=datetime.now(UTC) - 2 * NEW_KILL)
     await client.get(old)
-    await two_hours_later()
+    await last_asked(timedelta(hours=2, minutes=10))
     await client.get(old)
     assert len(wcl["asked"]) == 1
 
-    new = await _pull(client, discord_state, started=datetime.now(UTC) - timedelta(hours=3))
+    # Hours after the kill, it's worth another look every hour or two.
+    new = await _pull(client, discord_state, started=datetime.now(UTC) - timedelta(hours=9))
     await client.get(new)
     assert len(wcl["asked"]) == 2
+    await last_asked(timedelta(minutes=30))
+    await client.get(new)
+    assert len(wcl["asked"]) == 2
+
+
+async def test_a_kill_just_made_is_looked_for_again_within_minutes(
+    client: AsyncTestClient, discord_state: dict, wcl: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    started = datetime.now(UTC) - timedelta(minutes=30)
+    url = await _pull(client, discord_state, started=started)
+    wcl["rankings"][OPHIDIA] = _boss()  # known there, but this kill isn't ranked yet
+
+    early = await client.get(url)
+    assert (early.json()[0]["this_kill"], early.headers["Cache-Control"]) == (None, "no-store")
+    await client.get(url)
+    assert len(wcl["asked"]) == 1
+
+    wcl["rankings"][OPHIDIA] = _boss(_ranks(_pull_payload()["encounter"]["fight_ms"], started, 95.2))
+    async with db_sessionmaker() as session:
+        await session.execute(update(WclRanking).values(asked_at=datetime.now(UTC) - timedelta(minutes=16)))
+        await session.commit()
+    ranked = await client.get(url)
+    assert (ranked.json()[0]["this_kill"], ranked.headers["Cache-Control"]) == (95.2, "private, max-age=3600")
 
 
 async def test_a_wipe_shows_earlier_kills_only(client: AsyncTestClient, discord_state: dict, wcl: dict) -> None:

@@ -1252,16 +1252,13 @@ a.pull-character-link:is(:hover, :focus-visible) {
   line-height: 1.3;
 }
 .report-gears {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 30px);
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   max-width: 302px;
 }
 .report-characters tr:not(.report-group) > td:nth-child(2) {
   min-width: 206px;
-}
-.report-gears > .aside {
-  grid-column: 1 / -1;
 }
 .report-gear {
   width: 30px;
@@ -1316,6 +1313,14 @@ a.pull-character-link:is(:hover, :focus-visible) {
 @container (max-width: 760px) {
   .report-panels {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 800px) {
+  .report-characters :is(th, td) {
+    padding-inline: 10px;
+  }
+  .report-characters tr:not(.report-group) > td:nth-child(2) {
+    min-width: 154px;
   }
 }
 @container (max-width: 700px) {

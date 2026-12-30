@@ -21,8 +21,9 @@ if TYPE_CHECKING:
     from sidequest_common.schemas import PullSummary
 
 KEEP = timedelta(days=1)
-KEEP_WITHOUT_KILL = timedelta(hours=2)
-"""How soon to look again for a kill nobody has uploaded yet, while it's new enough that somebody still might."""
+KEEP_WITHOUT_KILL = timedelta(minutes=15), timedelta(hours=2)
+"""How soon to look again for a kill that isn't ranked yet, while it's new enough that it still might be: the soonest
+right after it, since Warcraft Logs ranks a raid within minutes of an upload, and the latest."""
 NEW_KILL = timedelta(days=2)
 MAX_ASKS = 40
 """Characters per request: a raid's worth, so one slow answer can't hold up more than that."""
@@ -138,10 +139,15 @@ async def pull_parses(
     awaited = summary.encounter.success and summary.started_at > now - NEW_KILL
 
     def outdated(answer: dict[str, Any] | None, asked_at: datetime) -> bool:
-        keep = KEEP_WITHOUT_KILL if awaited and _this_kill(answer, summary) is None else KEEP
+        keep = KEEP
+        if awaited and _this_kill(answer, summary) is None:
+            soonest, latest = KEEP_WITHOUT_KILL
+            keep = min(max((asked_at - summary.started_at) / 3, soonest), latest)
         return asked_at < now - keep
 
     answers, complete = await rankings(session, wcl, list(asks.values()), outdated)
+    if awaited and any(_this_kill(answer, summary) is None for answer in answers.values()):
+        complete = False  # a browser that kept this for an hour would miss it
     return [
         PullParse(
             unit=index,

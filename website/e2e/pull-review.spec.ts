@@ -114,8 +114,18 @@ test.describe("rotation helper", () => {
         ],
       }),
     );
-    await page.goto(`/pulls/pull/?id=${PULL_DETAIL.id}`);
+    // Every column the Characters table can have, at its widest.
+    const pull = structuredClone(PULL_DETAIL);
+    for (const unit of pull.summary.units.filter(({ kind }) => kind === "player")) {
+      unit.gear = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].map((slot) => [slot, 1000 + slot, 0]);
+      unit.talents = [[1, 101, 5]];
+    }
+    pull.summary.player_casts = [{ t: 1000, unit: 0, spell_id: 1, spell: "Sinister Strike" }];
+    await page.route(`**/api/pulls/${pull.id}`, (route) => route.fulfill({ json: pull }));
+    await page.goto(`/pulls/pull/?id=${pull.id}`);
     await expect(page.locator(".report-rows .report-parse").first()).toBeVisible();
+    await expect(page.locator("#report-characters .report-gears").first().locator("a")).toHaveCount(17);
+    await expect(page.locator('#report-characters [data-label="Healthstones"]').first()).toBeAttached();
     await expect(page.locator("#pull-analysis-dps .rotation-trigger").first()).toBeVisible();
     await expect(page.locator("#report-damage > li").first()).toBeVisible();
     // The rows change layout by the content column's width, so step through every breakpoint.
@@ -138,6 +148,11 @@ test.describe("rotation helper", () => {
         }),
       );
       expect(covered, `at ${width}px`).toEqual([]);
+      const spill = await page.evaluate(() => {
+        const table = document.querySelector("#report-characters")!;
+        return table.getBoundingClientRect().right - table.parentElement!.getBoundingClientRect().right;
+      });
+      expect(spill, `Characters past its panel at ${width}px`).toBeLessThanOrEqual(1);
     }
   });
 

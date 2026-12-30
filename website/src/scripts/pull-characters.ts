@@ -27,9 +27,9 @@ const GROUPS: [Role | null, string][] = [
 ];
 const COSMETIC = new Set([4, 19]); // shirt, tabard
 
-function wclHtml(row: PullWclParse | undefined): string {
+function wclHtml(row: PullWclParse | undefined, killed: boolean): string {
   if (!row) return `<span class="aside">—</span>`;
-  const kills = `${row.kills} ${row.kills === 1 ? "kill" : "kills"}`;
+  const kills = !row.kills && killed ? "Not ranked yet" : `${row.kills} ${row.kills === 1 ? "kill" : "kills"}`;
   const more =
     row.this_kill != null && row.best != null && row.kills > 1 ? `best ${Math.floor(row.best)} of ${kills}` : kills;
   return `<a href="${escapeHtml(row.url)}" target="_blank" rel="noopener noreferrer">${wclBadge(row.this_kill ?? row.best)}</a><small>${more}</small>`;
@@ -115,7 +115,7 @@ export function setupCharacters(
               hasTalents
                 ? `<td data-label="Talents" class="report-talents">${build ? `<a href="/talents/?class=${klass}&amp;build=${build.code}">${points}</a>` : `<span class="aside">—</span>`}</td>`
                 : ""
-            }${ranked.size ? `<td data-label="Parses" class="report-wcl">${wclHtml(ranked.get(index))}</td>` : ""}${
+            }${ranked.size ? `<td data-label="Parses" class="report-wcl">${wclHtml(ranked.get(index), detail.success)}</td>` : ""}${
               used
                 ? `<td data-label="Potions" class="report-used">${drunk?.potions ?? 0}</td><td data-label="Healthstones" class="report-used">${drunk?.healthstones ?? 0}</td>`
                 : ""
