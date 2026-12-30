@@ -77,6 +77,35 @@ class CharacterRun(BaseModel):
     pulls: list[CharacterAttempt] = Field(default_factory=list)
 
 
+class TrendPull(BaseModel):
+    """How a character did in one pull. Damage and healing include their summons'."""
+
+    id: str
+    started_at: datetime
+    success: bool
+    boss_hp_pct_end: float | None
+    fight_ms: int
+    damage: int
+    healing: int
+    alive_ms: int = Field(description="How much of the fight they were on their feet.")
+    raid_alive_ms: int = Field(description="The same for everyone in the pull, on average.")
+
+
+class TrendNight(BaseModel):
+    """One night's pulls of one boss, oldest first."""
+
+    pug: bool
+    pulls: list[TrendPull]
+
+
+class BossTrend(BaseModel):
+    """A character's nights on one boss, oldest first."""
+
+    name: str
+    zone: str
+    nights: list[TrendNight]
+
+
 class CharacterSummary(BaseModel):
     """A character's Battle.net summary.
 

@@ -28,8 +28,12 @@ if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
     from wow import AsyncClient
 
+    from sidequest_common.schemas import PullSummary
+
 MIN_PEERS = 5
 _CACHE_SIZE = 256
+_REVIVE_AFTER_MS = 1500
+"""Seen this long after dying means brought back, like the pull page's rule."""
 
 
 class ProgressPoint(BaseModel):
@@ -116,6 +120,44 @@ def unit_owner(units: list[PullUnit], index: int) -> int | None:
             break
         index = actor.owner
     return None
+
+
+def _alive_ms(summary: PullSummary, unit: int) -> int:
+    """How much of the fight a player was on their feet. A battle res starts the clock again."""
+    fight = summary.encounter.fight_ms
+    deaths = sorted(min(death.t, fight) for death in summary.deaths if death.unit == unit)
+    if not deaths:
+        return fight
+    seen = sorted(
+        [int(row[0]) for row in summary.tracks.units.get(str(unit), ()) if row[3] > 0]
+        + [cast.t for cast in summary.player_casts or () if cast.unit == unit]
+    )
+    alive, since = 0, 0
+    for died in deaths:
+        if died < since:
+            continue
+        alive += died - since
+        after = bisect_left(seen, died + _REVIVE_AFTER_MS + 1)
+        if after == len(seen):
+            return alive
+        since = min(seen[after], fight)
+    return alive + fight - since
+
+
+def performances(summary: PullSummary) -> dict[str, tuple[int | None, int | None, int]]:
+    """Every player's damage and healing, summons included, and milliseconds alive, by GUID."""
+    totals: dict[int, tuple[int, int]] = {}
+    for row in summary.totals:
+        owner = unit_owner(summary.units, row.unit)
+        if owner is not None:
+            damage, healing = totals.get(owner, (0, 0))
+            totals[owner] = damage + row.damage_done, healing + row.healing_done
+    played: dict[str, tuple[int | None, int | None, int]] = {}
+    for index, unit in enumerate(summary.units):
+        if unit.kind == "player":
+            damage, healing = totals.get(index, (0, 0)) if summary.totals else (None, None)
+            played[unit.guid] = damage, healing, _alive_ms(summary, index)
+    return played
 
 
 def _scores(payload: bytes, duration: int) -> list[_Score]:

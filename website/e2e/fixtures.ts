@@ -1461,6 +1461,9 @@ export const test = base.extend<{ site: Site }>({
       if (/^\/api\/characters\/[^/]+\/warcraftlogs$/.test(path) && method === "GET") {
         return json(route, { url: null, raids: [] });
       }
+      if (/^\/api\/characters\/[^/]+\/trends$/.test(path) && method === "GET") {
+        return json(route, []);
+      }
       if (/^\/api\/pulls\/[^/]+\/gear$/.test(path) && method === "GET") {
         return json(route, []);
       }

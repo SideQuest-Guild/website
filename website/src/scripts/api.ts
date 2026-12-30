@@ -1513,6 +1513,23 @@ export type CharacterRun = {
   pulls: { id: string; started_at: string; encounter: string; success: boolean }[];
 };
 
+/** How a character did in one pull. Damage and healing include their summons'. */
+export type TrendPull = {
+  id: string;
+  started_at: string;
+  success: boolean;
+  boss_hp_pct_end: number | null;
+  fight_ms: number;
+  damage: number;
+  healing: number;
+  alive_ms: number;
+  /** The same for everyone in the pull, on average. */
+  raid_alive_ms: number;
+};
+export type TrendNight = { pug: boolean; pulls: TrendPull[] };
+/** `GET /api/characters/{slug}/trends` (members): the boss pulled last first, its nights and pulls oldest first. */
+export type BossTrend = { name: string; zone: string; nights: TrendNight[] };
+
 /** `GET /api/characters/{slug}/model` (public): what Wowhead's model viewer needs to draw the character. `model_id`
  * is the race and body; `items` pairs the viewer's slot with each worn item's display id. */
 export type CharacterModel = {

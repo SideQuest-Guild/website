@@ -1872,16 +1872,71 @@ test.describe("characters", () => {
     if (site.errors.length) expect(site.errors.shift()).toMatch(/Failed to load resource: .*status of 503\b/);
   });
 
-  test("History is gated even for a roster entry with no published gear", async ({ page, site }) => {
+  test("Trends compares nights on each boss and lists every pull, newest night first", async ({ page, site }) => {
+    site.signIn(MEMBER);
+    const { slug } = CHARACTER_PAGES[0]!;
+    const pull = { success: false, fight_ms: 200_000, healing: 0, raid_alive_ms: 160_000 };
+    const first = { ...pull, id: "one", started_at: "2026-12-21T20:00:00Z", boss_hp_pct_end: 41.2 };
+    const last = { ...pull, id: "two", started_at: "2026-12-28T20:00:00Z", boss_hp_pct_end: 12.3 };
+    const kill = { ...last, id: "three", success: true, boss_hp_pct_end: 0 };
+    const nythus = {
+      name: "Nythus the Dreambound",
+      zone: "Hyjal Summit",
+      nights: [
+        { pug: false, pulls: [{ ...first, damage: 100_000, alive_ms: 100_000 }] },
+        {
+          pug: true,
+          pulls: [
+            { ...last, damage: 100_000, alive_ms: 140_000 },
+            { ...kill, damage: 150_000, alive_ms: 200_000 },
+          ],
+        },
+      ],
+    };
+    const healed = { ...first, id: "four", damage: 10, healing: 180_000, alive_ms: 200_000 };
+    const gloomlurker = { ...nythus, name: "Old Gloomlurker", nights: [{ pug: false, pulls: [healed] }] };
+    await page.route(`**/api/characters/${slug}/trends`, (route) => route.fulfill({ json: [nythus, gloomlurker] }));
+    await page.goto(`/characters/detail/?slug=${slug}#trends`);
+    const panel = page.getByRole("tabpanel", { name: "Trends" });
+    const boss = panel.locator("details", { hasText: "Nythus" });
+    await expect(boss.locator("summary")).toHaveText(
+      /2 nights · 3 pulls · Killed\s*625 DPSUp 25% since Dec 21\s*85% aliveRaid 80%/,
+    );
+    await expect(boss.locator(".trend-bars > i")).toHaveCount(3);
+    await expect(boss.getByRole("row")).toHaveText([
+      /Night.*DPS/,
+      /Dec 28 My PUG\s*Killed\s*625\s*85%\s*80%/,
+      /Pull 1\s*Wipe 12%\s*500\s*70%/,
+      /Pull 2\s*Kill\s*750\s*100%/,
+      /Dec 21\s*Best 41%\s*500\s*50%/,
+      /Pull 1\s*Wipe 41/,
+    ]);
+    await expect(boss.getByRole("link", { name: "Dec 28" })).toHaveAttribute("href", "/pulls/pull/?id=two&fights=all");
+    await expect(boss.getByRole("link", { name: "Pull 2" })).toHaveAttribute("href", "/pulls/pull/?id=three");
+    // A first night on a boss has nothing to compare with, and a healer is measured by healing.
+    const other = panel.locator("details", { hasText: "Old Gloomlurker" });
+    await expect(other.locator("summary")).toContainText("900 HPS");
+    await expect(other.locator("summary")).not.toContainText("since");
+    await expect(other.getByRole("table")).toBeHidden();
+    await other.locator("summary").click();
+    await expect(other.getByRole("table")).toBeVisible();
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(wide).toBeLessThanOrEqual(0);
+  });
+
+  test("History and Trends are gated even for a roster entry with no published gear", async ({ page, site }) => {
     site.signIn(null);
     const { slug } = CHARACTER_PAGES.find((c) => !c.sheet)!;
-    await page.route(`**/api/characters/${slug}/history`, (route) => route.fulfill({ status: 401 }));
-    await page.goto(`/characters/detail/?slug=${slug}`);
-    await page.getByRole("tab", { name: "History" }).click();
-    await expect(page.getByRole("tabpanel").getByRole("link", { name: "Sign in with Discord" })).toHaveAttribute(
-      "href",
-      `/auth/discord/login?next=${encodeURIComponent(`/characters/detail/?slug=${slug}#history`)}`,
-    );
+    for (const tab of ["History", "Trends"]) {
+      const key = tab.toLowerCase();
+      await page.route(`**/api/characters/${slug}/${key}`, (route) => route.fulfill({ status: 401 }));
+      await page.goto(`/characters/detail/?slug=${slug}`);
+      await page.getByRole("tab", { name: tab }).click();
+      await expect(page.getByRole("tabpanel").getByRole("link", { name: "Sign in with Discord" })).toHaveAttribute(
+        "href",
+        `/auth/discord/login?next=${encodeURIComponent(`/characters/detail/?slug=${slug}#${key}`)}`,
+      );
+    }
     await expect(page.getByRole("tab", { name: "Skills" })).toBeHidden();
   });
 

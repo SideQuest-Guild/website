@@ -14,7 +14,7 @@ from importlib import import_module
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from sidequest_api.domain.pulls.history import pull_appearances
 from sidequest_common.models import BattlenetCharacter, Member
@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 from tests.conftest import GUILD_ID
 
 _backfill_migration = import_module("sidequest_api.lib.migrations.versions.d8012159da82_add_pull_participants")
+_trends_migration = import_module("sidequest_api.lib.migrations.versions.a93d5f07c1be_character_trends")
 
 
 async def _member_id(sessions: async_sessionmaker[AsyncSession], discord_id: int) -> int:
@@ -233,3 +234,41 @@ async def test_backfill_covers_pulls_stored_before_this_feature(
 
     assert len(appearances) == 1
     assert appearances[0].zone == "Hyjal Summit"
+
+
+async def test_the_trends_migration_fills_in_what_an_upload_would_store(
+    member_client: AsyncTestClient, discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await login_as(member_client, discord_state, discord_id=9011)
+    # One brought back, one dead twice, one untouched with a pet's pet, and a log from before totals.
+    pull = _group(
+        0, [("Player-9-000000A1", "Ada One"), ("Player-9-000000A2", "Bo Two"), ("Player-9-000000A3", "Cy Six")]
+    )
+    pull["encounter"]["fight_ms"] = 60_000
+    count = len(pull["units"])
+    pull["units"] += [
+        {"guid": "Pet-1", "name": "Wolf", "kind": "pet", "owner": 2},
+        {"guid": "Pet-2", "name": "Spirit", "kind": "pet", "owner": count},
+    ]
+    pull["totals"] = [
+        {"unit": unit, "damage_done": damage, "healing_done": 5, "overhealing": 0, "damage_taken": 0}
+        for unit, damage in [(0, 100), (2, 300), (count, 40), (count + 1, 2)]
+    ]
+    pull["deaths"] = [{"unit": unit, "t": t, "x": 0, "y": 0} for unit, t in [(0, 10_000), (1, 5000), (1, 50_000)]]
+    pull["tracks"]["units"] = {"0": [[30_000, 0, 0, 50]], "1": [[6000, 0, 0, 1], [20_000, 0, 0, 80]]}
+    await _send(member_client, pull)
+    await _send(member_client, _group(10, [("Player-9-000000A1", "Ada One")]))
+
+    columns = (PullParticipantRow.damage, PullParticipantRow.healing, PullParticipantRow.alive_ms)
+    stored = select(PullParticipantRow.pull_id, PullParticipantRow.guid, *columns).order_by(PullParticipantRow.id)
+    async with db_sessionmaker() as session:
+        uploaded = (await session.execute(stored)).all()
+        await session.execute(update(PullParticipantRow).values(damage=None, healing=None, alive_ms=None))
+        await session.run_sync(lambda sync_session: _trends_migration._backfill(sync_session.connection()))
+        assert (await session.execute(stored)).all() == uploaded
+    assert [row[2:4] for row in uploaded if row.guid.endswith("A1")].count((None, None)) == 1
+    assert {tuple(row[1:]) for row in uploaded if row.damage is not None} == {
+        ("Player-9-000000A1", 100, 5, 40_000),
+        ("Player-9-000000A2", 0, 0, 35_000),
+        ("Player-9-000000A3", 342, 15, 60_000),
+    }

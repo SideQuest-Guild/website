@@ -264,14 +264,19 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             await session.execute(delete(PullParticipant).where(PullParticipant.pull_id == pull.id))
         else:
             await session.flush()  # assign the new pull's id
+        played = parses.performances(payload)
         for guid, name in pickup.group(payload).items():
             slug = character_key(name)
+            damage, healing, alive_ms = played[guid]
             session.add(
                 PullParticipant(
                     pull_id=pull.id,
                     guid=guid,
                     blizzard_id=pickup.player_id(guid),
                     character_slug=slug if name != guid and re.fullmatch(CHARACTER_SLUG_PATTERN, slug) else None,
+                    damage=damage,
+                    healing=healing,
+                    alive_ms=alive_ms,
                 )
             )
 

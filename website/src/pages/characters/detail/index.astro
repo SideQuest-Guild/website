@@ -9,6 +9,7 @@ const tabs = [
   ["reputations", "Reputation"],
   ["records", "Records"],
   ["parses", "Parses"],
+  ["trends", "Trends"],
   ["history", "History"],
 ] as const;
 ---
@@ -119,6 +120,14 @@ const tabs = [
         <div id="char-parses-list"></div>
       </section>
 
+      <section id="panel-trends" role="tabpanel" aria-labelledby="tab-trends" tabindex="0" hidden>
+        <p class="aside" role="status" id="char-trends-status"></p>
+        <button type="button" class="btn-quiet" id="char-trends-retry" hidden>
+          Try again
+        </button>
+        <div id="char-trends-list"></div>
+      </section>
+
       <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden>
         <p class="aside" role="status" id="char-history-status"></p>
         <button type="button" class="btn-quiet" id="char-history-retry" hidden>
@@ -168,6 +177,7 @@ const tabs = [
   import { setupTablist } from "../../../scripts/tablist";
   import { setupCharacterHistory } from "../../../scripts/character-history";
   import { setupCharacterParses } from "../../../scripts/character-parses";
+  import { setupCharacterTrends } from "../../../scripts/character-trends";
   import { showCharacterModel } from "../../../scripts/model-viewer";
   import { onPage } from "../../../scripts/page";
   import { achievementLink } from "../../../scripts/reference";
@@ -433,6 +443,7 @@ const tabs = [
     function setupTabs(hasSheet: boolean): void {
       const loadHistory = setupCharacterHistory(slug, signal);
       const loadParses = setupCharacterParses(slug, signal);
+      const loadTrends = setupCharacterTrends(slug, signal);
       const tabs = requireElement("char-tabs");
       const panels = contentEl.querySelectorAll<HTMLElement>('[role="tabpanel"]');
       const tablist = setupTablist(tabs, (tab) => {
@@ -442,6 +453,7 @@ const tabs = [
         if (!gearPanel.hidden && hasSheet && preferModel && !loading) void showModel();
         if (id === "panel-history") loadHistory();
         if (id === "panel-parses") loadParses();
+        if (id === "panel-trends") loadTrends();
         const hash = `#${tab.id.slice(4)}`;
         if (location.hash !== hash) history.replaceState(history.state, "", hash);
       });

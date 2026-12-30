@@ -21,7 +21,7 @@ from litestar.status_codes import HTTP_502_BAD_GATEWAY
 from wow import AsyncClient, NotFoundError, WowError
 
 from sidequest_api.domain.characters.dependencies import provide_characters_service
-from sidequest_api.domain.characters.history import character_history
+from sidequest_api.domain.characters.history import character_history, character_trends
 from sidequest_api.domain.characters.model_viewer import build_character_model
 from sidequest_api.domain.characters.recognition import mark_recognition_posted
 from sidequest_api.domain.characters.services import CharactersService, to_page, to_summary
@@ -49,7 +49,7 @@ from sidequest_common.schemas import (
     RaidReadinessSettings,
     RosterSyncReport,
 )
-from sidequest_common.schemas.characters import RecognitionPosted
+from sidequest_common.schemas.characters import BossTrend, RecognitionPosted
 from sidequest_common.schemas.warcraftlogs import CharacterParses
 from sidequest_common.settings import WebSettings
 
@@ -233,6 +233,43 @@ class CharactersController(Controller):
         ],
     ) -> list[CharacterRun]:
         return await character_history(
+            characters_service.repository.session,
+            slug.casefold(),
+            guild_id=web_settings.GUILD_ID,
+            viewer_id=current_member.id,
+        )
+
+    @get(
+        "/{slug:str}/trends",
+        operation_id="GetCharacterTrends",
+        summary="Get a character's trends",
+        description=(
+            "Their damage, healing and time alive in every pull of each boss, wipes included, night by night for the "
+            "last 12 nights of a boss. From guild raid logs and only the requesting member's own pickup logs."
+        ),
+        response_description="The character's bosses, the one pulled last first.",
+        responses={401: NOT_SIGNED_IN, 403: NOT_A_MEMBER},
+        security=SECURITY_SESSION,
+        response_headers=[
+            ResponseHeader(name="Cache-Control", value="private, no-store"),
+            ResponseHeader(name=EDGE_CACHE_HEADER, value="no-store"),
+        ],
+    )
+    async def get_trends(
+        self,
+        characters_service: NamedDependency[CharactersService],
+        current_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+        slug: Annotated[
+            str,
+            Parameter(
+                description="The character's name and surname joined by a hyphen, such as `nox-zul`.",
+                max_length=CHARACTER_SLUG_MAX_LENGTH,
+                pattern=CHARACTER_SLUG_PATTERN,
+            ),
+        ],
+    ) -> list[BossTrend]:
+        return await character_trends(
             characters_service.repository.session,
             slug.casefold(),
             guild_id=web_settings.GUILD_ID,

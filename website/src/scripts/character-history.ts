@@ -1,4 +1,5 @@
-import { apiFetch, ApiError, escapeHtml, requireElement, type CharacterRun } from "./api";
+import { escapeHtml, requireElement, type CharacterRun } from "./api";
+import { memberTab } from "./member-tab";
 
 const PAGE_SIZE = 6;
 const source = { guild: "Guild", pug: "My PUG", raid: "Raid attendance", event: "Event", pvp: "Battleground" };
@@ -41,17 +42,15 @@ function runRow(run: CharacterRun): string {
   </li>`;
 }
 
-/** Load the private index only on first use. The public sheet must never contain member-only report IDs. */
+/** Returns the loader for the first time the tab opens. */
 export function setupCharacterHistory(slug: string, signal: AbortSignal): () => void {
   const status = requireElement("char-history-status");
   const list = requireElement("char-history-list");
   const pager = requireElement("char-history-pager");
   const newer = requireElement<HTMLButtonElement>("char-newer");
   const older = requireElement<HTMLButtonElement>("char-older");
-  const retry = requireElement("char-history-retry");
   let runs: CharacterRun[] = [];
   let offset = 0;
-  let started = false;
 
   function render(): void {
     list.innerHTML = runs
@@ -68,30 +67,6 @@ export function setupCharacterHistory(slug: string, signal: AbortSignal): () => 
       `${offset + 1}–${Math.min(offset + PAGE_SIZE, runs.length)} of ${runs.length}`;
   }
 
-  async function load(): Promise<void> {
-    if (started) return;
-    started = true;
-    retry.hidden = true;
-    status.textContent = "Loading history…";
-    try {
-      runs = await apiFetch<CharacterRun[]>(`/api/characters/${encodeURIComponent(slug)}/history`, { signal });
-      if (!signal.aborted) render();
-    } catch (error) {
-      if (signal.aborted) return;
-      if (error instanceof ApiError && error.status === 401) {
-        const next = encodeURIComponent(location.pathname + location.search + "#history");
-        status.innerHTML = `Run history is for guild members. <a href="/auth/discord/login?next=${next}">Sign in with Discord</a>`;
-      } else if (error instanceof ApiError && error.status === 403) {
-        status.textContent = "Only SideQuest guild members can browse run history.";
-      } else {
-        started = false;
-        status.textContent = "Couldn't load this character's history.";
-        retry.hidden = false;
-      }
-    }
-  }
-
-  retry.addEventListener("click", () => void load());
   newer.addEventListener("click", () => {
     offset -= PAGE_SIZE;
     render();
@@ -100,5 +75,16 @@ export function setupCharacterHistory(slug: string, signal: AbortSignal): () => 
     offset += PAGE_SIZE;
     render();
   });
-  return () => void load();
+  return memberTab<CharacterRun[]>({
+    key: "history",
+    url: `/api/characters/${encodeURIComponent(slug)}/history`,
+    visitors: "Run history is for guild members.",
+    outsiders: "Only SideQuest guild members can browse run history.",
+    failed: "Couldn't load this character's history.",
+    signal,
+    render(rows) {
+      runs = rows;
+      render();
+    },
+  });
 }

@@ -80,7 +80,7 @@ class Pull(UUIDAuditBase):
 
 
 class PullParticipant(UUIDAuditBase):
-    """One player's identity in one pull, kept out of ``payload_gz`` so a character's history never decompresses it.
+    """One player in one pull, kept out of ``payload_gz`` so a character's history and trends never decompress it.
 
     Replaced with the payload on richer uploads. Full names are a fallback for missing Battle.net IDs.
     """
@@ -98,6 +98,11 @@ class PullParticipant(UUIDAuditBase):
     """The Battle.net id in ``guid``, when it parses as one (see ``pickup.player_id``)."""
     character_slug: Mapped[str | None] = mapped_column(Text, index=True, default=None)
     """The canonical full name from the log, absent for short names."""
+    damage: Mapped[int | None] = mapped_column(BigInteger, default=None)
+    """Theirs and their summons'; ``null``, like ``healing``, when the log came without totals."""
+    healing: Mapped[int | None] = mapped_column(BigInteger, default=None)
+    alive_ms: Mapped[int | None] = mapped_column(Integer, default=None)
+    """How much of the fight they were on their feet."""
 
 
 class PullUploadAttempt(UUIDAuditBase):
