@@ -16,7 +16,7 @@ type Options = {
   signal: AbortSignal;
   sheet: () => SoftresSheet | null;
   /** Saves these limits over the sheet's own, and shows the sheet the server returns. */
-  save: (edit: (limits: SoftresLimits) => Partial<SoftresLimits>, rest?: SoftresSettingsBody) => Promise<void>;
+  save: (edit: (limits: SoftresLimits) => Partial<SoftresLimits>, rest?: () => SoftresSettingsBody) => Promise<void>;
 };
 
 function say(target: HTMLElement, text: string, tone = "") {
@@ -57,8 +57,7 @@ export function sheetLimits({ signal, sheet, save }: Options) {
     "submit",
     async (event) => {
       event.preventDefault();
-      const current = sheet();
-      if (!current || !editing) return;
+      if (!editing) return;
       const { id } = editing;
       const row: SoftresLimitItem = { id };
       if (cap.value) row.cap = Number(cap.value);
@@ -66,12 +65,16 @@ export function sheetLimits({ signal, sheet, save }: Options) {
       if (fate.value === "de") row.de = true;
       const only = classes.filter((box) => box.checked).map((box) => box.value);
       if (only.length) row.classes = only;
-      const others = current.hard_reserves.filter((other) => other !== id);
+      const hard = fate.value !== "";
       say(itemStatus, "Saving…", "loading");
       try {
-        await save(({ items }) => ({ items: [...(items ?? []).filter((other) => other.id !== id), row] }), {
-          hard_reserves: fate.value ? [...others, id] : others,
-        });
+        await save(
+          ({ items }) => ({ items: [...(items ?? []).filter((other) => other.id !== id), row] }),
+          () => {
+            const others = (sheet()?.hard_reserves ?? []).filter((other) => other !== id);
+            return { hard_reserves: hard ? [...others, id] : others };
+          },
+        );
         dialog.close();
       } catch (err) {
         if (!signal.aborted) say(itemStatus, statusMessage(err), "error");

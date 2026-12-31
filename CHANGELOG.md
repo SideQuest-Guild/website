@@ -6,6 +6,8 @@
   answer with a button for their role, or Bench, Late, Tentative or Absence, and the site shows who's coming.
 - **Discord servers:** add the bot to your own server and choose who can post signups, where they go, and whether pull
   reviews are posted for every raid, chosen raids or none.
+- Raid leaders can take any single item, such as a mount or a token, off the table with a **Hard reserve** button on the
+  item. It was a small "HR" before, and marking several quickly could lose some.
 - The Ledger names every item handed out, with its icon and quality color. Shards, books, crates and other items outside
   the raid's drop table showed as a number.
 - Warcraft Logs percentiles on pull reviews and character pages: each player's parse for that very kill and their best on

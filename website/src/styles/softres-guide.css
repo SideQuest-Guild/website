@@ -42,6 +42,7 @@
 #sr-step:focus {
   outline: none;
 }
+.sr-links,
 .sr-topline,
 .sr-actions,
 .sr-filters,

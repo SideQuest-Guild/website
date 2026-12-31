@@ -216,6 +216,7 @@
 .softres-head-stats {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 6px 18px;
   color: var(--mist);
 }
@@ -613,7 +614,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 40px 10px 14px;
+  padding: 10px 14px;
   background: rgba(10, 16, 29, 0.55);
   border: 1px solid var(--stone-2);
 }
@@ -770,21 +771,19 @@
   border-top: 1px solid var(--stone);
 }
 .softres-item-tools {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: grid;
-  gap: 6px;
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
 }
 .hard-reserve-toggle,
 .item-rules-btn {
-  min-height: 0;
-  padding: 2px 6px;
+  min-height: 36px;
+  padding: 4px 12px;
   border: 1px solid var(--stone);
   background: rgba(4, 8, 16, 0.5);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--mist-2);
+  font: 500 15px/1.2 var(--serif);
+  color: var(--mist);
   cursor: pointer;
 }
 .item-rules-btn:is(:hover, :focus-visible) {

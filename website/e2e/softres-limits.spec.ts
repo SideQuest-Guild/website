@@ -1,4 +1,6 @@
 // A sheet's reserve limits: what the leader sets, and what a player sees before picking.
+import { setTimeout as delay } from "node:timers/promises";
+
 import { OFFICER, SOFTRES_SHEET } from "./data";
 import { expect, test } from "./fixtures";
 
@@ -93,6 +95,40 @@ test("a leader sets an item's rules, extra reserves, whole types and sheet limit
   await expect(page.locator("#sheet-rules-line")).toContainText("Extra reserves: Healers +1.");
   await page.locator("#boss-plan").screenshot({ path: test.info().outputPath("types.png") });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("a leader hard reserves single items, and quick clicks keep every mark", async ({ page, site }) => {
+  site.signIn(OFFICER);
+  site.limits({ v: 1, items: [{ id: 278271, de: true, note: "healers first" }] });
+  const saves: { hard_reserves: number[] }[] = [];
+  await page.route(`**/api/softres/${SOFTRES_SHEET.code}`, async (route) => {
+    if (route.request().method() === "PATCH") {
+      saves.push(route.request().postDataJSON());
+      await delay(200);
+    }
+    await route.fallback();
+  });
+  await page.goto(SHEET);
+  const row = (id: number) => page.locator(`.softres-item-row[data-item-id="${id}"]`);
+  await row(278271)
+    .getByRole("button", { name: /^Hard reserve/ })
+    .click();
+  await row(278202)
+    .getByRole("button", { name: /^Hard reserve/ })
+    .click();
+  await expect(row(278202).locator(".softres-hard-reserve-tag")).toHaveText("Hard reserved");
+  await expect(row(278271).locator(".softres-hard-reserve-tag")).toHaveText("Hard reserved: healers first");
+  expect(saves.map((save) => save.hard_reserves)).toEqual([
+    [278208, 278271],
+    [278208, 278271, 278202],
+  ]);
+  await expect(row(278202).locator(".softres-item-btn")).toBeDisabled();
+  await page.locator("#loot-chamber").screenshot({ path: test.info().outputPath("hard-reserves.png") });
+  await row(278208)
+    .getByRole("button", { name: /^Allow reserves/ })
+    .click();
+  await expect(row(278208).locator(".softres-hard-reserve-tag")).toHaveCount(0);
+  await expect(row(278208).locator(".softres-item-btn")).toBeEnabled();
 });
 
 test("a player sees why an item can't be picked, and their extra reserves", async ({ page, site }) => {
