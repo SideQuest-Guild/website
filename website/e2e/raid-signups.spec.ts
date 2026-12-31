@@ -1,0 +1,135 @@
+import { DISCORD_SERVERS, MEMBER, OFFICER, RAID_SIGNUP, SOFTRES_SHEET } from "./data";
+import { expect, test } from "./fixtures";
+import type { RaidSignup, SignupCreate } from "../src/scripts/raid-signups";
+
+const signup = `**/api/raid-signups/${RAID_SIGNUP.id}`;
+
+test("an MS > OS signup goes to the picked server and channel, then shows who's coming", async ({ page, site }) => {
+  // Someone from another server: signups aren't only for the guild.
+  site.signIn({ ...MEMBER, is_guild_member: false });
+  let sent: SignupCreate | null = null;
+  await page.route("**/api/raid-signups", (route) => {
+    sent = route.request().postDataJSON() as SignupCreate;
+    return route.fulfill({ status: 201, json: { ...RAID_SIGNUP, message_url: null } });
+  });
+  // As the bot's /signup button opens it.
+  await page.goto("/signups/?server=777000&channel=9001");
+  await expect(page.getByLabel("Soft reserve: also makes the reserve sheet")).toBeDisabled();
+  await expect(page.locator("#su-channel")).toHaveValue("9001");
+  await page.locator("#ns-raid").selectOption({ label: "Hyjal Summit" });
+  await page.locator("#ns-title").fill("Pures Hyjal PUG");
+  await page.locator("#ns-starts").fill("2027-01-02T23:00");
+  await page.locator("#ns-description").fill("12/13 minimum");
+  await page.locator("#su-hours").fill("2.5");
+  await page.getByLabel("Post this raid's pull reviews there too").check();
+  await page.getByRole("button", { name: "Post signup" }).click();
+
+  await expect(page).toHaveURL(`/signups/?id=${RAID_SIGNUP.id}`);
+  const local = await page.evaluate(() => new Date("2027-01-02T23:00").toISOString());
+  expect(sent).toMatchObject({
+    server_id: "777000",
+    channel_id: "9001",
+    title: "Pures Hyjal PUG",
+    description: "12/13 minimum",
+    raid: "hyjal-summit",
+    loot: "msos",
+    softres_code: null,
+    starts_at: local,
+    duration_minutes: 150,
+    pull_reviews: true,
+  });
+  const tanks = page.locator(".signup-group", { hasText: "Tanks" });
+  await expect(tanks.locator("li")).toHaveText([/Legs/]);
+  await expect(page.locator(".signup-group", { hasText: "Late" })).toContainText("Idio");
+  await expect(page.locator("#signup-facts")).toContainText("6 of 20 seats taken");
+});
+
+test("a new sheet can post its signup, and a failed post never makes a second sheet", async ({ page, site }) => {
+  site.signIn(MEMBER);
+  let sheets = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && new URL(request.url()).pathname === "/api/softres") sheets += 1;
+  });
+  await page.route("**/api/raid-signups", (route) =>
+    route.fulfill({ status: 403, json: { detail: "You can't post signups in that server" } }),
+  );
+  await page.goto("/softres/");
+  await page.locator("#sr-title").fill("Hyjal");
+  await page.locator("#su-server").selectOption({ label: "Pures Pugs" });
+  await expect(page.locator("#su-channel")).toHaveValue("9002");
+  await page.getByRole("button", { name: "Create sheet" }).click();
+  await expect(page.locator("#softres-create-status")).toHaveText("Set a start time to post a signup.");
+  expect(sheets).toBe(0);
+
+  await page.locator("#sr-starts").fill("2027-01-02T23:00");
+  await page.getByRole("button", { name: "Create sheet" }).click();
+  await expect(page.locator("#softres-create-status")).toContainText("You can't post signups in that server");
+  await expect(page.locator("#softres-create-form")).toBeHidden();
+  await expect(page.getByRole("link", { name: "Try the signup again" })).toHaveAttribute("href", /\/signups\/\?sheet=/);
+  expect(sheets).toBe(1);
+});
+
+test("the leader closes signups, and cancelling takes a second press", async ({ page, site }) => {
+  site.signIn(MEMBER);
+  let current: RaidSignup = { ...RAID_SIGNUP };
+  const changes: object[] = [];
+  await page.route(signup, (route) => {
+    if (route.request().method() === "PATCH") {
+      const change = route.request().postDataJSON() as Partial<RaidSignup>;
+      changes.push(change);
+      current = { ...current, ...change };
+    }
+    return route.fulfill({ json: current });
+  });
+  await page.goto(`/signups/?id=${RAID_SIGNUP.id}`);
+  await page.getByRole("button", { name: "Close signups" }).click();
+  await expect(page.getByRole("button", { name: "Reopen signups" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel the raid" }).click();
+  expect(changes).toEqual([{ closed: true }]);
+  await page.getByRole("button", { name: /Really cancel/ }).click();
+  await expect(page.locator("#signup-state")).toHaveText("This raid was cancelled.");
+  expect(changes).toEqual([{ closed: true }, { cancelled: true }]);
+});
+
+test("a visitor sees the raid but no leader tools", async ({ page, site }) => {
+  site.signIn(null);
+  await page.route(signup, (route) => route.fulfill({ json: { ...RAID_SIGNUP, can_manage: false } }));
+  await page.goto(`/signups/?id=${RAID_SIGNUP.id}`);
+  await expect(page.getByRole("link", { name: "Sign up in Discord" })).toBeVisible();
+  await expect(page.locator("#signup-leader")).toBeHidden();
+});
+
+test("a server manager chooses who posts and which raids get pull reviews", async ({ page, site }) => {
+  site.signIn(MEMBER);
+  let saved: object | null = null;
+  await page.route("**/api/servers/777000", (route) => {
+    saved = route.request().postDataJSON() as object;
+    return route.fulfill({ json: DISCORD_SERVERS.servers[0] });
+  });
+  await page.goto("/servers/");
+  const managed = page.locator('[data-server="777000"]');
+  await managed.getByLabel("Trusted").check();
+  await managed.getByLabel("For every raid signed up here").check();
+  await managed.getByLabel("Post them in").selectOption({ label: "#pull-reviews" });
+  await managed.getByRole("button", { name: "Save" }).click();
+  await expect(managed.getByText("Saved.")).toBeVisible();
+  expect(saved).toEqual({
+    signups_enabled: true,
+    signup_channel_id: "9002",
+    organizer_role_ids: ["8001", "8002"],
+    pull_reviews: "all",
+    pull_channel_id: "9002",
+  });
+  await expect(page.getByRole("button", { name: "Save" })).toHaveCount(1);
+});
+
+test("a sheet shows who signed up in Discord", async ({ page, site }) => {
+  site.signIn(OFFICER);
+  await page.route("**/api/raid-signups?sheet=*", (route) =>
+    route.fulfill({ json: [{ ...RAID_SIGNUP, loot: "softres", softres_code: SOFTRES_SHEET.code }] }),
+  );
+  await page.goto(`/softres/sheet/?id=${SOFTRES_SHEET.code}`);
+  const coming = page.locator("#signups-chamber");
+  await expect(coming.locator(".signup-group", { hasText: "Healers" })).toContainText("Axel");
+  await expect(coming.getByRole("link", { name: "Pures Pugs" })).toHaveAttribute("href", /\/signups\/\?id=/);
+});

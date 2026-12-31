@@ -1,0 +1,35 @@
+---
+// Where and how to post a raid signup in Discord. `mountSignupFields` (scripts/raid-signups.ts) fills it in.
+import "../styles/room-signups.css";
+---
+
+<fieldset class="signup-fields">
+  <legend>Discord signup</legend>
+  <p class="aside" id="su-none" hidden>
+    None of your Discord servers has the bot yet. <a href="/servers/">Add it to one</a> to post signups there.
+  </p>
+  <div class="field" id="su-server-field" hidden>
+    <label for="su-server">Server</label>
+    <select id="su-server"></select>
+  </div>
+  <div id="su-details" hidden>
+    <div class="signup-field-row">
+      <div class="field">
+        <label for="su-channel">Channel</label>
+        <select id="su-channel"></select>
+      </div>
+      <div class="field">
+        <label for="su-size">Raid size</label>
+        <input id="su-size" type="number" min="1" max="40" value="20" required />
+      </div>
+      <div class="field">
+        <label for="su-hours">Hours</label>
+        <input id="su-hours" type="number" min="0.5" max="24" step="0.5" value="3" required />
+      </div>
+    </div>
+    <label class="field-check" for="su-pulls" id="su-pulls-field">
+      <input id="su-pulls" type="checkbox" />
+      Post this raid's pull reviews there too
+    </label>
+  </div>
+</fieldset>

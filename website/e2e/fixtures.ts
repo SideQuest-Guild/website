@@ -47,6 +47,7 @@ import {
   CHARACTER_MODEL,
   CHARACTER_PAGES,
   CHARACTERS,
+  DISCORD_SERVERS,
   EPGP_CHARACTERS,
   EPGP_DEVICE_AUTHORIZATION,
   EPGP_LEDGER,
@@ -99,6 +100,7 @@ import {
   QUEST_AREAS,
   QUESTS,
   QUEST_SEARCH_RESULTS,
+  RAID_SIGNUP,
   RECIPES,
   SOFTRES_DISCORD_REQUESTED,
   SOFTRES_HISTORY,
@@ -1577,6 +1579,18 @@ export const test = base.extend<{ site: Site }>({
       }
       if (path === "/api/softres/me/battlenet/forget" && method === "POST") {
         return route.fulfill({ status: 204 });
+      }
+      if (path === "/api/servers" && method === "GET") {
+        return me ? json(route, DISCORD_SERVERS) : json(route, { detail: "Not signed in" }, 401);
+      }
+      if (path === "/api/raid-signups" && method === "GET") {
+        return json(route, []);
+      }
+      if (path === "/api/raid-signups/mine" && method === "GET") {
+        return me ? json(route, [RAID_SIGNUP]) : json(route, { detail: "Not signed in" }, 401);
+      }
+      if (path === `/api/raid-signups/${RAID_SIGNUP.id}` && method === "GET") {
+        return json(route, { ...RAID_SIGNUP, can_manage: me !== null });
       }
       if (path === "/api/softres" && method === "GET") {
         if (!me?.is_guild_member) {

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Raid signups in Discord.** Post one in any server with the bot, for a soft reserve sheet or an MS > OS raid. People
+  answer with a button for their role, or Bench, Late, Tentative or Absence, and the site shows who's coming.
+- **Discord servers:** add the bot to your own server and choose who can post signups, where they go, and whether pull
+  reviews are posted for every raid, chosen raids or none.
 - The Ledger names every item handed out, with its icon and quality color. Shards, books, crates and other items outside
   the raid's drop table showed as a number.
 - Warcraft Logs percentiles on pull reviews and character pages: each player's parse for that very kill and their best on

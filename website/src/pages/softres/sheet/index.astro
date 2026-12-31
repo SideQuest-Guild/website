@@ -3,6 +3,7 @@ import Room from "../../../layouts/Room.astro";
 import SoftresImport from "../../../components/SoftresImport.astro";
 import SoftresGuide from "../../../components/SoftresGuide.astro";
 import "../../../styles/softres-guide.css";
+import "../../../styles/room-signups.css";
 import raidHall from "../../../../assets/rooms/raid-hall.webp";
 import { CLASSES } from "../../../scripts/api";
 import { HARD_KINDS } from "../../../scripts/softres";
@@ -171,7 +172,19 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         </button>
       </div>
       <div id="discord-panel"></div>
+      <p class="aside">
+        <a id="post-signup-link" href="/signups/">
+          Post a signup in a Discord server
+        </a>
+      </p>
       <p class="status" id="share-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="chamber" aria-labelledby="h-signups" id="signups-chamber" hidden>
+      <h2 class="chamber-title" id="h-signups">
+        Who's coming
+      </h2>
+      <div id="sheet-signups"></div>
     </section>
 
     <section class="chamber" aria-labelledby="h-identity" id="identity-chamber">
@@ -702,6 +715,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
   import { reserveGuide } from "../../../scripts/softres-guide";
   import { fillSpecs } from "../../../scripts/softres-spec";
   import { sheetHelpers } from "../../../scripts/softres-helpers";
+  import { mountSheetSignups } from "../../../scripts/raid-signups";
   import { sheetLimits } from "../../../scripts/softres-limits";
   import { bossOrder, SKULL } from "../../../scripts/softres-plan";
   import {
@@ -1125,6 +1139,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       return;
     }
     const code: string = codeParam;
+    mountSheetSignups(code, signal);
 
     const dateFormat = new Intl.DateTimeFormat(undefined, {
       weekday: "long",

@@ -30,6 +30,9 @@ from sidequest_common.models import (
     MemberLevel,
     MemberRoleReset,
     OfficerAudit,
+    RaidSignup,
+    RaidSignupEntry,
+    RaidSignupPull,
     SimJob,
     TalentBuild,
     WowCharacter,
@@ -157,8 +160,19 @@ class MembersService(SQLAlchemyAsyncRepositoryService[Member]):
 
         Also deletes the gear sims they asked for in the Discord ``sim`` forum (``SimJob``, keyed by Discord ID as
         text, otherwise purged after 7 days).
+
+        Also deletes the raid signups they made and their answers on anyone's (``RaidSignupEntry``, keyed by Discord
+        ID with no FK).
         """
         session = self.repository.session
+        own_signups = select(RaidSignup.id).where(RaidSignup.created_by == member.id)
+        await session.execute(
+            delete(RaidSignupEntry).where(
+                or_(RaidSignupEntry.discord_id == member.discord_id, RaidSignupEntry.signup_id.in_(own_signups))
+            )
+        )
+        await session.execute(delete(RaidSignupPull).where(RaidSignupPull.signup_id.in_(own_signups)))
+        await session.execute(delete(RaidSignup).where(RaidSignup.created_by == member.id))
         await session.execute(
             delete(BattlegroundScore).where(
                 score_character_id().in_(select(WowCharacter.id).where(WowCharacter.member_id == member.id))

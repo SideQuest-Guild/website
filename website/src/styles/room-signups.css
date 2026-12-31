@@ -1,0 +1,149 @@
+/* Raid signups posted in Discord: /signups/, /servers/, the fields they share with /softres/, and a sheet's roster. */
+
+/* ——— The Discord fields ——— */
+.form .signup-fields,
+.form.server-settings fieldset {
+  margin-top: 34px;
+}
+.field-check input[type="radio"],
+.field-check input[type="radio"]:checked::before {
+  border-radius: 50%;
+}
+.field-check input[type="radio"]:checked::before {
+  width: 10px;
+  height: 10px;
+  mask: none;
+}
+#signup-leader {
+  margin-top: 40px;
+}
+.signup-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+}
+.signup-field-row .field:first-child {
+  grid-column: 1 / -1;
+}
+.signup-fields .field-check {
+  margin-top: 14px;
+}
+@media (min-width: 640px) {
+  .signup-field-row {
+    grid-template-columns: minmax(0, 1fr) 130px 130px;
+  }
+  .signup-field-row .field:first-child {
+    grid-column: auto;
+  }
+}
+
+/* ——— One signup ——— */
+.signup-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.signup-facts {
+  margin: 8px 0 0;
+  color: var(--mist);
+}
+.signup-description {
+  margin: 14px 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.signup-state {
+  margin: 14px 0 0;
+  color: var(--gold);
+}
+.signup-state[data-tone="error"] {
+  color: var(--error);
+}
+
+/* ——— Roster ——— */
+.signup-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 22px 28px;
+  margin-top: 22px;
+}
+.signup-others {
+  padding-top: 20px;
+  border-top: 1px solid var(--stone-2);
+}
+.signup-group h4 {
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--stone-2);
+  font-weight: 500;
+  font-size: var(--body);
+  color: var(--gold);
+}
+.signup-group h4 span {
+  margin-left: 4px;
+  color: var(--mist-2);
+}
+.signup-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.signup-group li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 4px 0;
+}
+.signup-number {
+  flex: none;
+  min-width: 1.4em;
+  color: var(--mist-2);
+  font-variant-numeric: tabular-nums;
+}
+.signup-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sheet-signup + .sheet-signup {
+  margin-top: 30px;
+}
+
+/* ——— /servers/ ——— */
+.server-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.server-head img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.server-head h3 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.server-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0 18px;
+  max-height: 260px;
+  margin-top: 6px;
+  overflow-y: auto;
+}
+.server-roles .field-check {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.server + .server {
+  margin-top: 44px;
+  padding-top: 36px;
+  border-top: 1px solid var(--stone-2);
+}

@@ -69,6 +69,12 @@ from sidequest_api.domain.private_apps.controllers import (
 )
 from sidequest_api.domain.pulls.controllers import PullsBotController, PullsController
 from sidequest_api.domain.pvp.controllers import PvpController
+from sidequest_api.domain.raid_signups.controllers import (
+    DiscordServerBotController,
+    DiscordServersController,
+    RaidSignupsBotController,
+    RaidSignupsController,
+)
 from sidequest_api.domain.recruiting.controllers import RecruitingController
 from sidequest_api.domain.recruitment.controllers import RecruitmentController
 from sidequest_api.domain.reference.controllers import AchievementsController, QuestsController
@@ -117,6 +123,8 @@ guild_controllers = [
     SoftresDiscordController,
     MarketReportBotController,
     PullsBotController,
+    DiscordServerBotController,
+    RaidSignupsBotController,
 ]
 
 public_routes = [
@@ -175,4 +183,6 @@ public_routes = [
     TerminalController,
     SoftresController,
     PullsController,
+    DiscordServersController,
+    RaidSignupsController,
 ]

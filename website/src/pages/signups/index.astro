@@ -1,0 +1,486 @@
+---
+import SignupFields from "../../components/SignupFields.astro";
+import Room from "../../layouts/Room.astro";
+import musterYard from "../../../assets/rooms/muster-yard.webp";
+import "../../styles/room-softres.css";
+import "../../styles/room-signups.css";
+---
+
+<Room
+  title="Raid signups · SideQuest"
+  description="Post a raid signup in your Discord server, and see who's coming."
+  heading="RAID SIGNUPS"
+  art={musterYard}
+  current="signups"
+>
+  <p class="status" id="signups-status" role="status" aria-live="polite" data-tone="loading">
+    Loading…
+  </p>
+
+  <section class="chamber" id="signups-signed-out" aria-labelledby="h-signups-sign-in" hidden>
+    <h2 class="chamber-title" id="h-signups-sign-in">
+      Post a raid signup
+    </h2>
+    <p class="chamber-intro">
+      The bot posts it in your Discord server, with a button for each role. Sign in so it knows which servers are yours.
+      You don't need to be in the guild.
+    </p>
+    <a class="btn" id="signups-sign-in" href="/auth/discord/login?next=/signups/">
+      Sign in with Discord
+    </a>
+  </section>
+
+  <section class="chamber" id="signup-view" aria-labelledby="h-signup-view" hidden>
+    <h2 class="chamber-title" id="h-signup-view">
+      Who's coming
+    </h2>
+    <p class="signup-title" id="signup-title"></p>
+    <p class="signup-facts" id="signup-facts"></p>
+    <p class="signup-description" id="signup-description" hidden></p>
+    <p class="signup-state" id="signup-state" role="status" aria-live="polite" hidden></p>
+    <div class="form-actions">
+      <a class="btn" id="signup-discord" target="_blank" rel="noopener" hidden>
+        Sign up in Discord
+      </a>
+      <a class="btn-quiet" id="signup-sheet" hidden>
+        Soft reserves
+      </a>
+      <a class="btn-quiet" id="signup-calendar" target="_blank" rel="noopener">
+        Add to Google Calendar
+      </a>
+    </div>
+    <div id="signup-people"></div>
+
+    <div id="signup-leader" hidden>
+      <h3 class="sub-title">Leader tools</h3>
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn-quiet"
+          id="signup-toggle-edit"
+          aria-expanded="false"
+          aria-controls="signup-edit"
+        >
+          Edit
+        </button>
+        <button type="button" class="btn-quiet" id="signup-close">
+          Close signups
+        </button>
+        <button type="button" class="btn-quiet" id="signup-cancel">
+          Cancel the raid
+        </button>
+      </div>
+      <form class="form softres-form" id="signup-edit" hidden>
+        <div class="field">
+          <label for="se-title">Title</label>
+          <input id="se-title" type="text" maxlength="100" required />
+        </div>
+        <div class="signup-field-row">
+          <div class="field">
+            <label for="se-starts">Start time</label>
+            <input id="se-starts" type="datetime-local" required />
+          </div>
+          <div class="field">
+            <label for="se-size">Raid size</label>
+            <input id="se-size" type="number" min="1" max="40" required />
+          </div>
+          <div class="field">
+            <label for="se-hours">Hours</label>
+            <input id="se-hours" type="number" min="0.5" max="24" step="0.5" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="se-description">Details</label>
+          <textarea id="se-description" maxlength="1000" rows="3"></textarea>
+        </div>
+        <label class="field-check" for="se-pulls">
+          <input id="se-pulls" type="checkbox" />
+          Post this raid's pull reviews in that server
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn">
+            Save
+          </button>
+        </div>
+      </form>
+      <p class="status" id="signup-leader-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div id="signups-signed-in" hidden>
+    <section class="chamber" aria-labelledby="h-new">
+      <h2 class="chamber-title" id="h-new">
+        New signup
+      </h2>
+      <form class="form softres-form" id="signup-form">
+        <fieldset id="nl-field">
+          <legend>Loot</legend>
+          <label class="field-check" for="nl-msos">
+            <input id="nl-msos" type="radio" name="loot" value="msos" checked />
+            MS &gt; OS: main spec rolls first
+          </label>
+          <label class="field-check" for="nl-softres" id="nl-softres-field">
+            <input id="nl-softres" type="radio" name="loot" value="softres" />
+            Soft reserve: also makes the reserve sheet
+          </label>
+          <p class="aside" id="nl-members" hidden>
+            Only guild members can make a soft reserve sheet.
+          </p>
+        </fieldset>
+        <p class="aside" id="nl-sheet" hidden></p>
+        <div class="field" id="ns-raid-field">
+          <label for="ns-raid">Raid</label>
+          <select id="ns-raid"></select>
+        </div>
+        <div class="field">
+          <label for="ns-title">Title</label>
+          <input id="ns-title" type="text" maxlength="100" placeholder="e.g. Hyjal Summit PUG" required />
+        </div>
+        <div class="field">
+          <label for="ns-starts">Start time</label>
+          <input id="ns-starts" type="datetime-local" required />
+        </div>
+        <div class="field">
+          <label for="ns-description">
+            Details <span class="field-optional">optional</span>
+          </label>
+          <textarea id="ns-description" maxlength="1000" rows="3" placeholder="e.g. 12/13 minimum, 3 hours"></textarea>
+        </div>
+        <SignupFields />
+        <div class="form-actions">
+          <button type="submit" class="btn" id="signup-submit">
+            Post signup
+          </button>
+        </div>
+        <p class="status" id="signup-form-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="chamber" aria-labelledby="h-my-signups">
+      <h2 class="chamber-title" id="h-my-signups">
+        Your signups
+      </h2>
+      <p class="aside" id="my-signups-empty" hidden>
+        None coming up.
+      </p>
+      <ul class="quest-log" id="my-signups"></ul>
+      <p class="aside">
+        <a href="/servers/">Add the bot to a server, or change a server's settings</a>
+      </p>
+    </section>
+  </div>
+
+  <noscript>
+    <p class="aside">Enable JavaScript to make or see a raid signup.</p>
+  </noscript>
+</Room>
+
+<script>
+  import { apiFetch, ApiError, escapeHtml, fetchMe, type Me, requireElement as el } from "../../scripts/api";
+  import { loadGameArt } from "../../scripts/art";
+  import { onPage } from "../../scripts/page";
+  import {
+    createSignup,
+    localInput,
+    mountSignupFields,
+    type RaidSignup,
+    raidTime,
+    rosterHtml,
+    seatsText,
+    signupError,
+  } from "../../scripts/raid-signups";
+  import type { SoftresRaid, SoftresSheet } from "../../scripts/softres";
+
+  const POSTING_REFRESH_MS = 3_000;
+  const REFRESH_MS = 20_000;
+
+  function say(target: HTMLElement, text: string, tone = ""): void {
+    target.dataset.tone = tone;
+    target.textContent = text;
+  }
+
+  /** An ISO time as Google Calendar wants it: 20261230T230000Z. */
+  const stamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g, "");
+
+  function calendarUrl(signup: RaidSignup): string {
+    const query = new URLSearchParams({
+      action: "TEMPLATE",
+      text: signup.title,
+      dates: `${stamp(signup.starts_at)}/${stamp(signup.ends_at)}`,
+      details: `${signup.description}\n\n${location.origin}/signups/?id=${signup.id}`.trim(),
+    });
+    return `https://calendar.google.com/calendar/render?${query}`;
+  }
+
+  /** What stands in the way of signing up, if anything. */
+  function stateText(signup: RaidSignup): { text: string; tone: string } {
+    if (signup.cancelled) return { text: "This raid was cancelled.", tone: "error" };
+    if (signup.post_error) return { text: `Discord: ${signup.post_error}`, tone: "error" };
+    if (signup.closed) return { text: "Signups are closed.", tone: "" };
+    if (!signup.message_url) return { text: "The bot is posting it…", tone: "" };
+    return { text: "", tone: "" };
+  }
+
+  function showSignup(id: string, signal: AbortSignal): void {
+    const status = el("signups-status");
+    const leaderStatus = el("signup-leader-status");
+    const form = el<HTMLFormElement>("signup-edit");
+    const editToggle = el("signup-toggle-edit");
+    const closeButton = el<HTMLButtonElement>("signup-close");
+    const cancelButton = el<HTMLButtonElement>("signup-cancel");
+    const url = `/api/raid-signups/${encodeURIComponent(id)}`;
+    let signup: RaidSignup | null = null;
+    let timer = 0;
+
+    async function render(next: RaidSignup): Promise<void> {
+      signup = next;
+      const classes = await loadGameArt();
+      say(status, "");
+      el("signup-view").hidden = false;
+      document.title = `${next.title} · SideQuest`;
+      el("signup-title").textContent = next.title;
+      el("signup-facts").textContent = [
+        next.raid_name,
+        raidTime(next.starts_at),
+        `led by ${next.leader_name}`,
+        next.server_name,
+        next.loot === "msos" ? "MS > OS" : "Soft reserve",
+        seatsText(next),
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      const description = el("signup-description");
+      description.textContent = next.description;
+      description.hidden = !next.description;
+      const { text, tone } = stateText(next);
+      const state = el("signup-state");
+      say(state, text, tone);
+      state.hidden = !text;
+
+      const discord = el<HTMLAnchorElement>("signup-discord");
+      discord.hidden = !next.message_url || next.cancelled;
+      discord.href = next.message_url ?? "";
+      discord.textContent = next.closed ? "Open in Discord" : "Sign up in Discord";
+      const sheet = el<HTMLAnchorElement>("signup-sheet");
+      sheet.hidden = !next.softres_code;
+      sheet.href = `/softres/sheet/?id=${encodeURIComponent(next.softres_code ?? "")}`;
+      el<HTMLAnchorElement>("signup-calendar").href = calendarUrl(next);
+      el("signup-people").innerHTML = rosterHtml(next, classes);
+      el("signup-leader").hidden = !next.can_manage || next.cancelled;
+      closeButton.textContent = next.closed ? "Reopen signups" : "Close signups";
+    }
+
+    async function refresh(): Promise<void> {
+      window.clearTimeout(timer);
+      try {
+        if (!document.hidden) await render(await apiFetch<RaidSignup>(url, { signal }));
+      } catch (err) {
+        if (signal.aborted) return;
+        // Keep showing the last answer; only a first load has nothing to show.
+        if (!signup) say(status, signupError(err), "error");
+        if (err instanceof ApiError && err.status === 404) return;
+      }
+      const posting = signup && !signup.message_url && !signup.post_error && !signup.cancelled;
+      timer = window.setTimeout(() => void refresh(), posting ? POSTING_REFRESH_MS : REFRESH_MS);
+    }
+
+    async function change(body: object, done: string): Promise<boolean> {
+      say(leaderStatus, "Saving…");
+      try {
+        await render(await apiFetch<RaidSignup>(url, { method: "PATCH", body: JSON.stringify(body), signal }));
+        say(leaderStatus, done);
+        return true;
+      } catch (err) {
+        say(leaderStatus, signupError(err), "error");
+        return false;
+      }
+    }
+
+    editToggle.addEventListener(
+      "click",
+      () => {
+        if (!signup) return;
+        form.hidden = !form.hidden;
+        editToggle.setAttribute("aria-expanded", String(!form.hidden));
+        const hours = (new Date(signup.ends_at).getTime() - new Date(signup.starts_at).getTime()) / 3_600_000;
+        el<HTMLInputElement>("se-title").value = signup.title;
+        el<HTMLInputElement>("se-starts").value = localInput(signup.starts_at);
+        el<HTMLInputElement>("se-size").value = String(signup.size);
+        el<HTMLInputElement>("se-hours").value = String(hours);
+        el<HTMLTextAreaElement>("se-description").value = signup.description;
+        el<HTMLInputElement>("se-pulls").checked = signup.pull_reviews;
+      },
+      { signal },
+    );
+    form.addEventListener(
+      "submit",
+      (event) => {
+        event.preventDefault();
+        const body = {
+          title: el<HTMLInputElement>("se-title").value.trim(),
+          starts_at: new Date(el<HTMLInputElement>("se-starts").value).toISOString(),
+          size: Number(el<HTMLInputElement>("se-size").value),
+          duration_minutes: Math.round(Number(el<HTMLInputElement>("se-hours").value) * 60),
+          description: el<HTMLTextAreaElement>("se-description").value.trim(),
+          pull_reviews: el<HTMLInputElement>("se-pulls").checked,
+        };
+        void change(body, "Saved. The bot is updating the post.").then((saved) => {
+          if (!saved) return;
+          form.hidden = true;
+          editToggle.setAttribute("aria-expanded", "false");
+        });
+      },
+      { signal },
+    );
+    closeButton.addEventListener(
+      "click",
+      () => {
+        const closed = !signup?.closed;
+        void change({ closed }, closed ? "Signups are closed." : "Signups are open again.");
+      },
+      { signal },
+    );
+    cancelButton.addEventListener(
+      "click",
+      () => {
+        if (!cancelButton.dataset.sure) {
+          cancelButton.dataset.sure = "true";
+          cancelButton.textContent = "Really cancel? It can't be undone";
+          return;
+        }
+        void change({ cancelled: true }, "");
+      },
+      { signal },
+    );
+    signal.addEventListener("abort", () => window.clearTimeout(timer));
+    void refresh();
+  }
+
+  async function showForm(me: Me, signal: AbortSignal): Promise<void> {
+    const sheetCode = new URLSearchParams(location.search).get("sheet");
+    const formStatus = el("signup-form-status");
+    const form = el<HTMLFormElement>("signup-form");
+    const raidSelect = el<HTMLSelectElement>("ns-raid");
+    const titleInput = el<HTMLInputElement>("ns-title");
+    const startsInput = el<HTMLInputElement>("ns-starts");
+    const submit = el<HTMLButtonElement>("signup-submit");
+
+    const [raids, fields, mine, sheet] = await Promise.all([
+      apiFetch<SoftresRaid[]>("/api/softres/raids", { signal }),
+      mountSignupFields({ signal, optional: false }),
+      apiFetch<RaidSignup[]>("/api/raid-signups/mine", { signal }),
+      sheetCode ? apiFetch<SoftresSheet>(`/api/softres/${encodeURIComponent(sheetCode)}`, { signal }) : null,
+    ]);
+
+    raidSelect.innerHTML = raids
+      .map((raid) => `<option value="${escapeHtml(raid.slug)}">${escapeHtml(raid.name)}</option>`)
+      .join("");
+    const showRaid = () => {
+      const raid = raids.find((each) => each.slug === raidSelect.value);
+      if (!raid) return;
+      titleInput.placeholder = `e.g. ${raid.name} PUG`;
+      fields.setSize(raid.size);
+    };
+    raidSelect.addEventListener("change", showRaid, { signal });
+    el<HTMLInputElement>("nl-softres").disabled = !me.is_guild_member;
+    el("nl-members").hidden = me.is_guild_member;
+    if (sheet) {
+      el("nl-field").hidden = true;
+      el("ns-raid-field").hidden = true;
+      const note = el("nl-sheet");
+      note.hidden = false;
+      note.textContent = `For the soft reserve sheet “${sheet.title}” (${sheet.raid_name}).`;
+      raidSelect.value = sheet.raid;
+      titleInput.value = sheet.title;
+      if (sheet.starts_at) startsInput.value = localInput(sheet.starts_at);
+    }
+    showRaid();
+    submit.disabled = fields.value() === null;
+
+    el("my-signups-empty").hidden = mine.length > 0;
+    el("my-signups").innerHTML = mine
+      .map(
+        (signup) => `<li>
+          <a class="quest" href="/signups/?id=${encodeURIComponent(signup.id)}">
+            <svg class="ico ico-quest" aria-hidden="true"><use href="#i-quest"></use></svg>
+            <span>
+              <span class="quest-name">${escapeHtml(signup.title)}</span>
+              <span class="quest-meta">${escapeHtml(signup.server_name)} · ${signup.cancelled ? "Cancelled" : seatsText(signup)}</span>
+            </span>
+            <span class="quest-when"><small>${escapeHtml(raidTime(signup.starts_at))}</small></span>
+          </a>
+        </li>`,
+      )
+      .join("");
+
+    // A sheet made here but not yet posted: trying again must not make a second one.
+    let madeSheet = sheet?.code ?? null;
+    form.addEventListener(
+      "submit",
+      (event) => {
+        event.preventDefault();
+        const where = fields.value();
+        if (!where) return;
+        const softres = sheet !== null || el<HTMLInputElement>("nl-softres").checked;
+        const title = titleInput.value.trim();
+        const starts_at = new Date(startsInput.value).toISOString();
+        submit.disabled = true;
+        say(formStatus, "Posting…");
+        void (async () => {
+          try {
+            if (softres && madeSheet === null) {
+              const body = JSON.stringify({ raid: raidSelect.value, title, starts_at });
+              madeSheet = (await apiFetch<SoftresSheet>("/api/softres", { method: "POST", body, signal })).code;
+            }
+            const signup = await createSignup(
+              {
+                ...where,
+                title,
+                description: el<HTMLTextAreaElement>("ns-description").value.trim(),
+                raid: raidSelect.value,
+                loot: softres ? "softres" : "msos",
+                softres_code: softres ? madeSheet : null,
+                starts_at,
+              },
+              signal,
+            );
+            const { navigate } = await import("astro:transitions/client");
+            await navigate(`/signups/?id=${encodeURIComponent(signup.id)}`);
+          } catch (err) {
+            submit.disabled = false;
+            say(formStatus, signupError(err), "error");
+          }
+        })();
+      },
+      { signal },
+    );
+    el("signups-signed-in").hidden = false;
+  }
+
+  onPage("#signups-status", (signal) => {
+    const id = new URLSearchParams(location.search).get("id");
+    if (id) {
+      showSignup(id, signal);
+      return;
+    }
+    const status = el("signups-status");
+    void (async () => {
+      let me: Me;
+      try {
+        me = await fetchMe();
+      } catch {
+        say(status, "");
+        const next = encodeURIComponent(location.pathname + location.search);
+        el<HTMLAnchorElement>("signups-sign-in").href = `/auth/discord/login?next=${next}`;
+        el("signups-signed-out").hidden = false;
+        return;
+      }
+      try {
+        await showForm(me, signal);
+        say(status, "");
+      } catch (err) {
+        say(status, signupError(err), "error");
+      }
+    })();
+  });
+</script>

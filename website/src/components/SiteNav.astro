@@ -32,7 +32,8 @@ interface Props {
     | "officers"
     | "account"
     | "companion"
-    | "softres";
+    | "softres"
+    | "signups";
   /** The homepage's hero nav, painted over the art instead of sitting in a plain bar. */
   hero?: boolean;
 }
@@ -44,7 +45,8 @@ const raidsCurrent =
   current === "dungeons" ||
   current === "raid-guides" ||
   current === "pulls" ||
-  current === "softres";
+  current === "softres" ||
+  current === "signups";
 const guildCurrent =
   current === "guild" ||
   current === "weekly" ||
@@ -77,6 +79,12 @@ const raidEntries: NavEntry[] = [
     icon: "i-nav-softres",
     name: "Soft reserves",
     desc: "Make or join a soft reserve sheet for a PUG raid night.",
+  },
+  {
+    href: "/signups/",
+    icon: "i-nav-roster",
+    name: "Raid signups",
+    desc: "Post one in your Discord server.",
   },
   {
     href: "/dungeons/",

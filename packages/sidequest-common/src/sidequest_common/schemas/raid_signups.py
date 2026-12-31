@@ -1,0 +1,288 @@
+"""Raid signups in any Discord server with the bot, and each server's settings."""
+
+from datetime import datetime
+from enum import StrEnum
+from typing import Literal
+from uuid import UUID
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+
+from sidequest_common.schemas.events import WowClass
+from sidequest_common.schemas.pulls import PullPending
+from sidequest_common.schemas.softres import SOFTRES_RAID_SLUGS
+
+MAX_SIGNUP_ENTRIES = 100
+SIGNUP_TITLE_MAX_LENGTH = 100
+SIGNUP_DESCRIPTION_MAX_LENGTH = 1000
+
+PullReviewMode = Literal["off", "chosen", "all"]
+SignupLoot = Literal["softres", "msos"]
+
+
+class RaidRole(StrEnum):
+    """What someone signs up as. Damage is split, unlike guild events, since a pickup raid balances the two."""
+
+    TANK = "tank"
+    MELEE = "melee"
+    RANGED = "ranged"
+    HEALER = "healer"
+
+
+class RaidAnswer(StrEnum):
+    """Whether someone is coming."""
+
+    GOING = "going"
+    BENCH = "bench"
+    LATE = "late"
+    TENTATIVE = "tentative"
+    ABSENT = "absent"
+
+
+ROLE_SPECS: dict[RaidRole, tuple[tuple[WowClass, str], ...]] = {
+    RaidRole.TANK: (
+        (WowClass.WARRIOR, "Protection"),
+        (WowClass.PALADIN, "Protection"),
+        (WowClass.DRUID, "Feral Combat"),
+    ),
+    RaidRole.MELEE: (
+        (WowClass.WARRIOR, "Arms"),
+        (WowClass.WARRIOR, "Fury"),
+        (WowClass.PALADIN, "Retribution"),
+        (WowClass.ROGUE, "Assassination"),
+        (WowClass.ROGUE, "Combat"),
+        (WowClass.ROGUE, "Subtlety"),
+        (WowClass.SHAMAN, "Enhancement"),
+        (WowClass.DRUID, "Feral Combat"),
+        (WowClass.HUNTER, "Survival"),
+    ),
+    RaidRole.RANGED: (
+        (WowClass.HUNTER, "Beast Mastery"),
+        (WowClass.HUNTER, "Marksmanship"),
+        (WowClass.HUNTER, "Survival"),
+        (WowClass.MAGE, "Arcane"),
+        (WowClass.MAGE, "Fire"),
+        (WowClass.MAGE, "Frost"),
+        (WowClass.WARLOCK, "Affliction"),
+        (WowClass.WARLOCK, "Demonology"),
+        (WowClass.WARLOCK, "Destruction"),
+        (WowClass.PRIEST, "Shadow"),
+        (WowClass.SHAMAN, "Elemental"),
+        (WowClass.DRUID, "Balance"),
+    ),
+    RaidRole.HEALER: (
+        (WowClass.PRIEST, "Discipline"),
+        (WowClass.PRIEST, "Holy"),
+        (WowClass.PALADIN, "Holy"),
+        (WowClass.SHAMAN, "Restoration"),
+        (WowClass.DRUID, "Restoration"),
+    ),
+}
+"""The class and spec choices behind each role button."""
+
+
+class DiscordNamed(BaseModel):
+    """A channel or role: its ID, as a string, and its name."""
+
+    id: str = Field(pattern=r"^\d{1,20}$")
+    name: str = Field(max_length=100)
+
+
+class DiscordServerReport(BaseModel):
+    """What the bot sees in one server it's in."""
+
+    name: str = Field(max_length=100)
+    icon_hash: str | None = None
+    channels: list[DiscordNamed] = Field(max_length=500, description="Text channels the bot can post in.")
+    roles: list[DiscordNamed] = Field(max_length=250)
+    managers: list[str] = Field(description="Discord IDs of people with Manage Server.")
+    organizers: list[str] = Field(description="Discord IDs of people holding one of `organizer_role_ids`.")
+
+
+class DiscordServerSettings(BaseModel):
+    """What a server's admins let the bot do there."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    signups_enabled: bool = True
+    signup_channel_id: str | None = Field(default=None, description="The channel picked by default for a new signup.")
+    organizer_role_ids: list[str] = Field(
+        default_factory=list, description="Roles whose holders may post signups, besides people with Manage Server."
+    )
+    pull_reviews: PullReviewMode = Field(
+        default="chosen", description="`off`, `chosen` (only raids whose signup asks for them) or `all`."
+    )
+    pull_channel_id: str | None = Field(
+        default=None, description="Where pull reviews are posted; `null` for the signup's own channel."
+    )
+
+
+class DiscordServerSettingsUpdate(BaseModel):
+    """Body for `PATCH /api/servers/{id}`. Only the fields present change."""
+
+    signups_enabled: bool | None = None
+    signup_channel_id: str | None = None
+    organizer_role_ids: list[str] | None = Field(default=None, max_length=25)
+    pull_reviews: PullReviewMode | None = None
+    pull_channel_id: str | None = None
+
+
+class DiscordServerView(BaseModel):
+    """One server the signed-in person can post signups in or manage."""
+
+    id: str
+    name: str
+    icon_url: str | None
+    can_manage: bool = Field(description="Whether they have Manage Server there, so may change its settings.")
+    channels: list[DiscordNamed]
+    roles: list[DiscordNamed] = Field(description="Empty unless `can_manage`.")
+    settings: DiscordServerSettings
+
+
+class DiscordServerList(BaseModel):
+    """The signed-in person's servers that have the bot, and the link that adds it to another."""
+
+    invite_url: str | None = Field(description="Adds the bot to a server; `null` when Discord sign-in isn't set up.")
+    servers: list[DiscordServerView]
+
+
+def _check_raid(value: str | None) -> None:
+    if value is not None and value not in SOFTRES_RAID_SLUGS:
+        msg = f"Unknown raid '{value}'"
+        raise ValueError(msg)
+
+
+class RaidSignupCreate(BaseModel):
+    """Body for `POST /api/raid-signups`."""
+
+    server_id: str = Field(pattern=r"^\d{1,20}$")
+    channel_id: str = Field(pattern=r"^\d{1,20}$")
+    title: str = Field(min_length=1, max_length=SIGNUP_TITLE_MAX_LENGTH)
+    description: str = Field(default="", max_length=SIGNUP_DESCRIPTION_MAX_LENGTH)
+    raid: str | None = None
+    loot: SignupLoot
+    softres_code: str | None = Field(
+        default=None, description="The soft reserve sheet to link, which you must run. Required for `softres` loot."
+    )
+    starts_at: AwareDatetime
+    duration_minutes: int = Field(default=180, ge=15, le=1440)
+    size: int = Field(ge=1, le=40)
+    pull_reviews: bool = Field(default=False, description="Post this raid's pull reviews in the server too.")
+
+    @model_validator(mode="after")
+    def _check(self) -> RaidSignupCreate:
+        _check_raid(self.raid)
+        if (self.loot == "softres") != (self.softres_code is not None):
+            msg = "A soft reserve signup needs a sheet, and an MS > OS one can't have one"
+            raise ValueError(msg)
+        return self
+
+
+class RaidSignupUpdate(BaseModel):
+    """Body for changing a signup. Only the fields present change."""
+
+    title: str | None = Field(default=None, min_length=1, max_length=SIGNUP_TITLE_MAX_LENGTH)
+    description: str | None = Field(default=None, max_length=SIGNUP_DESCRIPTION_MAX_LENGTH)
+    starts_at: AwareDatetime | None = None
+    duration_minutes: int | None = Field(default=None, ge=15, le=1440)
+    size: int | None = Field(default=None, ge=1, le=40)
+    pull_reviews: bool | None = None
+    closed: bool | None = None
+    cancelled: bool | None = Field(default=None, description="`true` cancels the raid. It can't be undone.")
+
+
+class RaidSignupPerson(BaseModel):
+    """One person's answer on a signup."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    number: int = Field(description="Their place in the order people answered.")
+    name: str
+    status: RaidAnswer
+    role: RaidRole | None
+    wow_class: WowClass | None
+    spec: str | None
+
+
+class RaidSignupView(BaseModel):
+    """One signup, as anyone with its link sees it."""
+
+    id: UUID
+    server_id: str
+    server_name: str
+    title: str
+    description: str
+    raid: str | None
+    raid_name: str | None
+    loot: SignupLoot
+    softres_code: str | None
+    starts_at: datetime
+    ends_at: datetime
+    size: int
+    pull_reviews: bool
+    leader_name: str
+    closed: bool = Field(description="Closed by the leader, or the raid has ended.")
+    cancelled: bool
+    message_url: str | None = Field(description="The post in Discord; `null` until the bot has posted it.")
+    post_error: str | None = Field(description="Why the bot couldn't post it, for its leader.")
+    can_manage: bool = False
+    people: list[RaidSignupPerson]
+
+
+class RaidSignupPost(RaidSignupView):
+    """A signup with what the bot needs to post it."""
+
+    channel_id: str
+    message_id: str | None
+    version: int
+    leader_id: str = Field(description="The leader's Discord ID.")
+    attending_ids: list[str] = Field(description="Discord IDs of everyone going or late, for a ping.")
+    url: str = Field(description="The signup's page on the site.")
+    softres_url: str | None
+
+
+class RaidSignupPosted(BaseModel):
+    """The bot's answer after posting or editing a signup."""
+
+    version: int
+    message_id: str | None = Field(default=None, description="`null` when it couldn't be posted.")
+    error: str | None = Field(default=None, max_length=300)
+
+
+class RaidSignupAnswer(BaseModel):
+    """Someone's click on a signup post."""
+
+    name: str = Field(min_length=1, max_length=100)
+    status: RaidAnswer
+    role: RaidRole | None = None
+    wow_class: WowClass | None = None
+    spec: str | None = Field(default=None, max_length=20)
+
+    @model_validator(mode="after")
+    def _check(self) -> RaidSignupAnswer:
+        if self.status is RaidAnswer.GOING and self.role is None:
+            msg = "Pick a role"
+            raise ValueError(msg)
+        picked = (self.wow_class, self.spec)
+        if self.role is not None and picked != (None, None) and picked not in ROLE_SPECS[self.role]:
+            msg = f"{self.spec} {self.wow_class} can't sign up as {self.role}"
+            raise ValueError(msg)
+        return self
+
+
+class RaidSignupAnswered(BaseModel):
+    """What came of a click."""
+
+    signup: RaidSignupPost
+    status: RaidAnswer
+    benched: bool = Field(description="Whether they asked to come but every seat was taken.")
+    needs_spec: bool = Field(description="Whether to ask for their class and spec: none is known for this role yet.")
+
+
+class RaidSignupPullPost(BaseModel):
+    """A finished pull review to post in a signup's server."""
+
+    signup_id: UUID
+    server_id: str
+    channel_id: str
+    pull: PullPending
+    review: dict | None = Field(description="The saved coaching review; `null` when there is none.")

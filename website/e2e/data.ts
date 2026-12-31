@@ -1,5 +1,6 @@
 // Fixture data for the mocked API, typed against the site's own response shapes (src/scripts/api.ts) so a schema
 // change that the pages depend on breaks the build here too. Times are relative to now so "upcoming" stays upcoming.
+import type { DiscordServers, RaidAnswer, RaidRole, RaidSignup, SignupPerson } from "../src/scripts/raid-signups";
 import type {
   Achievement,
   AchievementCategory,
@@ -13,6 +14,7 @@ import type {
   AuctionWatch,
   Beast,
   BeastFamily,
+  CharClass,
   CharacterMilestone,
   CharacterModel,
   CharacterPage,
@@ -4093,6 +4095,90 @@ export const SOFTRES_DISCORD_REQUESTED: SoftresDiscord = {
   channel_url: null,
   requested_at: inDays(0),
   error: null,
+};
+
+// ——— Raid signups in Discord servers ———
+
+export const DISCORD_SERVERS: DiscordServers = {
+  invite_url: "https://discord.com/oauth2/authorize?client_id=1&scope=bot+applications.commands&permissions=347136",
+  servers: [
+    {
+      id: "777000",
+      name: "Pures Pugs",
+      icon_url: null,
+      can_manage: true,
+      channels: [
+        { id: "9001", name: "raid-signups" },
+        { id: "9002", name: "pull-reviews" },
+      ],
+      roles: [
+        { id: "8001", name: "Raid Leader" },
+        { id: "8002", name: "Trusted" },
+      ],
+      settings: {
+        signups_enabled: true,
+        signup_channel_id: "9002",
+        organizer_role_ids: ["8001"],
+        pull_reviews: "chosen",
+        pull_channel_id: null,
+      },
+    },
+    {
+      id: "777001",
+      name: "A Server Where They Only Lead Raids",
+      icon_url: null,
+      can_manage: false,
+      channels: [{ id: "9101", name: "raids" }],
+      roles: [],
+      settings: {
+        signups_enabled: true,
+        signup_channel_id: null,
+        organizer_role_ids: [],
+        pull_reviews: "all",
+        pull_channel_id: null,
+      },
+    },
+  ],
+};
+
+const signedUp = (
+  number: number,
+  name: string,
+  status: RaidAnswer,
+  role: RaidRole | null,
+  wow_class: CharClass | null,
+  spec: string | null,
+): SignupPerson => ({ number, name, status, role, wow_class, spec });
+
+export const RAID_SIGNUP: RaidSignup = {
+  id: "5a7f3c52-1d0e-4e0a-9f0e-2f6a7f1c9b10",
+  server_id: "777000",
+  server_name: "Pures Pugs",
+  title: "Pures Hyjal PUG",
+  description: "Hyjal 12/13 Minimum 3 Hours",
+  raid: "hyjal-summit",
+  raid_name: "Hyjal Summit",
+  loot: "msos",
+  softres_code: null,
+  starts_at: inDays(1, 23),
+  ends_at: inDays(2, 2),
+  size: 20,
+  pull_reviews: false,
+  leader_name: "Legs",
+  closed: false,
+  cancelled: false,
+  message_url: "https://discord.com/channels/777000/9001/5555",
+  post_error: null,
+  can_manage: true,
+  people: [
+    signedUp(1, "Ed Villa", "going", "melee", "rogue", "Combat"),
+    signedUp(2, "Beast", "going", "melee", "druid", "Feral Combat"),
+    signedUp(3, "Legs", "going", "tank", "paladin", "Protection"),
+    signedUp(4, "Axel", "going", "healer", "druid", "Restoration"),
+    signedUp(5, "Idio", "late", "healer", "druid", "Restoration"),
+    signedUp(6, "Trev - Kaz with a very long Discord nickname", "going", "ranged", "hunter", "Marksmanship"),
+    signedUp(7, "Pure Slav", "absent", null, null, null),
+  ],
 };
 
 export const SOFTRES_SHEET: SoftresSheet = {

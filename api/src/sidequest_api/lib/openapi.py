@@ -246,6 +246,16 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
             "string, starting a Discord group) needs to be its creator or an officer."
         ),
     },
+    "Raid signups": {
+        "Raid signups": (
+            "Raid signups the bot posts in any Discord server it's in. Anyone with a signup's link may read it; "
+            "posting one needs Manage Server, or an organizer role, in that server."
+        ),
+        "Discord servers": (
+            "The servers with the bot that the signed-in person may post in or manage, and their settings. Changing "
+            "settings needs Manage Server there."
+        ),
+    },
     "After-pull review": {
         "After-pull review": (
             "Upload a PullSummary moments after a boss wipe or kill, read one back with its stats, timeline and "
@@ -296,6 +306,10 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
         "Soft reserves bot": (
             "One-click PUG Discord group requests from soft-reserves sheets, and the bot's ack. Called by the "
             "bot with its shared key."
+        ),
+        "Raid signups bot": (
+            "Reports each server's channels, roles and managers, posts signups, and records people's answers. "
+            "Called by the bot with its shared key."
         ),
         "After-pull review bot": (
             "Pulls still needing a Discord post or review, saving the AI review and the posted stats embed, "

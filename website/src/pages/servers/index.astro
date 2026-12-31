@@ -1,0 +1,228 @@
+---
+import Room from "../../layouts/Room.astro";
+import warRoom from "../../../assets/rooms/war-room.webp";
+import "../../styles/room-softres.css";
+import "../../styles/room-signups.css";
+---
+
+<Room
+  title="Discord servers · SideQuest"
+  description="Add the SideQuest bot to your Discord server for raid signups, and choose what it does there."
+  heading="DISCORD SERVERS"
+  art={warRoom}
+  current="signups"
+>
+  <p class="status" id="servers-status" role="status" aria-live="polite" data-tone="loading">
+    Loading…
+  </p>
+
+  <section class="chamber" aria-labelledby="h-add">
+    <h2 class="chamber-title" id="h-add">
+      Add the bot
+    </h2>
+    <p class="chamber-intro">
+      It posts raid signups in your server and, if you want them, pull reviews. It asks only to see channels, post
+      messages and use its icons. It can't change your server, its roles or its members.
+    </p>
+    <div class="form-actions">
+      <a class="btn" id="servers-invite" target="_blank" rel="noopener" hidden>
+        Add to a server
+      </a>
+      <a class="btn" id="servers-sign-in" href="/auth/discord/login?next=/servers/" hidden>
+        Sign in with Discord
+      </a>
+    </div>
+    <p class="aside" id="servers-hint" hidden>
+      You need Manage Server there. A new server shows up below within a minute.
+    </p>
+  </section>
+
+  <section class="chamber" id="servers-chamber" aria-labelledby="h-servers" hidden>
+    <h2 class="chamber-title" id="h-servers">
+      Your servers
+    </h2>
+    <div id="servers-list"></div>
+  </section>
+
+  <noscript>
+    <p class="aside">Enable JavaScript to manage your servers.</p>
+  </noscript>
+</Room>
+
+<script>
+  import { apiFetch, escapeHtml, fetchMe, requireElement as el } from "../../scripts/api";
+  import { onPage } from "../../scripts/page";
+  import {
+    channelOptions,
+    type DiscordServer,
+    type DiscordServers,
+    type PullReviewMode,
+    type ServerSettings,
+    signupError,
+  } from "../../scripts/raid-signups";
+
+  const NEW_SERVER_CHECK_MS = 15_000;
+
+  const PULL_MODES: [PullReviewMode, string][] = [
+    ["off", "Never"],
+    ["chosen", "Only for raids whose leader asks for them"],
+    ["all", "For every raid signed up here"],
+  ];
+
+  function serverHtml(server: DiscordServer): string {
+    const { settings, id } = server;
+    const icon = server.icon_url
+      ? `<img src="${escapeHtml(server.icon_url)}" alt="" width="48" height="48" loading="lazy" />`
+      : "";
+    const head = `<div class="server-head">${icon}<h3>${escapeHtml(server.name)}</h3></div>`;
+    if (!server.can_manage) {
+      return `<div class="server">${head}
+        <p class="aside">You can post signups here. Only people with Manage Server can change its settings.</p>
+        <div class="form-actions"><a class="btn-quiet" href="/signups/?server=${id}">New signup</a></div>
+      </div>`;
+    }
+    const modes = PULL_MODES.map(
+      ([mode, label]) => `<label class="field-check">
+        <input type="radio" name="pulls-${id}" value="${mode}"${settings.pull_reviews === mode ? " checked" : ""} />
+        ${label}
+      </label>`,
+    ).join("");
+    const roles = server.roles
+      .map(
+        (role) => `<label class="field-check">
+          <input type="checkbox" name="roles" value="${role.id}"${settings.organizer_role_ids.includes(role.id) ? " checked" : ""} />
+          ${escapeHtml(role.name)}
+        </label>`,
+      )
+      .join("");
+    return `<form class="form softres-form server server-settings" data-server="${id}">
+      ${head}
+      <fieldset>
+        <legend>Raid signups</legend>
+        <label class="field-check">
+          <input type="checkbox" name="signups"${settings.signups_enabled ? " checked" : ""} />
+          Allow raid signups here
+        </label>
+        <div class="field">
+          <label for="channel-${id}">Usual channel</label>
+          <select id="channel-${id}" name="channel">
+            <option value="">No default</option>${channelOptions(server, settings.signup_channel_id)}
+          </select>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Who can post signups</legend>
+        <p class="aside">Everyone with Manage Server, and anyone with a role ticked here.</p>
+        <div class="server-roles">${roles || "<p>No roles yet.</p>"}</div>
+      </fieldset>
+      <fieldset>
+        <legend>Pull reviews</legend>
+        ${modes}
+        <div class="field">
+          <label for="pull-channel-${id}">Post them in</label>
+          <select id="pull-channel-${id}" name="pull-channel">
+            <option value="">The signup's channel</option>${channelOptions(server, settings.pull_channel_id)}
+          </select>
+        </div>
+      </fieldset>
+      <div class="form-actions">
+        <button type="submit" class="btn">Save</button>
+        <a class="btn-quiet" href="/signups/?server=${id}">New signup</a>
+      </div>
+      <p class="status" role="status" aria-live="polite"></p>
+    </form>`;
+  }
+
+  function settingsFrom(form: HTMLFormElement): ServerSettings {
+    const data = new FormData(form);
+    const text = (name: string) => (data.get(name) as string | null) || null;
+    return {
+      signups_enabled: data.has("signups"),
+      signup_channel_id: text("channel"),
+      organizer_role_ids: data.getAll("roles") as string[],
+      pull_reviews: text(`pulls-${form.dataset.server}`) as PullReviewMode,
+      pull_channel_id: text("pull-channel"),
+    };
+  }
+
+  onPage("#servers-status", (signal) => {
+    const status = el("servers-status");
+    const list = el("servers-list");
+    const invite = el<HTMLAnchorElement>("servers-invite");
+    const shown = new Set<string>();
+    let checking = 0;
+
+    /** Adds servers that aren't on the page yet, so settings someone is editing stay as they are. */
+    async function load(): Promise<void> {
+      const { servers, invite_url } = await apiFetch<DiscordServers>("/api/servers", { signal });
+      invite.hidden = !invite_url;
+      invite.href = invite_url ?? "";
+      el("servers-hint").hidden = !invite_url;
+      for (const server of servers) {
+        if (shown.has(server.id)) continue;
+        shown.add(server.id);
+        list.insertAdjacentHTML("beforeend", serverHtml(server));
+      }
+      el("servers-chamber").hidden = shown.size === 0;
+    }
+
+    // Once they've gone to Discord to add the bot, look out for the new server.
+    invite.addEventListener(
+      "click",
+      () => {
+        window.clearInterval(checking);
+        checking = window.setInterval(() => {
+          if (!document.hidden) void load().catch(() => undefined);
+        }, NEW_SERVER_CHECK_MS);
+      },
+      { signal },
+    );
+    signal.addEventListener("abort", () => window.clearInterval(checking));
+
+    list.addEventListener(
+      "submit",
+      (event) => {
+        event.preventDefault();
+        const form = event.target as HTMLFormElement;
+        const saved = form.querySelector<HTMLElement>(".status");
+        const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+        if (!saved || !button) return;
+        button.disabled = true;
+        saved.dataset.tone = "";
+        saved.textContent = "Saving…";
+        void (async () => {
+          try {
+            const body = JSON.stringify(settingsFrom(form));
+            await apiFetch(`/api/servers/${form.dataset.server}`, { method: "PATCH", body, signal });
+            saved.textContent = "Saved.";
+          } catch (err) {
+            saved.dataset.tone = "error";
+            saved.textContent = signupError(err);
+          } finally {
+            button.disabled = false;
+          }
+        })();
+      },
+      { signal },
+    );
+
+    void (async () => {
+      try {
+        await fetchMe();
+      } catch {
+        status.dataset.tone = "";
+        status.textContent = "";
+        el("servers-sign-in").hidden = false;
+        return;
+      }
+      try {
+        await load();
+        status.dataset.tone = "";
+        status.textContent = "";
+      } catch (err) {
+        status.dataset.tone = "error";
+        status.textContent = signupError(err);
+      }
+    })();
+  });
+</script>

@@ -687,6 +687,24 @@ class PullsService(SQLAlchemyAsyncRepositoryService[PullRow]):
             )
         return results
 
+    async def for_signup(self, pull: PullRow, *, base_url: str) -> PullPending:
+        """``pull`` as the bot posts it for a raid signup in another server: its stats, without the guild's records."""
+        segment, index = await self._night_context(pull)
+        return PullPending(
+            id=pull.public_id,
+            url=f"{base_url}/pulls/pull/?id={pull.public_id}",
+            attempt=sum(1 for p in segment[: index + 1] if p.encounter_id == pull.encounter_id),
+            channel_id=None,
+            discord_message_id=None,
+            review_status=ReviewStatus(pull.review_status),
+            summary=self._decode_payload(pull),
+            night=[],
+        )
+
+    def is_private(self, pull: PullRow) -> bool:
+        """Whether its logger turned on PUG mode. See ``_kept_private``."""
+        return self._kept_private(pull)
+
     def _kept_private(self, pull: PullRow) -> bool:
         """Whether its logger turned on PUG mode, which promises to keep the run off Discord."""
         return pull.pug and self._decode_payload(pull).pug

@@ -1,5 +1,6 @@
 ---
 import Room from "../../layouts/Room.astro";
+import SignupFields from "../../components/SignupFields.astro";
 import SoftresImport from "../../components/SoftresImport.astro";
 import raidHall from "../../../assets/rooms/raid-hall.webp";
 import "../../styles/room-softres.css";
@@ -129,6 +130,7 @@ import "../../styles/room-softres.css";
           </label>
           <textarea id="sr-note" maxlength="500" rows="2" placeholder="Anything raiders should know"></textarea>
         </div>
+        <SignupFields />
         <div class="form-actions">
           <button type="submit" class="btn">
             Create sheet
@@ -163,6 +165,7 @@ import "../../styles/room-softres.css";
 <script>
   import { apiFetch, fetchMe, escapeHtml, requireElement, statusMessage, type Me } from "../../scripts/api";
   import { onPage } from "../../scripts/page";
+  import { createSignup, mountSignupFields, signupError } from "../../scripts/raid-signups";
   import {
     DEFAULT_RESERVES_PER_PLAYER,
     MAX_RESERVES_PER_PLAYER,
@@ -267,12 +270,15 @@ import "../../styles/room-softres.css";
     }
 
     let raids: SoftresRaid[] = [];
+    let signupFields: Awaited<ReturnType<typeof mountSignupFields>> | null = null;
 
     // The example title follows the picked raid.
     function suggestTitle(): void {
       const picked = raidOptionsEl.querySelector<HTMLInputElement>("input:checked")?.value;
       const raid = raids.find((r) => r.slug === picked);
-      if (raid) titleInput.placeholder = `e.g. ${raid.name} PUG`;
+      if (!raid) return;
+      titleInput.placeholder = `e.g. ${raid.name} PUG`;
+      signupFields?.setSize(raid.size);
     }
     raidOptionsEl.addEventListener("change", suggestTitle, { signal });
 
@@ -283,6 +289,15 @@ import "../../styles/room-softres.css";
         suggestTitle();
       } catch (err) {
         raidOptionsEl.innerHTML = `<p class="aside">${escapeHtml(statusMessage(err))}</p>`;
+      }
+    }
+
+    async function loadSignupFields(): Promise<void> {
+      try {
+        signupFields = await mountSignupFields({ signal, optional: true });
+        suggestTitle();
+      } catch {
+        // Without the server list a sheet can still be made; only the signup is missing.
       }
     }
 
@@ -364,6 +379,13 @@ import "../../styles/room-softres.css";
           note: noteInput.value.trim(),
           discord_group: discordGroupInput.checked,
         };
+        const signup = signupFields?.value() ?? null;
+        if (signup && !body.starts_at) {
+          createStatusEl.dataset.tone = "error";
+          createStatusEl.textContent = "Set a start time to post a signup.";
+          startsInput.focus();
+          return;
+        }
         createStatusEl.dataset.tone = "loading";
         createStatusEl.textContent = "Creating…";
         void (async () => {
@@ -373,6 +395,29 @@ import "../../styles/room-softres.css";
               body: JSON.stringify(body),
               signal,
             });
+            if (signup) {
+              try {
+                await createSignup(
+                  {
+                    ...signup,
+                    title: sheet.title,
+                    description: sheet.note,
+                    raid: sheet.raid,
+                    loot: "softres",
+                    softres_code: sheet.code,
+                    starts_at: body.starts_at ?? "",
+                  },
+                  signal,
+                );
+              } catch (err) {
+                // The sheet exists now, so don't leave a form that would make another one.
+                createForm.hidden = true;
+                createStatusEl.dataset.tone = "error";
+                createStatusEl.innerHTML = `Your sheet is ready, but the signup wasn't posted: ${escapeHtml(signupError(err))} <a href="/signups/?sheet=${encodeURIComponent(sheet.code)}">Try the signup again</a> or <a href="/softres/sheet/?id=${encodeURIComponent(sheet.code)}">open the sheet</a>.`;
+                createForm.after(createStatusEl);
+                return;
+              }
+            }
             createStatusEl.dataset.tone = "";
             createStatusEl.textContent = "";
             const { navigate } = await import("astro:transitions/client");
@@ -406,7 +451,7 @@ import "../../styles/room-softres.css";
       }
       notMemberEl.hidden = true;
       signedInEl.hidden = false;
-      await Promise.all([loadRaids(), loadMySheets(), loadDeleted()]);
+      await Promise.all([loadRaids(), loadMySheets(), loadDeleted(), loadSignupFields()]);
     }
 
     void render();

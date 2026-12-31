@@ -14,6 +14,7 @@ import {
   PULL_DETAIL,
   PVP_MATCHES,
   QUESTS,
+  RAID_SIGNUP,
   RECIPES,
   SOFTRES_SHEET,
 } from "./data";
@@ -60,6 +61,9 @@ const PAGES = [
   { name: "beasts", path: "/beasts/" },
   { name: "softres", path: "/softres/" },
   { name: "softres sheet", path: `/softres/sheet/?id=${SOFTRES_SHEET.code}` },
+  { name: "signups", path: "/signups/" },
+  { name: "signup", path: `/signups/?id=${RAID_SIGNUP.id}` },
+  { name: "servers", path: "/servers/" },
   { name: "pulls", path: "/pulls/" },
   { name: "pull review", path: `/pulls/pull/?id=${PULL_DETAIL.id}` },
   { name: "account", path: "/account/" },
