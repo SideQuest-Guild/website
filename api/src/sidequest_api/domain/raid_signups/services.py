@@ -3,12 +3,13 @@
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 from advanced_alchemy.repository import SQLAlchemyAsyncRepository
 from advanced_alchemy.service import SQLAlchemyAsyncRepositoryService
 from litestar.exceptions import HTTPException, NotFoundException, PermissionDeniedException, ValidationException
 from litestar.status_codes import HTTP_409_CONFLICT
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import func, or_, select
 
 from sidequest_api.domain.pulls.services import DEDUPE_WINDOW_SECONDS
 from sidequest_api.domain.softres.services import raid_name_and_size
@@ -29,6 +30,7 @@ from sidequest_common.schemas import (
     RaidAnswer,
     RaidSignupAnswered,
     RaidSignupPerson,
+    RaidSignupPing,
     RaidSignupPost,
     RaidSignupPullPost,
     RaidSignupView,
@@ -40,6 +42,7 @@ if TYPE_CHECKING:
     from uuid import UUID
 
     from sidequest_api.domain.pulls.services import PullsService
+    from sidequest_api.domain.softres.services import SoftresService
     from sidequest_common.schemas import (
         DiscordServerReport,
         DiscordServerSettingsUpdate,
@@ -57,6 +60,8 @@ PULL_MARGIN = timedelta(hours=1)
 """Raids start early and run late: how far outside a signup's hours its pulls still count."""
 PULL_POST_WINDOW = timedelta(hours=6)
 MAX_PULL_POSTS = 5
+REPEAT_WINDOW = timedelta(days=7)
+"""How long after a repeating raid its next signup is still made, if the bot was away or the leader lost access."""
 SEATED = (RaidAnswer.GOING.value, RaidAnswer.LATE.value)
 
 BOT_PERMISSIONS = 1 << 10 | 1 << 11 | 1 << 14 | 1 << 16 | 1 << 18
@@ -223,6 +228,13 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         """When the raid is meant to end."""
         return signup.starts_at + timedelta(minutes=signup.duration_minutes)
 
+    @staticmethod
+    def _reminder_due(signup: RaidSignup) -> datetime | None:
+        """When to ping everyone coming, or ``None`` for a signup without a reminder."""
+        if not signup.reminder_minutes:
+            return None
+        return signup.starts_at - timedelta(minutes=signup.reminder_minutes)
+
     async def runs(self, signup: RaidSignup, discord_id: int) -> bool:
         """Whether this Discord user may change ``signup``: whoever made it, or anyone with Manage Server there."""
         creator = await self.repository.session.get(Member, signup.created_by)
@@ -263,6 +275,8 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
             ends_at=ends_at,
             size=signup.size,
             pull_reviews=signup.pull_reviews,
+            reminder_minutes=signup.reminder_minutes,
+            repeat_days=signup.repeat_days,
             leader_name=signup.leader_name,
             closed=signup.closed or datetime.now(UTC) >= ends_at,
             cancelled=signup.cancelled,
@@ -336,9 +350,14 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
             duration_minutes=data.duration_minutes,
             size=data.size,
             pull_reviews=data.pull_reviews,
+            reminder_minutes=data.reminder_minutes,
+            repeat_days=data.repeat_days,
+            timezone=data.timezone,
             created_by=member.id,
             leader_name=member.display_name,
         )
+        due = self._reminder_due(signup)
+        signup.remind_at = due if due is not None and due > datetime.now(UTC) else None
         return await self.create(signup, auto_commit=True, auto_refresh=True)
 
     async def change(self, signup_id: UUID, discord_id: int, data: RaidSignupUpdate) -> RaidSignup:
@@ -347,11 +366,27 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         if not await self.runs(signup, discord_id):
             msg = "Only the raid leader or a server manager can change this signup"
             raise PermissionDeniedException(msg)
-        if signup.cancelled:
+        changes = data.model_dump(exclude_unset=True, exclude_none=True)
+        if signup.cancelled and changes.keys() != {"repeat_days"}:
             msg = "This raid was cancelled"
             raise _conflict(msg)
-        for field, value in data.model_dump(exclude_unset=True, exclude_none=True).items():
+        now = datetime.now(UTC)
+        if changes.get("repeat_days") and not signup.repeat_days and now >= self.ends_at(signup):
+            # Its next signup may be up already, and must not be made a second time.
+            msg = "This raid is over"
+            raise _conflict(msg)
+        old_start, old_reminder = signup.starts_at, signup.reminder_minutes
+        for field, value in changes.items():
             setattr(signup, field, value)
+        if signup.repeat_days and signup.timezone is None:
+            msg = "A repeating raid needs a time zone"
+            raise ValidationException(msg)
+        if (signup.starts_at, signup.reminder_minutes) != (old_start, old_reminder):
+            due = self._reminder_due(signup)
+            # A raid moved to start sooner is worth a ping right away; a reminder that's only just too late isn't.
+            late = due is not None and due <= now and signup.starts_at == old_start
+            signup.remind_at = None if late else due
+        self._fill_seats(signup, await self._entries(signup))
         signup.version += 1
         await self.repository.session.commit()
         await self.repository.session.refresh(signup)
@@ -387,6 +422,29 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         row = (await self.repository.session.execute(statement)).first()
         return (row[0], row[1]) if row is not None else (None, None)
 
+    @staticmethod
+    def _fill_seats(signup: RaidSignup, entries: list[RaidSignupEntry], *, role: str | None = None) -> None:
+        """Give free seats to whoever is waiting: first someone with ``role``, then whoever has waited longest.
+
+        Only people benched by a full raid wait; pressing Bench means they'd rather not have a seat. From the start on
+        nobody is moved, since they've stopped waiting by then.
+        """
+        if signup.cancelled or datetime.now(UTC) >= signup.starts_at:
+            return
+        free = signup.size - sum(1 for entry in entries if entry.status in SEATED)
+        if free <= 0:
+            return
+        queue = sorted(
+            (entry.waiting_since, entry.number, entry) for entry in entries if entry.waiting_since is not None
+        )
+        waiting = [entry for *_, entry in queue]
+        if role is not None:
+            waiting.sort(key=lambda entry: entry.role != role)
+        for entry in waiting[:free]:
+            entry.status = entry.wanted or RaidAnswer.GOING.value
+            entry.waiting_since = entry.wanted = None
+            entry.tell_moved = True
+
     async def answer(
         self, signup_id: UUID, discord_id: int, data: RaidSignupAnswer, *, base_url: str
     ) -> RaidSignupAnswered:
@@ -408,8 +466,10 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
                 else await self._last_pick(discord_id, role)
             )
 
-        taken = sum(1 for other in entries if other.discord_id != discord_id and other.status in SEATED)
-        benched = data.status.value in SEATED and taken >= signup.size
+        taken = sum(1 for other in entries if other.status in SEATED)
+        had_seat = entry is not None and entry.status in SEATED
+        old_role = entry.role if entry is not None else None
+        benched = data.status.value in SEATED and not had_seat and taken >= signup.size
         status = RaidAnswer.BENCH if benched else data.status
 
         if entry is None:
@@ -421,6 +481,11 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         entry.role = role
         entry.wow_class = wow_class
         entry.spec = spec
+        entry.waiting_since = (entry.waiting_since or datetime.now(UTC)) if benched else None
+        entry.wanted = data.status.value if benched else None
+        entry.tell_moved = False
+        if had_seat and status.value not in SEATED:
+            self._fill_seats(signup, entries, role=old_role)
         signup.version += 1
         await self.repository.session.commit()
         await self.repository.session.refresh(signup)
@@ -434,11 +499,13 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
     async def withdraw(self, signup_id: UUID, discord_id: int, *, base_url: str) -> RaidSignupPost:
         """Take someone off a signup entirely."""
         signup = await self._open(signup_id)
-        await self.repository.session.execute(
-            delete(RaidSignupEntry).where(
-                RaidSignupEntry.signup_id == signup.id, RaidSignupEntry.discord_id == discord_id
-            )
-        )
+        entries = await self._entries(signup)
+        entry = next((entry for entry in entries if entry.discord_id == discord_id), None)
+        if entry is not None:
+            entries.remove(entry)
+            await self.repository.session.delete(entry)
+            if entry.status in SEATED:
+                self._fill_seats(signup, entries, role=entry.role)
         signup.version += 1
         await self.repository.session.commit()
         await self.repository.session.refresh(signup)
@@ -469,6 +536,99 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
             signup.message_id = int(data.message_id)
         signup.post_error = data.error
         await self.repository.session.commit()
+
+    async def due(self, softres_service: SoftresService, *, base_url: str) -> list[RaidSignupPing]:
+        """Queue repeating raids' next signups, and hand over the pings that are due.
+
+        A ping is marked sent here, not after Discord has it: one that goes missing is better than one that repeats.
+        """
+        session = self.repository.session
+        now = datetime.now(UTC)
+        await self._make_repeats(softres_service, now=now)
+
+        pings: list[RaidSignupPing] = []
+        reminders = await session.scalars(
+            select(RaidSignup).where(RaidSignup.remind_at <= now).with_for_update(skip_locked=True)
+        )
+        for signup in reminders.all():
+            signup.remind_at = None
+            if signup.cancelled or signup.starts_at <= now:
+                continue
+            post = await self.post(signup, base_url=base_url)
+            if post.attending_ids:
+                pings.append(RaidSignupPing(kind="reminder", signup=post, discord_ids=post.attending_ids))
+
+        moved = await session.scalars(
+            select(RaidSignupEntry)
+            .where(RaidSignupEntry.tell_moved.is_(True))
+            .order_by(RaidSignupEntry.number)
+            .with_for_update(skip_locked=True)
+        )
+        by_signup: dict[UUID, list[str]] = {}
+        for entry in moved.all():
+            entry.tell_moved = False
+            by_signup.setdefault(entry.signup_id, []).append(str(entry.discord_id))
+        for signup_id, discord_ids in by_signup.items():
+            post = await self.post(await self.find(signup_id), base_url=base_url)
+            if not post.cancelled and post.starts_at > now:
+                pings.append(RaidSignupPing(kind="moved", signup=post, discord_ids=discord_ids))
+        await session.commit()
+        return pings
+
+    async def _make_repeats(self, softres_service: SoftresService, *, now: datetime) -> None:
+        """Make the next signup of every repeating raid that has ended. A cancelled raid's next one is made too."""
+        statement = (
+            select(RaidSignup)
+            .where(RaidSignup.repeat_days > 0, RaidSignup.starts_at.between(now - REPEAT_WINDOW, now))
+            .with_for_update(skip_locked=True)
+        )
+        for signup in (await self.repository.session.scalars(statement)).all():
+            if now >= self.ends_at(signup):
+                await self._make_next(signup, softres_service, now=now)
+
+    async def _make_next(self, signup: RaidSignup, softres_service: SoftresService, *, now: datetime) -> None:
+        session = self.repository.session
+        server = await self._server(signup)
+        leader = await session.get(Member, signup.created_by)
+        if server is None or leader is None or server.seen_at < now - SERVER_GONE_AFTER:
+            return
+        sheet = await session.get(SoftresSheet, signup.softres_sheet_id) if signup.softres_sheet_id else None
+        problem = None
+        if not server.signups_enabled:
+            problem = "signups are turned off in that server."
+        elif str(leader.discord_id) not in {*server.managers, *server.organizers}:
+            problem = f"{signup.leader_name} can't post signups in that server any more."
+        elif str(signup.channel_id) not in {channel["id"] for channel in server.channels}:
+            problem = "the bot can't post in that channel any more."
+        elif signup.loot == "softres" and (sheet is None or sheet.deleted_at is not None):
+            problem = "its soft reserve sheet was deleted."
+        if problem is not None:
+            # Tried again until REPEAT_WINDOW is over, so putting it right is enough.
+            signup.post_error = f"The next raid wasn't posted: {problem}"
+            return
+
+        # Added to the leader's local time, so 8 PM stays 8 PM when the clocks change.
+        local = signup.starts_at.astimezone(ZoneInfo(signup.timezone or "UTC"))
+        starts_at = signup.starts_at
+        while starts_at <= now:
+            local += timedelta(days=signup.repeat_days)
+            starts_at = local.astimezone(UTC)
+        if sheet is not None:
+            sheet = await softres_service.copy_for_next_raid(
+                sheet, moved_by=starts_at - signup.starts_at, starts_at=starts_at
+            )
+        carried = ("guild_id", "channel_id", "title", "description", "raid", "loot", "duration_minutes", "size")
+        carried += ("pull_reviews", "reminder_minutes", "repeat_days", "timezone", "created_by", "leader_name")
+        following = RaidSignup(
+            starts_at=starts_at,
+            softres_sheet_id=sheet.id if sheet is not None else None,
+            **{field: getattr(signup, field) for field in carried},
+        )
+        due = self._reminder_due(following)
+        following.remind_at = due if due is not None and due > now else None
+        session.add(following)
+        signup.repeat_days = 0
+        signup.post_error = None
 
     async def pulls_to_post(
         self, pulls_service: PullsService, *, site_guild_id: int, base_url: str

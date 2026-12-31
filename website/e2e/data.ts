@@ -4164,6 +4164,8 @@ export const RAID_SIGNUP: RaidSignup = {
   ends_at: inDays(2, 2),
   size: 20,
   pull_reviews: false,
+  reminder_minutes: 30,
+  repeat_days: 0,
   leader_name: "Legs",
   closed: false,
   cancelled: false,

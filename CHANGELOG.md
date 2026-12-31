@@ -4,6 +4,9 @@
 
 - **Raid signups in Discord.** Post one in any server with the bot, for a soft reserve sheet or an MS > OS raid. People
   answer with a button for their role, or Bench, Late, Tentative or Absence, and the site shows who's coming.
+- **Signup reminders, repeating raids and an automatic bench.** Pick a reminder and everyone coming is pinged before the
+  start. A raid can repeat every week or every 2 weeks, with a new reserve sheet each time. When a seat opens up, whoever
+  is waiting for one gets it, and a ping.
 - **Discord servers:** add the bot to your own server and choose who can post signups, where they go, and whether pull
   reviews are posted for every raid, chosen raids or none.
 - Raid leaders can take any single item, such as a mount or a token, off the table with a **Hard reserve** button on the

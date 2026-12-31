@@ -21,6 +21,9 @@ test("an MS > OS signup goes to the picked server and channel, then shows who's 
   await page.locator("#ns-starts").fill("2027-01-02T23:00");
   await page.locator("#ns-description").fill("12/13 minimum");
   await page.locator("#su-hours").fill("2.5");
+  await expect(page.getByLabel("Reminder").first()).toHaveValue("30");
+  await page.locator("#su-reminder").selectOption({ label: "1 hour before" });
+  await page.locator("#su-repeat").selectOption({ label: "Every week" });
   await page.getByLabel("Post this raid's pull reviews there too").check();
   await page.getByRole("button", { name: "Post signup" }).click();
 
@@ -37,6 +40,9 @@ test("an MS > OS signup goes to the picked server and channel, then shows who's 
     starts_at: local,
     duration_minutes: 150,
     pull_reviews: true,
+    reminder_minutes: 60,
+    repeat_days: 7,
+    timezone: await page.evaluate(() => new Intl.DateTimeFormat().resolvedOptions().timeZone),
   });
   const tanks = page.locator(".signup-group", { hasText: "Tanks" });
   await expect(tanks.locator("li")).toHaveText([/Legs/]);
@@ -89,6 +95,39 @@ test("the leader closes signups, and cancelling takes a second press", async ({ 
   await page.getByRole("button", { name: /Really cancel/ }).click();
   await expect(page.locator("#signup-state")).toHaveText("This raid was cancelled.");
   expect(changes).toEqual([{ closed: true }, { cancelled: true }]);
+});
+
+test("a cancelled raid that repeats can still be stopped, and an edit shows its reminder", async ({ page, site }) => {
+  site.signIn(MEMBER);
+  let current: RaidSignup = { ...RAID_SIGNUP, repeat_days: 14, reminder_minutes: 120 };
+  const changes: Partial<RaidSignup>[] = [];
+  await page.route(signup, (route) => {
+    if (route.request().method() === "PATCH") {
+      const change = route.request().postDataJSON() as Partial<RaidSignup>;
+      changes.push(change);
+      current = { ...current, ...change };
+    }
+    return route.fulfill({ json: current });
+  });
+  await page.goto(`/signups/?id=${RAID_SIGNUP.id}`);
+  await expect(page.locator("#signup-facts")).toContainText("every 2 weeks");
+  await page.getByRole("button", { name: "Edit" }).click();
+  await expect(page.locator("#se-reminder")).toHaveValue("120");
+  await expect(page.locator("#se-repeat")).toHaveValue("14");
+  await page.locator("#se-reminder").selectOption({ label: "None" });
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#signup-leader-status")).toContainText("Saved.");
+  expect(changes[0]).toMatchObject({ reminder_minutes: 0, repeat_days: 14 });
+  expect(changes[0], "the raid keeps the time zone it was set up in").not.toHaveProperty("timezone");
+
+  await page.getByRole("button", { name: "Cancel the raid" }).click();
+  await page.getByRole("button", { name: "Really cancel just this raid?" }).click();
+  await expect(page.locator("#signup-state")).toContainText("The next one is still posted");
+  await expect(page.getByRole("button", { name: "Edit" })).toBeHidden();
+  await page.getByRole("button", { name: "Stop repeating" }).click();
+  await expect(page.locator("#signup-leader")).toBeHidden();
+  await expect(page.locator("#signup-state")).toHaveText("This raid was cancelled.");
+  expect(changes.slice(1)).toEqual([{ cancelled: true }, { repeat_days: 0 }]);
 });
 
 test("a visitor sees the raid but no leader tools", async ({ page, site }) => {

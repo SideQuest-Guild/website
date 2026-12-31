@@ -316,7 +316,8 @@ def _validate_start_time(value: str) -> str:
     return value
 
 
-def _validate_timezone(value: str) -> str:
+def validate_timezone(value: str) -> str:
+    """``value`` if it names an IANA time zone, else ``ValueError``."""
     try:
         ZoneInfo(value)
     except ZoneInfoNotFoundError as exc:
@@ -399,7 +400,7 @@ class EventSeriesCreate(BaseModel):
             msg = "interval_weeks must be 1 or 2"
             raise ValueError(msg)
         self.start_time = _validate_start_time(self.start_time)
-        self.timezone = _validate_timezone(self.timezone)
+        self.timezone = validate_timezone(self.timezone)
         if self.until is not None and self.until < self.starts_on:
             msg = "until must not be before starts_on"
             raise ValueError(msg)
@@ -438,7 +439,7 @@ class EventSeriesUpdate(BaseModel):
         if self.start_time is not None:
             self.start_time = _validate_start_time(self.start_time)
         if self.timezone is not None:
-            self.timezone = _validate_timezone(self.timezone)
+            self.timezone = validate_timezone(self.timezone)
         if self.until is not None and self.starts_on is not None and self.until < self.starts_on:
             msg = "until must not be before starts_on"
             raise ValueError(msg)

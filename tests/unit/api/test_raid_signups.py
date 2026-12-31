@@ -10,7 +10,9 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import select, update
 
-from sidequest_common.models import DiscordServer, Pull, RaidSignup, RaidSignupEntry
+from sidequest_api.domain.raid_signups.services import RaidSignupsService
+from sidequest_api.domain.softres.services import SoftresService
+from sidequest_common.models import DiscordServer, Pull, RaidSignup, RaidSignupEntry, SoftresSheet
 from tests.conftest import GUILD_ID, TEST_API_KEY
 from tests.unit.api.conftest import login_as
 from tests.unit.api.test_pulls import _pull_payload, _upload
@@ -154,6 +156,9 @@ async def test_managers_and_organizers_post_signups_and_nobody_else(
         {"softres_code": "abcdefgh"},
         {"raid": "molten-core"},
         {"size": 0},
+        {"repeat_days": 7},
+        {"repeat_days": 7, "timezone": "Azeroth/Stormwind"},
+        {"reminder_minutes": 7},
     ],
     ids=[
         "channel the bot can't use",
@@ -162,6 +167,9 @@ async def test_managers_and_organizers_post_signups_and_nobody_else(
         "MS > OS with one",
         "raid",
         "size",
+        "repeating without a time zone",
+        "unknown time zone",
+        "unknown reminder",
     ],
 )
 async def test_a_signup_that_makes_no_sense_is_refused(
@@ -329,6 +337,238 @@ async def test_a_failed_post_tells_the_leader_and_stops(member_client: AsyncTest
     assert (await member_client.get(url)).json()["post_error"] is None
 
 
+# --- The bench, reminders and repeats ------------------------------------------------------------------------------
+
+
+async def _due(client: AsyncTestClient) -> list[tuple[str, list[str]]]:
+    response = await client.post(f"{SITE}/due", headers=BOT)
+    assert response.status_code == 200, response.text
+    return [(ping["kind"], ping["discord_ids"]) for ping in response.json()]
+
+
+async def _statuses(client: AsyncTestClient, signup_id: str) -> dict[int, str]:
+    people = (await client.get(f"/api/raid-signups/{signup_id}")).json()["people"]
+    return {int(person["name"].split()[1]): person["status"] for person in people}
+
+
+async def _move_start(sessions: Any, starts_at: datetime) -> None:
+    async with sessions() as session:
+        await session.execute(update(RaidSignup).values(starts_at=starts_at))
+        await session.commit()
+
+
+async def test_a_free_seat_goes_to_the_same_role_first_then_whoever_waited_longest(
+    member_client: AsyncTestClient[Litestar], discord_state: dict
+):
+    signup = await _make(member_client, discord_state, size=2)
+    await _answer(member_client, signup["id"], 9, status="absent", role=None)
+    await _answer(member_client, signup["id"], 1, role="melee")
+    await _answer(member_client, signup["id"], 2, role="healer")
+    await _answer(member_client, signup["id"], 3, status="bench", role=None)
+    await _answer(member_client, signup["id"], 4, role="ranged")
+    await _answer(member_client, signup["id"], 5, status="late", role="healer")
+    await _answer(member_client, signup["id"], 9, role="ranged")
+    assert await _due(member_client) == []
+
+    left = await member_client.delete(f"{SITE}/{signup['id']}/answers/2", headers=BOT)
+    assert {p["name"]: p["status"] for p in left.json()["people"]}["Raider 5"] == "late", "the healer, still late"
+    await _answer(member_client, signup["id"], 1, status="tentative", role=None)
+    expected = {1: "tentative", 3: "bench", 4: "going", 5: "late", 9: "bench"}
+    assert await _statuses(member_client, signup["id"]) == expected, "9 answered first, but only now wants to come"
+    assert await _due(member_client) == [("moved", ["4", "5"])]
+    assert await _due(member_client) == [], "nobody is pinged twice"
+
+    await member_client.patch(f"/api/raid-signups/{signup['id']}", json={"size": 10})
+    assert await _statuses(member_client, signup["id"]) == {**expected, 9: "going"}, "who chose the bench stays there"
+    assert await _due(member_client) == [("moved", ["9"])]
+
+
+async def test_someone_who_gives_up_waiting_gets_no_seat(member_client: AsyncTestClient[Litestar], discord_state: dict):
+    signup = await _make(member_client, discord_state, size=1)
+    for someone in (1, 2, 3):
+        await _answer(member_client, signup["id"], someone)
+    await _answer(member_client, signup["id"], 2, status="bench", role=None)
+    await _answer(member_client, signup["id"], 1, status="absent", role=None)
+    assert await _statuses(member_client, signup["id"]) == {1: "absent", 2: "bench", 3: "going"}
+
+    await member_client.delete(f"{SITE}/{signup['id']}/answers/3", headers=BOT)
+    assert await _due(member_client) == [], "3 left again before the ping went out"
+
+
+async def test_nobody_is_moved_in_once_the_raid_has_started(
+    member_client: AsyncTestClient[Litestar], discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+):
+    signup = await _make(member_client, discord_state, size=1)
+    await _answer(member_client, signup["id"], 1)
+    await _answer(member_client, signup["id"], 2)
+    await _move_start(db_sessionmaker, datetime.now(UTC) - timedelta(minutes=5))
+    await member_client.delete(f"{SITE}/{signup['id']}/answers/1", headers=BOT)
+    assert await _statuses(member_client, signup["id"]) == {2: "bench"}
+    assert (await _answer(member_client, signup["id"], 2)).json()["status"] == "going", "pressing again still works"
+
+
+async def test_shrinking_a_raid_takes_nobodys_seat_when_they_change_role(
+    member_client: AsyncTestClient[Litestar], discord_state: dict
+):
+    signup = await _make(member_client, discord_state, size=2)
+    for someone in (1, 2):
+        await _answer(member_client, signup["id"], someone)
+    await member_client.patch(f"/api/raid-signups/{signup['id']}", json={"size": 1})
+    assert (await _answer(member_client, signup["id"], 2, role="healer")).json()["status"] == "going"
+
+
+async def test_a_reminder_goes_out_once_to_everyone_coming(
+    member_client: AsyncTestClient[Litestar], discord_state: dict
+):
+    soon = datetime.now(UTC) + timedelta(minutes=40)
+    signup = await _make(member_client, discord_state, size=5, starts_at=soon.isoformat(), reminder_minutes=30)
+    url = f"/api/raid-signups/{signup['id']}"
+    for someone, status in ((1, "going"), (2, "late"), (3, "tentative"), (4, "absent")):
+        await _answer(member_client, signup["id"], someone, status=status)
+    assert await _due(member_client) == [], "not yet"
+
+    await member_client.patch(url, json={"reminder_minutes": 60})
+    assert await _due(member_client) == [], "picking a reminder that's already too late sends none"
+    sooner = {"starts_at": (soon - timedelta(minutes=20)).isoformat(), "reminder_minutes": 30}
+    await member_client.patch(url, json=sooner)
+    assert await _due(member_client) == [("reminder", ["1", "2"])], "the raid moved to start sooner"
+    assert await _due(member_client) == []
+    await member_client.patch(url, json=sooner | {"title": "Same time"})
+    assert await _due(member_client) == [], "saving again without a new time doesn't ping again"
+
+    await member_client.patch(url, json={"starts_at": (soon + timedelta(hours=1)).isoformat()})
+    assert await _due(member_client) == [], "a later raid is reminded about later"
+
+
+@pytest.mark.parametrize("too_late", ["cancelled", "started", "nobody"])
+async def test_no_reminder_for_a_raid_that_is_off_begun_or_empty(
+    member_client: AsyncTestClient[Litestar],
+    discord_state: dict,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    too_late: str,
+):
+    signup = await _make(member_client, discord_state, reminder_minutes=30)
+    if too_late != "nobody":
+        await _answer(member_client, signup["id"], 1)
+    if too_late == "cancelled":
+        await member_client.patch(f"/api/raid-signups/{signup['id']}", json={"cancelled": True})
+    minutes = -1 if too_late == "started" else 10
+    async with db_sessionmaker() as session:
+        now = datetime.now(UTC)
+        await session.execute(update(RaidSignup).values(starts_at=now + timedelta(minutes=minutes), remind_at=now))
+        await session.commit()
+    assert await _due(member_client) == []
+
+
+async def test_a_repeating_raid_gets_its_next_signup_and_a_fresh_sheet_when_it_ends(
+    member_client: AsyncTestClient[Litestar], discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+):
+    await _report(member_client)
+    await login_as(member_client, discord_state, discord_id=MANAGER)
+    start = (datetime.now(UTC) + timedelta(hours=4)).replace(microsecond=0)
+    sheet = {"raid": "hyjal-summit", "title": "Hyjal", "starts_at": start.isoformat(), "reserves_per_player": 3}
+    sheet |= {"locks_at": (start - timedelta(hours=1)).isoformat(), "hard_reserves": [278208]}
+    code = (await member_client.post("/api/softres", json=sheet)).json()["code"]
+    entry = {"character": "Legs", "wow_class": "paladin", "items": [278209]}
+    await member_client.put(f"/api/softres/{code}/entry", json=entry)
+    body = _signup(loot="softres", softres_code=code, starts_at=start.isoformat(), reminder_minutes=60)
+    body |= {"repeat_days": 7, "timezone": "UTC"}
+    signup = (await member_client.post("/api/raid-signups", json=body)).json()
+    await _answer(member_client, signup["id"], 1)
+
+    begun = start - timedelta(hours=5)
+    await _move_start(db_sessionmaker, begun)
+    await _due(member_client)
+    assert len((await member_client.get("/api/raid-signups/mine")).json()) == 1, "it hasn't ended yet"
+    ended = begun - timedelta(hours=4)
+    await _move_start(db_sessionmaker, ended)
+    for _ in range(2):
+        await _due(member_client)
+    old, new = (await member_client.get("/api/raid-signups/mine")).json()
+    assert (old["id"], old["repeat_days"]) == (signup["id"], 0)
+    assert datetime.fromisoformat(new["starts_at"]) == ended + timedelta(days=7)
+    kept = ("title", "raid", "loot", "size", "leader_name", "server_id")
+    assert {key: new[key] for key in kept} == {key: old[key] for key in kept}
+    assert (new["repeat_days"], new["reminder_minutes"], new["people"]) == (7, 60, [])
+
+    fresh = (await member_client.get(f"/api/softres/{new['softres_code']}")).json()
+    assert new["softres_code"] != code
+    assert (fresh["reserves_per_player"], fresh["hard_reserves"], fresh["entries"]) == (3, [278208], [])
+    assert datetime.fromisoformat(fresh["starts_at"]) == ended + timedelta(days=7)
+    again = await member_client.patch(f"/api/raid-signups/{old['id']}", json={"repeat_days": 7})
+    assert again.status_code == 409, "the old one can't start a second series"
+    pending = (await member_client.get(f"{SITE}/pending", headers=BOT)).json()
+    assert new["id"] in [each["id"] for each in pending]
+
+
+@pytest.mark.parametrize("stopped", [False, True])
+async def test_cancelling_one_raid_keeps_the_next_unless_it_is_stopped(
+    member_client: AsyncTestClient[Litestar],
+    discord_state: dict,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    *,
+    stopped: bool,
+):
+    signup = await _make(member_client, discord_state, repeat_days=14, timezone="America/Chicago")
+    url = f"/api/raid-signups/{signup['id']}"
+    await member_client.patch(url, json={"cancelled": True})
+    if stopped:
+        assert (await member_client.patch(url, json={"repeat_days": 0})).status_code == 200
+    await _move_start(db_sessionmaker, datetime.now(UTC) - timedelta(hours=4))
+    await _due(member_client)
+    mine = (await member_client.get("/api/raid-signups/mine")).json()
+    assert [each["cancelled"] for each in mine] == ([True] if stopped else [True, False])
+
+
+async def test_a_leader_who_lost_access_is_told_and_picks_up_once_it_is_back(
+    member_client: AsyncTestClient[Litestar], discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+):
+    await _report(member_client)
+    await login_as(member_client, discord_state, discord_id=ORGANIZER, is_guild_member=False)
+    body = _signup(repeat_days=7, timezone="America/Chicago")
+    signup = (await member_client.post("/api/raid-signups", json=body)).json()
+    await _move_start(db_sessionmaker, datetime.now(UTC) - timedelta(hours=4))
+    await _report(member_client, organizers=[])
+    await _due(member_client)
+    seen = (await member_client.get(f"/api/raid-signups/{signup['id']}")).json()
+    assert "can't post signups in that server any more" in seen["post_error"]
+    await _report(member_client)
+    await _due(member_client)
+    old, new = (await member_client.get("/api/raid-signups/mine")).json()
+    assert (old["post_error"], new["repeat_days"]) == (None, 7)
+
+
+@pytest.mark.parametrize(
+    ("days", "late_by", "expected"),
+    [
+        (7, timedelta(hours=4), datetime(2027, 3, 17, 1, tzinfo=UTC)),
+        (14, timedelta(hours=4), datetime(2027, 3, 24, 1, tzinfo=UTC)),
+        (7, timedelta(days=6), datetime(2027, 3, 17, 1, tzinfo=UTC)),
+    ],
+    ids=["a week", "two weeks", "the bot was away for days"],
+)
+async def test_a_repeated_raid_keeps_its_local_time_when_the_clocks_change(
+    member_client: AsyncTestClient[Litestar],
+    discord_state: dict,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+    days: int,
+    late_by: timedelta,
+    expected: datetime,
+):
+    """8 PM in Chicago is 02:00 UTC before March 14, 2027, and 01:00 after."""
+    await _make(member_client, discord_state, repeat_days=days, timezone="America/Chicago")
+    start = datetime(2027, 3, 10, 2, tzinfo=UTC)
+    await _move_start(db_sessionmaker, start)
+    async with db_sessionmaker() as session:
+        now = start + late_by
+        await session.execute(update(DiscordServer).values(seen_at=now))
+        await RaidSignupsService(session=session)._make_repeats(SoftresService(session=session), now=now)
+        await session.commit()
+        starts = list(await session.scalars(select(RaidSignup.starts_at).order_by(RaidSignup.starts_at)))
+        assert starts == [start, expected]
+        assert list(await session.scalars(select(SoftresSheet.id))) == []
+
+
 async def _review(client: AsyncTestClient, pull_id: str) -> None:
     review = {"status": "done", "headline": "Move out of Rot Cloud", "next_pull": ["Move"]}
     saved = await client.put(f"/api/guilds/{GUILD_ID}/pulls/{pull_id}/review", json=review, headers=BOT)
@@ -427,6 +667,7 @@ async def test_the_bot_routes_need_its_key(member_client: AsyncTestClient[Litest
     answer = {"name": "x", "status": "going", "role": "tank"}
     assert (await member_client.put(f"{SITE}/{signup['id']}/answers/1", json=answer)).status_code == 401
     assert (await member_client.get(f"{SITE}/pending")).status_code == 401
+    assert (await member_client.post(f"{SITE}/due")).status_code == 401
     assert (await member_client.get(f"/api/raid-signups/{uuid4()}")).status_code == 404
 
 

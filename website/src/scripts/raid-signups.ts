@@ -47,6 +47,8 @@ export type RaidSignup = {
   ends_at: string;
   size: number;
   pull_reviews: boolean;
+  reminder_minutes: number;
+  repeat_days: number;
   leader_name: string;
   closed: boolean;
   cancelled: boolean;
@@ -67,6 +69,9 @@ export type SignupCreate = {
   duration_minutes: number;
   size: number;
   pull_reviews: boolean;
+  reminder_minutes: number;
+  repeat_days: number;
+  timezone: string;
 };
 
 const ROLE_LABELS: [RaidRole, string][] = [
@@ -96,6 +101,17 @@ export function raidTime(iso: string): string {
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(iso));
+}
+
+/** The visitor's time zone, which a repeated raid keeps its start time in. */
+export function timeZone(): string {
+  return new Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+/** "every week", or nothing for a single raid. */
+export function repeatText(days: number): string {
+  if (!days) return "";
+  return days === 7 ? "every week" : `every ${days / 7} weeks`;
 }
 
 /** An ISO time as a `datetime-local` value where the visitor is. */
@@ -168,7 +184,7 @@ export function channelOptions(server: DiscordServer, selected: string | null): 
 
 type Fields = {
   /** The picked server and its raid details, or `null` when the visitor chose not to post. */
-  value(): Pick<SignupCreate, "server_id" | "channel_id" | "duration_minutes" | "size" | "pull_reviews"> | null;
+  value(): Omit<SignupCreate, "title" | "description" | "raid" | "loot" | "softres_code" | "starts_at"> | null;
   setSize(size: number): void;
 };
 
@@ -190,6 +206,8 @@ export async function mountSignupFields({
   const picker = requireElement("su-server-field");
   const hoursInput = requireElement<HTMLInputElement>("su-hours");
   const sizeInput = requireElement<HTMLInputElement>("su-size");
+  const reminderSelect = requireElement<HTMLSelectElement>("su-reminder");
+  const repeatSelect = requireElement<HTMLSelectElement>("su-repeat");
   const pullsInput = requireElement<HTMLInputElement>("su-pulls");
   const pullsField = requireElement("su-pulls-field");
   const query = new URLSearchParams(location.search);
@@ -226,6 +244,9 @@ export async function mountSignupFields({
         duration_minutes: Math.round(Number(hoursInput.value) * 60),
         size: Number(sizeInput.value),
         pull_reviews: pullsInput.checked && !pullsField.hidden,
+        reminder_minutes: Number(reminderSelect.value),
+        repeat_days: Number(repeatSelect.value),
+        timezone: timeZone(),
       };
     },
     setSize(size) {

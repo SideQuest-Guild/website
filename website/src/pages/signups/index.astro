@@ -1,5 +1,6 @@
 ---
 import SignupFields from "../../components/SignupFields.astro";
+import SignupTiming from "../../components/SignupTiming.astro";
 import Room from "../../layouts/Room.astro";
 import musterYard from "../../../assets/rooms/muster-yard.webp";
 import "../../styles/room-softres.css";
@@ -66,6 +67,9 @@ import "../../styles/room-signups.css";
         <button type="button" class="btn-quiet" id="signup-close">
           Close signups
         </button>
+        <button type="button" class="btn-quiet" id="signup-stop" hidden>
+          Stop repeating
+        </button>
         <button type="button" class="btn-quiet" id="signup-cancel">
           Cancel the raid
         </button>
@@ -93,6 +97,7 @@ import "../../styles/room-signups.css";
           <label for="se-description">Details</label>
           <textarea id="se-description" maxlength="1000" rows="3"></textarea>
         </div>
+        <SignupTiming prefix="se" />
         <label class="field-check" for="se-pulls">
           <input id="se-pulls" type="checkbox" />
           Post this raid's pull reviews in that server
@@ -185,9 +190,11 @@ import "../../styles/room-signups.css";
     mountSignupFields,
     type RaidSignup,
     raidTime,
+    repeatText,
     rosterHtml,
     seatsText,
     signupError,
+    timeZone,
   } from "../../scripts/raid-signups";
   import type { SoftresRaid, SoftresSheet } from "../../scripts/softres";
 
@@ -214,8 +221,11 @@ import "../../styles/room-signups.css";
 
   /** What stands in the way of signing up, if anything. */
   function stateText(signup: RaidSignup): { text: string; tone: string } {
-    if (signup.cancelled) return { text: "This raid was cancelled.", tone: "error" };
-    if (signup.post_error) return { text: `Discord: ${signup.post_error}`, tone: "error" };
+    if (signup.cancelled) {
+      const next = signup.repeat_days ? " The next one is still posted when this one would have ended." : "";
+      return { text: `This raid was cancelled.${next}`, tone: "error" };
+    }
+    if (signup.post_error) return { text: `From the bot: ${signup.post_error}`, tone: "error" };
     if (signup.closed) return { text: "Signups are closed.", tone: "" };
     if (!signup.message_url) return { text: "The bot is posting it…", tone: "" };
     return { text: "", tone: "" };
@@ -228,6 +238,7 @@ import "../../styles/room-signups.css";
     const editToggle = el("signup-toggle-edit");
     const closeButton = el<HTMLButtonElement>("signup-close");
     const cancelButton = el<HTMLButtonElement>("signup-cancel");
+    const stopButton = el<HTMLButtonElement>("signup-stop");
     const url = `/api/raid-signups/${encodeURIComponent(id)}`;
     let signup: RaidSignup | null = null;
     let timer = 0;
@@ -245,6 +256,7 @@ import "../../styles/room-signups.css";
         `led by ${next.leader_name}`,
         next.server_name,
         next.loot === "msos" ? "MS > OS" : "Soft reserve",
+        repeatText(next.repeat_days),
         seatsText(next),
       ]
         .filter(Boolean)
@@ -266,7 +278,11 @@ import "../../styles/room-signups.css";
       sheet.href = `/softres/sheet/?id=${encodeURIComponent(next.softres_code ?? "")}`;
       el<HTMLAnchorElement>("signup-calendar").href = calendarUrl(next);
       el("signup-people").innerHTML = rosterHtml(next, classes);
-      el("signup-leader").hidden = !next.can_manage || next.cancelled;
+      // Cancelling one raid leaves the ones after it, so those can still be stopped.
+      el("signup-leader").hidden = !next.can_manage || (next.cancelled && !next.repeat_days);
+      for (const button of [editToggle, closeButton, cancelButton]) button.hidden = next.cancelled;
+      if (next.cancelled) form.hidden = true;
+      stopButton.hidden = !next.repeat_days;
       closeButton.textContent = next.closed ? "Reopen signups" : "Close signups";
     }
 
@@ -309,6 +325,8 @@ import "../../styles/room-signups.css";
         el<HTMLInputElement>("se-hours").value = String(hours);
         el<HTMLTextAreaElement>("se-description").value = signup.description;
         el<HTMLInputElement>("se-pulls").checked = signup.pull_reviews;
+        el<HTMLSelectElement>("se-reminder").value = String(signup.reminder_minutes);
+        el<HTMLSelectElement>("se-repeat").value = String(signup.repeat_days);
       },
       { signal },
     );
@@ -316,6 +334,7 @@ import "../../styles/room-signups.css";
       "submit",
       (event) => {
         event.preventDefault();
+        const repeat_days = Number(el<HTMLSelectElement>("se-repeat").value);
         const body = {
           title: el<HTMLInputElement>("se-title").value.trim(),
           starts_at: new Date(el<HTMLInputElement>("se-starts").value).toISOString(),
@@ -323,6 +342,10 @@ import "../../styles/room-signups.css";
           duration_minutes: Math.round(Number(el<HTMLInputElement>("se-hours").value) * 60),
           description: el<HTMLTextAreaElement>("se-description").value.trim(),
           pull_reviews: el<HTMLInputElement>("se-pulls").checked,
+          reminder_minutes: Number(el<HTMLSelectElement>("se-reminder").value),
+          repeat_days,
+          // A raid that already repeats keeps the time zone it was set up in.
+          ...(repeat_days && !signup?.repeat_days ? { timezone: timeZone() } : {}),
         };
         void change(body, "Saved. The bot is updating the post.").then((saved) => {
           if (!saved) return;
@@ -340,12 +363,15 @@ import "../../styles/room-signups.css";
       },
       { signal },
     );
+    stopButton.addEventListener("click", () => void change({ repeat_days: 0 }, "It no longer repeats."), { signal });
     cancelButton.addEventListener(
       "click",
       () => {
         if (!cancelButton.dataset.sure) {
           cancelButton.dataset.sure = "true";
-          cancelButton.textContent = "Really cancel? It can't be undone";
+          cancelButton.textContent = signup?.repeat_days
+            ? "Really cancel just this raid?"
+            : "Really cancel? It can't be undone";
           return;
         }
         void change({ cancelled: true }, "");

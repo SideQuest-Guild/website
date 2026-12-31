@@ -25,7 +25,13 @@
 .signup-field-row .field:first-child {
   grid-column: 1 / -1;
 }
-.signup-fields .field-check {
+.signup-timing {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 0 20px;
+}
+.signup-fields .field-check,
+#signup-edit .field-check {
   margin-top: 14px;
 }
 @media (min-width: 640px) {

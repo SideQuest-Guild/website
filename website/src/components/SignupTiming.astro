@@ -1,0 +1,35 @@
+---
+// When to remind people about a raid, and whether it repeats: on the new signup form and the leader's edit form.
+interface Props {
+  prefix: string;
+}
+const { prefix } = Astro.props;
+---
+
+<div class="signup-timing">
+  <div class="field">
+    <label for={`${prefix}-reminder`}>Reminder</label>
+    <select id={`${prefix}-reminder`}>
+      <option value="0">None</option>
+      <option value="15">15 minutes before</option>
+      <option value="30" selected>
+        30 minutes before
+      </option>
+      <option value="60">1 hour before</option>
+      <option value="120">2 hours before</option>
+      <option value="1440">1 day before</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for={`${prefix}-repeat`}>Repeats</label>
+    <select id={`${prefix}-repeat`}>
+      <option value="0">Never</option>
+      <option value="7">Every week</option>
+      <option value="14">Every 2 weeks</option>
+    </select>
+  </div>
+</div>
+<p class="aside">
+  The reminder pings everyone who's coming. A repeating raid's next signup goes up when this one ends, with a new
+  reserve sheet if it uses one.
+</p>

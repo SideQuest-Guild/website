@@ -7,7 +7,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from sidequest_common.schemas.events import WowClass
+from sidequest_common.schemas.events import WowClass, validate_timezone
 from sidequest_common.schemas.pulls import PullPending
 from sidequest_common.schemas.softres import SOFTRES_RAID_SLUGS
 
@@ -17,6 +17,8 @@ SIGNUP_DESCRIPTION_MAX_LENGTH = 1000
 
 PullReviewMode = Literal["off", "chosen", "all"]
 SignupLoot = Literal["softres", "msos"]
+ReminderMinutes = Literal[0, 15, 30, 60, 120, 1440]
+RepeatDays = Literal[0, 7, 14]
 
 
 class RaidRole(StrEnum):
@@ -167,10 +169,26 @@ class RaidSignupCreate(BaseModel):
     duration_minutes: int = Field(default=180, ge=15, le=1440)
     size: int = Field(ge=1, le=40)
     pull_reviews: bool = Field(default=False, description="Post this raid's pull reviews in the server too.")
+    reminder_minutes: ReminderMinutes = Field(
+        default=0, description="Ping everyone coming this long before the start; `0` for no reminder."
+    )
+    repeat_days: RepeatDays = Field(
+        default=0, description="Post the next signup, this many days later, when the raid ends; `0` for a single raid."
+    )
+    timezone: str | None = Field(
+        default=None,
+        max_length=64,
+        description="IANA time zone. Required with `repeat_days`, so the local start time survives a clock change.",
+    )
 
     @model_validator(mode="after")
     def _check(self) -> RaidSignupCreate:
         _check_raid(self.raid)
+        if self.timezone is not None:
+            validate_timezone(self.timezone)
+        elif self.repeat_days:
+            msg = "A repeating raid needs a time zone"
+            raise ValueError(msg)
         if (self.loot == "softres") != (self.softres_code is not None):
             msg = "A soft reserve signup needs a sheet, and an MS > OS one can't have one"
             raise ValueError(msg)
@@ -186,8 +204,21 @@ class RaidSignupUpdate(BaseModel):
     duration_minutes: int | None = Field(default=None, ge=15, le=1440)
     size: int | None = Field(default=None, ge=1, le=40)
     pull_reviews: bool | None = None
+    reminder_minutes: ReminderMinutes | None = None
+    repeat_days: RepeatDays | None = Field(
+        default=None, description="`0` stops repeating, which works on a cancelled raid too."
+    )
+    timezone: str | None = Field(default=None, max_length=64)
     closed: bool | None = None
-    cancelled: bool | None = Field(default=None, description="`true` cancels the raid. It can't be undone.")
+    cancelled: bool | None = Field(
+        default=None, description="`true` cancels this raid, not the ones after it. It can't be undone."
+    )
+
+    @model_validator(mode="after")
+    def _check(self) -> RaidSignupUpdate:
+        if self.timezone is not None:
+            validate_timezone(self.timezone)
+        return self
 
 
 class RaidSignupPerson(BaseModel):
@@ -219,6 +250,8 @@ class RaidSignupView(BaseModel):
     ends_at: datetime
     size: int
     pull_reviews: bool
+    reminder_minutes: int = Field(default=0, description="How long before the start people are pinged; `0` for never.")
+    repeat_days: int = Field(default=0, description="Days until the next raid; `0` when it doesn't repeat.")
     leader_name: str
     closed: bool = Field(description="Closed by the leader, or the raid has ended.")
     cancelled: bool
@@ -276,6 +309,16 @@ class RaidSignupAnswered(BaseModel):
     status: RaidAnswer
     benched: bool = Field(description="Whether they asked to come but every seat was taken.")
     needs_spec: bool = Field(description="Whether to ask for their class and spec: none is known for this role yet.")
+
+
+class RaidSignupPing(BaseModel):
+    """People to ping about a signup. The bot is handed each one once."""
+
+    kind: Literal["reminder", "moved"] = Field(
+        description="`reminder`: the raid starts soon. `moved`: a seat opened up and they were given it."
+    )
+    signup: RaidSignupPost
+    discord_ids: list[str]
 
 
 class RaidSignupPullPost(BaseModel):

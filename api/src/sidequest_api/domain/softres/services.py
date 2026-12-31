@@ -814,6 +814,25 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
         await self._log(sheet.id, action="created", character=None, before=[], after=[], actor=creator.display_name)
         return sheet
 
+    async def copy_for_next_raid(
+        self, sheet: SoftresSheetRow, *, moved_by: timedelta, starts_at: datetime
+    ) -> SoftresSheetRow:
+        """An empty sheet with ``sheet``'s rules for the next raid of a repeating signup. The caller commits."""
+        copied = ("raid", "title", "reserves_per_player", "allow_double", "hide_reserves", "note", "hard_reserves")
+        copied += ("extra_items", "limits", "boss_plan", "require_sign_in", "unlisted", "created_by")
+        copy = SoftresSheetRow(
+            code=await self._unique_code(),
+            starts_at=starts_at,
+            locks_at=sheet.locks_at + moved_by if sheet.locks_at is not None else None,
+            **{field: getattr(sheet, field) for field in copied},
+        )
+        self.repository.session.add(copy)
+        await self.repository.session.flush()
+        await self._log(
+            copy.id, action="created", character=None, before=[], after=[], actor="Repeating raid", commit=False
+        )
+        return copy
+
     async def import_raid(
         self, creator: Member, raid: ImportedRaid, *, target: SoftresSheetRow | None = None
     ) -> SoftresSheetRow:

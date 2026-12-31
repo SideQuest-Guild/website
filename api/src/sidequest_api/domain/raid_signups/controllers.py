@@ -31,6 +31,7 @@ from sidequest_common.schemas import (
     RaidSignupAnswer,
     RaidSignupAnswered,
     RaidSignupCreate,
+    RaidSignupPing,
     RaidSignupPost,
     RaidSignupPosted,
     RaidSignupPullPost,
@@ -259,6 +260,7 @@ class RaidSignupsBotController(Controller):
     dependencies = {
         "signups_service": Provide(provide_raid_signups_service),
         "pulls_service": Provide(provide_pulls_service),
+        "softres_service": Provide(provide_softres_service),
     }
 
     @get(
@@ -276,6 +278,27 @@ class RaidSignupsBotController(Controller):
     ) -> list[RaidSignupPost]:
         _require_site_guild(guild_id, web_settings)
         return await signups_service.to_post(base_url=web_settings.BASE_URL)
+
+    @post(
+        "/due",
+        operation_id="TakeDueRaidSignupPings",
+        status_code=HTTP_200_OK,
+        summary="Take the pings that are due",
+        description=(
+            "Reminders for raids about to start, and people who were moved off the bench. Each is handed over once. "
+            "Also makes the next signup of every repeating raid that has ended."
+        ),
+        response_description="Who to ping, and about which signup.",
+    )
+    async def take_due(
+        self,
+        guild_id: GuildIdPath,
+        signups_service: NamedDependency[RaidSignupsService],
+        softres_service: NamedDependency[SoftresService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> list[RaidSignupPing]:
+        _require_site_guild(guild_id, web_settings)
+        return await signups_service.due(softres_service, base_url=web_settings.BASE_URL)
 
     @get(
         "/{signup_id:uuid}",
@@ -321,7 +344,7 @@ class RaidSignupsBotController(Controller):
         summary="Record someone's answer",
         description=(
             "Creates or replaces one person's answer. Without a class it reuses the one they last picked for that "
-            "role. When every seat is taken they go on the bench."
+            "role. When every seat is taken they go on the bench until one frees up."
         ),
         response_description="The signup with their answer, and what became of it.",
         responses={404: _NO_SIGNUP, 409: _NOT_OPEN},
@@ -344,7 +367,7 @@ class RaidSignupsBotController(Controller):
         operation_id="DeleteRaidSignupAnswer",
         status_code=HTTP_200_OK,
         summary="Remove someone's answer",
-        description="Takes the person off the signup.",
+        description="Takes the person off the signup. Their seat goes to whoever is waiting for one.",
         response_description="The signup without them.",
         responses={404: _NO_SIGNUP, 409: _NOT_OPEN},
     )

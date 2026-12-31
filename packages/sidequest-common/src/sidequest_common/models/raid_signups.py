@@ -68,6 +68,14 @@ class RaidSignup(UUIDAuditBase):
     size: Mapped[int] = mapped_column(Integer)
     """Seats. Whoever signs up after they're taken goes to the bench."""
     pull_reviews: Mapped[bool] = mapped_column(Boolean, default=False)
+    reminder_minutes: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    """How long before the start everyone coming is pinged; 0 for never."""
+    remind_at: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
+    """When the next reminder is due. Cleared as the bot takes it, so it's never sent twice."""
+    repeat_days: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    """Days until the next raid; 0 for a single one. It moves to the next signup when that one is made."""
+    timezone: Mapped[str | None] = mapped_column(String(64), default=None)
+    """The leader's IANA time zone, so a repeated raid keeps its local start time when the clocks change."""
     created_by: Mapped[int] = mapped_column(ForeignKey("member.id", ondelete="CASCADE"), index=True)
     leader_name: Mapped[str] = mapped_column(Text)
     closed: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -97,6 +105,12 @@ class RaidSignupEntry(UUIDAuditBase):
     spec: Mapped[str | None] = mapped_column(String(20), default=None)
     number: Mapped[int] = mapped_column(Integer)
     """Their place in the order people answered; kept when they change their answer."""
+    waiting_since: Mapped[datetime | None] = mapped_column(DateTimeUTC(timezone=True), default=None)
+    """Set while they're on the bench only because every seat was taken. The longest waiting gets the next one."""
+    wanted: Mapped[str | None] = mapped_column(String(10), default=None)
+    """The answer they get along with a seat: ``going`` or ``late``."""
+    tell_moved: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    """They were given a seat and the bot hasn't pinged them about it yet."""
 
 
 class RaidSignupPull(UUIDAuditBase):
