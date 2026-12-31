@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 (2026-12-31)
 
 - **Raid signups in Discord.** Post one in any server with the bot, for a soft reserve sheet or an MS > OS raid. People
   answer with a button for their role, or Bench, Late, Tentative or Absence, and the site shows who's coming.
