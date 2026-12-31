@@ -1,6 +1,13 @@
 // Fixture data for the mocked API, typed against the site's own response shapes (src/scripts/api.ts) so a schema
 // change that the pages depend on breaks the build here too. Times are relative to now so "upcoming" stays upcoming.
-import type { DiscordServers, RaidAnswer, RaidRole, RaidSignup, SignupPerson } from "../src/scripts/raid-signups";
+import type {
+  DiscordServers,
+  RaidAnswer,
+  RaidRole,
+  RaidSignup,
+  ServerRaids,
+  SignupPerson,
+} from "../src/scripts/raid-signups";
 import type {
   Achievement,
   AchievementCategory,
@@ -4099,6 +4106,8 @@ export const SOFTRES_DISCORD_REQUESTED: SoftresDiscord = {
 
 // ——— Raid signups in Discord servers ———
 
+export const RAIDS_PAGE_ID = "0d1c2b3a-4f5e-4a6b-8c7d-9e0f1a2b3c4d";
+
 export const DISCORD_SERVERS: DiscordServers = {
   invite_url: "https://discord.com/oauth2/authorize?client_id=1&scope=bot+applications.commands&permissions=347136",
   servers: [
@@ -4121,7 +4130,9 @@ export const DISCORD_SERVERS: DiscordServers = {
         organizer_role_ids: ["8001"],
         pull_reviews: "chosen",
         pull_channel_id: null,
+        raids_page: true,
       },
+      raids_page_id: RAIDS_PAGE_ID,
     },
     {
       id: "777001",
@@ -4136,7 +4147,9 @@ export const DISCORD_SERVERS: DiscordServers = {
         organizer_role_ids: [],
         pull_reviews: "all",
         pull_channel_id: null,
+        raids_page: false,
       },
+      raids_page_id: null,
     },
   ],
 };
@@ -4174,6 +4187,7 @@ export const RAID_SIGNUP: RaidSignup = {
   assistants: [{ id: "helper-1", name: "Pure Slav", person_id: "person-7" }],
   closed: false,
   cancelled: false,
+  raids_page_id: RAIDS_PAGE_ID,
   message_url: "https://discord.com/channels/777000/9001/5555",
   post_error: null,
   can_manage: true,
@@ -4186,6 +4200,51 @@ export const RAID_SIGNUP: RaidSignup = {
     signedUp(5, "Idio", "late", "healer", "druid", "Restoration"),
     signedUp(6, "Trev - Kaz with a very long Discord nickname", "going", "ranged", "hunter", "Marksmanship"),
     signedUp(7, "Pure Slav", "absent", null, null, null),
+  ],
+};
+
+const raidRow = {
+  raid_name: "Hyjal Summit",
+  channel_name: "hyjal",
+  leader_name: "Legs",
+  loot: "msos",
+  size: 20,
+  max_tanks: 2,
+  max_healers: 2,
+  max_dps: null,
+  tanks: 1,
+  healers: 2,
+  dps: 3,
+  coming: 6,
+  closed: false,
+  cancelled: false,
+} as const;
+
+export const SERVER_RAIDS: ServerRaids = {
+  server_name: "Pures Pugs",
+  raids: [
+    {
+      ...raidRow,
+      id: "raid-now",
+      title: "Barrow Deeps before bed",
+      raid_name: "Barrow Deeps",
+      starts_at: new Date(Date.now() - 3_600_000).toISOString(),
+      ends_at: new Date(Date.now() + 7_200_000).toISOString(),
+    },
+    { ...raidRow, id: RAID_SIGNUP.id, title: RAID_SIGNUP.title, starts_at: inDays(1, 23), ends_at: inDays(2, 2) },
+    {
+      ...raidRow,
+      id: "raid-full",
+      title: "Saturday's very long Onyxia title that somebody typed all the way to the limit of the box, forty",
+      raid_name: "Onyxia's Lair",
+      channel_name: null,
+      loot: "softres",
+      size: 6,
+      closed: true,
+      starts_at: inDays(4),
+      ends_at: inDays(4, 23),
+    },
+    { ...raidRow, id: "raid-off", title: "Called off", cancelled: true, starts_at: inDays(5), ends_at: inDays(5, 23) },
   ],
 };
 

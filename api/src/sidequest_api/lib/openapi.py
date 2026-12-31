@@ -248,8 +248,9 @@ TAG_GROUPS: dict[str, dict[str, str]] = {
     },
     "Raid signups": {
         "Raid signups": (
-            "Raid signups the bot posts in any Discord server it's in. Anyone with a signup's link may read it; "
-            "posting one needs Manage Server, or an organizer role, in that server."
+            "Raid signups the bot posts in any Discord server it's in. Anyone with a signup's link may read it, or "
+            "with the link to a server's page, all its upcoming raids. Posting one needs Manage Server, or an "
+            "organizer role, in that server."
         ),
         "Discord servers": (
             "The servers with the bot that the signed-in person may post in or manage, and their settings. Changing "

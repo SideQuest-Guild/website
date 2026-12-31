@@ -101,6 +101,21 @@
   color: var(--error);
 }
 
+/* ——— /servers/raids/ ——— */
+.server-raid .signup-counts {
+  gap: 2px 20px;
+  margin: 0 16px 16px 62px;
+  font-size: 15px;
+}
+.server-raid[data-cancelled] .quest-name {
+  text-decoration: line-through;
+}
+@media (max-width: 560px) {
+  .server-raid .signup-counts {
+    margin-left: 50px;
+  }
+}
+
 /* ——— Roster ——— */
 .signup-roster {
   display: grid;

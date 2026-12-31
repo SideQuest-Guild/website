@@ -69,6 +69,11 @@ import "../../styles/room-signups.css";
     ["all", "For every raid signed up here"],
   ];
 
+  /** Hidden rather than left out while the page is off, so saving can bring it back. */
+  function raidsLinkHtml({ raids_page_id: page }: DiscordServer): string {
+    return `<a class="btn-quiet" data-raids href="/servers/raids/?id=${page ?? ""}"${page ? "" : " hidden"}>Upcoming raids</a>`;
+  }
+
   function serverHtml(server: DiscordServer): string {
     const { settings, id } = server;
     const icon = server.icon_url
@@ -78,7 +83,10 @@ import "../../styles/room-signups.css";
     if (!server.can_manage) {
       return `<div class="server">${head}
         <p class="aside">You can post signups here. Only people with Manage Server can change its settings.</p>
-        <div class="form-actions"><a class="btn-quiet" href="/signups/?server=${id}">New signup</a></div>
+        <div class="form-actions">
+          <a class="btn-quiet" href="/signups/?server=${id}">New signup</a>
+          ${raidsLinkHtml(server)}
+        </div>
       </div>`;
     }
     const modes = PULL_MODES.map(
@@ -102,6 +110,10 @@ import "../../styles/room-signups.css";
         <label class="field-check">
           <input type="checkbox" name="signups"${settings.signups_enabled ? " checked" : ""} />
           Allow raid signups here
+        </label>
+        <label class="field-check">
+          <input type="checkbox" name="raids-page"${settings.raids_page ? " checked" : ""} />
+          Show upcoming raids to anyone with the page's link
         </label>
         <div class="field">
           <label for="channel-${id}">Usual channel</label>
@@ -128,6 +140,7 @@ import "../../styles/room-signups.css";
       <div class="form-actions">
         <button type="submit" class="btn">Save</button>
         <a class="btn-quiet" href="/signups/?server=${id}">New signup</a>
+        ${raidsLinkHtml(server)}
       </div>
       <p class="status" role="status" aria-live="polite"></p>
     </form>`;
@@ -142,6 +155,7 @@ import "../../styles/room-signups.css";
       organizer_role_ids: data.getAll("roles") as string[],
       pull_reviews: text(`pulls-${form.dataset.server}`) as PullReviewMode,
       pull_channel_id: text("pull-channel"),
+      raids_page: data.has("raids-page"),
     };
   }
 
@@ -193,7 +207,13 @@ import "../../styles/room-signups.css";
         void (async () => {
           try {
             const body = JSON.stringify(settingsFrom(form));
-            await apiFetch(`/api/servers/${form.dataset.server}`, { method: "PATCH", body, signal });
+            const url = `/api/servers/${form.dataset.server}`;
+            const { raids_page_id: page } = await apiFetch<DiscordServer>(url, { method: "PATCH", body, signal });
+            const raids = form.querySelector<HTMLAnchorElement>("[data-raids]");
+            if (raids) {
+              raids.hidden = !page;
+              raids.href = `/servers/raids/?id=${page ?? ""}`;
+            }
             saved.textContent = "Saved.";
           } catch (err) {
             saved.dataset.tone = "error";

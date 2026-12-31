@@ -108,7 +108,12 @@ async def test_only_a_server_manager_changes_its_settings(
     changes = {"pull_reviews": "all", "pull_channel_id": "9002", "organizer_role_ids": [ROLE]}
     saved = await member_client.patch(url, json=changes)
     assert saved.status_code == 200, saved.text
-    assert saved.json()["settings"] == {"signups_enabled": True, "signup_channel_id": None, **changes}
+    assert saved.json()["settings"] == {
+        "signups_enabled": True,
+        "signup_channel_id": None,
+        "raids_page": True,
+        **changes,
+    }
     assert await _report(member_client) == saved.json()["settings"], "the bot is told the settings, and keeps them"
 
     assert (await member_client.patch(url, json={"pull_channel_id": "1"})).status_code == 400
@@ -129,6 +134,101 @@ async def test_a_server_that_removed_the_bot_is_gone(
     await login_as(member_client, discord_state, discord_id=MANAGER)
     assert (await member_client.get("/api/servers")).json()["servers"] == []
     assert (await member_client.post("/api/raid-signups", json=_signup())).status_code == 404
+
+
+# --- A server's upcoming raids -----------------------------------------------------------------------------------
+
+
+async def _posted(client: AsyncTestClient, signup: dict) -> dict:
+    """The bot's answer that ``signup`` is up in Discord, and what it was given to post."""
+    url = f"{SITE}/{signup['id']}"
+    done = await client.post(f"{url}/posted", json={"version": 1, "message_id": "5555"}, headers=BOT)
+    assert done.status_code < 300, done.text
+    return (await client.get(url, headers=BOT)).json()
+
+
+async def test_a_server_page_lists_its_raids_that_are_not_over_with_counts_but_no_names(
+    member_client: AsyncTestClient[Litestar],
+    discord_state: dict,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+):
+    now = datetime.now(UTC)
+    later = await _make(
+        member_client, discord_state, title="Later", starts_at=(now + timedelta(days=9)).isoformat(), max_tanks=1
+    )
+    soon = await _make(member_client, discord_state, title="Soon", size=10)
+    started = await _make(member_client, discord_state, title="Under way")
+    over = await _make(member_client, discord_state, title="Over")
+    called_off = await _make(
+        member_client, discord_state, title="Called off", starts_at=(now + timedelta(days=10)).isoformat()
+    )
+    unposted = await _make(member_client, discord_state, title="Not in Discord yet")
+    await _report(member_client, 777_001, name="Someone Else's")
+    elsewhere = await _make(member_client, discord_state, title="Elsewhere", server_id="777001")
+    for signup in (later, soon, started, over, called_off, elsewhere):
+        post = await _posted(member_client, signup)
+    assert post["raids_page_id"] != later["raids_page_id"], "each server has its own page"
+    await member_client.patch(f"/api/raid-signups/{called_off['id']}", json={"cancelled": True})
+    for raider, changes in {
+        1: {"role": "tank"},
+        2: {"role": "healer"},
+        3: {"role": "melee"},
+        4: {"role": "ranged", "status": "late"},
+        5: {"role": None, "status": "late"},
+        6: {"role": None, "status": "bench"},
+        7: {"role": None, "status": "absent"},
+    }.items():
+        assert (await _answer(member_client, soon["id"], raider, **changes)).status_code == 200
+    async with db_sessionmaker() as session:
+        for title, hours in {"Under way": 1, "Over": 4}.items():
+            moved = update(RaidSignup).where(RaidSignup.title == title).values(starts_at=now - timedelta(hours=hours))
+            await session.execute(moved)
+        await session.commit()
+
+    member_client.cookies.clear()
+    page = await member_client.get(f"/api/raid-signups/servers/{later['raids_page_id']}")
+    assert page.status_code == 200, page.text
+    body = page.json()
+    assert body["server_name"] == "Pures Pugs"
+    assert [(raid["title"], raid["cancelled"]) for raid in body["raids"]] == [
+        ("Under way", False),
+        ("Soon", False),
+        ("Later", False),
+        ("Called off", True),
+    ]
+    counts = {key: body["raids"][1][key] for key in ("tanks", "healers", "dps", "coming", "size", "channel_name")}
+    assert counts == {"tanks": 1, "healers": 1, "dps": 2, "coming": 5, "size": 10, "channel_name": "signups"}
+    assert body["raids"][2]["coming"] == 0
+    assert "Raider" not in page.text
+    assert unposted["title"] not in page.text
+
+
+async def test_only_the_link_opens_a_server_page_and_its_admins_can_turn_it_off(
+    member_client: AsyncTestClient[Litestar],
+    discord_state: dict,
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+):
+    signup = await _make(member_client, discord_state)
+    post = await _posted(member_client, signup)
+    page = f"/api/raid-signups/servers/{signup['raids_page_id']}"
+    assert post["raids_url"].endswith(f"/servers/raids/?id={signup['raids_page_id']}")
+    listing = (await member_client.get("/api/servers")).json()["servers"][0]
+    assert listing["raids_page_id"] == signup["raids_page_id"]
+    assert (await member_client.get(f"/api/raid-signups/servers/{ELSEWHERE}")).status_code == 404
+    assert (await member_client.get(f"/api/raid-signups/servers/{uuid4()}")).status_code == 404
+
+    off = await member_client.patch(f"/api/servers/{ELSEWHERE}", json={"raids_page": False})
+    assert (off.json()["settings"]["raids_page"], off.json()["raids_page_id"]) == (False, None)
+    assert (await member_client.get(page)).status_code == 404
+    post = (await member_client.get(f"{SITE}/{signup['id']}", headers=BOT)).json()
+    assert (post["raids_page_id"], post["raids_url"]) == (None, None)
+
+    await member_client.patch(f"/api/servers/{ELSEWHERE}", json={"raids_page": True})
+    assert (await member_client.get(page)).status_code == 200, "the old link works again"
+    async with db_sessionmaker() as session:
+        await session.execute(update(DiscordServer).values(seen_at=datetime.now(UTC) - timedelta(hours=2)))
+        await session.commit()
+    assert (await member_client.get(page)).status_code == 404
 
 
 # --- Making signups ----------------------------------------------------------------------------------------------

@@ -40,6 +40,7 @@ from sidequest_common.schemas import (
     RaidSignupPullPost,
     RaidSignupUpdate,
     RaidSignupView,
+    ServerRaids,
 )
 from sidequest_common.settings import WebSettings
 
@@ -48,6 +49,7 @@ _SignupIdPath = Annotated[UUID, Parameter(description="The signup's ID.")]
 _PersonIdPath = Annotated[UUID, Parameter(description="The person's answer on the signup.")]
 _DiscordIdPath = Annotated[int, Parameter(description="The person's Discord user ID.")]
 _NO_SERVER = ResponseSpec(None, description="The bot isn't in that server.")
+_NO_RAIDS_PAGE = ResponseSpec(None, description="Unknown page ID, or the server turned its page off.")
 _NOT_A_MANAGER = ResponseSpec(None, description="You don't have Manage Server in that server.")
 _NOT_AN_ORGANIZER = ResponseSpec(None, description="You may not post signups there, or you don't run that sheet.")
 _NO_SIGNUP = ResponseSpec(None, description="Unknown signup ID.")
@@ -156,6 +158,27 @@ class RaidSignupsController(Controller):
         web_settings: NamedDependency[WebSettings],
     ) -> list[RaidSignupView]:
         return await signups_service.for_member(authenticated_member, base_url=web_settings.BASE_URL)
+
+    @get(
+        "/servers/{page_id:uuid}",
+        operation_id="ListServerRaids",
+        summary="List a server's upcoming raids",
+        description=(
+            "Every raid posted in one Discord server that isn't over, with how many seats are taken. Anyone with the "
+            "page's link may read it, unless the server's admins turned it off. `raids_page_id` on a signup or a "
+            "server holds the ID."
+        ),
+        response_description="The server's raids.",
+        responses={404: _NO_RAIDS_PAGE},
+    )
+    async def list_for_server(
+        self,
+        page_id: Annotated[UUID, Parameter(description="The page's ID, which isn't the Discord server's.")],
+        signups_service: NamedDependency[RaidSignupsService],
+        servers_service: NamedDependency[DiscordServersService],
+    ) -> ServerRaids:
+        server = await servers_service.with_raids_page(page_id)
+        return ServerRaids(server_name=server.name, raids=await signups_service.for_server(server))
 
     @get(
         "/{signup_id:uuid}",

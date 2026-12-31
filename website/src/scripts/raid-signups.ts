@@ -11,6 +11,7 @@ export type ServerSettings = {
   organizer_role_ids: string[];
   pull_reviews: PullReviewMode;
   pull_channel_id: string | null;
+  raids_page: boolean;
 };
 export type DiscordServer = {
   id: string;
@@ -20,6 +21,7 @@ export type DiscordServer = {
   channels: Named[];
   roles: Named[];
   settings: ServerSettings;
+  raids_page_id: string | null;
 };
 export type DiscordServers = { invite_url: string | null; servers: DiscordServer[] };
 
@@ -59,12 +61,28 @@ export type RaidSignup = RoleLimits & {
   assistants: SignupAssistant[];
   closed: boolean;
   cancelled: boolean;
+  raids_page_id: string | null;
   message_url: string | null;
   post_error: string | null;
   can_manage: boolean;
   can_assist: boolean;
   people: SignupPerson[];
 };
+/** How many people have a seat, late ones included, and out of how many. */
+type Seats = RoleLimits & { tanks: number; healers: number; dps: number; coming: number; size: number };
+export type ServerRaid = Seats & {
+  id: string;
+  title: string;
+  raid_name: string | null;
+  channel_name: string | null;
+  leader_name: string;
+  loot: "softres" | "msos";
+  starts_at: string;
+  ends_at: string;
+  closed: boolean;
+  cancelled: boolean;
+};
+export type ServerRaids = { server_name: string; raids: ServerRaid[] };
 export type SignupCreate = RoleLimits & {
   server_id: string;
   channel_id: string;
@@ -106,15 +124,26 @@ export function roleLimits(prefix: string): RoleLimits {
   return { max_tanks: read("tanks"), max_healers: read("healers"), max_dps: read("dps") };
 }
 
-/** How many of each role have a seat, out of how many: "Tanks 2/2", "DPS 9". */
-export function countsHtml(signup: RaidSignup): string {
+/** The seats taken on a signup, counted from its people. */
+export function countSeats(signup: RaidSignup): Seats {
   const seated = signup.people.filter(isSeated);
   const count = (...roles: RaidRole[]) => seated.filter(({ role }) => role && roles.includes(role)).length;
+  return {
+    ...signup,
+    tanks: count("tank"),
+    healers: count("healer"),
+    dps: count("melee", "ranged"),
+    coming: seated.length,
+  };
+}
+
+/** How many of each role have a seat, out of how many: "Tanks 2/2", "DPS 9". */
+export function countsHtml(seats: Seats): string {
   const groups: [string, number, number | null][] = [
-    ["Tanks", count("tank"), signup.max_tanks],
-    ["Healers", count("healer"), signup.max_healers],
-    ["DPS", count("melee", "ranged"), signup.max_dps],
-    ["Everyone", seated.length, signup.size],
+    ["Tanks", seats.tanks, seats.max_tanks],
+    ["Healers", seats.healers, seats.max_healers],
+    ["DPS", seats.dps, seats.max_dps],
+    ["Everyone", seats.coming, seats.size],
   ];
   return groups
     .map(([label, taken, limit]) => {

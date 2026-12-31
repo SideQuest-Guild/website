@@ -1,4 +1,4 @@
-import { DISCORD_SERVERS, MEMBER, OFFICER, RAID_SIGNUP, SOFTRES_SHEET } from "./data";
+import { DISCORD_SERVERS, MEMBER, OFFICER, RAID_SIGNUP, RAIDS_PAGE_ID, SOFTRES_SHEET } from "./data";
 import { expect, test } from "./fixtures";
 import type { RaidSignup, SignupCreate } from "../src/scripts/raid-signups";
 
@@ -242,10 +242,14 @@ test("a server manager chooses who posts and which raids get pull reviews", asyn
   let saved: object | null = null;
   await page.route("**/api/servers/777000", (route) => {
     saved = route.request().postDataJSON() as object;
-    return route.fulfill({ json: DISCORD_SERVERS.servers[0] });
+    return route.fulfill({ json: { ...DISCORD_SERVERS.servers[0], raids_page_id: null } });
   });
   await page.goto("/servers/");
   const managed = page.locator('[data-server="777000"]');
+  const raids = page.getByRole("link", { name: "Upcoming raids" });
+  await expect(raids, "only the server with its page on").toHaveCount(1);
+  await expect(raids).toHaveAttribute("href", `/servers/raids/?id=${RAIDS_PAGE_ID}`);
+  await managed.getByLabel("Show upcoming raids to anyone with the page's link").uncheck();
   await managed.getByLabel("Trusted").check();
   await managed.getByLabel("For every raid signed up here").check();
   await managed.getByLabel("Post them in").selectOption({ label: "#pull-reviews" });
@@ -257,8 +261,41 @@ test("a server manager chooses who posts and which raids get pull reviews", asyn
     organizer_role_ids: ["8001", "8002"],
     pull_reviews: "all",
     pull_channel_id: "9002",
+    raids_page: false,
   });
+  await expect(raids).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Save" })).toHaveCount(1);
+});
+
+test("a signup leads to its server's upcoming raids, open to anyone with the link", async ({ page, site }) => {
+  site.signIn(null);
+  await page.goto(`/signups/?id=${RAID_SIGNUP.id}`);
+  await page.getByRole("link", { name: "All raids in this server" }).click();
+  await expect(page).toHaveURL(`/servers/raids/?id=${RAIDS_PAGE_ID}`);
+  await expect(page.getByRole("heading", { name: "Pures Pugs" })).toBeVisible();
+  const raids = page.locator(".server-raid");
+  await expect(raids).toHaveCount(4);
+  await expect(raids.nth(0)).toContainText("Under way");
+  await expect(raids.nth(1)).toContainText("Hyjal Summit · led by Legs · #hyjal · MS > OS");
+  await expect(raids.nth(1).locator("li")).toHaveText(["Tanks1/2", "Healers2/2", "DPS3", "Everyone6/20"]);
+  await expect(raids.nth(2)).toContainText("Signups closed");
+  await expect(raids.nth(3)).toContainText("Cancelled");
+  await expect(raids.nth(3).locator("li")).toHaveCount(0);
+  await raids.nth(1).getByRole("link").click();
+  await expect(page.locator("#signup-title")).toHaveText(RAID_SIGNUP.title);
+});
+
+test("a server's raids page says when there are none, or when it's turned off", async ({ page }) => {
+  const url = `**/api/raid-signups/servers/${RAIDS_PAGE_ID}`;
+  await page.route(url, (route) => route.fulfill({ json: { server_name: "Pures Pugs", raids: [] } }));
+  await page.goto(`/servers/raids/?id=${RAIDS_PAGE_ID}`);
+  await expect(page.getByText("No raids coming up.")).toBeVisible();
+
+  const detail = "This page doesn't exist, or the server turned it off";
+  await page.route(url, (route) => route.fulfill({ status: 404, json: { detail } }));
+  await page.reload();
+  await expect(page.locator("#server-raids-status")).toHaveText(detail);
+  await expect(page.locator("#server-raids")).toBeHidden();
 });
 
 test("a sheet shows who signed up in Discord", async ({ page, site }) => {

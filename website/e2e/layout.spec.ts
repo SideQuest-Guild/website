@@ -15,6 +15,7 @@ import {
   PVP_MATCHES,
   QUESTS,
   RAID_SIGNUP,
+  RAIDS_PAGE_ID,
   RECIPES,
   SOFTRES_SHEET,
 } from "./data";
@@ -64,6 +65,7 @@ const PAGES = [
   { name: "signups", path: "/signups/" },
   { name: "signup", path: `/signups/?id=${RAID_SIGNUP.id}` },
   { name: "servers", path: "/servers/" },
+  { name: "server raids", path: `/servers/raids/?id=${RAIDS_PAGE_ID}` },
   { name: "pulls", path: "/pulls/" },
   { name: "pull review", path: `/pulls/pull/?id=${PULL_DETAIL.id}` },
   { name: "account", path: "/account/" },

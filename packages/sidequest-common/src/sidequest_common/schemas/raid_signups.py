@@ -124,6 +124,9 @@ class DiscordServerSettings(BaseModel):
     pull_channel_id: str | None = Field(
         default=None, description="Where pull reviews are posted; `null` for the signup's own channel."
     )
+    raids_page: bool = Field(
+        default=True, description="Whether anyone with its link may see a page of the server's upcoming raids."
+    )
 
 
 class DiscordServerSettingsUpdate(BaseModel):
@@ -134,6 +137,7 @@ class DiscordServerSettingsUpdate(BaseModel):
     organizer_role_ids: list[str] | None = Field(default=None, max_length=25)
     pull_reviews: PullReviewMode | None = None
     pull_channel_id: str | None = None
+    raids_page: bool | None = None
 
 
 class DiscordServerView(BaseModel):
@@ -146,6 +150,9 @@ class DiscordServerView(BaseModel):
     channels: list[DiscordNamed]
     roles: list[DiscordNamed] = Field(description="Empty unless `can_manage`.")
     settings: DiscordServerSettings
+    raids_page_id: UUID | None = Field(
+        default=None, description="The ID of its page of upcoming raids; `null` when that's turned off."
+    )
 
 
 class DiscordServerList(BaseModel):
@@ -285,6 +292,9 @@ class RaidSignupView(BaseModel):
     assistants: list[RaidSignupAssistantView] = Field(default_factory=list)
     closed: bool = Field(description="Closed by the leader, or the raid has ended.")
     cancelled: bool
+    raids_page_id: UUID | None = Field(
+        default=None, description="The ID of the server's page of upcoming raids; `null` when that's turned off."
+    )
     message_url: str | None = Field(description="The post in Discord; `null` until the bot has posted it.")
     post_error: str | None = Field(description="Why the bot couldn't post it, for its leader.")
     can_manage: bool = Field(default=False, description="Whether you lead this raid or manage its server.")
@@ -303,6 +313,37 @@ class RaidSignupPost(RaidSignupView):
     attending_ids: list[str] = Field(description="Discord IDs of everyone going or late, for a ping.")
     url: str = Field(description="The signup's page on the site.")
     softres_url: str | None
+    raids_url: str | None = Field(default=None, description="The server's page of upcoming raids, if it has one.")
+
+
+class ServerRaid(BaseModel):
+    """One upcoming raid on a server's page: how full it is, without anyone's name but the leader's."""
+
+    id: UUID
+    title: str
+    raid_name: str | None
+    channel_name: str | None
+    leader_name: str
+    loot: SignupLoot
+    starts_at: datetime
+    ends_at: datetime
+    size: int
+    max_tanks: int | None
+    max_healers: int | None
+    max_dps: int | None
+    tanks: int = Field(description="Tanks with a seat, late ones included, as in the other counts.")
+    healers: int
+    dps: int = Field(description="Melee and ranged together.")
+    coming: int = Field(description="Everyone with a seat, whatever their role.")
+    closed: bool
+    cancelled: bool
+
+
+class ServerRaids(BaseModel):
+    """A server's upcoming raids."""
+
+    server_name: str
+    raids: list[ServerRaid] = Field(description="Soonest first, with those under way.")
 
 
 class RaidSignupPosted(BaseModel):

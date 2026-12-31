@@ -40,6 +40,9 @@ class DiscordServer(UUIDAuditBase):
     """``off``, ``chosen`` (only raids whose signup asks for them) or ``all`` (every raid signed up there)."""
     pull_channel_id: Mapped[int | None] = mapped_column(BigInteger, default=None)
     """Where pull reviews go; ``null`` for the signup's own channel."""
+    raids_page: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    """Whether anyone with its link may see a page of the server's upcoming raids. The link holds this row's ``id``, not
+    ``guild_id``, which others can find out."""
 
 
 class RaidSignup(UUIDAuditBase):

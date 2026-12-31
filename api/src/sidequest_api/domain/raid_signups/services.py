@@ -39,6 +39,7 @@ from sidequest_common.schemas import (
     RaidSignupPullPost,
     RaidSignupView,
     ReviewStatus,
+    ServerRaid,
     WowClass,
     role_limit_field,
 )
@@ -69,6 +70,7 @@ PULL_POST_WINDOW = timedelta(hours=6)
 MAX_PULL_POSTS = 5
 REPEAT_WINDOW = timedelta(days=7)
 """How long after a repeating raid its next signup is still made, if the bot was away or the leader lost access."""
+MAX_SERVER_RAIDS = 100
 SEATED = (RaidAnswer.GOING.value, RaidAnswer.LATE.value)
 ROLE_LIMITS = ("max_tanks", "max_healers", "max_dps")
 
@@ -110,6 +112,7 @@ class DiscordServersService(SQLAlchemyAsyncRepositoryService[DiscordServer]):
                 "organizer_role_ids": server.organizer_role_ids,
                 "pull_reviews": server.pull_reviews,
                 "pull_channel_id": str(server.pull_channel_id) if server.pull_channel_id else None,
+                "raids_page": server.raids_page,
             }
         )
 
@@ -143,6 +146,19 @@ class DiscordServersService(SQLAlchemyAsyncRepositoryService[DiscordServer]):
             raise NotFoundException(msg)
         return server
 
+    @staticmethod
+    def raids_page_id(server: DiscordServer | None) -> UUID | None:
+        """The ID in the link to the server's page of upcoming raids, or ``None`` when it has none."""
+        return server.id if server is not None and server.raids_page else None
+
+    async def with_raids_page(self, page_id: UUID) -> DiscordServer:
+        """The server whose page of upcoming raids this is. 404 when it's turned off or the bot has left."""
+        server = await self.get_one_or_none(id=page_id)
+        if server is None or not server.raids_page or server.seen_at < datetime.now(UTC) - SERVER_GONE_AFTER:
+            msg = "This page doesn't exist, or the server turned it off"
+            raise NotFoundException(msg)
+        return server
+
     def view(self, server: DiscordServer, discord_id: int) -> DiscordServerView:
         """``server`` as this Discord user may see it."""
         manages = self.manages(server, discord_id)
@@ -155,6 +171,7 @@ class DiscordServersService(SQLAlchemyAsyncRepositoryService[DiscordServer]):
             channels=[DiscordNamed.model_validate(channel) for channel in server.channels],
             roles=[DiscordNamed.model_validate(role) for role in server.roles] if manages else [],
             settings=self.settings(server),
+            raids_page_id=self.raids_page_id(server),
         )
 
     async def for_member(self, member: Member) -> list[DiscordServerView]:
@@ -281,6 +298,7 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         answers = {entry.discord_id: entry.id for entry in entries}
         assistants = await self._assistants(signup)
         channels = {channel["id"]: channel["name"] for channel in server.channels} if server is not None else {}
+        raids_page_id = DiscordServersService.raids_page_id(server)
         ends_at = self.ends_at(signup)
         message_url = None
         if signup.message_id is not None:
@@ -312,6 +330,7 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
             ],
             closed=signup.closed or datetime.now(UTC) >= ends_at,
             cancelled=signup.cancelled,
+            raids_page_id=raids_page_id,
             message_url=message_url,
             post_error=signup.post_error,
             people=[RaidSignupPerson.model_validate(entry) for entry in entries],
@@ -323,6 +342,7 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
             version=signup.version,
             url=f"{base_url}/signups/?id={signup.id}",
             softres_url=f"{base_url}/softres/sheet/?id={code}" if code else None,
+            raids_url=f"{base_url}/servers/raids/?id={raids_page_id}" if raids_page_id else None,
         )
 
     async def view(self, signup: RaidSignup, member: Member | None, *, base_url: str) -> RaidSignupView:
@@ -360,6 +380,58 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         )
         signups = await self.repository.session.scalars(statement)
         return [await self.view(signup, member, base_url=base_url) for signup in signups.all()]
+
+    async def for_server(self, server: DiscordServer) -> list[ServerRaid]:
+        """The raids posted in ``server`` that aren't over, soonest first, each with how many seats are taken."""
+        session = self.repository.session
+        now = datetime.now(UTC)
+        statement = (
+            select(RaidSignup)
+            .where(
+                RaidSignup.guild_id == server.guild_id,
+                RaidSignup.message_id.is_not(None),
+                RaidSignup.starts_at >= now - POST_WINDOW,
+            )
+            .order_by(RaidSignup.starts_at, RaidSignup.id)
+            .limit(MAX_SERVER_RAIDS)
+        )
+        signups = [signup for signup in await session.scalars(statement) if self.ends_at(signup) > now]
+        seated = await session.execute(
+            select(RaidSignupEntry.signup_id, RaidSignupEntry.role, func.count())
+            .where(RaidSignupEntry.signup_id.in_([each.id for each in signups]), RaidSignupEntry.status.in_(SEATED))
+            .group_by(RaidSignupEntry.signup_id, RaidSignupEntry.role)
+        )
+        taken: dict[UUID, dict[str | None, int]] = {}
+        for signup_id, role, count in seated:
+            taken.setdefault(signup_id, {})[role] = count
+        channels = {channel["id"]: channel["name"] for channel in server.channels}
+        raids = []
+        for signup in signups:
+            seats = taken.get(signup.id, {})
+            raid = raid_name_and_size(signup.raid) if signup.raid else None
+            raids.append(
+                ServerRaid(
+                    id=signup.id,
+                    title=signup.title,
+                    raid_name=raid[0] if raid else None,
+                    channel_name=channels.get(str(signup.channel_id)),
+                    leader_name=signup.leader_name,
+                    loot="softres" if signup.loot == "softres" else "msos",
+                    starts_at=signup.starts_at,
+                    ends_at=self.ends_at(signup),
+                    size=signup.size,
+                    max_tanks=signup.max_tanks,
+                    max_healers=signup.max_healers,
+                    max_dps=signup.max_dps,
+                    tanks=seats.get(RaidRole.TANK.value, 0),
+                    healers=seats.get(RaidRole.HEALER.value, 0),
+                    dps=seats.get(RaidRole.MELEE.value, 0) + seats.get(RaidRole.RANGED.value, 0),
+                    coming=sum(seats.values()),
+                    closed=signup.closed,
+                    cancelled=signup.cancelled,
+                )
+            )
+        return raids
 
     # --- Making and changing ---------------------------------------------------------------------------------
 

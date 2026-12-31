@@ -604,6 +604,8 @@ from sidequest_common.schemas.raid_signups import (
     RaidSignupPullPost,
     RaidSignupUpdate,
     RaidSignupView,
+    ServerRaid,
+    ServerRaids,
     role_limit_field,
 )
 from sidequest_common.schemas.recipes import (
@@ -1521,6 +1523,8 @@ __all__ = (
     "Season",
     "SeriesRef",
     "SeriesRule",
+    "ServerRaid",
+    "ServerRaids",
     "SetXPRequest",
     "Signup",
     "SignupActivity",

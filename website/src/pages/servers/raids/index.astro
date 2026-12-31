@@ -1,0 +1,102 @@
+---
+import Room from "../../../layouts/Room.astro";
+import warRoom from "../../../../assets/rooms/war-room.webp";
+import "../../../styles/room-signups.css";
+---
+
+<Room
+  title="Upcoming raids · SideQuest"
+  description="Every raid coming up in one Discord server, and how full each one is."
+  heading="UPCOMING RAIDS"
+  art={warRoom}
+  current="signups"
+>
+  <p class="status" id="server-raids-status" role="status" aria-live="polite" data-tone="loading">
+    Loading…
+  </p>
+
+  <section class="chamber" id="server-raids" aria-labelledby="h-server-raids" hidden>
+    <h2 class="chamber-title" id="h-server-raids"></h2>
+    <p class="quest-empty" id="server-raids-empty" hidden>
+      No raids coming up.
+    </p>
+    <ul class="quest-log" id="server-raids-list"></ul>
+  </section>
+
+  <noscript>
+    <p class="aside">Enable JavaScript to see a server's raids.</p>
+  </noscript>
+</Room>
+
+<script>
+  import { ApiError, apiFetch, escapeHtml, requireElement as el } from "../../../scripts/api";
+  import { onPage } from "../../../scripts/page";
+  import { countsHtml, raidTime, type ServerRaid, type ServerRaids, signupError } from "../../../scripts/raid-signups";
+
+  const REFRESH_MS = 60_000;
+
+  function stateText(raid: ServerRaid): string {
+    if (raid.cancelled) return "Cancelled";
+    if (new Date(raid.starts_at).getTime() <= Date.now()) return "Under way";
+    if (raid.closed) return "Signups closed";
+    return raid.coming >= raid.size ? "Full" : "";
+  }
+
+  function raidHtml(raid: ServerRaid): string {
+    const facts = [
+      raid.raid_name,
+      `led by ${raid.leader_name}`,
+      raid.channel_name ? `#${raid.channel_name}` : null,
+      raid.loot === "msos" ? "MS > OS" : "Soft reserve",
+    ];
+    const state = stateText(raid);
+    return `<li class="server-raid"${raid.cancelled ? " data-cancelled" : ""}>
+      <a class="quest" href="/signups/?id=${encodeURIComponent(raid.id)}">
+        <svg class="ico ico-quest" aria-hidden="true"><use href="#i-quest"></use></svg>
+        <span>
+          <span class="quest-name">${escapeHtml(raid.title)}</span>
+          <span class="quest-meta">${escapeHtml(facts.filter(Boolean).join(" · "))}</span>
+        </span>
+        <span class="quest-when">${escapeHtml(raidTime(raid.starts_at))}${state ? `<small>${state}</small>` : ""}</span>
+      </a>
+      ${raid.cancelled ? "" : `<ul class="signup-counts">${countsHtml(raid)}</ul>`}
+    </li>`;
+  }
+
+  onPage("#server-raids-status", (signal) => {
+    const status = el("server-raids-status");
+    const url = `/api/raid-signups/servers/${encodeURIComponent(new URLSearchParams(location.search).get("id") ?? "")}`;
+    let shown = false;
+    let timer = 0;
+
+    async function refresh(): Promise<void> {
+      try {
+        if (!document.hidden || !shown) {
+          const { server_name, raids } = await apiFetch<ServerRaids>(url, { signal });
+          shown = true;
+          status.dataset.tone = "";
+          status.textContent = "";
+          document.title = `Upcoming raids in ${server_name} · SideQuest`;
+          el("h-server-raids").textContent = server_name;
+          el("server-raids-empty").hidden = raids.length > 0;
+          el("server-raids-list").innerHTML = raids.map(raidHtml).join("");
+          el("server-raids").hidden = false;
+        }
+      } catch (err) {
+        if (signal.aborted) return;
+        const gone = err instanceof ApiError && err.status === 404;
+        // A failed refresh keeps the last answer, unless the page itself is gone.
+        if (gone || !shown) {
+          el("server-raids").hidden = true;
+          status.dataset.tone = "error";
+          status.textContent = signupError(err);
+        }
+        if (gone) return;
+      }
+      timer = window.setTimeout(() => void refresh(), REFRESH_MS);
+    }
+
+    signal.addEventListener("abort", () => window.clearTimeout(timer));
+    void refresh();
+  });
+</script>

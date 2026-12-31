@@ -101,6 +101,8 @@ import {
   QUESTS,
   QUEST_SEARCH_RESULTS,
   RAID_SIGNUP,
+  RAIDS_PAGE_ID,
+  SERVER_RAIDS,
   RECIPES,
   SOFTRES_DISCORD_REQUESTED,
   SOFTRES_HISTORY,
@@ -1588,6 +1590,9 @@ export const test = base.extend<{ site: Site }>({
       }
       if (path === "/api/raid-signups/mine" && method === "GET") {
         return me ? json(route, [RAID_SIGNUP]) : json(route, { detail: "Not signed in" }, 401);
+      }
+      if (path === `/api/raid-signups/servers/${RAIDS_PAGE_ID}` && method === "GET") {
+        return json(route, SERVER_RAIDS);
       }
       if (path === `/api/raid-signups/${RAID_SIGNUP.id}` && method === "GET") {
         return json(route, { ...RAID_SIGNUP, can_manage: me !== null });

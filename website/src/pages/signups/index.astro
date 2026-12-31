@@ -51,6 +51,9 @@ import "../../styles/room-signups.css";
       <a class="btn-quiet" id="signup-calendar" target="_blank" rel="noopener">
         Add to Google Calendar
       </a>
+      <a class="btn-quiet" id="signup-raids" hidden>
+        All raids in this server
+      </a>
     </div>
     <ul class="signup-counts" id="signup-counts"></ul>
     <div id="signup-people"></div>
@@ -209,6 +212,7 @@ import "../../styles/room-signups.css";
   import { onPage } from "../../scripts/page";
   import {
     assistantsHtml,
+    countSeats,
     countsHtml,
     createSignup,
     localInput,
@@ -311,7 +315,10 @@ import "../../styles/room-signups.css";
       sheet.hidden = !next.softres_code;
       sheet.href = `/softres/sheet/?id=${encodeURIComponent(next.softres_code ?? "")}`;
       el<HTMLAnchorElement>("signup-calendar").href = calendarUrl(next);
-      el("signup-counts").innerHTML = countsHtml(next);
+      const raids = el<HTMLAnchorElement>("signup-raids");
+      raids.hidden = !next.raids_page_id;
+      raids.href = `/servers/raids/?id=${encodeURIComponent(next.raids_page_id ?? "")}`;
+      el("signup-counts").innerHTML = countsHtml(countSeats(next));
       people.innerHTML = rosterHtml(next, classes, moving && next.can_assist && !next.cancelled);
       // Cancelling one raid leaves the ones after it, so those can still be stopped.
       el("signup-leader").hidden = next.cancelled ? !(next.can_manage && next.repeat_days) : !next.can_assist;
