@@ -19,6 +19,7 @@ from sidequest_common.models import (
     Member,
     Pull,
     RaidSignup,
+    RaidSignupAssistant,
     RaidSignupEntry,
     RaidSignupPull,
     SoftresSheet,
@@ -31,6 +32,7 @@ from sidequest_common.schemas import (
     RaidAnswer,
     RaidRole,
     RaidSignupAnswered,
+    RaidSignupAssistantView,
     RaidSignupPerson,
     RaidSignupPing,
     RaidSignupPost,
@@ -40,7 +42,7 @@ from sidequest_common.schemas import (
     WowClass,
     role_limit_field,
 )
-from sidequest_common.schemas.raid_signups import MAX_SIGNUP_ENTRIES
+from sidequest_common.schemas.raid_signups import MAX_ASSISTANTS, MAX_SIGNUP_ENTRIES
 
 if TYPE_CHECKING:
     from uuid import UUID
@@ -249,6 +251,19 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         server = await self._server(signup)
         return server is not None and DiscordServersService.manages(server, discord_id)
 
+    async def _assistants(self, signup: RaidSignup) -> list[RaidSignupAssistant]:
+        statement = (
+            select(RaidSignupAssistant)
+            .where(RaidSignupAssistant.signup_id == signup.id)
+            .order_by(func.lower(RaidSignupAssistant.name), RaidSignupAssistant.discord_id)
+        )
+        return list(await self.repository.session.scalars(statement))
+
+    async def assists(self, signup: RaidSignup, discord_id: int) -> bool:
+        """Whether this Discord user may move people and close signups: an assistant, or anyone who runs ``signup``."""
+        assistants = await self._assistants(signup)
+        return any(each.discord_id == discord_id for each in assistants) or await self.runs(signup, discord_id)
+
     async def post(self, signup: RaidSignup, *, base_url: str) -> RaidSignupPost:
         """``signup`` with everything the bot needs to post it."""
         session = self.repository.session
@@ -263,6 +278,9 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         raid = raid_name_and_size(signup.raid) if signup.raid else None
         leader = await session.get(Member, signup.created_by)
         entries = await self._entries(signup)
+        answers = {entry.discord_id: entry.id for entry in entries}
+        assistants = await self._assistants(signup)
+        channels = {channel["id"]: channel["name"] for channel in server.channels} if server is not None else {}
         ends_at = self.ends_at(signup)
         message_url = None
         if signup.message_id is not None:
@@ -271,6 +289,7 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
             id=signup.id,
             server_id=str(signup.guild_id),
             server_name=server.name if server is not None else "Discord",
+            channel_name=channels.get(str(signup.channel_id)),
             title=signup.title,
             description=signup.description,
             raid=signup.raid,
@@ -287,12 +306,17 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
             reminder_minutes=signup.reminder_minutes,
             repeat_days=signup.repeat_days,
             leader_name=signup.leader_name,
+            assistants=[
+                RaidSignupAssistantView(id=each.id, name=each.name, person_id=answers.get(each.discord_id))
+                for each in assistants
+            ],
             closed=signup.closed or datetime.now(UTC) >= ends_at,
             cancelled=signup.cancelled,
             message_url=message_url,
             post_error=signup.post_error,
             people=[RaidSignupPerson.model_validate(entry) for entry in entries],
             leader_id=str(leader.discord_id) if leader is not None else "",
+            assistant_ids=[str(each.discord_id) for each in assistants],
             attending_ids=[str(entry.discord_id) for entry in entries if entry.status in SEATED],
             channel_id=str(signup.channel_id),
             message_id=str(signup.message_id) if signup.message_id is not None else None,
@@ -307,6 +331,7 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         can_manage = member is not None and await self.runs(signup, member.discord_id)
         fields = {name: getattr(post, name) for name in RaidSignupView.model_fields}
         fields["can_manage"] = can_manage
+        fields["can_assist"] = can_manage or (member is not None and str(member.discord_id) in post.assistant_ids)
         if not can_manage:
             fields["post_error"] = None
         return RaidSignupView(**fields)
@@ -323,10 +348,14 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         return [await self.view(signup, member, base_url=base_url) for signup in signups.all()]
 
     async def for_member(self, member: Member, *, base_url: str) -> list[RaidSignupView]:
-        """``member``'s own signups whose raid isn't long over, soonest first."""
+        """The signups ``member`` leads or helps with whose raid isn't long over, soonest first."""
+        helping = select(RaidSignupAssistant.signup_id).where(RaidSignupAssistant.discord_id == member.discord_id)
         statement = (
             select(RaidSignup)
-            .where(RaidSignup.created_by == member.id, RaidSignup.starts_at >= datetime.now(UTC) - POST_WINDOW)
+            .where(
+                or_(RaidSignup.created_by == member.id, RaidSignup.id.in_(helping)),
+                RaidSignup.starts_at >= datetime.now(UTC) - POST_WINDOW,
+            )
             .order_by(RaidSignup.starts_at)
         )
         signups = await self.repository.session.scalars(statement)
@@ -373,9 +402,10 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         return await self.create(signup, auto_commit=True, auto_refresh=True)
 
     async def change(self, signup_id: UUID, discord_id: int, data: RaidSignupUpdate) -> RaidSignup:
-        """Change a signup, as whoever runs it."""
+        """Change a signup, as whoever runs it. Assistants may only close and reopen it."""
         signup = await self.find(signup_id, lock=True)
-        if not await self.runs(signup, discord_id):
+        closing = data.model_fields_set == {"closed"}
+        if not await (self.assists if closing else self.runs)(signup, discord_id):
             msg = "Only the raid leader or a server manager can change this signup"
             raise PermissionDeniedException(msg)
         sent = data.model_dump(exclude_unset=True)
@@ -539,13 +569,13 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         )
 
     async def move(self, signup_id: UUID, entry_id: UUID, discord_id: int, data: RaidSignupMove) -> RaidSignup:
-        """Give someone a seat in a role, or bench them, as whoever runs the signup. No limit holds the leader back.
+        """Give someone a seat in a role, or bench them, as the leader or an assistant. No limit holds them back.
 
         A seat emptied this way isn't filled at once, so the leader can choose who gets it.
         """
         signup = await self.find(signup_id, lock=True)
-        if not await self.runs(signup, discord_id):
-            msg = "Only the raid leader or a server manager can move people"
+        if not await self.assists(signup, discord_id):
+            msg = "Only the raid leader, an assistant or a server manager can move people"
             raise PermissionDeniedException(msg)
         if signup.cancelled or datetime.now(UTC) >= self.ends_at(signup):
             msg = "This raid was cancelled" if signup.cancelled else "This raid is over"
@@ -573,6 +603,54 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         signup.version += 1
         await self.repository.session.commit()
         await self.repository.session.refresh(signup)
+        return signup
+
+    async def _run_by(self, signup_id: UUID, discord_id: int) -> RaidSignup:
+        signup = await self.find(signup_id, lock=True)
+        if not await self.runs(signup, discord_id):
+            msg = "Only the raid leader or a server manager can choose assistants"
+            raise PermissionDeniedException(msg)
+        return signup
+
+    async def add_assistant(self, signup_id: UUID, person_id: UUID, discord_id: int) -> RaidSignup:
+        """Let someone who answered the signup help run it."""
+        signup = await self._run_by(signup_id, discord_id)
+        entry = next((entry for entry in await self._entries(signup) if entry.id == person_id), None)
+        if entry is None:
+            msg = "They're no longer on this signup"
+            raise NotFoundException(msg)
+        chosen = {each.discord_id: each.name for each in await self._assistants(signup)}
+        return await self._set_assistants(signup, chosen | {entry.discord_id: entry.name})
+
+    async def remove_assistant(self, signup_id: UUID, assistant_id: UUID, discord_id: int) -> RaidSignup:
+        """Take an assistant off."""
+        signup = await self._run_by(signup_id, discord_id)
+        kept = {each.discord_id: each.name for each in await self._assistants(signup) if each.id != assistant_id}
+        return await self._set_assistants(signup, kept)
+
+    async def choose_assistants(self, signup_id: UUID, discord_id: int, people: dict[int, str]) -> RaidSignup:
+        """Make exactly ``people``, names by Discord id, the assistants."""
+        return await self._set_assistants(await self._run_by(signup_id, discord_id), people)
+
+    async def _set_assistants(self, signup: RaidSignup, people: dict[int, str]) -> RaidSignup:
+        """Save them all, without the leader, who needs no help from themselves."""
+        session = self.repository.session
+        leader = await session.get(Member, signup.created_by)
+        chosen = {each: name for each, name in people.items() if leader is None or each != leader.discord_id}
+        if len(chosen) > MAX_ASSISTANTS:
+            msg = f"A raid can have {MAX_ASSISTANTS} assistants at most"
+            raise _conflict(msg)
+        for assistant in await self._assistants(signup):
+            if assistant.discord_id in chosen:
+                assistant.name = chosen.pop(assistant.discord_id)
+            else:
+                await session.delete(assistant)
+        session.add_all(
+            RaidSignupAssistant(signup_id=signup.id, discord_id=each, name=name) for each, name in chosen.items()
+        )
+        signup.version += 1
+        await session.commit()
+        await session.refresh(signup)
         return signup
 
     async def _change_role(self, entry: RaidSignupEntry, role: RaidRole) -> None:
@@ -715,6 +793,11 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         due = self._reminder_due(following)
         following.remind_at = due if due is not None and due > now else None
         session.add(following)
+        await session.flush()
+        session.add_all(
+            RaidSignupAssistant(signup_id=following.id, discord_id=each.discord_id, name=each.name)
+            for each in await self._assistants(signup)
+        )
         signup.repeat_days = 0
         signup.post_error = None
 

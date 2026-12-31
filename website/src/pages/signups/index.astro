@@ -70,6 +70,15 @@ import "../../styles/room-signups.css";
         <button type="button" class="btn-quiet" id="signup-move" aria-pressed="false">
           Move people
         </button>
+        <button
+          type="button"
+          class="btn-quiet"
+          id="signup-toggle-assistants"
+          aria-expanded="false"
+          aria-controls="signup-assistants"
+        >
+          Assistants
+        </button>
         <button type="button" class="btn-quiet" id="signup-close">
           Close signups
         </button>
@@ -79,6 +88,13 @@ import "../../styles/room-signups.css";
         <button type="button" class="btn-quiet" id="signup-cancel">
           Cancel the raid
         </button>
+      </div>
+      <div class="form softres-form" id="signup-assistants" hidden>
+        <p class="aside">
+          Assistants can move people, close signups and ping everyone. To pick someone who hasn't signed up, use the
+          gear on the Discord post.
+        </p>
+        <div id="signup-assistant-list"></div>
       </div>
       <form class="form softres-form" id="signup-edit" hidden>
         <div class="field">
@@ -192,6 +208,7 @@ import "../../styles/room-signups.css";
   import { loadGameArt } from "../../scripts/art";
   import { onPage } from "../../scripts/page";
   import {
+    assistantsHtml,
     countsHtml,
     createSignup,
     localInput,
@@ -250,6 +267,9 @@ import "../../styles/room-signups.css";
     const cancelButton = el<HTMLButtonElement>("signup-cancel");
     const moveButton = el<HTMLButtonElement>("signup-move");
     const people = el("signup-people");
+    const assistantsToggle = el<HTMLButtonElement>("signup-toggle-assistants");
+    const assistants = el("signup-assistants");
+    const assistantList = el("signup-assistant-list");
     const stopButton = el<HTMLButtonElement>("signup-stop");
     const url = `/api/raid-signups/${encodeURIComponent(id)}`;
     let signup: RaidSignup | null = null;
@@ -267,7 +287,9 @@ import "../../styles/room-signups.css";
       el("signup-facts").textContent = [
         next.raid_name,
         `led by ${next.leader_name}`,
+        next.assistants.length ? `with ${next.assistants.map(({ name }) => name).join(", ")}` : null,
         next.server_name,
+        next.channel_name ? `#${next.channel_name}` : null,
         next.loot === "msos" ? "MS > OS" : "Soft reserve",
         repeatText(next.repeat_days),
       ]
@@ -290,12 +312,15 @@ import "../../styles/room-signups.css";
       sheet.href = `/softres/sheet/?id=${encodeURIComponent(next.softres_code ?? "")}`;
       el<HTMLAnchorElement>("signup-calendar").href = calendarUrl(next);
       el("signup-counts").innerHTML = countsHtml(next);
-      people.innerHTML = rosterHtml(next, classes, moving && next.can_manage && !next.cancelled);
+      people.innerHTML = rosterHtml(next, classes, moving && next.can_assist && !next.cancelled);
       // Cancelling one raid leaves the ones after it, so those can still be stopped.
-      el("signup-leader").hidden = !next.can_manage || (next.cancelled && !next.repeat_days);
-      for (const button of [editToggle, moveButton, closeButton, cancelButton]) button.hidden = next.cancelled;
-      if (next.cancelled) form.hidden = true;
-      stopButton.hidden = !next.repeat_days;
+      el("signup-leader").hidden = next.cancelled ? !(next.can_manage && next.repeat_days) : !next.can_assist;
+      for (const button of [moveButton, closeButton]) button.hidden = next.cancelled;
+      const changes = next.can_manage && !next.cancelled;
+      for (const button of [editToggle, assistantsToggle, cancelButton]) button.hidden = !changes;
+      if (!changes) form.hidden = assistants.hidden = true;
+      stopButton.hidden = !next.can_manage || !next.repeat_days;
+      assistantList.innerHTML = changes ? assistantsHtml(next) : "";
       closeButton.textContent = next.closed ? "Reopen signups" : "Close signups";
     }
 
@@ -303,7 +328,7 @@ import "../../styles/room-signups.css";
       window.clearTimeout(timer);
       try {
         // Redrawing would close a menu the leader has open.
-        const choosing = document.activeElement?.matches(".signup-move");
+        const choosing = document.activeElement?.matches(".signup-move, #signup-assistant");
         if (!document.hidden && !choosing) await render(await apiFetch<RaidSignup>(url, { signal }));
       } catch (err) {
         if (signal.aborted) return;
@@ -315,10 +340,10 @@ import "../../styles/room-signups.css";
       timer = window.setTimeout(() => void refresh(), posting ? POSTING_REFRESH_MS : REFRESH_MS);
     }
 
-    async function change(body: object, done: string, path = url): Promise<boolean> {
+    async function change(body: object, done: string, path = url, method = "PATCH"): Promise<boolean> {
       say(leaderStatus, "Saving…");
       try {
-        await render(await apiFetch<RaidSignup>(path, { method: "PATCH", body: JSON.stringify(body), signal }));
+        await render(await apiFetch<RaidSignup>(path, { method, body: JSON.stringify(body), signal }));
         say(leaderStatus, done);
         return true;
       } catch (err) {
@@ -400,6 +425,41 @@ import "../../styles/room-signups.css";
           menu.value = "";
           menu.disabled = false;
         });
+      },
+      { signal },
+    );
+    assistantsToggle.addEventListener(
+      "click",
+      () => {
+        assistants.hidden = !assistants.hidden;
+        assistantsToggle.setAttribute("aria-expanded", String(!assistants.hidden));
+      },
+      { signal },
+    );
+    assistantList.addEventListener(
+      "change",
+      (event) => {
+        const menu = event.target as HTMLSelectElement;
+        const name = menu.selectedOptions[0]?.textContent ?? "";
+        if (!menu.value) return;
+        menu.disabled = true;
+        const added = change({ person_id: menu.value }, `${name} can help run this raid.`, `${url}/assistants`, "POST");
+        void added.then((done) => {
+          if (done) return;
+          menu.value = "";
+          menu.disabled = false;
+        });
+      },
+      { signal },
+    );
+    assistantList.addEventListener(
+      "click",
+      (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLElement>("[data-remove]");
+        const assistant = signup?.assistants.find((each) => each.id === button?.dataset.remove);
+        if (!assistant) return;
+        const path = `${url}/assistants/${encodeURIComponent(assistant.id)}`;
+        void change({}, `${assistant.name} is no longer an assistant.`, path, "DELETE");
       },
       { signal },
     );

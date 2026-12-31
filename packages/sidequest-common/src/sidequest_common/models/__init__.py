@@ -68,7 +68,13 @@ from sidequest_common.models.moderation import ModCase, ModCaseAttachment, ModCa
 from sidequest_common.models.private_apps import PrivateAppFile
 from sidequest_common.models.pulls import Pull, PullParticipant, PullUploadAttempt
 from sidequest_common.models.pvp import BattlegroundMatch, BattlegroundScore
-from sidequest_common.models.raid_signups import DiscordServer, RaidSignup, RaidSignupEntry, RaidSignupPull
+from sidequest_common.models.raid_signups import (
+    DiscordServer,
+    RaidSignup,
+    RaidSignupAssistant,
+    RaidSignupEntry,
+    RaidSignupPull,
+)
 from sidequest_common.models.recruiting import RecruitingNeeds
 from sidequest_common.models.recruitment import GuildLogEntry, RecruitmentRecruit
 from sidequest_common.models.role_menus import RoleMenu, RoleMenuOption
@@ -154,6 +160,7 @@ __all__ = (
     "PullUploadAttempt",
     "RaidSession",
     "RaidSignup",
+    "RaidSignupAssistant",
     "RaidSignupEntry",
     "RaidSignupPull",
     "RecruitVote",

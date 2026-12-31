@@ -12,6 +12,7 @@ from sidequest_common.schemas.pulls import PullPending
 from sidequest_common.schemas.softres import SOFTRES_RAID_SLUGS
 
 MAX_SIGNUP_ENTRIES = 100
+MAX_ASSISTANTS = 10
 SIGNUP_TITLE_MAX_LENGTH = 100
 SIGNUP_DESCRIPTION_MAX_LENGTH = 1000
 
@@ -250,12 +251,21 @@ class RaidSignupPerson(BaseModel):
     spec: str | None
 
 
+class RaidSignupAssistantView(BaseModel):
+    """Someone who helps run a signup."""
+
+    id: UUID
+    name: str
+    person_id: UUID | None = Field(description="Their own answer on the signup, if they gave one.")
+
+
 class RaidSignupView(BaseModel):
     """One signup, as anyone with its link sees it."""
 
     id: UUID
     server_id: str
     server_name: str
+    channel_name: str | None = Field(default=None, description="The post's channel; `null` once the bot can't see it.")
     title: str
     description: str
     raid: str | None
@@ -272,11 +282,13 @@ class RaidSignupView(BaseModel):
     reminder_minutes: int = Field(default=0, description="How long before the start people are pinged; `0` for never.")
     repeat_days: int = Field(default=0, description="Days until the next raid; `0` when it doesn't repeat.")
     leader_name: str
+    assistants: list[RaidSignupAssistantView] = Field(default_factory=list)
     closed: bool = Field(description="Closed by the leader, or the raid has ended.")
     cancelled: bool
     message_url: str | None = Field(description="The post in Discord; `null` until the bot has posted it.")
     post_error: str | None = Field(description="Why the bot couldn't post it, for its leader.")
-    can_manage: bool = False
+    can_manage: bool = Field(default=False, description="Whether you lead this raid or manage its server.")
+    can_assist: bool = Field(default=False, description="Whether you may move people and close signups.")
     people: list[RaidSignupPerson]
 
 
@@ -287,6 +299,7 @@ class RaidSignupPost(RaidSignupView):
     message_id: str | None
     version: int
     leader_id: str = Field(description="The leader's Discord ID.")
+    assistant_ids: list[str] = Field(default_factory=list, description="The assistants' Discord IDs.")
     attending_ids: list[str] = Field(description="Discord IDs of everyone going or late, for a ping.")
     url: str = Field(description="The signup's page on the site.")
     softres_url: str | None
@@ -319,6 +332,18 @@ class RaidSignupAnswer(BaseModel):
             msg = f"{self.spec} {self.wow_class} can't sign up as {self.role}"
             raise ValueError(msg)
         return self
+
+
+class RaidSignupAssistantAdd(BaseModel):
+    """Body for making someone on the signup an assistant."""
+
+    person_id: UUID
+
+
+class RaidSignupAssistants(BaseModel):
+    """Body for setting a signup's assistants from Discord: everyone who should be one."""
+
+    people: list[DiscordNamed] = Field(max_length=MAX_ASSISTANTS)
 
 
 class RaidSignupMove(BaseModel):

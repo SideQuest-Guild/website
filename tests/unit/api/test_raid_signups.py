@@ -12,7 +12,7 @@ from sqlalchemy import select, update
 
 from sidequest_api.domain.raid_signups.services import RaidSignupsService
 from sidequest_api.domain.softres.services import SoftresService
-from sidequest_common.models import DiscordServer, Pull, RaidSignup, RaidSignupEntry, SoftresSheet
+from sidequest_common.models import DiscordServer, Pull, RaidSignup, RaidSignupAssistant, RaidSignupEntry, SoftresSheet
 from tests.conftest import GUILD_ID, TEST_API_KEY
 from tests.unit.api.conftest import login_as
 from tests.unit.api.test_pulls import _pull_payload, _upload
@@ -510,6 +510,67 @@ async def test_only_the_leader_moves_people_and_only_in_a_raid_that_is_on(
     assert (await member_client.patch(f"{url}/people/{first['id']}", json={"to": "tank"})).status_code == 409
 
 
+async def test_an_assistant_helps_run_a_raid_but_does_not_change_it(
+    member_client: AsyncTestClient[Litestar], discord_state: dict
+):
+    signup = await _make(member_client, discord_state, size=5)
+    for someone in (1, STRANGER, MANAGER):
+        await _answer(member_client, signup["id"], someone)
+    url = f"/api/raid-signups/{signup['id']}"
+    seen = (await member_client.get(url)).json()
+    assert (seen["channel_name"], seen["assistants"], seen["can_assist"]) == ("signups", [], True)
+    ids = {person["name"]: person["id"] for person in seen["people"]}
+    helper = ids[f"Raider {STRANGER}"]
+    for _ in range(2):
+        added = await member_client.post(f"{url}/assistants", json={"person_id": helper})
+        assert added.status_code == 200, added.text
+    [assistant] = added.json()["assistants"]
+    assert (assistant["name"], assistant["person_id"]) == (f"Raider {STRANGER}", helper)
+    itself = await member_client.post(f"{url}/assistants", json={"person_id": ids[f"Raider {MANAGER}"]})
+    assert itself.json()["assistants"] == [assistant], "the leader isn't their own assistant"
+    assert (await member_client.post(f"{url}/assistants", json={"person_id": str(uuid4())})).status_code == 404
+
+    await login_as(member_client, discord_state, discord_id=STRANGER, is_guild_member=False)
+    mine = (await member_client.get("/api/raid-signups/mine")).json()
+    assert [(each["id"], each["can_assist"], each["can_manage"]) for each in mine] == [(signup["id"], True, False)]
+    first = f"{url}/people/{ids['Raider 1']}"
+    assert (await member_client.patch(first, json={"to": "bench"})).status_code == 200
+    for closed in (True, False):
+        assert (await member_client.patch(url, json={"closed": closed})).json()["closed"] is closed
+    for change in ({"cancelled": True}, {"size": 1}, {"closed": True, "title": "Mine now"}, {}):
+        assert (await member_client.patch(url, json=change)).status_code == 403
+    assert (await member_client.post(f"{url}/assistants", json={"person_id": ids["Raider 1"]})).status_code == 403
+    assert (await member_client.delete(f"{url}/assistants/{assistant['id']}")).status_code == 403
+
+    await login_as(member_client, discord_state, discord_id=MANAGER, is_guild_member=False)
+    assert (await member_client.delete(f"{url}/assistants/{assistant['id']}")).json()["assistants"] == []
+    await login_as(member_client, discord_state, discord_id=STRANGER, is_guild_member=False)
+    assert (await member_client.patch(first, json={"to": "tank"})).status_code == 403
+    assert (await member_client.get("/api/raid-signups/mine")).json() == []
+
+
+async def test_assistants_picked_in_discord_need_no_answer_and_stay_for_the_next_raid(
+    member_client: AsyncTestClient[Litestar], discord_state: dict, db_sessionmaker: async_sessionmaker[AsyncSession]
+):
+    signup = await _make(member_client, discord_state, repeat_days=7, timezone="UTC")
+    url = f"{SITE}/{signup['id']}/assistants/as"
+
+    async def choose(who: int, *people: int) -> Any:
+        body = {"people": [{"id": str(each), "name": f"Helper {each}"} for each in people]}
+        return await member_client.put(f"{url}/{who}", json=body, headers=BOT)
+
+    assert (await choose(STRANGER, STRANGER)).status_code == 403
+    assert (await choose(MANAGER, *range(1, 12))).status_code == 400, "ten at most"
+    assert (await choose(MANAGER, 1, 2)).json()["assistant_ids"] == ["1", "2"]
+    chosen = (await choose(MANAGER, 2, 3)).json()
+    assert [each["name"] for each in chosen["assistants"]] == ["Helper 2", "Helper 3"]
+
+    await _move_start(db_sessionmaker, datetime.now(UTC) - timedelta(hours=4))
+    await _due(member_client)
+    _, following = (await member_client.get("/api/raid-signups/mine")).json()
+    assert [each["name"] for each in following["assistants"]] == ["Helper 2", "Helper 3"]
+
+
 async def test_a_reminder_goes_out_once_to_everyone_coming(
     member_client: AsyncTestClient[Litestar], discord_state: dict
 ):
@@ -772,12 +833,17 @@ async def test_deleting_an_account_takes_its_signups_and_answers_along(
     signup = await _make(member_client, discord_state)
     await login_as(member_client, discord_state, discord_id=ORGANIZER)
     kept = (await member_client.post("/api/raid-signups", json=_signup())).json()
-    for each in (signup, kept):
+    for each, leader in ((signup, MANAGER), (kept, ORGANIZER)):
         await _answer(member_client, each["id"], MANAGER)
         await _answer(member_client, each["id"], STRANGER)
+        helpers = {"people": [{"id": str(helper), "name": "x"} for helper in (MANAGER, STRANGER, 9)]}
+        url = f"{SITE}/{each['id']}/assistants/as/{leader}"
+        assert (await member_client.put(url, json=helpers, headers=BOT)).status_code == 200
 
     await login_as(member_client, discord_state, discord_id=MANAGER)
     assert (await member_client.delete("/api/me")).status_code == 204
     async with db_sessionmaker() as session:
         assert [str(signup_id) for signup_id in await session.scalars(select(RaidSignup.id))] == [kept["id"]]
         assert list(await session.scalars(select(RaidSignupEntry.discord_id))) == [STRANGER]
+        assert set(await session.scalars(select(RaidSignupAssistant.discord_id))) == {STRANGER, 9}
+        assert len(set(await session.scalars(select(RaidSignupAssistant.signup_id)))) == 1

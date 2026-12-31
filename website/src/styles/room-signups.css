@@ -120,6 +120,22 @@
   font-size: var(--body);
   color: var(--gold);
 }
+.signup-group h4 .ico {
+  margin-right: 4px;
+}
+.signup-assistants {
+  max-width: 420px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.signup-assistants li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 0;
+}
 .signup-group h4 span {
   margin-left: 4px;
   color: var(--mist-2);

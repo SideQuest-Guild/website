@@ -34,12 +34,15 @@ export type SignupPerson = {
   wow_class: CharClass | null;
   spec: string | null;
 };
+/** `person_id` is their own answer on the signup, if they gave one. */
+export type SignupAssistant = { id: string; name: string; person_id: string | null };
 /** Seats per role; `null` for no limit of its own. Melee and ranged share one. */
 export type RoleLimits = { max_tanks: number | null; max_healers: number | null; max_dps: number | null };
 export type RaidSignup = RoleLimits & {
   id: string;
   server_id: string;
   server_name: string;
+  channel_name: string | null;
   title: string;
   description: string;
   raid: string | null;
@@ -53,11 +56,13 @@ export type RaidSignup = RoleLimits & {
   reminder_minutes: number;
   repeat_days: number;
   leader_name: string;
+  assistants: SignupAssistant[];
   closed: boolean;
   cancelled: boolean;
   message_url: string | null;
   post_error: string | null;
   can_manage: boolean;
+  can_assist: boolean;
   people: SignupPerson[];
 };
 export type SignupCreate = RoleLimits & {
@@ -187,6 +192,33 @@ function personHtml(person: SignupPerson, classes: GameClass[], moving: boolean)
   </li>`;
 }
 
+const ROLE_ICONS: Record<RaidRole, string> = {
+  tank: `<svg class="ico role-tank" aria-hidden="true"><use href="#i-tank"></use></svg>`,
+  healer: `<svg class="ico role-healer" aria-hidden="true"><use href="#i-healer"></use></svg>`,
+  melee: `<svg class="ico role-dps" aria-hidden="true"><use href="#i-dps"></use></svg>`,
+  ranged: `<svg class="ico role-dps" aria-hidden="true"><use href="#i-ranged"></use></svg>`,
+};
+
+/** The assistants with a way to remove each, and a menu of everyone else on the signup to pick from. */
+export function assistantsHtml(signup: RaidSignup): string {
+  const chosen = new Set(signup.assistants.map(({ person_id }) => person_id));
+  const others = signup.people.filter(({ id }) => !chosen.has(id));
+  const rows = signup.assistants.map(
+    ({ id, name }) => `<li>
+      <span class="signup-name">${escapeHtml(name)}</span>
+      <button type="button" class="btn-quiet" data-remove="${id}" aria-label="Remove ${escapeHtml(name)}">Remove</button>
+    </li>`,
+  );
+  return `${rows.length ? `<ul class="signup-assistants">${rows.join("")}</ul>` : ""}
+    <div class="field">
+      <label for="signup-assistant">Add an assistant</label>
+      <select id="signup-assistant">
+        <option value="">Pick someone on the signup</option>
+        ${others.map(({ id, name }) => `<option value="${id}">${escapeHtml(name)}</option>`).join("")}
+      </select>
+    </div>`;
+}
+
 function groupHtml(label: string, people: SignupPerson[], classes: GameClass[], moving: boolean): string {
   return `<div class="signup-group">
     <h4>${label} <span>${people.length}</span></h4>
@@ -200,7 +232,7 @@ export function rosterHtml(signup: RaidSignup, classes: GameClass[], moving = fa
   const going = signup.people.filter((person) => person.status === "going");
   const roles = ROLE_LABELS.map(([role, label]) =>
     groupHtml(
-      label,
+      `${ROLE_ICONS[role]} ${label}`,
       going.filter((person) => person.role === role),
       classes,
       moving,

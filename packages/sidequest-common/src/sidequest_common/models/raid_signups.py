@@ -119,6 +119,21 @@ class RaidSignupEntry(UUIDAuditBase):
     """The leader put them on the bench, so only the leader can give them a seat."""
 
 
+class RaidSignupAssistant(UUIDAuditBase):
+    """Someone who helps run a signup: they move people, close signups and ping everyone, but don't change the raid."""
+
+    __tablename__ = "raid_signup_assistant"
+    __table_args__ = (
+        UniqueConstraint("signup_id", "discord_id", name="uq_raid_signup_assistant_signup_user"),
+        {"comment": "Who helps the leader run a raid signup."},
+    )
+
+    signup_id: Mapped[UUID] = mapped_column(ForeignKey("raid_signup.id", ondelete="CASCADE"), index=True)
+    discord_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    name: Mapped[str] = mapped_column(Text)
+    """Their name in that server when they were picked."""
+
+
 class RaidSignupPull(UUIDAuditBase):
     """A pull review already posted for a signup, so it's never posted twice."""
 

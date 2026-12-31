@@ -186,9 +186,52 @@ test("the leader benches someone, seats someone else, and lifts a role limit", a
   expect(edited).toMatchObject({ max_tanks: null, max_healers: 2, max_dps: null });
 });
 
+test("the leader adds and removes an assistant", async ({ page, site }) => {
+  site.signIn(MEMBER);
+  let current: RaidSignup = { ...RAID_SIGNUP };
+  await page.route(signup, (route) => route.fulfill({ json: current }));
+  await page.route(`${signup}/assistants`, (route) => {
+    expect(route.request().postDataJSON()).toEqual({ person_id: "person-2" });
+    const beast = { id: "helper-2", name: "Beast", person_id: "person-2" };
+    current = { ...current, assistants: [beast, ...current.assistants] };
+    return route.fulfill({ json: current });
+  });
+  await page.route(`${signup}/assistants/helper-1`, (route) => {
+    expect(route.request().method()).toBe("DELETE");
+    current = { ...current, assistants: current.assistants.filter(({ id }) => id !== "helper-1") };
+    return route.fulfill({ json: current });
+  });
+  await page.goto(`/signups/?id=${RAID_SIGNUP.id}`);
+  await expect(page.locator("#signup-facts")).toContainText("led by Legs · with Pure Slav · Pures Pugs · #hyjal");
+  await expect(page.locator(".signup-group h4 .ico")).toHaveCount(4);
+  await page.getByRole("button", { name: "Assistants" }).click();
+  const menu = page.getByLabel("Add an assistant");
+  await expect(menu.locator("option", { hasText: "Pure Slav" }), "already one").toHaveCount(0);
+  await menu.selectOption({ label: "Beast" });
+  await expect(page.locator("#signup-facts")).toContainText("with Beast, Pure Slav");
+  await page.getByRole("button", { name: "Remove Pure Slav" }).click();
+  await expect(page.locator("#signup-facts")).toContainText("with Beast · Pures Pugs");
+});
+
+test("an assistant moves people and closes signups, but can't change the raid", async ({ page, site }) => {
+  site.signIn(MEMBER);
+  await page.route(signup, (route) =>
+    route.fulfill({ json: { ...RAID_SIGNUP, can_manage: false, repeat_days: 7 } satisfies RaidSignup }),
+  );
+  await page.goto(`/signups/?id=${RAID_SIGNUP.id}`);
+  await expect(page.getByRole("button", { name: "Close signups" })).toBeVisible();
+  await page.getByRole("button", { name: "Move people" }).click();
+  await expect(page.locator(".signup-move")).toHaveCount(6);
+  for (const name of ["Edit", "Assistants", "Stop repeating", "Cancel the raid"]) {
+    await expect(page.getByRole("button", { name, exact: true })).toBeHidden();
+  }
+});
+
 test("a visitor sees the raid but no leader tools", async ({ page, site }) => {
   site.signIn(null);
-  await page.route(signup, (route) => route.fulfill({ json: { ...RAID_SIGNUP, can_manage: false } }));
+  await page.route(signup, (route) =>
+    route.fulfill({ json: { ...RAID_SIGNUP, can_manage: false, can_assist: false } }),
+  );
   await page.goto(`/signups/?id=${RAID_SIGNUP.id}`);
   await expect(page.getByRole("link", { name: "Sign up in Discord" })).toBeVisible();
   await expect(page.locator("#signup-leader")).toBeHidden();

@@ -30,6 +30,8 @@ from sidequest_common.schemas import (
     DiscordServerView,
     RaidSignupAnswer,
     RaidSignupAnswered,
+    RaidSignupAssistantAdd,
+    RaidSignupAssistants,
     RaidSignupCreate,
     RaidSignupMove,
     RaidSignupPing,
@@ -49,6 +51,7 @@ _NO_SERVER = ResponseSpec(None, description="The bot isn't in that server.")
 _NOT_A_MANAGER = ResponseSpec(None, description="You don't have Manage Server in that server.")
 _NOT_AN_ORGANIZER = ResponseSpec(None, description="You may not post signups there, or you don't run that sheet.")
 _NO_SIGNUP = ResponseSpec(None, description="Unknown signup ID.")
+_NOT_A_HELPER = ResponseSpec(None, description="You don't lead or assist this raid, or manage its server.")
 _NOT_THE_LEADER = ResponseSpec(None, description="You are neither the raid leader nor a manager of that server.")
 _CANT_MOVE = ResponseSpec(None, description="The raid is cancelled or over, or the person said they can't come.")
 _NO_PERSON = ResponseSpec(None, description="Unknown signup, or the person is no longer on it.")
@@ -141,8 +144,8 @@ class RaidSignupsController(Controller):
         "/mine",
         operation_id="ListMyRaidSignups",
         security=SECURITY_SESSION,
-        summary="List the signups you made",
-        description="Your signups for raids that are still to come or finished within the last day, soonest first.",
+        summary="List the signups you run",
+        description="Signups you made or assist with, soonest first. A raid drops off a day after its start.",
         response_description="Your signups.",
         responses={401: NOT_SIGNED_IN},
     )
@@ -239,10 +242,10 @@ class RaidSignupsController(Controller):
         summary="Move someone on or off the bench",
         description=(
             "Gives one person a seat in a role, even past the limits, or benches them. The bot pings them. For the "
-            "raid leader and server managers."
+            "raid leader, assistants and server managers."
         ),
         response_description="The changed signup.",
-        responses={401: NOT_SIGNED_IN, 403: _NOT_THE_LEADER, 404: _NO_PERSON, 409: _CANT_MOVE},
+        responses={401: NOT_SIGNED_IN, 403: _NOT_A_HELPER, 404: _NO_PERSON, 409: _CANT_MOVE},
     )
     async def move_person(
         self,
@@ -255,6 +258,58 @@ class RaidSignupsController(Controller):
         web_settings: NamedDependency[WebSettings],
     ) -> RaidSignupView:
         signup = await signups_service.move(signup_id, person_id, authenticated_member.discord_id, data)
+        return await signups_service.view(signup, authenticated_member, base_url=web_settings.BASE_URL)
+
+    @post(
+        "/{signup_id:uuid}/assistants",
+        operation_id="AddRaidSignupAssistant",
+        security=SECURITY_SESSION,
+        status_code=HTTP_200_OK,
+        summary="Make someone an assistant",
+        description=(
+            "Lets someone who answered the signup move people, close signups and ping everyone. For the raid leader "
+            "and server managers."
+        ),
+        response_description="The changed signup.",
+        responses={
+            401: NOT_SIGNED_IN,
+            403: _NOT_THE_LEADER,
+            404: _NO_PERSON,
+            409: ResponseSpec(None, description="It has as many assistants as it can."),
+        },
+    )
+    async def add_assistant(
+        self,
+        *,
+        signup_id: _SignupIdPath,
+        data: JSONBody[RaidSignupAssistantAdd],
+        signups_service: NamedDependency[RaidSignupsService],
+        authenticated_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> RaidSignupView:
+        signup = await signups_service.add_assistant(signup_id, data.person_id, authenticated_member.discord_id)
+        return await signups_service.view(signup, authenticated_member, base_url=web_settings.BASE_URL)
+
+    @delete(
+        "/{signup_id:uuid}/assistants/{assistant_id:uuid}",
+        operation_id="RemoveRaidSignupAssistant",
+        security=SECURITY_SESSION,
+        status_code=HTTP_200_OK,
+        summary="Remove an assistant",
+        description="For the raid leader and server managers.",
+        response_description="The changed signup.",
+        responses={401: NOT_SIGNED_IN, 403: _NOT_THE_LEADER, 404: _NO_SIGNUP},
+    )
+    async def remove_assistant(
+        self,
+        *,
+        signup_id: _SignupIdPath,
+        assistant_id: Annotated[UUID, Parameter(description="The assistant's ID on this signup.")],
+        signups_service: NamedDependency[RaidSignupsService],
+        authenticated_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> RaidSignupView:
+        signup = await signups_service.remove_assistant(signup_id, assistant_id, authenticated_member.discord_id)
         return await signups_service.view(signup, authenticated_member, base_url=web_settings.BASE_URL)
 
 
@@ -441,9 +496,9 @@ class RaidSignupsBotController(Controller):
         "/{signup_id:uuid}/people/{person_id:uuid}/as/{discord_id:int}",
         operation_id="MoveRaidSignupPersonByDiscord",
         summary="Move someone from Discord",
-        description="Moves a person for the Discord user who asked: the signup's leader, or a manager of its server.",
+        description="Moves a person for a Discord user who leads or assists the raid, or manages its server.",
         response_description="The changed signup.",
-        responses={403: _NOT_THE_LEADER, 404: _NO_PERSON, 409: _CANT_MOVE},
+        responses={403: _NOT_A_HELPER, 404: _NO_PERSON, 409: _CANT_MOVE},
     )
     async def move_as(
         self,
@@ -458,6 +513,29 @@ class RaidSignupsBotController(Controller):
     ) -> RaidSignupPost:
         _require_site_guild(guild_id, web_settings)
         signup = await signups_service.move(signup_id, person_id, discord_id, data)
+        return await signups_service.post(signup, base_url=web_settings.BASE_URL)
+
+    @put(
+        "/{signup_id:uuid}/assistants/as/{discord_id:int}",
+        operation_id="SetRaidSignupAssistantsByDiscord",
+        summary="Choose assistants from Discord",
+        description="Makes exactly these people the assistants, for the signup's leader or a manager of its server.",
+        response_description="The changed signup.",
+        responses={403: _NOT_THE_LEADER, 404: _NO_SIGNUP},
+    )
+    async def set_assistants_as(
+        self,
+        *,
+        guild_id: GuildIdPath,
+        signup_id: _SignupIdPath,
+        discord_id: _DiscordIdPath,
+        data: JSONBody[RaidSignupAssistants],
+        signups_service: NamedDependency[RaidSignupsService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> RaidSignupPost:
+        _require_site_guild(guild_id, web_settings)
+        people = {int(person.id): person.name for person in data.people}
+        signup = await signups_service.choose_assistants(signup_id, discord_id, people)
         return await signups_service.post(signup, base_url=web_settings.BASE_URL)
 
     @get(

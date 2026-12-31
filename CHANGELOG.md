@@ -9,6 +9,8 @@
   is waiting for one gets it, and a ping.
 - **Role limits and moving people.** A signup can cap its tanks, healers and DPS, and leaders move anyone between roles and
   the bench, on the site or in Discord. The signup's page opens with the date, time and a count for each role.
+- **Signup assistants.** Leaders pick people to help run a raid: they can move people, close signups and ping everyone, but
+  not change or cancel the raid. The signup's page also names its Discord channel and has an icon for each role.
 - **Discord servers:** add the bot to your own server and choose who can post signups, where they go, and whether pull
   reviews are posted for every raid, chosen raids or none.
 - Raid leaders can take any single item, such as a mount or a token, off the table with a **Hard reserve** button on the
