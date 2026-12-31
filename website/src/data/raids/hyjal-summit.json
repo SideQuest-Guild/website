@@ -440,6 +440,13 @@
           "quality": "epic",
           "slot": "Off Hand, Shield",
           "note": ""
+        },
+        {
+          "item_id": 272403,
+          "name": "Valiant's Waistguard",
+          "quality": "epic",
+          "slot": "Waist, Plate",
+          "note": ""
         }
       ],
       "optional": false,
@@ -2116,6 +2123,13 @@
           "quality": "epic",
           "slot": "Waist, Plate",
           "note": ""
+        },
+        {
+          "item_id": 16665,
+          "name": "Tome of Tranquilizing Shot",
+          "quality": "uncommon",
+          "slot": "Miscellaneous",
+          "note": ""
         }
       ],
       "optional": false,
@@ -2238,13 +2252,6 @@
           "name": "Vanguard Greathelm",
           "quality": "epic",
           "slot": "Head, Plate",
-          "note": ""
-        },
-        {
-          "item_id": 278408,
-          "name": "Chaps of Faded Reverie",
-          "quality": "epic",
-          "slot": "Legs, Leather",
           "note": ""
         },
         {
@@ -2500,13 +2507,6 @@
           "note": ""
         },
         {
-          "item_id": 266152,
-          "name": "Bough of the World Tree",
-          "quality": "epic",
-          "slot": "Two-Hand, Staff",
-          "note": ""
-        },
-        {
           "item_id": 266151,
           "name": "Twisted Bough of the World Tree",
           "quality": "epic",
@@ -2525,6 +2525,13 @@
           "name": "Warplate of Burden",
           "quality": "epic",
           "slot": "Chest, Plate",
+          "note": ""
+        },
+        {
+          "item_id": 278408,
+          "name": "Chaps of Faded Reverie",
+          "quality": "epic",
+          "slot": "Legs, Leather",
           "note": ""
         }
       ],
@@ -2578,7 +2585,12 @@
         {
           "name": "Spider",
           "plan": "Tank Valdrus on the blue center rune facing the upper rim. Stack loosely behind him so melee can break Silken Tomb quickly. From 85%, heal through Dreamfall every two seconds.",
-          "spots": { "boss": [320, 180], "tank": [320, 140], "offtank": [359, 199], "stack": [320, 227] }
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 140],
+            "offtank": [359, 199],
+            "stack": [320, 227]
+          }
         },
         {
           "name": "Thunder Lizard",
@@ -2595,7 +2607,12 @@
         {
           "name": "Dread Raven",
           "plan": "Close back in behind Valdrus. Keep the next tank ready to take the front after each Dire Laceration. The bleed halves healing received.",
-          "spots": { "boss": [320, 180], "tank": [320, 139], "offtank": [356, 205], "stack": [320, 228] }
+          "spots": {
+            "boss": [320, 180],
+            "tank": [320, 139],
+            "offtank": [356, 205],
+            "stack": [320, 228]
+          }
         },
         {
           "name": "Spirits · 65%",
@@ -2778,6 +2795,13 @@
           "name": "Amalgamation Splitter",
           "quality": "epic",
           "slot": "One-Hand, Axe",
+          "note": ""
+        },
+        {
+          "item_id": 280603,
+          "name": "Mossmane Groverunner",
+          "quality": "epic",
+          "slot": "Miscellaneous",
           "note": ""
         }
       ],

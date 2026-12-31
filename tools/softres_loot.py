@@ -35,6 +35,19 @@ WOWTBC = "https://wowtbc.gg"
 WOWHEAD_TOOLTIP = "https://nether.wowhead.com/forever/tooltip/item/{item_id}"
 QUALITIES = {1: "common", 2: "uncommon", 3: "rare", 4: "epic"}
 OTHER_DROPS = ("Unassigned", "Trash")
+# Corrections from our own raids, where the sources are wrong.
+SEEN_DROPS = {278408: "Nythus the Dreambound"}  # Chaps of Faded Reverie, from the Dreambound Cache
+NOT_DROPS = {266152}  # Bough of the World Tree: the quest upgrade of Nythus's Twisted Bough
+MISSED_DROPS = {
+    "Hyjal Summit": (
+        ("Ancient of Decay", {"id": 272403, "name": "Valiant's Waistguard", "slot": "Waist, Plate", "quality": 4}),
+        (
+            "Tracker Stillwind",
+            {"id": 16665, "name": "Tome of Tranquilizing Shot", "slot": "Miscellaneous", "quality": 2},
+        ),
+        ("The Wild King", {"id": 280603, "name": "Mossmane Groverunner", "slot": "Miscellaneous", "quality": 4}),
+    ),
+}
 
 CURSEFORGE_MOD_ID = 1714201
 CURSEFORGE_FILES_URL = f"https://www.curseforge.com/api/v1/mods/{CURSEFORGE_MOD_ID}/files"
@@ -243,19 +256,23 @@ def _merge_drops(raid: dict[str, Any], context: dict[str, Any]) -> None:
     """Keep addon-only drops (bags, quest items), but prefer current boss assignments over older ones."""
     table = next(table for table in context["loot"] if table["raid"] == raid["name"])
     gear = {item["id"]: item for item in context["gearData"]}
-    drops = {boss["name"]: {item["id"]: item for item in boss["loot"]} for boss in raid["bosses"]}
+    drops = {
+        boss["name"]: {item["id"]: item for item in boss["loot"] if item["id"] not in NOT_DROPS}
+        for boss in raid["bosses"]
+    }
     owners = {item_id: name for name, items in drops.items() for item_id in items}
     seen = set()
     for boss in table["bosses"]:
-        name = boss["name"]
-        if name == "Unknown":
-            name = "Unassigned"
-        elif name == "Chillhowl" and "Deepscar Matriarch" in drops:
-            name = "Deepscar Matriarch"
+        listed = boss["name"]
+        if listed == "Unknown":
+            listed = "Unassigned"
+        elif listed == "Chillhowl" and "Deepscar Matriarch" in drops:
+            listed = "Deepscar Matriarch"
         for item_id in boss["items"]:
             # Older items lack the discovery flag. Never import undiscovered placeholders.
-            if gear[item_id].get("discovered") is False:
+            if item_id in NOT_DROPS or gear[item_id].get("discovered") is False:
                 continue
+            name = SEEN_DROPS.get(item_id, listed)
             if item_id in seen:
                 msg = f"Ambiguous drop source for {item_id} in {raid['name']}"
                 raise ValueError(msg)
@@ -267,6 +284,9 @@ def _merge_drops(raid: dict[str, Any], context: dict[str, Any]) -> None:
             if name not in drops:
                 drops[name] = {}
             drops[name][item_id] = item
+    for name, item in MISSED_DROPS.get(raid["name"], ()):
+        if item["id"] not in owners and item["id"] not in seen:
+            drops[name][item["id"]] = dict(item)
     names = [name for name in drops if name not in OTHER_DROPS]
     names.extend(name for name in OTHER_DROPS if name in drops)
     raid["bosses"] = [{"name": name, "loot": list(drops[name].values())} for name in names]

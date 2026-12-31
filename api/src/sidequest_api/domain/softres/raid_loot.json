@@ -1172,6 +1172,13 @@
               "slot": "Off Hand, Shield",
               "quality": 4,
               "icon": "inv_shield_1h_raidhyjalc60_d_01"
+            },
+            {
+              "id": 272403,
+              "name": "Valiant's Waistguard",
+              "slot": "Waist, Plate",
+              "quality": 4,
+              "icon": "inv_belt_33"
             }
           ]
         },
@@ -2150,6 +2157,13 @@
               "slot": "Waist, Plate",
               "quality": 4,
               "icon": "inv_belt_12"
+            },
+            {
+              "id": 16665,
+              "name": "Tome of Tranquilizing Shot",
+              "slot": "Miscellaneous",
+              "quality": 2,
+              "icon": "inv_misc_book_11"
             }
           ]
         },
@@ -2197,13 +2211,6 @@
               "slot": "Head, Plate",
               "quality": 4,
               "icon": "inv_helmet_03"
-            },
-            {
-              "id": 278408,
-              "name": "Chaps of Faded Reverie",
-              "slot": "Legs, Leather",
-              "quality": 4,
-              "icon": "inv_pants_cloth_06"
             },
             {
               "id": 278392,
@@ -2440,6 +2447,13 @@
               "slot": "One-Hand, Axe",
               "quality": 4,
               "icon": "spell_fire_enchantweapon"
+            },
+            {
+              "id": 280603,
+              "name": "Mossmane Groverunner",
+              "slot": "Miscellaneous",
+              "quality": 4,
+              "icon": "7949972"
             }
           ]
         },
@@ -2531,13 +2545,6 @@
               "icon": "inv_misc_herb_nightmareseed"
             },
             {
-              "id": 266152,
-              "name": "Bough of the World Tree",
-              "slot": "Two-Hand, Staff",
-              "quality": 4,
-              "icon": "7957679"
-            },
-            {
               "id": 266151,
               "name": "Twisted Bough of the World Tree",
               "slot": "Two-Hand, Staff",
@@ -2557,6 +2564,13 @@
               "slot": "Chest, Plate",
               "quality": 4,
               "icon": "inv_chest_plate12"
+            },
+            {
+              "id": 278408,
+              "name": "Chaps of Faded Reverie",
+              "slot": "Legs, Leather",
+              "quality": 4,
+              "icon": "inv_pants_cloth_06"
             }
           ]
         },
