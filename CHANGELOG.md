@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **A page of every upcoming raid in a Discord server**, with how full each one is. Signup posts and pages link to it, and
+  anyone with the link can open it. Server admins can turn it off under **Discord servers**.
+
 ## v0.3.0 (2026-12-31)
 
 - **Raid signups in Discord.** Post one in any server with the bot, for a soft reserve sheet or an MS > OS raid. People
