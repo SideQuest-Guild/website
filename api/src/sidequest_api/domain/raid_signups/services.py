@@ -1,7 +1,7 @@
 """Servers with the bot, and the raid signups posted in them."""
 
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
@@ -24,10 +24,12 @@ from sidequest_common.models import (
     SoftresSheet,
 )
 from sidequest_common.schemas import (
+    ROLE_SPECS,
     DiscordNamed,
     DiscordServerSettings,
     DiscordServerView,
     RaidAnswer,
+    RaidRole,
     RaidSignupAnswered,
     RaidSignupPerson,
     RaidSignupPing,
@@ -35,6 +37,8 @@ from sidequest_common.schemas import (
     RaidSignupPullPost,
     RaidSignupView,
     ReviewStatus,
+    WowClass,
+    role_limit_field,
 )
 from sidequest_common.schemas.raid_signups import MAX_SIGNUP_ENTRIES
 
@@ -48,6 +52,7 @@ if TYPE_CHECKING:
         DiscordServerSettingsUpdate,
         RaidSignupAnswer,
         RaidSignupCreate,
+        RaidSignupMove,
         RaidSignupPosted,
         RaidSignupUpdate,
     )
@@ -63,6 +68,7 @@ MAX_PULL_POSTS = 5
 REPEAT_WINDOW = timedelta(days=7)
 """How long after a repeating raid its next signup is still made, if the bot was away or the leader lost access."""
 SEATED = (RaidAnswer.GOING.value, RaidAnswer.LATE.value)
+ROLE_LIMITS = ("max_tanks", "max_healers", "max_dps")
 
 BOT_PERMISSIONS = 1 << 10 | 1 << 11 | 1 << 14 | 1 << 16 | 1 << 18
 """View Channels, Send Messages, Embed Links, Read Message History and Use External Emoji. Nothing that can change a
@@ -274,6 +280,9 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
             starts_at=signup.starts_at,
             ends_at=ends_at,
             size=signup.size,
+            max_tanks=signup.max_tanks,
+            max_healers=signup.max_healers,
+            max_dps=signup.max_dps,
             pull_reviews=signup.pull_reviews,
             reminder_minutes=signup.reminder_minutes,
             repeat_days=signup.repeat_days,
@@ -349,6 +358,9 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
             starts_at=data.starts_at,
             duration_minutes=data.duration_minutes,
             size=data.size,
+            max_tanks=data.max_tanks,
+            max_healers=data.max_healers,
+            max_dps=data.max_dps,
             pull_reviews=data.pull_reviews,
             reminder_minutes=data.reminder_minutes,
             repeat_days=data.repeat_days,
@@ -366,7 +378,8 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         if not await self.runs(signup, discord_id):
             msg = "Only the raid leader or a server manager can change this signup"
             raise PermissionDeniedException(msg)
-        changes = data.model_dump(exclude_unset=True, exclude_none=True)
+        sent = data.model_dump(exclude_unset=True)
+        changes = {field: value for field, value in sent.items() if value is not None or field in ROLE_LIMITS}
         if signup.cancelled and changes.keys() != {"repeat_days"}:
             msg = "This raid was cancelled"
             raise _conflict(msg)
@@ -423,24 +436,40 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         return (row[0], row[1]) if row is not None else (None, None)
 
     @staticmethod
-    def _fill_seats(signup: RaidSignup, entries: list[RaidSignupEntry], *, role: str | None = None) -> None:
+    def _limit(role: str | None) -> str | None:
+        return role_limit_field(RaidRole(role)) if role is not None else None
+
+    def _full(
+        self, signup: RaidSignup, others: list[RaidSignupEntry], role: str | None
+    ) -> Literal["full", "role"] | None:
+        """What stops someone from joining ``others`` as ``role``: the raid is ``full``, or just the ``role``."""
+        seated = [entry for entry in others if entry.status in SEATED]
+        if len(seated) >= signup.size:
+            return "full"
+        return "role" if self._role_full(signup, seated, role) else None
+
+    def _role_full(self, signup: RaidSignup, seated: list[RaidSignupEntry], role: str | None) -> bool:
+        field = self._limit(role)
+        limit = getattr(signup, field) if field is not None else None
+        return limit is not None and sum(1 for entry in seated if self._limit(entry.role) == field) >= limit
+
+    def _fill_seats(self, signup: RaidSignup, entries: list[RaidSignupEntry], *, role: str | None = None) -> None:
         """Give free seats to whoever is waiting: first someone with ``role``, then whoever has waited longest.
 
-        Only people benched by a full raid wait; pressing Bench means they'd rather not have a seat. From the start on
-        nobody is moved, since they've stopped waiting by then.
+        A seat only goes to someone whose role isn't full. Only people benched for want of a seat wait: pressing Bench
+        means they'd rather not have one. From the start on nobody is moved, since they've stopped waiting by then.
         """
         if signup.cancelled or datetime.now(UTC) >= signup.starts_at:
-            return
-        free = signup.size - sum(1 for entry in entries if entry.status in SEATED)
-        if free <= 0:
             return
         queue = sorted(
             (entry.waiting_since, entry.number, entry) for entry in entries if entry.waiting_since is not None
         )
         waiting = [entry for *_, entry in queue]
         if role is not None:
-            waiting.sort(key=lambda entry: entry.role != role)
-        for entry in waiting[:free]:
+            waiting.sort(key=lambda entry: (entry.role != role, self._limit(entry.role) != self._limit(role)))
+        for entry in waiting:
+            if self._full(signup, entries, entry.role) is not None:
+                continue
             entry.status = entry.wanted or RaidAnswer.GOING.value
             entry.waiting_since = entry.wanted = None
             entry.tell_moved = True
@@ -448,9 +477,11 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
     async def answer(
         self, signup_id: UUID, discord_id: int, data: RaidSignupAnswer, *, base_url: str
     ) -> RaidSignupAnswered:
-        """Record someone's click. Asking to come when every seat is taken puts them on the bench."""
+        """Record someone's click. Asking to come when there's no seat for them puts them on the bench."""
         signup = await self._open(signup_id)
         entries = await self._entries(signup)
+        # A seat the leader emptied by hand goes to whoever is waiting before it goes to a newcomer.
+        self._fill_seats(signup, entries)
         entry = next((entry for entry in entries if entry.discord_id == discord_id), None)
         if entry is None and len(entries) >= MAX_SIGNUP_ENTRIES:
             msg = "This signup is full"
@@ -466,10 +497,20 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
                 else await self._last_pick(discord_id, role)
             )
 
-        taken = sum(1 for other in entries if other.status in SEATED)
         had_seat = entry is not None and entry.status in SEATED
         old_role = entry.role if entry is not None else None
-        benched = data.status.value in SEATED and not had_seat and taken >= signup.size
+        others = [other for other in entries if other is not entry]
+        reason: Literal["full", "role", "leader"] | None = None
+        if data.status.value in SEATED and not had_seat:
+            reason = "leader" if entry is not None and entry.held else self._full(signup, others, role)
+        elif data.status.value in SEATED and self._limit(role) != self._limit(old_role):
+            seated = [other for other in others if other.status in SEATED]
+            if self._role_full(signup, seated, role):
+                msg = f"Every {role} spot is taken, so your signup stays as it was. To wait for one, take yourself off "
+                msg += "first, then press that role again."
+                raise _conflict(msg.replace("melee", "DPS").replace("ranged", "DPS"))
+        benched = reason is not None
+        waits = benched and reason != "leader"
         status = RaidAnswer.BENCH if benched else data.status
 
         if entry is None:
@@ -481,10 +522,10 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
         entry.role = role
         entry.wow_class = wow_class
         entry.spec = spec
-        entry.waiting_since = (entry.waiting_since or datetime.now(UTC)) if benched else None
-        entry.wanted = data.status.value if benched else None
+        entry.waiting_since = (entry.waiting_since or datetime.now(UTC)) if waits else None
+        entry.wanted = data.status.value if waits else None
         entry.tell_moved = False
-        if had_seat and status.value not in SEATED:
+        if had_seat:
             self._fill_seats(signup, entries, role=old_role)
         signup.version += 1
         await self.repository.session.commit()
@@ -493,8 +534,53 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
             signup=await self.post(signup, base_url=base_url),
             status=status,
             benched=benched,
+            bench_reason=reason,
             needs_spec=role is not None and wow_class is None,
         )
+
+    async def move(self, signup_id: UUID, entry_id: UUID, discord_id: int, data: RaidSignupMove) -> RaidSignup:
+        """Give someone a seat in a role, or bench them, as whoever runs the signup. No limit holds the leader back.
+
+        A seat emptied this way isn't filled at once, so the leader can choose who gets it.
+        """
+        signup = await self.find(signup_id, lock=True)
+        if not await self.runs(signup, discord_id):
+            msg = "Only the raid leader or a server manager can move people"
+            raise PermissionDeniedException(msg)
+        if signup.cancelled or datetime.now(UTC) >= self.ends_at(signup):
+            msg = "This raid was cancelled" if signup.cancelled else "This raid is over"
+            raise _conflict(msg)
+        entry = next((entry for entry in await self._entries(signup) if entry.id == entry_id), None)
+        if entry is None:
+            msg = "They're no longer on this signup"
+            raise NotFoundException(msg)
+        if entry.status == RaidAnswer.ABSENT.value:
+            msg = f"{entry.name} can't come"
+            raise _conflict(msg)
+        had_seat = entry.status in SEATED
+        if data.to == "bench":
+            entry.status = RaidAnswer.BENCH.value
+            entry.held = True
+            entry.tell_moved = had_seat
+        else:
+            if entry.role != data.to.value:
+                await self._change_role(entry, data.to)
+            if not had_seat:
+                entry.status = entry.wanted or RaidAnswer.GOING.value
+            entry.held = False
+            entry.tell_moved = entry.tell_moved or not had_seat
+        entry.waiting_since = entry.wanted = None
+        signup.version += 1
+        await self.repository.session.commit()
+        await self.repository.session.refresh(signup)
+        return signup
+
+    async def _change_role(self, entry: RaidSignupEntry, role: RaidRole) -> None:
+        """Keep their class and spec if it can do ``role``; else use the one they last picked for it."""
+        entry.role = role.value
+        if entry.wow_class is None or (WowClass(entry.wow_class), entry.spec) not in ROLE_SPECS[role]:
+            entry.wow_class = entry.spec = None
+            entry.wow_class, entry.spec = await self._last_pick(entry.discord_id, role.value)
 
     async def withdraw(self, signup_id: UUID, discord_id: int, *, base_url: str) -> RaidSignupPost:
         """Take someone off a signup entirely."""
@@ -564,14 +650,15 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
             .order_by(RaidSignupEntry.number)
             .with_for_update(skip_locked=True)
         )
-        by_signup: dict[UUID, list[str]] = {}
+        by_signup: dict[tuple[UUID, Literal["moved", "benched"]], list[str]] = {}
         for entry in moved.all():
             entry.tell_moved = False
-            by_signup.setdefault(entry.signup_id, []).append(str(entry.discord_id))
-        for signup_id, discord_ids in by_signup.items():
+            kind = "moved" if entry.status in SEATED else "benched"
+            by_signup.setdefault((entry.signup_id, kind), []).append(str(entry.discord_id))
+        for (signup_id, kind), discord_ids in by_signup.items():
             post = await self.post(await self.find(signup_id), base_url=base_url)
             if not post.cancelled and post.starts_at > now:
-                pings.append(RaidSignupPing(kind="moved", signup=post, discord_ids=discord_ids))
+                pings.append(RaidSignupPing(kind=kind, signup=post, discord_ids=discord_ids))
         await session.commit()
         return pings
 
@@ -618,6 +705,7 @@ class RaidSignupsService(SQLAlchemyAsyncRepositoryService[RaidSignup]):
                 sheet, moved_by=starts_at - signup.starts_at, starts_at=starts_at
             )
         carried = ("guild_id", "channel_id", "title", "description", "raid", "loot", "duration_minutes", "size")
+        carried += ROLE_LIMITS
         carried += ("pull_reviews", "reminder_minutes", "repeat_days", "timezone", "created_by", "leader_name")
         following = RaidSignup(
             starts_at=starts_at,

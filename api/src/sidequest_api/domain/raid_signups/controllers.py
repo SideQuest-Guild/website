@@ -31,6 +31,7 @@ from sidequest_common.schemas import (
     RaidSignupAnswer,
     RaidSignupAnswered,
     RaidSignupCreate,
+    RaidSignupMove,
     RaidSignupPing,
     RaidSignupPost,
     RaidSignupPosted,
@@ -42,12 +43,15 @@ from sidequest_common.settings import WebSettings
 
 _ServerIdPath = Annotated[int, Parameter(description="The Discord server's ID.")]
 _SignupIdPath = Annotated[UUID, Parameter(description="The signup's ID.")]
+_PersonIdPath = Annotated[UUID, Parameter(description="The person's answer on the signup.")]
 _DiscordIdPath = Annotated[int, Parameter(description="The person's Discord user ID.")]
 _NO_SERVER = ResponseSpec(None, description="The bot isn't in that server.")
 _NOT_A_MANAGER = ResponseSpec(None, description="You don't have Manage Server in that server.")
 _NOT_AN_ORGANIZER = ResponseSpec(None, description="You may not post signups there, or you don't run that sheet.")
 _NO_SIGNUP = ResponseSpec(None, description="Unknown signup ID.")
 _NOT_THE_LEADER = ResponseSpec(None, description="You are neither the raid leader nor a manager of that server.")
+_CANT_MOVE = ResponseSpec(None, description="The raid is cancelled or over, or the person said they can't come.")
+_NO_PERSON = ResponseSpec(None, description="Unknown signup, or the person is no longer on it.")
 _NOT_OPEN = ResponseSpec(None, description="The raid is cancelled, closed, over or full. `detail` says which.")
 
 
@@ -228,6 +232,31 @@ class RaidSignupsController(Controller):
         signup = await signups_service.change(signup_id, authenticated_member.discord_id, data)
         return await signups_service.view(signup, authenticated_member, base_url=web_settings.BASE_URL)
 
+    @patch(
+        "/{signup_id:uuid}/people/{person_id:uuid}",
+        operation_id="MoveRaidSignupPerson",
+        security=SECURITY_SESSION,
+        summary="Move someone on or off the bench",
+        description=(
+            "Gives one person a seat in a role, even past the limits, or benches them. The bot pings them. For the "
+            "raid leader and server managers."
+        ),
+        response_description="The changed signup.",
+        responses={401: NOT_SIGNED_IN, 403: _NOT_THE_LEADER, 404: _NO_PERSON, 409: _CANT_MOVE},
+    )
+    async def move_person(
+        self,
+        *,
+        signup_id: _SignupIdPath,
+        person_id: _PersonIdPath,
+        data: JSONBody[RaidSignupMove],
+        signups_service: NamedDependency[RaidSignupsService],
+        authenticated_member: NamedDependency[Member],
+        web_settings: NamedDependency[WebSettings],
+    ) -> RaidSignupView:
+        signup = await signups_service.move(signup_id, person_id, authenticated_member.discord_id, data)
+        return await signups_service.view(signup, authenticated_member, base_url=web_settings.BASE_URL)
+
 
 class DiscordServerBotController(Controller):
     """``/api/guilds/{guild_id}/server``: what the bot sees in any server it's in."""
@@ -406,6 +435,29 @@ class RaidSignupsBotController(Controller):
     ) -> RaidSignupPost:
         _require_site_guild(guild_id, web_settings)
         signup = await signups_service.change(signup_id, discord_id, data)
+        return await signups_service.post(signup, base_url=web_settings.BASE_URL)
+
+    @patch(
+        "/{signup_id:uuid}/people/{person_id:uuid}/as/{discord_id:int}",
+        operation_id="MoveRaidSignupPersonByDiscord",
+        summary="Move someone from Discord",
+        description="Moves a person for the Discord user who asked: the signup's leader, or a manager of its server.",
+        response_description="The changed signup.",
+        responses={403: _NOT_THE_LEADER, 404: _NO_PERSON, 409: _CANT_MOVE},
+    )
+    async def move_as(
+        self,
+        *,
+        guild_id: GuildIdPath,
+        signup_id: _SignupIdPath,
+        person_id: _PersonIdPath,
+        discord_id: _DiscordIdPath,
+        data: JSONBody[RaidSignupMove],
+        signups_service: NamedDependency[RaidSignupsService],
+        web_settings: NamedDependency[WebSettings],
+    ) -> RaidSignupPost:
+        _require_site_guild(guild_id, web_settings)
+        signup = await signups_service.move(signup_id, person_id, discord_id, data)
         return await signups_service.post(signup, base_url=web_settings.BASE_URL)
 
     @get(

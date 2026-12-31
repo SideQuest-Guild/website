@@ -1,6 +1,7 @@
 ---
 // Where and how to post a raid signup in Discord. `mountSignupFields` (scripts/raid-signups.ts) fills it in.
 import "../styles/room-signups.css";
+import SignupRoles from "./SignupRoles.astro";
 import SignupTiming from "./SignupTiming.astro";
 ---
 
@@ -28,6 +29,7 @@ import SignupTiming from "./SignupTiming.astro";
         <input id="su-hours" type="number" min="0.5" max="24" step="0.5" value="3" required />
       </div>
     </div>
+    <SignupRoles prefix="su" />
     <SignupTiming prefix="su" />
     <label class="field-check" for="su-pulls" id="su-pulls-field">
       <input id="su-pulls" type="checkbox" />

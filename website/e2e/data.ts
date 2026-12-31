@@ -4148,7 +4148,7 @@ const signedUp = (
   role: RaidRole | null,
   wow_class: CharClass | null,
   spec: string | null,
-): SignupPerson => ({ number, name, status, role, wow_class, spec });
+): SignupPerson => ({ id: `person-${number}`, number, name, status, role, wow_class, spec });
 
 export const RAID_SIGNUP: RaidSignup = {
   id: "5a7f3c52-1d0e-4e0a-9f0e-2f6a7f1c9b10",
@@ -4163,6 +4163,9 @@ export const RAID_SIGNUP: RaidSignup = {
   starts_at: inDays(1, 23),
   ends_at: inDays(2, 2),
   size: 20,
+  max_tanks: 2,
+  max_healers: 2,
+  max_dps: null,
   pull_reviews: false,
   reminder_minutes: 30,
   repeat_days: 0,

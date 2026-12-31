@@ -593,6 +593,7 @@ from sidequest_common.schemas.raid_signups import (
     RaidSignupAnswer,
     RaidSignupAnswered,
     RaidSignupCreate,
+    RaidSignupMove,
     RaidSignupPerson,
     RaidSignupPing,
     RaidSignupPost,
@@ -600,6 +601,7 @@ from sidequest_common.schemas.raid_signups import (
     RaidSignupPullPost,
     RaidSignupUpdate,
     RaidSignupView,
+    role_limit_field,
 )
 from sidequest_common.schemas.recipes import (
     GameClassSchema,
@@ -1463,6 +1465,7 @@ __all__ = (
     "RaidSignupAnswer",
     "RaidSignupAnswered",
     "RaidSignupCreate",
+    "RaidSignupMove",
     "RaidSignupPerson",
     "RaidSignupPing",
     "RaidSignupPost",
@@ -1616,5 +1619,6 @@ __all__ = (
     "canonical_character_name",
     "character_key",
     "event_ep",
+    "role_limit_field",
     "sql_price",
 )

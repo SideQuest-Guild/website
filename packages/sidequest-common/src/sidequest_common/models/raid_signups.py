@@ -67,6 +67,10 @@ class RaidSignup(UUIDAuditBase):
     duration_minutes: Mapped[int] = mapped_column(Integer)
     size: Mapped[int] = mapped_column(Integer)
     """Seats. Whoever signs up after they're taken goes to the bench."""
+    max_tanks: Mapped[int | None] = mapped_column(Integer, default=None)
+    max_healers: Mapped[int | None] = mapped_column(Integer, default=None)
+    max_dps: Mapped[int | None] = mapped_column(Integer, default=None)
+    """Seats per role, melee and ranged together; ``None`` for no limit of its own."""
     pull_reviews: Mapped[bool] = mapped_column(Boolean, default=False)
     reminder_minutes: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     """How long before the start everyone coming is pinged; 0 for never."""
@@ -110,7 +114,9 @@ class RaidSignupEntry(UUIDAuditBase):
     wanted: Mapped[str | None] = mapped_column(String(10), default=None)
     """The answer they get along with a seat: ``going`` or ``late``."""
     tell_moved: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
-    """They were given a seat and the bot hasn't pinged them about it yet."""
+    """They were given a seat, or benched by the leader, and the bot hasn't pinged them about it yet."""
+    held: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    """The leader put them on the bench, so only the leader can give them a seat."""
 
 
 class RaidSignupPull(UUIDAuditBase):

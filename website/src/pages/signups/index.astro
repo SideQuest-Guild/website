@@ -1,5 +1,6 @@
 ---
 import SignupFields from "../../components/SignupFields.astro";
+import SignupRoles from "../../components/SignupRoles.astro";
 import SignupTiming from "../../components/SignupTiming.astro";
 import Room from "../../layouts/Room.astro";
 import musterYard from "../../../assets/rooms/muster-yard.webp";
@@ -36,6 +37,7 @@ import "../../styles/room-signups.css";
       Who's coming
     </h2>
     <p class="signup-title" id="signup-title"></p>
+    <p class="signup-when" id="signup-when"></p>
     <p class="signup-facts" id="signup-facts"></p>
     <p class="signup-description" id="signup-description" hidden></p>
     <p class="signup-state" id="signup-state" role="status" aria-live="polite" hidden></p>
@@ -50,6 +52,7 @@ import "../../styles/room-signups.css";
         Add to Google Calendar
       </a>
     </div>
+    <ul class="signup-counts" id="signup-counts"></ul>
     <div id="signup-people"></div>
 
     <div id="signup-leader" hidden>
@@ -63,6 +66,9 @@ import "../../styles/room-signups.css";
           aria-controls="signup-edit"
         >
           Edit
+        </button>
+        <button type="button" class="btn-quiet" id="signup-move" aria-pressed="false">
+          Move people
         </button>
         <button type="button" class="btn-quiet" id="signup-close">
           Close signups
@@ -97,6 +103,7 @@ import "../../styles/room-signups.css";
           <label for="se-description">Details</label>
           <textarea id="se-description" maxlength="1000" rows="3"></textarea>
         </div>
+        <SignupRoles prefix="se" />
         <SignupTiming prefix="se" />
         <label class="field-check" for="se-pulls">
           <input id="se-pulls" type="checkbox" />
@@ -185,12 +192,15 @@ import "../../styles/room-signups.css";
   import { loadGameArt } from "../../scripts/art";
   import { onPage } from "../../scripts/page";
   import {
+    countsHtml,
     createSignup,
     localInput,
     mountSignupFields,
     type RaidSignup,
     raidTime,
+    raidWhenHtml,
     repeatText,
+    roleLimits,
     rosterHtml,
     seatsText,
     signupError,
@@ -238,9 +248,12 @@ import "../../styles/room-signups.css";
     const editToggle = el("signup-toggle-edit");
     const closeButton = el<HTMLButtonElement>("signup-close");
     const cancelButton = el<HTMLButtonElement>("signup-cancel");
+    const moveButton = el<HTMLButtonElement>("signup-move");
+    const people = el("signup-people");
     const stopButton = el<HTMLButtonElement>("signup-stop");
     const url = `/api/raid-signups/${encodeURIComponent(id)}`;
     let signup: RaidSignup | null = null;
+    let moving = false;
     let timer = 0;
 
     async function render(next: RaidSignup): Promise<void> {
@@ -250,14 +263,13 @@ import "../../styles/room-signups.css";
       el("signup-view").hidden = false;
       document.title = `${next.title} · SideQuest`;
       el("signup-title").textContent = next.title;
+      el("signup-when").innerHTML = raidWhenHtml(next);
       el("signup-facts").textContent = [
         next.raid_name,
-        raidTime(next.starts_at),
         `led by ${next.leader_name}`,
         next.server_name,
         next.loot === "msos" ? "MS > OS" : "Soft reserve",
         repeatText(next.repeat_days),
-        seatsText(next),
       ]
         .filter(Boolean)
         .join(" · ");
@@ -277,10 +289,11 @@ import "../../styles/room-signups.css";
       sheet.hidden = !next.softres_code;
       sheet.href = `/softres/sheet/?id=${encodeURIComponent(next.softres_code ?? "")}`;
       el<HTMLAnchorElement>("signup-calendar").href = calendarUrl(next);
-      el("signup-people").innerHTML = rosterHtml(next, classes);
+      el("signup-counts").innerHTML = countsHtml(next);
+      people.innerHTML = rosterHtml(next, classes, moving && next.can_manage && !next.cancelled);
       // Cancelling one raid leaves the ones after it, so those can still be stopped.
       el("signup-leader").hidden = !next.can_manage || (next.cancelled && !next.repeat_days);
-      for (const button of [editToggle, closeButton, cancelButton]) button.hidden = next.cancelled;
+      for (const button of [editToggle, moveButton, closeButton, cancelButton]) button.hidden = next.cancelled;
       if (next.cancelled) form.hidden = true;
       stopButton.hidden = !next.repeat_days;
       closeButton.textContent = next.closed ? "Reopen signups" : "Close signups";
@@ -289,7 +302,9 @@ import "../../styles/room-signups.css";
     async function refresh(): Promise<void> {
       window.clearTimeout(timer);
       try {
-        if (!document.hidden) await render(await apiFetch<RaidSignup>(url, { signal }));
+        // Redrawing would close a menu the leader has open.
+        const choosing = document.activeElement?.matches(".signup-move");
+        if (!document.hidden && !choosing) await render(await apiFetch<RaidSignup>(url, { signal }));
       } catch (err) {
         if (signal.aborted) return;
         // Keep showing the last answer; only a first load has nothing to show.
@@ -300,10 +315,10 @@ import "../../styles/room-signups.css";
       timer = window.setTimeout(() => void refresh(), posting ? POSTING_REFRESH_MS : REFRESH_MS);
     }
 
-    async function change(body: object, done: string): Promise<boolean> {
+    async function change(body: object, done: string, path = url): Promise<boolean> {
       say(leaderStatus, "Saving…");
       try {
-        await render(await apiFetch<RaidSignup>(url, { method: "PATCH", body: JSON.stringify(body), signal }));
+        await render(await apiFetch<RaidSignup>(path, { method: "PATCH", body: JSON.stringify(body), signal }));
         say(leaderStatus, done);
         return true;
       } catch (err) {
@@ -325,6 +340,9 @@ import "../../styles/room-signups.css";
         el<HTMLInputElement>("se-hours").value = String(hours);
         el<HTMLTextAreaElement>("se-description").value = signup.description;
         el<HTMLInputElement>("se-pulls").checked = signup.pull_reviews;
+        el<HTMLInputElement>("se-tanks").value = String(signup.max_tanks ?? "");
+        el<HTMLInputElement>("se-healers").value = String(signup.max_healers ?? "");
+        el<HTMLInputElement>("se-dps").value = String(signup.max_dps ?? "");
         el<HTMLSelectElement>("se-reminder").value = String(signup.reminder_minutes);
         el<HTMLSelectElement>("se-repeat").value = String(signup.repeat_days);
       },
@@ -339,6 +357,7 @@ import "../../styles/room-signups.css";
           title: el<HTMLInputElement>("se-title").value.trim(),
           starts_at: new Date(el<HTMLInputElement>("se-starts").value).toISOString(),
           size: Number(el<HTMLInputElement>("se-size").value),
+          ...roleLimits("se"),
           duration_minutes: Math.round(Number(el<HTMLInputElement>("se-hours").value) * 60),
           description: el<HTMLTextAreaElement>("se-description").value.trim(),
           pull_reviews: el<HTMLInputElement>("se-pulls").checked,
@@ -351,6 +370,35 @@ import "../../styles/room-signups.css";
           if (!saved) return;
           form.hidden = true;
           editToggle.setAttribute("aria-expanded", "false");
+        });
+      },
+      { signal },
+    );
+    moveButton.addEventListener(
+      "click",
+      () => {
+        if (!signup) return;
+        moving = !moving;
+        moveButton.setAttribute("aria-pressed", String(moving));
+        moveButton.textContent = moving ? "Done moving" : "Move people";
+        say(leaderStatus, moving ? "Pick a role or Bench beside a name. Limits don't hold you back." : "");
+        void render(signup);
+      },
+      { signal },
+    );
+    people.addEventListener(
+      "change",
+      (event) => {
+        const menu = event.target as HTMLSelectElement;
+        const person = signup?.people.find((each) => each.id === menu.dataset.person);
+        if (!person || !menu.value) return;
+        const label = menu.selectedOptions[0]?.textContent?.trim() ?? "";
+        menu.disabled = true;
+        const path = `${url}/people/${encodeURIComponent(person.id)}`;
+        void change({ to: menu.value }, `${person.name}: ${label}.`, path).then((moved) => {
+          if (moved) return;
+          menu.value = "";
+          menu.disabled = false;
         });
       },
       { signal },

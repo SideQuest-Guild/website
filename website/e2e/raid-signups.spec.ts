@@ -22,6 +22,8 @@ test("an MS > OS signup goes to the picked server and channel, then shows who's 
   await page.locator("#ns-description").fill("12/13 minimum");
   await page.locator("#su-hours").fill("2.5");
   await expect(page.getByLabel("Reminder").first()).toHaveValue("30");
+  await page.locator("#su-tanks").fill("2");
+  await page.locator("#su-healers").fill("0");
   await page.locator("#su-reminder").selectOption({ label: "1 hour before" });
   await page.locator("#su-repeat").selectOption({ label: "Every week" });
   await page.getByLabel("Post this raid's pull reviews there too").check();
@@ -40,6 +42,9 @@ test("an MS > OS signup goes to the picked server and channel, then shows who's 
     starts_at: local,
     duration_minutes: 150,
     pull_reviews: true,
+    max_tanks: 2,
+    max_healers: 0,
+    max_dps: null,
     reminder_minutes: 60,
     repeat_days: 7,
     timezone: await page.evaluate(() => new Intl.DateTimeFormat().resolvedOptions().timeZone),
@@ -47,7 +52,7 @@ test("an MS > OS signup goes to the picked server and channel, then shows who's 
   const tanks = page.locator(".signup-group", { hasText: "Tanks" });
   await expect(tanks.locator("li")).toHaveText([/Legs/]);
   await expect(page.locator(".signup-group", { hasText: "Late" })).toContainText("Idio");
-  await expect(page.locator("#signup-facts")).toContainText("6 of 20 seats taken");
+  await expect(page.locator("#signup-counts li")).toHaveText(["Tanks1/2", "Healers2/2", "DPS3", "Everyone6/20"]);
 });
 
 test("a new sheet can post its signup, and a failed post never makes a second sheet", async ({ page, site }) => {
@@ -128,6 +133,57 @@ test("a cancelled raid that repeats can still be stopped, and an edit shows its 
   await expect(page.locator("#signup-leader")).toBeHidden();
   await expect(page.locator("#signup-state")).toHaveText("This raid was cancelled.");
   expect(changes.slice(1)).toEqual([{ cancelled: true }, { repeat_days: 0 }]);
+});
+
+test("the leader benches someone, seats someone else, and lifts a role limit", async ({ page, site }) => {
+  site.signIn(MEMBER);
+  let current: RaidSignup = { ...RAID_SIGNUP };
+  const moves: [string, unknown][] = [];
+  let edited: Partial<RaidSignup> = {};
+  await page.route(signup, (route) => {
+    if (route.request().method() === "PATCH") {
+      edited = route.request().postDataJSON() as Partial<RaidSignup>;
+      current = { ...current, ...edited };
+    }
+    return route.fulfill({ json: current });
+  });
+  await page.route(`${signup}/people/*`, (route) => {
+    const id = new URL(route.request().url()).pathname.split("/").at(-1) ?? "";
+    const { to } = route.request().postDataJSON() as { to: "tank" | "bench" };
+    moves.push([id, to]);
+    if (id === "person-6") return route.fulfill({ status: 404, json: { detail: "They're no longer on this signup" } });
+    const people = current.people.map((person): RaidSignup["people"][number] => {
+      if (person.id !== id) return person;
+      return to === "bench" ? { ...person, status: "bench" } : { ...person, status: "going", role: to };
+    });
+    current = { ...current, people };
+    return route.fulfill({ json: current });
+  });
+  await page.goto(`/signups/?id=${RAID_SIGNUP.id}`);
+  await expect(page.locator("#signup-when")).toContainText("11:00 PM");
+  await expect(page.locator(".signup-move")).toHaveCount(0);
+  await page.getByRole("button", { name: "Move people" }).click();
+  await expect(page.locator(".signup-move"), "not the one who can't come").toHaveCount(6);
+  await page.getByLabel("Move Ed Villa").selectOption({ label: "Bench" });
+  await expect(page.getByRole("heading", { name: "Bench 1" })).toBeVisible();
+  await expect(page.locator("#signup-leader-status")).toHaveText("Ed Villa: Bench.");
+  await page.getByLabel("Move Beast").selectOption({ label: "Tank" });
+  await expect(page.locator("#signup-counts li").first()).toHaveText("Tanks2/2");
+  await page.getByLabel(/^Move Trev/).selectOption({ label: "Healer" });
+  await expect(page.locator("#signup-leader-status")).toHaveText("They're no longer on this signup");
+  await expect(page.getByLabel(/^Move Trev/)).toBeEnabled();
+  expect(moves).toEqual([
+    ["person-1", "bench"],
+    ["person-2", "tank"],
+    ["person-6", "healer"],
+  ]);
+
+  await page.getByRole("button", { name: "Edit" }).click();
+  await expect(page.locator("#se-tanks")).toHaveValue("2");
+  await page.locator("#se-tanks").fill("");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#signup-counts li").first()).toHaveText("Tanks2");
+  expect(edited).toMatchObject({ max_tanks: null, max_healers: 2, max_dps: null });
 });
 
 test("a visitor sees the raid but no leader tools", async ({ page, site }) => {

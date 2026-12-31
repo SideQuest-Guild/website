@@ -417,6 +417,99 @@ async def test_shrinking_a_raid_takes_nobodys_seat_when_they_change_role(
     assert (await _answer(member_client, signup["id"], 2, role="healer")).json()["status"] == "going"
 
 
+async def test_a_full_role_waits_for_its_own_seat(member_client: AsyncTestClient[Litestar], discord_state: dict):
+    signup = await _make(member_client, discord_state, size=10, max_tanks=1, max_dps=2)
+    for someone, role in ((1, "tank"), (2, "melee"), (3, "ranged")):
+        assert (await _answer(member_client, signup["id"], someone, role=role)).json()["bench_reason"] is None
+    for someone, role in ((4, "melee"), (5, "tank")):
+        benched = (await _answer(member_client, signup["id"], someone, role=role)).json()
+        assert (benched["status"], benched["benched"], benched["bench_reason"]) == ("bench", True, "role")
+    assert (await _answer(member_client, signup["id"], 6, role="healer")).json()["status"] == "going", "no limit"
+
+    refused = await _answer(member_client, signup["id"], 6, role="ranged")
+    assert refused.status_code == 409
+    assert "Every DPS spot is taken" in refused.json()["detail"]
+    assert (await _answer(member_client, signup["id"], 2, role="ranged")).json()["status"] == "going", "still DPS"
+
+    await _answer(member_client, signup["id"], 1, role="healer")
+    assert await _statuses(member_client, signup["id"]) == {
+        **dict.fromkeys((1, 2, 3, 5, 6), "going"),
+        4: "bench",
+    }, "the tank who switched to healing left a tank seat, which isn't one for DPS"
+    assert await _due(member_client) == [("moved", ["5"])]
+
+    url = f"/api/raid-signups/{signup['id']}"
+    assert (await member_client.patch(url, json={"max_dps": None})).json()["max_tanks"] == 1
+    assert (await _statuses(member_client, signup["id"]))[4] == "going", "lifting the limit lets them in"
+
+
+async def _move(client: AsyncTestClient, signup_id: str, someone: int, to: str, leader: int = MANAGER) -> Any:
+    people = (await client.get(f"/api/raid-signups/{signup_id}")).json()["people"]
+    [person] = [person["id"] for person in people if person["name"] == f"Raider {someone}"]
+    return await client.patch(f"{SITE}/{signup_id}/people/{person}/as/{leader}", json={"to": to}, headers=BOT)
+
+
+async def test_the_leader_decides_who_sits_out(member_client: AsyncTestClient[Litestar], discord_state: dict):
+    signup = await _make(member_client, discord_state, size=2, max_tanks=1)
+    await _answer(member_client, signup["id"], 1)
+    await _answer(member_client, signup["id"], 2, role="healer")
+    await _answer(member_client, signup["id"], 3, role="melee")
+    await _answer(member_client, signup["id"], 4, status="late", role="melee")
+
+    assert (await _move(member_client, signup["id"], 1, "bench")).status_code == 200
+    expected = {1: "bench", 2: "going", 3: "bench", 4: "bench"}
+    assert await _statuses(member_client, signup["id"]) == expected, "the leader picks who gets the seat"
+    assert (await _move(member_client, signup["id"], 4, "ranged")).status_code == 200
+    assert await _statuses(member_client, signup["id"]) == {**expected, 4: "late"}
+    assert sorted(await _due(member_client)) == [("benched", ["1"]), ("moved", ["4"])]
+
+    await _move(member_client, signup["id"], 2, "bench")
+    again = (await _answer(member_client, signup["id"], 1)).json()
+    assert (again["status"], again["bench_reason"]) == ("bench", "leader"), "a click doesn't undo the leader"
+    assert (await _statuses(member_client, signup["id"]))[3] == "going", "but the open seat goes to who's waiting"
+
+    for someone in (1, 2):
+        moved = await _move(member_client, signup["id"], someone, "tank")
+        assert moved.status_code == 200, "no limit holds the leader back"
+    assert (await _statuses(member_client, signup["id"])) == {1: "going", 2: "going", 3: "going", 4: "late"}
+
+
+async def test_moving_to_another_role_only_keeps_a_spec_that_can_do_it(
+    member_client: AsyncTestClient[Litestar], discord_state: dict
+):
+    signup = await _make(member_client, discord_state, size=5)
+    await _answer(member_client, signup["id"], 1, wow_class="druid", spec="Feral Combat")
+    for to, spec in (("melee", "Feral Combat"), ("healer", None), ("tank", "Feral Combat")):
+        moved = await _move(member_client, signup["id"], 1, to)
+        [person] = moved.json()["people"]
+        assert (person["role"], person["spec"]) == (to, spec)
+        if spec is None:
+            await _answer(member_client, signup["id"], 1, wow_class="druid", spec="Feral Combat")
+    assert await _due(member_client) == [], "a new role alone is no news about a seat"
+
+
+async def test_only_the_leader_moves_people_and_only_in_a_raid_that_is_on(
+    member_client: AsyncTestClient[Litestar], discord_state: dict
+):
+    signup = await _make(member_client, discord_state, size=5)
+    await _answer(member_client, signup["id"], 1)
+    await _answer(member_client, signup["id"], 2, status="absent", role=None)
+    assert (await _move(member_client, signup["id"], 1, "bench", leader=STRANGER)).status_code == 403
+    assert (await _move(member_client, signup["id"], 2, "tank")).status_code == 409
+    url = f"/api/raid-signups/{signup['id']}"
+    [first, _] = (await member_client.get(url)).json()["people"]
+    assert (await member_client.patch(f"{url}/people/{uuid4()}", json={"to": "bench"})).status_code == 404
+    assert (await member_client.patch(f"{url}/people/{first['id']}", json={"to": "absent"})).status_code == 400
+    benched = await member_client.patch(f"{url}/people/{first['id']}", json={"to": "bench"})
+    assert benched.json()["people"][0]["status"] == "bench"
+
+    await login_as(member_client, discord_state, discord_id=STRANGER)
+    assert (await member_client.patch(f"{url}/people/{first['id']}", json={"to": "tank"})).status_code == 403
+    await login_as(member_client, discord_state, discord_id=MANAGER)
+    await member_client.patch(url, json={"cancelled": True})
+    assert (await member_client.patch(f"{url}/people/{first['id']}", json={"to": "tank"})).status_code == 409
+
+
 async def test_a_reminder_goes_out_once_to_everyone_coming(
     member_client: AsyncTestClient[Litestar], discord_state: dict
 ):
@@ -472,7 +565,7 @@ async def test_a_repeating_raid_gets_its_next_signup_and_a_fresh_sheet_when_it_e
     entry = {"character": "Legs", "wow_class": "paladin", "items": [278209]}
     await member_client.put(f"/api/softres/{code}/entry", json=entry)
     body = _signup(loot="softres", softres_code=code, starts_at=start.isoformat(), reminder_minutes=60)
-    body |= {"repeat_days": 7, "timezone": "UTC"}
+    body |= {"repeat_days": 7, "timezone": "UTC", "max_tanks": 2, "max_healers": 5}
     signup = (await member_client.post("/api/raid-signups", json=body)).json()
     await _answer(member_client, signup["id"], 1)
 
@@ -487,7 +580,7 @@ async def test_a_repeating_raid_gets_its_next_signup_and_a_fresh_sheet_when_it_e
     old, new = (await member_client.get("/api/raid-signups/mine")).json()
     assert (old["id"], old["repeat_days"]) == (signup["id"], 0)
     assert datetime.fromisoformat(new["starts_at"]) == ended + timedelta(days=7)
-    kept = ("title", "raid", "loot", "size", "leader_name", "server_id")
+    kept = ("title", "raid", "loot", "size", "max_tanks", "max_healers", "max_dps", "leader_name", "server_id")
     assert {key: new[key] for key in kept} == {key: old[key] for key in kept}
     assert (new["repeat_days"], new["reminder_minutes"], new["people"]) == (7, 60, [])
 

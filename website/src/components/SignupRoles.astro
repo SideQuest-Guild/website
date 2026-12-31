@@ -1,0 +1,25 @@
+---
+// How many seats each role has, on the new signup form and the leader's edit form. `roleLimits` reads it.
+interface Props {
+  prefix: string;
+}
+const { prefix } = Astro.props;
+const ROLES = [
+  ["tanks", "Tanks"],
+  ["healers", "Healers"],
+  ["dps", "DPS"],
+];
+---
+
+<div class="signup-role-limits">
+  {ROLES.map(([role, label]) => (
+    <div class="field">
+      <label for={`${prefix}-${role}`}>{label}</label>
+      <input id={`${prefix}-${role}`} type="number" min="0" max="40" placeholder="Any" />
+    </div>
+  ))}
+</div>
+<p class="aside">
+  Leave a role empty for no limit. DPS counts melee and ranged together. When a role is full, the next person waits on
+  the bench and gets the first spot that opens.
+</p>

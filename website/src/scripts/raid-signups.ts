@@ -26,6 +26,7 @@ export type DiscordServers = { invite_url: string | null; servers: DiscordServer
 export type RaidRole = "tank" | "melee" | "ranged" | "healer";
 export type RaidAnswer = "going" | "bench" | "late" | "tentative" | "absent";
 export type SignupPerson = {
+  id: string;
   number: number;
   name: string;
   status: RaidAnswer;
@@ -33,7 +34,9 @@ export type SignupPerson = {
   wow_class: CharClass | null;
   spec: string | null;
 };
-export type RaidSignup = {
+/** Seats per role; `null` for no limit of its own. Melee and ranged share one. */
+export type RoleLimits = { max_tanks: number | null; max_healers: number | null; max_dps: number | null };
+export type RaidSignup = RoleLimits & {
   id: string;
   server_id: string;
   server_name: string;
@@ -57,7 +60,7 @@ export type RaidSignup = {
   can_manage: boolean;
   people: SignupPerson[];
 };
-export type SignupCreate = {
+export type SignupCreate = RoleLimits & {
   server_id: string;
   channel_id: string;
   title: string;
@@ -87,6 +90,35 @@ const OTHER_LABELS: [RaidAnswer, string][] = [
   ["absent", "Can't come"],
 ];
 
+const isSeated = (person: SignupPerson) => person.status === "going" || person.status === "late";
+
+/** Reads `SignupRoles.astro`. */
+export function roleLimits(prefix: string): RoleLimits {
+  const read = (role: string) => {
+    const { value } = requireElement<HTMLInputElement>(`${prefix}-${role}`);
+    return value === "" ? null : Number(value);
+  };
+  return { max_tanks: read("tanks"), max_healers: read("healers"), max_dps: read("dps") };
+}
+
+/** How many of each role have a seat, out of how many: "Tanks 2/2", "DPS 9". */
+export function countsHtml(signup: RaidSignup): string {
+  const seated = signup.people.filter(isSeated);
+  const count = (...roles: RaidRole[]) => seated.filter(({ role }) => role && roles.includes(role)).length;
+  const groups: [string, number, number | null][] = [
+    ["Tanks", count("tank"), signup.max_tanks],
+    ["Healers", count("healer"), signup.max_healers],
+    ["DPS", count("melee", "ranged"), signup.max_dps],
+    ["Everyone", seated.length, signup.size],
+  ];
+  return groups
+    .map(([label, taken, limit]) => {
+      const full = limit !== null && taken >= limit ? " data-full" : "";
+      return `<li${full}>${label}<b>${taken}${limit === null ? "" : `/${limit}`}</b></li>`;
+    })
+    .join("");
+}
+
 /** What went wrong, in the server's own words: unlike most pages these aren't only for guild members. */
 export function signupError(err: unknown): string {
   return err instanceof ApiError && [400, 403, 404, 409].includes(err.status) ? err.detail : statusMessage(err);
@@ -114,30 +146,56 @@ export function repeatText(days: number): string {
   return days === 7 ? "every week" : `every ${days / 7} weeks`;
 }
 
+/** "Wednesday, December 30, 2026 · 11:00 PM - 2:00 AM" where the visitor is. */
+export function raidWhenHtml(signup: RaidSignup): string {
+  const date = new Intl.DateTimeFormat(undefined, { dateStyle: "full" }).format(new Date(signup.starts_at));
+  const time = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
+  const [start, end] = [signup.starts_at, signup.ends_at].map((iso) => time.format(new Date(iso)));
+  return `${escapeHtml(date)} · ${escapeHtml(start)} <span>- ${escapeHtml(end)}</span>`;
+}
+
 /** An ISO time as a `datetime-local` value where the visitor is. */
 export function localInput(iso: string): string {
   const date = new Date(iso);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
-function personHtml(person: SignupPerson, classes: GameClass[]): string {
+const MOVES: [RaidRole | "bench", string][] = [
+  ["tank", "Tank"],
+  ["healer", "Healer"],
+  ["melee", "Melee"],
+  ["ranged", "Ranged"],
+  ["bench", "Bench"],
+];
+
+/** The leader's menu beside a name. Someone who can't come stays where they are. */
+function moveHtml(person: SignupPerson): string {
+  if (person.status === "absent") return "";
+  const now = isSeated(person) ? person.role : person.status;
+  const choices = MOVES.filter(([to]) => to !== now).map(([to, label]) => `<option value="${to}">${label}</option>`);
+  return `<select class="signup-move" data-person="${person.id}" aria-label="Move ${escapeHtml(person.name)}">
+    <option value="">Move</option>${choices.join("")}
+  </select>`;
+}
+
+function personHtml(person: SignupPerson, classes: GameClass[], moving: boolean): string {
   const color = person.wow_class ? ` style="color: var(--c-${person.wow_class})"` : "";
   return `<li>
     <span class="signup-number">${person.number}</span>
     ${specIconHtml(classes, person.wow_class, person.spec)}
-    <span class="signup-name"${color}>${escapeHtml(person.name)}</span>
+    <span class="signup-name"${color}>${escapeHtml(person.name)}</span>${moving ? moveHtml(person) : ""}
   </li>`;
 }
 
-function groupHtml(label: string, people: SignupPerson[], classes: GameClass[]): string {
+function groupHtml(label: string, people: SignupPerson[], classes: GameClass[], moving: boolean): string {
   return `<div class="signup-group">
     <h4>${label} <span>${people.length}</span></h4>
-    <ul>${people.map((person) => personHtml(person, classes)).join("")}</ul>
+    <ul>${people.map((person) => personHtml(person, classes, moving)).join("")}</ul>
   </div>`;
 }
 
-/** Everyone who answered, by role, then those who aren't simply coming. */
-export function rosterHtml(signup: RaidSignup, classes: GameClass[]): string {
+/** Everyone who answered, by role, then those who aren't simply coming. `moving` adds the leader's menus. */
+export function rosterHtml(signup: RaidSignup, classes: GameClass[], moving = false): string {
   if (!signup.people.length) return `<p class="aside">Nobody has signed up yet.</p>`;
   const going = signup.people.filter((person) => person.status === "going");
   const roles = ROLE_LABELS.map(([role, label]) =>
@@ -145,6 +203,7 @@ export function rosterHtml(signup: RaidSignup, classes: GameClass[]): string {
       label,
       going.filter((person) => person.role === role),
       classes,
+      moving,
     ),
   );
   const others = OTHER_LABELS.map(([status, label]) => ({
@@ -153,15 +212,14 @@ export function rosterHtml(signup: RaidSignup, classes: GameClass[]): string {
   })).filter(({ people }) => people.length);
   return `<div class="signup-roster">${roles.join("")}</div>${
     others.length
-      ? `<div class="signup-roster signup-others">${others.map(({ label, people }) => groupHtml(label, people, classes)).join("")}</div>`
+      ? `<div class="signup-roster signup-others">${others.map(({ label, people }) => groupHtml(label, people, classes, moving)).join("")}</div>`
       : ""
   }`;
 }
 
 /** "12 of 20 seats taken". Late raiders keep their seat, as the bot counts them. */
 export function seatsText(signup: RaidSignup): string {
-  const taken = signup.people.filter((person) => person.status === "going" || person.status === "late").length;
-  return `${taken} of ${signup.size} seats taken`;
+  return `${signup.people.filter(isSeated).length} of ${signup.size} seats taken`;
 }
 
 export function createSignup(body: SignupCreate, signal: AbortSignal): Promise<RaidSignup> {
@@ -243,6 +301,7 @@ export async function mountSignupFields({
         channel_id: channelSelect.value,
         duration_minutes: Math.round(Number(hoursInput.value) * 60),
         size: Number(sizeInput.value),
+        ...roleLimits("su"),
         pull_reviews: pullsInput.checked && !pullsField.hidden,
         reminder_minutes: Number(reminderSelect.value),
         repeat_days: Number(repeatSelect.value),

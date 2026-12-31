@@ -40,6 +40,13 @@ class RaidAnswer(StrEnum):
     ABSENT = "absent"
 
 
+def role_limit_field(role: RaidRole | None) -> str | None:
+    """The signup field that limits ``role``. Melee and ranged share one."""
+    if role is None:
+        return None
+    return {RaidRole.TANK: "max_tanks", RaidRole.HEALER: "max_healers"}.get(role, "max_dps")
+
+
 ROLE_SPECS: dict[RaidRole, tuple[tuple[WowClass, str], ...]] = {
     RaidRole.TANK: (
         (WowClass.WARRIOR, "Protection"),
@@ -168,6 +175,11 @@ class RaidSignupCreate(BaseModel):
     starts_at: AwareDatetime
     duration_minutes: int = Field(default=180, ge=15, le=1440)
     size: int = Field(ge=1, le=40)
+    max_tanks: int | None = Field(default=None, ge=0, le=40, description="Tank seats; `null` for no limit.")
+    max_healers: int | None = Field(default=None, ge=0, le=40, description="Healer seats; `null` for no limit.")
+    max_dps: int | None = Field(
+        default=None, ge=0, le=40, description="Melee and ranged seats together; `null` for no limit."
+    )
     pull_reviews: bool = Field(default=False, description="Post this raid's pull reviews in the server too.")
     reminder_minutes: ReminderMinutes = Field(
         default=0, description="Ping everyone coming this long before the start; `0` for no reminder."
@@ -196,13 +208,16 @@ class RaidSignupCreate(BaseModel):
 
 
 class RaidSignupUpdate(BaseModel):
-    """Body for changing a signup. Only the fields present change."""
+    """Body for changing a signup. Only the fields present change; `null` clears a role limit."""
 
     title: str | None = Field(default=None, min_length=1, max_length=SIGNUP_TITLE_MAX_LENGTH)
     description: str | None = Field(default=None, max_length=SIGNUP_DESCRIPTION_MAX_LENGTH)
     starts_at: AwareDatetime | None = None
     duration_minutes: int | None = Field(default=None, ge=15, le=1440)
     size: int | None = Field(default=None, ge=1, le=40)
+    max_tanks: int | None = Field(default=None, ge=0, le=40)
+    max_healers: int | None = Field(default=None, ge=0, le=40)
+    max_dps: int | None = Field(default=None, ge=0, le=40)
     pull_reviews: bool | None = None
     reminder_minutes: ReminderMinutes | None = None
     repeat_days: RepeatDays | None = Field(
@@ -226,6 +241,7 @@ class RaidSignupPerson(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+    id: UUID
     number: int = Field(description="Their place in the order people answered.")
     name: str
     status: RaidAnswer
@@ -249,6 +265,9 @@ class RaidSignupView(BaseModel):
     starts_at: datetime
     ends_at: datetime
     size: int
+    max_tanks: int | None = Field(default=None, description="Tank seats; `null` for no limit.")
+    max_healers: int | None = Field(default=None, description="Healer seats; `null` for no limit.")
+    max_dps: int | None = Field(default=None, description="Melee and ranged seats together; `null` for no limit.")
     pull_reviews: bool
     reminder_minutes: int = Field(default=0, description="How long before the start people are pinged; `0` for never.")
     repeat_days: int = Field(default=0, description="Days until the next raid; `0` when it doesn't repeat.")
@@ -302,20 +321,30 @@ class RaidSignupAnswer(BaseModel):
         return self
 
 
+class RaidSignupMove(BaseModel):
+    """Body for moving someone, as the raid leader."""
+
+    to: RaidRole | Literal["bench"] = Field(description="The role to give them a seat in, or `bench`.")
+
+
 class RaidSignupAnswered(BaseModel):
     """What came of a click."""
 
     signup: RaidSignupPost
     status: RaidAnswer
-    benched: bool = Field(description="Whether they asked to come but every seat was taken.")
+    benched: bool = Field(description="Whether they asked to come but went on the bench.")
+    bench_reason: Literal["full", "role", "leader"] | None = Field(
+        default=None,
+        description="Why: the raid is full, their role is full, or the leader benched them. `null` unless `benched`.",
+    )
     needs_spec: bool = Field(description="Whether to ask for their class and spec: none is known for this role yet.")
 
 
 class RaidSignupPing(BaseModel):
     """People to ping about a signup. The bot is handed each one once."""
 
-    kind: Literal["reminder", "moved"] = Field(
-        description="`reminder`: the raid starts soon. `moved`: a seat opened up and they were given it."
+    kind: Literal["reminder", "moved", "benched"] = Field(
+        description="`reminder`: the raid starts soon. `moved`: they were given a seat. `benched`: the leader did that."
     )
     signup: RaidSignupPost
     discord_ids: list[str]

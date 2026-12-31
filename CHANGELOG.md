@@ -7,6 +7,8 @@
 - **Signup reminders, repeating raids and an automatic bench.** Pick a reminder and everyone coming is pinged before the
   start. A raid can repeat every week or every 2 weeks, with a new reserve sheet each time. When a seat opens up, whoever
   is waiting for one gets it, and a ping.
+- **Role limits and moving people.** A signup can cap its tanks, healers and DPS, and leaders move anyone between roles and
+  the bench, on the site or in Discord. The signup's page opens with the date, time and a count for each role.
 - **Discord servers:** add the bot to your own server and choose who can post signups, where they go, and whether pull
   reviews are posted for every raid, chosen raids or none.
 - Raid leaders can take any single item, such as a mount or a token, off the table with a **Hard reserve** button on the

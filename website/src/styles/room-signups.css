@@ -25,6 +25,11 @@
 .signup-field-row .field:first-child {
   grid-column: 1 / -1;
 }
+.signup-role-limits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 20px;
+}
 .signup-timing {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
@@ -52,9 +57,36 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
+.signup-when {
+  margin: 10px 0 0;
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.signup-when span {
+  color: var(--mist);
+}
 .signup-facts {
   margin: 8px 0 0;
   color: var(--mist);
+}
+.signup-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--mist);
+}
+.signup-counts b {
+  margin-left: 5px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.signup-counts [data-full] b {
+  color: var(--gold);
 }
 .signup-description {
   margin: 14px 0 0;
@@ -115,6 +147,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.signup-move {
+  flex: none;
+  width: 84px;
+  min-height: 34px;
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid var(--stone);
+  background: rgba(4, 8, 16, 0.62);
+  color: var(--ink);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 15px;
 }
 .sheet-signup + .sheet-signup {
   margin-top: 30px;
