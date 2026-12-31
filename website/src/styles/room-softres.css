@@ -1106,6 +1106,9 @@
   font-family: var(--display);
   letter-spacing: 0.04em;
 }
+.everyone-hard {
+  color: var(--gold);
+}
 .everyone-marks {
   display: inline-flex;
   gap: 6px;

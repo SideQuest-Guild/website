@@ -718,6 +718,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     bonusReserves,
     fateText,
     itemFate,
+    itemLimitRow,
     itemRules,
     limitLines,
     pickBlocked,
@@ -2118,6 +2119,33 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
 
     // ——— Everyone list ———
 
+    function pickHtml(id: number): string {
+      const item = itemsById.get(id);
+      return item ? itemLink(id, item.name, qualityClass(item.quality)) : `Item #${id}`;
+    }
+
+    /** Hard reserves belong to an item, not a player, so they get rows of their own above the players. */
+    function hardRowsHtml(current: SoftresSheet): string {
+      const row = (fate: "hr" | "de", label: string) => {
+        const picks = current.hard_reserves
+          .filter((id) => Boolean(itemLimitRow(current.limits, id)?.de) === (fate === "de"))
+          .map((id) => {
+            const note = itemLimitRow(current.limits, id)?.note;
+            return pickHtml(id) + (note ? ` (${escapeHtml(note)})` : "");
+          });
+        if (!picks.length) return "";
+        const why = current.limits?.why?.[fate];
+        return `
+      <li>
+        <div class="everyone-row">
+          <span class="everyone-name everyone-hard">${label}</span>
+          <span class="everyone-picks">${picks.join(", ")}${why ? ` · ${escapeHtml(why)}` : ""}</span>
+        </div>
+      </li>`;
+      };
+      return row("hr", "Hard reserved") + row("de", "For disenchant");
+    }
+
     function everyoneRowHtml(entry: SoftresEntry): string {
       const marks: string[] = [];
       if (entry.battlenet) {
@@ -2129,12 +2157,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       if (entry.discord_name) {
         marks.push(escapeHtml(entry.discord_name));
       }
-      const picks = entry.items
-        .map((id) => {
-          const item = itemsById.get(id);
-          return item ? itemLink(id, item.name, qualityClass(item.quality)) : `Item #${id}`;
-        })
-        .join(", ");
+      const picks = entry.items.map(pickHtml).join(", ");
       const actions = sheet?.can_manage
         ? `<span class="everyone-actions">
             <button type="button" class="btn-quiet btn-small" data-edit-entry="${entry.id}">Edit</button>
@@ -2162,15 +2185,18 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       if (!sheet.entries.length) rosterSearch.value = "";
       rosterStatus.dataset.tone = "";
       rosterStatus.textContent = "";
+      const hardRows = hardRowsHtml(sheet);
       if (sheet.hidden) {
         everyoneListEl.innerHTML =
-          '<li class="aside">Reserves are hidden from other raiders until this sheet locks.</li>';
+          hardRows + '<li class="aside">Reserves are hidden from other raiders until this sheet locks.</li>';
+        refreshWowheadLinks();
         return;
       }
       everyoneListEl.innerHTML =
-        sheet.entries.length > 0
+        hardRows +
+        (sheet.entries.length > 0
           ? sheet.entries.map(everyoneRowHtml).join("")
-          : '<li class="aside">Nobody has reserved yet.</li>';
+          : '<li class="aside">Nobody has reserved yet.</li>');
       if (!editor.hidden) {
         const row = editingButton()?.closest("li");
         if (row) row.append(editor);

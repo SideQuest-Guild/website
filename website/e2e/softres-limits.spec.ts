@@ -4,6 +4,34 @@ import { expect, test } from "./fixtures";
 
 const SHEET = `/softres/sheet/?id=${SOFTRES_SHEET.code}`;
 
+test("the everyone list starts with what's hard reserved and who it's for", async ({ page, site }) => {
+  site.signIn(OFFICER);
+  const sheet = {
+    ...SOFTRES_SHEET,
+    can_manage: true,
+    hard_reserves: [278208, 278271],
+    limits: {
+      items: [
+        { id: 278208, note: "Legs" },
+        { id: 278271, de: true },
+      ],
+    },
+  };
+  await page.route(`**/api/softres/${SOFTRES_SHEET.code}`, (route) => route.fulfill({ json: sheet }));
+  await page.goto(SHEET);
+  const rows = page.locator("#everyone-list > li");
+  await expect(rows).toHaveText([
+    /Hard reserved\s*Seed of Eternity \(Legs\)/,
+    /For disenchant\s*Seed of Unreason/,
+    /Legs Behindhead/,
+    /Zoe Dawnfeather/,
+    /Nox Zul/,
+  ]);
+  await page.locator("#everyone-chamber").screenshot({ path: test.info().outputPath("everyone.png") });
+  await page.getByLabel("Find a player or item").fill("seed of eternity");
+  await expect(rows.filter({ visible: true })).toHaveText([/Hard reserved/]);
+});
+
 test("a leader sets an item's rules, extra reserves, whole types and sheet limits", async ({ page, site }) => {
   site.signIn(OFFICER);
   await page.goto(SHEET);
