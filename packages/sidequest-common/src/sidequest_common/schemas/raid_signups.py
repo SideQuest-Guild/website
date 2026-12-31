@@ -65,8 +65,8 @@ ROLE_SPECS: dict[RaidRole, tuple[tuple[WowClass, str], ...]] = {
         (WowClass.WARLOCK, "Affliction"),
         (WowClass.WARLOCK, "Demonology"),
         (WowClass.WARLOCK, "Destruction"),
-        (WowClass.PRIEST, "Shadow"),
-        (WowClass.SHAMAN, "Elemental"),
+        (WowClass.PRIEST, "Shadow Magic"),
+        (WowClass.SHAMAN, "Elemental Combat"),
         (WowClass.DRUID, "Balance"),
     ),
     RaidRole.HEALER: (
@@ -77,7 +77,7 @@ ROLE_SPECS: dict[RaidRole, tuple[tuple[WowClass, str], ...]] = {
         (WowClass.DRUID, "Restoration"),
     ),
 }
-"""The class and spec choices behind each role button."""
+"""The class and spec choices behind each role button, named as ``/api/game/classes`` names them: icons go by name."""
 
 
 class DiscordNamed(BaseModel):
