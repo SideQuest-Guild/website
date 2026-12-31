@@ -84,6 +84,9 @@ class SoftresItem(BaseModel):
     quality: str = Field(description="Upper-case quality constant, e.g. `EPIC`.")
     boss: str | None = Field(description="The boss it drops from; `null` for a leader-added item, `Trash` for trash.")
     icon: str | None = Field(default=None, description="Wowhead icon name; `null` for a leader-added item.")
+    added: datetime | None = Field(
+        default=None, description="When it joined the raid's loot table; `null` if it was always there."
+    )
 
 
 class SoftresBoss(BaseModel):

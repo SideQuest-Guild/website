@@ -324,6 +324,24 @@ def _known_icons(path: Path) -> dict[int, str]:
     return {item["id"]: item["icon"] for item in items if "icon" in item}
 
 
+def _date_new_items(raids: list[dict[str, Any]], path: Path) -> None:
+    """Date what the last catalog at ``path`` didn't have, so an open sheet can tell returning players about it."""
+    if not path.exists():
+        return
+    before = {
+        (raid["slug"], item["id"]): item.get("added")
+        for raid in json.loads(path.read_text(encoding="utf-8"))["raids"]
+        for boss in raid["bosses"]
+        for item in boss["loot"]
+    }
+    now = datetime.now(UTC).isoformat(timespec="seconds")
+    for raid in raids:
+        for item in (item for boss in raid["bosses"] for item in boss["loot"]):
+            added = before.get((raid["slug"], item["id"]), now)
+            if added:
+                item["added"] = added
+
+
 def _guide_data(raid: dict[str, Any]) -> dict[str, Any]:
     guide = json.loads((GUIDES / f"{raid['slug']}.json").read_text(encoding="utf-8"))
     stops = {
@@ -400,6 +418,7 @@ def main() -> None:
     if args.addon_dir is None:
         _refresh_drops(raids)
     add_icons(raids, _known_icons(args.output))
+    _date_new_items(raids, args.output)
     guides = [_guide_data(raid) for raid in raids] if args.sync_guides else []
     for guide in guides:
         path = GUIDES / f"{guide['slug']}.json"

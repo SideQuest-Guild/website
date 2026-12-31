@@ -13,6 +13,8 @@ export type SoftresItem = {
   boss: string | null;
   /** Wowhead icon name. Missing on leader-added items. */
   icon?: string | null;
+  /** When it joined the raid's list, if that was after the list was first made. */
+  added?: string | null;
 };
 
 /** One boss's loot on a raid's reference table; bosses in kill order. Barrow Deeps' trash loot is a last

@@ -384,7 +384,15 @@ async def test_create_sheet_resolves_extra_items_and_accepts_them_on_an_entry(
     battlenet["documents"]["/data/wow/item/90001"] = _rare_item_document(90001, "Leader's Trinket", version)
     sheet = await _create_sheet(softres_client, discord_state, discord_id=9008, extra_items=[90001])
     assert sheet["extra_items"] == [
-        {"id": 90001, "name": "Leader's Trinket", "slot": "Trinket", "quality": "RARE", "boss": None, "icon": None}
+        {
+            "id": 90001,
+            "name": "Leader's Trinket",
+            "slot": "Trinket",
+            "quality": "RARE",
+            "boss": None,
+            "icon": None,
+            "added": None,
+        }
     ]
     response = await softres_client.put(
         f"/api/softres/{sheet['code']}/entry", json={"character": "Extra Item", "items": [90001]}

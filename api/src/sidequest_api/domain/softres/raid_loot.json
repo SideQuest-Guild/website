@@ -1178,7 +1178,8 @@
               "name": "Valiant's Waistguard",
               "slot": "Waist, Plate",
               "quality": 4,
-              "icon": "inv_belt_33"
+              "icon": "inv_belt_33",
+              "added": "2026-12-31T00:17:00+00:00"
             }
           ]
         },
@@ -2163,7 +2164,8 @@
               "name": "Tome of Tranquilizing Shot",
               "slot": "Miscellaneous",
               "quality": 2,
-              "icon": "inv_misc_book_11"
+              "icon": "inv_misc_book_11",
+              "added": "2026-12-31T00:17:00+00:00"
             }
           ]
         },
@@ -2453,7 +2455,8 @@
               "name": "Mossmane Groverunner",
               "slot": "Miscellaneous",
               "quality": 4,
-              "icon": "7949972"
+              "icon": "7949972",
+              "added": "2026-12-31T00:17:00+00:00"
             }
           ]
         },

@@ -967,6 +967,56 @@
   }
 }
 
+/* ——— Items added since the last visit ——— */
+.new-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+  max-width: 980px;
+  margin: 0 auto 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--gold);
+  background: var(--night-2);
+}
+.new-items[hidden] {
+  display: none;
+}
+.new-items h2 {
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+}
+.new-items ul {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 10px 24px;
+  max-height: 240px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.new-items small {
+  display: block;
+  color: var(--mist);
+}
+.new-items .btn-quiet {
+  grid-row: 1;
+  grid-column: 2;
+}
+@media (max-width: 560px) {
+  .new-items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .new-items .btn-quiet {
+    grid-row: auto;
+    grid-column: 1;
+    justify-self: start;
+  }
+}
+
 /* ——— Everyone list ——— */
 .sheet-shortcuts {
   display: flex;
