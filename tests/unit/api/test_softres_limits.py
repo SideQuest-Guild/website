@@ -83,6 +83,18 @@ def test_limits_rejects_long_or_forbidden_why_text() -> None:
         SoftresLimits(why={"hr": "repair bot (flasks)"})
 
 
+def test_a_type_can_have_its_own_reason() -> None:
+    limits = SoftresLimits.model_validate(
+        {"why": {"kinds": {"mounts": "  raid   lead ", "crystals": "bot", "boe": " "}}}
+    )
+    assert limits.why is not None
+    assert list((limits.why.kinds or {}).items()) == [("crystals", "bot"), ("mounts", "raid lead")]
+    assert SoftresLimits.model_validate({"why": {"kinds": {"boe": ""}}}).is_empty()
+    for wrong in ({"weapons": "x"}, {"boe": "x" * 41}, {"boe": "a|b"}):
+        with pytest.raises(ValidationError):
+            SoftresLimits.model_validate({"why": {"kinds": wrong}})
+
+
 def test_limits_cap_and_copies_are_bounded() -> None:
     with pytest.raises(ValidationError):
         SoftresLimits.model_validate({"cap": 41})
@@ -466,3 +478,15 @@ async def test_gargul_export_fills_hard_reserve_note_from_item_note_or_why(
     notes = {row["id"]: row["note"] for row in payload["hardreserves"]}
     assert notes[SEED_OF_ETERNITY] == "For Legs"
     assert notes[WYRRAENDOR] == "Officer loot"
+
+
+async def test_a_types_reason_reaches_the_addon_and_survives_a_change_elsewhere(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9531)
+    code, why = sheet["code"], {"hr": "Tanks first", "kinds": {"cheap": "Repair gold", "crystals": "Repair bot"}}
+    await softres_client.patch(f"/api/softres/{code}", json={"limits": {"cheap": "hr", "why": why}})
+    await softres_client.patch(f"/api/softres/{code}", json={"title": "Renamed"})
+    export = (await softres_client.get(f"/api/softres/{code}/addon")).json()
+    payload = json.loads(base64.b64decode(export["payload"].removeprefix("SQS1:")))
+    assert payload["limits"]["why"] == why

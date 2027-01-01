@@ -289,14 +289,22 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
                   <option value="hr">Hard reserved</option>
                   <option value="de">For disenchant</option>
                 </select>
+                <input
+                  id={`why-${kind}`}
+                  type="text"
+                  maxlength="40"
+                  placeholder="A reason of its own"
+                  aria-label={`Why: ${label}`}
+                  hidden
+                />
               </div>
             ))}
             <div class="field">
-              <label for="why-hr">Why hard reserved</label>
+              <label for="why-hr">Why hard reserved, in general</label>
               <input id="why-hr" type="text" maxlength="40" placeholder="Repair bot and flasks" />
             </div>
             <div class="field">
-              <label for="why-de">Why disenchant</label>
+              <label for="why-de">Why disenchant, in general</label>
               <input id="why-de" type="text" maxlength="40" placeholder="Shards for the repair bot" />
             </div>
           </div>
@@ -751,6 +759,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
     type SoftresEntry,
     type SoftresEntryBody,
     type SoftresHardKind,
+    type SoftresWhyKind,
     type SoftresLimits,
     type SoftresIdentity,
     type SoftresItem,
@@ -1053,6 +1062,10 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       hr: requireElement<HTMLInputElement>("why-hr"),
       de: requireElement<HTMLInputElement>("why-de"),
     };
+    const whyKindInputs = kindSelects.map((select) => {
+      const kind = select.dataset.kind as SoftresWhyKind;
+      return { kind, input: requireElement<HTMLInputElement>(`why-${kind}`) };
+    });
     const planStatus = requireElement("plan-status");
     const raidGuideLookupEl = document.getElementById("raid-guide-lookup");
     const raidGuideLookup: Record<
@@ -1648,9 +1661,13 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
       lateRule.value = plan?.late_rule ?? "full";
       const { cheap, de_kinds: disenchant, why } = sheet?.limits ?? {};
       for (const select of kindSelects) {
-        const kind = select.dataset.kind as SoftresHardKind | "cheap";
+        const kind = select.dataset.kind as SoftresWhyKind;
         if (kind === "cheap") select.value = cheap ?? "";
         else select.value = !plan?.hr_kinds?.includes(kind) ? "" : disenchant?.includes(kind) ? "de" : "hr";
+        requireElement(`why-${kind}`).hidden = !select.value;
+      }
+      for (const { kind, input } of whyKindInputs) {
+        if (document.activeElement !== input) input.value = why?.kinds?.[kind] ?? "";
       }
       for (const fate of ["hr", "de"] as const) {
         if (document.activeElement !== whyInputs[fate]) whyInputs[fate].value = why?.[fate] ?? "";
@@ -1752,7 +1769,7 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         "change",
         () => {
           const { value } = select;
-          const kind = select.dataset.kind as SoftresHardKind | "cheap";
+          const kind = select.dataset.kind as SoftresWhyKind;
           if (kind === "cheap")
             return void savePlanLimits(() => ({ cheap: (value || null) as SoftresLimits["cheap"] }));
           const kinds = sheet?.boss_plan?.hr_kinds ?? [];
@@ -1770,12 +1787,18 @@ const RAID_GUIDE_LOOKUP: Record<string, RaidGuideInfo> = Object.fromEntries(
         { signal },
       );
     }
-    for (const input of Object.values(whyInputs)) {
+    for (const input of [...Object.values(whyInputs), ...whyKindInputs.map((own) => own.input)]) {
       input.addEventListener(
         "change",
         () =>
           void savePlanLimits(() => ({
-            why: { hr: whyInputs.hr.value.trim() || null, de: whyInputs.de.value.trim() || null },
+            why: {
+              hr: whyInputs.hr.value.trim() || null,
+              de: whyInputs.de.value.trim() || null,
+              kinds: Object.fromEntries(
+                whyKindInputs.map((own) => [own.kind, own.input.value.trim()]).filter(([, text]) => text),
+              ),
+            },
           })),
         { signal },
       );

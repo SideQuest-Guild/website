@@ -87,12 +87,28 @@ test("a leader sets an item's rules, extra reserves, whole types and sheet limit
   expect(body.limits.items).toHaveLength(1);
 
   await page.getByRole("button", { name: "Plan run & rules" }).click();
-  await page.getByLabel("Greens & blues").selectOption("de");
+  const cheapReason = page.getByLabel("Why: Greens & blues");
+  await expect(cheapReason, "nothing to explain while players can reserve them").toBeHidden();
+  await page.getByLabel("Greens & blues", { exact: true }).selectOption("de");
   await expect(page.locator("#sheet-rules-line")).toContainText("For disenchant by type: Greens & blues.");
   await page.getByLabel("Why disenchant").fill("shards for the bot");
   await page.getByLabel("Why disenchant").press("Tab");
   await expect(page.locator("#sheet-rules-line")).toContainText("Greens & blues (shards for the bot).");
   await expect(page.locator("#sheet-rules-line")).toContainText("Extra reserves: Healers +1.");
+
+  // A type's own reason replaces the general one, which stays with the other types.
+  await page.getByLabel("Mounts & pets", { exact: true }).selectOption("de");
+  await cheapReason.fill("repair gold");
+  sent = page.waitForRequest((request) => request.method() === "PATCH");
+  await cheapReason.press("Tab");
+  expect((await sent).postDataJSON().limits.why).toEqual({
+    hr: null,
+    de: "shards for the bot",
+    kinds: { cheap: "repair gold" },
+  });
+  await expect(page.locator("#sheet-rules-line")).toContainText(
+    "For disenchant by type: Mounts & pets (shards for the bot), Greens & blues (repair gold).",
+  );
   await page.locator("#boss-plan").screenshot({ path: test.info().outputPath("types.png") });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

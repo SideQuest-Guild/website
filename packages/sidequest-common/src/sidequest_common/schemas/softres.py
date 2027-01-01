@@ -4,7 +4,7 @@ See ``local://softres-contract.md`` for the full HTTP contract and the addon's `
 """
 
 from datetime import datetime  # pydantic needs it at runtime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID  # pydantic needs it at runtime
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
@@ -271,6 +271,16 @@ class SoftresLimitsWhy(BaseModel):
 
     hr: str | None = Field(default=None, max_length=SOFTRES_LIMITS_SHORT_TEXT_MAX_LENGTH)
     de: str | None = Field(default=None, max_length=SOFTRES_LIMITS_SHORT_TEXT_MAX_LENGTH)
+    kinds: (
+        dict[
+            SoftresHardKind | Literal["cheap"],
+            Annotated[str, Field(max_length=SOFTRES_LIMITS_SHORT_TEXT_MAX_LENGTH)],
+        ]
+        | None
+    ) = Field(
+        default=None,
+        description="A whole type's own reason, in place of `hr`/`de`. `cheap` is every green and blue.",
+    )
 
     @model_validator(mode="after")
     def _normalize(self) -> SoftresLimitsWhy:
@@ -278,6 +288,9 @@ class SoftresLimitsWhy(BaseModel):
             self.hr = _clean_short_text(self.hr, label="Why hard reserved") or None
         if self.de is not None:
             self.de = _clean_short_text(self.de, label="Why disenchant") or None
+        if self.kinds is not None:
+            cleaned = {kind: _clean_short_text(text, label="Reason") for kind, text in sorted(self.kinds.items())}
+            self.kinds = {kind: text for kind, text in cleaned.items() if text} or None
         return self
 
 
@@ -349,7 +362,7 @@ class SoftresLimits(BaseModel):
             self.usable = None
         if self.de_kinds is not None:
             self.de_kinds = sorted(set(self.de_kinds)) or None
-        if self.why is not None and self.why.hr is None and self.why.de is None:
+        if self.why is not None and self.why.hr is None and self.why.de is None and self.why.kinds is None:
             self.why = None
         if self.items is not None:
             by_id = {item.id: item for item in self.items}

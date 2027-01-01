@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A reason for each type you hard reserve**, like "repair bots" for greens and blues, under **Plan run & rules**. Types
+  without one still use the general reason.
 - **A page of every upcoming raid in a Discord server**, with how full each one is. Signup posts and pages link to it, and
   anyone with the link can open it. Server admins can turn it off under **Discord servers**.
 

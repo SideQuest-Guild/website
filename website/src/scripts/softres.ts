@@ -52,22 +52,30 @@ export function itemFate(sheet: SoftresSheet, item: Pick<SoftresItem, "id" | "qu
   return item.quality === "UNCOMMON" || item.quality === "RARE" ? (sheet.limits?.cheap ?? null) : null;
 }
 
-/** "Hard reserved: main tank first", with the item's own note or else the leader's reason for that kind. */
+/** "Hard reserved: main tank first", with the item's own note, or else the leader's reason for its type or fate. */
 export function fateText(sheet: SoftresSheet, id: number, fate: "hr" | "de"): string {
-  const why = itemLimitRow(sheet.limits, id)?.note ?? sheet.limits?.why?.[fate];
+  const reasons = sheet.limits?.why;
+  const byType = sheet.hard_reserves.includes(id) ? null : reasons?.kinds?.cheap;
+  const why = itemLimitRow(sheet.limits, id)?.note ?? byType ?? reasons?.[fate];
   return (fate === "de" ? "For disenchant" : "Hard reserved") + (why ? `: ${why}` : "");
 }
+
+const inBrackets = (reason?: string | null) => (reason ? ` (${reason})` : "");
 
 /** Whole types nobody may reserve, as sentences for players. */
 export function typeLines(sheet: SoftresSheet): string[] {
   const { cheap, de_kinds: disenchant, why } = sheet.limits ?? {};
   const kinds = sheet.boss_plan?.hr_kinds ?? [];
   const line = (fate: "hr" | "de", label: string) => {
-    const names = kinds
+    const types: [SoftresWhyKind, string][] = kinds
       .filter((kind) => Boolean(disenchant?.includes(kind)) === (fate === "de"))
-      .map((kind): string => HARD_KINDS[kind]);
-    if (cheap === fate) names.push("Greens & blues");
-    return names.length ? [`${label} by type: ${names.join(", ")}${why?.[fate] ? ` (${why[fate]})` : ""}.`] : [];
+      .map((kind) => [kind, HARD_KINDS[kind]]);
+    if (cheap === fate) types.push(["cheap", "Greens & blues"]);
+    if (!types.length) return [];
+    // One reason for all of them goes at the end. Once a type has its own, each is followed by its reason.
+    const mixed = types.some(([kind]) => why?.kinds?.[kind]);
+    const names = types.map(([kind, name]) => name + (mixed ? inBrackets(why?.kinds?.[kind] ?? why?.[fate]) : ""));
+    return [`${label} by type: ${names.join(", ")}${mixed ? "" : inBrackets(why?.[fate])}.`];
   };
   return [...line("hr", "Hard reserved"), ...line("de", "For disenchant")];
 }
@@ -161,7 +169,15 @@ export type SoftresLimitItem = {
 /** Extra soft reserves for a player, class or role, added on top of their own limit. */
 export type SoftresBonusReserve = { who: "player" | "class" | "role"; name: string; n: number };
 
-export type SoftresLimitsWhy = { hr?: string | null; de?: string | null };
+/** A whole type of loot that can have its own reason. `cheap` is every green and blue. */
+export type SoftresWhyKind = SoftresHardKind | "cheap";
+
+/** Why things are hard reserved or for disenchant. A type in `kinds` has its own reason in place of the general one. */
+export type SoftresLimitsWhy = {
+  hr?: string | null;
+  de?: string | null;
+  kinds?: Partial<Record<SoftresWhyKind, string>> | null;
+};
 
 /** A sheet's reserve limits (the `limits` contract), shared with the addon's `SQS1:`/`SQR1:` payloads. Keys are
  * omitted when unset; `v` is always 1. */

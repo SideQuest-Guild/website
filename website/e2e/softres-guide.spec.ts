@@ -215,13 +215,13 @@ test("late-player and hard-reserve-by-type rules save, show to players and limit
   site.signIn(OFFICER);
   await page.goto(url);
   await page.getByRole("button", { name: "Boss order & skips" }).click();
-  await page.getByLabel("Patterns & recipes").selectOption("hr");
+  await page.getByLabel("Patterns & recipes", { exact: true }).selectOption("hr");
   await expect(page.locator("#plan-status")).toHaveText("Boss plan saved.");
   await page.getByLabel("Players who join after the first kill").selectOption("half");
   await expect(page.locator("#sheet-rules-line")).toHaveText(
     "Hard reserved by type: Patterns & recipes. Join after the first kill and you get 1 soft reserve.",
   );
-  await expect(page.getByLabel("Patterns & recipes")).toHaveValue("hr");
+  await expect(page.getByLabel("Patterns & recipes", { exact: true })).toHaveValue("hr");
   await page.locator("#boss-plan").screenshot({ path: testInfo.outputPath("rules.png"), scale: "css" });
 
   await page.getByRole("button", { name: "Mark Bandalar down" }).click();
