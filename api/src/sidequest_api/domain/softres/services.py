@@ -1645,7 +1645,12 @@ class SoftresService(SQLAlchemyAsyncRepositoryService[SoftresSheetRow]):
                     msg = f"At most {limits.copies} copies of {_item_name(sheet, item_id)} each"
                     raise ValidationException(msg)
         safe_class = _safe_wow_class(wow_class)
+        kept = next((entry.items for entry in entries if entry.id == existing_id), [])
         for item_id in dict.fromkeys(items):
+            row = _item_limit_row(limits, item_id)
+            if row is not None and row.open and item_id not in kept:
+                msg = f"Nobody can reserve {_item_name(sheet, item_id)}. Everyone rolls for it."
+                raise ValidationException(msg)
             cap = _item_cap(limits, item_id)
             if cap is not None:
                 holders = {

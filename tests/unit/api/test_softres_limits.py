@@ -115,7 +115,7 @@ async def test_item_cap_refuses_a_new_player_once_full_but_keeps_an_existing_hol
     )
     assert patched.status_code == 200
     assert patched.json()["limits"]["items"] == [
-        {"id": DREAMPIERCER, "cap": 1, "classes": None, "note": None, "de": None}
+        {"id": DREAMPIERCER, "cap": 1, "classes": None, "note": None, "de": None, "open": None}
     ]
 
     async with AsyncTestClient(app=new_softres_app()) as first:
@@ -390,6 +390,28 @@ async def test_leader_add_entry_bypasses_cap_and_classes_but_keeps_the_bonus_awa
         json={"character": "Leader Adds Three", "items": [DREAMPIERCER, WYRRAENDOR]},
     )
     assert over_limit.status_code == 400  # Still keeps the count limit (1, no bonus here).
+
+
+async def test_an_item_everyone_rolls_for_takes_no_new_reserves(
+    softres_client: AsyncTestClient, discord_state: dict
+) -> None:
+    sheet = await _create_sheet(softres_client, discord_state, discord_id=9512)
+    code = sheet["code"]
+    mine = {"character": "Early Bird", "items": [DREAMPIERCER]}
+    assert (await softres_client.put(f"/api/softres/{code}/entry", json=mine)).status_code == 200
+    await softres_client.patch(f"/api/softres/{code}", json={"limits": {"items": [{"id": DREAMPIERCER, "open": True}]}})
+
+    # Someone who had it before the leader decided keeps it through later saves, but can't take it back once dropped.
+    assert (await softres_client.put(f"/api/softres/{code}/entry", json=mine)).status_code == 200
+    swapped = await softres_client.put(f"/api/softres/{code}/entry", json=mine | {"items": [WYRRAENDOR]})
+    assert swapped.status_code == 200
+    refused = await softres_client.put(f"/api/softres/{code}/entry", json=mine)
+    assert refused.status_code == 400
+    assert "Everyone rolls for it" in refused.json()["detail"]
+
+    export = (await softres_client.get(f"/api/softres/{code}/addon")).json()
+    payload = json.loads(base64.b64decode(export["payload"].removeprefix("SQS1:")))
+    assert payload["limits"]["items"] == [{"id": DREAMPIERCER, "open": True}]
 
 
 async def test_addon_merge_bypasses_item_cap(softres_client: AsyncTestClient, discord_state: dict) -> None:

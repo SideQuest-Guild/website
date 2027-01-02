@@ -60,6 +60,19 @@ test("a leader sets an item's rules, extra reserves, whole types and sheet limit
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(row.locator(".softres-hard-reserve-tag")).toHaveText("For disenchant: healers first");
 
+  await row.getByRole("button", { name: /^Rules for/ }).click();
+  await dialog.getByLabel("Who can have it").selectOption("No reserves, everyone rolls");
+  sent = page.waitForRequest((request) => request.method() === "PATCH");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  const open = (await sent).postDataJSON();
+  expect(open.limits.items).toEqual([
+    { id: 278271, cap: 2, note: "healers first", classes: ["PALADIN", "PRIEST"], open: true },
+  ]);
+  expect(open.hard_reserves).not.toContain(278271);
+  await expect(row.locator(".softres-hard-reserve-tag")).toHaveCount(0);
+  await expect(row.locator(".softres-item-rules")).toHaveText("No reserves, everyone rolls · healers first");
+  await row.screenshot({ path: test.info().outputPath("open-roll.png") });
+
   const tools = page.locator("#leader-chamber");
   await tools.getByRole("button", { name: "Extra reserves" }).click();
   await tools.locator("#bonus-who").selectOption({ label: "Healers" });

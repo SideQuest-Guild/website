@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- An item can take **no reserves** at all, so everyone rolls when it drops. Pick it under the item's **Rules**, or in game
+  under **Pick items**.
 - **A reason for each type you hard reserve**, like "repair bots" for greens and blues, under **Plan run & rules**. Types
   without one still use the general reason.
 - **A page of every upcoming raid in a Discord server**, with how full each one is. Signup posts and pages link to it, and

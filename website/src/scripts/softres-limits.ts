@@ -44,7 +44,7 @@ export function sheetLimits({ signal, sheet, save }: Options) {
     editing = item;
     const row = itemLimitRow(current.limits, item.id);
     el("item-rules-name").textContent = item.name;
-    fate.value = current.hard_reserves.includes(item.id) ? (itemFate(current, item) ?? "") : "";
+    fate.value = current.hard_reserves.includes(item.id) ? (itemFate(current, item) ?? "") : row?.open ? "open" : "";
     cap.value = row?.cap ? String(row.cap) : "";
     cap.placeholder = current.limits?.cap ? `${current.limits.cap}, like the rest` : "Any number";
     note.value = row?.note ?? "";
@@ -63,9 +63,10 @@ export function sheetLimits({ signal, sheet, save }: Options) {
       if (cap.value) row.cap = Number(cap.value);
       if (note.value.trim()) row.note = note.value.trim();
       if (fate.value === "de") row.de = true;
+      if (fate.value === "open") row.open = true;
       const only = classes.filter((box) => box.checked).map((box) => box.value);
       if (only.length) row.classes = only;
-      const hard = fate.value !== "";
+      const hard = fate.value === "hr" || fate.value === "de";
       say(itemStatus, "Saving…", "loading");
       try {
         await save(

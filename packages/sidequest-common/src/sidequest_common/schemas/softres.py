@@ -253,6 +253,7 @@ class SoftresLimitItem(BaseModel):
     classes: list[str] | None = Field(default=None, description="Upper-case class names; only these may reserve it.")
     note: str | None = Field(default=None, max_length=SOFTRES_LIMITS_SHORT_TEXT_MAX_LENGTH)
     de: bool | None = Field(default=None, description="Whether a hard-reserved item is for disenchant.")
+    open: bool | None = Field(default=None, description="Nobody can reserve it; everyone rolls when it drops.")
 
     @model_validator(mode="after")
     def _normalize(self) -> SoftresLimitItem:
@@ -263,6 +264,8 @@ class SoftresLimitItem(BaseModel):
             self.note = _clean_short_text(self.note, label="Note") or None
         if self.de is False:
             self.de = None
+        if self.open is False:
+            self.open = None
         return self
 
 

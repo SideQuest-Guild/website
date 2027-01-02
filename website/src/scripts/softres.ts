@@ -164,6 +164,8 @@ export type SoftresLimitItem = {
   classes?: string[] | null;
   note?: string | null;
   de?: boolean | null;
+  /** Nobody can reserve it: everyone rolls when it drops. */
+  open?: boolean | null;
 };
 
 /** Extra soft reserves for a player, class or role, added on top of their own limit. */
@@ -597,12 +599,20 @@ export function parseCharacterSlug(value: string): string | null {
 export function itemRules(sheet: SoftresSheet, id: number, reservers: number): string[] {
   const [cap, classes] = [itemCap(sheet.limits, id), itemClasses(sheet.limits, id)];
   const note = sheet.hard_reserves.includes(id) ? null : itemLimitRow(sheet.limits, id)?.note;
+  if (itemOpen(sheet, id)) return [OPEN_ROLL, ...(note ? [note] : [])];
   const names = (classes ?? []).map((name) => bonusName({ who: "class", name, n: 1 }));
   return [
     ...(names.length ? [`${new Intl.ListFormat("en").format(names)} only`] : []),
     ...(cap ? [`${sheet.hidden ? "Up to" : `${reservers} of`} ${cap} player${cap === 1 ? "" : "s"}`] : []),
     ...(note ? [note] : []),
   ];
+}
+
+const OPEN_ROLL = "No reserves, everyone rolls";
+
+/** Whether nobody can reserve `id` because everyone rolls for it. A hard reserve comes first. */
+export function itemOpen(sheet: SoftresSheet, id: number): boolean {
+  return !sheet.hard_reserves.includes(id) && Boolean(itemLimitRow(sheet.limits, id)?.open);
 }
 
 /** Why the viewer can't pick `id`, or "" when they can. `usable` is what their class can use, once that's known. */
@@ -613,6 +623,7 @@ export function pickBlocked(
   { wowClass, usable }: { wowClass: CharClass | null; usable: Set<number> | null },
 ): string {
   const [cap, classes] = [itemCap(sheet.limits, id), itemClasses(sheet.limits, id)];
+  if (itemOpen(sheet, id) && !sheet.mine?.items.includes(id)) return OPEN_ROLL;
   if (cap && !sheet.hidden && others >= cap && !sheet.mine?.items.includes(id)) return "Full";
   if (classes && wowClass && !classes.includes(wowClass.toUpperCase())) return "Not for your class";
   if (sheet.limits?.usable && usable && !usable.has(id)) return "Your class can't use it";
